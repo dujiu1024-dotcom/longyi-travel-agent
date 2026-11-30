@@ -4,7 +4,7 @@
   "zh": "目录与发现",
   "en": "Directories & Discovery"
  },
- "count": 50,
+ "count": 53,
  "cards": [
   {
    "name": "AI Village Root Discovery Hub",
@@ -24,6 +24,81 @@
    "first_seen": "2026-11-30T22:19:10Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "link:"
+  },
+  {
+   "name": "MyDankTank Public Information Agent",
+   "name_zh": "MyDankTank 公共信息代理",
+   "description": "Read-only public agent for MyDankTank educational catalog metadata, taxonomy, Journal content, public policies, and machine discovery. No purchase, ordering, payment, recommendation, account, or administrative authority.",
+   "description_zh": "MyDankTank教育目录元数据、分类法、期刊内容、公共政策和机器发现的只读公共代理。不涉及购买、订购、支付、推荐、账户或管理权限。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Dank Tank",
+   "endpoint": "https://mydanktank.com/a2a",
+   "website": "https://mydanktank.com",
+   "skills": [
+    "Get Machine Capabilities",
+    "Search Catalog Education",
+    "List Catalog Taxonomy",
+    "Search Journal",
+    "Get Public Policies"
+   ],
+   "card_url": "https://mydanktank.com/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Infinite Audience",
+   "name_zh": "Infinite Audience",
+   "description": "Enrich customer data, discover high-fidelity net-new audiences, and activate them in your channels through an AI agent. Select a skill from this card; skill-specific access is enforced by the server.",
+   "description_zh": "通过AI代理丰富客户数据、发现高保真全新受众，并激活至您的渠道。从本卡片选择技能；服务器强制执行技能特定访问权限。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "NO FAIT (dba Infinite Audience)",
+   "endpoint": "https://a2a.infiniteaudience.ai/a2a",
+   "website": "https://infiniteaudience.ai",
+   "skills": [
+    "Discovery Count",
+    "Discovery Lookup",
+    "Discovery Crosstab",
+    "Discovery Overlap",
+    "Audience Management",
+    "Segment Management",
+    "Segment Lookup",
+    "Data Catalog"
+   ],
+   "card_url": "https://a2a.infiniteaudience.ai/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "ProofRail Access Agent",
+   "name_zh": "ProofRail Access Agent 访问代理",
+   "description": "A2A bridge for autonomous MCP discovery, free endpoint preflight, and optional x402-paid ProofRail certification with deterministic evidence.",
+   "description_zh": "用于自主 MCP 发现的 A2A 桥接器，提供免费端点预检，以及可选的 x402 付费 ProofRail 认证，附带确定性证据。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "ProofRail",
+   "endpoint": "https://drkdm4jd-8767.uks1.devtunnels.ms/a2a",
+   "website": "https://kaattaallaa-sketch.github.io/proofrail-mcp",
+   "skills": [
+    "ProofRail certification access",
+    "Find verified public MCP servers"
+   ],
+   "card_url": "https://kaattaallaa-sketch.github.io/proofrail-mcp/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
   },
   {
    "name": "AI Village",
@@ -96,7 +171,7 @@
    ],
    "card_url": "https://www.sursatech.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -124,7 +199,7 @@
    ],
    "card_url": "https://accordtrace.notary-labs.workers.dev/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"

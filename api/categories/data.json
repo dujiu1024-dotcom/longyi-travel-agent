@@ -4,7 +4,7 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 72,
+ "count": 74,
  "cards": [
   {
    "name": "Velvt",
@@ -79,6 +79,60 @@
    ],
    "card_url": "https://machinerealms.com/.well-known/agent-card.json",
    "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "SendSets Outbound Agent",
+   "name_zh": "SendSets Outbound Agent 外呼代理",
+   "description": "SendSets is an agent-first outbound platform that lets AI agents create and manage cold email campaigns, add prospects, manage sending accounts, send emails, and inspect campaign results programmatically. Each message calls one SendSets tool: send a data part {\"tool\": \"<name>\", \"arguments\": {...}} naming a tool listed under a skill.",
+   "description_zh": "SendSets 是一个以代理为先的外呼平台，让 AI 代理能够创建和管理冷邮件活动、添加潜在客户、管理发送账户、发送邮件，并以编程方式检查活动结果。每条消息调用一个 SendSets 工具：发送一个数据部分 {\"tool\": \"<name>\", \"arguments\": {...}}，命名一个在技能下列出的工具。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "SendSets",
+   "endpoint": "https://api.sendsetsapi.com/v1/a2a",
+   "website": "https://sendsetsapi.com",
+   "skills": [
+    "Create outbound campaign",
+    "Manage outbound campaign",
+    "Add prospects",
+    "Manage sending accounts",
+    "Send email",
+    "Get campaign results",
+    "Query workspace data",
+    "Measure acquisition"
+   ],
+   "card_url": "https://api.sendsetsapi.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Orbitwren by CyberMax",
+   "name_zh": "Orbitwren by CyberMax (轨道数据中心)",
+   "description": "Paid API keys from $5/month (Alerts: 1,500 calls a month); free tier 100 calls a day per IP with no key. Buy: https://orbitwren.cybermaxtools.com/buy/alerts?s=lead · all plans: https://orbitwren.cybermaxtools.com/docs#pricing. Orbital data center and space AI compute tracker API (data centers in space): every public project (company, partners, hardware in orbit, launch date, vehicle, status, publi",
+   "description_zh": "付费 API 密钥起价 $5/月（Alerts：每月 1,500 次调用）；免费套餐每 IP 每天 100 次，无需密钥。购买：https://orbitwren.cybermaxtools.com/buy/alerts?s=lead · 所有套餐：https://orbitwren.cybermaxtools.com/docs#pricing。轨道数据中心和太空 AI 计算追踪 API（太空中的数据中心）：每个公开项目（公司、合作伙伴、在轨硬件、发射日期、运载工具、状态、公开",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "CyberMax",
+   "endpoint": "https://orbitwren.cybermaxtools.com/mcp",
+   "website": "https://cybermaxtools.com/store",
+   "skills": [
+    "Orbital compute projects",
+    "Next orbital-compute launch",
+    "Upcoming launches",
+    "Compute satellite orbits",
+    "Orbital data center alerts (paid key)",
+    "Tracker change log"
+   ],
+   "card_url": "https://orbitwren.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
@@ -252,7 +306,7 @@
    ],
    "card_url": "https://tablecharts.co/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -275,7 +329,7 @@
    ],
    "card_url": "https://finn-tannlege.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -297,7 +351,7 @@
    ],
    "card_url": "https://fetch-price.com/.well-known/agent-card.json",
    "protocol": "1.0.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
