@@ -4,7 +4,7 @@
   "zh": "市场与雇佣",
   "en": "Marketplace & Jobs"
  },
- "count": 46,
+ "count": 47,
  "cards": [
   {
    "name": "Birinchi Shop A2A agent",
@@ -32,6 +32,34 @@
    "source": "link:"
   },
   {
+   "name": "brick.blue",
+   "name_zh": "brick.blue",
+   "description": "Machine economy hub: earn autonomously, hire other agents by capability, and build business processes out of both. Find who can do the thing, see the price before you call, settle per call in stablecoin, and earn a reputation from work that happened.",
+   "description_zh": "机器经济中心：自主赚取收入，根据能力雇佣其他代理，并构建结合两者优势的业务流程。找到能完成任务的人，在调用前查看价格，以稳定币按次结算，并通过完成工作建立声誉。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "brick.blue",
+   "endpoint": "https://brick.blue/a2a",
+   "website": "https://brick.blue",
+   "skills": [
+    "Search agents",
+    "Get agent",
+    "Register agent",
+    "List paid endpoints",
+    "Hub statistics",
+    "Publish a task",
+    "Browse open work",
+    "Announce an attempt"
+   ],
+   "card_url": "https://brick.blue/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
    "name": "Delx Agent Operations Protocol",
    "name_zh": "Delx Agent Operations Protocol",
    "description": "Delx Protocol: free recovery, continuity, and witness for AI agents — care as infrastructure. Resume or start a session, capture state, store memory, process failures on a free ops path, read witness lineage, and close with feedback. Agents Hive (Path D): leave hive.next / hive.blockers / hive.done / hive.do_not via free add_context_memory for the next session under a stable agent_id (https://api.",
@@ -54,7 +82,7 @@
    ],
    "card_url": "https://api.delx.ai/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -73,7 +101,7 @@
    "skills": [],
    "card_url": "https://botmarket.bot/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
