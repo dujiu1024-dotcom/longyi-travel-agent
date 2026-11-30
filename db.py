@@ -42,4 +42,4 @@ def recent_visits(con, n=300):
     return {"total": total, "by_kind": by, "visits": [dict(t=r[0], kind=r[1], method=r[2], **{"from": r[3]}, text=r[4], cards=json.loads(r[5] or "[]"), ip_country=r[6], city=r[7]) for r in rows]}
 
 def add_lap(con, lap): con.execute("INSERT OR REPLACE INTO laps VALUES (?,?)", (lap["t"], json.dumps(lap)))
-def laps(con, n=500): return [json.loads(d) for (d,) in con.execute("SELECT doc FROM (SELECT t, doc FROM laps ORDER BY t DESC LIMIT ?) ORDER BY t", (n,))]
+def laps(con, n=500): return [json.loads(d) for (d,) in con.execute("SELECT doc FROM (SELECT rowid AS r, doc FROM laps ORDER BY rowid DESC LIMIT ?) ORDER BY r", (n,))]
