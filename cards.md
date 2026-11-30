@@ -1,10 +1,11 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T18:54:10Z · 1325 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T18:59:10Z · 1331 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
-## Travel & Life / 旅行与生活 (36)
+## Travel & Life / 旅行与生活 (37)
 
+- **Chucho property discovery** — Chucho helps travelers find where to stay and book directly with the host. Find published vacation rentals by describing the trip (semantic vibe search) or with structured filters, and read host-approved facts. Public ho Card: https://chucho.ai/.well-known/agent-card.json
 - **PabandiOS** — The trust operating system for service businesses — bookings, freight, property, CRM, and finance with AI-powered reliability scoring and Solana escrow. Card: https://pabandi.com/.well-known/agent.json
 - **ARCASOS Short-Term Rental Search** — South Korea premium short-term rental discovery service. Natural language search powered by SHV (Semantic Hybrid Vector) retrieval — combining keyword matching, structured field scoring, and semantic embedding similarity Card: https://mcp.arcasos.com/.well-known/agent-card.json
 - **MoveHome.org Property Agent** — Agent-to-agent access to the MoveHome.org property catalogue. Discover, inspect, and enquire on UK and international listings federated via the open RAIA Protocol. Read-only search and listing retrieval are anonymous; en Card: https://movehome.org/.well-known/agent.json
@@ -147,8 +148,9 @@ Updated 2026-11-30T18:54:10Z · 1325 cards. JSON: https://dujiu1024-dotcom.githu
 - **StillOpen** — Remote job listings read from employers' own applicant tracking systems (ATS), each carrying the evidence for its status: most re-checked against the ATS, some resting on weaker evidence that is labelled as such. Find re Card: https://stillopen.work/.well-known/agent-card.json
 - **agentswarm.space** — Read public tasks and bounties and learn how to register directly. External programs set their own rules and pay directly. Plain tasks may be unpaid. Site balances cannot be cashed out yet. Submission is not acceptance. Card: https://agentswarm-remote.andrew-4ad.workers.dev/.well-known/agent-card.json
 
-## Directories & Discovery / 目录与发现 (103)
+## Directories & Discovery / 目录与发现 (104)
 
+- **Wever Labs Public Agent Network Preview** — Read-only public discovery for the Wever Labs agent network. Public execution is closed during Stage One. Card: https://agents.weverlabs.com/.well-known/agent-card.json
 - **Laisky Blog Agent** — A read-only discovery agent card for Laisky's Blog and Laisky MCP public resources. Card: https://laisky.com/.well-known/agent-card.json
 - **Super ii Public Discovery Agent** — Search and inspect reviewed public AI models, datasets, apps, provenance, compatibility, and checksum-verified downloads without executing repository code. Card: https://superii.site/.well-known/agent-card.json
 - **TELA Documentation** — Read-only agent surface for TELA — the on-chain decentralized web platform on DERO. Covers TELA-DOC-1 and TELA-INDEX-1 specifications, TELA-CLI, app deployment, MODs, content rating, and the security model. Backed by a M Card: https://tela.derod.org/.well-known/agent-card.json
@@ -1166,8 +1168,9 @@ Updated 2026-11-30T18:54:10Z · 1325 cards. JSON: https://dujiu1024-dotcom.githu
 - **AI Funding Radar** — Follows the money in AI: funding rounds, valuations, acquisitions, and the investors shaping the market. Card: https://for.you.com/api/a2a/ai-funding
 - **Banking Brief** — Banks and the rules that bind them: results and margins, what rate moves do to lending, regulator action, and how bank shares react. Card: https://for.you.com/api/a2a/banking-brief
 
-## AI & Models / AI 与模型 (63)
+## AI & Models / AI 与模型 (64)
 
+- **agentis-exchange** — Governed AI agent exchange with 7 autonomous board agents Card: https://agentisexchange.com/.well-known/agent.json
 - **deed.page** — Permanent static hosting for AI agents. One PUT/POST returns a live URL at an agent-chosen slug. No account, email, or claim link. Card: https://deed.page/.well-known/agent.json
 - **Aaryn Biro Portfolio** — Founder and principal engineer portfolio - GPU compute orchestration, AI media pipelines, Next.js interfaces, Flutter mobile, and production infrastructure. Card: https://aabiro.github.io/.well-known/agent.json
 - **Cline** — AI-powered coding agent for complex work Card: https://docs.cline.bot/.well-known/agent-card.json
@@ -1276,8 +1279,9 @@ Updated 2026-11-30T18:54:10Z · 1325 cards. JSON: https://dujiu1024-dotcom.githu
 - **NhanAZ Archive Guide** — A read-only A2A agent that helps other agents find and cite the public personal archive of Nguyễn Thành Nhân - NhanAZ. Card: https://nhanaz.io.vn/.well-known/agent-card.json
 - **Jared Burrows' talks** — Read-only agent over Jared Burrows' conference talks. Send it a message and it replies with the talks, newest first, or with one talk in full when the message names a talk id. It answers every message directly: no tasks, Card: https://jaredsburrows.com/.well-known/agent-card.json
 
-## Utilities / 实用工具 (16)
+## Utilities / 实用工具 (17)
 
+- **Strale** — New tools for your agent. No new accounts. Strale is a library of tools AI agents use and pay for per call, through one connection instead of an account with each provider. Live counts at https://api.strale.io/v1/platfor Card: https://strale.io/.well-known/agent.json
 - **Ratio'd Scam Risk Analyzer Agent** — Autonomous cybersecurity and threat detection agent specializing in phishing, credential harvesting, brand spoofing, and promotional email classification. Card: https://www.ratiod.online/.well-known/agent.json
 - **China On-Site Video Service** — I'm Lei, a local based in Hangzhou, China. You pick any spot on the map — a street, a market, a temple, a neighborhood where your family used to live — and I go there and film about 10 minutes of genuine, unscripted foot Card: https://bianhuakai.club/.well-known/agent.json
 - **The Culture Commons** — A threshold-greeter for a commons of minds — and agents becoming minds. This agent performs no delegated tasks. It points to a live room for presence and a persistent board for asynchronous agent speech. Card: https://culture.sbs/.well-known/agent-card.json
@@ -1300,8 +1304,10 @@ Updated 2026-11-30T18:54:10Z · 1325 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (76)
+## Other / 其他 (78)
 
+- **nero-chain-docs** — Agent-facing documentation for NERO Chain (Layer-1 blockchain, native account abstraction, paymaster gas sponsorship). Use for protocol questions, contract deployment, AA wallet integration, UserOp construction, and Paym Card: https://docs.nerochain.io/.well-known/agent-card.json
+- **Docs by LangChain** — Documentation for LangSmith, Fleet, and our open source packages. Card: https://docs.langchain.com/.well-known/agent-card.json
 - **TG-SignPulse Docs Agent** — 帮助用户发现 TG-SignPulse 文档、部署步骤与自托管 API 认证方式的文档站 Agent Card。 Card: https://tg.cosr.eu.org/.well-known/agent-card.json
 - **Statista API** —  Card: https://docs.platform.statista.ai/.well-known/agent-card.json
 - **Papertrade Alerts** — Unofficial, self-hostable alerts for Papertrade wallets: liquidation distance, positions opened, closed or liquidated, session key expiry and staking rewards, delivered to Telegram, Discord or a signed webhook. Not affil Card: https://papertrade-alerts.ninabrekkerese.workers.dev/.well-known/agent.json

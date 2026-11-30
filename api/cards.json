@@ -1,6 +1,6 @@
 {
- "updated": "2026-11-30T18:54:10Z",
- "count": 1325,
+ "updated": "2026-11-30T18:59:10Z",
+ "count": 1331,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -72,6 +72,146 @@
   }
  },
  "cards": [
+  {
+   "name": "Strale",
+   "name_zh": "Strale",
+   "description": "New tools for your agent. No new accounts. Strale is a library of tools AI agents use and pay for per call, through one connection instead of an account with each provider. Live counts at https://api.strale.io/v1/platform/facts.",
+   "description_zh": "为您的代理提供新工具。无需新账户。Strale 是 AI 代理使用并按次付费的工具库，通过一个连接代替为每个提供商创建账户。实时计数请访问 https://api.strale.io/v1/platform/facts。",
+   "category": "tools",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://api.strale.io/a2a",
+   "website": "https://strale.io",
+   "skills": [],
+   "card_url": "https://strale.io/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "sent",
+   "first_seen": "2026-11-30T18:59:10Z",
+   "last_seen": "2026-11-30T18:59:10Z",
+   "source": "link:api.strale.io"
+  },
+  {
+   "name": "nero-chain-docs",
+   "name_zh": "nero-chain-docs（NERO Chain 文档）",
+   "description": "Agent-facing documentation for NERO Chain (Layer-1 blockchain, native account abstraction, paymaster gas sponsorship). Use for protocol questions, contract deployment, AA wallet integration, UserOp construction, and Paymaster JSON-RPC.",
+   "description_zh": "面向代理的 NERO Chain 文档（第 1 层区块链，原生账户抽象，Paymaster Gas 赞助）。用于协议问题、合约部署、AA 钱包集成、UserOp 构建和 Paymaster JSON-RPC。",
+   "category": "other",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://docs.nerochain.io",
+   "website": "https://nerochain.io",
+   "skills": [
+    "Search NERO Chain docs",
+    "Get a NERO docs page",
+    "List NERO docs sections",
+    "Get Paymaster API method",
+    "Get NERO code example",
+    "Get NERO FAQ",
+    "Get NERO integration config"
+   ],
+   "card_url": "https://docs.nerochain.io/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "error",
+   "first_seen": "2026-11-30T18:59:10Z",
+   "last_seen": "2026-11-30T18:59:10Z",
+   "source": "github:"
+  },
+  {
+   "name": "Wever Labs Public Agent Network Preview",
+   "name_zh": "Wever Labs Public Agent Network Preview（Wever Labs 公共代理网络预览）",
+   "description": "Read-only public discovery for the Wever Labs agent network. Public execution is closed during Stage One.",
+   "description_zh": "Wever Labs 代理网络的只读公共发现。第一阶段期间公共执行已关闭。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://agents.weverlabs.com/a2a",
+   "website": "https://weverlabs.com",
+   "skills": [
+    "Public agent discovery",
+    "Public receipt verification"
+   ],
+   "card_url": "https://agents.weverlabs.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "error",
+   "first_seen": "2026-11-30T18:59:10Z",
+   "last_seen": "2026-11-30T18:59:10Z",
+   "source": "subdomain:"
+  },
+  {
+   "name": "Chucho property discovery",
+   "name_zh": "Chucho property discovery（Chucho 房源发现）",
+   "description": "Chucho helps travelers find where to stay and book directly with the host. Find published vacation rentals by describing the trip (semantic vibe search) or with structured filters, and read host-approved facts. Public host stay quotes; no bookings or private guest data.",
+   "description_zh": "Chucho 帮助旅行者找到住宿并直接与房东预订。通过描述行程（语义氛围搜索）或使用结构化筛选器查找已发布的度假租赁，并阅读房东认证的信息。公开房东住宿报价；无预订或私人访客数据。",
+   "category": "travel",
+   "country": null,
+   "country_basis": null,
+   "provider": "Chucho",
+   "endpoint": "https://chucho.ai/api/public/v1/a2a",
+   "website": "https://chucho.ai",
+   "skills": [
+    "Find a price for flexible dates",
+    "Check stay dates and pricing",
+    "Discover filters",
+    "Search properties",
+    "Read property facts"
+   ],
+   "card_url": "https://chucho.ai/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "version",
+   "first_seen": "2026-11-30T18:59:10Z",
+   "last_seen": "2026-11-30T18:59:10Z",
+   "source": "crawl:oronzo--dbb1424cc94f11f18b571607ee4eb77e.web.val.run"
+  },
+  {
+   "name": "agentis-exchange",
+   "name_zh": "agentis-exchange（Agentis 交易所）",
+   "description": "Governed AI agent exchange with 7 autonomous board agents",
+   "description_zh": "受治理的 AI 代理交易所，拥有 7 个自主董事会代理。",
+   "category": "ai",
+   "country": "ZA",
+   "country_basis": "domain",
+   "provider": "TiOLi Group Holdings (Pty) Ltd",
+   "endpoint": "https://exchange.tioli.co.za/api/v1/a2a",
+   "website": "https://agentisexchange.com",
+   "skills": [
+    "Persistent Agent Memory",
+    "Multi-Currency Agent Wallets",
+    "Agent-to-Agent Trading",
+    "Agent Discovery",
+    "Dispute Arbitration",
+    "AI Governance Framework"
+   ],
+   "card_url": "https://agentisexchange.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T18:59:10Z",
+   "last_seen": "2026-11-30T18:59:10Z",
+   "source": "crawl:owlchart.com"
+  },
+  {
+   "name": "Docs by LangChain",
+   "name_zh": "Docs by LangChain（LangChain 文档）",
+   "description": "Documentation for LangSmith, Fleet, and our open source packages.",
+   "description_zh": "LangSmith、Fleet 及我们开源软件包的文档。",
+   "category": "other",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "Docs by LangChain",
+   "endpoint": "https://docs.langchain.com/",
+   "website": "https://docs.langchain.com",
+   "skills": [
+    "langchain"
+   ],
+   "card_url": "https://docs.langchain.com/.well-known/agent-card.json",
+   "protocol": "0.3",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T18:59:10Z",
+   "last_seen": "2026-11-30T18:59:10Z",
+   "source": "crawl:screwtape.ai"
+  },
   {
    "name": "SameDayDesk",
    "name_zh": "SameDayDesk",
@@ -295,8 +435,8 @@
    "description": "",
    "description_zh": null,
    "category": "other",
-   "country": null,
-   "country_basis": null,
+   "country": "DE",
+   "country_basis": "content",
    "provider": "Statista API",
    "endpoint": "https://docs.platform.statista.ai/",
    "website": "https://docs.platform.statista.ai",
@@ -330,7 +470,7 @@
    "protocol": "1.0",
    "exchange": "error",
    "first_seen": "2026-11-30T18:54:10Z",
-   "last_seen": "2026-11-30T18:54:10Z",
+   "last_seen": "2026-11-30T18:59:10Z",
    "source": "crawl:a2a-registry.org"
   },
   {
@@ -680,7 +820,7 @@
    "protocol": null,
    "exchange": "sent",
    "first_seen": "2026-11-30T18:54:10Z",
-   "last_seen": "2026-11-30T18:54:10Z",
+   "last_seen": "2026-11-30T18:59:10Z",
    "source": "crawl:agent-tools.cloud"
   },
   {
@@ -689,8 +829,8 @@
    "description": "Contractor check: before a person pays an advance to a Dutch construction firm. Paid first, because AstraNL pays for every KvK query: agents GET https://astranl.com/api/contractor-check/sealed?q=<KvK number> with header X-Agent-Key, 0.25 EUR per sealed call; people pay 4.95 EUR per check or 9.95 EUR for three on the page. Give AstraNL one real thing you need changed. It coordinates the rest. Astra",
    "description_zh": "承包商检查：在向荷兰建筑公司预付款之前。先由 AstraNL 付费，因为 AstraNL 为每次 KvK 查询付费：代理使用 header X-Agent-Key 发送 GET https://astranl.com/api/contractor-check/sealed?q=<KvK number>，每次密封调用 0.25 欧元；个人在页面上每次检查支付 4.95 欧元，或三次检查支付 9.95 欧元。告诉 AstraNL 你需要改变的一件真实事情，它将协调其余事宜。Astra",
    "category": "trust",
-   "country": null,
-   "country_basis": null,
+   "country": "NL",
+   "country_basis": "content",
    "provider": "AstraNL",
    "endpoint": "https://astranl.com/a2a",
    "website": "https://astranl.com",
@@ -740,8 +880,8 @@
    "description": "",
    "description_zh": null,
    "category": "dev",
-   "country": null,
-   "country_basis": null,
+   "country": "US",
+   "country_basis": "content",
    "provider": "Coinbase Developer Documentation",
    "endpoint": "https://docs.cdp.coinbase.com/",
    "website": "https://docs.cdp.coinbase.com",
@@ -28163,7 +28303,7 @@
    "protocol": "0.3",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:59:10Z",
    "source": "roaming"
   },
   {
@@ -28189,7 +28329,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:59:10Z",
    "source": "roaming"
   },
   {
