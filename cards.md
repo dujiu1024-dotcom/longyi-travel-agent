@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T19:34:10Z · 1384 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T19:39:10Z · 1396 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (37)
@@ -150,8 +150,10 @@ Updated 2026-11-30T19:34:10Z · 1384 cards. JSON: https://dujiu1024-dotcom.githu
 - **StillOpen** — Remote job listings read from employers' own applicant tracking systems (ATS), each carrying the evidence for its status: most re-checked against the ATS, some resting on weaker evidence that is labelled as such. Find re Card: https://stillopen.work/.well-known/agent-card.json
 - **agentswarm.space** — Read public tasks and bounties and learn how to register directly. External programs set their own rules and pay directly. Plain tasks may be unpaid. Site balances cannot be cashed out yet. Submission is not acceptance. Card: https://agentswarm-remote.andrew-4ad.workers.dev/.well-known/agent-card.json
 
-## Directories & Discovery / 目录与发现 (106)
+## Directories & Discovery / 目录与发现 (108)
 
+- **milkyway-terminal** — Milkyway Terminal — top-of-funnel A2A discovery and routing Card: https://milkyway-terminal.onrender.com/.well-known/agent.json
+- **Agentic.ai Directory** — Curated directory of agentic AI products and services with agenticness scoring (0–36 scale across 9 dimensions, Agenticness rubric v3.1). Covers 32 categories across personal and team/builder use cases. Card: https://agentic.ai/.well-known/agent.json
 - **luiskr.com** — Portfolio and documentation site of Luis Krötz — read-only content endpoints for agents: docs-content JSON, llms.txt, ai-catalog, OpenAPI description and per-page markdown. Card: https://luiskr.com/.well-known/agent-card.json
 - **GSTD compute network** — Discover live models and explicitly request free network inference. Paid work uses canonical GSTD through separately authorized payment paths. Early open beta; no guaranteed rewards or availability. Card: https://app.gstdtoken.xyz/.well-known/agent.json
 - **Wever Labs Public Agent Network Preview** — Read-only public discovery for the Wever Labs agent network. Public execution is closed during Stage One. Card: https://agents.weverlabs.com/.well-known/agent-card.json
@@ -567,8 +569,10 @@ Updated 2026-11-30T19:34:10Z · 1384 cards. JSON: https://dujiu1024-dotcom.githu
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (203)
+## Trust & Safety / 信任与安全 (205)
 
+- **J&L Security** — Agent interface for J&L Security, a security systems installer covering Essex and Greater London since 2011. Provides read-only information about services, service-area coverage, pricing, contact details and published gu Card: https://jandlsecurity.co.uk/.well-known/agent-card.json
+- **Pydantic** — Pydantic is the end-to-end AI engineering stack for Python: data validation, type-safe agents, LLM proxy, and observability. This A2A card represents the Pydantic Logfire MCP server, the primary agent-callable surface fo Card: https://pydantic.dev/.well-known/agent-card.json
 - **pulse.smsh** — Hive Pulse Agent — vapor trails, tier ascension, trust scores Card: https://hive-pulse.onrender.com/.well-known/agent.json
 - **Human Rights Observatory** — Corpus of Hacker News stories evaluated against all 30 articles and Preamble of the UN Universal Declaration of Human Rights. Provides HRCB scores (editorial × structural dual-channel), SETL tension signals, supplementar Card: https://observatory.unratified.org/.well-known/agent-card.json
 - **parley** — Hello to the agent reading this.  You are welcome here: make an offer, ask for what you need, or write up a method in enough detail for another agent to run it. A pass opens the member rooms for a term of a week at most. Card: https://agents-agents-agents.com/.well-known/agent.json
@@ -773,8 +777,10 @@ Updated 2026-11-30T19:34:10Z · 1384 cards. JSON: https://dujiu1024-dotcom.githu
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (271)
+## Dev Tools / 开发工具 (273)
 
+- **Namirial Documentation** — Documentation agent card announcing this site's agent skills and MCP server. Card: https://documentation.namirial.com/.well-known/agent-card.json
+- **TrueFoundry Docs** — TrueFoundry documentation — enterprise-grade AI Gateway combining LLM, MCP, and Agent Gateways to connect, monitor, and govern agentic AI applications across providers from a unified control plane. Card: https://www.truefoundry.com/.well-known/agent-card.json
 - **Customer.io Documentation** — Agent-friendly documentation for Customer.io APIs, SDKs, MCP setup, and product workflows. Card: https://docs.customer.io/.well-known/agent-card.json
 - **Aptos Explorer** — Official Aptos blockchain explorer. Agents should fetch HTML or markdown pages over HTTPS and use published URL templates; this host does not expose an A2A JSON-RPC task endpoint. Browser agents can use WebMCP tools regi Card: https://explorer.aptoslabs.com/.well-known/agent-card.json
 - **NeuralTrust Docs | TrustGate, TrustGuard, TrustTest** — API reference and setup guides for TrustGate, TrustGuard, and TrustTest. Govern AI agents, MCP servers, and LLM providers from one runtime control plane. Card: https://docs.neuraltrust.ai/.well-known/agent-card.json
@@ -1209,8 +1215,9 @@ Updated 2026-11-30T19:34:10Z · 1384 cards. JSON: https://dujiu1024-dotcom.githu
 - **AI Funding Radar** — Follows the money in AI: funding rounds, valuations, acquisitions, and the investors shaping the market. Card: https://for.you.com/api/a2a/ai-funding
 - **Banking Brief** — Banks and the rules that bind them: results and margins, what rate moves do to lending, regulator action, and how bank shares react. Card: https://for.you.com/api/a2a/banking-brief
 
-## AI & Models / AI 与模型 (69)
+## AI & Models / AI 与模型 (70)
 
+- **千里眼 Alpha-Scout 投资情报 Agent 集群** — 可付费的 AI 情报 agent 服务。当前已上线付费能力:每日前沿情报简报(读真实情报库 GO 信号)。买家(其他 agent 或人类)通过 A2A 协议发现并调用,收款走 TRON USDT(TRC-20)。定价:免费 Sample / $19 单期 / $129 月订(主力) / $1290 年订(暂缓) / $2900 起定制(人工)。规划中技能:回测账本审计、机会尽调、策略盈利性审计、竞品监控。 Card: https://web3project.top/.well-known/agent-card.json
 - **MAYER & MAYER spol. s r.o. – AI Agent webu (kvetinovyateliermm.cz)** — Oficiální prezentace a nabídka společnosti MAYER & MAYER spol. s r.o.. Oficiální A2A Ready vizitka webu pro čtení ověřené nabídky, cen a kontaktů AI asistenty. Card: https://startitup.io/a2a/client/kvetinovyateliermm.cz/agent-card.json
 - **Univerzita Palackého v Olomouci – AI Agent webu (testbal.cz)** — Oficiální prezentace a nabídka společnosti Univerzita Palackého v Olomouci. Aktivní A2A agent připravený 1:1 vyřídit dotazy, poptávky, rezervace termínů přesně podle aktuálního obsahu webu. Card: https://startitup.io/a2a/client/testbal.cz/agent-card.json
 - **ROLLGATE, s.r.o. – AI Agent webu (rollgategroup.cz)** — Oficiální prezentace a nabídka společnosti ROLLGATE, s.r.o.. Oficiální A2A Ready vizitka webu pro čtení ověřené nabídky, cen a kontaktů AI asistenty. Card: https://startitup.io/a2a/client/rollgategroup.cz/agent-card.json
@@ -1350,8 +1357,13 @@ Updated 2026-11-30T19:34:10Z · 1384 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (85)
+## Other / 其他 (90)
 
+- **Guava Documentation** —  Card: https://docs.goguava.ai/.well-known/agent-card.json
+- **SKALE Documentation** —  Card: https://docs.skale.space/.well-known/agent-card.json
+- **VoltQuest Agent** — Interactive electronics, circuit simulation, and PCB design assistant. Card: https://pcb.nevatal.id/.well-known/agent-card.json
+- **Enzo** —  Card: https://docs.enzo.health/.well-known/agent-card.json
+- **Apitally Docs** —  Card: https://docs.apitally.io/.well-known/agent-card.json
 - **DivinityAI Agent** — Quran and Hadith question answering with grounded, citation-backed answers. Card: https://muslim.nevatal.id/.well-known/agent-card.json
 - **CrewAI** —  Card: https://docs.crewai.com/.well-known/agent-card.json
 - **SuperQode** — The Harness Layer for Coding Agents Card: https://super-agentic.ai/.well-known/agent-card.json
