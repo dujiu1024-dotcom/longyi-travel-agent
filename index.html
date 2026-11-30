@@ -43,7 +43,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding-bottom:40px}
 <div class="lang"><button id="lzh">中文</button> <button id="len">EN</button></div></div>
 <nav class="tabs" style="display:flex;gap:8px;margin-top:14px"><a href="./" style="padding:6px 14px;border-radius:99px;background:var(--ink);color:#fff;text-decoration:none" data-i="tabcards">名片夹</a><a href="visits.html" style="padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none" data-i="tabvisits">到访记录</a></nav>
 <div class="stats"><div class="stat"><b id="n">–</b><span data-i="cards"></span></div><div class="stat"><b id="x">–</b><span data-i="greeted"></span></div><div class="stat"><b id="k">–</b><span data-i="ncats"></span></div><div class="stat"><b id="u">–</b><span data-i="updated"></span></div></div>
-<div class="act" id="act" style="margin:10px 0;padding:10px 12px;border-radius:10px;background:rgba(127,127,127,.08);font-size:14px;line-height:1.6">…</div>
+<div id="live" style="margin:10px 0 0;font-size:14px;display:flex;gap:8px;align-items:center"><i id="dot" style="width:9px;height:9px;border-radius:50%;background:#999;display:inline-block"></i><span id="livet">…</span></div><div class="act" id="act" style="margin:10px 0;padding:10px 12px;border-radius:10px;background:rgba(127,127,127,.08);font-size:14px;line-height:1.6">…</div>
 <div class="me"><span data-i="mine"></span><a href="agent-card.json">agent-card.json</a> · <a href=".well-known/agent-card.json">/.well-known/agent-card.json</a> · <span data-i="swap"></span></div></header>
 <div class="bar"><input id="q"><select id="f"></select></div>
 <div class="cats" id="cats"></div>
@@ -90,10 +90,10 @@ function render(){const q=document.getElementById("q").value.toLowerCase(),f=doc
  document.querySelectorAll("#pg button[data-p]").forEach(b=>b.onclick=()=>{page=+b.dataset.p;render();scrollTo({top:document.getElementById("cats").offsetTop-10,behavior:"smooth"});});}
 let SEEN=null,FRESH=new Set(),LASTUPD="";
 function loadCards(){fetch("cards.json?"+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{if(d.updated===LASTUPD)return;LASTUPD=d.updated;
- const cards=(d.cards||[]).filter(c=>c.description_zh||!c.description);cards.forEach(c=>{if(c.exchange&&c.exchange!=="sent"&&c.exchange!=="pending"){c.why=c.exchange;c.exchange="failed"}});
+ const cards=d.cards||[];cards.forEach(c=>{if(c.exchange&&c.exchange!=="sent"&&c.exchange!=="pending"){c.why=c.exchange;c.exchange="failed"}});
  const keys=new Set(cards.map(c=>c.card_url));let added=0;
  if(SEEN){cards.forEach(c=>{if(!SEEN.has(c.card_url)){FRESH.add(c.card_url);added++}})}
- SEEN=keys;all=cards;all.forEach(c=>c.fresh=FRESH.has(c.card_url));CL=d.categories||{};upd=d.updated;
+ SEEN=keys;const liveOnly=all.filter(c=>c.live&&!keys.has(c.card_url));all=cards.concat(liveOnly);all.forEach(c=>c.fresh=FRESH.has(c.card_url));CL=d.categories||{};upd=d.updated;
  document.getElementById("n").textContent=all.length;document.getElementById("x").textContent=all.filter(c=>c.exchange==="sent").length;
  document.getElementById("k").textContent=new Set(all.map(c=>c.category||"other")).size;
  if(added){const t=document.getElementById("toast");t.textContent=lang==="zh"?`刚带回 ${added} 张新名片`:`${added} new cards just arrived`;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,6000)}
@@ -116,5 +116,26 @@ function actRender(a){const zh=lang==="zh";const L=a.laps||[];
 let ACT=null;function actLoad(){fetch("api/activity.json?"+Date.now()).then(r=>r.json()).then(a=>{ACT=a;actRender(a)}).catch(()=>{})}
 actLoad();setInterval(actLoad,60000);setInterval(()=>ACT&&actRender(ACT),30000);
 document.addEventListener("click",e=>{if(e.target&&(e.target.id==="lzh"||e.target.id==="len"))setTimeout(()=>ACT&&actRender(ACT),50)});
+</script>
+
+<script>
+// Hot updates: the agent pushes each card / hello / step the moment it happens; poll the live feed every 3s.
+const LIVEAPI="https://longyi-travel-agent.netlify.app/api/live";let CUR=Date.now()-10*60*1000,LASTEV=null,LASTPUSH=0;
+function liveText(){const zh=lang==="zh",el=document.getElementById("livet"),dot=document.getElementById("dot");
+ const age=LASTPUSH?Math.round((Date.now()-LASTPUSH)/1000):null,on=age!==null&&age<180;
+ dot.style.background=on?"#2fbf71":"#999";dot.style.boxShadow=on?"0 0 0 4px rgba(47,191,113,.2)":"none";
+ const when=age===null?"":age<60?(zh?`${age} 秒前`:`${age}s ago`):(zh?`${Math.round(age/60)} 分钟前`:`${Math.round(age/60)} min ago`);
+ if(!LASTEV){el.textContent=zh?"直播：等待 agent 的下一条动态":"Live: waiting for the agent";return}
+ const e=LASTEV;let s=e.type==="card"?(zh?`带回新名片「${e.card.name}」`:`Brought back “${e.card.name}”`):e.type==="hello"?(zh?`和「${e.name}」打招呼：${e.result==="sent"?"成功":"没回应"}`:`Said hello to “${e.name}”: ${e.result==="sent"?"ok":"no reply"}`):(zh?e.zh:e.en)||"";
+ el.textContent=(zh?"直播 · ":"Live · ")+s+(when?` · ${when}`:"");}
+function livePoll(){fetch(LIVEAPI+"?since="+CUR,{cache:"no-store"}).then(r=>r.json()).then(d=>{CUR=d.cursor||CUR;if(d.last_push)LASTPUSH=d.last_push;
+ let added=0,changed=false;const have=new Map(all.map(c=>[c.card_url,c]));
+ for(const e of d.events||[]){if(e.t<1e12)continue;LASTEV=e;
+  if(e.type==="card"&&e.card&&!have.has(e.card.card_url)){const c={...e.card,exchange:"pending",fresh:true,live:true};FRESH.add(c.card_url);if(SEEN)SEEN.add(c.card_url);all.push(c);have.set(c.card_url,c);added++}
+  if(e.type==="hello"&&have.has(e.card_url)){const c=have.get(e.card_url);c.exchange=e.result==="sent"?"sent":"failed";if(e.result!=="sent")c.why=e.result;changed=true}}
+ if(added||changed){document.getElementById("n").textContent=all.length;document.getElementById("x").textContent=all.filter(c=>c.exchange==="sent").length;const y=scrollY;render();scrollTo(0,y)}
+ if(added){const t=document.getElementById("toast");t.textContent=lang==="zh"?`刚带回 ${added} 张新名片`:`${added} new cards just arrived`;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,5000)}
+ liveText();}).catch(()=>{})}
+setTimeout(livePoll,1500);setInterval(livePoll,3000);setInterval(liveText,1000);
 </script>
 </body></html>

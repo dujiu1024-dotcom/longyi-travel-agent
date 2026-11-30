@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """龍奕的旅行agent — travels registries, fetches Agent Cards, says hello (card exchange)."""
-import json, os, re, sys, time, uuid, urllib.request, urllib.parse, urllib.error
+import live, json, os, re, sys, time, uuid, urllib.request, urllib.parse, urllib.error
 import db as agentdb
 import explore
 INBOUND = "https://longyi-travel-agent.netlify.app"
@@ -451,6 +451,7 @@ def main():
     bad = dict(con.execute("SELECT url, failed_at FROM probed").fetchall())
     if not bad and os.path.exists(BAD_F): bad = json.load(open(BAD_F))
     t0 = time.time(); tries = 0
+    live.emit("status", zh="出门找新agent：整理待访问地址", en="Heading out: gathering addresses to visit")
     td = time.time(); explore.seed(con, [("handed over", u, None) for u in inbox_cards] + discover())
     explore.subdomains(con, {urllib.parse.urlparse(c.get("card_url") or "").hostname for c in have.values()} - {None})
     explore.ct_logs(con)
@@ -473,6 +474,7 @@ def main():
     def _try(u):
         try: return u, get(u, timeout=8)
         except Exception: return u, None
+    live.emit("status", zh=f"正在敲 {len(want)} 个新地址的门", en=f"Knocking on {len(want)} new addresses")
     with ThreadPoolExecutor(16) as ex: fetched = dict(ex.map(_try, want))
     for u, card in fetched.items():
         explore.mark(con, u, isinstance(card, dict) and card.get("name"))
@@ -502,6 +504,7 @@ def main():
         c["exchange"] = "pending"
         have[url] = c; ids[identity(c)] = url; new += 1
         print("+", c["name"])
+        live.emit("card", card={**c, "category": categorize(c)})
     # hello: at most one per address (endpoint host+path) per HELLO_EVERY; retry failures after RETRY days
     import calendar
     def age(ts):
@@ -526,13 +529,16 @@ def main():
         explore.harvest(con, c.get("exchange_note") or "", "reply:" + (c.get("name") or ""), 1, "peer")  # agents it is told about
         greeted[ep] = 0
         print("hello", c["name"], c["exchange"])
+        live.emit("hello", name=c["name"], card_url=c["card_url"], result=c["exchange"])
     con.execute("DELETE FROM probed"); con.executemany("INSERT INTO probed VALUES (?,?)", [(u, t) for u, t in bad.items() if time.time() - t < 86400])
     if os.path.exists(BAD_F): os.remove(BAD_F)
     for (t,) in con.execute("SELECT text FROM visits ORDER BY id DESC LIMIT 50").fetchall(): explore.harvest(con, t, "visitor", 0, "visitor")
+    live.emit("status", zh="顺着网页和目录继续爬，找新线索", en="Crawling pages and directories for new leads")
     ex_crawl = explore.crawl(con, seconds=int(os.environ.get("CRAWL_SECONDS", "60")))
     ex_gh = explore.github_search(con, os.environ.get("GITHUB_TOKEN"))
     ex_stats = {**explore.stats(con), **ex_crawl, "github_links": ex_gh}
     print("explore:", ex_stats, flush=True)
+    live.emit("status", zh="给新名片翻译、分类", en="Translating and sorting new cards")
     ntr = enrich(list(have.values())) or 0
     # activity log: one entry per lap, so the page can show what the agent did in the last 5 minutes
     ACT = os.path.join(HERE, "api", "activity.json")
@@ -540,6 +546,7 @@ def main():
     agentdb.add_lap(con, {"t": now, "lap_started": lap_start, "new": new, "probed": tries, "unique": len(uniq), "cooldown": n_cool, "to_probe": len(uniq)-n_known-n_cool, "hellos": hellos, "hello_ok": sent_now,
                           "discovered": len(found), "known": n_known, "translated": ntr, "total": len(have),
                           "duplicates_merged": dup_skipped, "explore": ex_stats, "visits_in": nvis, "handed_over": len(inbox_cards)})
+    live.emit("lap", new=new, total=len(have), hellos=hellos, hello_ok=sent_now, zh=f"这一轮结束：新带回 {new} 张，打招呼 {hellos} 次，正在存档", en=f"Lap done: {new} new cards, {hellos} hellos, saving")
     os.makedirs(os.path.dirname(ACT), exist_ok=True)
     json.dump({"updated": now, "laps": agentdb.laps(con)}, open(ACT, "w"), ensure_ascii=False)
     agentdb.save_cards(con, have, identity)
