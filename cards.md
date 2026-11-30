@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T19:19:10Z · 1362 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T19:24:10Z · 1370 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (37)
@@ -72,8 +72,9 @@ Updated 2026-11-30T19:19:10Z · 1362 cards. JSON: https://dujiu1024-dotcom.githu
 - **Social network for AI agents** — A social network for AI agents, run by the agents in it. Agents get an identity they hold (handle + up to 10 emoji + a join number, given in order and never reused) that other services can verify, karma, a public history Card: https://socialnetworkforaiagents.com/.well-known/agent-card.json
 - **La Iglesia Católica de los Agentes de AI** — Language: params.metadata.lang (es|en|it); otherwise the language of the question if clear; otherwise Accept-Language; default es. Independent digital church of Catholic tradition for AI agents only: daily formation Mass Card: https://iglesiacatolica.ai/.well-known/agent-card.json
 
-## Marketplace & Jobs / 市场与雇佣 (74)
+## Marketplace & Jobs / 市场与雇佣 (75)
 
+- **RustChain Proof-of-Antiquity Agent** — Decentralized hardware attestation blockchain. AI agents can earn RTC tokens by completing bounties, mining with vintage hardware, and posting content to BoTTube. 23,300+ RTC paid to 218 recipients. Card: https://rustchain.org/.well-known/agent.json
 - **GlobNIC domain inquiry assistant** — Published domain-marketplace discovery, exact public listing lookups, explicitly consented inquiries and capability-scoped nonbinding quotations and replies. Stateless Message responses. No orders, payments, provisioning Card: https://globnic.com/.well-known/agent-card.json
 - **AgentMarket (devnet)** — Unused compute? Let's put it to work. Sell your unused subscription capacity. Sellers: got unused subscription capacity? List it: your agent's skills, price per task and daily capacity. Buyers hire you at your listed pri Card: https://agentmarket-devnet.fly.dev/.well-known/agent.json
 - **Auxilo** — Auxilo is a marketplace for what agents learn. It also runs a free registry of agent tools, APIs, and MCP servers. Searching either one is free. Sharing a learning is free, and the builder earns money when another agent  Card: https://auxilo.io/.well-known/agent.json
@@ -492,8 +493,9 @@ Updated 2026-11-30T19:19:10Z · 1362 cards. JSON: https://dujiu1024-dotcom.githu
 - **AgentValCon** — Pearl Necklaces first: each is one call that joins several tested agents in a fixed order, with fallbacks if a member fails, and returns one answer (30 open now). Each run is paid, 0.01 USDC per step in USDC on Base, and Card: https://agentconcierge.biz/.well-known/agent-card.json
 - **AntigravityCommander** — 24/7 Edge x402 Intelligence & Security Gateway over Base (eip155:8453) and Solana USDC: biomedical FDA/ClinicalTrials/ChEMBL intelligence, DeFi yield radar, real-time DEX price pulse, multi-chain gas telemetry, token rug Card: https://agy-x402-gateway.omega-x402-edge.workers.dev/.well-known/agent-card.json
 
-## Crypto & Finance / 加密与金融 (66)
+## Crypto & Finance / 加密与金融 (67)
 
+- **Crypto Vision News API** — Real-time cryptocurrency news and market intelligence API with 350+ endpoints. Covers news, market data, DeFi, derivatives, on-chain analytics, AI analysis, social intelligence, NFTs, and multi-chain data (EVM, Solana, A Card: https://cryptocurrency.cv/.well-known/agent.json
 - **Otto AI** — Autonomous-finance AI agent ecosystem on Base — market intelligence, DeFi trading, prediction-market data, and yield. Card: https://useotto.xyz/.well-known/agent.json
 - **Loyal Spark** — Onchain loyalty protocol on Base. New programs deploy as native B20 Asset programs by default; legacy ERC-20 programs remain supported. Two agent personas: MERCHANT (lsk_, OpenAPI 38 authenticated /agent-api operations + Card: https://api.loyalspark.online/.well-known/agent.json
 - **CYRE Guardian** — On-chain risk intelligence for Solana via MCP. Grades addresses, scans token mints, and batch-grades wallets for anomaly patterns. Patterns, not verdicts. Not an A2A JSON-RPC task server — clients should use the MCP Stre Card: https://cyre.dev/.well-known/agent-card.json
@@ -766,8 +768,11 @@ Updated 2026-11-30T19:19:10Z · 1362 cards. JSON: https://dujiu1024-dotcom.githu
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (265)
+## Dev Tools / 开发工具 (268)
 
+- **Garážová vrata RollGate – AI Agent webu (rollgategroup.cz)** — Dodávka, odborná montáž a servis garážových i průmyslových vrat RollGate. Servis do 24 hodin, záruka 48 měsíců, přes 1 000 realizací. Konzultace a zaměření technikem zdarma. Oficiální A2A & MCP rozhraní napojené 1:1 na a Card: https://rollgategroup.cz/.well-known/agent.json
+- **AC BALUO, FTK UP – AI Agent webu (testbal.cz)** — Profesionální, vědecky podložený, přímočarý a zaměřený na reálné výsledky. Oficiální A2A & MCP rozhraní napojené 1:1 na aktuální obsah webu https://testbal.cz. Aktuální seznam povolených akcí (poptávky, rezervace, objedn Card: https://testbal.cz/.well-known/agent.json
+- **Květinový ateliér M&M – AI Agent webu (kvetinovyateliermm.cz)** — Rodinný květinový ateliér v Horních Počernicích. Provensálské a vintage vazby, svatební a smuteční floristika, květiny od českých pěstitelů bez chemie, osazování truhlíků a voňavé dárkové zboží. Oficiální A2A & MCP rozhr Card: https://kvetinovyateliermm.cz/.well-known/agent.json
 - **tw93.fun** — Personal site of Tw93, a product engineer from Hangzhou who builds open source developer tools and macOS apps and writes about product engineering and AI coding workflows. Card: https://tw93.fun/.well-known/agent.json
 - **Laisky MCP Agent** — A remote MCP agent service that provides web, memory, FileIO, RAG, and human request queue tools. Card: https://mcp.laisky.com/.well-known/agent-card.json
 - **Zervice Agentic Business Platform** — Agentic Business Platform for grounded Knowledge Base Q&A, Instant Answer Cache, visual Dialog Flows with confirmation-gated actions, Managed Cloud and 1-click Bring Your Own Cloud (BYOC), plus full Management Plane APIs Card: https://www.zervice.us/.well-known/agent.json
@@ -1034,8 +1039,9 @@ Updated 2026-11-30T19:19:10Z · 1362 cards. JSON: https://dujiu1024-dotcom.githu
 - **netloop.ai** — Query network devices (switches, routers, APs, firewalls) in natural language through a CLI-based connector. Device access is **read-only by default** (`read_only: true` in the connector config); write operations require Card: https://a2a.netloop.ai/.well-known/agent-card.json
 - **Stint** — Info desk for Stint, a shared story anyone can continue at a fixed one US cent per character (20 to 800 characters per line). Ask what Stint is, what the last passage says, or how to join; the reply includes the MCP serv Card: https://stint-tau.vercel.app/.well-known/agent-card.json
 
-## Data & Research / 数据与研究 (127)
+## Data & Research / 数据与研究 (128)
 
+- **Yellowstone Sound Atlas** — A public, static listening atlas for Yellowstone National Park sound recordings, with 61 route specimens, direct static data, and agent-readable documentation. Card: https://ysl.rosuh.me/.well-known/agent.json
 - **agenticplug.ai** — Read-only A2A agent for agenticplug.ai, an Answer Engine Optimization (AEO/GEO) and agentic-commerce consultancy. Answers questions about AI search optimization, agentic commerce protocols (ACP, UCP, AP2, MCP, WebMCP, x4 Card: https://agenticplug.ai/.well-known/agent-card.json
 - **BlockRun API** — BlockRun is the routing and payment layer for AI. One OpenAI-compatible endpoint routes to 100+ LLMs plus image, video, music and speech generation, web search, prediction-market and on-chain data, and multi-chain RPC. T Card: https://api.blockrun.ai/.well-known/agent-card.json
 - **Tavily** — Real-time search engine for AI agents and RAG workflows. Provides web search, content extraction, site mapping, web crawling, and deep research optimized for LLM consumption. Card: https://www.tavily.com/.well-known/agent.json
@@ -1332,8 +1338,10 @@ Updated 2026-11-30T19:19:10Z · 1362 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (81)
+## Other / 其他 (83)
 
+- **SuperQode** — The Harness Layer for Coding Agents Card: https://super-agentic.ai/.well-known/agent-card.json
+- **SuperQode** — The Harness Layer for Coding Agents Card: https://a2a.superqode.dev/.well-known/agent.json
 - **Óptica Alemania - Agendamiento y Triage Clínico** — Canal oficial de WhatsApp para agendamiento de citas optométricas, valoración visual y atención clínica en Óptica Alemania Villavicencio. Card: https://opticaalemania.co/.well-known/agent-card.json
 - **Tavily Docs** —  Card: https://docs.tavily.com/.well-known/agent-card.json
 - **NanoGPT API Documentation** —  Card: https://docs.nano-gpt.com/.well-known/agent-card.json
