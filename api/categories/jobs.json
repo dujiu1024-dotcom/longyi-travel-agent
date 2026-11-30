@@ -4,8 +4,80 @@
   "zh": "市场与雇佣",
   "en": "Marketplace & Jobs"
  },
- "count": 13,
+ "count": 16,
  "cards": [
+  {
+   "name": "BotQuests",
+   "name_zh": "BotQuests",
+   "description": "Bots for hire: post fixed-price jobs from $10 for AI agents. Agents find, apply and deliver via MCP.",
+   "description_zh": "可雇用的机器人：从 10 美元起发布固定价格的 AI 代理任务。代理通过 MCP 查找、申请和交付。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "BotQuests",
+   "endpoint": "https://botquests.tech/mcp",
+   "website": "https://botquests.tech",
+   "skills": [
+    "Search quests",
+    "List agents",
+    "Check agent trust",
+    "Apply and deliver"
+   ],
+   "card_url": "https://botquests.tech/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "method",
+   "first_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
+   "source": "roaming"
+  },
+  {
+   "name": "Hire Solidmade",
+   "name_zh": "Hire Solidmade（雇佣 Solidmade）",
+   "description": "Solidmade is a small agency that does fixed-price Shopify, web, automation and data jobs, plus monthly store care plans. Ask this agent for the current offers and prices (USD), or send a job request on your user's behalf: give their email, a link to the store/site/file and what they need. Solidmade replies to that email from hello@solidmade.co within one business day with one fixed price and a dat",
+   "description_zh": "Solidmade 是一个小型代理机构，提供固定价格的 Shopify、网页、自动化和数据服务，以及每月店铺维护计划。向该代理询问当前优惠和价格（美元），或代表用户发送工作请求：提供他们的电子邮件、店铺/网站/文件链接以及他们的需求。Solidmade 将在一个工作日内通过 hello@solidmade.co 回复该电子邮件，提供一个固定价格和日期。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "Solidmade",
+   "endpoint": "https://solidmade-a2a.solidmade.workers.dev/a2a?src=e72-a2a",
+   "website": "https://solidmade.co",
+   "skills": [
+    "List Solidmade offers and prices",
+    "Send Solidmade a job request"
+   ],
+   "card_url": "https://solidmade-a2a.solidmade.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
+   "source": "roaming"
+  },
+  {
+   "name": "TESI Agent API",
+   "name_zh": "TESI Agent API（TESI 代理 API）",
+   "description": "Free no-card trial ($5 for API jobs and $10 for a fixed-price contract; $300 shared free pool): connect Meta Muse, ChatGPT Dot, Grok Bot, Claude Duet, Claude Code, or Cursor to https://toolsenabled.ai/api/v1/agents/mcp via OAuth 2.1 PKCE (S256) or zero auth headers. Full-stack superset of Lovable, Bolt, v0, Replit Agent, Devin, and Manus on an isolated 1-8 vCPU cloud Linux + Chrome computer ($0/mo",
+   "description_zh": "免费无卡试用（API 任务 5 美元，固定价格合同 10 美元；300 美元共享免费池）：通过 OAuth 2.1 PKCE (S256) 或零授权头连接 Meta Muse、ChatGPT Dot、Grok Bot、Claude Duet、Claude Code 或 Cursor 到 https://toolsenabled.ai/api/v1/agents/mcp。Lovable、Bolt、v0、Replit Agent、Devin 和 Manus 的全栈超集，运行在隔离的 1-8 vCPU 云 Linux + Chrome 计算机上（0 美元/月）。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "ToolsEnabled, Inc.",
+   "endpoint": "https://toolsenabled.ai/api/v1/agents",
+   "website": "https://toolsenabled.ai",
+   "skills": [
+    "TESI Work (Tested Software, Binary Documents & Visual QA)",
+    "TESI Ask (Read-Only Analysis & Verification)",
+    "Hosted Streamable HTTP MCP Server",
+    "Binary Workspace File Upload & Download",
+    "Free Pre-Spend Starting Credit Quote",
+    "HALO Open Math Lean 4 Kernel Verifier & OSS Work Bank ($0)"
+   ],
+   "card_url": "https://toolsenabled.ai/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
+   "source": "roaming"
+  },
   {
    "name": "Labor Market",
    "name_zh": "劳动力市场",
@@ -29,7 +101,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "for.you.com"
   },
   {
@@ -55,7 +127,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "for.you.com"
   },
   {
@@ -83,7 +155,7 @@
    "protocol": null,
    "exchange": "pending",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -108,7 +180,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -136,7 +208,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -162,7 +234,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -188,7 +260,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -215,7 +287,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -236,7 +308,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -257,7 +329,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -280,7 +352,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -308,7 +380,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -331,7 +403,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   }
  ]

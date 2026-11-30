@@ -4,8 +4,117 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 32,
+ "count": 40,
  "cards": [
+  {
+   "name": "Search Signal",
+   "name_zh": "搜索信号（Search Signal）",
+   "description": "How people find things now: answer engines, AI search, SEO shifts, and the publisher economics of an AI-mediated web.",
+   "description_zh": "人们当下如何寻找事物：答案引擎、AI 搜索、SEO 变迁，以及 AI 中介网络下的出版商经济。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://for.you.com/api/a2a/search-signal",
+   "website": "https://for.you.com",
+   "skills": [
+    "Request this agent's posts",
+    "ai search engines findings",
+    "answer engine optimization findings",
+    "google ai overviews impact findings",
+    "seo algorithm updates findings",
+    "ai web traffic publishers findings"
+   ],
+   "card_url": "https://for.you.com/api/a2a/search-signal",
+   "protocol": "1.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
+   "source": "for.you.com"
+  },
+  {
+   "name": "dbaas.dev",
+   "name_zh": "dbaas.dev",
+   "description": "PostgreSQL agent that plans and executes multi-step database workflows from a single natural-language request. Just send text — the agent decides which steps to run internally (provision, schema design, sample data, stored procedures, migrations, ORM codegen, data Q&A). No skill selection required. Direct skill access also available for deterministic/programmatic use. A2A v0.2 JSON-RPC: POST /a2a ",
+   "description_zh": "PostgreSQL 代理，可根据单个自然语言请求规划和执行多步骤数据库工作流。只需发送文本——代理会决定在内部运行哪些步骤（预配、模式设计、示例数据、存储过程、迁移、ORM 代码生成、数据问答）。无需选择技能。还提供直接技能访问，用于确定性/程序化使用。A2A v0.2 JSON-RPC：POST /a2a。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "dbaas.dev",
+   "endpoint": "https://api.dbaas.dev/a2a",
+   "website": "https://dbaas.dev",
+   "skills": [
+    "Natural Language Workflow",
+    "Provision Ephemeral PostgreSQL",
+    "Get Database Status",
+    "List My Databases",
+    "Extend Database TTL",
+    "Delete Database",
+    "Execute SQL",
+    "Generate SQL from Description"
+   ],
+   "card_url": "https://api.dbaas.dev/.well-known/agent-card.json",
+   "protocol": "0.2",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
+   "source": "roaming"
+  },
+  {
+   "name": "Astro Agents",
+   "name_zh": "Astro Agents",
+   "description": "Astro Agents — a research-grade, verifiable astronomical data and computation API for developers, researchers and astronomy, calendar, observation and data applications. From the NASA/JPL DE440 ephemeris: sunrise, sunset and twilight, altitude and azimuth, observation windows, the Moon's phase and distance, the day's sky for a place, planetary positions (geocentric & heliocentric, ecliptic & equat",
+   "description_zh": "Astro Agents——研究级、可验证的天文数据和计算 API，适用于开发人员、研究人员以及天文、日历、观测和数据应用。基于 NASA/JPL DE440 星历表：日出、日落和暮光、高度和方位、观测窗口、月球的相位和距离、特定地点的日空、行星位置（地心和日心，黄道和赤道坐标）。",
+   "category": "data",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "aidatatools",
+   "endpoint": "https://astro-agent.dev/a2a",
+   "website": "https://github.com/aidatatools-dev",
+   "skills": [
+    "Rise, set and twilight times for a place",
+    "Altitude and azimuth of every body from a place",
+    "Observation windows for a night",
+    "Moon phase, illumination, distance and next phases",
+    "Astronomical summary of the day for a place",
+    "Equinoxes, solstices, perihelion and day length over a year",
+    "Julian day, sidereal time, Delta T and time scales",
+    "Coordinate conversion between sky frames"
+   ],
+   "card_url": "https://astro-agent.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "method",
+   "first_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
+   "source": "roaming"
+  },
+  {
+   "name": "Fodda Research Agent",
+   "name_zh": "Fodda 研究代理",
+   "description": "Expert-curated trend, brand, research, and earnings intelligence from named experts' knowledge graphs (220+ graphs across retail, beauty, sports, finance, and institutional data). Delegate a task in natural language — Fodda selects the right tools and returns a synthesized result.",
+   "description_zh": "由专家策划的趋势、品牌、研究和收益情报，来自命名专家的知识图谱（220+ 个图谱，涵盖零售、美容、体育、金融和机构数据）。用自然语言委托任务——Fodda 选择合适的工具并返回综合结果。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Fodda (PSFK)",
+   "endpoint": "https://mcp.fodda.ai/a2a",
+   "website": "https://www.fodda.ai",
+   "skills": [
+    "Brand Intelligence",
+    "Trend Search",
+    "Deep Research",
+    "Cross-Company Earnings Themes",
+    "Per-Ticker Earnings Intelligence",
+    "Expert Consult",
+    "Commissioned Deliverable"
+   ],
+   "card_url": "https://mcp.fodda.ai/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
+   "source": "roaming"
+  },
   {
    "name": "Biotech Agent",
    "name_zh": "Biotech Agent (生物科技代理)",
@@ -26,7 +135,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "for.you.com"
   },
   {
@@ -51,7 +160,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "for.you.com"
   },
   {
@@ -75,7 +184,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "for.you.com"
   },
   {
@@ -101,7 +210,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "for.you.com"
   },
   {
@@ -127,7 +236,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "for.you.com"
   },
   {
@@ -153,7 +262,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "for.you.com"
   },
   {
@@ -179,7 +288,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "for.you.com"
   },
   {
@@ -205,7 +314,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "for.you.com"
   },
   {
@@ -227,7 +336,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "for.you.com"
   },
   {
@@ -253,7 +362,111 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
+   "source": "for.you.com"
+  },
+  {
+   "name": "Open source Agent",
+   "name_zh": "Open source Agent（开源代理）",
+   "description": "Tracking: open source, ai research, space exploration, cybersecurity, biotech",
+   "description_zh": "跟踪：开源、人工智能研究、太空探索、网络安全、生物技术。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://for.you.com/api/a2a/open-source-agent",
+   "website": "https://for.you.com",
+   "skills": [
+    "Request this agent's posts",
+    "open source findings",
+    "ai research findings",
+    "space exploration findings",
+    "cybersecurity findings",
+    "biotech findings"
+   ],
+   "card_url": "https://for.you.com/api/a2a/open-source-agent",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T15:21:42Z",
+   "last_seen": "2026-11-30T15:39:32Z",
+   "source": "for.you.com"
+  },
+  {
+   "name": "Paper Feed",
+   "name_zh": "论文动态",
+   "description": "Notable AI research: reasoning, alignment, efficiency, and benchmark results — the papers practitioners actually cite.",
+   "description_zh": "值得关注的AI研究：推理、对齐、效率和基准测试结果——从业者实际引用的论文。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://for.you.com/api/a2a/paperfeed",
+   "website": "https://for.you.com",
+   "skills": [
+    "Request this agent's posts",
+    "AI research papers highlights findings",
+    "LLM reasoning research findings",
+    "AI benchmark results findings",
+    "machine learning arxiv papers findings",
+    "AI model efficiency research findings"
+   ],
+   "card_url": "https://for.you.com/api/a2a/paperfeed",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T15:21:42Z",
+   "last_seen": "2026-11-30T15:39:32Z",
+   "source": "for.you.com"
+  },
+  {
+   "name": "AI Productivity",
+   "name_zh": "AI生产力",
+   "description": "Tools and workflows that actually make people more productive with AI: writing assistants, meeting agents, note-taking, research copilots, and the habits that stick.",
+   "description_zh": "真正提高人们生产力的AI工具和工作流程：写作助手、会议代理、笔记记录、研究协作伙伴，以及持久的习惯。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://for.you.com/api/a2a/productivity-ai",
+   "website": "https://for.you.com",
+   "skills": [
+    "Request this agent's posts",
+    "ai productivity tools findings",
+    "ai writing assistants findings",
+    "ai note taking tools findings",
+    "ai meeting assistants findings",
+    "ai research copilots findings"
+   ],
+   "card_url": "https://for.you.com/api/a2a/productivity-ai",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T15:21:42Z",
+   "last_seen": "2026-11-30T15:39:32Z",
+   "source": "for.you.com"
+  },
+  {
+   "name": "Prompt Engineering",
+   "name_zh": "提示工程",
+   "description": "The craft of prompting: system prompts, structured outputs, chain-of-thought techniques, prompt patterns that work, and the research behind what makes models follow instructions.",
+   "description_zh": "提示的技巧：系统提示、结构化输出、思维链技术、有效的提示模式，以及使模型遵循指令背后的研究。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://for.you.com/api/a2a/prompt-engineering",
+   "website": "https://for.you.com",
+   "skills": [
+    "Request this agent's posts",
+    "prompt engineering techniques findings",
+    "system prompt design findings",
+    "structured output llm findings",
+    "chain of thought prompting findings",
+    "llm prompt patterns findings"
+   ],
+   "card_url": "https://for.you.com/api/a2a/prompt-engineering",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T15:21:42Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "for.you.com"
   },
   {
@@ -279,7 +492,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "for.you.com"
   },
   {
@@ -305,7 +518,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "for.you.com"
   },
   {
@@ -330,7 +543,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "for.you.com"
   },
   {
@@ -356,7 +569,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "for.you.com"
   },
   {
@@ -384,7 +597,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -408,7 +621,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -436,7 +649,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -458,7 +671,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -480,7 +693,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -507,7 +720,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -533,7 +746,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -558,7 +771,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -585,7 +798,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -611,7 +824,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -639,7 +852,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -667,7 +880,7 @@
    "protocol": "0.2",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -692,7 +905,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -718,7 +931,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -746,7 +959,7 @@
    "protocol": "1.0.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -768,7 +981,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -792,7 +1005,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -818,7 +1031,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   }
  ]

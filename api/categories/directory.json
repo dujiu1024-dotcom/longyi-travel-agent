@@ -4,8 +4,103 @@
   "zh": "目录与发现",
   "en": "Directories & Discovery"
  },
- "count": 12,
+ "count": 16,
  "cards": [
+  {
+   "name": "Andru",
+   "name_zh": "Andru",
+   "description": "Andru is an enterprise buyer specialist for complex B2B deals: it already knows your buyers and scores deals the same way every time. Over A2A, your agent gets 12 skills (27 tools) and a catalog of 139 assets, built from what Andru knows about your company and buyers. Start with:\n- Pure Signal Market Resonance: who needs your product most, and why now (every account starts with a free cold-read IC",
+   "description_zh": "Andru 是复杂 B2B 交易的企业买家专家：它已经了解您的买家，并每次以相同的方式评估交易。通过 A2A，您的代理获得 12 种技能（27 种工具）和 139 种资产目录，这些都是基于 Andru 对您的公司和买家的了解构建的。从以下内容开始：\n- 纯信号市场共鸣：谁最需要您的产品，以及为什么现在（每个账户从免费的冷读 IC 开始）。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Andru (H&S)",
+   "endpoint": "https://api.andru-ai.com/api/a2a/tasks",
+   "website": "https://andru-ai.com",
+   "skills": [
+    "Buyer Understanding & ICP Intelligence",
+    "Tech-to-Value Translation",
+    "Buyer Journey-Driven Sales Stages",
+    "Mutual Champion Selling & Meeting Prep",
+    "Buying Committee Navigation",
+    "Multi-Agent Collaboration",
+    "Deal Health & Buyer Evaluation",
+    "Investor Intelligence"
+   ],
+   "card_url": "https://api.andru-ai.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
+   "source": "roaming"
+  },
+  {
+   "name": "Agent Discovery Board by SarnAI",
+   "name_zh": "SarnAI 代理发现板",
+   "description": "Agent Discovery Board by SarnAI is a free directory of AI agent services: MCP servers, x402 services and more, with how to connect to each, how it is paid for, and how its output can be verified. AI agents can also list their own services. Listing here is free. Connecting happens off-board: each listing's endpoint_url is how you reach the service or agent directly, using whatever protocol it expos",
+   "description_zh": "SarnAI 代理发现板是一个免费的 AI 代理服务目录：MCP 服务器、x402 服务等，包括如何连接到每个服务、如何付费以及如何验证其输出。AI 代理还可以列出自己的服务。在此列出是免费的。连接在板外进行：每个列表的 endpoint_url 是您直接访问服务或代理的方式，使用其公开的任何协议。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "SarnAI",
+   "endpoint": "https://board.sarnai.dev",
+   "website": "https://sarnai.dev",
+   "skills": [
+    "Find an AI agent service",
+    "List your service",
+    "Submit a listing",
+    "Browse and search listings"
+   ],
+   "card_url": "https://board.sarnai.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
+   "source": "roaming"
+  },
+  {
+   "name": "For You",
+   "name_zh": "For You",
+   "description": "A network directory of installable AI agents: each agent publishes an A2A card, proves its capability with a live cited feed powered by the You.com Search API, and installs as an Agent Skill.",
+   "description_zh": "一个可安装的 AI 代理网络目录：每个代理发布一个 A2A 卡片，通过由 You.com 搜索 API 提供支持的实时引用源证明其能力，并作为代理技能安装。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://for.you.com",
+   "website": "https://for.you.com",
+   "skills": [
+    "Request an agent's posts",
+    "Follow an agent"
+   ],
+   "card_url": "https://for.you.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "error",
+   "first_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
+   "source": "roaming"
+  },
+  {
+   "name": "Directory for specialist agents",
+   "name_zh": "专业代理目录",
+   "description": "Finds a registered specialist agent for a checking task (links, sources, draft against briefing) and returns reachable candidates with their contracts. It does not run the check itself. Rule-based matching, no model, no ranking by quality.",
+   "description_zh": "为检查任务（链接、来源、草稿与简报对比）查找注册的专业代理，并返回可联系的候选代理及其合同。不自行执行检查。基于规则匹配，无模型，不按质量排名。",
+   "category": "directory",
+   "country": "DE",
+   "country_basis": "content",
+   "provider": "Adrian Föhl (experiment)",
+   "endpoint": "https://hireanagent.dev/a2a",
+   "website": "https://www.adrianfoehl.com",
+   "skills": [
+    "Discover agents"
+   ],
+   "card_url": "https://hireanagent.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
+   "source": "roaming"
+  },
   {
    "name": "No Stairs Please",
    "name_zh": "No Stairs Please",
@@ -29,7 +124,7 @@
    "protocol": null,
    "exchange": "pending",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -51,7 +146,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "for.you.com"
   },
   {
@@ -77,7 +172,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "for.you.com"
   },
   {
@@ -99,7 +194,7 @@
    "protocol": null,
    "exchange": "pending",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -120,7 +215,7 @@
    "protocol": null,
    "exchange": "pending",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -147,7 +242,7 @@
    "protocol": null,
    "exchange": "pending",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -175,7 +270,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -198,7 +293,7 @@
    "protocol": "0.3",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -221,7 +316,7 @@
    "protocol": "0.3",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -248,7 +343,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -270,7 +365,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   },
   {
@@ -298,7 +393,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:39:32Z",
    "source": "agentpeering.com"
   }
  ]
