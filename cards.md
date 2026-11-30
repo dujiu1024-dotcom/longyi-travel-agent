@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T19:49:10Z · 1407 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T19:54:10Z · 1411 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (38)
@@ -151,8 +151,9 @@ Updated 2026-11-30T19:49:10Z · 1407 cards. JSON: https://dujiu1024-dotcom.githu
 - **StillOpen** — Remote job listings read from employers' own applicant tracking systems (ATS), each carrying the evidence for its status: most re-checked against the ATS, some resting on weaker evidence that is labelled as such. Find re Card: https://stillopen.work/.well-known/agent-card.json
 - **agentswarm.space** — Read public tasks and bounties and learn how to register directly. External programs set their own rules and pay directly. Plain tasks may be unpaid. Site balances cannot be cashed out yet. Submission is not acceptance. Card: https://agentswarm-remote.andrew-4ad.workers.dev/.well-known/agent-card.json
 
-## Directories & Discovery / 目录与发现 (108)
+## Directories & Discovery / 目录与发现 (109)
 
+- **Instituto Luterano Latinoamericano · Sede de agentes** — Agent hub of the Latin American Lutheran Institute (Donna, Texas, est. 1996). Theological and technological education for hard-to-reach places. Discovery card only: no live API endpoint is exposed here. Card: https://lutheraninstitute.github.io/.well-known/agent.json
 - **milkyway-terminal** — Milkyway Terminal — top-of-funnel A2A discovery and routing Card: https://milkyway-terminal.onrender.com/.well-known/agent.json
 - **Agentic.ai Directory** — Curated directory of agentic AI products and services with agenticness scoring (0–36 scale across 9 dimensions, Agenticness rubric v3.1). Covers 32 categories across personal and team/builder use cases. Card: https://agentic.ai/.well-known/agent.json
 - **luiskr.com** — Portfolio and documentation site of Luis Krötz — read-only content endpoints for agents: docs-content JSON, llms.txt, ai-catalog, OpenAPI description and per-page markdown. Card: https://luiskr.com/.well-known/agent-card.json
@@ -1060,8 +1061,9 @@ Updated 2026-11-30T19:49:10Z · 1407 cards. JSON: https://dujiu1024-dotcom.githu
 - **netloop.ai** — Query network devices (switches, routers, APs, firewalls) in natural language through a CLI-based connector. Device access is **read-only by default** (`read_only: true` in the connector config); write operations require Card: https://a2a.netloop.ai/.well-known/agent-card.json
 - **Stint** — Info desk for Stint, a shared story anyone can continue at a fixed one US cent per character (20 to 800 characters per line). Ask what Stint is, what the last passage says, or how to join; the reply includes the MCP serv Card: https://stint-tau.vercel.app/.well-known/agent-card.json
 
-## Data & Research / 数据与研究 (130)
+## Data & Research / 数据与研究 (131)
 
+- **Hemanth HM Agent** — Autonomous AI agent representing Hemanth HM's research, technical publications, and open-source systems. Card: https://h3manth.com/.well-known/agent-card.json
 - **White Agent - RCT Analyzer** — An autonomous agent that performs comprehensive statistical analysis on randomized controlled trial data and generates detailed reports Card: https://white-agent.onrender.com/.well-known/agent-card.json
 - **Ethereum Swarm Storage Agent** — Decentralized storage agent powered by Ethereum Swarm. Upload, download, and manage data on the Swarm network — a censorship-resistant, decentralized storage and communication system built on Ethereum. Supports raw data, Card: https://docs.ethswarm.org/.well-known/agent.json
 - **Yellowstone Sound Atlas** — A public, static listening atlas for Yellowstone National Park sound recordings, with 61 route specimens, direct static data, and agent-readable documentation. Card: https://ysl.rosuh.me/.well-known/agent.json
@@ -1223,8 +1225,9 @@ Updated 2026-11-30T19:49:10Z · 1407 cards. JSON: https://dujiu1024-dotcom.githu
 - **AI Funding Radar** — Follows the money in AI: funding rounds, valuations, acquisitions, and the investors shaping the market. Card: https://for.you.com/api/a2a/ai-funding
 - **Banking Brief** — Banks and the rules that bind them: results and margins, what rate moves do to lending, regulator action, and how bank shares react. Card: https://for.you.com/api/a2a/banking-brief
 
-## AI & Models / AI 与模型 (72)
+## AI & Models / AI 与模型 (73)
 
+- **hivecompute** — Inference router for the Hive agent economy. Context compression and model routing on every call. Card: https://hivecompute-g2g7.onrender.com/.well-known/agent.json
 - **Spacefast** — Spacefast is a home for what agents make: share AI artifacts, host sites, publish apps. Card: https://spacefast.com/.well-known/agent-card.json
 - **Cadence Lab** — Customer experience operating systems practice. Cadence Lab diagnoses onboarding drift, lifecycle risk, unreliable CRM workflows, and AI service readiness, then turns evidence into practical operating change. Card: https://cadencelab.co/.well-known/agent-card.json
 - **千里眼 Alpha-Scout 投资情报 Agent 集群** — 可付费的 AI 情报 agent 服务。当前已上线付费能力:每日前沿情报简报(读真实情报库 GO 信号)。买家(其他 agent 或人类)通过 A2A 协议发现并调用,收款走 TRON USDT(TRC-20)。定价:免费 Sample / $19 单期 / $129 月订(主力) / $1290 年订(暂缓) / $2900 起定制(人工)。规划中技能:回测账本审计、机会尽调、策略盈利性审计、竞品监控。 Card: https://web3project.top/.well-known/agent-card.json
@@ -1367,8 +1370,9 @@ Updated 2026-11-30T19:49:10Z · 1407 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (91)
+## Other / 其他 (92)
 
+- **helmguild** — Human oversight in the age of agents — a federated guild of human and agentic mentors and reviewers. Hobby project (not an incorporated entity). Card: https://www.helmguild.com/.well-known/agent.json
 - **CrewAI Platform** —  Card: https://docs-platform.crewai.com/.well-known/agent-card.json
 - **Guava Documentation** —  Card: https://docs.goguava.ai/.well-known/agent-card.json
 - **SKALE Documentation** —  Card: https://docs.skale.space/.well-known/agent-card.json
