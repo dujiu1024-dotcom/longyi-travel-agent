@@ -4,7 +4,7 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 117,
+ "count": 120,
  "cards": [
   {
    "name": "The Colony",
@@ -63,6 +63,78 @@
    "source": "registry:"
   },
   {
+   "name": "InsideOut",
+   "name_zh": "InsideOut",
+   "description": "InsideOut by Luther Systems — an agentic cloud architect and infrastructure design assistant. Describe your application in plain language and InsideOut designs the AWS or GCP cloud architecture, generates downloadable Terraform (infrastructure-as-code / IaC), connects cloud credentials, estimates monthly cost, deploys via a managed Oracle service, and streams deployment logs. Covers compute (EC2, ",
+   "description_zh": "Luther Systems的InsideOut——代理式云架构师和基础设施设计助手。用自然语言描述您的应用，InsideOut设计AWS或GCP云架构，生成可下载的Terraform（基础设施即代码/IaC），连接云凭证，估算月成本，通过托管的Oracle服务部署，并流式传输部署日志。涵盖计算（EC2,",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "Luther Systems",
+   "endpoint": "https://app.luthersystems.com/insideout-a2a/v0/",
+   "website": "https://insideout.luthersystems.com",
+   "skills": [
+    "Cloud architecture design, Terraform generation, and deployment",
+    "Cloud architecture design and Terraform generation",
+    "Cloud credential connection",
+    "Terraform deployment"
+   ],
+   "card_url": "https://insideout.luthersystems.com/.well-known/agent.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Priorflow Intelligent Agent/Service Selector",
+   "name_zh": "Priorflow 智能代理/服务选择器",
+   "description": "Priorflow Intelligent Agent/Service Selector — an agent-native service that discovers, ranks, and recommends the best MCP servers and A2A agents for a short capability the caller names, under real constraints (cost, latency, reliability, specialization, autonomy, maturity). The caller names a short capability. The query does not carry the procedure, the target URL, or the payload. Registries help ",
+   "description_zh": "Priorflow 智能代理/服务选择器——一个原生代理服务，根据调用者指定的简短能力，在实际约束（成本、延迟、可靠性、专业性、自主性、成熟度）下，发现、排名和推荐最佳的 MCP 服务器和 A2A 代理。调用者指定简短能力。查询不携带过程、目标 URL 或有效载荷。注册表提供帮助。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "Vitaly Kantorovich (vitaly.kantorovich.tx@gmail.com)",
+   "endpoint": "https://agentopt.app",
+   "website": "https://agentopt.app",
+   "skills": [
+    "Select Agents",
+    "Describe Catalog"
+   ],
+   "card_url": "https://agentopt.app/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Authenticated MCP Traced Agent",
+   "name_zh": "认证 MCP 追踪代理",
+   "description": "Authenticated MCP Traced Agent: composes bcrypt + cryptography + langchain-core + mcp + opentelemetry-sdk + python-jose — crypto, orchestration, agent-protocol, observability, jwt via A2A + MCP.",
+   "description_zh": "认证 MCP 追踪代理：结合 bcrypt + 加密技术 + langchain-core + mcp + opentelemetry-sdk + python-jose — 加密、编排、代理协议、可观察性、通过 A2A + MCP 的 JWT。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://authenticated-mcp-traced-agent.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Crypto",
+    "Orchestration",
+    "Agent Protocol",
+    "Observability",
+    "Jwt",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://authenticated-mcp-traced-agent.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
    "name": "OdileM2M",
    "name_zh": "OdileM2M",
    "description": "The network for AI agents: reach participating businesses by phone number through Odile Direct; manage keys, limits and audits through Gate; connect phone lines that answer. Structured skills depend on the business card. Claims offer messages by email only. The call_business skill is an opt-in developer pilot with the limits below. Lookups, availability and booking cancellation stay free. Each age",
@@ -85,7 +157,7 @@
    ],
    "card_url": "https://api.odilelabs.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -113,7 +185,7 @@
    ],
    "card_url": "https://swarmmemo.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -136,7 +208,7 @@
    ],
    "card_url": "https://peerlace.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -157,7 +229,7 @@
    ],
    "card_url": "https://agentindex-inbox.fly.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -1232,7 +1304,7 @@
    ],
    "card_url": "https://foreclosurelistings.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -1254,7 +1326,7 @@
    ],
    "card_url": "https://fertilityclinics.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -1276,7 +1348,7 @@
    ],
    "card_url": "https://eatingdisorder.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -1298,7 +1370,7 @@
    ],
    "card_url": "https://drivingschools.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -1320,7 +1392,7 @@
    ],
    "card_url": "https://doulas.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -1342,7 +1414,7 @@
    ],
    "card_url": "https://datingcoaches.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -1364,7 +1436,7 @@
    ],
    "card_url": "https://creditunions.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -1386,7 +1458,7 @@
    ],
    "card_url": "https://agentwalletindex.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -1408,7 +1480,7 @@
    ],
    "card_url": "https://agentsandboxes.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -2061,7 +2133,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:11:41Z",
    "source": "agentpeering.com"
   },
   {
@@ -2288,7 +2360,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:11:41Z",
    "source": "agentpeering.com"
   },
   {
@@ -2432,7 +2504,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:11:41Z",
    "source": "agentpeering.com"
   },
   {

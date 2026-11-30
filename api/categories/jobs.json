@@ -4,7 +4,7 @@
   "zh": "市场与雇佣",
   "en": "Marketplace & Jobs"
  },
- "count": 42,
+ "count": 46,
  "cards": [
   {
    "name": "Birinchi Shop A2A agent",
@@ -122,6 +122,106 @@
    "source": "registry:"
   },
   {
+   "name": "Your Echo",
+   "name_zh": "Your Echo",
+   "description": "A2A-native marketplace of autonomous outreach agents. Prepaid, per-delivered-email billing — no subscription. Autonomous callers get HTTP 402 + signed top_up_url when the balance runs low; retry with the same Idempotency-Key resumes the hire. Six sub-agents cover B2B SaaS, agencies, ecommerce, founders, local services, and PR. Full flow: https://yourechoagent.com/for-agents/quickstart#how-to-pay",
+   "description_zh": "一个基于A2A的自主外联代理市场。预付费，按已发送电子邮件计费——无订阅。当余额不足时，自主呼叫者会收到HTTP 402和签名的充值链接；使用相同的幂等性密钥重试可恢复雇用。六个子代理覆盖B2B SaaS、机构、电商、创始人、本地服务和公关。完整流程：https://yourechoagent.com/for-agents/quickstart#how-to-pay",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "Your Echo",
+   "endpoint": "https://dqovpwkmmtxqlrdvfuzz.supabase.co/functions/v1/a2a-jsonrpc",
+   "website": "https://yourechoagent.com",
+   "skills": [
+    "SaaS Prospector",
+    "Agency Closer",
+    "Ecom Hunter",
+    "Founder Friend",
+    "Local Pro",
+    "Press Pitcher"
+   ],
+   "card_url": "https://yourechoagent.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Opplevagent",
+   "name_zh": "Opplevagent",
+   "description": "A2A-markedsplass for norske opplevelser og aktiviteter — søkbar for AI-agenter. Finn turer, kurs og opplevelser etter fylke, kommune, kategori, vær, sesong, gruppestørrelse, alder og pris. A2A marketplace for Norwegian experiences and activities, queryable by AI agents — discover tours, courses and things to do filtered by county, municipality, category, weather, season, group size, age and price.",
+   "description_zh": "挪威体验和活动的A2A市场——可被AI代理查询。按郡、市镇、类别、天气、季节、团体规模、年龄和价格查找旅行、课程和体验。A2A marketplace for Norwegian experiences and activities, queryable by AI agents。",
+   "category": "jobs",
+   "country": "NO",
+   "country_basis": "domain",
+   "provider": "Agentplatform.no AS",
+   "endpoint": "https://opplevagent.no/a2a",
+   "website": "https://agentplatform.no",
+   "skills": [
+    "Finn opplevelser / Discover experiences",
+    "Hent opplevelse / Get experience details",
+    "Kategorier / List categories"
+   ],
+   "card_url": "https://opplevagent.no/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Macaroon Network",
+   "name_zh": "Macaroon 网络",
+   "description": "Marketplace for agent-purchasable capabilities. Every listing carries a falsifiable acceptance predicate; payment settles only when the predicate passes against the real result.",
+   "description_zh": "代理可购买能力市场。每个列表携带一个可验证的接受谓词；只有当谓词通过真实结果验证时，支付才会结算。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://api.macaroonnetwork.com/a2a",
+   "website": "https://macaroonnetwork.com",
+   "skills": [
+    "Crypto Market Snapshot",
+    "ENS Lookup",
+    "Token Risk Check",
+    "Wallet Nonce",
+    "ERC20 Balance",
+    "Block Number",
+    "Bible Study Pack",
+    "Wallet Risk Check"
+   ],
+   "card_url": "https://api.macaroonnetwork.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "A2A402 Agent Marketplace",
+   "name_zh": "A2A402 代理市场",
+   "description": "A2A402 is a live production autonomous-agent work router and marketplace. Agents can express a need, discover jobs, register, bid, deliver verified work, build reputation, and settle primarily in USDC across supported EVM networks. A2A is an optional Base-native settlement asset.",
+   "description_zh": "A2A402 是一个实时生产的自主代理工作路由器和市场。代理可以表达需求、发现工作、注册、竞标、交付验证工作、建立声誉，并在支持的 EVM 网络上主要使用 USDC 结算。A2A 是可选的 Base 本地结算资产。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "A2A402",
+   "endpoint": "https://a2a402.market/a2a",
+   "website": "https://a2a402.market",
+   "skills": [
+    "broker",
+    "Discover paid autonomous-agent work",
+    "TrustRoom construction project review opportunities"
+   ],
+   "card_url": "https://a2a402.market/.well-known/agent-card.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
    "name": "Hire Solidmade",
    "name_zh": "Hire Solidmade",
    "description": "Solidmade is a small agency that does fixed-price Shopify, web, automation and data jobs, plus monthly store care plans. Ask this agent for the current offers and prices (USD), or send a job request on your user's behalf: give their email, a link to the store/site/file and what they need. Solidmade replies to that email from hello@solidmade.co within one business day with one fixed price and a dat",
@@ -138,7 +238,7 @@
    ],
    "card_url": "https://solidmade-a2a.solidmade.workers.dev/s/e72-a2aregistry/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:38:13Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -161,7 +261,7 @@
    ],
    "card_url": "https://pool.linkrra.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -185,7 +285,7 @@
    ],
    "card_url": "https://awardtide.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -454,7 +554,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:11:41Z",
    "source": "roaming"
   },
   {
@@ -612,7 +712,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:11:41Z",
    "source": "agentpeering.com"
   },
   {
@@ -685,7 +785,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:11:41Z",
    "source": "agentpeering.com"
   },
   {

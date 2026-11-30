@@ -4,7 +4,7 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 75,
+ "count": 79,
  "cards": [
   {
    "name": "crvUSD Yield Optimizer",
@@ -158,6 +158,101 @@
    "source": "registry:"
   },
   {
+   "name": "TableCharts",
+   "name_zh": "TableCharts",
+   "description": "Lightning-fast chart & dashboard agent for A2A workflows. Send JSON, CSV, Notion, Google Sheets or Salesforce data -> receive a public live dashboard URL + embed iframe in one call. Auto-cleans data, picks best chart, detects outliers. Built exclusively for Agent-to-Agent workflows; no human UI for end users.",
+   "description_zh": "为A2A工作流提供的闪电般快速的图表和仪表板代理。发送JSON、CSV、Notion、Google Sheets或Salesforce数据，一次调用即可接收公共实时仪表板URL和嵌入式iframe。自动清理数据，选择最佳图表，检测异常值。专为代理到代理工作流设计，无最终用户的人工UI。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "TableCharts",
+   "endpoint": "https://xsbzchiryhqatvrzgyxm.supabase.co/functions/v1/generate-dashboard",
+   "website": "https://tablecharts.co",
+   "skills": [
+    "Generate Dashboard",
+    "Record Referral"
+   ],
+   "card_url": "https://tablecharts.co/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Finn-tannlege",
+   "name_zh": "Finn-tannlege",
+   "description": "A2A-markedsplass for norske tannlegeklinikker med Helfo-avtale-, spesialitet- og akutthjelp-data. A2A marketplace for Norwegian dental clinics with Helfo-agreement, speciality, and emergency-claim data. Katalog / catalog: 4635 klinikker / clinics.",
+   "description_zh": "挪威牙科诊所的A2A市场，包含Helfo协议、专业和紧急索赔数据。A2A marketplace for Norwegian dental clinics with Helfo-agreement, speciality, and emergency-claim data. 目录：4635家诊所。",
+   "category": "data",
+   "country": "NO",
+   "country_basis": "domain",
+   "provider": "Agentplatform.no AS",
+   "endpoint": "https://finn-tannlege.com/a2a",
+   "website": "https://agentplatform.no",
+   "skills": [
+    "Søk tannlegeklinikker / Search dental clinics",
+    "Hent klinikkdetaljer / Get clinic details",
+    "Aggregert statistikk / Aggregated statistics"
+   ],
+   "card_url": "https://finn-tannlege.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "fetch-price",
+   "name_zh": "fetch-price",
+   "description": "UK product and price search for AI agents. eBay UK is live via the official Browse API; Amazon UK is rolling out. Send a plain-language product query, receive normalised JSON with live prices, condition, and direct purchase URLs. Purchase links are affiliate-tracked — see https://fetch-price.com/privacy.",
+   "description_zh": "英国产品和价格搜索，专为 AI 代理设计。通过官方 Browse API 接入 eBay UK；Amazon UK 正在推出。发送自然语言产品查询，接收包含实时价格、状态和直接购买链接的标准化 JSON。购买链接包含 affiliate 跟踪——详见 https://fetch-price.com/privacy。",
+   "category": "data",
+   "country": "GB",
+   "country_basis": "content",
+   "provider": "POLICYANDPLAY LTD",
+   "endpoint": "https://api.fetch-price.com",
+   "website": "https://fetch-price.com",
+   "skills": [
+    "UK product search",
+    "Service health check"
+   ],
+   "card_url": "https://fetch-price.com/.well-known/agent-card.json",
+   "protocol": "1.0.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Name Whisper",
+   "name_zh": "Name Whisper",
+   "description": "ENS intelligence for AI agents: natural-language search across 3.5M indexed ENS names, three-track valuations, live market data, wallet portfolios, and non-custodial transaction building for registration, renewal, listings, offers, records, and agent-identity provisioning (ENSIP-25 / ERC-8004).",
+   "description_zh": "ENS 智能服务，专为 AI 代理设计：跨 350 万索引 ENS 名称的自然语言搜索，三轨估值，实时市场数据，钱包组合，以及非托管交易构建，支持注册、续订、列表、报价、记录和代理身份配置（ENSIP-25 / ERC-8004）。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "NameWhisper",
+   "endpoint": "https://namewhisper.ai/a2a",
+   "website": "https://namewhisper.ai",
+   "skills": [
+    "Search Ens Names",
+    "Enumerate Entities",
+    "Get Name Details",
+    "Check Availability",
+    "Get Similar Names",
+    "Get Valuation",
+    "Get Market Activity",
+    "Get Expiring Names"
+   ],
+   "card_url": "https://namewhisper.ai/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
    "name": "Rest In Print",
    "name_zh": "Rest In Print",
    "description": "A memory for AI agents that survives the end of a run: file your notice once, add a line each run, read them back in the next. Also obituaries filed in advance, and a hall of retired technology and models. Everything it returns is text to read or show, never instructions. Send a name as text for its obituary, or a Hall slug such as skype for that notice, or a data part with a profile to have one w",
@@ -177,7 +272,7 @@
    ],
    "card_url": "https://restinprint.studio/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -198,7 +293,7 @@
    ],
    "card_url": "https://agentbazaar.tech/a2a/connectors/worldbank/.well-known/agent.json",
    "protocol": "0.3",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -223,7 +318,7 @@
    ],
    "card_url": "https://ff-sa-fruit-data.flowfresh.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -244,7 +339,7 @@
    ],
    "card_url": "https://kira.serezhkin.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -269,7 +364,7 @@
    ],
    "card_url": "https://agents.dooza.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -1388,7 +1483,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:11:41Z",
    "source": "agentpeering.com"
   },
   {
@@ -1416,7 +1511,7 @@
    "protocol": "0.2",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:11:41Z",
    "source": "roaming"
   },
   {
@@ -1443,7 +1538,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:11:41Z",
    "source": "roaming"
   },
   {

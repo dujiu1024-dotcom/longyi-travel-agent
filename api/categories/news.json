@@ -4,8 +4,32 @@
   "zh": "资讯追踪",
   "en": "News & Trackers"
  },
- "count": 23,
+ "count": 24,
  "cards": [
+  {
+   "name": "Numbers Online — phone intelligence",
+   "name_zh": "Numbers Online — 电话智能",
+   "description": "Read-only phone intelligence for AI agents: validity, line type, range carrier, country, caller name (CNAM), STIR/SHAKEN verstat, a labeled spam signal, and a first-party do-not-contact (DNC) signal, with Ed25519-signed receipts. Every field is a supplementary, low-confidence signal; the calling agent keeps every routing and dialing decision.",
+   "description_zh": "为AI代理提供的只读电话智能：有效性、线路类型、运营商范围、国家、主叫名称（CNAM）、STIR/SHAKEN验证状态、标记的垃圾邮件信号和第一方免打扰（DNC）信号，附带Ed25519签名的收据。每个字段都是补充性的低置信度信号；呼叫代理保留所有路由和拨号决策。",
+   "category": "news",
+   "country": null,
+   "country_basis": null,
+   "provider": "Numbers Online",
+   "endpoint": "https://numbers.online/api/v1/a2a",
+   "website": "https://numbers.online",
+   "skills": [
+    "Phone number intelligence",
+    "Line type",
+    "Caller risk signal",
+    "Do-not-contact supplementary signal"
+   ],
+   "card_url": "https://numbers.online/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
   {
    "name": "iDevice",
    "name_zh": "iDevice",
