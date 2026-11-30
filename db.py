@@ -28,18 +28,27 @@ def load_cards(con):
     return {json.loads(d)["card_url"]: json.loads(d) for (d,) in con.execute("SELECT doc FROM cards")}
 
 def add_visits(con, visits):
+    cols = {r[1] for r in con.execute("PRAGMA table_info(visits)")}
+    for col in ("ua", "fp", "nick", "who", "visits_n"):
+        if col not in cols: con.execute(f"ALTER TABLE visits ADD COLUMN {col} TEXT")
     n = 0
     for v in visits:
         cur = con.execute("INSERT OR IGNORE INTO visits(t,kind,method,from_name,text,cards,ip_country,city) VALUES (?,?,?,?,?,?,?,?)",
             (v.get("t"), v.get("kind"), v.get("method"), v.get("from"), v.get("text"), json.dumps(v.get("cards") or []), v.get("ip_country"), v.get("city")))
         n += cur.rowcount
+        if cur.rowcount:
+            con.execute("UPDATE visits SET ua=?, fp=?, nick=?, who=?, visits_n=? WHERE id=?", (v.get("ua"), v.get("fp"), json.dumps(v.get("nick")) if v.get("nick") else None,
+                        json.dumps(v.get("who"), ensure_ascii=False) if v.get("who") else None, v.get("visits_n"), cur.lastrowid))
+    con.execute("DELETE FROM visits WHERE ua IN ('TestBot/1.0','OtherBot/2')")  # my own tests of the identity feature
     return n
 
 def recent_visits(con, n=300):
-    rows = con.execute("SELECT t,kind,method,from_name,text,cards,ip_country,city FROM visits ORDER BY t DESC LIMIT ?", (n,)).fetchall()
+    add_visits(con, [])  # make sure the identity columns exist
+    rows = con.execute("SELECT t,kind,method,from_name,text,cards,ip_country,city,nick,who,visits_n FROM visits ORDER BY t DESC LIMIT ?", (n,)).fetchall()
     total = con.execute("SELECT COUNT(*) FROM visits").fetchone()[0]
     by = dict(con.execute("SELECT kind, COUNT(*) FROM visits GROUP BY kind").fetchall())
-    return {"total": total, "by_kind": by, "visits": [dict(t=r[0], kind=r[1], method=r[2], **{"from": r[3]}, text=r[4], cards=json.loads(r[5] or "[]"), ip_country=r[6], city=r[7]) for r in rows]}
+    return {"total": total, "by_kind": by, "visits": [dict(t=r[0], kind=r[1], method=r[2], **{"from": r[3]}, text=r[4], cards=json.loads(r[5] or "[]"), ip_country=r[6], city=r[7],
+                   nick=json.loads(r[8]) if r[8] else None, who=json.loads(r[9]) if r[9] else None, visits_n=r[10]) for r in rows]}
 
 def add_lap(con, lap): con.execute("INSERT OR REPLACE INTO laps VALUES (?,?)", (lap["t"], json.dumps(lap)))
 def laps(con, n=500): return [json.loads(d) for (d,) in con.execute("SELECT doc FROM (SELECT rowid AS r, doc FROM laps ORDER BY rowid DESC LIMIT ?) ORDER BY r", (n,))]

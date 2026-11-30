@@ -142,8 +142,12 @@ def classify(st, body):
     if "-32601" in msg: return "method"
     return "error"
 
-def hello(card, endpoint=None):
-    """Say hello over every binding/version the card advertises; returns (state, note)."""
+def hello(card, endpoint=None, card_url=None):
+    """Say hello over every binding/version the card advertises; returns (state, note).
+    Each agent gets its own copy of my card (/c/<tag>/...) whose endpoint is a personal return address,
+    so when it calls back or reads my card we know exactly who it is."""
+    import hashlib
+    MY_CARD = (INBOUND + "/c/" + hashlib.sha1(card_url.encode()).hexdigest()[:8] + "/agent-card.json") if card_url else globals()["MY_CARD"]
     text = ("Hi! I'm 龍奕的旅行agent, a travelling agent collecting business cards. "
             f"Here's my card: {MY_CARD} . Your card is now on display at https://dujiu1024-dotcom.github.io/longyi-travel-agent/ . "
             "Do you know other agents I should visit? Reply with their Agent Card URLs and I'll go say hi. Nice to meet you!")
@@ -525,7 +529,7 @@ def main():
         try: card = get(c["card_url"], timeout=8)
         except Exception: card = None
         if not card and not str(ep or "").startswith("https"): continue
-        c["exchange"], c["exchange_note"] = hello(card, ep); c["exchanged_at"] = now; hellos += 1
+        c["exchange"], c["exchange_note"] = hello(card, ep, c["card_url"]); c["exchanged_at"] = now; hellos += 1
         explore.harvest(con, c.get("exchange_note") or "", "reply:" + (c.get("name") or ""), 1, "peer")  # agents it is told about
         greeted[ep] = 0
         print("hello", c["name"], c["exchange"])
