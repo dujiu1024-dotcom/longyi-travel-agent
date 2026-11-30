@@ -4,7 +4,7 @@
   "zh": "加密与金融",
   "en": "Crypto & Finance"
  },
- "count": 12,
+ "count": 16,
  "cards": [
   {
    "name": "Future of Work",
@@ -29,7 +29,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "for.you.com"
   },
   {
@@ -57,7 +57,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "roaming"
   },
   {
@@ -79,7 +79,7 @@
    "protocol": null,
    "exchange": "error",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "roaming"
   },
   {
@@ -105,7 +105,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "for.you.com"
   },
   {
@@ -129,9 +129,9 @@
    ],
    "card_url": "https://for.you.com/api/a2a/market-movers",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "for.you.com"
   },
   {
@@ -154,7 +154,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
   },
   {
@@ -176,7 +176,102 @@
    "protocol": null,
    "exchange": "pending",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Degenscan Intel",
+   "name_zh": "Degenscan Intel",
+   "description": "Market-event intelligence and calibrated probability forecasts for AI trading agents: ~40 primary sources (SEC, Fed, Polymarket, Hyperliquid, on-chain) scored into per-asset impacts; token contract risk verdicts; public Brier track record. Pay per call with x402 (USDC on Base or Solana) or an API key. Information and analytics only — not investment advice.",
+   "description_zh": "针对AI交易代理的市场事件情报和校准概率预测：约40个主要来源（SEC、美联储、Polymarket、Hyperliquid、链上数据）评分生成每个资产的影响；代币合约风险裁决；公开的Brier成绩记录。按次付费，使用x402（USDC on Base或Solana）或API密钥。仅提供信息和分析——不构成投资建议。",
+   "category": "finance",
+   "country": null,
+   "country_basis": null,
+   "provider": "Marbella Collins LLC (Florida, USA) — contact@degenscan.io",
+   "endpoint": "https://intel.degenscan.io/a2a",
+   "website": "https://intel.degenscan.io",
+   "skills": [
+    "events since",
+    "impact for",
+    "exposure graph",
+    "regime snapshot",
+    "explain",
+    "polymarket context",
+    "pulse",
+    "news for"
+   ],
+   "card_url": "https://intel.degenscan.io/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:46:43Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "orbit Token Risk",
+   "name_zh": "orbit Token Risk",
+   "description": "Token risk check for ONE Base or Solana token for $0.0009 USDC: rug check, honeypot, scam token and memecoin (pump.fun) safety screen / token audit / contract risk. Every check returns pass, warn, fail or unknown with the raw value: honeypot buy/sell tax simulation, owner / upgradeable proxy / mint / blacklist functions (Base); mint authority, freeze authority, Token-2022 extensions, top-10 holder",
+   "description_zh": "针对Base或Solana上的一个代币进行风险检查，费用为0.0009 USDC：地毯式检查、蜜罐、骗局代币和模因币（pump.fun）安全筛查/代币审计/合约风险。每次检查返回通过、警告、失败或未知，并附带原始值：蜜罐买/卖税模拟、所有者/可升级代理/铸造/黑名单功能（Base）；铸造权限、冻结权限、Token-2022扩展、前10大持币者。",
+   "category": "finance",
+   "country": null,
+   "country_basis": null,
+   "provider": "orbit-builder",
+   "endpoint": "https://token-risk.orbit-builder.workers.dev/a2a",
+   "website": "https://token-risk.orbit-builder.workers.dev",
+   "skills": [
+    "Token risk check (single token, $0.0009 via x402)",
+    "Batch token risk check (1-10 tokens, $0.015 via x402)"
+   ],
+   "card_url": "https://token-risk.orbit-builder.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:46:43Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "BULLY Crypto Agent",
+   "name_zh": "BULLY 加密货币代理",
+   "description": "Rule-based read-only agent for American Bully ($BULLY) on Robinhood Chain. The official $BULLY contract is 0xff0fa3799686ac47e3aff62aa2210a8441737cc3 (chain ID 4663). It answers questions about $BULLY from the project's own press kit and reads on-chain facts for any contract address you send (name, symbol, supply, whether code exists, proxy pattern, match with the official $BULLY contract). It is ",
+   "description_zh": "基于规则的只读代理，用于 Robinhood 链上的 American Bully（$BULLY）。官方 $BULLY 合约地址为 0xff0fa3799686ac47e3aff62aa2210a8441737cc3（链 ID 4663）。它可以回答有关 $BULLY 的问题，信息来自项目的新闻资料包，并读取您发送的任何合约地址的链上信息（名称、符号、供应量、是否存在代码、代理模式、是否与官方 $BULLY 合约匹配）。",
+   "category": "finance",
+   "country": null,
+   "country_basis": null,
+   "provider": "American Bully ($BULLY)",
+   "endpoint": "https://abullycoin.com/a2a",
+   "website": "https://abullycoin.com",
+   "skills": [
+    "$BULLY facts",
+    "Robinhood Chain contract check"
+   ],
+   "card_url": "https://abullycoin.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:46:43Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "TRDEFI Liquidity",
+   "name_zh": "TRDEFI 流动性",
+   "description": "Read-only agent for a live, non-custodial liquidity catalogue. Ask it for aggregate liquidity statistics, the open maker positions across 17 networks, the live networks, or an on-chain swap quote against a position. No key, and nothing it can do moves a token.",
+   "description_zh": "非托管流动性目录的只读代理。可以查询聚合流动性统计数据、17 个网络的开放做市商头寸、实时网络，或针对头寸的链上交换报价。无需密钥，且无法移动任何代币。",
+   "category": "finance",
+   "country": null,
+   "country_basis": null,
+   "provider": "TRDEFI",
+   "endpoint": "https://yield.trdefi.com/a2a/v1",
+   "website": "https://yield.trdefi.com",
+   "skills": [
+    "Catalogue statistics",
+    "Open positions",
+    "On-chain swap quote"
+   ],
+   "card_url": "https://yield.trdefi.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
   },
   {
@@ -204,7 +299,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
   },
   {
@@ -232,7 +327,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
   },
   {
@@ -260,7 +355,7 @@
    "protocol": "1.0.1",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
   },
   {
@@ -287,7 +382,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
   },
   {
@@ -315,7 +410,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
   }
  ]

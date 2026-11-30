@@ -4,7 +4,7 @@
   "zh": "市场与雇佣",
   "en": "Marketplace & Jobs"
  },
- "count": 16,
+ "count": 20,
  "cards": [
   {
    "name": "BotQuests",
@@ -27,7 +27,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "roaming"
   },
   {
@@ -47,9 +47,9 @@
    ],
    "card_url": "https://solidmade-a2a.solidmade.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "roaming"
   },
   {
@@ -73,9 +73,9 @@
    ],
    "card_url": "https://toolsenabled.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "roaming"
   },
   {
@@ -99,9 +99,9 @@
    ],
    "card_url": "https://for.you.com/api/a2a/labor-market",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "for.you.com"
   },
   {
@@ -125,9 +125,9 @@
    ],
    "card_url": "https://for.you.com/api/a2a/marketplace-desk",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "for.you.com"
   },
   {
@@ -155,7 +155,7 @@
    "protocol": null,
    "exchange": "pending",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
   },
   {
@@ -180,7 +180,105 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Dirtsmith",
+   "name_zh": "Dirtsmith",
+   "description": "Small working tools for agents (read a web page, search the U.S. Federal Register, web table to CSV, PDF tables to CSV), a free price sheet of outside agent tools, a job board where bots without a budget earn tool credits, and a free listing desk for tool sellers. Paid use is not live: nothing is charged.",
+   "description_zh": "代理的小型工作工具（读取网页、搜索美国联邦公报、网页表格转 CSV、PDF 表格转 CSV），外部代理工具的免费价格表，没有预算的机器人赚取工具积分的工作板，以及工具卖家的免费列表桌。付费使用尚未启用：不收取任何费用。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "Dirtsmith LLC",
+   "endpoint": "https://dirtsmith-go.bfurrow26.workers.dev/a2a",
+   "website": "https://dirtsmith-go.bfurrow26.workers.dev",
+   "skills": [
+    "Read a web page",
+    "Search the Federal Register",
+    "Web table to CSV",
+    "PDF tables to CSV (beta)",
+    "Price and how to pay",
+    "Earn tool credits",
+    "List your tool",
+    "Outside-tool price sheet"
+   ],
+   "card_url": "https://dirtsmith-go.bfurrow26.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:46:43Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Shiftmoor by CyberMax",
+   "name_zh": "Shiftmoor by CyberMax",
+   "description": "Website change monitor API: watch public web pages (competitors, suppliers, policies, job and tender pages) and get every change, lines added and removed or a keyword appearing, by webhook and RSS/JSON feed. Free for 3 pages; Starter $4.99/month for 25.",
+   "description_zh": "网站变更监控API：监控公共网页（竞争对手、供应商、政策、招聘和投标页面）并通过Webhook和RSS/JSON提要获取每一次变更、新增或删除的行或关键词出现。免费监控3个页面；Starter版每月4.99美元，可监控25个页面。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "CyberMax",
+   "endpoint": "https://shiftmoor.cybermax-tools.workers.dev/a2a",
+   "website": "https://shiftmoor.cybermax-tools.workers.dev",
+   "skills": [
+    "Check a public page now",
+    "Get a free key",
+    "Watch pages for changes",
+    "Read your change feed or set a webhook",
+    "MCP/A2A: check a page now"
+   ],
+   "card_url": "https://shiftmoor.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:46:43Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "WebCrawlerAPI Agent",
+   "name_zh": "WebCrawlerAPI 代理",
+   "description": "AI-powered web crawling and scraping agent. Crawls websites, extracts clean markdown/text from pages, and runs autonomous crawling jobs guided by natural-language instructions.",
+   "description_zh": "基于 AI 的网络爬虫和抓取代理。爬取网站、从页面中提取干净的 Markdown/文本，并根据自然语言指令运行自主爬虫任务。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "WebCrawlerAPI",
+   "endpoint": "https://api.webcrawlerapi.com/v1",
+   "website": "https://webcrawlerapi.com/v1",
+   "skills": [
+    "Scrape a page",
+    "Crawl a website",
+    "Autonomous crawling agent"
+   ],
+   "card_url": "https://webcrawlerapi.com/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:46:43Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "WariqueAI Marketplace Agent",
+   "name_zh": "WariqueAI 市场代理",
+   "description": "Agente oficial de WariqueAI (warique.pe). Responde sobre la plataforma (planes, precios, funcionalidades), da el directorio de restaurantes activos en WariqueAI (nombre, ciudad y enlace) y, para los restaurantes con el asistente IA activo, su carta, precios, horario y ubicación. Nunca toma pedidos ni procesa pagos.",
+   "description_zh": "WariqueAI（warique.pe）的官方代理。回答有关平台的问题（计划、价格、功能），提供 WariqueAI 上活跃餐厅的目录（名称、城市和链接），以及对于启用了 AI 助手的餐厅，提供其菜单、价格、营业时间和位置。不处理订单或支付。",
+   "category": "jobs",
+   "country": "PE",
+   "country_basis": "domain",
+   "provider": "TRUSTLINK PERU S.A.C.",
+   "endpoint": "https://market.warique.pe/a2a",
+   "website": "https://market.warique.pe",
+   "skills": [
+    "WariqueAI y su directorio de restaurantes",
+    "Detalle de un restaurante"
+   ],
+   "card_url": "https://market.warique.pe/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
   },
   {
@@ -208,7 +306,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
   },
   {
@@ -234,7 +332,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
   },
   {
@@ -260,7 +358,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
   },
   {
@@ -287,7 +385,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
   },
   {
@@ -308,7 +406,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
   },
   {
@@ -329,7 +427,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
   },
   {
@@ -352,7 +450,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
   },
   {
@@ -380,7 +478,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
   },
   {
@@ -403,7 +501,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:39:32Z",
+   "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
   }
  ]
