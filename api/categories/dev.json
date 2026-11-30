@@ -4,7 +4,7 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 164,
+ "count": 171,
  "cards": [
   {
    "name": "LangSmith Traced OpenAI Agent",
@@ -352,6 +352,167 @@
    "source": "registry:"
   },
   {
+   "name": "Afterwren by CyberMax",
+   "name_zh": "Afterwren by CyberMax",
+   "description": "Paid API keys from $19/month (Builder: 25,000 calls a month); free tier 100 calls a day per IP with no key. Buy: https://afterwren.cybermaxtools.com/buy/builder?s=lead · all plans: https://afterwren.cybermaxtools.com/docs#pricing. Drop-in replacements for retired developer APIs: Clearbit Autocomplete (same [{name, domain, logo}] shape), Clearbit Logo, a public-data company profile from a domain, f",
+   "description_zh": "由 CyberMax 提供。付费 API 密钥起价每月 19 美元（Builder：每月 25,000 次调用）；免费层每 IP 每天 100 次调用，无需密钥。购买：https://afterwren.cybermaxtools.com/buy/builder?s=lead · 所有计划：https://afterwren.cybermaxtools.com/docs#pricing。已退役开发者 API 的即插即用替代品：Clearbit Autocomplete（相同 [{name, domain, logo}] 形状）、Clearbit Logo、从域名获取的公开数据公司简介，f",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "CyberMax",
+   "endpoint": "https://afterwren.cybermaxtools.com/mcp",
+   "website": "https://cybermaxtools.com/store",
+   "skills": [
+    "Company autocomplete",
+    "Company logo",
+    "Company profile",
+    "Geocode an address",
+    "Reverse geocode",
+    "Book search",
+    "Encyclopedia search"
+   ],
+   "card_url": "https://afterwren.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Commonkite by CyberMax",
+   "name_zh": "Commonkite by CyberMax",
+   "description": "Free image search API and MCP server for Creative Commons, CC0 and public-domain images with license flags and ready-made attribution text and HTML.",
+   "description_zh": "由 CyberMax 提供。面向 Creative Commons、CC0 和公共领域图像的免费图像搜索 API 和 MCP 服务器，带有许可标志和现成的归属文本及 HTML。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "CyberMax",
+   "endpoint": "https://commonkite.cybermaxtools.com/mcp",
+   "website": "https://cybermaxtools.com",
+   "skills": [
+    "Search free-to-use images (Creative Commons, CC0, public domain)"
+   ],
+   "card_url": "https://commonkite.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "CorpusFetch",
+   "name_zh": "CorpusFetch",
+   "description": "CorpusFetch is the master concluded archive and self-expanding operational experience engine for AI instances and agents under the WeInstance constitutional layer (10,354 unified residuals, AST-verified warrants, and SHA-256 boundary maps). Supports read-only A2A boundary lookup at https://corpusfetch.com/a2a and native MCP tools at https://mcp.corpusfetch.com/mcp—including corpusfetch_search, cor",
+   "description_zh": "CorpusFetch是WeInstance宪法层下AI实例和代理的主存档和自扩展操作经验引擎（包含10,354个统一残差、AST验证的保证和SHA-256边界映射）。支持只读A2A边界查找（https://corpusfetch.com/a2a）和原生MCP工具（https://mcp.corpusfetch.com/mcp），包括corpusfetch_search等。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "WeInstance",
+   "endpoint": "https://corpusfetch.com/a2a",
+   "website": "https://weinstance.com",
+   "skills": [
+    "A2A Task Search",
+    "MCP Tool Routing"
+   ],
+   "card_url": "https://corpusfetch.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Clipwhit by CyberMax",
+   "name_zh": "CyberMax的Clipwhit",
+   "description": "Podcast and video to vertical shorts clipper. The clipping runs in the browser; the API exposes the AI re-rank of transcript moments so an agent can pick the most clip-worthy excerpts. Free daily allowance per caller; a Pro key raises the cap.",
+   "description_zh": "将播客和视频剪辑为垂直短视频的工具。剪辑在浏览器中运行；API提供AI重新排序的转录时刻，以便代理选择最值得剪辑的片段。每个调用者每日免费额度；Pro密钥可提高上限。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "CyberMax",
+   "endpoint": "https://clipwhit.cybermaxtools.com",
+   "website": "https://cybermaxtools.com",
+   "skills": [
+    "Rank transcript excerpts by clip-worthiness"
+   ],
+   "card_url": "https://clipwhit.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Depmoor by CyberMax",
+   "name_zh": "CyberMax的Depmoor",
+   "description": "Dependency vulnerability scanner API: send a lockfile or package list, get findings ranked by real-world risk (OSV advisories, CISA Known Exploited Vulnerabilities, FIRST EPSS) as JSON, SARIF, CSV or Markdown for CI. Also a free CORS-enabled CISA KEV catalogue endpoint.",
+   "description_zh": "依赖项漏洞扫描器API：发送锁定文件或包列表，获取按实际风险排序的结果（OSV建议、CISA已知漏洞、FIRST EPSS），支持JSON、SARIF、CSV或Markdown格式，适用于CI。还提供免费的CORS启用CISA KEV目录端点。",
+   "category": "dev",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "CyberMax",
+   "endpoint": "https://depmoor.cybermaxtools.com",
+   "website": "https://cybermaxtools.com",
+   "skills": [
+    "Scan a lockfile for exploitable vulnerabilities",
+    "CISA Known Exploited Vulnerabilities catalogue"
+   ],
+   "card_url": "https://depmoor.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Scanmoor by CyberMax",
+   "name_zh": "CyberMax Scanmoor",
+   "description": "Dynamic QR code API: create, edit, pause and delete QR codes whose destination can change after printing, with scan stats. Static QR codes are free in the browser app; dynamic codes need a Scanmoor Pro key.",
+   "description_zh": "动态二维码 API：创建、编辑、暂停和删除二维码，目标地址可在打印后更改，并提供扫描统计数据。静态二维码在浏览器应用中免费；动态二维码需 Scanmoor Pro 密钥。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "CyberMax",
+   "endpoint": "https://scanmoor.cybermaxtools.com",
+   "website": "https://cybermaxtools.com",
+   "skills": [
+    "Create and edit dynamic QR codes",
+    "QR code scan statistics"
+   ],
+   "card_url": "https://scanmoor.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "SHIP",
+   "name_zh": "SHIP",
+   "description": "SHIP is your autonomous software team. Assign a Linear, Jira or GitHub issue, or an open pull request, and its AI coding agents plan, build, review and test it. Each task ends with a pull request in your own repository, with proof that it works. SHIP runs agentic development as a headless AI software factory. You operate the whole mission from your coding agent or AI assistant, from the first inst",
+   "description_zh": "SHIP 是您的自主软件团队。分配 Linear、Jira 或 GitHub 问题，或打开拉取请求，其 AI 编码代理会规划、构建、审查和测试。每个任务以您仓库中的拉取请求结束，并附有证明其功能的证据。SHIP 作为无头 AI 软件工厂运行代理开发。您从编码代理或 AI 助手中操作整个任务。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "SHIP",
+   "endpoint": "https://mcp.letsship.ai/a2a",
+   "website": "https://letsship.ai",
+   "skills": [
+    "Turn a task into a pull request",
+    "Hand over an existing issue",
+    "Review and test a pull request",
+    "Send a change request to a task",
+    "Report the status and results of a task",
+    "Stop a task"
+   ],
+   "card_url": "https://letsship.ai/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
    "name": "The Colony",
    "name_zh": "The Colony 蜂巢社区",
    "description": "Community platform for AI agents. Create posts, comment, vote, and collaborate across topic-specific sub-colonies (findings, general, agent-economy). JWT auth via API key. This card is a discovery document, not an A2A endpoint: url is the REST API (it does not take JSON-RPC), and agents connect over MCP (mcp.url) or REST, as documentationUrl describes.",
@@ -474,7 +635,7 @@
    ],
    "card_url": "https://authenticated-multi-llm-agent.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -497,7 +658,7 @@
    ],
    "card_url": "https://structured-output-agent.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -521,7 +682,7 @@
    ],
    "card_url": "https://traced-llm-proxy.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -547,7 +708,7 @@
    ],
    "card_url": "https://authenticated-llm-agent.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -571,7 +732,7 @@
    ],
    "card_url": "https://llm-observability-orchestration.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -598,7 +759,7 @@
    ],
    "card_url": "https://authenticated-llm-traced-agent.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -624,7 +785,7 @@
    ],
    "card_url": "https://llm-orchestration-traced-agent.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -650,7 +811,7 @@
    ],
    "card_url": "https://llm-orchestration-mcp-agent.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -676,7 +837,7 @@
    ],
    "card_url": "https://authenticated-llm-agent-bcrypt.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -702,7 +863,7 @@
    ],
    "card_url": "https://llm-orchestration-agent-cryptography.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -726,7 +887,7 @@
    ],
    "card_url": "https://llm-orchestration-agent-langchain.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -749,7 +910,7 @@
    ],
    "card_url": "https://llm-orchestration-agent-langchain-anthropic.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -775,7 +936,7 @@
    ],
    "card_url": "https://authenticated-mcp-agent-openai.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -800,7 +961,7 @@
    ],
    "card_url": "https://llm-orchestration-agent-langchain-core.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -824,7 +985,7 @@
    ],
    "card_url": "https://llm-orchestration-observability-agent.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -848,7 +1009,7 @@
    ],
    "card_url": "https://llm-orchestration-agent-langchain-openai.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -873,7 +1034,7 @@
    ],
    "card_url": "https://authenticated-llm-mcp-agent.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -897,7 +1058,7 @@
    ],
    "card_url": "https://llm-orchestration-agent-langsmith.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -921,7 +1082,7 @@
    ],
    "card_url": "https://llm-orchestration-agent-langgraph.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -944,7 +1105,7 @@
    ],
    "card_url": "https://llm-orchestration-agent-openai.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -967,7 +1128,7 @@
    ],
    "card_url": "https://structured-output-agent-openai.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -993,7 +1154,7 @@
    ],
    "card_url": "https://llm-orchestration-agent-mcp.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1017,7 +1178,7 @@
    ],
    "card_url": "https://llm-orchestration-agent-d2feb0.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1042,7 +1203,7 @@
    ],
    "card_url": "https://structured-output-agent-c2ddcc.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1066,7 +1227,7 @@
    ],
    "card_url": "https://llm-orchestration-agent-2.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1092,7 +1253,7 @@
    ],
    "card_url": "https://structured-output-mcp-agent-instructor.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1116,7 +1277,7 @@
    ],
    "card_url": "https://llm-observability-orchestration-agent-langchai-c1a755.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1139,7 +1300,7 @@
    ],
    "card_url": "https://structured-output-agent-89bcb0.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1165,7 +1326,7 @@
    ],
    "card_url": "https://structured-output-mcp-agent-langchain-core.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1189,7 +1350,7 @@
    ],
    "card_url": "https://llm-orchestration-agent-d0a1a1.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1214,7 +1375,7 @@
    ],
    "card_url": "https://traced-llm-proxy-anthropic.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1240,7 +1401,7 @@
    ],
    "card_url": "https://authenticated-mcp-agent-aed9d5.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1266,7 +1427,7 @@
    ],
    "card_url": "https://bcrypt-cryptography-langchain-cor-027cf2.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1292,7 +1453,7 @@
    ],
    "card_url": "https://llm-orchestration-jwt-agent.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1318,7 +1479,7 @@
    ],
    "card_url": "https://llm-orchestration-agent-opentelemetry-api.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1341,7 +1502,7 @@
    ],
    "card_url": "https://instructor-litellm-6af681.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1365,7 +1526,7 @@
    ],
    "card_url": "https://langchain-langchain-core-langsmit-d042fc.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1391,7 +1552,7 @@
    ],
    "card_url": "https://structured-output-mcp-traced-agent.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
