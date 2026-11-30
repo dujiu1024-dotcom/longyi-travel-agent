@@ -4,8 +4,56 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 207,
+ "count": 209,
  "cards": [
+  {
+   "name": "PrivacyScrubber Zero-Trust Data Sanitization Agent",
+   "name_zh": "PrivacyScrubber 零信任数据清理代理",
+   "description": "100% client-side PII, PHI, PCI, and secrets sanitization appliance (v2.5.5) with zero scrubbing-content servers, powered by the ZTDS protocol (IETF draft-sibiryakov-ztds-protocol-02, https://datatracker.ietf.org/doc/draft-sibiryakov-ztds-protocol/). Tokenizes sensitive entities in volatile local RAM (<1ms) with 0 bytes network egress. Supports Statutory Risk Minimization & Technical Safe Harbor un",
+   "description_zh": "100% 客户端 PII、PHI、PCI 和机密数据清理设备（v2.5.5），零清洗内容服务器，基于 ZTDS 协议（IETF draft-sibiryakov-ztds-protocol-02，https://datatracker.ietf.org/doc/draft-sibiryakov-ztds-protocol/）。在易失性本地 RAM（<1ms）中对敏感实体进行令牌化，网络出站流量为 0 字节。支持法定风险最小化和技术安全港 un",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "BrandMeWeb",
+   "endpoint": "https://privacyscrubber.com",
+   "website": "https://brandmeweb.com",
+   "skills": [
+    "Zero-Trust Local RAM PII & Secrets Sanitization",
+    "Interactive Browser Zero-Egress Verification & CISO Audit Receipt",
+    "Air-Gapped 28-Tool MCP Server & Headless Node.js SDK",
+    "Transparent MCP JSON-RPC Stdio Proxy Wrapper (--wrap)",
+    "WordPress ZTDS Form Guard (Client-RAM Intake Interceptor)",
+    "Microsoft Outlook M365 Pre-Send ZTDS Add-in (Client-RAM Guard)"
+   ],
+   "card_url": "https://privacyscrubber.com/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "error",
+   "first_seen": "2026-11-30T19:49:10Z",
+   "last_seen": "2026-11-30T19:49:10Z",
+   "source": "github:"
+  },
+  {
+   "name": "ZTDS Open Standard & Reference Conformance Authority",
+   "name_zh": "ZTDS 开放标准与参考符合性管理机构",
+   "description": "Independent vendor-neutral specification authority for the Zero-Trust Data Sanitization (ZTDS) protocol (IETF draft-sibiryakov-ztds-protocol-02, ZTDS RFC v1.0). Provides cryptographic conformance verification, normative benchmarks, and reference local RAM sanitization tools.",
+   "description_zh": "面向零信任数据清理（ZTDS）协议（IETF draft-sibiryakov-ztds-protocol-02，ZTDS RFC v1.0）的独立厂商中立规范管理机构。提供加密符合性验证、规范性基准和参考本地 RAM 清理工具。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "ZTDS Open Standard Consortium",
+   "endpoint": "https://ztds.ai",
+   "website": "https://ztds.ai",
+   "skills": [
+    "ZTDS RFC v1.0 Conformance, Certificate & Domain Seal Verification",
+    "Reference Local RAM Sanitization, CLI Leakage Audit & Web Form Guard"
+   ],
+   "card_url": "https://ztds.ai/.well-known/agent.json",
+   "protocol": "0.2.0",
+   "exchange": "error",
+   "first_seen": "2026-11-30T19:49:10Z",
+   "last_seen": "2026-11-30T19:49:10Z",
+   "source": "github:"
+  },
   {
    "name": "OutcomePay",
    "name_zh": "OutcomePay（结果支付）",

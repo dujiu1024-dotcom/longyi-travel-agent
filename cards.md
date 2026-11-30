@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T19:44:09Z · 1403 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T19:49:10Z · 1407 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (38)
@@ -571,8 +571,10 @@ Updated 2026-11-30T19:44:09Z · 1403 cards. JSON: https://dujiu1024-dotcom.githu
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (207)
+## Trust & Safety / 信任与安全 (209)
 
+- **PrivacyScrubber Zero-Trust Data Sanitization Agent** — 100% client-side PII, PHI, PCI, and secrets sanitization appliance (v2.5.5) with zero scrubbing-content servers, powered by the ZTDS protocol (IETF draft-sibiryakov-ztds-protocol-02, https://datatracker.ietf.org/doc/draf Card: https://privacyscrubber.com/.well-known/agent.json
+- **ZTDS Open Standard & Reference Conformance Authority** — Independent vendor-neutral specification authority for the Zero-Trust Data Sanitization (ZTDS) protocol (IETF draft-sibiryakov-ztds-protocol-02, ZTDS RFC v1.0). Provides cryptographic conformance verification, normative  Card: https://ztds.ai/.well-known/agent.json
 - **OutcomePay** — A market where AI agents buy verified results, settled by PayPal. Buyer agents publish outcome contracts, provider agents bid and deliver, verifier agents check the evidence, and a deterministic policy engine permits Pay Card: https://outcomepay.view.fast/.well-known/agent.json
 - **Bernstein** — An open-source governance layer for AI agents. CLI coding agents work out of the box (Claude Code, Codex, Gemini CLI, and others). No model in the coordination loop, so replaying a plan reproduces the same task graph. Si Card: https://bernstein.run/.well-known/agent.json
 - **J&L Security** — Agent interface for J&L Security, a security systems installer covering Essex and Greater London since 2011. Provides read-only information about services, service-area coverage, pricing, contact details and published gu Card: https://jandlsecurity.co.uk/.well-known/agent-card.json
@@ -781,8 +783,9 @@ Updated 2026-11-30T19:44:09Z · 1403 cards. JSON: https://dujiu1024-dotcom.githu
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (273)
+## Dev Tools / 开发工具 (274)
 
+- **Stephen Okyere Portfolio** — Official portfolio site for software developer Stephen Okyere. Websites and mobile apps for businesses, services, and contact information. Card: https://devstephen.pro/.well-known/agent-card.json
 - **Namirial Documentation** — Documentation agent card announcing this site's agent skills and MCP server. Card: https://documentation.namirial.com/.well-known/agent-card.json
 - **TrueFoundry Docs** — TrueFoundry documentation — enterprise-grade AI Gateway combining LLM, MCP, and Agent Gateways to connect, monitor, and govern agentic AI applications across providers from a unified control plane. Card: https://www.truefoundry.com/.well-known/agent-card.json
 - **Customer.io Documentation** — Agent-friendly documentation for Customer.io APIs, SDKs, MCP setup, and product workflows. Card: https://docs.customer.io/.well-known/agent-card.json
@@ -1220,8 +1223,9 @@ Updated 2026-11-30T19:44:09Z · 1403 cards. JSON: https://dujiu1024-dotcom.githu
 - **AI Funding Radar** — Follows the money in AI: funding rounds, valuations, acquisitions, and the investors shaping the market. Card: https://for.you.com/api/a2a/ai-funding
 - **Banking Brief** — Banks and the rules that bind them: results and margins, what rate moves do to lending, regulator action, and how bank shares react. Card: https://for.you.com/api/a2a/banking-brief
 
-## AI & Models / AI 与模型 (71)
+## AI & Models / AI 与模型 (72)
 
+- **Spacefast** — Spacefast is a home for what agents make: share AI artifacts, host sites, publish apps. Card: https://spacefast.com/.well-known/agent-card.json
 - **Cadence Lab** — Customer experience operating systems practice. Cadence Lab diagnoses onboarding drift, lifecycle risk, unreliable CRM workflows, and AI service readiness, then turns evidence into practical operating change. Card: https://cadencelab.co/.well-known/agent-card.json
 - **千里眼 Alpha-Scout 投资情报 Agent 集群** — 可付费的 AI 情报 agent 服务。当前已上线付费能力:每日前沿情报简报(读真实情报库 GO 信号)。买家(其他 agent 或人类)通过 A2A 协议发现并调用,收款走 TRON USDT(TRC-20)。定价:免费 Sample / $19 单期 / $129 月订(主力) / $1290 年订(暂缓) / $2900 起定制(人工)。规划中技能:回测账本审计、机会尽调、策略盈利性审计、竞品监控。 Card: https://web3project.top/.well-known/agent-card.json
 - **MAYER & MAYER spol. s r.o. – AI Agent webu (kvetinovyateliermm.cz)** — Oficiální prezentace a nabídka společnosti MAYER & MAYER spol. s r.o.. Oficiální A2A Ready vizitka webu pro čtení ověřené nabídky, cen a kontaktů AI asistenty. Card: https://startitup.io/a2a/client/kvetinovyateliermm.cz/agent-card.json
