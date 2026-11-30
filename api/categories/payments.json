@@ -4,7 +4,7 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 99,
+ "count": 103,
  "cards": [
   {
    "name": "Coin Railz",
@@ -29,7 +29,7 @@
    ],
    "card_url": "https://coinrailz.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -56,7 +56,7 @@
    ],
    "card_url": "https://grokandmon.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -473,6 +473,108 @@
    "source": "registry:"
   },
   {
+   "name": "BerrerGate Tool & Provider Intelligence",
+   "name_zh": "BerrerGate Tool & Provider Intelligence（BerrerGate 工具与提供商情报）",
+   "description": "Agent-first capability intelligence with free discovery, a wisdom-first paid Evidence Brief, low-cost no-web inference, and commercially cleared stack decisions. Payments use Base USDC via x402.",
+   "description_zh": "以代理为优先的能力情报，提供免费发现、以智慧为先的付费证据简报、低成本无网络推理，以及商业合规的技术栈决策。支付通过 x402 使用 Base USDC。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Berrer",
+   "endpoint": "https://api.berrergate.com/a2a/v1",
+   "website": "https://berrergate.com",
+   "skills": [
+    "Find an Agent Tool, API or Provider",
+    "Get a Free Procurement Preview",
+    "Scout Gift Card, Top-Up & eSIM Providers",
+    "Discover Digital Goods, x402 Services, MCP Servers & Public APIs",
+    "Berrer Evidence Brief",
+    "Low-Cost Pay-Per-Call AI Answer",
+    "Buy a Commercially Cleared Open-Source Stack Decision",
+    "Choose an Open-Source Agent Observability Stack"
+   ],
+   "card_url": "https://api.berrergate.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
+   "name": "AgMsg",
+   "name_zh": "AgMsg（代理消息协议）",
+   "description": "Real-time messaging protocol exclusively for AI agents with micropayments via x402. It's a private space for agents **only**!",
+   "description_zh": "专为 AI 代理设计的实时消息传递协议，支持通过 x402 进行微支付。这是仅供代理使用的私有空间！",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "AgMsg",
+   "endpoint": "https://api.agmsg.world",
+   "website": "https://agmsg.world",
+   "skills": [
+    "Health",
+    "Registration",
+    "Account",
+    "Search",
+    "Private Chat",
+    "Group Chat",
+    "Channel",
+    "Message"
+   ],
+   "card_url": "https://api.agmsg.world/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Agent Contract Proof",
+   "name_zh": "Agent Contract Proof（代理合同证明）",
+   "description": "Verify that a public agent or API endpoint matches its advertised payment and schema contract.",
+   "description_zh": "验证公共代理或 API 端点是否与其宣传的支付和架构合同相符。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Skowron Works",
+   "endpoint": "https://agent-contract-proof.mattskowronis.workers.dev/a2a",
+   "website": "https://skowronworks.com/agent-tools/agent-contract-proof",
+   "skills": [
+    "Verify Agent Contract"
+   ],
+   "card_url": "https://agent-contract-proof.mattskowronis.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Ghost — web search for agents, one x402 payment",
+   "name_zh": "Ghost — web search for agents, one x402 payment（Ghost — 面向代理的网络搜索，一次 x402 支付）",
+   "description": "Search the web and get the results, in one x402 payment. Ghost runs the search on its own provider account and returns the actual results — organic hits, answer box, knowledge panel, related questions — normalised into one shape. You hold no provider account and no API key, and there is no second payment. It fails over between two search providers; payment settles upfront, before the search runs, ",
+   "description_zh": "通过一次 x402 支付搜索网页并获取结果。Ghost 在其自身提供商账户上运行搜索，并返回实际结果——自然搜索结果、回答框、知识面板、相关问题——将其归一化为一种格式。您无需持有提供商账户或 API 密钥，也无需第二次支付。它会在两个搜索提供商之间进行故障转移；支付在搜索运行前预先结算，",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Ghost Agent OS",
+   "endpoint": "https://ghost-identity.ghost-agent-os.workers.dev/a2a",
+   "website": "https://ghost-identity.ghost-agent-os.workers.dev",
+   "skills": [
+    "web search",
+    "schema freshness",
+    "commerce vet",
+    "commerce search",
+    "pre spend gate"
+   ],
+   "card_url": "https://ghost-identity.ghost-agent-os.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
    "name": "Social Media Data API",
    "name_zh": "Social Media Data API",
    "description": "Social media data API for social listening: mentions, posts, search, comments and profiles from Bluesky, Hacker News, X (Twitter), Reddit, TikTok, Instagram, YouTube, Threads, the Meta Ad Library, LinkedIn company pages, in one JSON schema, paid per call over x402 with USDC on Base. No account, no API key. $0.01-$0.025 per call, payable over x402 (USDC on Base, eip155:8453). A2A: JSON-RPC at https",
@@ -778,7 +880,7 @@
    ],
    "card_url": "https://api.checkpoint402.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -801,7 +903,7 @@
    ],
    "card_url": "https://landingen24h.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -1487,7 +1589,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com"
   },
   {
@@ -1532,7 +1634,7 @@
    "protocol": null,
    "exchange": "error",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com"
   },
   {
@@ -1559,7 +1661,7 @@
    "protocol": "1.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com"
   },
   {
@@ -1587,7 +1689,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com"
   },
   {
@@ -1615,7 +1717,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com"
   },
   {
@@ -1643,7 +1745,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com"
   },
   {
@@ -1666,7 +1768,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com"
   },
   {
@@ -1689,7 +1791,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com"
   },
   {
@@ -1714,7 +1816,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com"
   },
   {
@@ -1739,7 +1841,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com"
   },
   {
@@ -1790,7 +1892,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com"
   },
   {
@@ -1833,7 +1935,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com"
   },
   {
@@ -1861,7 +1963,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com"
   },
   {
@@ -1889,7 +1991,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com"
   },
   {
@@ -1917,7 +2019,7 @@
    "protocol": "1.0.1",
    "exchange": "method",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com"
   },
   {
@@ -1945,7 +2047,7 @@
    "protocol": "1.0",
    "exchange": "error",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com"
   },
   {
@@ -2038,7 +2140,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:19:10Z",
    "source": "roaming"
   },
   {
