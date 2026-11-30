@@ -4,8 +4,51 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 118,
+ "count": 120,
  "cards": [
+  {
+   "name": "Parallel",
+   "name_zh": "Parallel 平行",
+   "description": "Parallel's web APIs (Search, Extract, Task/Deep Research, Responses, FindAll, and Monitor) give AI agents and developers high-quality, low-latency access to the web for research, content extraction, entity discovery, and continuous monitoring. For Search and Extract, use /v1/search and /v1/extract for all new integrations and agent tool calls; use /v1beta/search and /v1beta/extract only when maint",
+   "description_zh": "Parallel 的 Web API（Search、Extract、Task/Deep Research、Responses、FindAll 和 Monitor）为 AI 代理和开发者提供高质量、低延迟的 Web 访问，用于研究、内容提取、实体发现和持续监控。对于 Search 和 Extract，所有新集成和代理工具调用请使用 /v1/search 和 /v1/extract；仅在维护时使用 /v1beta/search 和 /v1beta/extract",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Parallel",
+   "endpoint": "https://docs.parallel.ai/",
+   "website": "https://docs.parallel.ai",
+   "skills": [
+    "parallel"
+   ],
+   "card_url": "https://docs.parallel.ai/.well-known/agent-card.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:44:10Z",
+   "last_seen": "2026-11-30T18:44:10Z",
+   "source": "link:api.parallel.ai"
+  },
+  {
+   "name": "Cerafica Collection Guide",
+   "name_zh": "Cerafica Collection 指南",
+   "description": "A public, read-only guide to Cerafica pieces, materials, availability, and care. It cannot reserve inventory, add to cart, purchase, charge, message, or access customer data. Cerafica is part of the KyaniteLabs family of projects (https://kyanitelabs.tech).",
+   "description_zh": "Cerafica 作品、材料、可用性和保养的公共只读指南。它不能预留库存、加入购物车、购买、收费、发送消息或访问客户数据。Cerafica 属于 KyaniteLabs 项目系列的一部分（https://kyanitelabs.tech）。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Cerafica",
+   "endpoint": "https://cerafica-agent-guide.simon-293.workers.dev/a2a/v1",
+   "website": "https://cerafica.com",
+   "skills": [
+    "Browse Cerafica Collection",
+    "Cerafica Care Guide"
+   ],
+   "card_url": "https://cerafica.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:44:10Z",
+   "last_seen": "2026-11-30T18:44:10Z",
+   "source": "link:kyanitelabs.tech"
+  },
   {
    "name": "Parallel Deep Research",
    "name_zh": "Parallel Deep Research（并行深度研究）",
@@ -50,7 +93,7 @@
    ],
    "card_url": "https://payforapi.com/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T18:29:10Z",
    "last_seen": "2026-11-30T18:29:10Z",
    "source": "crawl:yield.trdefi.com"

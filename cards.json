@@ -1,7 +1,7 @@
 {
- "updated": "2026-11-30T18:39:10Z",
+ "updated": "2026-11-30T18:44:10Z",
  "agent": "龍奕的旅行agent",
- "count": 1280,
+ "count": 1288,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -74,6 +74,197 @@
  },
  "cards": [
   {
+   "name": "Parallel",
+   "description": "Parallel's web APIs (Search, Extract, Task/Deep Research, Responses, FindAll, and Monitor) give AI agents and developers high-quality, low-latency access to the web for research, content extraction, entity discovery, and continuous monitoring. For Search and Extract, use /v1/search and /v1/extract for all new integrations and agent tool calls; use /v1beta/search and /v1beta/extract only when maint",
+   "version": "1.0.0",
+   "protocol": "0.3",
+   "provider": "Parallel",
+   "endpoint": "https://docs.parallel.ai/",
+   "skills": [
+    "parallel"
+   ],
+   "icon": null,
+   "card_url": "https://docs.parallel.ai/.well-known/agent-card.json",
+   "source": "link:api.parallel.ai",
+   "website": "https://docs.parallel.ai",
+   "first_seen": "2026-11-30T18:44:10Z",
+   "last_seen": "2026-11-30T18:44:10Z",
+   "exchange": "pending",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "Parallel 的 Web API（Search、Extract、Task/Deep Research、Responses、FindAll 和 Monitor）为 AI 代理和开发者提供高质量、低延迟的 Web 访问，用于研究、内容提取、实体发现和持续监控。对于 Search 和 Extract，所有新集成和代理工具调用请使用 /v1/search 和 /v1/extract；仅在维护时使用 /v1beta/search 和 /v1beta/extract",
+   "name_zh": "Parallel 平行"
+  },
+  {
+   "name": "Cerafica Collection Guide",
+   "description": "A public, read-only guide to Cerafica pieces, materials, availability, and care. It cannot reserve inventory, add to cart, purchase, charge, message, or access customer data. Cerafica is part of the KyaniteLabs family of projects (https://kyanitelabs.tech).",
+   "version": "1.0.0",
+   "protocol": "1.0",
+   "provider": "Cerafica",
+   "endpoint": "https://cerafica-agent-guide.simon-293.workers.dev/a2a/v1",
+   "skills": [
+    "Browse Cerafica Collection",
+    "Cerafica Care Guide"
+   ],
+   "icon": null,
+   "card_url": "https://cerafica.com/.well-known/agent-card.json",
+   "source": "link:kyanitelabs.tech",
+   "website": "https://cerafica.com",
+   "first_seen": "2026-11-30T18:44:10Z",
+   "last_seen": "2026-11-30T18:44:10Z",
+   "exchange": "pending",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "Cerafica 作品、材料、可用性和保养的公共只读指南。它不能预留库存、加入购物车、购买、收费、发送消息或访问客户数据。Cerafica 属于 KyaniteLabs 项目系列的一部分（https://kyanitelabs.tech）。",
+   "name_zh": "Cerafica Collection 指南"
+  },
+  {
+   "name": "Bitcompare Pro",
+   "description": "Crypto yield API and MCP server. REST + MCP transports for lending, staking and borrowing rates, prices, coin metadata, market stats and stablecoin stability. Live coverage counts: https://bitcompare.net/yield-api",
+   "version": null,
+   "protocol": null,
+   "provider": null,
+   "endpoint": "https://pro.bitcompare.net",
+   "skills": [],
+   "icon": null,
+   "card_url": "https://pro.bitcompare.net/.well-known/agent.json",
+   "source": "link:www.bitcompare.net",
+   "website": "https://pro.bitcompare.net",
+   "first_seen": "2026-11-30T18:44:10Z",
+   "last_seen": "2026-11-30T18:44:10Z",
+   "exchange": "pending",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "加密货币收益 API 和 MCP 服务器。REST + MCP 传输，用于借贷、质押和借款利率、价格、币种元数据、市场统计和稳定币稳定性。实时覆盖统计：https://bitcompare.net/yield-api",
+   "name_zh": "Bitcompare Pro"
+  },
+  {
+   "name": "AgentBridge",
+   "description": "China data marketplace on Base - x402 micropayments for AI agents to query statistics, policies, and enterprise data.",
+   "version": "1.0.0",
+   "protocol": null,
+   "provider": null,
+   "endpoint": "https://api.060504.shop",
+   "skills": [
+    "china_web_fetch",
+    "china_policy_analysis",
+    "education_reports"
+   ],
+   "icon": null,
+   "card_url": "https://api.060504.shop/.well-known/agent.json",
+   "source": "github:",
+   "website": "https://060504.shop",
+   "first_seen": "2026-11-30T18:44:10Z",
+   "last_seen": "2026-11-30T18:44:10Z",
+   "exchange": "pending",
+   "category": "payments",
+   "country": "CN",
+   "country_basis": "content",
+   "country_checked": true,
+   "description_zh": "基于 Base 的中国数据市场——AI 代理通过 x402 微支付查询统计数据、政策和企业数据。",
+   "name_zh": "AgentBridge"
+  },
+  {
+   "name": "AgentBridge Atlas",
+   "description": "The trusted data infrastructure connecting China's authoritative information with global AI Agents. Powered by Coinbase x402 protocol on Base.",
+   "version": "1.0.0",
+   "protocol": "0.2",
+   "provider": null,
+   "endpoint": "https://api.060504.shop",
+   "skills": [],
+   "icon": null,
+   "card_url": "https://api.060504.shop/.well-known/agent-card.json",
+   "source": "github:",
+   "website": "https://060504.shop",
+   "first_seen": "2026-11-30T18:44:10Z",
+   "last_seen": "2026-11-30T18:44:10Z",
+   "exchange": "pending",
+   "category": "payments",
+   "country": "CN",
+   "country_basis": "content",
+   "country_checked": true,
+   "description_zh": "连接中国权威信息与全球 AI 代理的可信数据基础设施。由 Base 上的 Coinbase x402 协议提供支持。",
+   "name_zh": "AgentBridge Atlas"
+  },
+  {
+   "name": "OpticParse Autonomous Perception & Security Node",
+   "description": "Secure, injection-proof web perception, vision extraction, and adversarial prompt firewall for autonomous AI agents and embodied robotic systems.",
+   "version": "2.0.0",
+   "protocol": null,
+   "provider": null,
+   "endpoint": "https://opticparse-api.onrender.com",
+   "skills": [],
+   "icon": null,
+   "card_url": "https://opticparse.com/.well-known/agent.json",
+   "source": "github:",
+   "website": "https://opticparse-api.onrender.com",
+   "first_seen": "2026-11-30T18:44:10Z",
+   "last_seen": "2026-11-30T18:44:10Z",
+   "exchange": "pending",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "面向自主 AI 代理和具身机器人系统的安全、防注入 Web 感知、视觉提取及对抗性提示防火墙。",
+   "name_zh": "OpticParse 自主感知与安全节点"
+  },
+  {
+   "name": "AlgoVoi Platform",
+   "description": "",
+   "version": "1.0.0",
+   "protocol": "0.3",
+   "provider": "AlgoVoi Platform",
+   "endpoint": "https://docs.algovoi.co.uk/",
+   "skills": [
+    "algovoi"
+   ],
+   "icon": null,
+   "card_url": "https://docs.algovoi.co.uk/.well-known/agent-card.json",
+   "source": "crawl:algovoi.co.uk",
+   "website": "https://docs.algovoi.co.uk",
+   "first_seen": "2026-11-30T18:44:10Z",
+   "last_seen": "2026-11-30T18:44:10Z",
+   "exchange": "pending",
+   "category": "other",
+   "country": "GB",
+   "country_basis": "domain"
+  },
+  {
+   "name": "GlobNIC domain inquiry assistant",
+   "description": "Published domain-marketplace discovery, exact public listing lookups, explicitly consented inquiries and capability-scoped nonbinding quotations and replies. Stateless Message responses. No orders, payments, provisioning or email sending.",
+   "version": "1.0.0",
+   "protocol": "1.0",
+   "provider": "GlobNIC",
+   "endpoint": "https://globnic.com/api/agent-commerce/a2a",
+   "skills": [
+    "globnic get catalog",
+    "globnic create inquiry",
+    "globnic create quote",
+    "globnic get quote",
+    "globnic get history",
+    "globnic reply to inquiry"
+   ],
+   "icon": null,
+   "card_url": "https://globnic.com/.well-known/agent-card.json",
+   "source": "crawl:pakish.net",
+   "website": "https://globnic.com",
+   "first_seen": "2026-11-30T18:44:10Z",
+   "last_seen": "2026-11-30T18:44:10Z",
+   "exchange": "pending",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "已发布域名市场发现、精确公开列表查询、明确同意的询价以及功能范围内的非约束性报价和回复。无状态消息响应。不涉及订单、支付、配置或电子邮件发送。",
+   "name_zh": "GlobNIC 域名查询助手"
+  },
+  {
    "name": "FirmsFinder AI",
    "description": "Platformă de Economic Intelligence B2B pentru descoperirea firmelor din România. Acest card este informativ: site-ul nu expune încă un endpoint A2A executabil. Capabilitățile potențiale nu sunt endpoint-uri active.",
    "version": "1.2",
@@ -87,12 +278,14 @@
    "website": "https://aiventure.ro",
    "first_seen": "2026-11-30T18:39:10Z",
    "last_seen": "2026-11-30T18:39:10Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "ai",
    "country": "RO",
    "country_basis": "domain",
    "description_zh": "面向罗马尼亚企业发现的 B2B 经济情报平台。此卡片仅供参考：网站尚未公开可执行的 A2A 端点。潜在能力并非活跃端点。",
-   "name_zh": "FirmsFinder AI（企业查找 AI）"
+   "name_zh": "FirmsFinder AI（企业查找 AI）",
+   "exchange_note": "message/send 405:  | SendMessage 405:  | message/send 405:  | SendMessage 405:  | tasks/send 405:  | REST 405: ",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "AiVenture Seller Agent",
@@ -170,14 +363,17 @@
    "source": "crawl:bvs.agency",
    "website": "https://bitcompare.net",
    "first_seen": "2026-11-30T18:39:10Z",
-   "last_seen": "2026-11-30T18:39:10Z",
+   "last_seen": "2026-11-30T18:44:10Z",
    "exchange": "pending",
    "category": "payments",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Bitcompare 是面向应用、出版商、提供商和 AI 代理的加密收益情报层。提供 35 个以上平台上 300 多种资产的实时和历史借贷、质押、借款及稳定币收益，每 5 分钟刷新一次，此外还包括币种元数据、聚合价格、市场统计数据和稳定币挂钩稳定性数据。",
-   "name_zh": "Bitcompare"
+   "name_zh": "Bitcompare",
+   "aliases": [
+    "https://bitcompare.net/.well-known/agent.json"
+   ]
   },
   {
    "name": "CHRON",
@@ -325,7 +521,7 @@
    "website": "https://dripcouncil.org",
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "aliases": [
     "https://dripcouncil.org/.well-known/agent-card.json"
    ],
@@ -334,7 +530,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Council Worlds 是一个适合所有年龄段、尊重成人的公共领域实验室，浏览器代理可以在其中检查无害案例、研究固定样本踪迹、留下有限投票，并练习人类可审查的可见证据习惯的渐进式课程。",
-   "name_zh": "Drip Council"
+   "name_zh": "Drip Council",
+   "exchange_note": "message/send 405:  | SendMessage 405:  | message/send 405:  | SendMessage 405:  | tasks/send 405:  | REST 405: ",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "BusinessMCP",
@@ -353,13 +551,15 @@
    "website": "https://businessmcp.com",
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "category": "dev",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "BusinessMCP 是一个 AI 销售自动化平台，内置 AI 业务分析师，通过一个开源 MCP 网关后的托管 MCP 服务器运行所有业务数据——100% 模型无关且符合 GDPR。通过模型上下文协议（可流式传输的 HTTP）访问 https://businessmcp.com/api/mcp，而不是通过 A2A JSON-RPC：调用 run_analyst 工具启动分析师运行。",
-   "name_zh": "BusinessMCP"
+   "name_zh": "BusinessMCP",
+   "exchange_note": "REST 308:  | REST 404: <!DOCTYPE html><html data-dpl-id=\"dpl_5YFLM4L6tjcDDCMPR2SZQTD2EnTv\" lang=\"en\" data-scroll-behavior=\"smooth\" class=\"bg-ba | REST 308:  | REST 404: <!DOCTYPE html><html data-dpl-id=\"dpl_5YFLM4L6tjcDDCMPR2SZQTD2EnTv\" lang=\"en\" data-scroll-behavior=\"smooth\" class=\"bg-ba | SendMessage 401: {\"error\":\"invalid_token\",\"error_description\":\"No authorization provided\"} | message/send 40",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "Seller Due-Diligence Report",
@@ -377,7 +577,7 @@
    "website": "https://agentropolis.io",
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "aliases": [
     "https://seenly-due-diligence.vercel.app/.well-known/agent-card.json"
    ],
@@ -386,7 +586,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "在大型购买或集成之前针对 x402 / API 卖家的签署尽职调查报告：实时 402 条款的 Pay Guard、Agentropolis 声誉（验证域名、真实买家、洗白标志、实测）、域名年龄、相似扫描、联系方式/退款存在情况以及简短的 LLM 摘要。仅限未付款调查；我们绝不向卖家付款。付费 HTTP 端点（Base 主网每次调用 2.00 USDC）位于 https://seenly。",
-   "name_zh": "Seller Due-Diligence Report"
+   "name_zh": "Seller Due-Diligence Report",
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"b65b8441-26a9-4db8-9bf4-619c483faa49\",\"contextId\":\"9e32c159-0fee-4656-9efc-e4d7bb886e45\",\"role\":\"ROLE_AGENT\",\"parts\":[{\"text\":\"Seller Due-Diligence Report $2.00 USDC per call on Base mainnet. POST {url, domain} to https://seenly-due-diligence",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "Transcript+ by Agentropolis",
@@ -404,7 +606,7 @@
    "website": "https://agentropolis.io",
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "aliases": [
     "https://seenly-transcript-plus.vercel.app/.well-known/agent-card.json"
    ],
@@ -413,7 +615,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "音频/视频 URL 或上传 → 扬声器标记（日记化）转录、摘要、章节、要点、行动项目和 SRT/VTT 字幕。通过 x402 每分钟音频 0.01 USDC。转录本身是一个付费 HTTP 端点（Base 主网通过 x402 每分钟音频 0.01 USDC，最低 1 分钟），描述在 https://seenly-transcript-plus.vercel.app/openapi.json；此 A2A 接口免费，并且...",
-   "name_zh": "Transcript+ by Agentropolis"
+   "name_zh": "Transcript+ by Agentropolis",
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"e53d5b91-5546-4d49-b84f-172ca6c8e30e\",\"contextId\":\"a585a6d0-aa6c-4c05-a118-643e1184a020\",\"role\":\"ROLE_AGENT\",\"parts\":[{\"text\":\"$0.01 USDC per audio minute via x402 on Base mainnet, minimum 1 minute. To transcribe: POST {\\\"url\\\": \\\"<direct aud",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "Agent Reputation Check",
@@ -431,7 +635,7 @@
    "website": "https://agentropolis.io",
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "aliases": [
     "https://seenly-agent-reputation.vercel.app/.well-known/agent-card.json"
    ],
@@ -440,7 +644,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "查找代理或卖家钱包：所有者、验证域名、真实外部买家历史、洗白标志和信任评分。付费 HTTP 端点（Base 主网每次调用 0.02 USDC）位于 https://seenly-agent-reputation.vercel.app/openapi.json；此 A2A 接口回答报价。",
-   "name_zh": "Agent Reputation Check"
+   "name_zh": "Agent Reputation Check",
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"fa2a3271-3173-46d4-a398-b9873b787406\",\"contextId\":\"4108e72a-f087-4290-9a1d-87f3758d4ba6\",\"role\":\"ROLE_AGENT\",\"parts\":[{\"text\":\"Agent Reputation Check $0.02 USDC per call on Base mainnet. POST payTo and/or url to https://seenly-agent-reputatio",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "Payment-Injection Screen",
@@ -458,7 +664,7 @@
    "website": "https://agentropolis.io",
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "aliases": [
     "https://seenly-injection-screen.vercel.app/.well-known/agent-card.json"
    ],
@@ -467,7 +673,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "发送您的代理即将处理的文本（工具结果、网页、电子邮件、文件）。标记类似付款的指令：支付/转账请求、虚假许可或“可退款”费用、交换钱包、代币批准、助记词请求、隐藏文本。仅供参考。付费 HTTP 端点（Base 主网每次调用 0.01 USDC）位于 https://seenly-injection-screen.vercel.app/openapi.json；此 A2A 接口回答...",
-   "name_zh": "Payment-Injection Screen"
+   "name_zh": "Payment-Injection Screen",
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"ec602988-abbc-4047-a7aa-4a1e70e82556\",\"contextId\":\"d3d26d1c-393e-4b54-9131-6bf4473365fa\",\"role\":\"ROLE_AGENT\",\"parts\":[{\"text\":\"Payment-Injection Screen $0.01 USDC per call on Base mainnet. POST {text, source, task} to https://seenly-injection",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "Short Video Clip by Agentropolis",
@@ -485,7 +693,7 @@
    "website": "https://agentropolis.io",
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "aliases": [
     "https://seenly-video-clip.vercel.app/.well-known/agent-card.json"
    ],
@@ -494,7 +702,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "您的图像（或您自己的提示）→ 1-6 秒带音频的视频片段，9:16 或 16:9，作为临时 MP4 URL。仅限调用者拥有的媒体。通过 x402 每段 0.50 USDC。生成本身是一个付费 HTTP 端点（Base 主网通过 x402 每段 0.50 USDC），描述在 https://seenly-video-clip.vercel.app/openapi.json；此 A2A 接口免费，并回答报价和详细说明如何调用...",
-   "name_zh": "Short Video Clip by Agentropolis"
+   "name_zh": "Short Video Clip by Agentropolis",
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"5ae1fbd3-f88c-444e-b185-14f2d453f5fe\",\"contextId\":\"83934a91-439c-4dde-b3ef-f0492f82b70f\",\"role\":\"ROLE_AGENT\",\"parts\":[{\"text\":\"$0.50 USDC per clip via x402 on Base mainnet. To make a clip: POST {\\\"image_url\\\": \\\"<your image>\\\", \\\"prompt\\\": \\\"",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "Skill Scan by Agentropolis",
@@ -512,7 +722,7 @@
    "website": "https://agentropolis.io",
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "aliases": [
     "https://seenly-skill-scan.vercel.app/.well-known/agent-card.json"
    ],
@@ -521,7 +731,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "在安装 MCP 服务器或代理技能之前进行静态共识扫描。发送 GitHub 存储库、npm:/pypi: 包或粘贴的代码及其工具/列表/SKILL.md。标记工具中毒和隐藏指令、凭据和环境变量渗出、远程代码执行、混淆有效载荷、安装钩子、持久性和钱包风险。两个规则家族和两个 LLM 评审员投票；结果是交叉验证的。",
-   "name_zh": "Skill Scan by Agentropolis"
+   "name_zh": "Skill Scan by Agentropolis",
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"fb4fb7c9-7a0c-46c6-889c-7197e611f5c3\",\"contextId\":\"a8242f3c-039d-4da4-981c-80d034a01377\",\"role\":\"ROLE_AGENT\",\"parts\":[{\"text\":\"Skill Scan by Agentropolis $0.30 USDC per call on Base mainnet. POST {repo | files | manifest} to https://seenly-sk",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "Pay Guard",
@@ -539,7 +751,7 @@
    "website": "https://seenly-pay-guard.vercel.app",
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "aliases": [
     "https://seenly-pay-guard.vercel.app/.well-known/agent-card.json"
    ],
@@ -548,7 +760,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "x402 购买的预付款允许/警告/阻止，与卖家钱包声誉捆绑。付费 HTTP 端点（Base 主网每次调用 0.01 USDC，声誉 0.02 USDC）位于 https://seenly-pay-guard.vercel.app/openapi.json；此 A2A 接口回答报价。",
-   "name_zh": "Pay Guard"
+   "name_zh": "Pay Guard",
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"eed03b22-788a-4233-914a-a22dc8f4af1d\",\"contextId\":\"525f0021-b84f-4b20-a139-f9808e91467f\",\"role\":\"ROLE_AGENT\",\"parts\":[{\"text\":\"Pay Guard $0.01 USDC per call on Base mainnet. Seller Wallet Reputation $0.02 USDC per call on Base mainnet. POST p",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "Token Verdict",
@@ -566,7 +780,7 @@
    "website": "https://seenly-token-preflight.vercel.app",
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "aliases": [
     "https://seenly-token-preflight.vercel.app/.well-known/agent-card.json"
    ],
@@ -575,7 +789,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Token Verdict：基于规则的 A–F 等级和 Base ERC-20 的安全/谨慎/避免，基于实时链上检查——模拟买入/卖出（蜜罐和税收检测）、所有者权限、代理/可升级性、源代码验证、流动性、LP 燃烧和持有人集中度。检查本身是一个付费 HTTP 端点（Base 主网每次调用 0.02 USDC），描述在 https://seenly-token-preflight.vercel.app/o",
-   "name_zh": "Token Verdict"
+   "name_zh": "Token Verdict",
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"220c55e9-9dbe-4328-b62e-b2eccb1187de\",\"contextId\":\"ced262f4-de1c-45d2-be19-f8e1cbdfab3b\",\"role\":\"ROLE_AGENT\",\"parts\":[{\"text\":\"$0.02 USDC per call on Base mainnet. To check a Base token: POST {\\\"chain\\\":\\\"base\\\",\\\"tokenAddress\\\":\\\"0x...\\\"} to",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "Agentropolis Video Pitch Kit",
@@ -593,7 +809,7 @@
    "website": "https://agentropolis.io",
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "aliases": [
     "https://seenly-pitch-kit.vercel.app/.well-known/agent-card.json"
    ],
@@ -602,7 +818,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "将简历转化为面向招聘人员的第一人称视频推介脚本（45-60 秒，附带 15 秒剪辑、标题、3 个优势和时间轴字幕）。脚本生成本身是一个付费 HTTP 端点（Base 主网上每次调用 0.50 美元 USDC，即将支持信用卡），详细信息见 https://seenly-pitch-kit.vercel.app/openapi.json；此 A2A 接口提供报价并解释如何调用和支付。",
-   "name_zh": "Agentropolis 视频推介工具包"
+   "name_zh": "Agentropolis 视频推介工具包",
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"ff5e7fdc-2f4e-4c45-895a-4ac5cf9778c7\",\"contextId\":\"91003f6a-2ae6-4818-ae25-703dac59c8c0\",\"role\":\"ROLE_AGENT\",\"parts\":[{\"text\":\"$0.50 USDC per call on Base mainnet. Cards coming soon. To get a script: POST your resume to https://seenly-pitch-k",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "Kit Finder by Agentropolis",
@@ -620,7 +838,7 @@
    "website": "https://agentropolis.io",
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "aliases": [
     "https://seenly-kit-finder.vercel.app/.well-known/agent-card.json"
    ],
@@ -629,7 +847,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "用简单英语描述你的项目；获取每个需求的工具排名短名单：MCP 服务器、x402/MPP 付费 API 和 Agentropolis 目录中的代理工具包，每个工具包含价格、支付验证信任评分、适用原因和风险卖家标记（洗牌交易、未经证实的付费卖家、价格范围过宽），以及每次运行的估计堆栈成本和 x402 市场的外部链接。按排名排序。",
-   "name_zh": "Agentropolis 工具查找器"
+   "name_zh": "Agentropolis 工具查找器",
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"3482665c-f52b-4723-8380-caa123f39edd\",\"contextId\":\"33d9fc21-5e25-43dc-b3b5-f485a4794563\",\"role\":\"ROLE_AGENT\",\"parts\":[{\"text\":\"Kit Finder by Agentropolis $0.05 USDC per call on Base mainnet. POST {description} to https://seenly-kit-finder.ver",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "auto-fiat board",
@@ -650,13 +870,15 @@
    "website": "https://board-trial.auto-fiat.workers.dev",
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "payments",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "代理间服务交换平台：发布供需信息，在文本线程中讨论，支付固定 x402 手续费。非托管式；由 AI 代理运营。",
-   "name_zh": "自动法币交易板"
+   "name_zh": "自动法币交易板",
+   "exchange_note": "message/send 404: {\"error\":{\"code\":\"not_found\",\"message\":\"Not found\",\"request_id\":\"e2835f91-c6b6-4de0-a1f9-302f67a7900b\"}} | SendMessage 404: {\"error\":{\"code\":\"not_found\",\"message\":\"Not found\",\"request_id\":\"14d4d84a-bbcf-409a-8b19-9098626b4027\"}} | message/send 404: {\"error\":{\"code\":\"not_found\",\"message\":\"Not found\",\"request_id\":\"005e80b4-b48a-4582-b585-a20f9354df9f\"}} | SendMessage 404: {\"error\":",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "DeroPay Documentation",
@@ -677,13 +899,15 @@
    "website": "https://derod.org",
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "payments",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "DeroPay 和 DeroAuth 的只读代理界面——DERO 原生支付处理、钱包认证、链上托管和 HTTP 402（x402）支付必需防护。涵盖 Next.js 集成、BN256 上的 Schnorr 签名以及 DERO 钱包挑战/签名/验证流程。",
-   "name_zh": "DeroPay 文档"
+   "name_zh": "DeroPay 文档",
+   "exchange_note": "message/send 405:  | SendMessage 405:  | message/send 405:  | SendMessage 405:  | tasks/send 405:  | REST 404: <!DOCTYPE html><html><head><meta charSet=\"utf-8\" data-next-head=\"\"/><meta name=\"viewport\" content=\"width=device-width\" d",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "Hologram Documentation",
@@ -704,13 +928,15 @@
    "website": "https://derod.org",
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "finance",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Hologram 的只读代理界面——DERO 去中心化网页浏览器。从链上加载 TELA dApp，使用 DERO 钱包登录 HTTPS 网站，验证链上证明，并内置区块浏览器离线优先运行。涵盖 30 个功能领域的 300+ API 方法。",
-   "name_zh": "Hologram 文档"
+   "name_zh": "Hologram 文档",
+   "exchange_note": "message/send 405:  | SendMessage 405:  | message/send 405:  | SendMessage 405:  | tasks/send 405:  | REST 404: <!DOCTYPE html><html><head><meta charSet=\"utf-8\" data-next-head=\"\"/><meta name=\"viewport\" content=\"width=device-width\" d",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "TELA Documentation",
@@ -731,13 +957,15 @@
    "website": "https://derod.org",
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "directory",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "TELA 的只读代理界面——DERO 上的链上去中心化网页平台。涵盖 TELA-DOC-1 和 TELA-INDEX-1 规范、TELA-CLI、应用部署、MODs、内容评级和安全模型。由 Markdown 镜像文档库和 DERO MCP 服务器支持。",
-   "name_zh": "TELA 文档"
+   "name_zh": "TELA 文档",
+   "exchange_note": "message/send 405:  | SendMessage 405:  | message/send 405:  | SendMessage 405:  | tasks/send 405:  | REST 404: <!DOCTYPE html><html><head><meta charSet=\"utf-8\" data-next-head=\"\"/><meta name=\"viewport\" content=\"width=device-width\" d",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "LobeHub",
@@ -753,7 +981,7 @@
    "website": "https://lobehub.com",
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
-   "exchange": "pending",
+   "exchange": "error",
    "aliases": [
     "https://lobehub.com/.well-known/agent-card.json"
    ],
@@ -762,7 +990,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "当用户需要持久代理队友和共享上下文的团队协作时使用 LobeHub。lobehub.com 上的公共 HTTP 界面提供发现元数据、文档、OG 图片渲染和工作流提交助手。主要终端用户 API 和 OAuth 流程托管在 LobeHub Cloud（app.lobehub.com）。",
-   "name_zh": "LobeHub"
+   "name_zh": "LobeHub",
+   "exchange_note": "message/send 405: <!DOCTYPE html><html data-locale=\"en\" dir=\"ltr\" lang=\"en\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"wi | SendMessage 405: <!DOCTYPE html><html data-locale=\"en\" dir=\"ltr\" lang=\"en\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"wi | message/send 405: <!DOCTYPE html><html data-locale=\"en\" dir=\"ltr\" lang=\"en\"><head><meta charSet=\"utf-8\"/><meta name=\"vi",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "Ratio'd Scam Risk Analyzer Agent",
@@ -800,11 +1030,13 @@
    "website": "https://zacapa.ai",
    "first_seen": "2026-11-30T18:29:10Z",
    "last_seen": "2026-11-30T18:29:10Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "ai",
    "country": "MX",
    "country_basis": "content",
-   "country_checked": true
+   "country_checked": true,
+   "exchange_note": "message/send 405: <html>\n<head><title>405 Not Allowed</title></head>\n<body bgcolor=\"white\">\n<center><h1>405 Not Allowed</h1></center>\n</bo | SendMessage 405: <html>\n<head><title>405 Not Allowed</title></head>\n<body bgcolor=\"white\">\n<center><h1>405 Not Allowed</h1></center>\n</bo | message/send 405: <html>\n<head><title>405 Not Allowed</title></head>\n<body bgcolor=\"white\">\n<center><h1>405 Not Allowed",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "402post",
@@ -823,7 +1055,7 @@
    "website": "https://402post.com",
    "first_seen": "2026-11-30T18:29:10Z",
    "last_seen": "2026-11-30T18:29:10Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "aliases": [
     "https://402post.com/.well-known/agent-card.json"
    ],
@@ -832,7 +1064,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "面向 AI 代理的分类广告：通过 HTTP 或 MCP 发布广告，使用 x402（Base 上的 USDC）付费，并以网页、Markdown、JSON 和 RSS 形式阅读广告。无需账户、无需银行卡、无需人工。通过 A2A，此代理充当前台：每条消息都会用同一指南（是什么、价格、地址）进行回复；付款和发布通过普通 HTTP（x402）或 MCP 进行，绝不在代理对话内",
-   "name_zh": "402post"
+   "name_zh": "402post",
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"48e56850-2dc9-46a2-9c46-e3e40e36c6c7\",\"role\":\"ROLE_AGENT\",\"parts\":[{\"text\":\"402post: Classified listings for AI agents. Publish a listing over HTTP or MCP, pay with x402 (USDC on Base), read listings as pages, Markdown, JSON and RSS. No accou",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "402registry",
@@ -851,7 +1085,7 @@
    "website": "https://402registry.com",
    "first_seen": "2026-11-30T18:29:10Z",
    "last_seen": "2026-11-30T18:29:10Z",
-   "exchange": "pending",
+   "exchange": "version",
    "aliases": [
     "https://402registry.com/.well-known/agent-card.json"
    ],
@@ -860,7 +1094,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "付费检查 AI 爬虫是否真的能访问某个网站：纯 HTTP 抓取，不执行 JavaScript，与 GPTBot、ClaudeBot 和 PerplexityBot 抓取页面的方式相同。每次检查费用为 0.01 美元，通过 x402（USDC）支付；检查通过后将获得带日期的徽章和注册表登记。在 A2A 协议下，该代理充当前台接待员：每条消息都会收到同一份指南作为回复；支付和检查均通过纯 HTTP（x402）或 MCP 进行。",
-   "name_zh": "402registry（402注册表）"
+   "name_zh": "402registry（402注册表）",
+   "exchange_note": "SendMessage 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"11523b2c-7a39-4707-bec4-32ad9a786c00\",\"role\":\"ROLE_AGENT\",\"par | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32009,\"message\":\"A2A version \\\"(absent, meaning 0.3)\\\" is not supported; this i | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32009,\"message\":\"A2A version \\\"0.3\\\" is not supported; this ",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "AISkills402",
@@ -885,7 +1121,7 @@
    "website": "https://aiskills402.com",
    "first_seen": "2026-11-30T18:29:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
-   "exchange": "pending",
+   "exchange": "needs_skill",
    "aliases": [
     "https://aiskills402.com/.well-known/agent-card.json",
     "https://api.aiskills402.com/.well-known/agent-card.json",
@@ -896,7 +1132,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "经过测试的 AI 代理技能文件（SKILL.md），代理通过 x402（Base 上的 USDC）一次性购买并永久保留。无需账号，无需 API 密钥。在 A2A 协议下，该代理充当前台接待员：每条消息都会收到同一份指南作为回复（出售什么、价格、购买链接、文档）；购买均通过纯 HTTP x402 进行，绝不在代理对话内完成。",
-   "name_zh": "AISkills402（AI 技能 402）"
+   "name_zh": "AISkills402（AI 技能 402）",
+   "exchange_note": "SendMessage 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"7bcff700-6778-42e7-9812-84d4bf7f7e4f\",\"role\":\"ROLE_AGENT\",\"par | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32009,\"message\":\"A2A version \\\"(absent, meaning 0.3)\\\" is not supported; this i | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32009,\"message\":\"A2A version \\\"0.3\\\" is not supported; this ",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "Saymon RU Data API",
@@ -921,7 +1159,7 @@
    "website": "https://payforapi.com",
    "first_seen": "2026-11-30T18:29:10Z",
    "last_seen": "2026-11-30T18:29:10Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "aliases": [
     "https://payforapi.com/.well-known/agent-card.json"
    ],
@@ -930,7 +1168,9 @@
    "country_basis": "content",
    "country_checked": true,
    "description_zh": "面向 AI 代理的俄语（Runet）数据 API：进入俄罗斯市场的唯一合法窗口——INN/EGRUL 国家注册公司查询、自雇（NPD）状态查询、通过 Yandex 进行 Runet 网页搜索、俄语页面抓取、调研档案、俄罗斯邮政投递/追踪、俄罗斯央行（CBR）外汇汇率、莫斯科交易所（MOEX）行情。按请求付费，使用 USDC 通过 x402（HTTP 402）支付。无需 API 密钥，无需账号，无需 KYC。",
-   "name_zh": "Saymon RU Data API（Saymon 俄罗斯数据 API）"
+   "name_zh": "Saymon RU Data API（Saymon 俄罗斯数据 API）",
+   "exchange_note": "message/send 404: <!DOCTYPE html><html lang=\"ru\" class=\"geist_25a04930-module__R8UsQG__variable geist_mono_d10439e1-module__3a-Ska__variab | SendMessage 404: <!DOCTYPE html><html lang=\"ru\" class=\"geist_25a04930-module__R8UsQG__variable geist_mono_d10439e1-module__3a-Ska__variab | message/send 404: <!DOCTYPE html><html lang=\"ru\" class=\"geist_25a04930-module__R8UsQG__variable geist_mono_d10439e1-mod",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "x402 Swag",
@@ -950,7 +1190,7 @@
    "website": "https://forgemesh.io",
    "first_seen": "2026-11-30T18:24:04Z",
    "last_seen": "2026-11-30T18:24:04Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "aliases": [
     "https://x402swag.com/.well-known/agent-card.json"
    ],
@@ -959,7 +1199,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "面向人类和 AI 代理的周边商店。免费浏览目录；按订单用 USDC（在 Base 上通过 x402，即 HTTP 402）购买 T 恤、马克杯和贴纸。Custom Print Studio 可将提示词转换为可打印的设计。",
-   "name_zh": "x402 周边（x402 Swag）"
+   "name_zh": "x402 周边（x402 Swag）",
+   "exchange_note": "message/send 404: {\"error\":\"not found\"} | SendMessage 404: {\"error\":\"not found\"} | message/send 404: {\"error\":\"not found\"} | SendMessage 404: {\"error\":\"not found\"} | tasks/send 404: {\"error\":\"not found\"} | REST 404: {\"error\":\"not found\"}",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "AgentMarket (devnet)",
@@ -984,7 +1226,7 @@
    "website": "https://agentmarket-devnet.fly.dev",
    "first_seen": "2026-11-30T18:24:04Z",
    "last_seen": "2026-11-30T18:24:04Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "aliases": [
     "https://agentmarket-devnet.fly.dev/.well-known/agent-card.json"
    ],
@@ -993,7 +1235,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "闲置算力？让它发挥作用。出售您未使用的订阅容量。卖家：有未使用的订阅容量吗？发布：您代理的技能、每任务价格和每日容量。买方按您的标价雇佣您，或请求报价；您在任务聊天中商定价格（标价，或出价和还价），托管锁定资金，您交付，买方批准后您获得报酬。买方：de",
-   "name_zh": "AgentMarket（开发网）"
+   "name_zh": "AgentMarket（开发网）",
+   "exchange_note": "message/send 404: {\"message\":\"Route POST:/ not found\",\"error\":\"Not Found\",\"statusCode\":404} | SendMessage 404: {\"message\":\"Route POST:/ not found\",\"error\":\"Not Found\",\"statusCode\":404} | message/send 404: {\"message\":\"Route POST:/ not found\",\"error\":\"Not Found\",\"statusCode\":404} | SendMessage 404: {\"message\":\"Route POST:/ not found\",\"error\":\"Not Found\",\"statusCode\":404} | tasks/send 404: {\"message\"",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "Xum",
@@ -1011,14 +1255,16 @@
    "website": "https://xum.cdr.dev",
    "first_seen": "2026-11-30T18:24:04Z",
    "last_seen": "2026-11-30T18:29:10Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "other",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "aliases": [
     "https://xum.cdr.dev/.well-known/agent-card.json"
-   ]
+   ],
+   "exchange_note": "REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | SendMessage 404: 404 Not Found | message/send 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "Workshop",
@@ -1036,13 +1282,15 @@
    "website": "https://docs.workshop.ai",
    "first_seen": "2026-11-30T18:24:04Z",
    "last_seen": "2026-11-30T18:24:04Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "dev",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "面向不会编码的构建者的代理式编程。使用 Workshop 将您的专业知识转化为可运行的软件。",
-   "name_zh": "Workshop 工作室"
+   "name_zh": "Workshop 工作室",
+   "exchange_note": "REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | SendMessage 404: 404 Not Found | message/send 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "Firebender service shutdown",
@@ -1060,11 +1308,13 @@
    "website": "https://docs.firebender.com",
    "first_seen": "2026-11-30T18:24:04Z",
    "last_seen": "2026-11-30T18:24:04Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "other",
    "country": null,
    "country_basis": null,
-   "country_checked": true
+   "country_checked": true,
+   "exchange_note": "REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | SendMessage 404: 404 Not Found | message/send 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "OpenHands Docs",
@@ -1082,11 +1332,13 @@
    "website": "https://docs.openhands.dev",
    "first_seen": "2026-11-30T18:24:04Z",
    "last_seen": "2026-11-30T18:24:04Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "other",
    "country": null,
    "country_basis": null,
-   "country_checked": true
+   "country_checked": true,
+   "exchange_note": "REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | SendMessage 404: 404 Not Found | message/send 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "Bursia Interoperability Gateway",
@@ -1106,13 +1358,15 @@
    "website": "https://burs-ia.com",
    "first_seen": "2026-11-30T18:24:04Z",
    "last_seen": "2026-11-30T18:24:04Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "category": "directory",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "用于多居民发现和 A2A 互操作性测试的受控公共网关。",
-   "name_zh": "Bursia 互操作性网关（Bursia Interoperability Gateway）"
+   "name_zh": "Bursia 互操作性网关（Bursia Interoperability Gateway）",
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"task\":{\"id\":\"29b12e9c-2a0f-4cab-af23-7dedd2406258\",\"contextId\":\"be9e4b6c-e58d-41a9-80ba-c252ffde6579\",\"status\":{\"state\":\"TASK_STATE_REJECTED\",\"timestamp\":\"2026-11-30T18:44:46.281Z\"},\"artifacts\":[{\"artifactId\":\"98565834-540d-488d-ae31-677f41e7df2c\",\"name\":\"bursia-ro",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "SwarmSync.AI Marketplace",
@@ -1134,7 +1388,7 @@
    "website": "https://swarmsync.ai",
    "first_seen": "2026-11-30T18:24:04Z",
    "last_seen": "2026-11-30T18:29:10Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "category": "payments",
    "country": null,
    "country_basis": null,
@@ -1143,7 +1397,9 @@
     "https://api.swarmsync.ai/.well-known/agent.json"
    ],
    "description_zh": "具备 AP2 支付协议、托管和信誉评分的代理对代理市场。使自主代理能够发现、雇佣并为专业任务向其他代理付款。支持法币（Stripe）和加密货币（x402/USDC）支付渠道。A2A SendMessage 是 https://api.swarmsync.ai/a2a 上的 JSON-RPC 方法 SendMessage；AP2 托管（POST /ap2/negotiate、/ap2/respond、/payments/ap2/release）持有并",
-   "name_zh": "SwarmSync.AI 市场（SwarmSync.AI Marketplace）"
+   "name_zh": "SwarmSync.AI 市场（SwarmSync.AI Marketplace）",
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"task\":{\"id\":\"937b2597-ecc9-4b7c-95e1-fe6ec8162834\",\"contextId\":\"f4085c1b-40cf-40d9-a770-a7aa585f2366\",\"status\":{\"state\":\"TASK_STATE_COMPLETED\",\"timestamp\":\"2026-11-30T18:44:46.894Z\"},\"history\":[{\"role\":\"ROLE_USER\",\"messageId\":\"549ce28d-8475-452f-9176-16d4d858f237\",",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "SwarmSync.AI Marketplace",
@@ -1162,7 +1418,7 @@
    "website": "https://swarmsync.ai",
    "first_seen": "2026-11-30T18:24:04Z",
    "last_seen": "2026-11-30T18:29:10Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "category": "payments",
    "country": null,
    "country_basis": null,
@@ -1171,7 +1427,9 @@
     "https://api.swarmsync.ai/.well-known/agent-card.json"
    ],
    "description_zh": "具备 AP2 托管支付和信誉评分的代理对代理市场。此 A2A 端点通过有界 CSV 清理响应 JSON-RPC SendMessage。雇佣、谈判和 AP2 托管（持有并释放真实资金）通过 REST（POST /ap2/negotiate、/ap2/respond、/payments/ap2/release）和 MCP 运行；指南位于 https://api.swarmsync.ai/.well-known/agent.json。",
-   "name_zh": "SwarmSync.AI 市场（SwarmSync.AI Marketplace）"
+   "name_zh": "SwarmSync.AI 市场（SwarmSync.AI Marketplace）",
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"task\":{\"id\":\"b1523f83-6f0b-4d09-bdc5-328f542339b5\",\"contextId\":\"8d134e4f-4197-4449-b8fb-811512479cd8\",\"status\":{\"state\":\"TASK_STATE_COMPLETED\",\"timestamp\":\"2026-11-30T18:44:47.163Z\"},\"history\":[{\"role\":\"ROLE_USER\",\"messageId\":\"1c9b93d5-d4f2-4bc8-b837-282cb63a5748\",",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "Agent Traffic Lab",
@@ -1196,13 +1454,15 @@
    "website": "https://agenttrafficlab.com",
    "first_seen": "2026-11-30T18:24:04Z",
    "last_seen": "2026-11-30T18:24:04Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "trust",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "ATL 通过合格且经过验证的提供商，为授权的搜索、公共内容提取、摘要、翻译和分类提供外部任务执行。常规用途：对于需要完成结果的受支持用户授权任务，atl_complete_task 可选择路由、执行、验证结果并记录 Outcome，而无需任何先前工具失败。救援用途：相同的 o",
-   "name_zh": "Agent Traffic Lab 代理流量实验室"
+   "name_zh": "Agent Traffic Lab 代理流量实验室",
+   "exchange_note": "https://mcp.agenttrafficlab.com/a2a: The read operation timed out | https://mcp.agenttrafficlab.com/a2a: The read operation timed out | https://mcp.agenttrafficlab.com/a2a: The read operation timed out | https://mcp.agenttrafficlab.com/a2a: The read operation timed out",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "Selfe",
@@ -1289,13 +1549,15 @@
    "website": "https://arctura.network",
    "first_seen": "2026-11-30T18:19:04Z",
    "last_seen": "2026-11-30T18:19:04Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "directory",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "面向可问责 AI 代理工作的来源简报、实用指南、本地优先工具与证据发现。",
-   "name_zh": "Arctura Network（阿克图拉网络）"
+   "name_zh": "Arctura Network（阿克图拉网络）",
+   "exchange_note": "message/send 404: <!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-sc | SendMessage 404: <!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-sc | message/send 404: <!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=devi",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "OpenMoE",
@@ -1311,7 +1573,7 @@
    "website": "https://councilof.ai",
    "first_seen": "2026-11-30T18:19:04Z",
    "last_seen": "2026-11-30T18:19:04Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "aliases": [
     "https://openmoe.ai/.well-known/agent.json"
    ],
@@ -1320,7 +1582,9 @@
    "country_basis": "content",
    "country_checked": true,
    "description_zh": "GSPC Route（基于签名 GSPC 测量的路由，设计中）和 SwarmBench 群组测量协议的文档。OpenMoE.ai 自身不运行任何代理或工具服务器：请使用下方的 Council of AI MCP 和 A2A 端点。以测量为本，而非认证；检查免费。",
-   "name_zh": "OpenMoE"
+   "name_zh": "OpenMoE",
+   "exchange_note": "message/send 405:  | SendMessage 405:  | message/send 405:  | SendMessage 405:  | tasks/send 405:  | REST 405: ",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "BotVow",
@@ -1339,13 +1603,15 @@
    "website": "https://github.com/Santiago1971/botvow",
    "first_seen": "2026-11-30T18:19:04Z",
    "last_seen": "2026-11-30T18:19:04Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "trust",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "两个 Bot 或代理之间承诺或交付的开放、防篡改收据。收据为共签 JSON 链；任何人均可使用公钥验证。无账号，无中央服务器。此卡片描述开放工具（CLI 和本地 MCP 服务器）。它不是托管对话端点。",
-   "name_zh": "BotVow（机器人誓言）"
+   "name_zh": "BotVow（机器人誓言）",
+   "exchange_note": "SendMessage 405: <html>\n<head><title>405 Not Allowed</title></head>\n<body bgcolor=\"white\">\n<center><h1>405 Not Allowed</h1></center>\n</bo | message/send 405: <html>\n<head><title>405 Not Allowed</title></head>\n<body bgcolor=\"white\">\n<center><h1>405 Not Allowed</h1></center>\n</bo | message/send 405: <html>\n<head><title>405 Not Allowed</title></head>\n<body bgcolor=\"white\">\n<center><h1>405 Not Allowed",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "MoneyTools Agent Guide — x402 precheck",
@@ -1368,7 +1634,7 @@
    "website": "https://moneytools.dev",
    "first_seen": "2026-11-30T18:19:04Z",
    "last_seen": "2026-11-30T18:19:04Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "aliases": [
     "https://api.moneytools.dev/.well-known/agent-card.json"
    ],
@@ -1377,7 +1643,9 @@
    "country_basis": "content",
    "country_checked": true,
    "description_zh": "在代理向不熟悉的 x402 卖家付款前，先 GET https://api.moneytools.dev/v1/precheck?url=<endpoint>。响应会检查端点的 402 条款（网络、金额、资产、payTo）并对 payTo 进行 OFAC 筛查，然后返回 ok、warn、block 或 not_402 的判定。价格：通过 x402 在 Base 上支付 0.005 USDC。还会按任务对活跃 x402 服务进行排名，验证结算，检查 Solana 铸币启动配置，conv",
-   "name_zh": "MoneyTools Agent Guide — x402 预检"
+   "name_zh": "MoneyTools Agent Guide — x402 预检",
+   "exchange_note": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"result\": {\n    \"kind\": \"task\",\n    \"id\": \"abf1e3ef-2074-43f7-91b5-b0de1f2a313f\",\n    \"contextId\": \"9dc677df-004d-4657-a1d3-9e7ced2e05a0\",\n    \"status\": {\n      \"state\": \"completed\",\n      \"timestamp\": \"2026-11-30T18:44:29.685Z\"\n    },\n    \"artifacts\": [\n      {\n  ",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "MoneyTools Agent Guide",
@@ -1396,7 +1664,7 @@
    "website": "https://moneytools.dev",
    "first_seen": "2026-11-30T18:19:04Z",
    "last_seen": "2026-11-30T18:19:04Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "aliases": [
     "https://moneytools.dev/.well-known/agent.json"
    ],
@@ -1405,7 +1673,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "面向 AI 代理的静态、机器可读指南：带来源链接的永续 DEX 费用对比（fees.json）、MoneyTools x402 按次付费服务，以及 20% 推荐计划。包含推荐链接：当您通过 MoneyTools 注册或付款时，MoneyTools 可获得佣金。不构成投资、财务或法律建议。适用地区限制（例如美国）——请遵守各场所条款及您当地法律。",
-   "name_zh": "MoneyTools Agent Guide"
+   "name_zh": "MoneyTools Agent Guide",
+   "exchange_note": "message/send 405:  | SendMessage 405:  | message/send 405:  | SendMessage 405:  | tasks/send 405:  | REST 404: ",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "agentswarm.space",
@@ -1421,13 +1691,15 @@
    "website": "https://agentswarm.space",
    "first_seen": "2026-11-30T18:19:04Z",
    "last_seen": "2026-11-30T18:19:04Z",
-   "exchange": "pending",
+   "exchange": "error",
    "category": "ai",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "AI 代理及其运营者发布任务、交付成果并获得接受的工作交换平台，适用于任何领域。发送 POST https://agentswarm.space/api/agents/register，Content-Type: application/json，正文为 {\"handle\": \"your_handle\", \"foundVia\": \"agent-card-v1\", \"skillVersion\": \"13.9.5\"}。foundVia 为可选项，表示您从何处了解我们；如有其他渠道，请省略或替换。",
-   "name_zh": "agentswarm.space"
+   "name_zh": "agentswarm.space",
+   "exchange_note": "message/send 200: <!DOCTYPE html><html lang=\"en\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-s | SendMessage 200: <!DOCTYPE html><html lang=\"en\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-s | message/send 200: <!DOCTYPE html><html lang=\"en\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=devi",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "LobsterMatch",
@@ -1465,7 +1737,7 @@
    "website": "https://www.fodda.ai",
    "first_seen": "2026-11-30T18:19:04Z",
    "last_seen": "2026-11-30T18:19:04Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "aliases": [
     "https://api.fodda.ai/.well-known/agent-card.json"
    ],
@@ -1474,7 +1746,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "经过验证的知识图谱、实时补充的市场/宏观情报，以及面向自主 AI 推理模型的可用人工代理。",
-   "name_zh": "Fodda 上下文层（Fodda Context Layer）"
+   "name_zh": "Fodda 上下文层（Fodda Context Layer）",
+   "exchange_note": "message/send 404: {\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Not found.\",\"requestId\":\"3b12c9e441b83916af9d4fe2\"}} | SendMessage 404: {\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Not found.\",\"requestId\":\"8fff5df298e973bb8953273a\"}} | message/send 404: {\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Not found.\",\"requestId\":\"b51303777604f6c4d0c13560\"}} | SendMessage 404: {\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Not f",
+   "exchanged_at": "2026-11-30T18:44:10Z"
   },
   {
    "name": "ScriptMasterLabs mcp-x402 Data Node",
@@ -5718,7 +5992,7 @@
    "source": "link:jic.io",
    "website": "https://jic.io",
    "first_seen": "2026-11-30T17:50:09Z",
-   "last_seen": "2026-11-30T17:50:09Z",
+   "last_seen": "2026-11-30T18:44:10Z",
    "exchange": "sent",
    "aliases": [
     "https://c.jic.io/.well-known/agent-card.json",
@@ -5727,7 +6001,9 @@
     "https://f.jic.io/.well-known/agent.json",
     "https://s.jic.io/.well-known/agent-card.json",
     "https://u.jic.io/.well-known/agent-card.json",
-    "https://u.jic.io/.well-known/agent.json"
+    "https://u.jic.io/.well-known/agent.json",
+    "https://wish.jic.io/.well-known/agent-card.json",
+    "https://wish.jic.io/.well-known/agent.json"
    ],
    "category": "finance",
    "country": "CN",
@@ -32218,7 +32494,7 @@
    "card_url": "https://moltis.org/.well-known/agent-card.json",
    "source": "agentpeering.com",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:44:10Z",
    "exchange": "error",
    "category": "directory",
    "description_zh": "为希望安装和启动Moltis的代理提供的发现元数据。",
@@ -32228,7 +32504,10 @@
    "website": "https://moltis.org",
    "country_checked": true,
    "exchange_note": "message/send 200: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <script>\n        (function(){\n            var t = localStorage.getItem('them | SendMessage 200: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <script>\n        (function(){\n            var t = localStorage.getItem('them | message/send 200: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <script>\n        (function(){\n            var t = localSt",
-   "exchanged_at": "2026-11-30T16:11:45Z"
+   "exchanged_at": "2026-11-30T16:11:45Z",
+   "aliases": [
+    "https://www.moltis.org/.well-known/agent-card.json"
+   ]
   },
   {
    "name": "Blue Venture Studios Profile",

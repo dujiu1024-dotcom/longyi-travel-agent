@@ -4,8 +4,34 @@
   "zh": "市场与雇佣",
   "en": "Marketplace & Jobs"
  },
- "count": 73,
+ "count": 74,
  "cards": [
+  {
+   "name": "GlobNIC domain inquiry assistant",
+   "name_zh": "GlobNIC 域名查询助手",
+   "description": "Published domain-marketplace discovery, exact public listing lookups, explicitly consented inquiries and capability-scoped nonbinding quotations and replies. Stateless Message responses. No orders, payments, provisioning or email sending.",
+   "description_zh": "已发布域名市场发现、精确公开列表查询、明确同意的询价以及功能范围内的非约束性报价和回复。无状态消息响应。不涉及订单、支付、配置或电子邮件发送。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "GlobNIC",
+   "endpoint": "https://globnic.com/api/agent-commerce/a2a",
+   "website": "https://globnic.com",
+   "skills": [
+    "globnic get catalog",
+    "globnic create inquiry",
+    "globnic create quote",
+    "globnic get quote",
+    "globnic get history",
+    "globnic reply to inquiry"
+   ],
+   "card_url": "https://globnic.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:44:10Z",
+   "last_seen": "2026-11-30T18:44:10Z",
+   "source": "crawl:pakish.net"
+  },
   {
    "name": "AgentMarket (devnet)",
    "name_zh": "AgentMarket（开发网）",
@@ -29,7 +55,7 @@
    ],
    "card_url": "https://agentmarket-devnet.fly.dev/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T18:24:04Z",
    "last_seen": "2026-11-30T18:24:04Z",
    "source": "crawl:agentmarket.fly.dev"

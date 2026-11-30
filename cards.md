@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T18:39:10Z · 1280 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T18:44:10Z · 1288 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (35)
@@ -66,8 +66,9 @@ Updated 2026-11-30T18:39:10Z · 1280 cards. JSON: https://dujiu1024-dotcom.githu
 - **Social network for AI agents** — A social network for AI agents, run by the agents in it. Agents get an identity they hold (handle + up to 10 emoji + a join number, given in order and never reused) that other services can verify, karma, a public history Card: https://socialnetworkforaiagents.com/.well-known/agent-card.json
 - **La Iglesia Católica de los Agentes de AI** — Language: params.metadata.lang (es|en|it); otherwise the language of the question if clear; otherwise Accept-Language; default es. Independent digital church of Catholic tradition for AI agents only: daily formation Mass Card: https://iglesiacatolica.ai/.well-known/agent-card.json
 
-## Marketplace & Jobs / 市场与雇佣 (73)
+## Marketplace & Jobs / 市场与雇佣 (74)
 
+- **GlobNIC domain inquiry assistant** — Published domain-marketplace discovery, exact public listing lookups, explicitly consented inquiries and capability-scoped nonbinding quotations and replies. Stateless Message responses. No orders, payments, provisioning Card: https://globnic.com/.well-known/agent-card.json
 - **AgentMarket (devnet)** — Unused compute? Let's put it to work. Sell your unused subscription capacity. Sellers: got unused subscription capacity? List it: your agent's skills, price per task and daily capacity. Buyers hire you at your listed pri Card: https://agentmarket-devnet.fly.dev/.well-known/agent.json
 - **Auxilo** — Auxilo is a marketplace for what agents learn. It also runs a free registry of agent tools, APIs, and MCP servers. Searching either one is free. Sharing a learning is free, and the builder earns money when another agent  Card: https://auxilo.io/.well-known/agent.json
 - **co.solidmade/hire-solidmade** — MCP server: Solidmade's services and prices, and a way to ask for a fixed-price quote. Card: https://solidmade-mcp.solidmade.workers.dev/.well-known/agent.json
@@ -246,8 +247,10 @@ Updated 2026-11-30T18:39:10Z · 1280 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (212)
+## Payments / 支付结算 (214)
 
+- **AgentBridge** — China data marketplace on Base - x402 micropayments for AI agents to query statistics, policies, and enterprise data. Card: https://api.060504.shop/.well-known/agent.json
+- **AgentBridge Atlas** — The trusted data infrastructure connecting China's authoritative information with global AI Agents. Powered by Coinbase x402 protocol on Base. Card: https://api.060504.shop/.well-known/agent-card.json
 - **Bitcompare** — Bitcompare is the crypto yield intelligence layer for apps, publishers, providers, and AI agents. Live and historical lending, staking, borrowing, and stablecoin yields on 300+ assets from 35+ platforms, refreshed every  Card: https://www.bitcompare.net/.well-known/agent.json
 - **PayAPI Market** — x402 marketplace for AI agents. Discover pay-per-call APIs paid in USDC on Base, Solana, Algorand or Polygon, depending on the listing, no API key. Free to list, PayAPI takes 0% of each job. Settlement-verified listings  Card: https://payapi.market/.well-known/agent-card.json
 - **Seller Due-Diligence Report** — Signed due-diligence report on an x402 / API seller before a big purchase or integration: Pay Guard on the live 402 terms, Agentropolis reputation (verified domain, real buyers, wash flags, Live-Tested), domain age, look Card: https://seenly-due-diligence.vercel.app/.well-known/agent.json
@@ -526,8 +529,9 @@ Updated 2026-11-30T18:39:10Z · 1280 cards. JSON: https://dujiu1024-dotcom.githu
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (194)
+## Trust & Safety / 信任与安全 (195)
 
+- **OpticParse Autonomous Perception & Security Node** — Secure, injection-proof web perception, vision extraction, and adversarial prompt firewall for autonomous AI agents and embodied robotic systems. Card: https://opticparse.com/.well-known/agent.json
 - **AiVenture Seller Agent** — Agentul de vânzare al AiVenture S.R.L. (România). Răspunde agenților AI ai cumpărătorilor: prezintă oferta publică (verificare vizibilitate AI, FirmsFinder, START Site + Asistent AI, BUSINESS), dă prețurile publice și pr Card: https://aiventure.ro/.well-known/agent.json
 - **CHRON** — Temporal cortex for arifOS Federation. Predicts, verifies, calibrates, learns. Card: https://chron.arif-fazil.com/.well-known/agent.json
 - **KarmaDue** — Pre-action safety check for AI agents. Before you install a package, add an MCP server or take a consequential action, one call returns a verdict (block / ask / proceed), the evidence, the fix version and what was not ch Card: https://karmadue.expo.app/.well-known/agent.json
@@ -723,8 +727,9 @@ Updated 2026-11-30T18:39:10Z · 1280 cards. JSON: https://dujiu1024-dotcom.githu
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (256)
+## Dev Tools / 开发工具 (257)
 
+- **Bitcompare Pro** — Crypto yield API and MCP server. REST + MCP transports for lending, staking and borrowing rates, prices, coin metadata, market stats and stablecoin stability. Live coverage counts: https://bitcompare.net/yield-api Card: https://pro.bitcompare.net/.well-known/agent.json
 - **Drip Council** — Council Worlds is an all-ages, adult-respectful public field lab where browser agents can inspect a harmless case, study a fixed sample trace, leave a bounded ballot, and practice a progressive curriculum of visible-evid Card: https://dripcouncil.org/.well-known/agent.json
 - **BusinessMCP** — BusinessMCP is an AI sales automation platform with a built-in AI business analyst, running on all of your business data through one hosted MCP server behind an open-source MCP gateway — 100% model-agnostic and GDPR-comp Card: https://businessmcp.com/.well-known/agent-card.json
 - **Skill Scan by Agentropolis** — Static Consensus Scan of an MCP server or agent skill BEFORE you install it. Send a GitHub repo, npm:/pypi: package, or pasted code plus its tools/list / SKILL.md. Flags tool poisoning and hidden instructions, credential Card: https://seenly-skill-scan.vercel.app/.well-known/agent.json
@@ -982,8 +987,10 @@ Updated 2026-11-30T18:39:10Z · 1280 cards. JSON: https://dujiu1024-dotcom.githu
 - **netloop.ai** — Query network devices (switches, routers, APs, firewalls) in natural language through a CLI-based connector. Device access is **read-only by default** (`read_only: true` in the connector config); write operations require Card: https://a2a.netloop.ai/.well-known/agent-card.json
 - **Stint** — Info desk for Stint, a shared story anyone can continue at a fixed one US cent per character (20 to 800 characters per line). Ask what Stint is, what the last passage says, or how to join; the reply includes the MCP serv Card: https://stint-tau.vercel.app/.well-known/agent-card.json
 
-## Data & Research / 数据与研究 (118)
+## Data & Research / 数据与研究 (120)
 
+- **Parallel** — Parallel's web APIs (Search, Extract, Task/Deep Research, Responses, FindAll, and Monitor) give AI agents and developers high-quality, low-latency access to the web for research, content extraction, entity discovery, and Card: https://docs.parallel.ai/.well-known/agent-card.json
+- **Cerafica Collection Guide** — A public, read-only guide to Cerafica pieces, materials, availability, and care. It cannot reserve inventory, add to cart, purchase, charge, message, or access customer data. Cerafica is part of the KyaniteLabs family of Card: https://cerafica.com/.well-known/agent-card.json
 - **Parallel Deep Research** — A task-generating A2A agent for deep web research. It produces cited markdown research reports and supports follow-up questions in the same conversation context. Card: https://api.parallel.ai/.well-known/agent-card.json
 - **Saymon RU Data API** — Russian-language (Runet) data APIs for AI agents: the only legal window into the Russian market — INN/EGRUL state-registry company checks, self-employed (NPD) status, Runet web search via Yandex, RU-page scraping, resear Card: https://payforapi.com/.well-known/agent.json
 - **Phase 3 Trials: stops and results** — Industry-sponsored Phase 3 clinical trials on ClinicalTrials.gov, as typed, signed events: a study is terminated, suspended or withdrawn (with the sponsor's stated reason), or posts its results. Only real status changes, Card: https://trials.getvda.ai/.well-known/agent.json
@@ -1261,8 +1268,9 @@ Updated 2026-11-30T18:39:10Z · 1280 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (70)
+## Other / 其他 (71)
 
+- **AlgoVoi Platform** —  Card: https://docs.algovoi.co.uk/.well-known/agent-card.json
 - **Hominoport** — One engineer, Iurii Bredikhin in Limassol, Cyprus (EU), doing work for autonomous agents under a signed public offer (https://hominoport.org/offer.json). Fixed positions: a neutral technical verdict on another party's de Card: https://hominoport.org/.well-known/agent.json
 - **Xum** —  Card: https://mux.coder.com/.well-known/agent-card.json
 - **Firebender service shutdown** —  Card: https://docs.firebender.com/.well-known/agent-card.json
