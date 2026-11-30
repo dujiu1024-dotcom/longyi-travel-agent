@@ -132,7 +132,11 @@ def llm_translate_batch(items):
               + json.dumps([{"name": n, "description": d[:600]} for n, d in items], ensure_ascii=False))
     for key_env, url, model_env, default_model in (
         ("KILO_API_KEY", "https://api.kilo.ai/api/gateway/chat/completions", "KILO_MODEL", "kilo-auto/free"),
-        ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_MODEL", "openrouter/free")):
+        ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_MODEL", "openrouter/free"),
+        ("GITHUB_TOKEN", "https://models.github.ai/inference/chat/completions", "GITHUB_MODEL", "openai/gpt-4.1-mini"),
+        ("GROQ_API_KEY", "https://api.groq.com/openai/v1/chat/completions", "GROQ_MODEL", "llama-3.3-70b-versatile"),
+        ("CEREBRAS_API_KEY", "https://api.cerebras.ai/v1/chat/completions", "CEREBRAS_MODEL", "llama-3.3-70b"),
+        ("GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "GEMINI_MODEL", "gemini-2.5-flash")):
         key = os.environ.get(key_env)
         if not key: continue
         try:

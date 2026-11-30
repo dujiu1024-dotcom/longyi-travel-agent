@@ -5,7 +5,7 @@ on:
   schedule: [{cron: "7 * * * *"}]
   workflow_dispatch: {}
   push: {branches: [main], paths: [exchange.py, .github/workflows/travel.yml]}
-permissions: {contents: write}
+permissions: {contents: write, models: read}
 concurrency: {group: traveller, cancel-in-progress: false}
 jobs:
   travel:
@@ -20,6 +20,10 @@ jobs:
           MAX_TRANSLATE: "120"
           KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           git config user.name "longyi-travel-agent"; git config user.email "actions@users.noreply.github.com"
           end=$(( $(date +%s) + 345*60 ))
