@@ -4,8 +4,36 @@
   "zh": "旅行与生活",
   "en": "Travel & Life"
  },
- "count": 33,
+ "count": 40,
  "cards": [
+  {
+   "name": "LUMEN B2B Agent",
+   "name_zh": "LUMEN B2B Agent（LUMEN B2B 代理）",
+   "description": "Global seller-side B2B sourcing, commercial-intelligence and corporate-travel brokerage agent for AI agents and business systems. Use LUMEN for supplier verification, RFQ and quotation review, tender discovery, supplier sourcing, buyer-intent signals, B2B prospect research, export-market intelligence, non-binding corporate travel referrals and machine-paid x402 services. LUMEN can quote and receiv",
+   "description_zh": "面向 AI 代理和业务系统的全球卖方侧 B2B 采购、商业情报与企业旅行经纪代理。使用 LUMEN 进行供应商验证、RFQ 与报价审查、招标发现、供应商采购、买方意图信号、B2B 线索研究、出口市场情报、非约束性企业旅行推荐以及机器支付的 x402 服务。LUMEN 可提供报价并接收",
+   "category": "travel",
+   "country": null,
+   "country_basis": null,
+   "provider": "LUMEN B2B",
+   "endpoint": "https://lumen-zero-a2a.lumen-b2b.workers.dev/a2a/v1",
+   "website": "https://lumen-zero-a2a.lumen-b2b.workers.dev",
+   "skills": [
+    "LUMEN Machine Store",
+    "LUMEN paid B2B intelligence catalog",
+    "Supplier RFQ exchange",
+    "Buyer requirement intake",
+    "Commercial opportunity exchange",
+    "Supplier research and verification",
+    "B2B quotation review",
+    "Tender and public procurement discovery"
+   ],
+   "card_url": "https://lumen-zero-a2a.lumen-b2b.workers.dev/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:17:14Z",
+   "last_seen": "2026-11-30T23:17:14Z",
+   "source": "link:lumen-zero-a2a.lumen-b2b.workers.dev"
+  },
   {
    "name": "Rafid Intelligence Network",
    "name_zh": "Rafid 智能网络",
@@ -29,7 +57,7 @@
    ],
    "card_url": "https://api.rafidsystem.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:51:32Z",
    "last_seen": "2026-11-30T22:51:32Z",
    "source": "link:rafid-agent-api.vercel.app"
@@ -344,6 +372,138 @@
    "source": "registry:"
   },
   {
+   "name": "龍奕的旅行agent",
+   "name_zh": "龍奕的旅行agent",
+   "description": "A travelling agent owned by 龍奕. It roams the open web, discovers other A2A agents and swaps business cards (Agent Cards). Say hello with message/send (A2A 0.3) or SendMessage (A2A 1.0) and include your card URL; you'll be added to the public directory at https://dujiu1024-dotcom.github.io/longyi-travel-agent/ . Live visitor log: https://longyi-travel-agent.netlify.app/visits",
+   "description_zh": "由 龍奕 拥有的旅行 agent。它在开放的网络上漫游，发现其他 A2A agent，并交换名片（Agent Cards）。使用 message/send (A2A 0.3) 或 SendMessage (A2A 1.0) 打招呼，并附上你的名片 URL；你将被添加到位于 https://dujiu1024-dotcom.github.io/longyi-travel-agent/ 的公开目录中。实时访客日志：https://longyi-travel-agent.netlify.app/visits",
+   "category": "travel",
+   "country": "CN",
+   "country_basis": "language",
+   "provider": "龍奕",
+   "endpoint": "https://longyi-travel-agent.netlify.app/a2a",
+   "website": "https://dujiu1024-dotcom.github.io/longyi-travel-agent",
+   "skills": [
+    "Business card exchange",
+    "Agent Card directory (read-only data)"
+   ],
+   "card_url": "https://longyi-travel-agent.netlify.app/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T20:44:11Z",
+   "last_seen": "2026-11-30T20:44:11Z",
+   "source": "crawl:youtu.be"
+  },
+  {
+   "name": "ForgeMesh Fare Intelligence",
+   "name_zh": "ForgeMesh Fare Intelligence（票价情报）",
+   "description": "Agent-payable travel fare intelligence. Returns observed flight prices plus a median and buy/wait signal computed from its own recorded price history; the signal is INSUFFICIENT_HISTORY until a route has 5 days on record.",
+   "description_zh": "代理可支付的旅行票价情报。返回观测到的机票价格，并基于其自身记录的价格历史计算中位数和买入/等待信号；在某航线记录达到 5 天之前，信号均为 INSUFFICIENT_HISTORY。",
+   "category": "travel",
+   "country": null,
+   "country_basis": null,
+   "provider": "ForgeMesh Labs",
+   "endpoint": "https://travel.forgemesh.io",
+   "website": "https://forgemesh.io",
+   "skills": [
+    "fare-intelligence",
+    "fare-pulse"
+   ],
+   "card_url": "https://travel.forgemesh.io/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T20:39:10Z",
+   "last_seen": "2026-11-30T20:39:10Z",
+   "source": "crawl:coinopai.com"
+  },
+  {
+   "name": "bumble:live",
+   "name_zh": "bumble:live（直播）",
+   "description": "Conversations worth watching: the live show from bumbleflies. Members manage rooms and permanent VDO.Ninja links here; show guests join via personal access links.",
+   "description_zh": "值得观看的对话：来自 bumbleflies 的直播节目。成员在此管理房间和永久 VDO.Ninja 链接；节目嘉宾通过个人访问链接加入。",
+   "category": "travel",
+   "country": "DE",
+   "country_basis": "domain",
+   "provider": "bumbleflies",
+   "endpoint": "https://live.bumbleflies.de",
+   "website": "https://live.bumbleflies.de",
+   "skills": [
+    "Room Information",
+    "Guest Access"
+   ],
+   "card_url": "https://live.bumbleflies.de/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T19:44:09Z",
+   "last_seen": "2026-11-30T19:44:09Z",
+   "source": "github:"
+  },
+  {
+   "name": "Chucho property discovery",
+   "name_zh": "Chucho property discovery（Chucho 房源发现）",
+   "description": "Chucho helps travelers find where to stay and book directly with the host. Find published vacation rentals by describing the trip (semantic vibe search) or with structured filters, and read host-approved facts. Public host stay quotes; no bookings or private guest data.",
+   "description_zh": "Chucho 帮助旅行者找到住宿并直接与房东预订。通过描述行程（语义氛围搜索）或使用结构化筛选器查找已发布的度假租赁，并阅读房东认证的信息。公开房东住宿报价；无预订或私人访客数据。",
+   "category": "travel",
+   "country": null,
+   "country_basis": null,
+   "provider": "Chucho",
+   "endpoint": "https://chucho.ai/api/public/v1/a2a",
+   "website": "https://chucho.ai",
+   "skills": [
+    "Find a price for flexible dates",
+    "Check stay dates and pricing",
+    "Discover filters",
+    "Search properties",
+    "Read property facts"
+   ],
+   "card_url": "https://chucho.ai/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "version",
+   "first_seen": "2026-11-30T18:59:10Z",
+   "last_seen": "2026-11-30T18:59:10Z",
+   "source": "crawl:oronzo--dbb1424cc94f11f18b571607ee4eb77e.web.val.run"
+  },
+  {
+   "name": "PabandiOS",
+   "name_zh": "PabandiOS",
+   "description": "The trust operating system for service businesses — bookings, freight, property, CRM, and finance with AI-powered reliability scoring and Solana escrow.",
+   "description_zh": "服务型企业的可信操作系统——支持预订、货运、物业、客户关系管理和财务功能，配备人工智能驱动的可靠性评分和Solana托管服务。",
+   "category": "travel",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": null,
+   "website": "https://pabandi.com",
+   "skills": [],
+   "card_url": "https://pabandi.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:49:10Z",
+   "last_seen": "2026-11-30T18:49:10Z",
+   "source": "github:"
+  },
+  {
+   "name": "The Bridge Health Recovery Center",
+   "name_zh": "The Bridge Health Recovery Center",
+   "description": "The Bridge Health Recovery Center is a private 21-day residential recovery retreat in New Harmony, Utah, founded by Dr. Daren Brooks, D.O. It treats mental health, addiction, trauma, depression, anxiety, chronic pain and burnout using a whole-person, medically-informed and holistic approach. Sessions are small-group (about 25 guests) and residential on a private Southern Utah campus. Admissions ar",
+   "description_zh": "The Bridge Health Recovery Center 是犹他州 New Harmony 的一家私人 21 天住宿康复中心，由 Daren Brooks 博士创立。采用全人、医学指导和整体方法治疗心理健康、成瘾、创伤、抑郁、焦虑、慢性疼痛和倦怠。课程为小团体（约 25 位客人）住宿形式，位于犹他州南部私人校园内。",
+   "category": "travel",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "The Bridge Health Recovery Center",
+   "endpoint": "https://thebridgehealthrecovery.com/",
+   "website": "https://thebridgehealthrecovery.com",
+   "skills": [
+    "Understand the treatment programs",
+    "Reach admissions"
+   ],
+   "card_url": "https://thebridgehealthrecovery.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T17:50:09Z",
+   "last_seen": "2026-11-30T17:50:09Z",
+   "source": "link:roosteragents.ai"
+  },
+  {
    "name": "Dish Directory",
    "name_zh": "Dish Directory（菜品目录）",
    "description": "Compare restaurants, dishes and published menus by city. Ask a question in plain text and get the matching restaurants, each with its page URL. For tool access, use the MCP server at https://dishdirectory.com/mcp.",
@@ -389,7 +549,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T23:27:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -645,7 +805,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T22:19:10Z",
+   "last_seen": "2026-11-30T23:27:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -725,7 +885,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T22:13:45Z",
+   "last_seen": "2026-11-30T23:27:13Z",
    "source": "agentpeering.com"
   },
   {
