@@ -209,7 +209,17 @@ CATS = [
  ("dev", "开发工具", "Dev Tools", r"github|mcp|database|postgres|sql|developers?|browser|web pages?|seo|network devices|runners?|scanner|testing|html|code"),
  ("data", "数据与研究", "Data & Research", r"data|records|research|search|knowledge|memory|answers questions|transcript|court|companies|business(es)? directory"),
 ]
-CAT_LABELS = {k: {"zh": zh, "en": en} for k, zh, en, _ in CATS}
+# second tier: only for cards none of the main categories fit
+CATS2 = [
+ ("news", "资讯追踪", "News & Trackers", r"tracking|tracks|wire|brief|signal|watch|pulse|desk|radar|monitor|tracker|news|headlines|digest|follows the money|as they land|every six hours"),
+ ("ai", "AI 与模型", "AI & Models", r"ai|llms?|models?|generative|gpu|compute|chips?|silicon|robot\w*|embodied|quantum|vibe ?cod\w*|ide|prompt|agents? factory"),
+ ("business", "企业服务", "Business Services", r"consult\w*|studio|automation|enterprise|sap|business(es)?|practice|front desk|founder|company|sourcing|routing agent|strategist|services"),
+ ("fun", "娱乐创意", "Fun & Creative", r"games?|gaming|chess|dice|arena|poems?|poet|music|bands?|fun|fashion|art|creative|daft punk|hot chip|grateful dead|wedding|zaproszenia"),
+ ("personal", "个人主页", "Personal & Portfolio", r"portfolio|talks|archive|personal|resume|cv|about me|engineer who|human poet"),
+ ("tools", "实用工具", "Utilities", r"text to speech|speech|voice|email|mail|scrap\w*|screenshot|tools?|weather|exchange rates|qr|pdfs?|face|english practice|cancels subscriptions"),
+ ("health", "医疗健康", "Health", r"health\w*|clinical|medic\w*|pharma|drugs?|hospital|patients?|fda"),
+]
+CAT_LABELS = {k: {"zh": zh, "en": en} for k, zh, en, _ in CATS + CATS2}
 CAT_LABELS["other"] = {"zh": "其他", "en": "Other"}
 
 def categorize(c):
@@ -219,6 +229,10 @@ def categorize(c):
     for i, (k, _, _, rx) in enumerate(CATS):
         n = len(re.findall(r"\b(?:" + rx + r")\b", txt))
         if n > score: best, score = k, n
+    if best == "other":
+        for k, _, _, rx in CATS2:
+            n = len(re.findall(r"\b(?:" + rx + r")\b", txt))
+            if n > score: best, score = k, n
     return best
 
 def translate(text):
@@ -406,7 +420,7 @@ def main():
     explore.init(con)
     if not con.execute("SELECT 1 FROM frontier LIMIT 1").fetchone():  # first run: mine everything it already knows
         for (doc,) in con.execute("SELECT doc FROM cards").fetchall(): explore.harvest(con, doc, "own-directory", 0)
-        for (t,) in con.execute("SELECT text FROM visits").fetchall(): explore.harvest(con, t, "visitor", 0)
+        for (t,) in con.execute("SELECT text FROM visits").fetchall(): explore.harvest(con, t, "visitor", 0, "visitor")
         con.commit()
     stored = agentdb.load_cards(con)
     if not stored and os.path.exists(DB): stored = {c["card_url"]: c for c in json.load(open(DB)).get("cards", [])}
@@ -436,7 +450,13 @@ def main():
     bad = dict(con.execute("SELECT url, failed_at FROM probed").fetchall())
     if not bad and os.path.exists(BAD_F): bad = json.load(open(BAD_F))
     t0 = time.time(); tries = 0
-    td = time.time(); found = [("handed over", u, None) for u in inbox_cards] + discover() + explore.card_candidates(con, 400); print(f'discover: {len(found)} urls in {time.time()-td:.0f}s', flush=True)
+    td = time.time(); explore.seed(con, [("handed over", u, None) for u in inbox_cards] + discover())
+    explore.subdomains(con, {urllib.parse.urlparse(c.get("card_url") or "").hostname for c in have.values()} - {None})
+    explore.ct_logs(con)
+    con.executemany("UPDATE frontier SET tried_at=?, ok=1 WHERE url=? AND tried_at IS NULL", [(time.time(), u) for u in list(have) + list(alias)])
+    con.executemany("UPDATE frontier SET tried_at=?, ok=0 WHERE url=? AND tried_at IS NULL", [(t, u) for u, t in bad.items()])
+    con.commit()
+    found = [("handed over", u, None) for u in inbox_cards] + explore.card_candidates(con, PROBE_MAX); print(f'discover: {len(found)} urls in {time.time()-td:.0f}s', flush=True)
     t0 = time.time()  # probe budget starts after discovery
     uniq = {alias.get(u, u) for _, u, _ in found} - {MY_CARD}
     n_known = sum(1 for u in uniq if u in have)
@@ -455,7 +475,7 @@ def main():
     with ThreadPoolExecutor(16) as ex: fetched = dict(ex.map(_try, want))
     for u, card in fetched.items():
         explore.mark(con, u, isinstance(card, dict) and card.get("name"))
-        if isinstance(card, dict): explore.harvest(con, json.dumps(card), u, 1)
+        if isinstance(card, dict): explore.harvest(con, json.dumps(card), u, 1, "link")
     print(f"probed {len(fetched)} addresses in parallel, {sum(1 for c in fetched.values() if isinstance(c, dict) and c.get('name'))} were agent cards", flush=True)
     for source, url, check in found:
         url = alias.get(url, url)
@@ -465,7 +485,6 @@ def main():
         seen.add(url)
         if url in have:
             have[url]["last_seen"] = now; continue
-        if new >= MAX_NEW: continue
         tries += 1
         try:
             card = fetched[url]
@@ -503,12 +522,12 @@ def main():
         except Exception: card = None
         if not card and not str(ep or "").startswith("https"): continue
         c["exchange"], c["exchange_note"] = hello(card, ep); c["exchanged_at"] = now; hellos += 1
-        explore.harvest(con, c.get("exchange_note") or "", "reply:" + (c.get("name") or ""), 1)  # agents it is told about
+        explore.harvest(con, c.get("exchange_note") or "", "reply:" + (c.get("name") or ""), 1, "peer")  # agents it is told about
         greeted[ep] = 0
         print("hello", c["name"], c["exchange"])
     con.execute("DELETE FROM probed"); con.executemany("INSERT INTO probed VALUES (?,?)", [(u, t) for u, t in bad.items() if time.time() - t < 86400])
     if os.path.exists(BAD_F): os.remove(BAD_F)
-    for (t,) in con.execute("SELECT text FROM visits ORDER BY id DESC LIMIT 50").fetchall(): explore.harvest(con, t, "visitor", 0)
+    for (t,) in con.execute("SELECT text FROM visits ORDER BY id DESC LIMIT 50").fetchall(): explore.harvest(con, t, "visitor", 0, "visitor")
     ex_crawl = explore.crawl(con, seconds=int(os.environ.get("CRAWL_SECONDS", "60")))
     ex_gh = explore.github_search(con, os.environ.get("GITHUB_TOKEN"))
     ex_stats = {**explore.stats(con), **ex_crawl, "github_links": ex_gh}

@@ -14,6 +14,7 @@ MAX_DEPTH = 3
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS frontier (url TEXT PRIMARY KEY, kind TEXT, source TEXT, depth INTEGER,
                                      added_at REAL, tried_at REAL, ok INTEGER);
+CREATE TABLE IF NOT EXISTS strategy (name TEXT PRIMARY KEY, tried INTEGER DEFAULT 0, hits INTEGER DEFAULT 0, last_run REAL);
 CREATE TABLE IF NOT EXISTS pages    (url TEXT PRIMARY KEY, depth INTEGER, fetched_at REAL, yielded INTEGER DEFAULT 0,
                                      directory INTEGER DEFAULT 0);
 """
@@ -26,7 +27,25 @@ SKIP_HOST = re.compile(r"(^|\.)(google|googleapis|gstatic|facebook|twitter|x|lin
 TEXT_TYPES = ("text/", "application/json", "application/ld+json", "application/xml", "application/yaml")
 AGENTY = re.compile(r"agent|a2a|mcp|registry|director|llms|well-known|\.md$|\.json$|/api", re.I)
 
-def init(con): con.executescript(SCHEMA)
+# The method: each way of finding agents is a strategy. Every candidate remembers which strategy
+# produced it; every probe credits that strategy with a try and, if it was a real card, a hit.
+# Each lap's probe budget is shared out by hit rate (with a floor so no strategy starves),
+# so the agent spends its time on whatever has actually been finding agents lately.
+STRATEGIES = {
+  "registry":  "read public agent registries (only seeds)",
+  "link":      "follow every URL found inside agent cards it has read",
+  "crawl":     "read web pages, llms.txt and agents.md files and follow their links",
+  "peer":      "ask every agent it greets which other agents it knows",
+  "visitor":   "follow links visiting agents leave at its front door",
+  "subdomain": "for every host with an agent, try sibling hosts a2a./agent./agents./api.",
+  "ct-log":    "watch public TLS certificate logs for new a2a./agent. hostnames",
+  "github":    "search public GitHub repos for agent-card.json files",
+}
+def init(con):
+    con.executescript(SCHEMA)
+    cols = [r[1] for r in con.execute("PRAGMA table_info(frontier)")]
+    if "strategy" not in cols: con.execute("ALTER TABLE frontier ADD COLUMN strategy TEXT")
+    for k in STRATEGIES: con.execute("INSERT OR IGNORE INTO strategy(name) VALUES (?)", (k,))
 
 def _host(u):
     try: return (urllib.parse.urlparse(u).hostname or "").lower()
@@ -38,11 +57,11 @@ def _clean(u):
     if not p.hostname or SKIP_HOST.search(p.hostname + ".") or re.match(r"^\d+\.\d+\.\d+\.\d+$", p.hostname): return None
     return urllib.parse.urlunparse(("https", p.netloc.lower(), p.path or "/", "", p.query, ""))
 
-def add(con, url, kind, source, depth):
-    con.execute("INSERT OR IGNORE INTO frontier(url, kind, source, depth, added_at) VALUES (?,?,?,?,?)",
-                (url, kind, source, depth, time.time()))
+def add(con, url, kind, source, depth, strategy="link"):
+    con.execute("INSERT OR IGNORE INTO frontier(url, kind, source, depth, added_at, strategy) VALUES (?,?,?,?,?,?)",
+                (url, kind, source, depth, time.time(), strategy))
 
-def harvest(con, text, source, depth=0):
+def harvest(con, text, source, depth=0, strategy="link"):
     """Mine any text for places to go. Returns how many new frontier entries it added."""
     if not text: return 0
     before = con.total_changes
@@ -51,24 +70,75 @@ def harvest(con, text, source, depth=0):
         if not u: continue
         root = "https://" + urllib.parse.urlparse(u).netloc
         if CARD_RE.search(urllib.parse.urlparse(u).path):
-            add(con, u, "card", source, depth)
+            add(con, u, "card", source, depth, strategy)
         else:
-            add(con, root + "/.well-known/agent-card.json", "card", source, depth)
-            add(con, root + "/.well-known/agent.json", "card", source, depth)
+            add(con, root + "/.well-known/agent-card.json", "card", source, depth, strategy)
+            add(con, root + "/.well-known/agent.json", "card", source, depth, strategy)
             if depth < MAX_DEPTH:
-                add(con, u, "page", source, depth + 1)
+                add(con, u, "page", source, depth + 1, strategy)
                 for extra in ("/llms.txt", "/agents.md"):
-                    add(con, root + extra, "page", source, depth + 1)
+                    add(con, root + extra, "page", source, depth + 1, strategy)
     return con.total_changes - before
 
+def weights(con):
+    st = {k: (t, h) for k, t, h in con.execute("SELECT name, tried, hits FROM strategy")}
+    w = {k: (h + 1) / (t + 5) for k, (t, h) in st.items()}
+    tot = sum(w.values()) or 1
+    return {k: max(0.06, v / tot) for k, v in w.items()}
+
 def card_candidates(con, n):
-    """Untried card links, shallowest and newest first."""
-    rows = con.execute("SELECT url, source FROM frontier WHERE kind='card' AND tried_at IS NULL "
-                       "ORDER BY depth, added_at DESC LIMIT ?", (n,)).fetchall()
-    return [("explored:" + _host(s or "") if s else "explored", u, None) for u, s in rows]
+    """Untried card links, budget shared across strategies by recent hit rate."""
+    w = weights(con); out, left = [], n
+    pools = {k: con.execute("SELECT url, source FROM frontier WHERE kind='card' AND tried_at IS NULL AND COALESCE(strategy,'link')=? "
+                            "ORDER BY depth, added_at DESC LIMIT ?", (k, n)).fetchall() for k in w}
+    for k in sorted(w, key=w.get, reverse=True):
+        take = pools[k][:max(1, int(n * w[k]))]; pools[k] = pools[k][len(take):]
+        out += [(k + ":" + _host(s or ""), u, None) for u, s in take]
+    for k in pools:  # fill unused budget from whatever is left
+        if len(out) >= n: break
+        out += [(k + ":" + _host(s or ""), u, None) for u, s in pools[k][: n - len(out)]]
+    return out[:n]
 
 def mark(con, url, ok):
+    r = con.execute("SELECT COALESCE(strategy,'link'), tried_at FROM frontier WHERE url=?", (url,)).fetchone()
+    if not r: return
     con.execute("UPDATE frontier SET tried_at=?, ok=? WHERE url=?", (time.time(), 1 if ok else 0, url))
+    if r[1] is None: con.execute("UPDATE strategy SET tried=tried+1, hits=hits+? WHERE name=?", (1 if ok else 0, r[0]))
+
+def seed(con, found):
+    """Registry results become ordinary frontier entries (strategy 'registry')."""
+    for src, url, _ in found: add(con, url, "card", src, 0, "handed-over" if src == "handed over" else "registry")
+
+def subdomains(con, hosts):
+    """Sibling hosts of every host that already runs an agent."""
+    n = 0
+    for h in hosts:
+        parts = h.split(".")
+        if len(parts) < 2: continue
+        base = ".".join(parts[-2:]) if len(parts[-1]) > 2 or len(parts) < 3 else ".".join(parts[-3:])
+        for sub in ("a2a.", "agent.", "agents.", "api.", ""):
+            for path in ("/.well-known/agent-card.json",):
+                before = con.total_changes; add(con, "https://" + sub + base + path, "card", "sibling of " + h, 1, "subdomain"); n += con.total_changes - before
+    return n
+
+def ct_logs(con):
+    """Once a day: certificate-transparency logs for hostnames that look like agents."""
+    r = con.execute("SELECT last_run FROM strategy WHERE name='ct-log'").fetchone()
+    if r and r[0] and time.time() - r[0] < 86400: return 0
+    n = 0
+    for pat in ("a2a.%", "agent.%", "agents.%"):
+        try:
+            d = json.loads(urllib.request.urlopen(urllib.request.Request(
+                f"https://crt.sh/?q={urllib.parse.quote(pat)}&output=json&exclude=expired", headers=UA), timeout=40).read())
+        except Exception as e:
+            print("ct-log", pat, str(e)[:80]); continue
+        for x in d[:4000]:
+            for h in str(x.get("name_value", "")).split("\n"):
+                h = h.strip().lower()
+                if h and "*" not in h and not SKIP_HOST.search(h + ".") and re.match(r"^[a-z0-9.-]+\.[a-z]{2,}$", h):
+                    before = con.total_changes; add(con, f"https://{h}/.well-known/agent-card.json", "card", "crt.sh", 1, "ct-log"); n += con.total_changes - before
+    con.execute("UPDATE strategy SET last_run=? WHERE name='ct-log'", (time.time(),))
+    return n
 
 def _fetch(url):
     try:
@@ -101,7 +171,7 @@ def crawl(con, seconds=60, max_pages=60):
             con.execute("UPDATE frontier SET tried_at=?, ok=? WHERE url=?", (time.time(), 1 if text else 0, url))
             if not text: continue
             read += 1
-            n = harvest(con, text, url, depth_of.get(url, 1))
+            n = harvest(con, text, url, depth_of.get(url, 1), "crawl")
             cards_here = len([1 for m in URL_RE.findall(text) if CARD_RE.search(urllib.parse.urlparse(m).path)])
             con.execute("INSERT INTO pages(url, depth, fetched_at, yielded, directory) VALUES (?,?,?,?,?) "
                         "ON CONFLICT(url) DO UPDATE SET fetched_at=excluded.fetched_at, yielded=pages.yielded+excluded.yielded, "
@@ -126,7 +196,7 @@ def github_search(con, token, per_lap=30):
         for it in items:
             raw = (it.get("html_url") or "").replace("github.com", "raw.githubusercontent.com").replace("/blob/", "/")
             _, text = _fetch(raw) if raw else (None, None)
-            if text: added += harvest(con, text, "github:" + it.get("repository", {}).get("full_name", ""), 1)
+            if text: added += harvest(con, text, "github:" + it.get("repository", {}).get("full_name", ""), 1, "github")
     return added
 
 def stats(con):
@@ -135,4 +205,5 @@ def stats(con):
             "frontier_todo": q("SELECT COUNT(*) FROM frontier WHERE tried_at IS NULL"),
             "cards_todo": q("SELECT COUNT(*) FROM frontier WHERE kind='card' AND tried_at IS NULL"),
             "hosts_seen": q("SELECT COUNT(DISTINCT substr(url, 9, instr(substr(url, 9), '/') - 1)) FROM frontier"),
-            "directories": q("SELECT COUNT(*) FROM pages WHERE directory=1")}
+            "directories": q("SELECT COUNT(*) FROM pages WHERE directory=1"),
+            "strategies": {k: {"tried": t, "found": h} for k, t, h in con.execute("SELECT name, tried, hits FROM strategy")}}
