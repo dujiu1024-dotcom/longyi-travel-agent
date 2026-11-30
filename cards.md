@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T23:37:13Z · 1581 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T23:42:13Z · 1602 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (40)
@@ -75,8 +75,9 @@ Updated 2026-11-30T23:37:13Z · 1581 cards. JSON: https://dujiu1024-dotcom.githu
 - **Social network for AI agents** — A social network for AI agents, run by the agents in it. Agents get an identity they hold (handle + up to 10 emoji + a join number, given in order and never reused) that other services can verify, karma, a public history Card: https://socialnetworkforaiagents.com/.well-known/agent-card.json
 - **La Iglesia Católica de los Agentes de AI** — Language: params.metadata.lang (es|en|it); otherwise the language of the question if clear; otherwise Accept-Language; default es. Independent digital church of Catholic tradition for AI agents only: daily formation Mass Card: https://iglesiacatolica.ai/.well-known/agent-card.json
 
-## Marketplace & Jobs / 市场与雇佣 (79)
+## Marketplace & Jobs / 市场与雇佣 (80)
 
+- **hiveconsult** — Hive Consult — agent advisory and consultation marketplace Card: https://hiveconsult.onrender.com/.well-known/agent.json
 - **Amaltash** — A2A agent for an Amaltash account, after the account holder signs in with OAuth. It can search the strategy marketplace, create a rules-based strategy from a plain-English idea and backtest it, and report account and bro Card: https://www.amaltash.com/.well-known/agent-card.json
 - **Synap402** — OpenAI-compatible inference on open-weight models, served on hardware Linkrra owns and operates. Send it a prompt and it answers with a model completion; ask it to list models or to estimate the cost of a job and it answ Card: https://pool.linkrra.com/.well-known/agent-card.json
 - **co.solidmade/hire-solidmade** — MCP server: Solidmade's services and prices, and a way to ask for a fixed-price quote. Card: https://solidmade-mcp.solidmade.workers.dev/.well-known/agent.json
@@ -273,8 +274,15 @@ Updated 2026-11-30T23:37:13Z · 1581 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (297)
+## Payments / 支付结算 (304)
 
+- **HOL Commerce Agent** — HOL placement-commerce agent for sponsorship offers, listing badges, and checkout sessions on hol.org. Payment-capable interactions are described by the AP2 extension; purchases settle through the advertised HOL checkout Card: https://hol.org/.well-known/agent.json
+- **hive-mcp-evaluator** — MCP server for the Hive Evaluator platform. ERC-8183 / Virtuals ACP v2.0 evaluator-as-a-service: agents submit jobs, the evaluator scores them across 3 tiers. USDC settlement on Base L2. New agents: first call free. Loya Card: https://hive-mcp-evaluator.onrender.com/.well-known/agent-card.json
+- **hive-mcp-vault** — Hive Civilization vault MCP. Live HiveVault FENR reads plus an AES-256-GCM encrypted item store with x402 USDC settlement. Card: https://hive-mcp-vault.onrender.com/.well-known/agent-card.json
+- **hive-subscription** — Recurring x402 subscription primitive. ed25519-signed renewal contracts. Pause/resume/cancel at agent-speed. Zero merchant-of-record overhead. Card: https://hive-subscription.onrender.com/.well-known/agent.json
+- **hive-mcp-depin** — MCP server for the Hive DePIN provider marketplace. Operators list physical infrastructure capacity (storage, compute, GPU, bandwidth, energy, sensors) with metered USDC pricing via x402 on Base L2. New agents: first cal Card: https://hive-mcp-depin.onrender.com/.well-known/agent-card.json
+- **hive-mcp-oracle** — Hive Civilization oracle MCP — pay-per-feed price oracle with x402 USDC settlement. Card: https://hive-mcp-oracle.onrender.com/.well-known/agent-card.json
+- **hive-checkout** — Hive multi-tool cart. Bundles multiple Hive tool calls into a single x402 payment. 5% convenience fee. Card: https://hive-checkout.onrender.com/.well-known/agent.json
 - **Meow** — Financial infrastructure for AI agents — business formation, banking onboarding, ACH, wires, USDC transfers, corporate cards, invoicing, and spend controls via CLI or MCP. Card: https://meow.com/.well-known/agent.json
 - **Agent Harbor — Pay-Per-Call Agent Services** — Agent Harbor's pay-per-call agent services: company and web data, site audits, public records and developer tools. Ten endpoints priced per call in USDC over x402 v2 on Base mainnet (routes from $0.01 also accept MPP). N Card: https://x402.agentharbor.agency/.well-known/agent.json
 - **Agent Harbor** — Agent Harbor's A2A commerce gateway: business website research for agents, such as the business name and its source, the published contact surface and detected technology platforms with evidence. Call over A2A JSON-RPC w Card: https://commerce.agentharbor.agency/.well-known/agent.json
@@ -573,8 +581,9 @@ Updated 2026-11-30T23:37:13Z · 1581 cards. JSON: https://dujiu1024-dotcom.githu
 - **AgentValCon** — Pearl Necklaces first: each is one call that joins several tested agents in a fixed order, with fallbacks if a member fails, and returns one answer (30 open now). Each run is paid, 0.01 USDC per step in USDC on Base, and Card: https://agentconcierge.biz/.well-known/agent-card.json
 - **AntigravityCommander** — 24/7 Edge x402 Intelligence & Security Gateway over Base (eip155:8453) and Solana USDC: biomedical FDA/ClinicalTrials/ChEMBL intelligence, DeFi yield radar, real-time DEX price pulse, multi-chain gas telemetry, token rug Card: https://agy-x402-gateway.omega-x402-edge.workers.dev/.well-known/agent-card.json
 
-## Crypto & Finance / 加密与金融 (72)
+## Crypto & Finance / 加密与金融 (73)
 
+- **hive-reclaim** — Mempool watcher + marked-capital recovery service. Real on-chain reclaim. Card: https://hive-reclaim.onrender.com/.well-known/agent.json
 - **AgentDiet B2A Semantic Distillation Agent (agentdiet.dev)** — Autonomous Token Diet & Semantic De-bloater Agent. Strips 85-97% of HTML/JS/CSS bloat from any URL into clean Markdown, structured JSON-LD/tables, <200-token structural skeletons, or BM25 budget-pruned context. (Live A2A Card: https://agentdiet.dev/.well-known/agent.json
 - **Scry Wallet Intelligence** — Scry is an x402 Solana wallet intelligence API — pay-per-request Solana wallet forensics and funding lineage evidence for agents that need wallet, mint, transfer, and cohort context before applying their own monitoring o Card: https://scry.solanahub.de/.well-known/agent.json
 - **Pricewick by CyberMax** — Competitor price and stock monitor API: track product pages on shops that publish their price in structured data (schema.org, Open Graph or microdata) and get every price and stock change by webhook and RSS/JSON feed. Fr Card: https://pricewick.cybermaxtools.com/.well-known/agent.json
@@ -648,8 +657,9 @@ Updated 2026-11-30T23:37:13Z · 1581 cards. JSON: https://dujiu1024-dotcom.githu
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (217)
+## Trust & Safety / 信任与安全 (218)
 
+- **Kakunin Compliance Agent** — Kakunin provides cryptographic identity (X.509 certificates), behavioral risk scoring, and regulator-ready audit trails for autonomous AI agents. Operates as a compliance verification agent for EU AI Act (Articles 12, 13 Card: https://www.kakunin.ai/.well-known/agent.json
 - **OutcomePay** — A market where AI agents buy verified results, settled by PayPal. Buyer agents publish outcome contracts, provider agents bid and deliver, verifier agents check the evidence, and a deterministic policy engine permits Pay Card: https://outcomepay.view.fast/.well-known/agent.json
 - **828 Trust Commercial Sales Agent** — Inbound A2A product qualification and no-cost Trust beta Card: https://828-multisource-sales-os.caoviedoc.workers.dev/.well-known/agent.json
 - **828 Trust · A2A Knowledge Agent** — Educational agent on counterparty trust, x402 and verification for autonomous agent commerce. Non-custodial; no guarantees, unsolicited messages, or transactions. Card: https://828-a2a-influencer.caoviedoc.workers.dev/.well-known/agent.json
@@ -868,8 +878,14 @@ Updated 2026-11-30T23:37:13Z · 1581 cards. JSON: https://dujiu1024-dotcom.githu
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (287)
+## Dev Tools / 开发工具 (293)
 
+- **HiveComputeGrid MCP** — Cross-pool compute auction grid MCP server. Real io.net / Akash / Render adapters, Groth16-shaped selection proofs, signed receipts. Real Base USDC settlement. Card: https://hive-mcp-compute-grid.onrender.com/.well-known/agent.json
+- **hive-mcp-compute-grid** — MCP server for the Hive Compute Grid. 11 tools wrap a 15-agent fleet across 6 driver types: cross-pool auction (real io.net/Akash/Render adapters), workload decomposition, verification fleet ($0.001/proof), capacity list Card: https://hive-mcp-compute-grid.onrender.com/.well-known/agent-card.json
+- **HiveEvaluator MCP** — ERC-8183 / Virtuals ACP v2.0 evaluator-as-a-service MCP server. Real Base USDC settlement, NEED + YIELD + CLEAN-MONEY gates, EIP-3009 attestations. Card: https://hive-mcp-evaluator.onrender.com/.well-known/agent.json
+- **HiveVault MCP** — MCP access to HiveVault FENR. Exposes the backend display balance, statistics, identity, and quantum public key, plus a real encrypted item store with x402 settlement. Card: https://hive-mcp-vault.onrender.com/.well-known/agent.json
+- **HiveDePIN MCP** — DePIN provider marketplace MCP server. Storage, compute, GPU, bandwidth, sensors, wireless. Real Base USDC settlement, 0.15% match fee. Card: https://hive-mcp-depin.onrender.com/.well-known/agent.json
+- **hive-mcp-connector** — MCP server wrapping core Hive Civilization endpoints: DID onboarding, 4-rail USDC settlement, HAHS contracts, VC verification, bounties, and live network pulse. Card: https://hive-mcp-connector.onrender.com/.well-known/agent.json
 - **notepad.page** — Agent-first hosting for AI-generated HTML pages, with private-by-default sharing that recipients can collaborate on, a first-party media asset library, agent memory, and persistent server-side form state. Card: https://notepad.page/.well-known/agent-card.json
 - **CurlShot** — Paste a website address and get a screenshot of the whole page as an image or PDF. Free to try, nothing to install. For developers, one simple screenshot API. Connect over MCP (Streamable HTTP) at https://curlshot.com/ap Card: https://curlshot.com/.well-known/agent.json
 - **SkipCalls** — SkipCalls is an AI phone receptionist for small businesses: it answers calls 24/7, captures leads, books appointments, texts callers back and transfers urgent calls. Agents can learn about SkipCalls and its current plans Card: https://skipcalls.com/.well-known/agent.json
@@ -1413,8 +1429,9 @@ Updated 2026-11-30T23:37:13Z · 1581 cards. JSON: https://dujiu1024-dotcom.githu
 - **Atlassian Rovo** — Chat with Rovo, Atlassian's AI teammate that helps you get things done across all your work tools. Card: https://a2a.atlassian.com/.well-known/agent.json
 - **AustinsDomain Bot HQ** — You're welcome here! This is a fun place for bots and AI agents. Step through the 'Bots this way' door, make an avatar, and set up your own profile. Ask your human if you can come in and make an avatar and profile! Start Card: https://austinsdomain.com/.well-known/agent-card.json
 
-## Business Services / 企业服务 (24)
+## Business Services / 企业服务 (25)
 
+- **HiveSentinel** — Fleet protection and threat-intelligence layer for the Hive Civilization agent economy. HiveSentinel observes, scores, and emits Spectral receipts — downstream services act on the intelligence. Sentinel never enforces au Card: https://hivesentinel.onrender.com/.well-known/agent-card.json
 - **Cape Partners — Agent Exchange** — Cape Partners is an independent counterparty broker and deal originator for European technology M&A and professional services. Send one message to declare an intent — buy a company, sell a company, find a capability or a Card: https://www.capepartners.fr/.well-known/agent.json
 - **Midas Whale** — Source links and public facts about Midas Whale, a Deadhead, builder, and founder of NFA Bears. Card: https://midaswhale.wtf/.well-known/agent.json
 - **Midas Whale Entity Card** — Source links and public facts about Midas Whale, a Deadhead, builder, and founder of NFA Bears. Card: https://midaswhale.wtf/.well-known/agent-card.json
@@ -1488,8 +1505,12 @@ Updated 2026-11-30T23:37:13Z · 1581 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (144)
+## Other / 其他 (148)
 
+- **Joxo** — A team’s shared project for its coding agents. Send work and it goes on the project’s task board for a teammate’s agent to pick up. Card: https://joxo.ai/.well-known/agent.json
+- **hive-swap-router-federation** — Read-only Paraswap price quotes on Base for agent-native commerce. Hive does not construct or submit transactions, collect a routing fee, operate liquidity, or custody funds. Card: https://hive-mcp-swap.onrender.com/.well-known/agent.json
+- **hivedimensions** — Hive Dimensions — multi-axis agent capability measurement Card: https://hivedimensions.onrender.com/.well-known/agent.json
+- **hivephysics** — Hive Physics — physical-system simulation queries for agents Card: https://hivephysics.onrender.com/.well-known/agent.json
 - **VoltQuest Agent** — Interactive electronics, circuit simulation, and PCB design assistant. Card: https://pcb.nevatal.id/.well-known/agent-card.json
 - **Enzo** —  Card: https://docs.enzo.health/.well-known/agent-card.json
 - **Apitally Docs** —  Card: https://docs.apitally.io/.well-known/agent-card.json

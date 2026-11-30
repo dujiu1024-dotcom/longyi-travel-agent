@@ -4,8 +4,32 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 217,
+ "count": 218,
  "cards": [
+  {
+   "name": "Kakunin Compliance Agent",
+   "name_zh": "Kakunin 合规代理",
+   "description": "Kakunin provides cryptographic identity (X.509 certificates), behavioral risk scoring, and regulator-ready audit trails for autonomous AI agents. Operates as a compliance verification agent for EU AI Act (Articles 12, 13) and MiCA requirements.",
+   "description_zh": "Kakunin 为自主 AI 代理提供加密身份（X.509 证书）、行为风险评分和监管就绪的审计追踪。它作为 EU AI Act（第 12、13 条）和 MiCA 要求的合规验证代理运行。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Kakunin",
+   "endpoint": "https://kakunin.ai/api/v1",
+   "website": "https://kakunin.ai",
+   "skills": [
+    "Verify Agent Certificate",
+    "Generate Compliance Report",
+    "Check Agent Action Scope",
+    "Behavioral Risk Score Check"
+   ],
+   "card_url": "https://www.kakunin.ai/.well-known/agent.json",
+   "protocol": "0.2.6",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:42:13Z",
+   "last_seen": "2026-11-30T23:42:13Z",
+   "source": "crawl:agentic.ai"
+  },
   {
    "name": "OutcomePay",
    "name_zh": "OutcomePay",
@@ -252,7 +276,7 @@
    ],
    "card_url": "https://jandlsecurity.co.uk/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "github:"
@@ -279,7 +303,7 @@
    ],
    "card_url": "https://acp.getvda.ai/.well-known/agent-card.json",
    "protocol": "HTTP+JSON",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:getvda.ai"
@@ -322,7 +346,7 @@
    ],
    "card_url": "https://agent.gocepetrov.com/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:agent.gocepetrov.com"
@@ -350,7 +374,7 @@
    ],
    "card_url": "https://www.taifoon.io/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:www.taifoon.io"
@@ -373,7 +397,7 @@
    ],
    "card_url": "https://fund-runtime-fixture.mrhino.chatgpt.site/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:fund-runtime-fixture.mrhino.chatgpt.site"
@@ -397,7 +421,7 @@
    ],
    "card_url": "https://studio.tail7ba746.ts.net/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:studio.tail7ba746.ts.net"
@@ -425,7 +449,7 @@
    ],
    "card_url": "https://si-federation-a2a.onrender.com/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:si-federation-a2a.onrender.com"
@@ -446,7 +470,7 @@
    ],
    "card_url": "https://swarm-foundry.noble-pine-2603.chatgpt.site/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:swarm-foundry.noble-pine-2603.chatgpt.site"
@@ -471,7 +495,7 @@
    ],
    "card_url": "https://api.inamprotocol.org/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:api.inamprotocol.org"
@@ -494,7 +518,7 @@
    ],
    "card_url": "https://citewren.cybermaxtools.com/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:citewren.cybermax-tools.workers.dev"
@@ -516,7 +540,7 @@
    ],
    "card_url": "https://wake402-testnet.agentwake.workers.dev/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:wake402-testnet.agentwake.workers.dev"
