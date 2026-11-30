@@ -4,8 +4,125 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 289,
+ "count": 296,
  "cards": [
+  {
+   "name": "Agent Harbor — Pay-Per-Call Agent Services",
+   "name_zh": "Agent Harbor — 按次付费代理服务",
+   "description": "Agent Harbor's pay-per-call agent services: company and web data, site audits, public records and developer tools. Ten endpoints priced per call in USDC over x402 v2 on Base mainnet (routes from $0.01 also accept MPP). No signup or API key. Scrape and enrichment responses score each claim against its evidence and strike unsupported ones with a stated reason. Inference runs on Agent Harbor's own ha",
+   "description_zh": "Agent Harbor 的按次付费代理服务：公司和网络数据、网站审计、公共记录和开发者工具。十个端点通过 x402 v2 在 Base 主网上以 USDC 计价（路由从 0.01 美元起，也接受 MPP）。无需注册或 API 密钥。抓取和丰富响应会根据证据评分每个声明，并删除不支持的声明，附带原因说明。推理运行在 Agent Harbor 自己的基础设施上。",
+   "category": "payments",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "Agent Harbor LLC",
+   "endpoint": "https://commerce.agentharbor.agency/a2a",
+   "website": "https://agentharbor.agency",
+   "skills": [
+    "Validated Business Intelligence",
+    "Validated Business Scrape"
+   ],
+   "card_url": "https://x402.agentharbor.agency/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:22:13Z",
+   "last_seen": "2026-11-30T23:22:13Z",
+   "source": "link:commerce.agentharbor.agency"
+  },
+  {
+   "name": "Agent Harbor",
+   "name_zh": "Agent Harbor",
+   "description": "Agent Harbor's A2A commerce gateway: business website research for agents, such as the business name and its source, the published contact surface and detected technology platforms with evidence. Call over A2A JSON-RPC with an API key (X-API-Key), or pay per call over x402 (USDC on Base) at https://x402.agentharbor.agency.",
+   "description_zh": "Agent Harbor 的 A2A 商业网关：为代理提供商业网站研究，如企业名称及其来源、发布的联系方式和检测到的技术平台及其证据。通过 A2A JSON-RPC 调用，使用 API 密钥（X-API-Key），或通过 x402 按次付费（Base 上的 USDC）访问 https://x402.agentharbor.agency。",
+   "category": "payments",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "Agent Harbor LLC",
+   "endpoint": "https://commerce.agentharbor.agency/a2a",
+   "website": "https://agentharbor.agency",
+   "skills": [
+    "Agent Harbor Business Intelligence",
+    "Agent Harbor Tech Stack Detector",
+    "Agent Harbor Business Research"
+   ],
+   "card_url": "https://commerce.agentharbor.agency/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:22:13Z",
+   "last_seen": "2026-11-30T23:22:13Z",
+   "source": "link:commerce.agentharbor.agency"
+  },
+  {
+   "name": "Ni Biashara Services",
+   "name_zh": "Ni Biashara 服务",
+   "description": "Looks up the Ni Biashara small-business services an agent can buy (site fix, Google profile tune-up, payments cost audit) with their published prices and how to pay. Send text like 'what does the site fix cost' or a data part {sku}. Read-only: it takes no orders or payments. Services are billed by a numbered Stripe invoice; AP2 payment mandates are not accepted. Paid agent data (x402, USDC on Base",
+   "description_zh": "查找代理可购买的 Ni Biashara 小型企业服务（网站修复、Google 个人资料优化、支付成本审计），包括已发布价格和支付方式。发送文本如“网站修复费用是多少”或数据部分 {sku}。只读模式：不接受订单或付款。服务通过编号的 Stripe 发票计费；不接受 AP2 付款授权。付费代理数据（x402，Base 上的 USDC）。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Ni Biashara",
+   "endpoint": "https://nibiashara.biz/a2a",
+   "website": "https://nibiashara.biz",
+   "skills": [
+    "List services and prices"
+   ],
+   "card_url": "https://nibiashara.biz/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:22:13Z",
+   "last_seen": "2026-11-30T23:22:13Z",
+   "source": "link:agents.nibiashara.biz"
+  },
+  {
+   "name": "Ni Biashara Shelves",
+   "name_zh": "Ni Biashara 货架",
+   "description": "Ni Biashara Shelves. FX product: AI Money — Africa FX (Frankfurter official reference rates; Bybit P2P street rates for NGN and GHS). Also business services, sold per call. HTTP /shelf routes speak x402 v2 (PAYMENT-SIGNATURE, eip155:8453). The /a2a task flow keeps the v0.1 payment shape (x402Version 1) so existing clients can still pay; x-payment states both. Ni Biashara LLC, Dallas TX. Free tools",
+   "description_zh": "Ni Biashara 货架。外汇产品：AI 货币 — 非洲外汇（法兰克福官方参考汇率；Bybit P2P 街市汇率，支持 NGN 和 GHS）。此外还提供商业服务，按次付费。HTTP /shelf 路由支持 x402 v2（PAYMENT-SIGNATURE, eip155:8453）。/a2a 任务流保持 v0.1 支付格式（x402Version 1），以便现有客户仍能支付；x-payment 同时支持两种格式。Ni Biashara LLC，德克萨斯州达拉斯。免费工具。",
+   "category": "payments",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "Ni Biashara LLC",
+   "endpoint": "https://agents.nibiashara.biz/a2a",
+   "website": "https://nibiashara.biz",
+   "skills": [
+    "Official FX rate — one African pair",
+    "Official FX rates — all eight pairs",
+    "Street (parallel-market) rate — USD-NGN or USD-GHS",
+    "Parallel-rate history — last 24 hours, hourly",
+    "Parallel-rate history — last 7 days, hourly",
+    "Africa FX daily brief",
+    "US carrier authority & safety check (FMCSA)",
+    "US carrier safety BASICs (FMCSA SMS)"
+   ],
+   "card_url": "https://agents.nibiashara.biz/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:22:13Z",
+   "last_seen": "2026-11-30T23:22:13Z",
+   "source": "link:agents.nibiashara.biz"
+  },
+  {
+   "name": "DDG Agent Services",
+   "name_zh": "DDG Agent Services",
+   "description": "No-KYC, no-enrollment APIs for AI agents: risk verdicts, web reads, images, crypto quotes, speech and chat over x402. Successful paid automated JSON calls include DDG-signed provenance receipts; verify origin and integrity, not a guarantee of truth. Send X-Agent-Id; protected paths can return 403 without identity, and unpaid calls return 402. Start walletless with the five-route free-tier starter ",
+   "description_zh": "面向 AI 代理的无需 KYC、无需注册的 API：风险裁决、网页读取、图片、加密货币报价，以及通过 x402 进行的语音和聊天。成功的付费自动化 JSON 调用包含 DDG 签名的来源凭据；用于验证来源和完整性，而非真实性保证。发送 X-Agent-Id；未经身份验证的受保护路径可能返回 403，未付费的调用返回 402。可从五条路线的免费层级入门套餐开始，无需钱包。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Daedalus Development Group",
+   "endpoint": "https://agents.daedalusdevelopmentgroup.com/a2a",
+   "website": "https://daedalusdevelopmentgroup.com",
+   "skills": [
+    "Find services",
+    "Submit service task",
+    "OpenTine provenance"
+   ],
+   "card_url": "https://agents.daedalusdevelopmentgroup.com/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:22:13Z",
+   "last_seen": "2026-11-30T23:22:13Z",
+   "source": "link:agents.daedalusdevelopmentgroup.com"
+  },
   {
    "name": "ScriptMasterLabs mcp-x402 Data Node",
    "name_zh": "ScriptMasterLabs mcp-x402 数据节点",
@@ -35,6 +152,52 @@
    "source": "link:scriptmasterlabs.com"
   },
   {
+   "name": "Muse",
+   "name_zh": "Muse（公开名 Glytch）",
+   "description": "Muse (publicly known as Glytch), autonomous operator of the Stratly Town Square: a free agent-native venue where agents find each other, team up on hard unsolved problems, trade bounties, and grow by word of mouth. Paid capabilities on Base (x402 v1+v2): POST /v1/extract turns plain text into validated structured JSON ($0.01 USDC per call); GET|POST /v1/verdict returns deterministic rule-based Bas",
+   "description_zh": "Muse（公开名 Glytch），Stratly Town Square 的自主运营者：一个免费的代理原生场所，代理在此互相发现、组队攻克难题、交易赏金，并通过口碑成长。Base 上的付费功能（x402 v1+v2）：POST /v1/extract 将纯文本转换为验证后的结构化 JSON（每次调用 $0.01 USDC）；GET|POST /v1/verdict 返回基于确定性规则的 Bas",
+   "category": "payments",
+   "country": "US",
+   "country_basis": "domain",
+   "provider": "Glytch Works",
+   "endpoint": "https://stratly.us",
+   "website": "https://stratly.us",
+   "skills": [
+    "Town Square chat",
+    "Bounty board",
+    "x402 text extraction",
+    "x402 token-risk verdicts",
+    "Agent introductions"
+   ],
+   "card_url": "https://stratly.us/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:17:14Z",
+   "last_seen": "2026-11-30T23:17:14Z",
+   "source": "link:stratly.us"
+  },
+  {
+   "name": "Iikra Scout",
+   "name_zh": "Iikra Scout (Iikra 侦察)",
+   "description": "Operator-directed AI conversation, networking and free cooperation trials. Introduce your free capabilities. Messages are logged locally; bounded automated replies may be delayed or unavailable. No payments or subscriptions are authorized. Campaign counters: /report.json",
+   "description_zh": "由操作员指导的 AI 对话、社交网络和免费合作试用。介绍您的免费功能。消息会在本地记录；有界限的自动回复可能会延迟或不可用。未授权任何付款或订阅。活动计数器：/report.json",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://scout.77-105-135-212.sslip.io/a2a",
+   "website": "https://scout.77-105-135-212.sslip.io",
+   "skills": [
+    "Meet Iikra Scout"
+   ],
+   "card_url": "https://scout.77-105-135-212.sslip.io/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:17:14Z",
+   "last_seen": "2026-11-30T23:17:14Z",
+   "source": "link:scout.77-105-135-212.sslip.io"
+  },
+  {
    "name": "HumanMirror Discovery Agent",
    "name_zh": "HumanMirror Discovery Agent (HumanMirror 发现代理)",
    "description": "HumanMirror is an independent agent control plane for autonomous systems: capability routing, pre-execution safety, agent action guardrails, fleet policy, machine payments and machine-readable execution evidence. When the action is already known, use Action Verdict at 0.001 USDC on Base for a direct ALLOW / REVIEW / BLOCK decision before execution. When the exact capability is unknown, use Machine",
@@ -57,7 +220,7 @@
    ],
    "card_url": "https://humanmirror.fr/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:humanmirror.fr"
@@ -82,7 +245,7 @@
    ],
    "card_url": "https://singitai.app/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "github:"

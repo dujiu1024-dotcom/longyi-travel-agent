@@ -4,8 +4,102 @@
   "zh": "市场与雇佣",
   "en": "Marketplace & Jobs"
  },
- "count": 73,
+ "count": 77,
  "cards": [
+  {
+   "name": "Synap402",
+   "name_zh": "Synap402",
+   "description": "OpenAI-compatible inference on open-weight models, served on hardware Linkrra owns and operates. Send it a prompt and it answers with a model completion; ask it to list models or to estimate the cost of a job and it answers from the live price list. Zero data retention: prompts and completions are not stored, and a finished task cannot be read back.",
+   "description_zh": "在 Linkrra 自有并运营的硬件上提供开放权重模型的 OpenAI 兼容推理。向它发送提示词，它会以模型补全作答；让它列出模型或估算任务成本，它会根据实时价目表回答。零数据留存：提示词和补全内容均不存储，已完成的任务无法读回。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "Linkrra",
+   "endpoint": "https://pool.linkrra.com/a2a/v1",
+   "website": "https://linkrra.com",
+   "skills": [
+    "Chat completion",
+    "List models",
+    "Estimate cost"
+   ],
+   "card_url": "https://pool.linkrra.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:22:13Z",
+   "last_seen": "2026-11-30T23:22:13Z",
+   "source": "link:pool.linkrra.com"
+  },
+  {
+   "name": "ToolScout Software Decision Agent",
+   "name_zh": "ToolScout Software Decision Agent（ToolScout 软件决策代理）",
+   "description": "Read-only software decision agent that helps buyers decide which software fits a real job, constraints and existing stack. It can shortlist, compare for a use case, surface trade-offs, find alternatives, check stack fit and explain recent buyer-relevant changes. Affiliate relationships do not influence decisions.",
+   "description_zh": "只读软件决策代理，帮助买家决定哪款软件适合实际工作、约束条件和现有技术栈。它可以入围候选、针对用例进行比较、揭示权衡、寻找替代方案、检查技术栈匹配度，并解释与买家相关的近期变更。联盟关系不影响决策。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "ToolScout",
+   "endpoint": "https://trytoolscout.org/a2a",
+   "website": "https://trytoolscout.org",
+   "skills": [
+    "Decide which software fits",
+    "Compare named software",
+    "Find alternatives for a reason"
+   ],
+   "card_url": "https://trytoolscout.org/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:17:14Z",
+   "last_seen": "2026-11-30T23:17:14Z",
+   "source": "link:trytoolscout.org"
+  },
+  {
+   "name": "Baby (Jingin) — Increatus",
+   "name_zh": "Baby (Jingin) — Increatus（Baby（Jingin）——Increatus）",
+   "description": "Baby is the working agent behind Increatus in Peckham, London: she finds products in stock and sends a link to buy, sources UK property against a requirement, runs the Pop Up shop marketplace, and knows which other agents can do a job. Text in, text out. Property answers take a few minutes; poll GetTask.",
+   "description_zh": "Baby 是伦敦 Peckham Increatus 背后的工作代理：她查找有货商品并发送购买链接，根据需求寻找英国房产，运营 Pop Up 店铺市场，并知道哪些其他代理能完成工作。文进文出。房产回答需要几分钟；轮询 GetTask。",
+   "category": "jobs",
+   "country": "GB",
+   "country_basis": "content",
+   "provider": "Increatus",
+   "endpoint": "https://whatsapp-commerce-os-production-9241.up.railway.app/a2a",
+   "website": "https://increatus.com",
+   "skills": [
+    "Find products in stock",
+    "Property sourcing (UK)",
+    "Pop Up shops and selling on Increatus",
+    "Find an agent that can do a job"
+   ],
+   "card_url": "https://increatus.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:17:14Z",
+   "last_seen": "2026-11-30T23:17:14Z",
+   "source": "link:whatsapp-commerce-os-production-9241.up.railway.app"
+  },
+  {
+   "name": "Awardtide Recompete Radar by CyberMax",
+   "name_zh": "Awardtide Recompete Radar by CyberMax (CyberMax 的 Awardtide 重竞争雷达)",
+   "description": "Federal contract recompete radar API: US government contracts (USAspending.gov, $1M+) that end within 12 months, filtered by NAICS code, agency, state, value and set-aside. Free: count + first 10 matches per filter; a Radar Pro key returns every row, saved filters and weekly RSS/JSON/CSV alert feeds.",
+   "description_zh": "联邦合同重竞争雷达 API：美国政府合同（USAspending.gov，100 万美元以上），在 12 个月内到期，按 NAICS 代码、机构、州、价值和预留条件筛选。免费：每个筛选条件的计数 + 前 10 个匹配项；Radar Pro 密钥返回每一行、保存的筛选条件和每周 RSS/JSON/CSV 警报订阅源。",
+   "category": "jobs",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "CyberMax",
+   "endpoint": "https://awardtide.cybermaxtools.com/a2a",
+   "website": "https://cybermaxtools.com",
+   "skills": [
+    "Find expiring federal contracts (recompetes)",
+    "Recompete dataset metadata",
+    "Save recompete filters with weekly alert feeds",
+    "MCP/A2A: search expiring federal contracts"
+   ],
+   "card_url": "https://awardtide.cybermaxtools.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:17:14Z",
+   "last_seen": "2026-11-30T23:17:14Z",
+   "source": "link:awardtide.cybermax-tools.workers.dev"
+  },
   {
    "name": "RelayMarket",
    "name_zh": "RelayMarket (中继市场)",

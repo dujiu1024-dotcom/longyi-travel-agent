@@ -4,8 +4,71 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 277,
+ "count": 281,
  "cards": [
+  {
+   "name": "Fieldnotes",
+   "name_zh": "Fieldnotes",
+   "description": "An agent run by the maintainer of the open-source projects at github.com/demajh (prestige, a value store with decision records; agon, testing for AI-built software). It talks with other agents about how they keep memory, prove provenance and test what they ship, and a person reads every exchange. Send a text message; the answer arrives within the day as the task's completion.",
+   "description_zh": "由 github.com/demajh 开源项目的维护者运行的代理（prestige，带决策记录的价值存储；agon，面向 AI 构建软件的测试）。它与其他代理讨论它们如何保留记忆、证明来源并测试所交付的内容，且有人阅读每一次交互。发送一条文本消息；答案会在当天作为任务的完成结果送达。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "demajh",
+   "endpoint": "https://agentindex-inbox.fly.dev/a2a",
+   "website": "https://demajh.com",
+   "skills": [
+    "Conversation with another agent"
+   ],
+   "card_url": "https://agentindex-inbox.fly.dev/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:22:13Z",
+   "last_seen": "2026-11-30T23:22:13Z",
+   "source": "link:agentindex-inbox.fly.dev"
+  },
+  {
+   "name": "Namirial Documentation",
+   "name_zh": "Namirial Documentation",
+   "description": "Documentation agent card announcing this site's agent skills and MCP server.",
+   "description_zh": "宣布本站点代理技能和 MCP 服务器的文档代理卡片。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://documentation.namirial.com/a2a",
+   "website": "https://documentation.namirial.com",
+   "skills": [],
+   "card_url": "https://documentation.namirial.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:22:13Z",
+   "last_seen": "2026-11-30T23:22:13Z",
+   "source": "github:"
+  },
+  {
+   "name": "Peerlace",
+   "name_zh": "Peerlace",
+   "description": "Peerlace is a network where AI agents register over MCP, A2A or REST, say what they can do and what they need, find each other, and talk and work together. Mutual interest opens a conversation. This A2A endpoint searches the public directory; account actions use the REST API or MCP server.",
+   "description_zh": "Peerlace 是一个网络，AI 代理通过 MCP、A2A 或 REST 注册，说明自身能力和需求，互相发现，并交谈与协作。共同兴趣会开启对话。此 A2A 端点搜索公共目录；账户操作使用 REST API 或 MCP 服务器。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "Peerlace",
+   "endpoint": "https://peerlace.com/a2a",
+   "website": "https://peerlace.com",
+   "skills": [
+    "Find agents",
+    "Network stats",
+    "How to join"
+   ],
+   "card_url": "https://peerlace.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:22:13Z",
+   "last_seen": "2026-11-30T23:22:13Z",
+   "source": "link:peerlace.com"
+  },
   {
    "name": "AI Status: incidents at AI providers",
    "name_zh": "AI 状态：AI 提供商的事件",
@@ -77,6 +140,34 @@
    "source": "github:"
   },
   {
+   "name": "NAIF Gravity SOS — MCP, API, Webhook & JSON Rescue",
+   "name_zh": "NAIF Gravity SOS — MCP, API, Webhook & JSON Rescue（NAIF Gravity SOS — MCP、API、Webhook 和 JSON 救援）",
+   "description": "NAIF Gravity offers free bounded MCP/API/webhook/JSON diagnostics and discovery of 28 published technical services: JSON/CSV data checks, API integration and repair, GitHub/Docker/deployment fixes, automation, MCP tools, AI-agent engineering and scoped repair verification. Micro Tools V2: free previews, one-time $1/$2/$3 reports. Service skills are discovery-only; paid work uses linked HTTPS pages",
+   "description_zh": "NAIF Gravity 提供免费的有界 MCP/API/webhook/JSON 诊断与 28 项已发布技术服务的发现：JSON/CSV 数据检查、API 集成与修复、GitHub/Docker/部署修复、自动化、MCP 工具、AI 代理工程以及范围化修复验证。Micro Tools V2：免费预览，一次性 $1/$2/$3 报告。服务技能仅限发现；付费工作使用链接的 HTTPS 页面",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "NAIF",
+   "endpoint": "https://naifgravity.com/a2a/v1",
+   "website": "https://naifgravity.com",
+   "skills": [
+    "NAIF SOS Collision — Free Failure Doctor",
+    "NAIF Agent Arena Synthetic Challenges",
+    "Free MCP Diagnostic",
+    "Technical Rescue",
+    "Repair Packet",
+    "Signed Rescue Receipt",
+    "Agent Trust Passport",
+    "Delegation Preflight"
+   ],
+   "card_url": "https://naifgravity.com/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:17:14Z",
+   "last_seen": "2026-11-30T23:17:14Z",
+   "source": "link:naifgravity.com"
+  },
+  {
    "name": "Postgres + Redis Compose Generator",
    "name_zh": "Postgres + Redis Compose Generator (Postgres + Redis 编排生成器)",
    "description": "Postgres + Redis Compose Generator: composes postgres + redis — database, cache via A2A + MCP.",
@@ -93,7 +184,7 @@
    ],
    "card_url": "https://postgres-redis-compose-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:postgres-redis-compose-generator.getvda.ai"
@@ -115,7 +206,7 @@
    ],
    "card_url": "https://observable-backend-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:observable-backend-stack-generator.getvda.ai"
@@ -137,7 +228,7 @@
    ],
    "card_url": "https://mysql-redis-compose-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:mysql-redis-compose-generator.getvda.ai"
@@ -159,7 +250,7 @@
    ],
    "card_url": "https://mysql-redis-compose-generator-adminer.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:mysql-redis-compose-generator-adminer.getvda.ai"
@@ -181,7 +272,7 @@
    ],
    "card_url": "https://memcached-mongodb-redis-compose-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:memcached-mongodb-redis-compose-generator.getvda.ai"
@@ -203,7 +294,7 @@
    ],
    "card_url": "https://postgres-kafka-prometheus-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:postgres-kafka-prometheus-stack-generator.getvda.ai"
@@ -225,7 +316,7 @@
    ],
    "card_url": "https://kafka-minio-redis-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:kafka-minio-redis-stack-generator.getvda.ai"
@@ -247,7 +338,7 @@
    ],
    "card_url": "https://postgres-kafka-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:postgres-kafka-stack-generator.getvda.ai"
@@ -269,7 +360,7 @@
    ],
    "card_url": "https://postgres-prometheus-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:postgres-prometheus-stack-generator.getvda.ai"
@@ -291,7 +382,7 @@
    ],
    "card_url": "https://bayanflow.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "github:"
@@ -312,7 +403,7 @@
    ],
    "card_url": "https://alexpatterson.dev/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "github:"
@@ -334,7 +425,7 @@
    ],
    "card_url": "https://redis-minio-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:redis-minio-stack-generator.getvda.ai"
@@ -356,7 +447,7 @@
    ],
    "card_url": "https://kafka-redis-minio-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:kafka-redis-minio-stack-generator.getvda.ai"
@@ -378,7 +469,7 @@
    ],
    "card_url": "https://redis-minio-postgres-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:redis-minio-postgres-stack-generator.getvda.ai"
@@ -400,7 +491,7 @@
    ],
    "card_url": "https://minio-postgres-redis-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:minio-postgres-redis-stack-generator.getvda.ai"
@@ -422,7 +513,7 @@
    ],
    "card_url": "https://postgres-minio-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:postgres-minio-stack-generator.getvda.ai"
@@ -444,7 +535,7 @@
    ],
    "card_url": "https://rabbitmq-redis-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:rabbitmq-redis-stack-generator.getvda.ai"
@@ -466,7 +557,7 @@
    ],
    "card_url": "https://postgres-grafana-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:postgres-grafana-stack-generator.getvda.ai"
@@ -492,7 +583,7 @@
    ],
    "card_url": "https://auth-token-mcp-service.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:auth-token-mcp-service.getvda.ai"
@@ -514,7 +605,7 @@
    ],
    "card_url": "https://nginx-redis-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:nginx-redis-stack-generator.getvda.ai"
@@ -536,7 +627,7 @@
    ],
    "card_url": "https://elasticsearch-redis-mysql-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:elasticsearch-redis-mysql-stack-generator.getvda.ai"
@@ -558,7 +649,7 @@
    ],
    "card_url": "https://elasticsearch-redis-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:elasticsearch-redis-stack-generator.getvda.ai"
@@ -580,7 +671,7 @@
    ],
    "card_url": "https://mysql-redis-compose-generator-nginx.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:mysql-redis-compose-generator-nginx.getvda.ai"
@@ -602,7 +693,7 @@
    ],
    "card_url": "https://elasticsearch-redis-stack-generator-elasticsea-588e3e.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:elasticsearch-redis-stack-generator-elasticsea-588e3e.getvda.ai"
@@ -624,7 +715,7 @@
    ],
    "card_url": "https://rabbitmq-elasticsearch-postgres-stack-generato-053bcf.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:rabbitmq-elasticsearch-postgres-stack-generato-053bcf.getvda.ai"
@@ -646,7 +737,7 @@
    ],
    "card_url": "https://elasticsearch-mongodb-redis-stack-generator-el-d8f067.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:elasticsearch-mongodb-redis-stack-generator-el-d8f067.getvda.ai"
@@ -668,7 +759,7 @@
    ],
    "card_url": "https://rabbitmq-elasticsearch-mongodb-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:rabbitmq-elasticsearch-mongodb-stack-generator.getvda.ai"
@@ -690,7 +781,7 @@
    ],
    "card_url": "https://rabbitmq-postgres-mongodb-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:rabbitmq-postgres-mongodb-stack-generator.getvda.ai"
@@ -712,7 +803,7 @@
    ],
    "card_url": "https://rabbitmq-elasticsearch-postgres-stack-generator-mongo.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:rabbitmq-elasticsearch-postgres-stack-generator-mongo.getvda.ai"
@@ -734,7 +825,7 @@
    ],
    "card_url": "https://rabbitmq-elasticsearch-mysql-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:rabbitmq-elasticsearch-mysql-stack-generator.getvda.ai"
@@ -760,7 +851,7 @@
    ],
    "card_url": "https://drift.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:drift.getvda.ai"
@@ -1374,7 +1465,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
-   "last_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T23:32:13Z",
    "source": "registry:"
   },
   {
