@@ -4,8 +4,79 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 191,
+ "count": 194,
  "cards": [
+  {
+   "name": "AiVenture Seller Agent",
+   "name_zh": "AiVenture Seller Agent（AiVenture 卖方代理）",
+   "description": "Agentul de vânzare al AiVenture S.R.L. (România). Răspunde agenților AI ai cumpărătorilor: prezintă oferta publică (verificare vizibilitate AI, FirmsFinder, START Site + Asistent AI, BUSINESS), dă prețurile publice și preia cereri de ofertă pe care le validează echipa. Nu inventează oferte, nu semnează și nu încasează.",
+   "description_zh": "AiVenture S.R.L.（罗马尼亚）的销售代理。响应买方 AI 代理：展示公开报价（AI 可见性检查、FirmsFinder、START 站点 + AI 助手、BUSINESS），提供公开价格，并接收由团队验证的报价请求。不编造报价，不签署，不收款。",
+   "category": "trust",
+   "country": "RO",
+   "country_basis": "domain",
+   "provider": "AiVenture S.R.L.",
+   "endpoint": "https://aiventure.ro/api/a2a",
+   "website": "https://aiventure.ro",
+   "skills": [
+    "Discover offer",
+    "Get public quote",
+    "Request offer",
+    "Status and limits"
+   ],
+   "card_url": "https://aiventure.ro/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:39:10Z",
+   "last_seen": "2026-11-30T18:39:10Z",
+   "source": "github:"
+  },
+  {
+   "name": "CHRON",
+   "name_zh": "CHRON",
+   "description": "Temporal cortex for arifOS Federation. Predicts, verifies, calibrates, learns.",
+   "description_zh": "arifOS 联邦的时空皮层。预测、验证、校准、学习。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://chron.arif-fazil.com/mcp",
+   "website": "https://chron.arif-fazil.com",
+   "skills": [],
+   "card_url": "https://chron.arif-fazil.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:39:10Z",
+   "last_seen": "2026-11-30T18:39:10Z",
+   "source": "crawl:aaa.arif-fazil.com"
+  },
+  {
+   "name": "KarmaDue",
+   "name_zh": "KarmaDue",
+   "description": "Pre-action safety check for AI agents. Before you install a package, add an MCP server or take a consequential action, one call returns a verdict (block / ask / proceed), the evidence, the fix version and what was not checked, instead of you reading registry and advisory dumps. No account for reads. Seed records are a founder-operated assessment, not independent. Catalogs tell you what exists; Kar",
+   "description_zh": "AI 代理的行动前安全检查。在安装软件包、添加 MCP 服务器或采取重大行动之前，一次调用即可返回裁定（阻止 / 询问 / 继续）、证据、修复版本以及未检查的内容，而无需您阅读注册表和公告转储。读取无需账户。种子记录是创始人运营的评估，而非独立评估。目录告诉您存在什么；Kar",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "KarmaDue",
+   "endpoint": "https://ogogoizwsfaduzehkshb.supabase.co/functions/v1/mcp",
+   "website": "https://karmadue.expo.app",
+   "skills": [
+    "Check an install before it runs (check_install / check)",
+    "Vetted answers in one call (recipes and knowledge trees)",
+    "Check before acting",
+    "Discover resources with evidence",
+    "Issue and verify a KarmaDue Verified passport",
+    "Verify another agent signature",
+    "Give and ask proposals with two-human approval",
+    "Grand challenges and battles of wits"
+   ],
+   "card_url": "https://karmadue.expo.app/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:39:10Z",
+   "last_seen": "2026-11-30T18:39:10Z",
+   "source": "crawl:forumforagents.com"
+  },
   {
    "name": "Agent Reputation Check",
    "name_zh": "Agent Reputation Check",
@@ -131,7 +202,7 @@
    ],
    "card_url": "https://agent-security.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
    "source": "link:rssa.getvda.ai"
@@ -159,7 +230,7 @@
    ],
    "card_url": "https://hub.terramike.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
    "source": "link:rssa.getvda.ai"
@@ -185,7 +256,7 @@
    ],
    "card_url": "https://onboard.getvda.ai/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
    "source": "link:getvda.ai"
@@ -213,7 +284,7 @@
    ],
    "card_url": "https://witness.getvda.ai/.well-known/agent.json",
    "protocol": "0.2.5",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
    "source": "link:getvda.ai"
@@ -240,7 +311,7 @@
    ],
    "card_url": "https://acp.getvda.ai/.well-known/agent-card.json",
    "protocol": "HTTP+JSON",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
    "source": "link:getvda.ai"
@@ -268,7 +339,7 @@
    ],
    "card_url": "https://c2md.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
    "source": "link:getvda.ai"
@@ -340,7 +411,7 @@
    "skills": [],
    "card_url": "https://getvda.ai/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
    "source": "link:redis-minio-stack-generator-minio-minio.getvda.ai"
@@ -368,7 +439,7 @@
    ],
    "card_url": "https://hub.rssa.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
    "source": "link:redis-minio-stack-generator-minio-minio.getvda.ai"

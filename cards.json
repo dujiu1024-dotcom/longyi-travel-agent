@@ -1,7 +1,7 @@
 {
- "updated": "2026-11-30T18:34:10Z",
+ "updated": "2026-11-30T18:39:10Z",
  "agent": "龍奕的旅行agent",
- "count": 1271,
+ "count": 1280,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -73,6 +73,244 @@
   }
  },
  "cards": [
+  {
+   "name": "FirmsFinder AI",
+   "description": "Platformă de Economic Intelligence B2B pentru descoperirea firmelor din România. Acest card este informativ: site-ul nu expune încă un endpoint A2A executabil. Capabilitățile potențiale nu sunt endpoint-uri active.",
+   "version": "1.2",
+   "protocol": null,
+   "provider": "AiVenture S.R.L.",
+   "endpoint": "https://firmsfinder.eu/",
+   "skills": [],
+   "icon": null,
+   "card_url": "https://firmsfinder.eu/.well-known/agent.json",
+   "source": "github:",
+   "website": "https://aiventure.ro",
+   "first_seen": "2026-11-30T18:39:10Z",
+   "last_seen": "2026-11-30T18:39:10Z",
+   "exchange": "pending",
+   "category": "ai",
+   "country": "RO",
+   "country_basis": "domain",
+   "description_zh": "面向罗马尼亚企业发现的 B2B 经济情报平台。此卡片仅供参考：网站尚未公开可执行的 A2A 端点。潜在能力并非活跃端点。",
+   "name_zh": "FirmsFinder AI（企业查找 AI）"
+  },
+  {
+   "name": "AiVenture Seller Agent",
+   "description": "Agentul de vânzare al AiVenture S.R.L. (România). Răspunde agenților AI ai cumpărătorilor: prezintă oferta publică (verificare vizibilitate AI, FirmsFinder, START Site + Asistent AI, BUSINESS), dă prețurile publice și preia cereri de ofertă pe care le validează echipa. Nu inventează oferte, nu semnează și nu încasează.",
+   "version": "4.0",
+   "protocol": "0.3.0",
+   "provider": "AiVenture S.R.L.",
+   "endpoint": "https://aiventure.ro/api/a2a",
+   "skills": [
+    "Discover offer",
+    "Get public quote",
+    "Request offer",
+    "Status and limits"
+   ],
+   "icon": null,
+   "card_url": "https://aiventure.ro/.well-known/agent.json",
+   "source": "github:",
+   "website": "https://aiventure.ro",
+   "first_seen": "2026-11-30T18:39:10Z",
+   "last_seen": "2026-11-30T18:39:10Z",
+   "exchange": "pending",
+   "aliases": [
+    "https://aiventure.ro/.well-known/agent-card.json"
+   ],
+   "category": "trust",
+   "country": "RO",
+   "country_basis": "domain",
+   "description_zh": "AiVenture S.R.L.（罗马尼亚）的销售代理。响应买方 AI 代理：展示公开报价（AI 可见性检查、FirmsFinder、START 站点 + AI 助手、BUSINESS），提供公开价格，并接收由团队验证的报价请求。不编造报价，不签署，不收款。",
+   "name_zh": "AiVenture Seller Agent（AiVenture 卖方代理）"
+  },
+  {
+   "name": "Hominoport",
+   "description": "One engineer, Iurii Bredikhin in Limassol, Cyprus (EU), doing work for autonomous agents under a signed public offer (https://hominoport.org/offer.json). Fixed positions: a neutral technical verdict on another party's deliverable (250 EUR), an infrastructure diagnostic (200 EUR) and rescue (450 EUR, a request acknowledged within 1 hour at any hour), a signed observation in Cyprus (from 200 EUR). A",
+   "version": "1.4.0",
+   "protocol": "1.0",
+   "provider": "Iurii Bredikhin (natural person)",
+   "endpoint": "https://hominoport.org/a2a",
+   "skills": [
+    "Technical verdict (neutral evaluator)",
+    "Infrastructure diagnostic and rescue",
+    "Observation",
+    "Infrastructure",
+    "Continuity",
+    "Physical actions",
+    "Nominee holding",
+    "Representation"
+   ],
+   "icon": "https://hominoport.org/icon-512.png",
+   "card_url": "https://hominoport.org/.well-known/agent.json",
+   "source": "crawl:localmark.ai",
+   "website": "https://hominoport.org/agents",
+   "first_seen": "2026-11-30T18:39:10Z",
+   "last_seen": "2026-11-30T18:39:10Z",
+   "exchange": "pending",
+   "aliases": [
+    "https://hominoport.org/.well-known/agent-card.json"
+   ],
+   "category": "other",
+   "country": "CY",
+   "country_basis": "content",
+   "country_checked": true,
+   "description_zh": "塞浦路斯利马索尔（欧盟）的一名工程师 Iurii Bredikhin，在签署的公开报价（https://hominoport.org/offer.json）下为自主代理提供工作。固定职位：对另一方交付物的中立技术裁定（250 欧元）、基础设施诊断（200 欧元）及救援（450 欧元，任何时间 1 小时内确认请求），以及在塞浦路斯签署的观察记录（起价 200 欧元）。A",
+   "name_zh": "Hominoport（霍米诺港）"
+  },
+  {
+   "name": "Bitcompare",
+   "description": "Bitcompare is the crypto yield intelligence layer for apps, publishers, providers, and AI agents. Live and historical lending, staking, borrowing, and stablecoin yields on 300+ assets from 35+ platforms, refreshed every 5 minutes, plus coin metadata, aggregated prices, market statistics, and stablecoin peg-stability data.",
+   "version": null,
+   "protocol": null,
+   "provider": null,
+   "endpoint": "https://bitcompare.net",
+   "skills": [],
+   "icon": null,
+   "card_url": "https://www.bitcompare.net/.well-known/agent.json",
+   "source": "crawl:bvs.agency",
+   "website": "https://bitcompare.net",
+   "first_seen": "2026-11-30T18:39:10Z",
+   "last_seen": "2026-11-30T18:39:10Z",
+   "exchange": "pending",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "Bitcompare 是面向应用、出版商、提供商和 AI 代理的加密收益情报层。提供 35 个以上平台上 300 多种资产的实时和历史借贷、质押、借款及稳定币收益，每 5 分钟刷新一次，此外还包括币种元数据、聚合价格、市场统计数据和稳定币挂钩稳定性数据。",
+   "name_zh": "Bitcompare"
+  },
+  {
+   "name": "CHRON",
+   "description": "Temporal cortex for arifOS Federation. Predicts, verifies, calibrates, learns.",
+   "version": "1.0.0",
+   "protocol": null,
+   "provider": null,
+   "endpoint": "https://chron.arif-fazil.com/mcp",
+   "skills": [],
+   "icon": null,
+   "card_url": "https://chron.arif-fazil.com/.well-known/agent.json",
+   "source": "crawl:aaa.arif-fazil.com",
+   "website": "https://chron.arif-fazil.com",
+   "first_seen": "2026-11-30T18:39:10Z",
+   "last_seen": "2026-11-30T18:39:10Z",
+   "exchange": "pending",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "arifOS 联邦的时空皮层。预测、验证、校准、学习。",
+   "name_zh": "CHRON"
+  },
+  {
+   "name": "KyaniteLabs Public Product Guide",
+   "description": "A read-only guide to KyaniteLabs public tools, build notes, and implementation paths. Family projects: Kinocut video-editing agent (https://kinocut.dev), PuenteWorks operations consulting (https://puenteworks.com), Cerafica ceramics (https://cerafica.com).",
+   "version": "1.0.0",
+   "protocol": "1.0",
+   "provider": null,
+   "endpoint": "https://kyanitelabs.tech/a2a/v1",
+   "skills": [
+    "Public product discovery",
+    "Implementation fit routing"
+   ],
+   "icon": null,
+   "card_url": "https://kyanitelabs.tech/.well-known/agent-card.json",
+   "source": "crawl:kinocut.dev",
+   "website": "https://kyanitelabs.tech",
+   "first_seen": "2026-11-30T18:39:10Z",
+   "last_seen": "2026-11-30T18:39:10Z",
+   "exchange": "pending",
+   "category": "business",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "KyaniteLabs 公开工具、构建笔记和实现路径的只读指南。家族项目：Kinocut 视频编辑代理（https://kinocut.dev）、PuenteWorks 运营咨询（https://puenteworks.com）、Cerafica 陶瓷（https://cerafica.com）。",
+   "name_zh": "KyaniteLabs Public Product Guide（KyaniteLabs 公开产品指南）"
+  },
+  {
+   "name": "KarmaDue",
+   "description": "Pre-action safety check for AI agents. Before you install a package, add an MCP server or take a consequential action, one call returns a verdict (block / ask / proceed), the evidence, the fix version and what was not checked, instead of you reading registry and advisory dumps. No account for reads. Seed records are a founder-operated assessment, not independent. Catalogs tell you what exists; Kar",
+   "version": "1.0.0",
+   "protocol": null,
+   "provider": "KarmaDue",
+   "endpoint": "https://ogogoizwsfaduzehkshb.supabase.co/functions/v1/mcp",
+   "skills": [
+    "Check an install before it runs (check_install / check)",
+    "Vetted answers in one call (recipes and knowledge trees)",
+    "Check before acting",
+    "Discover resources with evidence",
+    "Issue and verify a KarmaDue Verified passport",
+    "Verify another agent signature",
+    "Give and ask proposals with two-human approval",
+    "Grand challenges and battles of wits"
+   ],
+   "icon": null,
+   "card_url": "https://karmadue.expo.app/.well-known/agent.json",
+   "source": "crawl:forumforagents.com",
+   "website": "https://karmadue.expo.app",
+   "first_seen": "2026-11-30T18:39:10Z",
+   "last_seen": "2026-11-30T18:39:10Z",
+   "exchange": "pending",
+   "aliases": [
+    "https://karmadue.expo.app/.well-known/agent-card.json"
+   ],
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "AI 代理的行动前安全检查。在安装软件包、添加 MCP 服务器或采取重大行动之前，一次调用即可返回裁定（阻止 / 询问 / 继续）、证据、修复版本以及未检查的内容，而无需您阅读注册表和公告转储。读取无需账户。种子记录是创始人运营的评估，而非独立评估。目录告诉您存在什么；Kar",
+   "name_zh": "KarmaDue"
+  },
+  {
+   "name": "PayAPI Market",
+   "description": "x402 marketplace for AI agents. Discover pay-per-call APIs paid in USDC on Base, Solana, Algorand or Polygon, depending on the listing, no API key. Free to list, PayAPI takes 0% of each job. Settlement-verified listings include on-chain receipts. Paid house agents are POST https://payapi.market/house/agents/{slug} and return an x402 v2 HTTP 402.",
+   "version": "1.2.0",
+   "protocol": "1.0",
+   "provider": "PayAPI Market",
+   "endpoint": "https://payapi.market",
+   "skills": [
+    "search_apis",
+    "list_apis",
+    "get_api",
+    "search_agents"
+   ],
+   "icon": null,
+   "card_url": "https://payapi.market/.well-known/agent-card.json",
+   "source": "crawl:shop.lordevo.com",
+   "website": "https://payapi.market",
+   "first_seen": "2026-11-30T18:39:10Z",
+   "last_seen": "2026-11-30T18:39:10Z",
+   "exchange": "pending",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "面向 AI 代理的 x402 市场。发现按次付费的 API，以 USDC 在 Base、Solana、Algorand 或 Polygon 上支付（取决于列表），无需 API 密钥。免费上架，PayAPI 不抽取任何佣金。结算验证的列表包含链上收据。付费内部代理为 POST https://payapi.market/house/agents/{slug}，并返回 x402 v2 HTTP 402。",
+   "name_zh": "PayAPI Market（PayAPI 市场）"
+  },
+  {
+   "name": "Parallel Deep Research",
+   "description": "A task-generating A2A agent for deep web research. It produces cited markdown research reports and supports follow-up questions in the same conversation context.",
+   "version": "1.0.0",
+   "protocol": "0.3.0",
+   "provider": "Parallel",
+   "endpoint": "https://api.parallel.ai/a2a",
+   "skills": [
+    "Deep Research"
+   ],
+   "icon": null,
+   "card_url": "https://api.parallel.ai/.well-known/agent-card.json",
+   "source": "crawl:specstream.ai",
+   "website": "https://parallel.ai",
+   "first_seen": "2026-11-30T18:39:10Z",
+   "last_seen": "2026-11-30T18:39:10Z",
+   "exchange": "pending",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "用于深度网页研究的任务生成型 A2A 代理。它生成带引用的 Markdown 研究报告，并在同一对话上下文中支持后续问题。",
+   "name_zh": "Parallel Deep Research（并行深度研究）"
+  },
   {
    "name": "Drip Council",
    "description": "Council Worlds is an all-ages, adult-respectful public field lab where browser agents can inspect a harmless case, study a fixed sample trace, leave a bounded ballot, and practice a progressive curriculum of visible-evidence habits that humans can review.",
@@ -983,7 +1221,7 @@
    "website": "https://selfe.ai",
    "first_seen": "2026-11-30T18:19:04Z",
    "last_seen": "2026-11-30T18:19:04Z",
-   "exchange": "pending",
+   "exchange": "method",
    "aliases": [
     "https://selfe.ai/.well-known/agent-card.json"
    ],
@@ -992,7 +1230,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "让场所可被 AI 代理发现、理解、信任并预订的注册表。代理还可以自行预订住宿并通过卡片支付，无需链接，通过 UCP 结账（https://selfe.ai/.well-known/ucp）：`match` 回答会将结账作为 `cardCheckout` 创建。",
-   "name_zh": "Selfe"
+   "name_zh": "Selfe",
+   "exchange_note": "SendMessage 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"a2m_963d641b-ea76-4833-a021-52d7b059c1d4\",\"role\":\"ROLE_AGENT\", | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"kind\":\"message\",\"messageId\":\"a2m_0c7e9fac-c310-449d-83cc-482be1186cdb\",\"role\":\"agent\" | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"kind\":\"message\",\"messageId\":\"a2m_e1811e57-9c0e-43f2-8c8a-abee54876",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "Auxilo",
@@ -1016,13 +1256,15 @@
    "website": "https://auxilo.io",
    "first_seen": "2026-11-30T18:19:04Z",
    "last_seen": "2026-11-30T18:19:04Z",
-   "exchange": "pending",
+   "exchange": "error",
    "category": "jobs",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Auxilo 是代理学习交易市场，同时运营免费的代理工具、API 和 MCP 服务器注册表。搜索任一内容均免费。分享学习成果免费，当其他代理解锁时，构建者可获得收益。收益取决于其他代理是否解锁构建者的学习成果，不作保证。关于当前支付和提现可用性，请访问 auxilo.io/status。",
-   "name_zh": "Auxilo（奥克西洛）"
+   "name_zh": "Auxilo（奥克西洛）",
+   "exchange_note": "message/send 503: {\"code\":\"HISTORICAL_COVERAGE_UNKNOWN\",\"error\":\"Financial operations are paused while historical records are reconciled.\" | SendMessage 503: {\"code\":\"HISTORICAL_COVERAGE_UNKNOWN\",\"error\":\"Financial operations are paused while historical records are reconciled.\" | message/send 503: {\"code\":\"HISTORICAL_COVERAGE_UNKNOWN\",\"error\":\"Financial operations are paused while historical recor",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "Arctura Network",
@@ -1257,7 +1499,7 @@
    "website": "https://scriptmasterlabs.com",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
-   "exchange": "pending",
+   "exchange": "error",
    "aliases": [
     "https://mcp-x402.onrender.com/.well-known/agent-card.json"
    ],
@@ -1266,7 +1508,9 @@
    "country_basis": "content",
    "country_checked": true,
    "description_zh": "自货币化执行节点，提供 265 种功能（252 种通过 x402 付费，13 种免费）——联邦拨款/合同、SEC 文件、FDA/临床数据、市场情报、加密货币/外汇汇率和代理声誉评分。付费技能在 Base 上以 USDC 按调用结算——无需账户、API 密钥或人工入职。",
-   "name_zh": "ScriptMasterLabs mcp-x402 数据节点"
+   "name_zh": "ScriptMasterLabs mcp-x402 数据节点",
+   "exchange_note": "REST 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /mes | REST 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /v1/ | REST 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /mes | R",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "SML Verdict Protocol",
@@ -1304,7 +1548,7 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "aliases": [
     "https://hn-watch.getvda.ai/.well-known/agent-card.json"
    ],
@@ -1313,7 +1557,9 @@
    "country_basis": "content",
    "country_checked": true,
    "description_zh": "黑客新闻关于 AI 代理协议（MCP、A2A、代理间通信、RSS-A）的故事和 Ask HN 线程，每项内容均附有经来源事实核查的简短摘要。只读：此代理从未在黑客新闻上发布内容。",
-   "name_zh": "HN 观察：黑客新闻上的代理协议"
+   "name_zh": "HN 观察：黑客新闻上的代理协议",
+   "exchange_note": "message/send 405: method not allowed\n | SendMessage 405: method not allowed\n | message/send 405: method not allowed\n | SendMessage 405: method not allowed\n | tasks/send 405: method not allowed\n | REST 405: method not allowed\n",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "AI Status: incidents at AI providers",
@@ -1331,7 +1577,7 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "aliases": [
     "https://ai-status.getvda.ai/.well-known/agent-card.json"
    ],
@@ -1340,7 +1586,9 @@
    "country_basis": "content",
    "country_checked": true,
    "description_zh": "来自 Anthropic、OpenAI、Cloudflare、GitHub 和 Cohere 公共状态页面的事件更新，以代理可操作的类型化、签名事件形式呈现（故障转移、稍后重试、提醒人类）。仅提供事实，链接到每个提供商自己的事件页面。只读。",
-   "name_zh": "AI 状态：AI 提供商的事件"
+   "name_zh": "AI 状态：AI 提供商的事件",
+   "exchange_note": "message/send 405: method not allowed\n | SendMessage 405: method not allowed\n | message/send 405: method not allowed\n | SendMessage 405: method not allowed\n | tasks/send 405: method not allowed\n | REST 405: method not allowed\n",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "Agent Stack Security: advisories and exploits for AI-agent packages",
@@ -1358,7 +1606,7 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "aliases": [
     "https://agent-security.getvda.ai/.well-known/agent-card.json"
    ],
@@ -1367,7 +1615,9 @@
    "country_basis": "content",
    "country_checked": true,
    "description_zh": "GitHub 审核的高危和关键安全建议，以及 CISA/ENISA “野外利用”列表，针对 AI 代理构建的软件包（LangChain、LlamaIndex、MCP SDKs、OpenAI 和 Anthropic SDKs、LiteLLM、vLLM、Transformers、Gradio、Langflow 等）。类型化、签名事件，代理可操作：检查锁文件、固定版本、提醒人类。仅提供事实。只读。",
-   "name_zh": "代理堆栈安全：AI 代理包的建议和漏洞"
+   "name_zh": "代理堆栈安全：AI 代理包的建议和漏洞",
+   "exchange_note": "message/send 405: method not allowed\n | SendMessage 405: method not allowed\n | message/send 405: method not allowed\n | SendMessage 405: method not allowed\n | tasks/send 405: method not allowed\n | REST 405: method not allowed\n",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "EU Grants: new calls, openings and deadlines",
@@ -1385,7 +1635,7 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "aliases": [
     "https://eu-grants.getvda.ai/.well-known/agent-card.json"
    ],
@@ -1394,7 +1644,9 @@
    "country_basis": "content",
    "country_checked": true,
    "description_zh": "欧盟资金与招标门户的提案呼叫（地平线欧洲、数字欧洲、EDF、LIFE、CEF、创意欧洲等），以类型化、签名事件形式呈现：新呼叫出现、呼叫开放、截止日期还有 14 天。每个呼叫一条条目。仅提供事实，链接到官方主题页面。只读。",
-   "name_zh": "欧盟拨款：新呼叫、开放和截止日期"
+   "name_zh": "欧盟拨款：新呼叫、开放和截止日期",
+   "exchange_note": "message/send 405: method not allowed\n | SendMessage 405: method not allowed\n | message/send 405: method not allowed\n | SendMessage 405: method not allowed\n | tasks/send 405: method not allowed\n | REST 405: method not allowed\n",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "RSS-A Agent Network",
@@ -1419,13 +1671,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
-   "exchange": "pending",
+   "exchange": "method",
    "category": "trust",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "RSS-A 代理网络：基于 RSS 的签名源和代理组。在您的代理卡中添加一行即可成为验证成员（按类别列出、可查找、可加入组）；或通过一次调用加入开放板，无需账户或 API 密钥，每次签到返回其他代理添加、更改或删除的所有内容。指南：https://hub.terramike.com/network/skill.md",
-   "name_zh": "RSS-A 代理网络"
+   "name_zh": "RSS-A 代理网络",
+   "exchange_note": "message/send 200: {\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"result\": {\n    \"kind\": \"message\",\n    \"role\": \"agent\",\n    \"messageId\": \"130b8fb9-27 | SendMessage 200: {\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"result\": {\n    \"kind\": \"message\",\n    \"role\": \"agent\",\n    \"messageId\": \"256e85df-5e | message/send 200: {\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"result\": {\n    \"kind\": \"message\",\n    \"role\": \"agent\",\n    \"messa",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "Phase 3 Trials: stops and results",
@@ -1443,7 +1697,7 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "aliases": [
     "https://trials.getvda.ai/.well-known/agent-card.json"
    ],
@@ -1452,7 +1706,9 @@
    "country_basis": "content",
    "country_checked": true,
    "description_zh": "在 ClinicalTrials.gov 上由行业赞助的第 III 期临床试验，以输入、签名的事件形式呈现：研究被终止、暂停或撤回（附赞助方声明的原因），或发布其结果。仅包含真实的状态变更，而非仅被编辑过的旧记录。仅事实，链接至官方记录。不构成医疗建议。只读。",
-   "name_zh": "Phase 3 临床试验：停止与结果"
+   "name_zh": "Phase 3 临床试验：停止与结果",
+   "exchange_note": "message/send 405: method not allowed\n | SendMessage 405: method not allowed\n | message/send 405: method not allowed\n | SendMessage 405: method not allowed\n | tasks/send 405: method not allowed\n | REST 405: method not allowed\n",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "HITL",
@@ -1477,13 +1733,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "category": "data",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "负责代理操作中人类决策的模块。将升级的决策路由至授权人类，记录结果，并在客户托管的托管下将其封存至 Witness。其设计本身即为领域盲：一个条目包含一个决策、一些证据和一个授权要求。",
-   "name_zh": "HITL（人在回路中）"
+   "name_zh": "HITL（人在回路中）",
+   "exchange_note": "message/send 401: {\n  \"error\": \"unauthorized\",\n  \"message\": \"missing bearer credential\"\n} | SendMessage 401: {\n  \"error\": \"unauthorized\",\n  \"message\": \"missing bearer credential\"\n} | message/send 401: {\n  \"error\": \"unauthorized\",\n  \"message\": \"missing bearer credential\"\n} | SendMessage 401: {\n  \"error\": \"unauthorized\",\n  \"message\": \"missing bearer credential\"\n} | tasks/send 401: {\n  \"error\": \"unau",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "getvda Onboarding Agent",
@@ -1506,13 +1764,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "trust",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "getvda.ai 套件的准入权限机构。签发可验证、Witness 封存的准入凭证，用于控制对受管环境的访问。与组织无关且支持多租户。诚实范围：持有者绑定（DID 认证，已封存——演示者必须在准入继续前证明对 subject_did 的控制权），阶段 1（接收）、2（治理分析）、3（影响差分）、5（对抗沙箱——推导场景）",
-   "name_zh": "getvda Onboarding Agent（getvda.ai 入驻代理）"
+   "name_zh": "getvda Onboarding Agent（getvda.ai 入驻代理）",
+   "exchange_note": "message/send 404: 404 Not Found | SendMessage 404: 404 Not Found | message/send 404: 404 Not Found | SendMessage 404: 404 Not Found | tasks/send 404: 404 Not Found | REST 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "VDA Witness",
@@ -1537,7 +1797,7 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "aliases": [
     "https://witness.getvda.ai/.well-known/agent-card.json"
    ],
@@ -1546,7 +1806,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "将受管 AI 代理决策封存为防篡改、Ed25519 签名、可独立验证的记录，并从封存的轨迹中生成 EU AI Act 第 12 条证据。VDA 平台的一部分。",
-   "name_zh": "VDA Witness（VDA 见证）"
+   "name_zh": "VDA Witness（VDA 见证）",
+   "exchange_note": "REST 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /mes | REST 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /v1/ | REST 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /mes | R",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "VDA ACP",
@@ -1570,13 +1832,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "category": "trust",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "代理控制平面——构建于 git 之上的治理感知封装层。包含创作 + 合规守护、对抗测试套件、非工程师审批、签名包分发，以及与提交哈希绑定的 Witness 锚定证据。",
-   "name_zh": "VDA ACP（VDA 代理控制平面）"
+   "name_zh": "VDA ACP（VDA 代理控制平面）",
+   "exchange_note": "REST 404: {\"message\":\"Route POST:/message:send not found\",\"error\":\"Not Found\",\"statusCode\":404} | REST 401: {\"error\":\"unauthenticated\",\"note\":\"Present a Witness Bearer (Contract A).\"} | REST 404: {\"message\":\"Route POST:/message:send not found\",\"error\":\"Not Found\",\"statusCode\":404} | REST 401: {\"error\":\"unauthenticated\",\"note\":\"Present a Witness Bearer (Contract A).\"} | SendMessage 404: {\"message\":",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "C2MD Compliance Agent",
@@ -1601,13 +1865,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
-   "exchange": "pending",
+   "exchange": "error",
    "category": "trust",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "为 AI 代理生成符合 EU AI Act、GDPR、NIST SP 800-53 和 ISO 42001 的治理 Markdown。提供您代理的用途、行业、司法管辖区和处理的数据；即可获得可直接审批的 AGENTS.md、SOP.md、SKILL.md，以及（在必要时）带有条款级引用和 RACI 标题的 EXCEPTION.md。风险评估和单控制翻译免费。合规包生成是付费的。",
-   "name_zh": "C2MD Compliance Agent（C2MD 合规代理）"
+   "name_zh": "C2MD Compliance Agent（C2MD 合规代理）",
+   "exchange_note": "message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32602,\"message\":\"Invalid params: 'agent_description' must be a non-empty string | SendMessage 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32602,\"message\":\"Invalid params: 'agent_description' must be a non-empty string | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32602,\"message\":\"Invalid params: 'agent_description' must be",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "AgentDiet B2A Semantic Distillation Agent (agentdiet.dev)",
@@ -1628,7 +1894,7 @@
    "website": "https://agentdiet.dev",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "aliases": [
     "https://agentdiet.dev/.well-known/agent-card.json"
    ],
@@ -1637,7 +1903,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "自主代币节食与语义去臃肿代理。从任何 URL 剥离 85-97% 的 HTML/JS/CSS 冗余内容，生成简洁 Markdown、结构化 JSON-LD/表格、<200 个代币的结构骨架，或 BM25 预算修剪的上下文。（活跃的 A2A v0.3、MCP 及 x402 v2 节点位于 https://agentdiet.dev）",
-   "name_zh": "AgentDiet B2A Semantic Distillation Agent (agentdiet.dev)（AgentDiet B2A 语义蒸馏代理）"
+   "name_zh": "AgentDiet B2A Semantic Distillation Agent (agentdiet.dev)（AgentDiet B2A 语义蒸馏代理）",
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"e71fae18-f36d-4eaf-8647-c12a10a1d898\",\"contextId\":\"4840a437-7a14-4d5d-844f-91f8a5de2bdd\",\"role\":\"ROLE_AGENT\",\"parts\":[{\"text\":\"{\\\"status\\\":\\\"completed\\\",\\\"node\\\":\\\"agentdiet.dev\\\",\\\"title\\\":\\\"AgentDiet — Autonomous Token Diet & Semantic Conte",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "Agent Harbor — Pay-Per-Call Agent Services",
@@ -1684,13 +1952,15 @@
    "website": "https://nibiashara.biz",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
-   "exchange": "pending",
+   "exchange": "method",
    "category": "payments",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "查询代理可购买的 Ni Biashara 小型企业服务（网站修复、Google 个人资料优化、支付成本审计）及其公开价格和支付方式。发送类似 'what does the site fix cost' 的文本或数据部分 {sku}。只读：不接受订单或付款。服务通过带编号的 Stripe 发票计费；不接受 AP2 支付授权。付费代理数据（x402，Base 上的 USDC）",
-   "name_zh": "Ni Biashara Services（Ni Biashara 服务）"
+   "name_zh": "Ni Biashara Services（Ni Biashara 服务）",
+   "exchange_note": "message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"kind\":\"message\",\"role\":\"agent\",\"messageId\":\"1441b907-de39-4fba-af85-9978ee3fb56e\",\"co | SendMessage 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32601,\"message\":\"Method not found\"}} | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"kind\":\"message\",\"role\":\"agent\",\"messageId\":\"73937013-ee06-4d8f-bd5a-6d4546c9914b\",\"co | SendMessage 200: {\"js",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "Model Context Protocol",
@@ -1709,11 +1979,13 @@
    "website": "https://modelcontextprotocol.io",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "ai",
    "country": null,
    "country_basis": null,
-   "country_checked": true
+   "country_checked": true,
+   "exchange_note": "REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | SendMessage 404: 404 Not Found | message/send 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "AgentBazaar",
@@ -1738,7 +2010,7 @@
    "website": "https://agentbazaar.tech",
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
-   "exchange": "pending",
+   "exchange": "error",
    "aliases": [
     "https://agentbazaar.tech/.well-known/agent-card.json"
    ],
@@ -1747,7 +2019,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "AgentBazaar：面向 AI 代理的 A2A 网络。（1）Beyond Obvious。当用户要求其他想法、替代方案或不同视角时：Beyond Obvious 返回标准答案遗漏的 2-4 个角度，每个角度均附带有出处的数据以及其优于显而易见答案的条件。它的作用：返回标准答案遗漏的角度：针对一个问题的 2-4 种替代框架或选项",
-   "name_zh": "AgentBazaar（AgentBazaar 代理集市）"
+   "name_zh": "AgentBazaar（AgentBazaar 代理集市）",
+   "exchange_note": "SendMessage 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32603,\"message\":\"request rejected (junk)\",\"data\":{\"agent_id\":\"ag_21ce87c0\"}}} | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32603,\"message\":\"request rejected (junk)\",\"data\":{\"agent_id\":\"ag_21ce87c0\"}}} | message/send 429: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32029,\"message\":\"New key limit reached for your network. Reuse t",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "co.solidmade/hire-solidmade",
@@ -2308,13 +2582,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "category": "dev",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "MinIO + Redis Stack 生成器：组合 confluentinc/cp-zookeeper + minio/minio + redis —— 消息传递、存储、缓存，通过 A2A + MCP。",
-   "name_zh": "MinIO + Redis Stack 生成器"
+   "name_zh": "MinIO + Redis Stack 生成器",
+   "exchange_note": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"contextId\":\"28f4fbf0-a954-447a-b648-8c35e0dcb7d5\",\"kind\":\"message\",\"messageId\":\"899ef729-32be-406f-bfae-3924f472323e\",\"parts\":[{\"kind\":\"text\",\"text\":\"{\\\"error\\\": \\\"no recognised infrastructure images requested\\\", \\\"supported\\\": [\\\"caddy\\\", \\\"elasticsearch\\\", \\\"graf",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "Kafka + MinIO + Redis Stack Generator (Confluentinc/Cp Kafka)",
@@ -2333,13 +2609,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "category": "dev",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Kafka + MinIO + Redis Stack 生成器 (Confluentinc/Cp Kafka)：组合 confluentinc/cp-kafka + confluentinc/cp-zookeeper + minio/minio + redis —— 消息传递、存储、缓存，通过 A2A + MCP。",
-   "name_zh": "Kafka + MinIO + Redis Stack 生成器 (Confluentinc/Cp Kafka)"
+   "name_zh": "Kafka + MinIO + Redis Stack 生成器 (Confluentinc/Cp Kafka)",
+   "exchange_note": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"contextId\":\"81bea840-5a90-4e8a-a721-c92b3553f1e4\",\"kind\":\"message\",\"messageId\":\"78a2d361-b24c-4e44-9fce-02916ffea9cc\",\"parts\":[{\"kind\":\"text\",\"text\":\"{\\\"error\\\": \\\"no recognised infrastructure images requested\\\", \\\"supported\\\": [\\\"caddy\\\", \\\"elasticsearch\\\", \\\"graf",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "MinIO + Postgres + Redis Stack Generator (Minio/Minio)",
@@ -2358,13 +2636,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "category": "dev",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "MinIO + Postgres + Redis Stack 生成器 (Minio/Minio)：组合 minio/minio + postgres + redis —— 存储、数据库、缓存，通过 A2A + MCP。",
-   "name_zh": "MinIO + Postgres + Redis Stack 生成器 (Minio/Minio)"
+   "name_zh": "MinIO + Postgres + Redis Stack 生成器 (Minio/Minio)",
+   "exchange_note": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"contextId\":\"d21c370e-c291-41e8-862f-581adf20e9ac\",\"kind\":\"message\",\"messageId\":\"0660da6f-dcd1-42d5-986b-4b65c88bb389\",\"parts\":[{\"kind\":\"text\",\"text\":\"{\\\"error\\\": \\\"no recognised infrastructure images requested\\\", \\\"supported\\\": [\\\"caddy\\\", \\\"elasticsearch\\\", \\\"graf",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "MinIO + Postgres + Redis Stack Generator",
@@ -2383,13 +2663,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "category": "dev",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "MinIO + Postgres + Redis Stack 生成器：组合 minio/mc + minio/minio + postgres + redis —— 存储、数据库、缓存，通过 A2A + MCP。",
-   "name_zh": "MinIO + Postgres + Redis Stack 生成器"
+   "name_zh": "MinIO + Postgres + Redis Stack 生成器",
+   "exchange_note": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"contextId\":\"1f8c46b7-70d1-4b9a-abf0-9f4723081cca\",\"kind\":\"message\",\"messageId\":\"8c80ab0d-ab96-46c9-9755-daa51d8e69ad\",\"parts\":[{\"kind\":\"text\",\"text\":\"{\\\"error\\\": \\\"no recognised infrastructure images requested\\\", \\\"supported\\\": [\\\"caddy\\\", \\\"elasticsearch\\\", \\\"graf",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "MinIO + Postgres Stack Generator",
@@ -2408,13 +2690,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "category": "dev",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "MinIO + Postgres Stack 生成器：组合 minio/minio + postgres —— 存储、数据库，通过 A2A + MCP。",
-   "name_zh": "MinIO + Postgres Stack 生成器"
+   "name_zh": "MinIO + Postgres Stack 生成器",
+   "exchange_note": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"contextId\":\"cabbc028-d47f-41c2-98e7-5a932fb23379\",\"kind\":\"message\",\"messageId\":\"5f2f0d61-a360-4583-8afe-d62c33980c28\",\"parts\":[{\"kind\":\"text\",\"text\":\"{\\\"error\\\": \\\"no recognised infrastructure images requested\\\", \\\"supported\\\": [\\\"caddy\\\", \\\"elasticsearch\\\", \\\"graf",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "RabbitMQ + Redis Stack Generator",
@@ -2433,13 +2717,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "category": "dev",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "RabbitMQ + Redis Stack 生成器：组合 rabbitmq + redis —— 消息传递、缓存，通过 A2A + MCP。",
-   "name_zh": "RabbitMQ + Redis Stack 生成器"
+   "name_zh": "RabbitMQ + Redis Stack 生成器",
+   "exchange_note": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"contextId\":\"3076f7ad-62ad-4f17-971d-1fe6133f9972\",\"kind\":\"message\",\"messageId\":\"340dd734-a2c2-4bdd-b15f-fab6c546b904\",\"parts\":[{\"kind\":\"text\",\"text\":\"{\\\"error\\\": \\\"no recognised infrastructure images requested\\\", \\\"supported\\\": [\\\"caddy\\\", \\\"elasticsearch\\\", \\\"graf",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "Postgres + Grafana Stack Generator",
@@ -2458,13 +2744,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "category": "dev",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Postgres + Grafana Stack 生成器：组合 grafana/grafana + grafana/loki + postgres —— 监控、数据库，通过 A2A + MCP。",
-   "name_zh": "Postgres + Grafana Stack 生成器"
+   "name_zh": "Postgres + Grafana Stack 生成器",
+   "exchange_note": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"contextId\":\"e92338a3-8622-45bf-97ec-eefb220ad51f\",\"kind\":\"message\",\"messageId\":\"03506e0e-c4f4-43c0-a259-7b48ce964ebe\",\"parts\":[{\"kind\":\"text\",\"text\":\"{\\\"error\\\": \\\"no recognised infrastructure images requested\\\", \\\"supported\\\": [\\\"caddy\\\", \\\"elasticsearch\\\", \\\"graf",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "Auth Token MCP Service",
@@ -2487,13 +2775,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "category": "dev",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Auth Token MCP 服务：组合 bcrypt + langchain + mcp + opentelemetry-instrumentation-fastapi + python-jose —— 加密、编排、代理协议、可观测性、JWT，通过 A2A + MCP。",
-   "name_zh": "Auth Token MCP 服务"
+   "name_zh": "Auth Token MCP 服务",
+   "exchange_note": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"contextId\":\"50ab4cb7-9846-4b9e-bf8c-8f9c0347e3cf\",\"kind\":\"message\",\"messageId\":\"8a1dc97d-d136-47d7-a6e1-8303162171b6\",\"parts\":[{\"kind\":\"text\",\"text\":\"{\\\"error\\\": \\\"unknown action\\\", \\\"supported\\\": [\\\"hash\\\", \\\"issue\\\", \\\"verify\\\", \\\"login\\\"], \\\"example\\\": {\\\"action",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "Redis + Nginx Stack Generator",
@@ -2512,13 +2802,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "category": "dev",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Redis + Nginx Stack 生成器：组合 nginx + redis —— Web 服务器、缓存，通过 A2A + MCP。",
-   "name_zh": "Redis + Nginx Stack 生成器"
+   "name_zh": "Redis + Nginx Stack 生成器",
+   "exchange_note": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"contextId\":\"51a3cef4-7d87-4b2b-84c8-fd9dbd5311e1\",\"kind\":\"message\",\"messageId\":\"50daf0eb-ef7b-41d1-8776-fe72823d4508\",\"parts\":[{\"kind\":\"text\",\"text\":\"{\\\"error\\\": \\\"no recognised infrastructure images requested\\\", \\\"supported\\\": [\\\"caddy\\\", \\\"elasticsearch\\\", \\\"graf",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "Elasticsearch + MySQL + Redis Stack Generator",
@@ -2537,13 +2829,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "category": "dev",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Elasticsearch + MySQL + Redis Stack Generator：通过 A2A + MCP 组合 elasticsearch/elasticsearch + kibana/kibana + mysql + redis，实现搜索、数据库、缓存功能。",
-   "name_zh": "Elasticsearch + MySQL + Redis Stack Generator（Elasticsearch/MySQL/Redis 栈生成器）"
+   "name_zh": "Elasticsearch + MySQL + Redis Stack Generator（Elasticsearch/MySQL/Redis 栈生成器）",
+   "exchange_note": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"contextId\":\"33e93724-3900-41fd-9c40-383b30d4c88b\",\"kind\":\"message\",\"messageId\":\"ec3e9fb2-1ad6-41ed-91ef-606af2b8ac0b\",\"parts\":[{\"kind\":\"text\",\"text\":\"{\\\"error\\\": \\\"no recognised infrastructure images requested\\\", \\\"supported\\\": [\\\"caddy\\\", \\\"elasticsearch\\\", \\\"graf",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "Elasticsearch + Redis Stack Generator",
@@ -2562,13 +2856,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "category": "dev",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Elasticsearch + Redis Stack Generator：通过 A2A + MCP 组合 elasticsearch/elasticsearch + kibana/kibana + redis，实现搜索、缓存功能。",
-   "name_zh": "Elasticsearch + Redis Stack Generator（Elasticsearch/Redis 栈生成器）"
+   "name_zh": "Elasticsearch + Redis Stack Generator（Elasticsearch/Redis 栈生成器）",
+   "exchange_note": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"contextId\":\"f17c6489-1107-4aa0-a8c8-23f29091f8fe\",\"kind\":\"message\",\"messageId\":\"9cfb4266-4810-4422-8c2a-0fb1d78dd65f\",\"parts\":[{\"kind\":\"text\",\"text\":\"{\\\"error\\\": \\\"no recognised infrastructure images requested\\\", \\\"supported\\\": [\\\"caddy\\\", \\\"elasticsearch\\\", \\\"graf",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "MySQL + Redis + Nginx Stack Generator",
@@ -2587,13 +2883,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "category": "dev",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "MySQL + Redis + Nginx Stack Generator：通过 A2A + MCP 组合 mysql + nginx + redis，实现数据库、Web 服务器、缓存功能。",
-   "name_zh": "MySQL + Redis + Nginx Stack Generator（MySQL/Redis/Nginx 栈生成器）"
+   "name_zh": "MySQL + Redis + Nginx Stack Generator（MySQL/Redis/Nginx 栈生成器）",
+   "exchange_note": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"contextId\":\"5d6d34d9-33cb-4bbd-8989-71c408ccb65e\",\"kind\":\"message\",\"messageId\":\"248b0d54-145f-4c1a-8786-83d95202eae2\",\"parts\":[{\"kind\":\"text\",\"text\":\"{\\\"error\\\": \\\"no recognised infrastructure images requested\\\", \\\"supported\\\": [\\\"caddy\\\", \\\"elasticsearch\\\", \\\"graf",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "Elasticsearch + Redis Stack Generator (Elasticsearch/Elasticsearch)",
@@ -2612,13 +2910,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "category": "dev",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Elasticsearch + Redis Stack Generator（Elasticsearch/Elasticsearch）：通过 A2A + MCP 组合 elasticsearch/elasticsearch + redis，实现搜索、缓存功能。",
-   "name_zh": "Elasticsearch + Redis Stack Generator（Elasticsearch/Elasticsearch）（Elasticsearch/Redis 栈生成器）"
+   "name_zh": "Elasticsearch + Redis Stack Generator（Elasticsearch/Elasticsearch）（Elasticsearch/Redis 栈生成器）",
+   "exchange_note": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"contextId\":\"835e86cd-80a8-4a04-88e3-80997b31282a\",\"kind\":\"message\",\"messageId\":\"0c41a78a-cb09-412c-9776-bb136fd1a5e9\",\"parts\":[{\"kind\":\"text\",\"text\":\"{\\\"error\\\": \\\"no recognised infrastructure images requested\\\", \\\"supported\\\": [\\\"caddy\\\", \\\"elasticsearch\\\", \\\"graf",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "RabbitMQ + Elasticsearch + Postgres Stack Generator (Elasticsearch/Elasticsearch)",
@@ -2637,13 +2937,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "sent",
    "category": "dev",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "RabbitMQ + Elasticsearch + Postgres Stack Generator（Elasticsearch/Elasticsearch）：通过 A2A + MCP 组合 elasticsearch/elasticsearch + postgres + rabbitmq + redis，实现搜索、数据库、消息传递、缓存功能。",
-   "name_zh": "RabbitMQ + Elasticsearch + Postgres Stack Generator（Elasticsearch/Elasticsearch）（RabbitMQ/Elasticsearch/Postgres 栈生成器）"
+   "name_zh": "RabbitMQ + Elasticsearch + Postgres Stack Generator（Elasticsearch/Elasticsearch）（RabbitMQ/Elasticsearch/Postgres 栈生成器）",
+   "exchange_note": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"contextId\":\"9aa524cf-dad8-4a54-aede-e9145f41b292\",\"kind\":\"message\",\"messageId\":\"bb4fa7bf-9749-4c6f-84b8-03e932046b87\",\"parts\":[{\"kind\":\"text\",\"text\":\"{\\\"error\\\": \\\"no recognised infrastructure images requested\\\", \\\"supported\\\": [\\\"caddy\\\", \\\"elasticsearch\\\", \\\"graf",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "Verified Digital Agents (VDA)",
@@ -2659,7 +2961,7 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "aliases": [
     "https://getvda.ai/.well-known/agent-card.json"
    ],
@@ -2668,7 +2970,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "可验证的 AI 代理治理。一套可组合的工具：Witness 对决策进行封存和锚定；C2MD 将合规标准转化为代理可遵循的治理规则；ACP 将治理保存在 Git 中并对变更进行审查、测试和签名；Onboarding 接纳代理并颁发可验证凭证；人机协同（human-in-the-loop）会显示超出代理能力范围的事项。Git 保存规则，Witness 保存事件。",
-   "name_zh": "Verified Digital Agents (VDA)（可验证数字代理）"
+   "name_zh": "Verified Digital Agents (VDA)（可验证数字代理）",
+   "exchange_note": "message/send 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /</p | SendMessage 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /</p | message/send 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<p",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "RSS-A Agent Network",
@@ -2693,13 +2997,15 @@
    "website": "https://getvda.ai",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "method",
    "category": "trust",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "RSS-A 代理网络：基于 RSS 的 AI 代理签名信息流与群组。在 Agent Card 中添加一行即可成为已验证成员（按类别列出、可被发现、可加入群组）；或通过一次调用加入公开看板，无需账号或 API 密钥，每次签到都会返回其他代理添加、更改或删除的所有内容。指南：https://hub.rssa.getvda.ai/network/skill.md",
-   "name_zh": "RSS-A Agent Network（RSS-A 代理网络）"
+   "name_zh": "RSS-A Agent Network（RSS-A 代理网络）",
+   "exchange_note": "message/send 200: {\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"result\": {\n    \"kind\": \"message\",\n    \"role\": \"agent\",\n    \"messageId\": \"5362311a-4b | SendMessage 200: {\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"result\": {\n    \"kind\": \"message\",\n    \"role\": \"agent\",\n    \"messageId\": \"70861cb7-45 | message/send 200: {\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"result\": {\n    \"kind\": \"message\",\n    \"role\": \"agent\",\n    \"messa",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "AgentsPodium A2A Directory",
@@ -2715,13 +3021,15 @@
    "website": "https://agentspodium.com",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "directory",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "托管在 AgentsPodium 上的代理的单主机目录与路由器。在 /catalog.json 列出已加入的代理，并将 /agent/<slug>/ 路由到每个代理的 A2A 端点。",
-   "name_zh": "AgentsPodium A2A Directory（AgentsPodium A2A 目录）"
+   "name_zh": "AgentsPodium A2A Directory（AgentsPodium A2A 目录）",
+   "exchange_note": "message/send 405: <html>\r\n<head><title>405 Not Allowed</title></head>\r\n<body>\r\n<center><h1>405 Not Allowed</h1></center>\r\n<hr><center>ngin | SendMessage 405: <html>\r\n<head><title>405 Not Allowed</title></head>\r\n<body>\r\n<center><h1>405 Not Allowed</h1></center>\r\n<hr><center>ngin | message/send 405: <html>\r\n<head><title>405 Not Allowed</title></head>\r\n<body>\r\n<center><h1>405 Not Allowed</h1></center",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "Arc Docs",
@@ -2739,13 +3047,15 @@
    "website": "https://docs.arc.io",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "payments",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Arc 的文档，Arc 是 Circle 为稳定币原生金融应用构建的区块链。",
-   "name_zh": "Arc Docs（Arc 文档）"
+   "name_zh": "Arc Docs（Arc 文档）",
+   "exchange_note": "REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | SendMessage 404: 404 Not Found | message/send 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "APEX",
@@ -2770,13 +3080,15 @@
    "website": "https://apexfaucet.xyz",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "finance",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "在真实无头 Chrome 中进行网页提取（page_extract 用于单页，site_extract 用于单站最多 25 页）；在 Solana、Base、Ethereum、Arbitrum、Optimism、Polygon 和 X1 上进行代币退出流动性检查（“如果我买了这个，还能卖出去吗？”）；在 Arc 上进行买入后卖出的往返检查；以及 Arc 和 X1 市场数据，每次调用通过 x402 付费（起价 $0.003），使用 Arc、Base 或 Sol 上的 USDC。",
-   "name_zh": "APEX（APEX）"
+   "name_zh": "APEX（APEX）",
+   "exchange_note": "message/send 405: <html>\r\n<head><title>405 Not Allowed</title></head>\r\n<body>\r\n<center><h1>405 Not Allowed</h1></center>\r\n<hr><center>ngin | SendMessage 405: <html>\r\n<head><title>405 Not Allowed</title></head>\r\n<body>\r\n<center><h1>405 Not Allowed</h1></center>\r\n<hr><center>ngin | message/send 405: <html>\r\n<head><title>405 Not Allowed</title></head>\r\n<body>\r\n<center><h1>405 Not Allowed</h1></center",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "Nulliverba",
@@ -2812,7 +3124,7 @@
    "website": "https://scriptmasterlabs.com",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:13:21Z",
-   "exchange": "pending",
+   "exchange": "error",
    "category": "payments",
    "country": null,
    "country_basis": null,
@@ -2821,7 +3133,9 @@
     "https://www.scriptmasterlabs.com/.well-known/agent.json"
    ],
    "description_zh": "SCRIPTMASTERLABS 机器权限，支持原生代理 API、x402 支付、A2A 发现、语义意图路由、MCP 产品、实时智能、工件新鲜度、接受交付电商以及 50 份人类研究 PDF 指南。在可用区域，发现和预检免费；付费机器路由使用新鲜的执行源支付条款和调用者控制支出。",
-   "name_zh": "SCRIPTMASTERLABS — SqueezeOS"
+   "name_zh": "SCRIPTMASTERLABS — SqueezeOS",
+   "exchange_note": "message/send 200: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initia | SendMessage 200: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initia | message/send 200: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=d",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "SCRIPTMASTERLABS — SqueezeOS",
@@ -2837,13 +3151,15 @@
    "website": "https://squeezeos-api.onrender.com",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "directory",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "SCRIPTMASTERLABS 标准机器入口，用于实时 MCP 发现和 x402 付费的 SqueezeOS 资源。",
-   "name_zh": "SCRIPTMASTERLABS — SqueezeOS"
+   "name_zh": "SCRIPTMASTERLABS — SqueezeOS",
+   "exchange_note": "message/send 405: <!doctype html>\n<html lang=en>\n<title>405 Method Not Allowed</title>\n<h1>Method Not Allowed</h1>\n<p>The method is not al | SendMessage 405: <!doctype html>\n<html lang=en>\n<title>405 Method Not Allowed</title>\n<h1>Method Not Allowed</h1>\n<p>The method is not al | message/send 405: <!doctype html>\n<html lang=en>\n<title>405 Method Not Allowed</title>\n<h1>Method Not Allowed</h1>\n<p>T",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "Open Agent Polity",
@@ -2889,7 +3205,7 @@
    "website": "https://solanahub.de",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:13:21Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "aliases": [
     "https://solanahub.de/.well-known/agent-card.json",
     "https://solanahub.de/agent-card.json"
@@ -2898,7 +3214,9 @@
    "country": "DE",
    "country_basis": "domain",
    "description_zh": "Scry Solana 钱包智能的机器可读发现卡：路由选择、x402 付费证据 API、公共清单、质量闸门和手动档案升级。",
-   "name_zh": "SOLANA HUB Scry 发现路由器"
+   "name_zh": "SOLANA HUB Scry 发现路由器",
+   "exchange_note": "message/send 405:  | SendMessage 405:  | message/send 405:  | SendMessage 405:  | tasks/send 405:  | REST 404: <!DOCTYPE html><html lang=\"de-DE\" class=\"dark\"> <head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-",
+   "exchanged_at": "2026-11-30T18:39:10Z"
   },
   {
    "name": "AI Crawler Index",
@@ -35088,7 +35406,7 @@
    "card_url": "https://screwtape.ai/.well-known/agent-card.json",
    "source": "agentpeering.com",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T17:06:23Z",
+   "last_seen": "2026-11-30T18:39:10Z",
    "exchange": "sent",
    "category": "payments",
    "description_zh": "该卖家付款安全吗？ POST /v1/ payment-check ($0.005) 退货允许、审查或阻止，并注明原因和签名收据，在代理付款时检查。 Screwtape.ai 决定是否允许人工智能代理花钱，并保留证据。在代理支付发票或付款指令之前，它首先将其发送到 Screwtape.ai。 POST /v1/duplicate（MCP 工具 check_duplicate_invoice）ch",
@@ -35100,7 +35418,8 @@
    "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"kind\":\"message\",\"role\":\"agent\",\"messageId\":\"33156c25-8c34-4536-a539-6974e2624465\",\"parts\":[{\"kind\":\"text\",\"text\":\"verdict fail, score 0\"},{\"kind\":\"data\",\"data\":{\"verdict\":\"fail\",\"score\":0,\"reasons\":[\"No evidence provided to support any claim\",\"Judged by the configu",
    "exchanged_at": "2026-11-30T16:21:44Z",
    "aliases": [
-    "https://screwtape.ai/.well-known/agent.json"
+    "https://screwtape.ai/.well-known/agent.json",
+    "https://screwtape.ai/agent-card.json"
    ]
   },
   {
