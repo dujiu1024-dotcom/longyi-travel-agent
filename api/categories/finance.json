@@ -4,8 +4,59 @@
   "zh": "加密与金融",
   "en": "Crypto & Finance"
  },
- "count": 37,
+ "count": 39,
  "cards": [
+  {
+   "name": "AutoPay",
+   "name_zh": "AutoPay",
+   "description": "Pay-per-call API for AI agents. Prices: /v1/fetch $0.002, /v1/fetch/batch $0.008, /v1/wallet $0.003, /v1/chain/erc20-balance $0.003, /v1/chain/tx $0.003, /v1/chain/gas $0.002, /v1/chain/contract $0.004, /v1/ping $0.002, /v1/email/check $0.002, /v1/domain/intel $0.003, /v1/wallet/portfolio $0.005, /v1/token/risk $0.008, /v1/token/verdict $0.02, /v1/weather $0.002, /v1/search $0.006, /v1/search/read",
+   "description_zh": "AI代理的按次付费API。价格：/v1/fetch 0.002美元，/v1/fetch/batch 0.008美元，/v1/wallet 0.003美元，/v1/chain/erc20-balance 0.003美元，/v1/chain/tx 0.003美元，/v1/chain/gas 0.002美元，/v1/chain/contract 0.004美元，/v1/ping 0.002美元，/v1/email/check 0.002美元，/v1/domain/intel 0.003美元，/v1/wallet/portfolio 0.005美元，/v1/token/risk 0.008美元，/v1/token/verdict 0.02美元，/v1/weather 0.002美元，/v1/search 0.006美元，/v1/search/read。",
+   "category": "finance",
+   "country": "PL",
+   "country_basis": "content",
+   "provider": "Synairo Sp. z o.o.",
+   "endpoint": "https://api.synairo.com/mcp",
+   "website": "https://synairo.com",
+   "skills": [
+    "Cited web search",
+    "Claim / company / URL verification",
+    "Short cited research brief",
+    "Fetch web page as Markdown",
+    "Base wallet snapshot",
+    "Domain intel",
+    "Wallet portfolio",
+    "Token risk"
+   ],
+   "card_url": "https://api.synairo.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:00:12Z",
+   "last_seen": "2026-11-30T17:22:12Z",
+   "source": "registry:"
+  },
+  {
+   "name": "0xArchive",
+   "name_zh": "0xArchive（0x 存档）",
+   "description": "Hyperliquid and Lighter market data through the REST API, WebSocket, Webhook Alerts, and Bulk Exports. Start with your first request on the Free plan.",
+   "description_zh": "通过 REST API、WebSocket、Webhook 警报和批量导出提供 Hyperliquid 和 Lighter 市场数据。在免费计划中从你的第一个请求开始。",
+   "category": "finance",
+   "country": null,
+   "country_basis": null,
+   "provider": "0xArchive",
+   "endpoint": "https://docs.0xarchive.io/",
+   "website": "https://docs.0xarchive.io",
+   "skills": [
+    "0xarchive-market-data",
+    "0xarchive-openapi",
+    "0xarchive-websocket"
+   ],
+   "card_url": "https://docs.0xarchive.io/.well-known/agent-card.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:00:12Z",
+   "last_seen": "2026-11-30T17:00:12Z",
+   "source": "crawl:mareliberum.dev"
+  },
   {
    "name": "Google OAuth Credential Service",
    "name_zh": "Google OAuth 凭证服务",
@@ -72,7 +123,7 @@
    ],
    "card_url": "https://oracle.evebrief.org/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:34:15Z",
    "source": "registry:"
@@ -96,7 +147,7 @@
    ],
    "card_url": "https://yieldprobe.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T16:53:16Z",
    "source": "registry:"
@@ -119,7 +170,7 @@
    ],
    "card_url": "https://insidewell-api.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
@@ -195,7 +246,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T16:45:20Z",
-   "last_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T17:44:14Z",
    "source": "registry:"
   },
   {

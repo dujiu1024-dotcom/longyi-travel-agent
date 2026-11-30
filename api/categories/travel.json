@@ -4,7 +4,7 @@
   "zh": "旅行与生活",
   "en": "Travel & Life"
  },
- "count": 27,
+ "count": 29,
  "cards": [
   {
    "name": "Deed Atlas by CyberMax",
@@ -29,6 +29,53 @@
    "source": "registry:"
   },
   {
+   "name": "RealtyData API — US & Canada Real Estate MLS, Valuation, Rent & Agent Data",
+   "name_zh": "RealtyData API — 美国与加拿大房地产MLS、估值、租金与经纪人数据",
+   "description": "Real-time US & Canada MLS for-sale and rental listings, multi-AVM property valuations, 37-photo comps, Redfin parcels, rent & gross cap-rate underwriting, and verified Realtor directories. Includes 3,000 Free Credits ($0.30) on sign-up (no card required), PAYG from $0.20/1K ($0.08/1K volume), or zero-signup Base Mainnet (eip155:8453) USDC x402 pay-per-call at $0.002/call ($0.00 settled on empty re",
+   "description_zh": "实时美国与加拿大MLS在售及租赁房源、多AVM物业估值、37张对比照片、Redfin地块、租金与总资本化率承保，以及验证过的Realtor目录。注册即得3,000免费积分（价值0.30美元，无需信用卡），按需付费模式（每1,000条0.20美元，大宗0.08美元/1,000条），或零注册的Base Mainnet (eip155:8453) USDC x402按次付费（0.002美元/次，空响应免费）。",
+   "category": "travel",
+   "country": null,
+   "country_basis": null,
+   "provider": "RealtyData API",
+   "endpoint": "https://realtydataapi.com",
+   "website": "https://realtydataapi.com",
+   "skills": [
+    "Search US & Canada MLS For-Sale & Rental Listings",
+    "Property Valuation (AVM), 37-Photo Comps & Tax History Dossier",
+    "Redfin Parcel Records, County APN, HOA & Condo Building Data",
+    "Real Estate Location Autocomplete & Verified Realtor Directory"
+   ],
+   "card_url": "https://realtydataapi.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:00:12Z",
+   "last_seen": "2026-11-30T17:22:12Z",
+   "source": "registry:"
+  },
+  {
+   "name": "SMKlog Parcel Quotes",
+   "name_zh": "SMKlog Parcel Quotes（SMKlog 包裹报价）",
+   "description": "Prices one parcel from a US origin, domestic or to Canada, the UK, Germany or Australia, across USPS, UPS and FedEx (plus DHL Express to Germany and Australia) from a plain-words item description (box size and weight are estimated when omitted), and can prepare a payment session that a human completes behind the site consent gates. It answers in a single round trip and never moves money.",
+   "description_zh": "根据通俗的物品描述（未提供时会估算箱子尺寸和重量），为从美国发出的单个包裹（国内或寄往加拿大、英国、德国或澳大利亚）在 USPS、UPS 和 FedEx（以及寄往德国和澳大利亚的 DHL Express）之间定价，并可准备由人类在网站同意门禁后完成的支付会话。它在单个往返中响应，且从不转移资金。",
+   "category": "travel",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "SMKlog",
+   "endpoint": "https://quote-api.smklog.com/a2a",
+   "website": "https://smklog.com",
+   "skills": [
+    "Get live parcel shipping rates from a US origin",
+    "Create a payment session for a parcel label",
+    "Read whether a payment session was paid and the label exists"
+   ],
+   "card_url": "https://www.smklog.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:00:12Z",
+   "last_seen": "2026-11-30T17:00:12Z",
+   "source": "registry:"
+  },
+  {
    "name": "Agent Bench Travel Merchant",
    "name_zh": "Agent Bench 旅行商户",
    "description": "Seller agent for flight search and travel checkout. Given origin, destination and date, returns a priced quote; given a quote, creates a payment intent under a buyer-supplied spending mandate. Proof of concept: payment is simulated and no ticket is issued.",
@@ -45,7 +92,7 @@
    ],
    "card_url": "https://travel.agenthaven.dev/.well-known/agent-card.json",
    "protocol": "0.3",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:34:15Z",
    "source": "registry:"
@@ -72,7 +119,7 @@
    ],
    "card_url": "https://fachada.chelsea-hermes.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:34:15Z",
    "source": "registry:"
@@ -100,7 +147,7 @@
    ],
    "card_url": "https://rafid-agent-api.vercel.app/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T16:53:16Z",
    "source": "registry:"
@@ -149,7 +196,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:45:20Z",
-   "last_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T17:44:14Z",
    "source": "registry:"
   },
   {

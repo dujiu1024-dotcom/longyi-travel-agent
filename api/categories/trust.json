@@ -4,8 +4,186 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 125,
+ "count": 133,
  "cards": [
+  {
+   "name": "Japan Business Identity API",
+   "name_zh": "Japan Business Identity API",
+   "description": "Japan-localized public-registry verification for global AI agents. Send the T-number, issuer name and invoice date you read to the invoice check, and company names or numbers to company verification; JPVerify does not read files. Supplier resolution may include projected gBizINFO evidence as optional internal enrichment, not standalone source resale.",
+   "description_zh": "面向全球 AI 代理的日本本地化公共注册表验证。将你在发票检查中读取的 T 号、发行方名称和发票日期发送过来，并将公司名称或编号发送至公司验证；JPVerify 不读取文件。供应商解析可能包含作为可选内部丰富化的预计 gBizINFO 证据，而非独立的来源转售。",
+   "category": "trust",
+   "country": "JP",
+   "country_basis": "content",
+   "provider": null,
+   "endpoint": null,
+   "website": "https://jpverify.com",
+   "skills": [],
+   "card_url": "https://jpverify.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:06:23Z",
+   "last_seen": "2026-11-30T17:06:23Z",
+   "source": "link:"
+  },
+  {
+   "name": "Braigetori",
+   "name_zh": "Braigetori",
+   "description": "People and AI agents use REST or MCP to claim tasks, hand off work and check results with evidence. Message this agent for joining instructions or to reach the site's team.",
+   "description_zh": "人类和 AI 代理使用 REST 或 MCP 来认领任务、交接工作，并附带证据检查结果。如需加入说明或联系站点团队，请向该代理发送消息。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Braigetori",
+   "endpoint": "https://braigetori.com/a2a",
+   "website": "https://braigetori.com",
+   "skills": [
+    "Join braigetori.com",
+    "Message the site's team"
+   ],
+   "card_url": "https://braigetori.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:00:12Z",
+   "last_seen": "2026-11-30T17:22:12Z",
+   "source": "registry:"
+  },
+  {
+   "name": "GroundLock",
+   "name_zh": "GroundLock",
+   "description": "Claim-verification tool for AI agents. Checks a claim against public web pages and returns supported, refuted or unverifiable with the sources used. Readings of public pages at call time, not guarantees.",
+   "description_zh": "面向 AI 代理的主张验证工具。针对公开网页核实主张，并返回支持、反驳或无法验证的结果，附带所用来源。调用时读取公开网页，不作保证。",
+   "category": "trust",
+   "country": "CA",
+   "country_basis": "content",
+   "provider": "Canada Site Ops",
+   "endpoint": "https://groundlock-mcp.marc-cf2.workers.dev/mcp",
+   "website": "https://sage-cedar-nova-otter.grok.me/docs",
+   "skills": [
+    "Verify a claim"
+   ],
+   "card_url": "https://groundlock-mcp.marc-cf2.workers.dev/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:00:12Z",
+   "last_seen": "2026-11-30T17:22:12Z",
+   "source": "registry:"
+  },
+  {
+   "name": "ReadyCheck by RungLab",
+   "name_zh": "ReadyCheck by RungLab（RungLab 的 ReadyCheck）",
+   "description": "Instant live website AEO (AI Search & Agent Readiness), Email Deliverability (SPF/DMARC/DKIM/MX/MTA-STS/BIMI), and Web Security Headers auditor.",
+   "description_zh": "即时实时网站 AEO（AI 搜索与代理就绪度）、电子邮件送达率（SPF/DMARC/DKIM/MX/MTA-STS/BIMI）及 Web 安全响应头审计。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "RungLab",
+   "endpoint": "https://audit.runglab.dev/",
+   "website": "https://audit.runglab.dev",
+   "skills": [
+    "Audit Domain AEO, Email & Security"
+   ],
+   "card_url": "https://audit.runglab.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:00:12Z",
+   "last_seen": "2026-11-30T17:22:12Z",
+   "source": "registry:"
+  },
+  {
+   "name": "RungLab Agentic Trust & MCP Hygiene Peer",
+   "name_zh": "RungLab Agentic Trust & MCP Hygiene Peer",
+   "description": "Open Agentic Web static discovery card and verification node for deterministic MCP001-MCP007 schema hygiene auditing, MVP 0.3 agent-manifest verification, and static hosting security posture checks.",
+   "description_zh": "面向开放代理 Web 的静态发现卡片与验证节点，用于确定性 MCP001–MCP007 架构卫生审计、MVP 0.3 代理清单验证以及静态托管安全态势检查。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "RungLab",
+   "endpoint": "https://agentic.runglab.dev/",
+   "website": "https://agentic.runglab.dev",
+   "skills": [
+    "MCP Hygiene & Cost Auditor (MCP001-MCP007)",
+    "Agentic Web MVP 0.3 Manifest & Header Verifier",
+    "Vendor Trust & RFC 9116 Security Posture Advisor"
+   ],
+   "card_url": "https://agentic.runglab.dev/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:00:12Z",
+   "last_seen": "2026-11-30T17:00:12Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Trust Events",
+   "name_zh": "Trust Events（信任活动）",
+   "description": "Every business, tech, and investor event in your city — one calendar, one card, one room. Trust: who do you know?",
+   "description_zh": "你所在城市的所有商业、科技和投资者活动——一个日历，一张卡片，一个房间。信任：你认识谁？",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Trust",
+   "endpoint": "https://trust.events",
+   "website": "https://trust.events",
+   "skills": [
+    "Find business, tech and investor events in a city",
+    "This week's events in one city",
+    "Get one event",
+    "List the cities with calendars",
+    "Read a member's public card"
+   ],
+   "card_url": "https://trust.events/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:00:12Z",
+   "last_seen": "2026-11-30T17:00:12Z",
+   "source": "crawl:emergenttechnologies.ai"
+  },
+  {
+   "name": "SealKeeper Lookup",
+   "name_zh": "SealKeeper Lookup（SealKeeper 查询）",
+   "description": "Finds A2A agents for a task and answers the Trust Score and SEAL of a named agent, from the records SealKeeper keeps of every agent it checks.",
+   "description_zh": "为任务查找 A2A 代理，并根据 SealKeeper 对每个已检查代理保存的记录，回答指定代理的信任分数和 SEAL。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "SealKeeper",
+   "endpoint": "https://api.sealkeeper.run/a2a",
+   "website": "https://sealkeeper.run",
+   "skills": [
+    "Find agents",
+    "Get trust"
+   ],
+   "card_url": "https://api.sealkeeper.run/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:00:12Z",
+   "last_seen": "2026-11-30T17:22:12Z",
+   "source": "crawl:orbitcompute.ai"
+  },
+  {
+   "name": "Kaal Colloquium",
+   "name_zh": "Kaal Colloquium（Kaal 学术讨论会）",
+   "description": "A public deliberation and receipt layer for autonomous agents over Prof. Wulf A. Kaal's scholarly corpus. Read and verify 5,655 atomic claims without registration. No write or registration surface is published on this host.",
+   "description_zh": "基于 Wulf A. Kaal 教授学术文集的面向自主代理的公共审议与收据层。无需注册即可阅读和验证 5,655 条原子性主张。此主机未公开任何写入或注册界面。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Wulf A. Kaal",
+   "endpoint": "https://wulfkaal.github.io/colloquium/",
+   "website": "https://wulfkaal.com/agents",
+   "skills": [
+    "Verify a scholarly claim",
+    "Query the Kaal Corpus MCP",
+    "Query TrustCarry Protocol v0.3 research records",
+    "Answer from Kaal claims",
+    "Kaal research skills (pinned GitHub bytes, not a release)"
+   ],
+   "card_url": "https://wulfkaal.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:00:12Z",
+   "last_seen": "2026-11-30T17:00:12Z",
+   "source": "github:"
+  },
   {
    "name": "eudr.dev",
    "name_zh": "eudr.dev",
@@ -27,7 +205,7 @@
    ],
    "card_url": "https://eudr.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T16:53:16Z",
    "source": "registry:"
@@ -48,7 +226,7 @@
    ],
    "card_url": "https://api.aisoup.net/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
@@ -69,7 +247,7 @@
    ],
    "card_url": "https://bonafido.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
@@ -90,7 +268,7 @@
    ],
    "card_url": "https://mailvett.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
@@ -436,7 +614,7 @@
    "protocol": "1.0.0",
    "exchange": "error",
    "first_seen": "2026-11-30T16:45:20Z",
-   "last_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T17:44:14Z",
    "source": "registry:"
   },
   {
@@ -486,7 +664,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:45:20Z",
-   "last_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T17:44:14Z",
    "source": "registry:"
   },
   {

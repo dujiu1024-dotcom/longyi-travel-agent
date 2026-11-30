@@ -4,8 +4,30 @@
   "zh": "企业服务",
   "en": "Business Services"
  },
- "count": 15,
+ "count": 16,
  "cards": [
+  {
+   "name": "VendorReady SBOM by RungLab",
+   "name_zh": "VendorReady SBOM by RungLab（由 RungLab 提供）",
+   "description": "Zero-upload SOC 2 and enterprise procurement SBOM parser, directional SPDX license compatibility engine, and OSV.dev CVE/KEV risk scorecard.",
+   "description_zh": "零上传的 SOC 2 和企业采购 SBOM 解析器、方向性 SPDX 许可证兼容性引擎，以及 OSV.dev CVE/KEV 风险评分卡。",
+   "category": "business",
+   "country": null,
+   "country_basis": null,
+   "provider": "RungLab",
+   "endpoint": "https://sbom.runglab.dev/",
+   "website": "https://runglab.dev",
+   "skills": [
+    "Score SBOM & Dependency Manifest for SOC 2 Procurement",
+    "Generate 6-File Vendor Security Procurement Dossier"
+   ],
+   "card_url": "https://sbom.runglab.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:00:12Z",
+   "last_seen": "2026-11-30T17:22:12Z",
+   "source": "registry:"
+  },
   {
    "name": "AGENTUM Business",
    "name_zh": "AGENTUM Business",
@@ -23,7 +45,7 @@
    ],
    "card_url": "https://business.agentum.lat/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T16:53:16Z",
    "source": "registry:"
@@ -42,7 +64,7 @@
    "skills": [],
    "card_url": "https://aaaai.me/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T16:53:16Z",
    "source": "registry:"
@@ -63,7 +85,7 @@
    ],
    "card_url": "https://namewhere.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
