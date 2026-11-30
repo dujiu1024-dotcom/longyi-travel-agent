@@ -43,3 +43,26 @@ def recent_visits(con, n=300):
 
 def add_lap(con, lap): con.execute("INSERT OR REPLACE INTO laps VALUES (?,?)", (lap["t"], json.dumps(lap)))
 def laps(con, n=500): return [json.loads(d) for (d,) in con.execute("SELECT doc FROM (SELECT rowid AS r, doc FROM laps ORDER BY rowid DESC LIMIT ?) ORDER BY r", (n,))]
+
+def merge_pending(con):
+    """Fold any database files dropped in data/merge/ into this one (union, nothing overwritten), then remove them."""
+    import glob
+    d = os.path.join(HERE, "data", "merge"); n = 0
+    for f in sorted(glob.glob(os.path.join(d, "*.db"))):
+        con.execute("ATTACH DATABASE ? AS m", (f,))
+        have = {r[0] for r in con.execute("SELECT name FROM m.sqlite_master WHERE type='table'")}
+        mine = {r[0] for r in con.execute("SELECT name FROM main.sqlite_master WHERE type='table'")}
+        before = con.execute("SELECT COUNT(*) FROM cards").fetchone()[0]
+        for t in ("cards", "aliases", "visits", "laps", "probed", "frontier", "pages", "strategy"):
+            if t in have and t in mine:
+                cols = [r[1] for r in con.execute(f"PRAGMA m.table_info({t})")]
+                cols = [c for c in cols if c in {r[1] for r in con.execute(f"PRAGMA main.table_info({t})")}]
+                cl = ",".join(cols)
+                con.execute(f"INSERT OR IGNORE INTO main.{t}({cl}) SELECT {cl} FROM m.{t}")
+        if "strategy" in have and "strategy" in mine:
+            con.execute("UPDATE main.strategy SET tried=MAX(tried,(SELECT tried FROM m.strategy s WHERE s.name=strategy.name)), "
+                        "hits=MAX(hits,(SELECT hits FROM m.strategy s WHERE s.name=strategy.name)) WHERE name IN (SELECT name FROM m.strategy)")
+        con.commit(); con.execute("DETACH DATABASE m")
+        n += con.execute("SELECT COUNT(*) FROM cards").fetchone()[0] - before
+        os.remove(f); print(f"merged {os.path.basename(f)}: +{n} cards", flush=True)
+    return n

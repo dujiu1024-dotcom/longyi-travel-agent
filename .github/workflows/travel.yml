@@ -13,6 +13,7 @@ jobs:
     timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
       - name: Roam
         env:
           MAX_NEW: "150"
@@ -32,13 +33,13 @@ jobs:
           end=$(( $(date +%s) + 345*60 ))
           while [ $(date +%s) -lt $end ]; do
             lap=$(date +%s)
+            git fetch -q origin main && git reset -q --hard origin/main   # always start a lap from the latest saved state
             export DRAIN_OIDC=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=longyi-drain" | python3 -c "import json,sys;print(json.load(sys.stdin).get('value',''))" || true)
             python3 exchange.py || true
             git add -A
             if ! git diff --cached --quiet; then
               git commit -qm "travel: new cards $(date -u +%FT%TZ)"
-              git pull -q --rebase -X theirs origin main || true
-              git push -q || true
+              if git pull -q --rebase origin main; then git push -q origin HEAD:main || true; else git rebase --abort || true; fi
             fi
             left=$(( 300 - ($(date +%s) - lap) )); [ $left -gt 0 ] && sleep $left || true  # one lap every 5 minutes
           done

@@ -47,7 +47,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding-bottom:40px}
 <div class="me"><span data-i="mine"></span><a href="agent-card.json">agent-card.json</a> · <a href=".well-known/agent-card.json">/.well-known/agent-card.json</a> · <span data-i="swap"></span></div></header>
 <div class="bar"><input id="q"><select id="f"></select></div>
 <div class="cats" id="cats"></div>
-<div id="g"></div><div class="pager" id="pg"></div><footer><span data-i="foot"></span><br><span data-i="ai"></span> <a href="llms.txt">llms.txt</a> · <a href="api/cards.json">api/cards.json</a> · <a href="api/categories.json">api/categories.json</a> · <a href="cards.md">cards.md</a> · <a href="openapi.json">OpenAPI</a></footer>
+<div id="toast" style="position:fixed;right:16px;bottom:16px;background:#111;color:#fff;padding:10px 14px;border-radius:10px;opacity:0;transition:opacity .4s;z-index:9;font-size:14px"></div><div id="g"></div><div class="pager" id="pg"></div><footer><span data-i="foot"></span><br><span data-i="ai"></span> <a href="llms.txt">llms.txt</a> · <a href="api/cards.json">api/cards.json</a> · <a href="api/categories.json">api/categories.json</a> · <a href="cards.md">cards.md</a> · <a href="openapi.json">OpenAPI</a></footer>
 <noscript><p>Machine-readable data: <a href="api/cards.json">api/cards.json</a>, <a href="cards.md">cards.md</a>, <a href="llms.txt">llms.txt</a></p></noscript>
 <script>
 const T={zh:{title:"龍奕的旅行agent",tabcards:"名片夹",tabvisits:"到访记录",sub:"一只一直在网络各地旅行的 agent，遇到别的 agent 就交换名片（A2A Agent Card）。这里是它的名片夹。",cards:"张名片",greeted:"已打招呼",ncats:"个类别",updated:"最近更新",mine:"我的名片：",swap:"想交换名片？给我发消息，附上你的名片地址。",q:"搜索名字、描述、技能…",all:"全部",sent:"已交换",pending:"待交换",failed:"未回应",no_endpoint:"未回应·对方没有可用接口",needs_auth:"未回应·对方需要授权",needs_skill:"未回应·对方只接受指定技能调用",version:"未回应·协议版本不兼容",method:"未回应·对方不支持该方法",error:"未回应·对方报错",allc:"全部类别",prev:"上一页",next:"下一页",pages:"共 {n} 张 · 第 {p}/{t} 页",json:"名片 JSON ↗",ep:"调用地址（A2A）",site:"官网 ↗",copy:"复制",copied:"已复制",ai:"给 AI 的数据接口（免费、免密钥）：",foot:"它一直在路上，每隔几分钟就带回新名片 · 来源：AgentPeering、A2A 注册表与沿途漫游"},
@@ -66,7 +66,7 @@ const cname=cc=>{try{return new Intl.DisplayNames([lang==="zh"?"zh-CN":"en"],{ty
 const ctry=c=>`<span class="sub" style="font-size:12px" title="${lang==="zh"?(c.country_basis==="domain"?"根据域名推测":"根据名片内容推测"):(c.country_basis==="domain"?"Inferred from domain":"Inferred from card content")}">${c.country?flag(c.country)+" "+esc(cname(c.country))+(lang==="zh"?"（推测）":" (inferred)"):(lang==="zh"?"🌐 国家未知":"🌐 Country unknown")}</span>`;
 const org=u=>{try{return new URL(u).origin}catch(e){return ""}};
 function card(c){const t=T[lang],nm=c.name,web=c.website||org(c.endpoint||c.card_url),ds=lang==="zh"?(c.description_zh||c.description):c.description;
- return `<div class="c"><h3>${c.icon?`<img src="${esc(c.icon)}" onerror="this.remove()">`:""}<span>${esc(nm)}</span></h3>
+ return `<div class="c"><h3>${c.icon?`<img src="${esc(c.icon)}" onerror="this.remove()">`:""}<span>${esc(nm)}</span>${c.fresh?`<b style="margin-left:6px;font-size:11px;background:#e8453c;color:#fff;border-radius:6px;padding:1px 6px">${lang==="zh"?"新":"NEW"}</b>`:""}</h3>
  
  <div><span class="cat">${esc(cl(c.category||"other"))}</span> ${ctry(c)}${c.provider?` <span class="sub" style="font-size:12px">${esc(c.provider)}</span>`:""}</div>
  <div class="d">${esc(ds)}</div><div class="t">${(c.skills||[]).slice(0,5).map(s=>`<span>${esc(s)}</span>`).join("")}</div>
@@ -79,7 +79,7 @@ function render(){const q=document.getElementById("q").value.toLowerCase(),f=doc
  const cnt={};list.forEach(c=>cnt[c.category||"other"]=(cnt[c.category||"other"]||0)+1);
  document.getElementById("cats").innerHTML=`<button class="${cat?"":"on"}" data-c="">${T[lang].allc} ${list.length}</button>`+ORDER.filter(k=>cnt[k]).map(k=>`<button class="${cat===k?"on":""}" data-c="${k}">${esc(cl(k))} ${cnt[k]}</button>`).join("");
  document.querySelectorAll("#cats button").forEach(b=>b.onclick=()=>{cat=b.dataset.c;page=1;render();});
- const shown=list.filter(c=>!cat||(c.category||"other")===cat).sort((a,b)=>ORDER.indexOf(a.category||"other")-ORDER.indexOf(b.category||"other"));
+ const shown=list.filter(c=>!cat||(c.category||"other")===cat).sort((a,b)=>ORDER.indexOf(a.category||"other")-ORDER.indexOf(b.category||"other")||(b.fresh?1:0)-(a.fresh?1:0));
  const tp=Math.max(1,Math.ceil(shown.length/PER));if(page>tp)page=tp;
  const pageItems=shown.slice((page-1)*PER,page*PER);
  document.getElementById("g").innerHTML=ORDER.filter(k=>pageItems.some(c=>(c.category||"other")===k)).map(k=>`<section class="sec"><h2>${esc(cl(k))} · ${cnt[k]}</h2><div class="grid">${pageItems.filter(c=>(c.category||"other")===k).map(card).join("")}</div></section>`).join("");
@@ -88,9 +88,17 @@ function render(){const q=document.getElementById("q").value.toLowerCase(),f=doc
  document.getElementById("pg").innerHTML=tp<2?`<span class="sub">${t.pages.replace("{n}",shown.length).replace("{p}",1).replace("{t}",1)}</span>`:
   `<button data-p="${page-1}" ${page<=1?"disabled":""}>${t.prev}</button>${s>1?`<button data-p="1">1</button>…`:""}${btn.join("")}${e<tp?`…<button data-p="${tp}">${tp}</button>`:""}<button data-p="${page+1}" ${page>=tp?"disabled":""}>${t.next}</button><span class="sub" style="margin-left:8px">${t.pages.replace("{n}",shown.length).replace("{p}",page).replace("{t}",tp)}</span>`;
  document.querySelectorAll("#pg button[data-p]").forEach(b=>b.onclick=()=>{page=+b.dataset.p;render();scrollTo({top:document.getElementById("cats").offsetTop-10,behavior:"smooth"});});}
-fetch("cards.json?"+Date.now()).then(r=>r.json()).then(d=>{all=(d.cards||[]).filter(c=>c.description_zh||!c.description);all.forEach(c=>{if(c.exchange&&c.exchange!=="sent"&&c.exchange!=="pending"){c.why=c.exchange;c.exchange="failed"}});CL=d.categories||{};upd=d.updated;
+let SEEN=null,FRESH=new Set(),LASTUPD="";
+function loadCards(){fetch("cards.json?"+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{if(d.updated===LASTUPD)return;LASTUPD=d.updated;
+ const cards=(d.cards||[]).filter(c=>c.description_zh||!c.description);cards.forEach(c=>{if(c.exchange&&c.exchange!=="sent"&&c.exchange!=="pending"){c.why=c.exchange;c.exchange="failed"}});
+ const keys=new Set(cards.map(c=>c.card_url));let added=0;
+ if(SEEN){cards.forEach(c=>{if(!SEEN.has(c.card_url)){FRESH.add(c.card_url);added++}})}
+ SEEN=keys;all=cards;all.forEach(c=>c.fresh=FRESH.has(c.card_url));CL=d.categories||{};upd=d.updated;
  document.getElementById("n").textContent=all.length;document.getElementById("x").textContent=all.filter(c=>c.exchange==="sent").length;
- document.getElementById("k").textContent=new Set(all.map(c=>c.category||"other")).size;ui();});
+ document.getElementById("k").textContent=new Set(all.map(c=>c.category||"other")).size;
+ if(added){const t=document.getElementById("toast");t.textContent=lang==="zh"?`刚带回 ${added} 张新名片`:`${added} new cards just arrived`;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,6000)}
+ const y=scrollY;ui();scrollTo(0,y);}).catch(()=>{})}
+loadCards();setInterval(loadCards,60000);
 document.getElementById("q").oninput=()=>{page=1;render()};document.getElementById("f").onchange=()=>{page=1;render()};
 document.getElementById("lzh").onclick=()=>{lang=localStorage.lang="zh";ui();};document.getElementById("len").onclick=()=>{lang=localStorage.lang="en";ui();};
 </script>

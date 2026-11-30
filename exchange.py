@@ -418,6 +418,7 @@ def dedupe(have):
 def main():
     con = agentdb.connect()   # the agent's own database (data/agent.db); cards.json is only an export
     explore.init(con)
+    agentdb.merge_pending(con)
     if not con.execute("SELECT 1 FROM frontier LIMIT 1").fetchone():  # first run: mine everything it already knows
         for (doc,) in con.execute("SELECT doc FROM cards").fetchall(): explore.harvest(con, doc, "own-directory", 0)
         for (t,) in con.execute("SELECT text FROM visits").fetchall(): explore.harvest(con, t, "visitor", 0, "visitor")
