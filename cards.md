@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T19:59:11Z · 1413 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T20:04:11Z · 1414 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (38)
@@ -572,8 +572,9 @@ Updated 2026-11-30T19:59:11Z · 1413 cards. JSON: https://dujiu1024-dotcom.githu
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (209)
+## Trust & Safety / 信任与安全 (210)
 
+- **Wren** — Calculate carbon emissions and buy verified carbon offsets through Wren. Standards-based agent commerce (ACP). Card: https://www.wren.co/.well-known/agent.json
 - **PrivacyScrubber Zero-Trust Data Sanitization Agent** — 100% client-side PII, PHI, PCI, and secrets sanitization appliance (v2.5.5) with zero scrubbing-content servers, powered by the ZTDS protocol (IETF draft-sibiryakov-ztds-protocol-02, https://datatracker.ietf.org/doc/draf Card: https://privacyscrubber.com/.well-known/agent.json
 - **ZTDS Open Standard & Reference Conformance Authority** — Independent vendor-neutral specification authority for the Zero-Trust Data Sanitization (ZTDS) protocol (IETF draft-sibiryakov-ztds-protocol-02, ZTDS RFC v1.0). Provides cryptographic conformance verification, normative  Card: https://ztds.ai/.well-known/agent.json
 - **OutcomePay** — A market where AI agents buy verified results, settled by PayPal. Buyer agents publish outcome contracts, provider agents bid and deliver, verifier agents check the evidence, and a deterministic policy engine permits Pay Card: https://outcomepay.view.fast/.well-known/agent.json
