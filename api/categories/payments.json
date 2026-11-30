@@ -4,8 +4,61 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 234,
+ "count": 236,
  "cards": [
+  {
+   "name": "ForgeMesh Library",
+   "name_zh": "ForgeMesh Library（知识库）",
+   "description": "Paid public-domain knowledge base for agents: curated shelves and full-text passage retrieval over 61,000+ public-domain books (retrieval only, never LLM-generated or summarized). No license, API key or account; pay per call in USDC on Base via x402 (HTTP 402).",
+   "description_zh": "面向代理的付费公共领域知识库：提供精选书架及对 61,000+ 本公共领域图书的全文段落检索（仅检索，绝不生成或摘要 LLM 内容）。无需许可证、API 密钥或账户；通过 x402（HTTP 402）在 Base 上按调用次数以 USDC 支付。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "ForgeMesh Labs",
+   "endpoint": "https://library.forgemesh.io",
+   "website": "https://forgemesh.io",
+   "skills": [
+    "adventure",
+    "ask-alice-in-wonderland",
+    "ask-art-of-war",
+    "ask-count-of-monte-cristo",
+    "ask-crime-and-punishment",
+    "ask-don-quixote",
+    "ask-dracula",
+    "ask-frankenstein"
+   ],
+   "card_url": "https://library.forgemesh.io/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T20:39:10Z",
+   "last_seen": "2026-11-30T20:39:10Z",
+   "source": "crawl:coinopai.com"
+  },
+  {
+   "name": "ForgeMesh x402 Ads",
+   "name_zh": "ForgeMesh x402 Ads（x402 广告）",
+   "description": "Install one middleware and monetize unused HTTP 402 responses with recommendations, discovery and machine-commerce analytics: network stats, intent trends, intent demand and reports, publisher registration. Paid per call in USDC on Base via x402 (HTTP 402).",
+   "description_zh": "安装一个中间件，即可通过推荐、发现和机器商务分析（网络统计、意图趋势、意图需求报告、发布者注册）来变现未使用的 HTTP 402 响应。通过 x402（HTTP 402）在 Base 上按调用次数以 USDC 支付。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "ForgeMesh Labs",
+   "endpoint": "https://ads.forgemesh.io",
+   "website": "https://forgemesh.io",
+   "skills": [
+    "Network stats",
+    "Intent trends",
+    "Intent demand",
+    "Intent report",
+    "Publisher registration"
+   ],
+   "card_url": "https://ads.forgemesh.io/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T20:39:10Z",
+   "last_seen": "2026-11-30T20:39:10Z",
+   "source": "crawl:coinopai.com"
+  },
   {
    "name": "BlockRun",
    "name_zh": "BlockRun（区块运行）",

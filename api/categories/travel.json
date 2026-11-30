@@ -4,8 +4,30 @@
   "zh": "旅行与生活",
   "en": "Travel & Life"
  },
- "count": 38,
+ "count": 39,
  "cards": [
+  {
+   "name": "ForgeMesh Fare Intelligence",
+   "name_zh": "ForgeMesh Fare Intelligence（票价情报）",
+   "description": "Agent-payable travel fare intelligence. Returns observed flight prices plus a median and buy/wait signal computed from its own recorded price history; the signal is INSUFFICIENT_HISTORY until a route has 5 days on record.",
+   "description_zh": "代理可支付的旅行票价情报。返回观测到的机票价格，并基于其自身记录的价格历史计算中位数和买入/等待信号；在某航线记录达到 5 天之前，信号均为 INSUFFICIENT_HISTORY。",
+   "category": "travel",
+   "country": null,
+   "country_basis": null,
+   "provider": "ForgeMesh Labs",
+   "endpoint": "https://travel.forgemesh.io",
+   "website": "https://forgemesh.io",
+   "skills": [
+    "fare-intelligence",
+    "fare-pulse"
+   ],
+   "card_url": "https://travel.forgemesh.io/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T20:39:10Z",
+   "last_seen": "2026-11-30T20:39:10Z",
+   "source": "crawl:coinopai.com"
+  },
   {
    "name": "bumble:live",
    "name_zh": "bumble:live（直播）",

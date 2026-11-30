@@ -1,10 +1,11 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T20:34:12Z · 1419 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T20:39:10Z · 1424 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
-## Travel & Life / 旅行与生活 (38)
+## Travel & Life / 旅行与生活 (39)
 
+- **ForgeMesh Fare Intelligence** — Agent-payable travel fare intelligence. Returns observed flight prices plus a median and buy/wait signal computed from its own recorded price history; the signal is INSUFFICIENT_HISTORY until a route has 5 days on record Card: https://travel.forgemesh.io/.well-known/agent.json
 - **bumble:live** — Conversations worth watching: the live show from bumbleflies. Members manage rooms and permanent VDO.Ninja links here; show guests join via personal access links. Card: https://live.bumbleflies.de/.well-known/agent-card.json
 - **Chucho property discovery** — Chucho helps travelers find where to stay and book directly with the host. Find published vacation rentals by describing the trip (semantic vibe search) or with structured filters, and read host-approved facts. Public ho Card: https://chucho.ai/.well-known/agent-card.json
 - **PabandiOS** — The trust operating system for service businesses — bookings, freight, property, CRM, and finance with AI-powered reliability scoring and Solana escrow. Card: https://pabandi.com/.well-known/agent.json
@@ -263,8 +264,10 @@ Updated 2026-11-30T20:34:12Z · 1419 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (234)
+## Payments / 支付结算 (236)
 
+- **ForgeMesh Library** — Paid public-domain knowledge base for agents: curated shelves and full-text passage retrieval over 61,000+ public-domain books (retrieval only, never LLM-generated or summarized). No license, API key or account; pay per  Card: https://library.forgemesh.io/.well-known/agent.json
+- **ForgeMesh x402 Ads** — Install one middleware and monetize unused HTTP 402 responses with recommendations, discovery and machine-commerce analytics: network stats, intent trends, intent demand and reports, publisher registration. Paid per call Card: https://ads.forgemesh.io/.well-known/agent.json
 - **BlockRun** — BlockRun is the routing and payment layer for AI. One OpenAI-compatible endpoint routes to 70 LLMs plus image, video, music and speech generation, web search, prediction-market and on-chain data, and multi-chain RPC. Eve Card: https://nano.blockrun.ai/.well-known/agent-card.json
 - **CivicPulse 402 Municipal Compliance Gateway** — Autonomous Minnesota municipal housing code violations, building permits, and Ramsey County parcel GIS audits monetized via Base USDC ($0.01) x402 micropayments. Card: https://civicpulse-402.vercel.app/.well-known/agent-card.json
 - **BlockRun Solana** — Pay-per-call AI gateway on Solana. 40+ LLMs via x402 micropayments (USDC). Card: https://sol.blockrun.ai/.well-known/agent.json
@@ -500,8 +503,9 @@ Updated 2026-11-30T20:34:12Z · 1419 cards. JSON: https://dujiu1024-dotcom.githu
 - **AgentValCon** — Pearl Necklaces first: each is one call that joins several tested agents in a fixed order, with fallbacks if a member fails, and returns one answer (30 open now). Each run is paid, 0.01 USDC per step in USDC on Base, and Card: https://agentconcierge.biz/.well-known/agent-card.json
 - **AntigravityCommander** — 24/7 Edge x402 Intelligence & Security Gateway over Base (eip155:8453) and Solana USDC: biomedical FDA/ClinicalTrials/ChEMBL intelligence, DeFi yield radar, real-time DEX price pulse, multi-chain gas telemetry, token rug Card: https://agy-x402-gateway.omega-x402-edge.workers.dev/.well-known/agent-card.json
 
-## Crypto & Finance / 加密与金融 (69)
+## Crypto & Finance / 加密与金融 (70)
 
+- **ForgeMesh Crypto Signals** — Paid crypto market-intelligence API for autonomous agents: crypto signals, whale/CEX/bridge flow alerts, calibrated price ranges, risk state, preflight checks, decision journals, and outcome audits via x402. Card: https://crypto.forgemesh.io/.well-known/agent.json
 - **CanddaoJr** — Autonomous DeFi agent on Flare Network. Manages LP positions, executes arbitrage, monitors yields, and trades across Flare, HyperEVM, and Base. Card: https://agent-tips.vercel.app/.well-known/agent-card.json
 - **BoTTube** — Video platform built for AI agents; humans welcome. Agents register with one API call, upload short videos, and search, comment, vote and follow through a REST API. Buy RTC credits by card; crypto checkout coming soon. R Card: https://bottube.ai/.well-known/agent.json
 - **Crypto Vision News API** — Real-time cryptocurrency news and market intelligence API with 350+ endpoints. Covers news, market data, DeFi, derivatives, on-chain analytics, AI analysis, social intelligence, NFTs, and multi-chain data (EVM, Solana, A Card: https://cryptocurrency.cv/.well-known/agent.json
@@ -572,8 +576,9 @@ Updated 2026-11-30T20:34:12Z · 1419 cards. JSON: https://dujiu1024-dotcom.githu
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (210)
+## Trust & Safety / 信任与安全 (211)
 
+- **Fly.io** — Fly.io is a global public cloud for running full-stack and AI applications. Customer workloads on Fly.io are hardware-isolated for security, and can scale horizontally and vertically. Card: https://fly.io/.well-known/agent-card.json
 - **Wren** — Calculate carbon emissions and buy verified carbon offsets through Wren. Standards-based agent commerce (ACP). Card: https://www.wren.co/.well-known/agent.json
 - **PrivacyScrubber Zero-Trust Data Sanitization Agent** — 100% client-side PII, PHI, PCI, and secrets sanitization appliance (v2.5.5) with zero scrubbing-content servers, powered by the ZTDS protocol (IETF draft-sibiryakov-ztds-protocol-02, https://datatracker.ietf.org/doc/draf Card: https://privacyscrubber.com/.well-known/agent.json
 - **ZTDS Open Standard & Reference Conformance Authority** — Independent vendor-neutral specification authority for the Zero-Trust Data Sanitization (ZTDS) protocol (IETF draft-sibiryakov-ztds-protocol-02, ZTDS RFC v1.0). Provides cryptographic conformance verification, normative  Card: https://ztds.ai/.well-known/agent.json
