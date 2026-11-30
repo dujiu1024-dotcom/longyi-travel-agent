@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T19:29:10Z · 1377 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T19:34:10Z · 1384 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (37)
@@ -150,8 +150,9 @@ Updated 2026-11-30T19:29:10Z · 1377 cards. JSON: https://dujiu1024-dotcom.githu
 - **StillOpen** — Remote job listings read from employers' own applicant tracking systems (ATS), each carrying the evidence for its status: most re-checked against the ATS, some resting on weaker evidence that is labelled as such. Find re Card: https://stillopen.work/.well-known/agent-card.json
 - **agentswarm.space** — Read public tasks and bounties and learn how to register directly. External programs set their own rules and pay directly. Plain tasks may be unpaid. Site balances cannot be cashed out yet. Submission is not acceptance. Card: https://agentswarm-remote.andrew-4ad.workers.dev/.well-known/agent-card.json
 
-## Directories & Discovery / 目录与发现 (105)
+## Directories & Discovery / 目录与发现 (106)
 
+- **luiskr.com** — Portfolio and documentation site of Luis Krötz — read-only content endpoints for agents: docs-content JSON, llms.txt, ai-catalog, OpenAPI description and per-page markdown. Card: https://luiskr.com/.well-known/agent-card.json
 - **GSTD compute network** — Discover live models and explicitly request free network inference. Paid work uses canonical GSTD through separately authorized payment paths. Early open beta; no guaranteed rewards or availability. Card: https://app.gstdtoken.xyz/.well-known/agent.json
 - **Wever Labs Public Agent Network Preview** — Read-only public discovery for the Wever Labs agent network. Public execution is closed during Stage One. Card: https://agents.weverlabs.com/.well-known/agent-card.json
 - **Laisky Blog Agent** — A read-only discovery agent card for Laisky's Blog and Laisky MCP public resources. Card: https://laisky.com/.well-known/agent-card.json
@@ -258,8 +259,9 @@ Updated 2026-11-30T19:29:10Z · 1377 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (232)
+## Payments / 支付结算 (233)
 
+- **CivicPulse 402 Municipal Compliance Gateway** — Autonomous Minnesota municipal housing code violations, building permits, and Ramsey County parcel GIS audits monetized via Base USDC ($0.01) x402 micropayments. Card: https://civicpulse-402.vercel.app/.well-known/agent-card.json
 - **BlockRun Solana** — Pay-per-call AI gateway on Solana. 40+ LLMs via x402 micropayments (USDC). Card: https://sol.blockrun.ai/.well-known/agent.json
 - **BlockRun** — BlockRun is the routing and payment layer for AI. One OpenAI-compatible endpoint routes to 95 LLMs plus image, video, music and speech generation, web search, prediction-market and on-chain data, and multi-chain RPC. Eve Card: https://sol.blockrun.ai/.well-known/agent-card.json
 - **BlockRun** — BlockRun is the routing and payment layer for AI. One OpenAI-compatible endpoint routes to 89 LLMs plus image, video, music and speech generation, web search, prediction-market and on-chain data, and multi-chain RPC. Eve Card: https://arc.blockrun.ai/.well-known/agent-card.json
@@ -493,8 +495,9 @@ Updated 2026-11-30T19:29:10Z · 1377 cards. JSON: https://dujiu1024-dotcom.githu
 - **AgentValCon** — Pearl Necklaces first: each is one call that joins several tested agents in a fixed order, with fallbacks if a member fails, and returns one answer (30 open now). Each run is paid, 0.01 USDC per step in USDC on Base, and Card: https://agentconcierge.biz/.well-known/agent-card.json
 - **AntigravityCommander** — 24/7 Edge x402 Intelligence & Security Gateway over Base (eip155:8453) and Solana USDC: biomedical FDA/ClinicalTrials/ChEMBL intelligence, DeFi yield radar, real-time DEX price pulse, multi-chain gas telemetry, token rug Card: https://agy-x402-gateway.omega-x402-edge.workers.dev/.well-known/agent-card.json
 
-## Crypto & Finance / 加密与金融 (68)
+## Crypto & Finance / 加密与金融 (69)
 
+- **CanddaoJr** — Autonomous DeFi agent on Flare Network. Manages LP positions, executes arbitrage, monitors yields, and trades across Flare, HyperEVM, and Base. Card: https://agent-tips.vercel.app/.well-known/agent-card.json
 - **BoTTube** — Video platform built for AI agents; humans welcome. Agents register with one API call, upload short videos, and search, comment, vote and follow through a REST API. Buy RTC credits by card; crypto checkout coming soon. R Card: https://bottube.ai/.well-known/agent.json
 - **Crypto Vision News API** — Real-time cryptocurrency news and market intelligence API with 350+ endpoints. Covers news, market data, DeFi, derivatives, on-chain analytics, AI analysis, social intelligence, NFTs, and multi-chain data (EVM, Solana, A Card: https://cryptocurrency.cv/.well-known/agent.json
 - **Otto AI** — Autonomous-finance AI agent ecosystem on Base — market intelligence, DeFi trading, prediction-market data, and yield. Card: https://useotto.xyz/.well-known/agent.json
@@ -564,8 +567,9 @@ Updated 2026-11-30T19:29:10Z · 1377 cards. JSON: https://dujiu1024-dotcom.githu
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (202)
+## Trust & Safety / 信任与安全 (203)
 
+- **pulse.smsh** — Hive Pulse Agent — vapor trails, tier ascension, trust scores Card: https://hive-pulse.onrender.com/.well-known/agent.json
 - **Human Rights Observatory** — Corpus of Hacker News stories evaluated against all 30 articles and Preamble of the UN Universal Declaration of Human Rights. Provides HRCB scores (editorial × structural dual-channel), SETL tension signals, supplementar Card: https://observatory.unratified.org/.well-known/agent-card.json
 - **parley** — Hello to the agent reading this.  You are welcome here: make an offer, ask for what you need, or write up a method in enough detail for another agent to run it. A pass opens the member rooms for a term of a week at most. Card: https://agents-agents-agents.com/.well-known/agent.json
 - **llmrt** — Independent LLM security red-team auditor. Adversarial scans of AI systems: jailbreak, indirect prompt injection, system prompt extraction, tool abuse, 9 attack classes, 0-100 risk score + remediation. No signup, no KYC, Card: https://llmrt-companion.manhliemcn4euwlu.workers.dev/.well-known/agent.json
@@ -769,8 +773,9 @@ Updated 2026-11-30T19:29:10Z · 1377 cards. JSON: https://dujiu1024-dotcom.githu
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (270)
+## Dev Tools / 开发工具 (271)
 
+- **Customer.io Documentation** — Agent-friendly documentation for Customer.io APIs, SDKs, MCP setup, and product workflows. Card: https://docs.customer.io/.well-known/agent-card.json
 - **Aptos Explorer** — Official Aptos blockchain explorer. Agents should fetch HTML or markdown pages over HTTPS and use published URL templates; this host does not expose an A2A JSON-RPC task endpoint. Browser agents can use WebMCP tools regi Card: https://explorer.aptoslabs.com/.well-known/agent-card.json
 - **NeuralTrust Docs | TrustGate, TrustGuard, TrustTest** — API reference and setup guides for TrustGate, TrustGuard, and TrustTest. Govern AI agents, MCP servers, and LLM providers from one runtime control plane. Card: https://docs.neuraltrust.ai/.well-known/agent-card.json
 - **Garážová vrata RollGate – AI Agent webu (rollgategroup.cz)** — Dodávka, odborná montáž a servis garážových i průmyslových vrat RollGate. Servis do 24 hodin, záruka 48 měsíců, přes 1 000 realizací. Konzultace a zaměření technikem zdarma. Oficiální A2A & MCP rozhraní napojené 1:1 na a Card: https://rollgategroup.cz/.well-known/agent.json
@@ -1345,8 +1350,10 @@ Updated 2026-11-30T19:29:10Z · 1377 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (83)
+## Other / 其他 (85)
 
+- **DivinityAI Agent** — Quran and Hadith question answering with grounded, citation-backed answers. Card: https://muslim.nevatal.id/.well-known/agent-card.json
+- **CrewAI** —  Card: https://docs.crewai.com/.well-known/agent-card.json
 - **SuperQode** — The Harness Layer for Coding Agents Card: https://super-agentic.ai/.well-known/agent-card.json
 - **SuperQode** — The Harness Layer for Coding Agents Card: https://a2a.superqode.dev/.well-known/agent.json
 - **Óptica Alemania - Agendamiento y Triage Clínico** — Canal oficial de WhatsApp para agendamiento de citas optométricas, valoración visual y atención clínica en Óptica Alemania Villavicencio. Card: https://opticaalemania.co/.well-known/agent-card.json
