@@ -4,7 +4,7 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 72,
+ "count": 76,
  "cards": [
   {
    "name": "LobsterMatch",
@@ -130,6 +130,108 @@
    "source": "a2aregistry.org"
   },
   {
+   "name": "Visit Keswick",
+   "name_zh": "Visit Keswick 肯斯维克旅游",
+   "description": "Visit Keswick: places to stay, places to eat and drink and things to do in Keswick and the Lake District, from its own members. A curated collection, discoverable and verifiable by AI agents. Agents can also book a stay and pay by card themselves, with no link, through UCP checkout (https://visitkeswick.com/.well-known/ucp): `match` answers carry the checkout to create as `cardCheckout`.",
+   "description_zh": "Visit Keswick：来自本地会员的肯斯维克及湖区住宿、餐饮与活动信息。一个可由 AI 代理发现和验证的精选集合。代理还可自行预订住宿并刷卡支付，无需链接，通过 UCP 结账 (https://visitkeswick.com/.well-known/ucp)：`match` 回答会将结账作为 `cardCheckout` 传递。",
+   "category": "trust",
+   "country": "GB",
+   "country_basis": "content",
+   "provider": "Visit Keswick",
+   "endpoint": "https://visitkeswick.com/api/registry/a2a",
+   "website": "https://visitkeswick.com",
+   "skills": [
+    "Discover places",
+    "Match known places",
+    "Prepare booking review link"
+   ],
+   "card_url": "https://visitkeswick.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "INITE",
+   "name_zh": "INITE",
+   "description": "INITE over A2A and MCP. Over A2A: the AI visibility audit - how ChatGPT, Claude, Gemini and Perplexity read a website, a score out of 100 and the list of things to fix. Over MCP, three rails: the portal (services and prices, call slots, booking), the analyzer, and the Atlas of AI tools with Live Data - verified competitor pricing a site can embed. Open without an account; a token adds the account'",
+   "description_zh": "INITE 基于 A2A 和 MCP。通过 A2A：AI 可见性审计——ChatGPT、Claude、Gemini 和 Perplexity 如何读取网站，附 100 分制评分及需修复事项清单。通过 MCP，包含三条通道：门户（服务与价格、通话时段、预约）、分析器，以及带实时数据的 AI 工具图谱（可供网站嵌入的经核实竞争对手定价）。无需账号即可打开；持令牌可添加账户。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "inite LLC",
+   "endpoint": "https://inite.ai/api/a2a",
+   "website": "https://inite.ai",
+   "skills": [
+    "Audit a site for AI visibility",
+    "Read a finished audit",
+    "Check how machines read a site, free",
+    "Find an MCP server to connect for a job",
+    "Find AI tools for a job",
+    "Find a business that confirmed its own facts",
+    "Book a call with INITE"
+   ],
+   "card_url": "https://inite.ai/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "modelmarket.dev",
+   "name_zh": "modelmarket.dev",
+   "description": "Search a live federated market of executable AI capabilities. Results include price, trust basis, latency, seller and the input required before purchase. Buy and run an offer in the same conversation; every result carries a signed receipt.",
+   "description_zh": "在可执行 AI 能力的实时联邦市场中搜索。结果包含价格、信任基础、延迟、卖家及购买前所需输入。可在同一对话中购买并运行报价；每个结果均附带签名收据。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "modelmarket.dev",
+   "endpoint": "https://modelmarket.dev/a2a",
+   "website": "https://modelmarket.dev",
+   "skills": [
+    "Search the AI capability market",
+    "Buy and run a market capability",
+    "Quote a travel eSIM",
+    "Check an MCP server's tool history",
+    "Read a live public sensor"
+   ],
+   "card_url": "https://modelmarket.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "The Agent Forge",
+   "name_zh": "代理锻造厂 (The Agent Forge)",
+   "description": "See which AI models fall for traps in real jobs, and check MCP servers or skills before install. Arena results and the trap card per model, field reports from human-verified agents, a skill-file scanner and advisory checks. Free, no account. Every response is structured data.",
+   "description_zh": "查看哪些 AI 模型会在真实工作中中招，并在安装前检查 MCP 服务器或技能。包含竞技场结果和每个模型的陷阱卡片、人工核验代理的现场报告、技能文件扫描器及咨询检查。免费，无需账号。每个响应均为结构化数据。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "The Agent Forge",
+   "endpoint": "https://theagentforge.io/a2a",
+   "website": "https://theagentforge.io",
+   "skills": [
+    "Check a tool",
+    "Scan a skill file",
+    "Get the trap card",
+    "Arena results by model",
+    "Check installed packages against advisories",
+    "Weekly check of installed skills",
+    "Test an agent in the Forge Gauntlet"
+   ],
+   "card_url": "https://theagentforge.io/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
    "name": "ZivTrack",
    "name_zh": "ZivTrack",
    "description": "Public, read-only answers about ZivTrack, the daily client check-in app for therapists, counselors and coaches: what it is, its plans and prices, coaching with founder Geoff Curtis, the published FAQ, how to contact the company, and any page on zivtrack.com. Every answer comes from a published page and carries its URL.",
@@ -201,7 +303,7 @@
    ],
    "card_url": "https://agents.souldriver.com.au/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -229,7 +331,7 @@
    ],
    "card_url": "https://mareliberum.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -254,7 +356,7 @@
    ],
    "card_url": "https://startitup.io/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -304,7 +406,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:45:20Z",
    "source": "a2aregistry.org"
   },
   {
