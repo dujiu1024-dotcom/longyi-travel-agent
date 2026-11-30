@@ -14,13 +14,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Roam
-        env: {MAX_NEW: "80", MAX_HELLO: "6", MAX_TRANSLATE: "120"}
+        env:
+          MAX_NEW: "80"
+          MAX_HELLO: "6"
+          MAX_TRANSLATE: "120"
+          KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           git config user.name "longyi-travel-agent"; git config user.email "actions@users.noreply.github.com"
           end=$(( $(date +%s) + 345*60 ))
           while [ $(date +%s) -lt $end ]; do
             python3 exchange.py || true
-            git add cards.json
+            git add -A
             if ! git diff --cached --quiet; then
               git commit -qm "travel: new cards $(date -u +%FT%TZ)"
               git pull -q --rebase -X theirs origin main || true

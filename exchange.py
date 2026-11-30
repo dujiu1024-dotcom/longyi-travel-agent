@@ -125,10 +125,41 @@ def translate(text):
         pass
     return ""
 
+def llm_translate_batch(items):
+    """items: list of (name, description). Uses a free model on Kilo gateway (KILO_API_KEY) or OpenRouter (OPENROUTER_API_KEY)."""
+    prompt = ("Translate each item's name and description into natural Simplified Chinese. Keep product/brand names, URLs and code as-is "
+              "(you may add a short Chinese gloss to a name). Return ONLY a JSON array of objects {\"name_zh\":..., \"description_zh\":...} in the same order.\n\n"
+              + json.dumps([{"name": n, "description": d[:600]} for n, d in items], ensure_ascii=False))
+    for key_env, url, model_env, default_model in (
+        ("KILO_API_KEY", "https://api.kilo.ai/api/gateway/chat/completions", "KILO_MODEL", "kilo-auto/free"),
+        ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_MODEL", "openrouter/free")):
+        key = os.environ.get(key_env)
+        if not key: continue
+        try:
+            req = urllib.request.Request(url, data=json.dumps({"model": os.environ.get(model_env, default_model), "messages": [{"role": "user", "content": prompt}], "temperature": 0}).encode(),
+                                         headers={"Content-Type": "application/json", "Authorization": "Bearer " + key}, method="POST")
+            with urllib.request.urlopen(req, timeout=120) as r:
+                out = json.loads(r.read().decode())["choices"][0]["message"]["content"]
+            out = out[out.index("["): out.rindex("]") + 1]
+            arr = json.loads(out)
+            if len(arr) == len(items): return arr
+        except Exception as e:
+            print(key_env, "translate failed:", str(e)[:120])
+    return None
+
 def enrich(cards, limit=int(os.environ.get("MAX_TRANSLATE", "200"))):
     n = 0
     for c in cards:
         c["category"] = categorize(c)
+    todo = [c for c in cards if not c.get("description_zh") and c.get("description")][:limit]
+    for i in range(0, len(todo), 10):
+        batch = todo[i:i+10]
+        arr = llm_translate_batch([(c["name"], c["description"]) for c in batch])
+        if not arr: break
+        for c, t in zip(batch, arr):
+            if isinstance(t, dict) and t.get("description_zh"):
+                c["description_zh"] = t["description_zh"]; c["name_zh"] = t.get("name_zh") or c["name"]; n += 1
+    for c in cards:
         if n < limit and not c.get("description_zh") and c.get("description"):
             zh = translate(c["description"])
             if zh:
@@ -137,6 +168,34 @@ def enrich(cards, limit=int(os.environ.get("MAX_TRANSLATE", "200"))):
                 c["name_zh"] = nz or c["name"]
                 n += 1; time.sleep(0.3)
     print("translated", n)
+
+BASE = "https://dujiu1024-dotcom.github.io/longyi-travel-agent/"
+def build_static(db):
+    """AI-friendly static API: per-category JSON, NDJSON, Markdown, llms.txt, sitemap."""
+    os.makedirs(os.path.join(HERE, "api", "categories"), exist_ok=True)
+    cards = db["cards"]
+    def w(rel, txt):
+        with open(os.path.join(HERE, rel), "w", encoding="utf-8") as f: f.write(txt)
+    slim = [{k: c.get(k) for k in ("name","name_zh","description","description_zh","category","provider","endpoint","skills","card_url","protocol","exchange","first_seen","last_seen","source")} for c in cards]
+    w("api/cards.json", json.dumps({"updated": db["updated"], "count": len(slim), "categories": CAT_LABELS, "cards": slim}, ensure_ascii=False, indent=1))
+    w("api/cards.ndjson", "\n".join(json.dumps(c, ensure_ascii=False) for c in slim) + "\n")
+    idx = []
+    for k, lab in CAT_LABELS.items():
+        items = [c for c in slim if c.get("category") == k]
+        w(f"api/categories/{k}.json", json.dumps({"category": k, "label": lab, "count": len(items), "cards": items}, ensure_ascii=False, indent=1))
+        idx.append({"id": k, "label": lab, "count": len(items), "url": BASE + f"api/categories/{k}.json"})
+    w("api/categories.json", json.dumps({"updated": db["updated"], "categories": idx}, ensure_ascii=False, indent=1))
+    w("api/stats.json", json.dumps({"updated": db["updated"], "cards": len(slim), "exchanged": sum(1 for c in slim if c.get("exchange") == "sent"), "by_category": {i["id"]: i["count"] for i in idx}}, ensure_ascii=False, indent=1))
+    md = [f"# 龍奕的旅行agent — Agent Card collection\n\nUpdated {db['updated']} · {len(slim)} cards. JSON: {BASE}api/cards.json\n"]
+    for i in idx:
+        if not i["count"]: continue
+        md.append(f"\n## {i['label']['en']} / {i['label']['zh']} ({i['count']})\n")
+        for c in slim:
+            if c.get("category") == i["id"]:
+                d = (c.get("description") or "").replace("\n", " ")[:220]
+                md.append(f"- **{c['name']}** — {d} Card: {c['card_url']}")
+    w("cards.md", "\n".join(md) + "\n")
+    w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{db['updated'][:10]}</lastmod></url>" for p in ("", "llms.txt", "cards.md", "api/cards.json", "api/categories.json", "openapi.json", "agent-card.json")) + "</urlset>\n")
 
 def main():
     db = json.load(open(DB)) if os.path.exists(DB) else {"cards": []}
@@ -168,6 +227,7 @@ def main():
     enrich(list(have.values()))
     cards = sorted(have.values(), key=lambda c: c.get("first_seen", ""), reverse=True)
     json.dump({"updated": now, "agent": "龍奕的旅行agent", "count": len(cards), "categories": CAT_LABELS, "cards": cards}, open(DB, "w"), ensure_ascii=False, indent=1)
+    build_static(json.load(open(DB)))
     print(f"new={new} hellos={hellos} total={len(cards)}")
 
 if __name__ == "__main__": main()

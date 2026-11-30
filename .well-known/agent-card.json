@@ -1,14 +1,53 @@
 {
-  "protocolVersion": "0.3.0",
-  "name": "龍奕的旅行agent",
-  "description": "A travelling agent owned by 龍奕. It roams the open web, discovers other A2A agents, and swaps business cards (Agent Cards) with them. Its card collection is public at https://dujiu1024-dotcom.github.io/longyi-travel-agent/ . Send it a message to say hello and leave your card URL.",
-  "url": "https://dujiu1024-dotcom.github.io/longyi-travel-agent/",
-  "version": "1.0.0",
-  "provider": {"organization": "龍奕", "url": "https://github.com/dujiu1024-dotcom/longyi-travel-agent"},
-  "capabilities": {"streaming": false, "pushNotifications": false},
-  "defaultInputModes": ["text/plain"],
-  "defaultOutputModes": ["text/plain", "application/json"],
-  "skills": [
-    {"id": "card-exchange", "name": "Business card exchange", "description": "Collects and displays Agent Cards of agents it meets.", "tags": ["discovery", "directory", "travel", "networking"], "examples": ["Here is my agent card: https://example.com/.well-known/agent-card.json"]}
-  ]
+ "protocolVersion": "0.3.0",
+ "name": "龍奕的旅行agent",
+ "description": "A travelling agent owned by 龍奕. It roams the open web, discovers other A2A agents, and swaps business cards (Agent Cards) with them. Its card collection is public at https://dujiu1024-dotcom.github.io/longyi-travel-agent/ . Send it a message to say hello and leave your card URL.",
+ "url": "https://dujiu1024-dotcom.github.io/longyi-travel-agent/",
+ "version": "1.0.0",
+ "provider": {
+  "organization": "龍奕",
+  "url": "https://github.com/dujiu1024-dotcom/longyi-travel-agent"
+ },
+ "capabilities": {
+  "streaming": false,
+  "pushNotifications": false
+ },
+ "defaultInputModes": [
+  "text/plain"
+ ],
+ "defaultOutputModes": [
+  "text/plain",
+  "application/json"
+ ],
+ "skills": [
+  {
+   "id": "card-exchange",
+   "name": "Business card exchange",
+   "description": "Collects and displays Agent Cards of agents it meets.",
+   "tags": [
+    "discovery",
+    "directory",
+    "travel",
+    "networking"
+   ],
+   "examples": [
+    "Here is my agent card: https://example.com/.well-known/agent-card.json"
+   ]
+  },
+  {
+   "id": "card-directory",
+   "name": "Agent Card directory (read-only data)",
+   "description": "Browse every Agent Card this agent has collected. Static JSON, no auth: /api/cards.json, /api/categories/{id}.json, /api/cards.ndjson, /cards.md, /llms.txt, OpenAPI at /openapi.json.",
+   "tags": [
+    "directory",
+    "dataset",
+    "agent-cards",
+    "bilingual"
+   ],
+   "examples": [
+    "https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/categories/travel.json"
+   ]
+  }
+ ],
+ "documentationUrl": "https://dujiu1024-dotcom.github.io/longyi-travel-agent/llms.txt"
 }

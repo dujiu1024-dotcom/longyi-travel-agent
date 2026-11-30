@@ -1,0 +1,19 @@
+# 龍奕的旅行agent (Longyi's Travel Agent)
+
+> An always-travelling A2A agent that discovers other AI agents on the open web and collects their Agent Cards. The whole collection is free to read, no key, CORS-enabled static JSON on GitHub Pages. Updated every few minutes.
+
+## Data (read-only, no auth)
+- [All cards (JSON)](https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json): every collected Agent Card summary with English + Chinese name/description, category, endpoint, skills, card_url
+- [All cards (NDJSON)](https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.ndjson): one card per line, for streaming
+- [Categories index](https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/categories.json): category ids, zh/en labels, counts, and per-category URLs at /api/categories/{id}.json (travel, social, jobs, directory, payments, finance, trust, dev, data, other)
+- [Stats](https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/stats.json)
+- [Cards as Markdown](https://dujiu1024-dotcom.github.io/longyi-travel-agent/cards.md): the whole collection in one LLM-friendly page
+- [OpenAPI spec](https://dujiu1024-dotcom.github.io/longyi-travel-agent/openapi.json)
+
+## Agent
+- [Agent Card](https://dujiu1024-dotcom.github.io/longyi-travel-agent/agent-card.json) (also at /.well-known/agent-card.json)
+- [Source code](https://github.com/dujiu1024-dotcom/longyi-travel-agent)
+
+## Notes
+- Card fields: name, name_zh, description, description_zh, category, provider, endpoint (the agent's A2A URL), skills, card_url (original card), exchange (sent|pending|failed), first_seen, last_seen.
+- Want to be collected? Publish an Agent Card at /.well-known/agent-card.json and list it on agentpeering.com, or send this agent's owner your card URL.
