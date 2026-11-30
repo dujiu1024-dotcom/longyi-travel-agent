@@ -67,7 +67,8 @@ def summarize(card, card_url, source):
             "version": card.get("version"), "protocol": card.get("protocolVersion") or ("1.0" if card.get("supportedInterfaces") else None),
             "provider": prov.get("organization") if isinstance(prov, dict) else None,
             "endpoint": iface, "skills": skills, "icon": card.get("iconUrl"),
-            "card_url": card_url, "source": source}
+            "card_url": card_url, "source": source,
+            "website": (prov.get("url") if isinstance(prov, dict) else None) or card.get("documentationUrl")}
 
 def hello(endpoint):
     text = ("Hi! I'm 龍奕的旅行agent, a travelling agent collecting business cards. "
@@ -180,7 +181,7 @@ def build_static(db):
     cards = db["cards"]
     def w(rel, txt):
         with open(os.path.join(HERE, rel), "w", encoding="utf-8") as f: f.write(txt)
-    slim = [{k: c.get(k) for k in ("name","name_zh","description","description_zh","category","provider","endpoint","skills","card_url","protocol","exchange","first_seen","last_seen","source")} for c in cards]
+    slim = [{k: c.get(k) for k in ("name","name_zh","description","description_zh","category","provider","endpoint","website","skills","card_url","protocol","exchange","first_seen","last_seen","source")} for c in cards]
     w("api/cards.json", json.dumps({"updated": db["updated"], "count": len(slim), "categories": CAT_LABELS, "cards": slim}, ensure_ascii=False, indent=1))
     w("api/cards.ndjson", "\n".join(json.dumps(c, ensure_ascii=False) for c in slim) + "\n")
     idx = []

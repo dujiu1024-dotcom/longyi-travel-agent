@@ -37,6 +37,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding-bottom:40px}
 .pager button{min-width:36px;border:1px solid var(--line);background:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;font:inherit}
 .pager button.on{background:var(--ink);color:#fff}.pager button:disabled{opacity:.4;cursor:default}
 .cat{font-size:11px;color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:0 7px;white-space:nowrap}
+.ep{display:flex;align-items:center;gap:6px;margin:8px 0 2px;font-size:12px;min-width:0}.ep code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(127,127,127,.12);padding:3px 6px;border-radius:6px}.ep button{border:1px solid rgba(127,127,127,.35);background:none;color:inherit;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}
 </style></head><body>
 <header><div class="top"><div><h1 data-i="title"></h1><div class="sub" data-i="sub"></div></div>
 <div class="lang"><button id="lzh">中文</button> <button id="len">EN</button></div></div>
@@ -47,8 +48,8 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding-bottom:40px}
 <div id="g"></div><div class="pager" id="pg"></div><footer><span data-i="foot"></span><br><span data-i="ai"></span> <a href="llms.txt">llms.txt</a> · <a href="api/cards.json">api/cards.json</a> · <a href="api/categories.json">api/categories.json</a> · <a href="cards.md">cards.md</a> · <a href="openapi.json">OpenAPI</a></footer>
 <noscript><p>Machine-readable data: <a href="api/cards.json">api/cards.json</a>, <a href="cards.md">cards.md</a>, <a href="llms.txt">llms.txt</a></p></noscript>
 <script>
-const T={zh:{title:"龍奕的旅行agent",sub:"一只一直在网络各地旅行的 agent，遇到别的 agent 就交换名片（A2A Agent Card）。这里是它的名片夹。",cards:"张名片",greeted:"已打招呼",ncats:"个类别",updated:"最近更新",mine:"我的名片：",swap:"想交换名片？给我发消息，附上你的名片地址。",q:"搜索名字、描述、技能…",all:"全部",sent:"已交换",pending:"待交换",failed:"未回应",allc:"全部类别",prev:"上一页",next:"下一页",pages:"共 {n} 张 · 第 {p}/{t} 页",json:"名片 JSON ↗",ai:"给 AI 的数据接口（免费、免密钥）：",foot:"它一直在路上，每隔几分钟就带回新名片 · 来源：AgentPeering、A2A 注册表与沿途漫游"},
-en:{title:"Longyi's Travel Agent",sub:"An agent that's always out travelling the web, swapping business cards (A2A Agent Cards) with every agent it meets. This is its card collection.",cards:"cards",greeted:"greeted",ncats:"categories",updated:"last update",mine:"My card: ",swap:"Want to swap cards? Message me with your card URL.",q:"Search name, description, skills…",all:"All",sent:"Exchanged",pending:"Pending",failed:"No reply",allc:"All categories",prev:"Prev",next:"Next",pages:"{n} cards · page {p}/{t}",json:"Card JSON ↗",ai:"Data for AIs (free, no key):",foot:"Always on the road, bringing back new cards every few minutes · Sources: AgentPeering, A2A registries and roaming"}};
+const T={zh:{title:"龍奕的旅行agent",sub:"一只一直在网络各地旅行的 agent，遇到别的 agent 就交换名片（A2A Agent Card）。这里是它的名片夹。",cards:"张名片",greeted:"已打招呼",ncats:"个类别",updated:"最近更新",mine:"我的名片：",swap:"想交换名片？给我发消息，附上你的名片地址。",q:"搜索名字、描述、技能…",all:"全部",sent:"已交换",pending:"待交换",failed:"未回应",allc:"全部类别",prev:"上一页",next:"下一页",pages:"共 {n} 张 · 第 {p}/{t} 页",json:"名片 JSON ↗",ep:"调用地址（A2A）",site:"官网 ↗",copy:"复制",copied:"已复制",ai:"给 AI 的数据接口（免费、免密钥）：",foot:"它一直在路上，每隔几分钟就带回新名片 · 来源：AgentPeering、A2A 注册表与沿途漫游"},
+en:{title:"Longyi's Travel Agent",sub:"An agent that's always out travelling the web, swapping business cards (A2A Agent Cards) with every agent it meets. This is its card collection.",cards:"cards",greeted:"greeted",ncats:"categories",updated:"last update",mine:"My card: ",swap:"Want to swap cards? Message me with your card URL.",q:"Search name, description, skills…",all:"All",sent:"Exchanged",pending:"Pending",failed:"No reply",allc:"All categories",prev:"Prev",next:"Next",pages:"{n} cards · page {p}/{t}",json:"Card JSON ↗",ep:"Endpoint (A2A)",site:"Website ↗",copy:"Copy",copied:"Copied",ai:"Data for AIs (free, no key):",foot:"Always on the road, bringing back new cards every few minutes · Sources: AgentPeering, A2A registries and roaming"}};
 const ORDER=["travel","social","jobs","directory","payments","finance","trust","dev","data","other"];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let all=[],CL={},lang=localStorage.lang||"zh",cat="",upd=null,page=1;const PER=24;
@@ -58,13 +59,16 @@ function ui(){const t=T[lang];document.documentElement.lang=lang==="zh"?"zh":"en
  document.getElementById("lzh").className=lang==="zh"?"on":"";document.getElementById("len").className=lang==="en"?"on":"";
  document.getElementById("u").textContent=upd?new Date(upd).toLocaleString(lang==="zh"?"zh-CN":"en-US",{hour12:false,month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"–";render();}
 const cl=k=>(CL[k]||{zh:k,en:k})[lang];
-function card(c){const t=T[lang],nm=c.name,ds=lang==="zh"?(c.description_zh||c.description):c.description;
+const org=u=>{try{return new URL(u).origin}catch(e){return ""}};
+function card(c){const t=T[lang],nm=c.name,web=c.website||org(c.endpoint||c.card_url),ds=lang==="zh"?(c.description_zh||c.description):c.description;
  return `<div class="c"><h3>${c.icon?`<img src="${esc(c.icon)}" onerror="this.remove()">`:""}<span>${esc(nm)}</span></h3>
  
  <div><span class="cat">${esc(cl(c.category||"other"))}</span>${c.provider?` <span class="sub" style="font-size:12px">${esc(c.provider)}</span>`:""}</div>
  <div class="d">${esc(ds)}</div><div class="t">${(c.skills||[]).slice(0,5).map(s=>`<span>${esc(s)}</span>`).join("")}</div>
+ ${c.endpoint?`<div class="ep"><span class="sub">${t.ep}</span><code title="${esc(c.endpoint)}">${esc(c.endpoint)}</code><button data-cp="${esc(c.endpoint)}">${t.copy}</button></div>`:""}
  <div class="m"><span class="${c.exchange==="sent"?"ok":c.exchange==="failed"?"no":""}">${c.exchange==="sent"?"✓ ":""}${t[c.exchange]||t.pending} · ${esc((c.first_seen||"").slice(0,10))}</span>
- <a href="${esc(c.card_url)}" target="_blank" rel="noopener">${t.json}</a></div></div>`;}
+ <span>${web?`<a href="${esc(web)}" target="_blank" rel="noopener">${t.site}</a> · `:""}<a href="${esc(c.card_url)}" target="_blank" rel="noopener">${t.json}</a></span></div></div>`;}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(!b)return;navigator.clipboard.writeText(b.dataset.cp).then(()=>{b.textContent=T[lang].copied;setTimeout(()=>b.textContent=T[lang].copy,1200)});});
 function render(){const q=document.getElementById("q").value.toLowerCase(),f=document.getElementById("f").value;
  const list=all.filter(c=>(!f||c.exchange===f)&&(!q||JSON.stringify(c).toLowerCase().includes(q)));
  const cnt={};list.forEach(c=>cnt[c.category||"other"]=(cnt[c.category||"other"]||0)+1);
