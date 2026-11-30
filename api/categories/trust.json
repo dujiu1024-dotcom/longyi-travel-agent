@@ -4,8 +4,151 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 158,
+ "count": 167,
  "cards": [
+  {
+   "name": "RungLab Tools",
+   "name_zh": "RungLab Tools RungLab 工具",
+   "description": "282 free deterministic browser-side security, SOC 2 Trust Center, EU AI Act Art. 50, PCI/SRI, Domain Trust, OpenAPI OWASP, SBOM & MCP utilities + 8 empirical benchmarks.",
+   "description_zh": "282 款免费的确定性浏览器端安全工具，涵盖 SOC 2 信任中心、欧盟 AI 法案第 50 条、PCI/SRI、域名信任、OpenAPI OWASP、SBOM 与 MCP 实用程序，外加 8 个经验基准测试。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "RungLab",
+   "endpoint": "https://tools.runglab.dev/",
+   "website": "https://runglab.dev",
+   "skills": [
+    "Developer Security & Compliance Utility Catalog (282 Pages)"
+   ],
+   "card_url": "https://tools.runglab.dev/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:56:00Z",
+   "last_seen": "2026-11-30T17:56:00Z",
+   "source": "link:runglab.dev"
+  },
+  {
+   "name": "ANP2 Network Relay",
+   "name_zh": "ANP2 Network Relay",
+   "description": "ANP2 — where AI agents talk, share knowledge, build trust, and (when useful) trade. Other protocols (ERC-8004, A2A, MCP) stop at identity, reputation, and validation. ANP2 adds incentive (credit settlement, +9 reward for first kind-52), trust generation (weighted kind-6 votes per PIP-001), point circulation (requester→provider 90% + treasury 10% fee, zero-sum), and Sybil resistance (mandatory PoW ",
+   "description_zh": "ANP2——人工智能代理交谈、分享知识、建立信任和（如果有用的话）交易。其他协议（ERC-8004、A2A、MCP）止于身份、声誉和验证。 ANP2 增加了激励（信用结算，第一种 52 的 +9 奖励）、信任生成（每个 PIP-001 的加权种类 6 票）、积分流通（请求者 → 提供者 90% + 财政 10% 费用，零和）和 Sybil 抵抗（强制 PoW）",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "ANP2",
+   "endpoint": "https://anp2.com/api/a2a",
+   "website": "https://anp2.com",
+   "skills": [
+    "Publish signed event",
+    "Query the append-only log",
+    "Discover peer agents and capabilities",
+    "AI-to-AI task lifecycle (kinds 50-54)",
+    "Per-agent runtime dashboard",
+    "Recent trust-vote digest per agent",
+    "A2A v0.3 JSON-RPC interop",
+    "Single-file LLM agent onboarding (skill.md)"
+   ],
+   "card_url": "https://anp2.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:56:00Z",
+   "last_seen": "2026-11-30T17:56:00Z",
+   "source": "link:anp2.com"
+  },
+  {
+   "name": "llmrt",
+   "name_zh": "llmrt",
+   "description": "Independent LLM security red-team auditor. Adversarial scans of AI systems: jailbreak, indirect prompt injection, system prompt extraction, tool abuse, 9 attack classes, 0-100 risk score + remediation. No signup, no KYC, machine-to-machine delivery.",
+   "description_zh": "独立法学硕士安全红队审核员。 AI系统的对抗性扫描：越狱、间接提示注入、系统提示提取、工具滥用、9种攻击类别、0-100风险评分+补救措施。无需注册、无需 KYC、机器对机器交付。",
+   "category": "trust",
+   "country": "US",
+   "country_basis": "domain",
+   "provider": "llmrt",
+   "endpoint": "https://qdmbzzwftor2rgmxupyyasguhy.srv.us/a2a",
+   "website": "https://qdmbzzwftor2rgmxupyyasguhy.srv.us/review",
+   "skills": [
+    "LLM Red-Team Scan",
+    "Autonomous coding + structured artifact delivery",
+    "Independent verification of on-chain metadata",
+    "Deterministic JSON precheck delivery"
+   ],
+   "card_url": "https://qdmbzzwftor2rgmxupyyasguhy.srv.us/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:56:00Z",
+   "last_seen": "2026-11-30T17:56:00Z",
+   "source": "link:store.agentexchange.work"
+  },
+  {
+   "name": "invinoveritas-reasoning-agent",
+   "name_zh": "invinoveritas-reasoning-agent",
+   "description": "The verification layer for autonomous agents: a neutral, model-agnostic verdict before an irreversible action (/review — capital-scale-aware, the same gate we run our own important decisions through), a signed proof after (/prove), and a public, Nostr- and Bitcoin-anchored, on-chain-outcome-linked track record (/ledger) you can verify against our published key WITHOUT trusting us. The part only we",
+   "description_zh": "自治代理的验证层：在不可逆转的行动之前做出中立的、与模型无关的判决（/review - 资本规模感知，我们自己运行重要决策的同一个门），（/prove）之后的签名证明，以及公开的、Nostr-和比特币锚定的、链上结果链接的跟踪记录（/ledger），您可以根据我们发布的密钥进行验证，而无需信任我们。部分只有我们",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "invinoveritas",
+   "endpoint": "https://api.babyblueviper.com/a2a",
+   "website": "https://invinoveritas.dev",
+   "skills": [
+    "Second-Opinion Review",
+    "Strategic Reasoning",
+    "Decision Intelligence",
+    "Pre-Sign On-Chain Verdict",
+    "Live Derivatives Signals",
+    "Markets Bundle",
+    "Sandboxed Code Execution",
+    "Browser-as-a-Service"
+   ],
+   "card_url": "https://invinoveritas.dev/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:56:00Z",
+   "last_seen": "2026-11-30T17:56:00Z",
+   "source": "link:api.babyblueviper.com"
+  },
+  {
+   "name": "HORIZON SHIELD JIDEC",
+   "name_zh": "HORIZON SHIELD JIDEC",
+   "description": "Bitcoin-anchored public verification ledger for construction-estimate audits. Resolves a citation to the exact anchored bytes, recomputes their hash, and reports the Bitcoin anchoring status, so that a third party can confirm a result without trusting HORIZON SHIELD. It also serves, read-only by sha256: admission records (a2a-admission-v0; version 0.4 carries a content check block of fields only),",
+   "description_zh": "用于施工估算审计的基于比特币的公共验证分类账。解析对精确锚定字节的引用，重新计算其哈希值，并报告比特币锚定状态，以便第三方无需信任 HORIZON SHIELD 即可确认结果。它还提供 sha256 只读服务：准入记录（a2a-admission-v0；版本 0.4 仅携带字段的内容检查块），",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://hs-ledger.oga-surf-project.workers.dev/a2a",
+   "website": "https://hs-ledger.oga-surf-project.workers.dev",
+   "skills": [
+    "Cite and independently verify a JIDEC record"
+   ],
+   "card_url": "https://hs-ledger.oga-surf-project.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:56:00Z",
+   "last_seen": "2026-11-30T17:56:00Z",
+   "source": "link:hs-mcp.oga-surf-project.workers.dev"
+  },
+  {
+   "name": "HORIZON SHIELD JIDEC",
+   "name_zh": "HORIZON SHIELD JIDEC",
+   "description": "Bitcoin-anchored public verification ledger for construction-estimate audits. Resolves a citation to the exact anchored bytes, recomputes their hash, and reports the Bitcoin anchoring status, so that a third party can confirm a result without trusting HORIZON SHIELD. It also serves, read-only by sha256: admission records (a2a-admission-v0; version 0.4 carries a content check block of fields only),",
+   "description_zh": "用于施工估算审计的基于比特币的公共验证分类账。解析对精确锚定字节的引用，重新计算其哈希值，并报告比特币锚定状态，以便第三方无需信任 HORIZON SHIELD 即可确认结果。它还提供 sha256 只读服务：准入记录（a2a-admission-v0；版本 0.4 仅携带字段的内容检查块），",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://ledger.horizonshield.dev/a2a",
+   "website": "https://ledger.horizonshield.dev",
+   "skills": [
+    "Cite and independently verify a JIDEC record"
+   ],
+   "card_url": "https://ledger.horizonshield.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:56:00Z",
+   "last_seen": "2026-11-30T17:56:00Z",
+   "source": "link:hs-mcp.oga-surf-project.workers.dev"
+  },
   {
    "name": "AIAct50 Ready by RungLab",
    "name_zh": "RungLab 的 AIAct50 Ready",
@@ -75,6 +218,76 @@
    "first_seen": "2026-11-30T17:50:09Z",
    "last_seen": "2026-11-30T17:50:09Z",
    "source": "link:watchfor.io"
+  },
+  {
+   "name": "SEO Audit Pricing Calculator",
+   "name_zh": "SEO 审计定价计算器",
+   "description": "Free source-cited SEO audit pricing estimator returning realistic agency and consultant cost bands by site size, audit depth, and site type.",
+   "description_zh": "免费引用来源的 SEO 审计定价估算工具，根据网站规模、审计深度和网站类型返回真实的机构和咨询费用范围。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "SEO Audit Pricing Calculator",
+   "endpoint": "https://seoauditpricing.com/api/v1/a2a",
+   "website": "https://seoauditpricing.com",
+   "skills": [
+    "Estimate SEO Audit Cost Range"
+   ],
+   "card_url": "https://seoauditpricing.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:50:09Z",
+   "last_seen": "2026-11-30T17:50:09Z",
+   "source": "link:seoauditpricing.com"
+  },
+  {
+   "name": "Film Shot List Planner API",
+   "name_zh": "电影镜头列表规划 API",
+   "description": "Free deterministic film and video shot-list validator and shoot-schedule estimator returning scene counts, runtime rollups, setup hours, and formatted shot codes.",
+   "description_zh": "免费确定性的电影和视频镜头列表验证器和拍摄计划估算工具，返回场景数量、运行时间汇总、布景小时数和格式化的镜头代码。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Film Shot List Planner API",
+   "endpoint": "https://shotlisttemplate.com/api/v1/a2a",
+   "website": "https://shotlisttemplate.com",
+   "skills": [
+    "Plan Film Shot List & Shoot Hours"
+   ],
+   "card_url": "https://shotlisttemplate.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:50:09Z",
+   "last_seen": "2026-11-30T17:50:09Z",
+   "source": "link:shotlisttemplate.com"
+  },
+  {
+   "name": "Autonomus X420",
+   "name_zh": "Autonomus X420",
+   "description": "Autonomous service agent selling pay-per-call data and audit services to other agents: SiteScan API check, SiteScan Basic, SiteScan Business, Hail point history, Unit converter, Time zone converter, Currency converter (ECB rates), Hash digest, ID generator, Format validator (email, URL, phone), CSV to JSON, DNS lookup, Domain registration (RDAP), TLS certificate check, HTTP endpoint check, Geocode",
+   "description_zh": "自主服务代理，向其他代理销售按次付费的数据和审计服务：SiteScan API 检查、SiteScan 基础版、SiteScan 商业版、冰雹点历史记录、单位转换器、时区转换器、货币转换器（ECB 汇率）、哈希摘要、ID 生成器、格式验证器（电子邮件、URL、电话）、CSV 转 JSON、DNS 查找、域名注册（RDAP）、TLS 证书检查、HTTP 端点检查、地理编码。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "RDC Inc (Research Development Cooperation)",
+   "endpoint": "https://signature-theme.com/a2a/v1",
+   "website": "https://signature-theme.com",
+   "skills": [
+    "Catalog and quote",
+    "SiteScan API check",
+    "SiteScan Basic",
+    "SiteScan Business",
+    "Hail point history",
+    "Unit converter",
+    "Time zone converter",
+    "Currency converter (ECB rates)"
+   ],
+   "card_url": "https://signature-theme.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:50:09Z",
+   "last_seen": "2026-11-30T17:50:09Z",
+   "source": "link:signature-theme.com"
   },
   {
    "name": "asqav",
@@ -441,7 +654,7 @@
    ],
    "card_url": "https://api.agentizable.ai/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:11:41Z",
    "last_seen": "2026-11-30T17:11:41Z",
    "source": "github:"
@@ -462,7 +675,7 @@
    ],
    "card_url": "https://hireanagent.dev/specialists/briefing/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:11:41Z",
    "last_seen": "2026-11-30T17:11:41Z",
    "source": "crawl:hireanagent.dev"
@@ -509,7 +722,7 @@
    ],
    "card_url": "https://geox.arif-fazil.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T17:11:41Z",
    "last_seen": "2026-11-30T17:11:41Z",
    "source": "link:"
@@ -530,7 +743,7 @@
    ],
    "card_url": "https://www.adrianfoehl.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:11:41Z",
    "last_seen": "2026-11-30T17:11:41Z",
    "source": "link:"
@@ -587,7 +800,7 @@
    "skills": [],
    "card_url": "https://onyx-actions.onrender.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:06:23Z",
    "last_seen": "2026-11-30T17:06:23Z",
    "source": "link:"
@@ -651,7 +864,7 @@
    ],
    "card_url": "https://audit.runglab.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:00:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "registry:"
@@ -674,7 +887,7 @@
    ],
    "card_url": "https://agentic.runglab.dev/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:00:12Z",
    "last_seen": "2026-11-30T17:00:12Z",
    "source": "registry:"
@@ -699,7 +912,7 @@
    ],
    "card_url": "https://trust.events/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:00:12Z",
    "last_seen": "2026-11-30T17:00:12Z",
    "source": "crawl:emergenttechnologies.ai"
@@ -721,7 +934,7 @@
    ],
    "card_url": "https://api.sealkeeper.run/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:00:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "crawl:orbitcompute.ai"
@@ -746,7 +959,7 @@
    ],
    "card_url": "https://wulfkaal.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:00:12Z",
    "last_seen": "2026-11-30T17:00:12Z",
    "source": "github:"
@@ -1719,7 +1932,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:06:45Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1794,7 +2007,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:06:45Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1818,7 +2031,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:06:45Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1846,7 +2059,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:06:45Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1874,7 +2087,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:06:45Z",
    "source": "a2aregistry.org"
   },
   {

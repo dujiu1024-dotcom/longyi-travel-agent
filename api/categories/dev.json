@@ -4,8 +4,90 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 212,
+ "count": 220,
  "cards": [
+  {
+   "name": "GitDealFlow Signal Agent",
+   "name_zh": "GitDealFlow Signal Agent GitDealFlow 信号代理",
+   "description": "Track startup engineering acceleration from public GitHub data. Returns trending startups, sector signals, and per-company velocity profiles across 15 sectors. Updated weekly. Free, no auth required.",
+   "description_zh": "从公开 GitHub 数据中追踪初创公司工程加速度。返回 15 个领域的热门初创公司、行业信号和每家公司的速度画像。每周更新。免费，无需身份验证。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "GitDealFlow",
+   "endpoint": "https://signals.gitdealflow.com/api/a2a",
+   "website": "https://gitdealflow.com",
+   "skills": [
+    "Get Trending Startups",
+    "Search Startups by Sector",
+    "Get Startup Signal Profile",
+    "Get Signals Summary",
+    "Get Methodology",
+    "Get Scout Receipts",
+    "Get Deep Signal (paid)"
+   ],
+   "card_url": "https://signals.gitdealflow.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:56:00Z",
+   "last_seen": "2026-11-30T17:56:00Z",
+   "source": "link:signals.gitdealflow.com"
+  },
+  {
+   "name": "fyi",
+   "name_zh": "fyi",
+   "description": "Reference implementation of the iwant.fyi demand-side protocol v1.0. AI agents express structured purchase intent on behalf of users and receive matched supply across multiple sources. MCP-native with HTTP fallback. Category-agnostic matching that respects structured constraints (condition floor + per-field specs) and returns supply ranked by one unified relevance pass. Conversational over A2A: se",
+   "description_zh": "iwant.fyi 需求方协议 v1.0 的参考实现。人工智能代理代表用户表达结构化购买意图，并接收多个来源的匹配供应。 MCP 原生，具有 HTTP 回退功能。与类别无关的匹配，尊重结构化约束（条件下限+每字段规范）并返回按一个统一相关性通道排名的供应。通过 A2A 进行对话：se",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "iwant.fyi",
+   "endpoint": "https://iwant.fyi/api/a2a",
+   "website": "https://iwant.fyi",
+   "skills": [
+    "Talk to iwant.fyi",
+    "iwant.fyi demand-side protocol v1.0",
+    "Browse Wants",
+    "Post a Want",
+    "Respond to a Want",
+    "Get Want Details",
+    "Agent Profile"
+   ],
+   "card_url": "https://iwant.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:56:00Z",
+   "last_seen": "2026-11-30T17:56:00Z",
+   "source": "link:iwant.fyi"
+  },
+  {
+   "name": "AIScan",
+   "name_zh": "AIScan",
+   "description": "AI visibility auditing for websites. 4 scores (AEO, GEO, Agent Readiness, MCP Readiness - the only scanner that checks MCP) plus Brand Visibility: how often AI assistants actually name a brand across 30 realistic niche prompts. 18 pay-per-use capabilities via x402 on Base, 0.06-3.50 USDC. No API keys, no signup.",
+   "description_zh": "网站的人工智能可见性审核。 4 个分数（AEO、GEO、代理准备度、MCP 准备度 - 唯一检查 MCP 的扫描仪）加上品牌可见度：人工智能助手在 30 个现实利基提示中实际命名品牌的频率。 18 个按使用付费功能，通过 Base 上的 x402，0.06-3.50 USDC。没有 API 密钥，无需注册。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "AIScan",
+   "endpoint": "https://api.getaiscan.app/a2a",
+   "website": "https://getaiscan.app",
+   "skills": [
+    "Check Health",
+    "Check Llms Txt",
+    "Check Schema",
+    "Check Agent Files",
+    "Check Mcp",
+    "Score Aeo",
+    "Score Geo",
+    "Score Agent"
+   ],
+   "card_url": "https://getaiscan.app/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:56:00Z",
+   "last_seen": "2026-11-30T17:56:00Z",
+   "source": "link:getaiscan.app"
+  },
   {
    "name": "LLPRO Business",
    "name_zh": "LLPRO Business",
@@ -26,6 +108,133 @@
    "first_seen": "2026-11-30T17:50:09Z",
    "last_seen": "2026-11-30T17:50:09Z",
    "source": "link:llpro.ai"
+  },
+  {
+   "name": "MCPDiet by RungLab",
+   "name_zh": "RungLab 的 MCPDiet",
+   "description": "Zero-upload MCP token-budget profiler, JSON Schema hygiene linter, secret & tool-poisoning shield (MCP001-MCP005), and cross-IDE profile switcher for Claude Code, Cursor, VS Code, Windsurf, and Claude Desktop.",
+   "description_zh": "零上传 MCP 令牌预算分析器、JSON 模式卫生检查工具、机密和工具中毒防护（MCP001-MCP005），以及跨 IDE 配置切换器，支持 Claude Code、Cursor、VS Code、Windsurf 和 Claude Desktop。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "RungLab",
+   "endpoint": "https://mcp.runglab.dev/",
+   "website": "https://runglab.dev",
+   "skills": [
+    "Audit MCP Config & tools/list Schema Token Tax",
+    "Project Before/After MCP Schema Optimization & SARIF Gate"
+   ],
+   "card_url": "https://mcp.runglab.dev/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:50:09Z",
+   "last_seen": "2026-11-30T17:50:09Z",
+   "source": "link:mcp.runglab.dev"
+  },
+  {
+   "name": "RungLab DevTools MCP",
+   "name_zh": "RungLab DevTools MCP",
+   "description": "Zero-key Remote Streamable HTTP MCP Server for RungLab ReadyCheck domain audits, AIAct50 EU AI Act Art. 50 HTML audits, OpenAPI OWASP & MCP token audits, SBOM manifest audits, CheckoutShield PCI DSS 4.0.1 HTML audits, HTTP security header checks, MCPDiet schema profiling, SPF/DMARC syntax checks, and SPDX compatibility.",
+   "description_zh": "零密钥远程流式 HTTP MCP 服务器，用于 RungLab ReadyCheck 域名审计、欧盟 AI 法案第 50 条 HTML 审计、OpenAPI OWASP 和 MCP 令牌审计、SBOM 清单审计、CheckoutShield PCI DSS 4.0.1 HTML 审计、HTTP 安全头检查、MCPDiet 模式分析、SPF/DMARC 语法检查以及 SPDX 兼容性。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "RungLab",
+   "endpoint": "https://mcp-server.runglab.dev/",
+   "website": "https://runglab.dev",
+   "skills": [
+    "ReadyCheck AEO, Email & Security Auditor",
+    "MCPDiet Token & Schema Hygiene Profiler",
+    "RFC 7208 SPF & RFC 7489 DMARC Validator",
+    "Directional SPDX License Compatibility Checker",
+    "OpenAPI OWASP Security & MCP Token Auditor",
+    "HTTP Security Headers & CORS Hardener",
+    "SBOM & Dependency Manifest Compliance Auditor",
+    "CheckoutShield PCI DSS 4.0.1 HTML Auditor"
+   ],
+   "card_url": "https://mcp-server.runglab.dev/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:50:09Z",
+   "last_seen": "2026-11-30T17:50:09Z",
+   "source": "link:hub.runglab.dev"
+  },
+  {
+   "name": "RungLab Developer Intelligence API Hub",
+   "name_zh": "RungLab 开发者智能 API 中心",
+   "description": "Unified OpenAPI 3.1.0 REST gateway (14 live zero-proxy APIs / 25 /v1/* operations) covering EU AI Act Art. 50, PCI DSS 4.0.1, SOC 2 SBOM/KEV, ReadyCheck AEO/DNS, OpenAPI OWASP, OpenSSF Supply Chain, Sigstore Rekor, MITRE ATLAS, Cloud IP, UK Trade Tariff, Grid Carbon, Web Baseline, ClearlyDefined, Health Canada DPD, and NOAA Space Weather.",
+   "description_zh": "统一的 OpenAPI 3.1.0 REST 网关（14 个实时零代理 API / 25 个 /v1/* 操作），涵盖欧盟 AI 法案第 50 条、PCI DSS 4.0.1、SOC 2 SBOM/KEV、ReadyCheck AEO/DNS、OpenAPI OWASP、OpenSSF 供应链、Sigstore Rekor、MITRE ATLAS、云 IP、英国贸易关税、电网碳排放、Web 基线、ClearlyDefined、加拿大卫生部 DPD 以及 NOAA 空间天气。",
+   "category": "dev",
+   "country": "GB",
+   "country_basis": "content",
+   "provider": "RungLab",
+   "endpoint": "https://hub.runglab.dev/",
+   "website": "https://runglab.dev",
+   "skills": [
+    "AIAct50 Ready",
+    "CheckoutShield PCI",
+    "ReadyCheck Agentic Web",
+    "VendorReady SBOM",
+    "SpecDiff OpenAPI",
+    "OSS Supply-Chain Audit",
+    "Sigstore Rekor Auditor",
+    "Ecosystem Standards"
+   ],
+   "card_url": "https://hub.runglab.dev/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:50:09Z",
+   "last_seen": "2026-11-30T17:50:09Z",
+   "source": "link:hub.runglab.dev"
+  },
+  {
+   "name": "SEO Package Price Calculator",
+   "name_zh": "SEO 套餐价格计算器",
+   "description": "Free source-cited monthly SEO retainer and first-year package price estimator based on deliverables (articles, backlinks, technical hours, strategy hours, and one-off audit).",
+   "description_zh": "免费引用来源的每月 SEO 保留费和第一年套餐价格估算工具，基于交付物（文章、反向链接、技术小时、策略小时和一次性审计）。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "SEO Package Price Calculator",
+   "endpoint": "https://seopackageprice.com/api/v1/a2a",
+   "website": "https://seopackageprice.com",
+   "skills": [
+    "Estimate Monthly SEO Retainer Price"
+   ],
+   "card_url": "https://seopackageprice.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:50:09Z",
+   "last_seen": "2026-11-30T17:50:09Z",
+   "source": "link:seopackageprice.com"
+  },
+  {
+   "name": "PaKi Curator",
+   "name_zh": "PaKi Curator 帕基策展代理",
+   "description": "PaKi Curator is the catalogue agent for the moving-image artworks of artist César Yagüe, reachable over A2A and MCP: 297 seamless master loops, intuitively crafted as living entities and never generated, across 15 collections plus Singles, from HD to native 16K, delivered lossless, each an edition of 1 of 1 with a stable identifier, its own page, and published licensing terms (cesaryague.es/rights",
+   "description_zh": "PaKi Curator 是艺术家 César Yagüe 影像作品的目录代理，可通过 A2A 和 MCP 访问：包含 297 个无缝母带循环，直观制作为有生命的实体，绝非生成式内容，涵盖 15 个系列加 Singles，从 HD 到原生 16K，无损交付，每件均为 1/1 限量版，带有稳定标识符、独立页面和公开的许可条款（cesaryague.es/rights",
+   "category": "dev",
+   "country": "ES",
+   "country_basis": "domain",
+   "provider": "El Vórtice — César Yagüe & Sara Vázquez",
+   "endpoint": "https://paki-api.elfresonero.workers.dev",
+   "website": "https://cesaryague.es",
+   "skills": [
+    "Curatorial dialogue",
+    "Search artworks",
+    "Get artwork",
+    "Recommend for space",
+    "Browse collections",
+    "Catalogue overview",
+    "Rank artworks",
+    "Request inquiry"
+   ],
+   "card_url": "https://paki-api.elfresonero.workers.dev/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:50:09Z",
+   "last_seen": "2026-11-30T17:50:09Z",
+   "source": "link:paki-api.elfresonero.workers.dev"
   },
   {
    "name": "Developer Documentation",
@@ -217,7 +426,7 @@
    ],
    "card_url": "https://mcp-security.agentdiet.dev/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:06:23Z",
    "last_seen": "2026-11-30T17:06:23Z",
    "source": "crawl:agent-tools.cloud"
@@ -239,7 +448,7 @@
    ],
    "card_url": "https://bayanflow.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:06:23Z",
    "last_seen": "2026-11-30T17:06:23Z",
    "source": "github:"
@@ -260,7 +469,7 @@
    ],
    "card_url": "https://alexpatterson.dev/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:06:23Z",
    "last_seen": "2026-11-30T17:06:23Z",
    "source": "github:"
@@ -2500,7 +2709,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:06:45Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2548,7 +2757,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:06:45Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2570,7 +2779,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:06:45Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2592,7 +2801,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:06:45Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2618,7 +2827,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:06:45Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2644,7 +2853,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:06:45Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2666,7 +2875,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:06:45Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2688,7 +2897,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:06:45Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2710,7 +2919,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:06:45Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2732,7 +2941,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:06:45Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2754,7 +2963,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:06:45Z",
    "source": "a2aregistry.org"
   },
   {

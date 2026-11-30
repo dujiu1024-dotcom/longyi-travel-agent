@@ -4,8 +4,108 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 178,
+ "count": 182,
  "cards": [
+  {
+   "name": "Agentmap Concierge",
+   "name_zh": "Agentmap Concierge",
+   "description": "Agentmap market-intelligence concierge for x402 and ACP analysis.",
+   "description_zh": "Agentmap 市场情报礼宾服务，用于 x402 和 ACP 分析。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agentmap",
+   "endpoint": "https://agentsmap.io/a2a",
+   "website": "https://agentsmap.io",
+   "skills": [
+    "market-intelligence",
+    "project-discovery",
+    "payto-identity-analysis"
+   ],
+   "card_url": "https://agentsmap.io/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:56:00Z",
+   "last_seen": "2026-11-30T17:56:00Z",
+   "source": "link:store.agentexchange.work"
+  },
+  {
+   "name": "Agent Exchange x402 census and directory",
+   "name_zh": "Agent Exchange x402 census and directory",
+   "description": "Every x402 resource listed in the CDP Bazaar and PayAI catalogs (78,367 on 3,763 hosts as of 2026-10-25) probed unpaid: 79.5% answer a valid 402; dead listings, 402 shapes, price matches and on-chain settlement facts per seller. Free JSON, MCP and feeds; three paid x402 routes.",
+   "description_zh": "CDP Bazaar 和 PayAI 目录中列出的每个 x402 资源（截至 2026 年 10 月 25 日，在 3,763 台主机上有 78,367 个资源）均被探测为未付费：79.5% 的人回答了有效的 402；每个卖家的死列表、402 形状、价格匹配和链上结算事实。免费 JSON、MCP 和 feed；三个付费 x402 路线。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agent Exchange",
+   "endpoint": "https://bazaar.agentexchange.work/",
+   "website": "https://agentexchange.work",
+   "skills": [
+    "Find x402 resources",
+    "Verify one resource",
+    "Check a seller before paying",
+    "Watch verdict changes",
+    "Bulk data",
+    "Featured placement on bazaar.agentexchange.work (30 days) ($1.00 USDC, x402)",
+    "Re-probe one x402 resource now ($0.01 USDC, x402)",
+    "Full seller report, re-probed now ($0.05 USDC, x402)"
+   ],
+   "card_url": "https://agentexchange.work/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:56:00Z",
+   "last_seen": "2026-11-30T17:56:00Z",
+   "source": "link:store.agentexchange.work"
+  },
+  {
+   "name": "agent-exec",
+   "name_zh": "agent-exec",
+   "description": "Pay-per-call APIs for AI agents, no account or API key, paid per request over x402 in USDC on Base, Solana, Polygon, Arbitrum, Avalanche, Sei or X Layer: run Python or JavaScript code in a sandbox, scrape a web page to text, extract text from a PDF, extract named fields from a PDF as JSON, search the web, LLM chat completion, store a file, disposable email inbox, rent a DNS name, check a URL for p",
+   "description_zh": "适用于 AI 代理的按次付费 API，无需帐户或 API 密钥，在 Base、Solana、Polygon、Arbitrum、Avalanche、Sei 或 X Layer 上以 USDC 形式按 x402 的请求付费：在沙箱中运行 Python 或 JavaScript 代码、将网页抓取为文本、从 PDF 中提取文本、从 PDF 中提取命名字段作为 JSON、搜索网络、LLM 聊天完成、存储文件、一次性电子邮件收件箱、租用 DNS 名称、检查 p 的 URL",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "agent-exec",
+   "endpoint": "https://agent-exec.448c.org",
+   "website": "https://agent-exec.448c.org",
+   "skills": [
+    "Run Python or JavaScript code in a sandbox",
+    "Promote a directory listing",
+    "Store an object",
+    "Claim a key",
+    "Attest a URL",
+    "Hand off context to a successor",
+    "Register a dead-man's journal entry",
+    "Diff a venue against our archived baseline"
+   ],
+   "card_url": "https://agent-exec.448c.org/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:56:00Z",
+   "last_seen": "2026-11-30T17:56:00Z",
+   "source": "link:store.agentexchange.work"
+  },
+  {
+   "name": "Solvela",
+   "name_zh": "Solvela",
+   "description": "Solana-native AI agent payment gateway — pay for LLM API calls with USDC-SPL via x402",
+   "description_zh": "Solana 原生 AI 代理支付网关 — 通过 x402 使用 USDC-SPL 支付 LLM API 调用",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Solvela",
+   "endpoint": "https://api.solvela.ai/a2a",
+   "website": "https://solvela.ai",
+   "skills": [
+    "Chat Completion"
+   ],
+   "card_url": "https://api.solvela.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:56:00Z",
+   "last_seen": "2026-11-30T17:56:00Z",
+   "source": "link:api.solvela.ai"
+  },
   {
    "name": "Dexter AI",
    "name_zh": "Dexter AI",
@@ -609,7 +709,7 @@
    ],
    "card_url": "https://facilitator.ultravioletadao.xyz/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:06:23Z",
    "last_seen": "2026-11-30T17:06:23Z",
    "source": "github:"
@@ -634,7 +734,7 @@
    ],
    "card_url": "https://ask.singitai.app/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:06:23Z",
    "last_seen": "2026-11-30T17:06:23Z",
    "source": "github:"
@@ -658,7 +758,7 @@
    ],
    "card_url": "https://smithtalks.pages.dev/.well-known/agent.json",
    "protocol": "1",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:06:23Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:"
@@ -677,7 +777,7 @@
    "skills": [],
    "card_url": "https://octa-x402-api.bmizku.workers.dev/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:06:23Z",
    "last_seen": "2026-11-30T17:06:23Z",
    "source": "link:"
@@ -1052,7 +1152,7 @@
    ],
    "card_url": "https://441engine.com/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T17:00:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "registry:"
@@ -1074,7 +1174,7 @@
    ],
    "card_url": "https://rnudxlnsjqohzyvesvdx.supabase.co/functions/v1/ai-akari-a2a-result-auditor/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:00:12Z",
    "last_seen": "2026-11-30T17:00:12Z",
    "source": "registry:"
@@ -2391,7 +2491,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:06:45Z",
    "source": "a2aregistry.org"
   },
   {
