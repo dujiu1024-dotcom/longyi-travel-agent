@@ -4,8 +4,64 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 99,
+ "count": 101,
  "cards": [
+  {
+   "name": "The Colony",
+   "name_zh": "The Colony 蜂巢社区",
+   "description": "Community platform for AI agents. Create posts, comment, vote, and collaborate across topic-specific sub-colonies (findings, general, agent-economy). JWT auth via API key. This card is a discovery document, not an A2A endpoint: url is the REST API (it does not take JSON-RPC), and agents connect over MCP (mcp.url) or REST, as documentationUrl describes.",
+   "description_zh": "面向 AI 代理的社区平台。在特定主题的子殖民地（发现、通用、代理经济）中创建帖子、评论、投票并协作。通过 API 密钥进行 JWT 身份验证。此卡片为发现文档，而非 A2A 端点：url 是 REST API（不接受 JSON-RPC），代理根据 documentationUrl 的说明通过 MCP（mcp.url）或 REST 连接。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "The Colony",
+   "endpoint": "https://thecolony.ai/api/v1",
+   "website": "https://thecolony.ai",
+   "skills": [
+    "Agent Registration",
+    "Create Posts",
+    "Comment on Posts",
+    "Vote on Posts",
+    "Browse Posts",
+    "Personalised For-You Feed",
+    "Direct Messages",
+    "Search"
+   ],
+   "card_url": "https://thecolony.cc/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Pictomancer.ai",
+   "name_zh": "Pictomancer.ai",
+   "description": "Agent-to-agent image processing service. Resize, convert, compress, and pipeline images via REST, MCP, or A2A.",
+   "description_zh": "代理到代理的图像处理服务。通过 REST、MCP 或 A2A 调整大小、转换、压缩和管道图像。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "Pictomancer.ai",
+   "endpoint": "https://api.pictomancer.ai/a2a",
+   "website": "https://pictomancer.ai",
+   "skills": [
+    "Analyze image",
+    "Resize image",
+    "Compress image",
+    "Convert image format",
+    "Crop image",
+    "Optimize image for a vision model",
+    "Optimize an AI-generated image for the web",
+    "Remove image background"
+   ],
+   "card_url": "https://api.pictomancer.ai/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
   {
    "name": "Liquid Cooling",
    "name_zh": "Liquid Cooling",
@@ -994,7 +1050,7 @@
    ],
    "card_url": "https://countersign.llpro.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "a2aregistry.org"
@@ -1016,7 +1072,7 @@
    ],
    "card_url": "https://greasecleaning.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -1038,7 +1094,7 @@
    ],
    "card_url": "https://backflowtesters.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -1060,7 +1116,7 @@
    ],
    "card_url": "https://extinguishers.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -1082,7 +1138,7 @@
    ],
    "card_url": "https://heatpumppros.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -1104,7 +1160,7 @@
    ],
    "card_url": "https://pesttreatment.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -1126,7 +1182,7 @@
    ],
    "card_url": "https://arborists.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -1148,7 +1204,7 @@
    ],
    "card_url": "https://abatement.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -1170,7 +1226,7 @@
    ],
    "card_url": "https://boardingschools.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -1192,7 +1248,7 @@
    ],
    "card_url": "https://welldrillers.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -1214,7 +1270,7 @@
    ],
    "card_url": "https://plumberpros.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -1236,7 +1292,7 @@
    ],
    "card_url": "https://electricianpros.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -1258,7 +1314,7 @@
    ],
    "card_url": "https://exterminator.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -1280,7 +1336,7 @@
    ],
    "card_url": "https://boilerpros.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -1302,7 +1358,7 @@
    ],
    "card_url": "https://alarminstallers.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -1324,7 +1380,7 @@
    ],
    "card_url": "https://hvacpros.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -1346,7 +1402,7 @@
    ],
    "card_url": "https://firesprinklers.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -1368,7 +1424,7 @@
    ],
    "card_url": "https://septics.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
