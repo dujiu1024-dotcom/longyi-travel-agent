@@ -1,0 +1,16 @@
+name: travel
+on:
+  schedule: [{cron: "17 */6 * * *"}]
+  workflow_dispatch: {}
+  push: {branches: [main], paths: [exchange.py]}
+permissions: {contents: write}
+jobs:
+  travel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 exchange.py
+        env: {MAX_NEW: "60", MAX_HELLO: "8"}
+      - run: |
+          git config user.name "longyi-travel-agent"; git config user.email "actions@users.noreply.github.com"
+          git add cards.json; git diff --cached --quiet || (git commit -m "travel: new cards" && git push)
