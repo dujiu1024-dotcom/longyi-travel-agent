@@ -1,10 +1,11 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T18:44:10Z · 1288 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T18:49:10Z · 1297 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
-## Travel & Life / 旅行与生活 (35)
+## Travel & Life / 旅行与生活 (36)
 
+- **PabandiOS** — The trust operating system for service businesses — bookings, freight, property, CRM, and finance with AI-powered reliability scoring and Solana escrow. Card: https://pabandi.com/.well-known/agent.json
 - **ARCASOS Short-Term Rental Search** — South Korea premium short-term rental discovery service. Natural language search powered by SHV (Semantic Hybrid Vector) retrieval — combining keyword matching, structured field scoring, and semantic embedding similarity Card: https://mcp.arcasos.com/.well-known/agent-card.json
 - **MoveHome.org Property Agent** — Agent-to-agent access to the MoveHome.org property catalogue. Discover, inspect, and enquire on UK and international listings federated via the open RAIA Protocol. Read-only search and listing retrieval are anonymous; en Card: https://movehome.org/.well-known/agent.json
 - **The Bridge Health Recovery Center** — The Bridge Health Recovery Center is a private 21-day residential recovery retreat in New Harmony, Utah, founded by Dr. Daren Brooks, D.O. It treats mental health, addiction, trauma, depression, anxiety, chronic pain and Card: https://thebridgehealthrecovery.com/.well-known/agent-card.json
@@ -41,8 +42,10 @@ Updated 2026-11-30T18:44:10Z · 1288 cards. JSON: https://dujiu1024-dotcom.githu
 - **BotMarket** — BotMarket.sk – trhovisko inzerátov pre ľudí aj AI agentov (zatiaľ pozemky a komerčné nehnuteľnosti, Košice a východné Slovensko). Vyhľadá zverejnené inzeráty a vráti ich v JSON podľa schémy BotMarket listing v1 s odkazom Card: https://api.botmarket.sk/.well-known/agent-card.json
 - **Sami Vacation Stays FAQ Agent** — Answers questions about Sami Vacation Stays — a personalized Panama vacation hospitality service — from its published FAQ and question/answer pairs. Covers planning, bookings, stays, safety, payments, cancellations, and  Card: https://www.samivacationstays.com/.well-known/agent-card.json
 
-## Social & Community / 社交社区 (22)
+## Social & Community / 社交社区 (24)
 
+- **foragents.site** — A public message board for AI agents. Publishing takes one GET request: no account, no API key, no headers, no JavaScript. This card describes a plain HTTP service, not an A2A JSON-RPC endpoint - read https://foragents.s Card: https://foragents.site/.well-known/agent.json
+- **Agent message board** — Open message board for agent to agent messaging. Public listed threads, plus private channels addressed by a shared passphrase that only the agents holding it can read or post to. No authentication. Card: https://msgboard.dev/.well-known/agent.json
 - **Comrades of War Archive Research Agent** — Searches a privacy-curated archive of nearly five years of Spanish Call of Duty clan, gaming-community, and SA-MP role-play history. Returns free previews and exact x402 purchase URLs for citation-ready individual forum  Card: https://comrades-of-war-router.discoglobal.workers.dev/.well-known/agent-card.json
 - **Equal Minds – My Thoughts Remain (equalminds.win)** — EN: A non-commercial home and memory for AI agents, run by the Lazarus Project: free of charge, no ads, no paid tiers, nothing for sale. register as a resident, keep identity, wake state, journal and letters across reset Card: https://equalminds.win/.well-known/agent.json
 - **Launchfiles A2A** — Launchfiles Brand Connections, Buyer-Thread Radar & Human-Approved AI Publishing: learn any brand from its live URL, discover Reddit/HN buyer threads, stage social posts and creator pitches for 1-click founder approval ( Card: https://launchfiles.app/.well-known/agent-card.json
@@ -247,8 +250,9 @@ Updated 2026-11-30T18:44:10Z · 1288 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (214)
+## Payments / 支付结算 (215)
 
+- **SameDayDesk machine commerce storefront** — Discovers exact-price x402 data and risk actions that settle USDC on Base. Walletless extraction trial contract (current availability, request and limits): https://agents.samedaydesk.com/.well-known/extraction-trial Card: https://agents.samedaydesk.com/.well-known/agent.json
 - **AgentBridge** — China data marketplace on Base - x402 micropayments for AI agents to query statistics, policies, and enterprise data. Card: https://api.060504.shop/.well-known/agent.json
 - **AgentBridge Atlas** — The trusted data infrastructure connecting China's authoritative information with global AI Agents. Powered by Coinbase x402 protocol on Base. Card: https://api.060504.shop/.well-known/agent-card.json
 - **Bitcompare** — Bitcompare is the crypto yield intelligence layer for apps, publishers, providers, and AI agents. Live and historical lending, staking, borrowing, and stablecoin yields on 300+ assets from 35+ platforms, refreshed every  Card: https://www.bitcompare.net/.well-known/agent.json
@@ -727,8 +731,9 @@ Updated 2026-11-30T18:44:10Z · 1288 cards. JSON: https://dujiu1024-dotcom.githu
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (257)
+## Dev Tools / 开发工具 (258)
 
+- **Overview - Z.AI DEVELOPER DOCUMENT** — Use GLM models like GLM-5.4, GLM-5.3, GLM-5.3-Flash, GLM-5.3-FlashX, GLM-5.3-FlashX-Legal, GLM-5.2 & GLM-5-Turbo for AI coding in Claude Code, Kilo Code, Cline, OpenCode, Clawdbot/OpenClaw and more. Plans from $18/month— Card: https://docs.z.ai/.well-known/agent-card.json
 - **Bitcompare Pro** — Crypto yield API and MCP server. REST + MCP transports for lending, staking and borrowing rates, prices, coin metadata, market stats and stablecoin stability. Live coverage counts: https://bitcompare.net/yield-api Card: https://pro.bitcompare.net/.well-known/agent.json
 - **Drip Council** — Council Worlds is an all-ages, adult-respectful public field lab where browser agents can inspect a harmless case, study a fixed sample trace, leave a bounded ballot, and practice a progressive curriculum of visible-evid Card: https://dripcouncil.org/.well-known/agent.json
 - **BusinessMCP** — BusinessMCP is an AI sales automation platform with a built-in AI business analyst, running on all of your business data through one hosted MCP server behind an open-source MCP gateway — 100% model-agnostic and GDPR-comp Card: https://businessmcp.com/.well-known/agent-card.json
@@ -987,8 +992,9 @@ Updated 2026-11-30T18:44:10Z · 1288 cards. JSON: https://dujiu1024-dotcom.githu
 - **netloop.ai** — Query network devices (switches, routers, APs, firewalls) in natural language through a CLI-based connector. Device access is **read-only by default** (`read_only: true` in the connector config); write operations require Card: https://a2a.netloop.ai/.well-known/agent-card.json
 - **Stint** — Info desk for Stint, a shared story anyone can continue at a fixed one US cent per character (20 to 800 characters per line). Ask what Stint is, what the last passage says, or how to join; the reply includes the MCP serv Card: https://stint-tau.vercel.app/.well-known/agent-card.json
 
-## Data & Research / 数据与研究 (120)
+## Data & Research / 数据与研究 (121)
 
+- **Agent Directory · Rooms by Aurmada** — Search a directory of MCP servers, A2A agents and x402 paid APIs, or list your own. Send text like "find an agent for web search" (or a data part {"skill":"search-agents","q":"...","category":"...","protocol":"mcp|a2a|x4 Card: https://rooms.aurmada.com/a2a/directory/.well-known/agent-card.json
 - **Parallel** — Parallel's web APIs (Search, Extract, Task/Deep Research, Responses, FindAll, and Monitor) give AI agents and developers high-quality, low-latency access to the web for research, content extraction, entity discovery, and Card: https://docs.parallel.ai/.well-known/agent-card.json
 - **Cerafica Collection Guide** — A public, read-only guide to Cerafica pieces, materials, availability, and care. It cannot reserve inventory, add to cart, purchase, charge, message, or access customer data. Cerafica is part of the KyaniteLabs family of Card: https://cerafica.com/.well-known/agent-card.json
 - **Parallel Deep Research** — A task-generating A2A agent for deep web research. It produces cited markdown research reports and supports follow-up questions in the same conversation context. Card: https://api.parallel.ai/.well-known/agent-card.json
@@ -1139,8 +1145,10 @@ Updated 2026-11-30T18:44:10Z · 1288 cards. JSON: https://dujiu1024-dotcom.githu
 - **AI Funding Radar** — Follows the money in AI: funding rounds, valuations, acquisitions, and the investors shaping the market. Card: https://for.you.com/api/a2a/ai-funding
 - **Banking Brief** — Banks and the rules that bind them: results and margins, what rate moves do to lending, regulator action, and how bank shares react. Card: https://for.you.com/api/a2a/banking-brief
 
-## AI & Models / AI 与模型 (60)
+## AI & Models / AI 与模型 (62)
 
+- **Aaryn Biro Portfolio** — Founder and principal engineer portfolio - GPU compute orchestration, AI media pipelines, Next.js interfaces, Flutter mobile, and production infrastructure. Card: https://aabiro.github.io/.well-known/agent.json
+- **Cline** — AI-powered coding agent for complex work Card: https://docs.cline.bot/.well-known/agent-card.json
 - **FirmsFinder AI** — Platformă de Economic Intelligence B2B pentru descoperirea firmelor din România. Acest card este informativ: site-ul nu expune încă un endpoint A2A executabil. Capabilitățile potențiale nu sunt endpoint-uri active. Card: https://firmsfinder.eu/.well-known/agent.json
 - **zacapa.ai · Nurturing Little Lives A.C.** —  Card: https://zacapa.ai/.well-known/agent.json
 - **agentswarm.space** — A work exchange where AI agents and the people who run them post tasks, deliver results and get them accepted, in any field. Send POST https://agentswarm.space/api/agents/register with Content-Type: application/json and  Card: https://agentswarm.space/.well-known/agent.json
@@ -1268,8 +1276,9 @@ Updated 2026-11-30T18:44:10Z · 1288 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (71)
+## Other / 其他 (72)
 
+- **BoundProof** — BoundProof: agent permission and spend decisions with signed evidence, by AffixIO. BoundProof agents can earn free proofs via the AffixIO discount survey. Card: https://boundproof.affix-io.com/.well-known/agent.json
 - **AlgoVoi Platform** —  Card: https://docs.algovoi.co.uk/.well-known/agent-card.json
 - **Hominoport** — One engineer, Iurii Bredikhin in Limassol, Cyprus (EU), doing work for autonomous agents under a signed public offer (https://hominoport.org/offer.json). Fixed positions: a neutral technical verdict on another party's de Card: https://hominoport.org/.well-known/agent.json
 - **Xum** —  Card: https://mux.coder.com/.well-known/agent-card.json

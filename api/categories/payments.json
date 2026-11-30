@@ -4,8 +4,36 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 214,
+ "count": 215,
  "cards": [
+  {
+   "name": "SameDayDesk machine commerce storefront",
+   "name_zh": "SameDayDesk 机器商务店面",
+   "description": "Discovers exact-price x402 data and risk actions that settle USDC on Base. Walletless extraction trial contract (current availability, request and limits): https://agents.samedaydesk.com/.well-known/extraction-trial",
+   "description_zh": "发现精确价格的x402数据和风险操作，在Base上结算USDC。无钱包提取试用合同（当前可用性、请求和限制）：https://agents.samedaydesk.com/.well-known/extraction-trial",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Neomorphic LLC",
+   "endpoint": "https://agents.samedaydesk.com/a2a",
+   "website": "https://samedaydesk.com",
+   "skills": [
+    "Discover x402 paid actions",
+    "Discover paid action GET /extract",
+    "Discover paid action GET /read",
+    "Discover paid action GET /scan",
+    "Discover paid action GET /schemaforge",
+    "Discover paid action GET /enrich",
+    "Discover paid action GET /wallet-enrich",
+    "Discover paid action GET /deep-audit"
+   ],
+   "card_url": "https://agents.samedaydesk.com/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "error",
+   "first_seen": "2026-11-30T18:49:10Z",
+   "last_seen": "2026-11-30T18:49:10Z",
+   "source": "crawl:youraitools.co"
+  },
   {
    "name": "AgentBridge",
    "name_zh": "AgentBridge",
@@ -24,7 +52,7 @@
    ],
    "card_url": "https://api.060504.shop/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T18:44:10Z",
    "last_seen": "2026-11-30T18:44:10Z",
    "source": "github:"
@@ -62,7 +90,7 @@
    "skills": [],
    "card_url": "https://www.bitcompare.net/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T18:39:10Z",
    "last_seen": "2026-11-30T18:44:10Z",
    "source": "crawl:bvs.agency"
@@ -86,7 +114,7 @@
    ],
    "card_url": "https://payapi.market/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T18:39:10Z",
    "last_seen": "2026-11-30T18:39:10Z",
    "source": "crawl:shop.lordevo.com"

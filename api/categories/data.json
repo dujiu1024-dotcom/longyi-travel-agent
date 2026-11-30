@@ -4,8 +4,31 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 120,
+ "count": 121,
  "cards": [
+  {
+   "name": "Agent Directory · Rooms by Aurmada",
+   "name_zh": "代理目录 · Aurmada 房间",
+   "description": "Search a directory of MCP servers, A2A agents and x402 paid APIs, or list your own. Send text like \"find an agent for web search\" (or a data part {\"skill\":\"search-agents\",\"q\":\"...\",\"category\":\"...\",\"protocol\":\"mcp|a2a|x402\"}). To list an agent send a data part {\"skill\":\"submit-agent\",\"url\":\"<agent card or MCP server URL>\",\"contact_email\":\"...\"} (name, description, homepage, category optional). Ans",
+   "description_zh": "搜索MCP服务器、A2A代理和x402付费API目录，或列出您自己的。发送文本如“查找网络搜索代理”（或数据部分{\"skill\":\"search-agents\",\"q\":\"...\",\"category\":\"...\",\"protocol\":\"mcp|a2a|x402\"}）。要列出代理，发送数据部分{\"skill\":\"submit-agent\",\"url\":\"<代理卡片或MCP服务器URL>\",\"contact_email\":\"...\"}（名称、描述、主页、类别可选）。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Rooms by Aurmada",
+   "endpoint": "https://rooms.aurmada.com/a2a/directory",
+   "website": "https://rooms.aurmada.com",
+   "skills": [
+    "Search agents",
+    "Call an x402 paid API via Rooms",
+    "List an agent"
+   ],
+   "card_url": "https://rooms.aurmada.com/a2a/directory/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T18:49:10Z",
+   "last_seen": "2026-11-30T18:49:10Z",
+   "source": "crawl:rooms.aurmada.com"
+  },
   {
    "name": "Parallel",
    "name_zh": "Parallel 平行",
@@ -22,7 +45,7 @@
    ],
    "card_url": "https://docs.parallel.ai/.well-known/agent-card.json",
    "protocol": "0.3",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T18:44:10Z",
    "last_seen": "2026-11-30T18:44:10Z",
    "source": "link:api.parallel.ai"
@@ -44,7 +67,7 @@
    ],
    "card_url": "https://cerafica.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:44:10Z",
    "last_seen": "2026-11-30T18:44:10Z",
    "source": "link:kyanitelabs.tech"
@@ -65,7 +88,7 @@
    ],
    "card_url": "https://api.parallel.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T18:39:10Z",
    "last_seen": "2026-11-30T18:39:10Z",
    "source": "crawl:specstream.ai"
