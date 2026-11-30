@@ -4,8 +4,48 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 209,
+ "count": 212,
  "cards": [
+  {
+   "name": "LLPRO Business",
+   "name_zh": "LLPRO Business",
+   "description": "LLPRO Business is an operations assistant for a small business. It reads the records the business already keeps, flags what looks wrong, names the record each flag comes from and proposes what to do. The owner decides. A free scan shows a cited found-money report in the browser with no card.",
+   "description_zh": "LLPRO Business 是小型企业的运营助手。它读取企业已保存的记录，标记异常，指出异常来源记录并提出解决方案。最终决策由所有者做出。免费扫描可在浏览器中显示引用的“发现资金”报告，无需银行卡。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "LLPRO LLC",
+   "endpoint": "https://edge360.llpro.ai/",
+   "website": "https://llpro.ai",
+   "skills": [
+    "Business XO"
+   ],
+   "card_url": "https://edge360.llpro.ai/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:50:09Z",
+   "last_seen": "2026-11-30T17:50:09Z",
+   "source": "link:llpro.ai"
+  },
+  {
+   "name": "Developer Documentation",
+   "name_zh": "开发者文档",
+   "description": "Documentation agent card announcing this site's agent skills and MCP server.",
+   "description_zh": "文档代理卡片，宣布本站的代理技能和 MCP 服务器。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://xrpl.org/a2a",
+   "website": "https://xrpl.org",
+   "skills": [],
+   "card_url": "https://xrpl.org/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:39:15Z",
+   "last_seen": "2026-11-30T17:39:15Z",
+   "source": "crawl:api.lumitrades.io"
+  },
   {
    "name": "GAIP Integration & Protocol Agent",
    "name_zh": "GAIP Integration & Protocol Agent",
@@ -32,6 +72,34 @@
    "exchange": "pending",
    "first_seen": "2026-11-30T17:34:15Z",
    "last_seen": "2026-11-30T17:34:15Z",
+   "source": "link:gaip-agent-to-art-prototype-production.up.railway.app"
+  },
+  {
+   "name": "GAIP",
+   "name_zh": "GAIP（治理代理智能平台）",
+   "description": "GAIP, the Governed Agentic Intelligence Platform, keeps an independent, dated record of what AI agents, MCP servers and online shops publish, and answers questions about that record with signed receipts. Free, read-only, no key; facts at a stated time, never an assessment.",
+   "description_zh": "GAIP 是一个治理代理智能平台，它独立记录 AI 代理、MCP 服务器和在线商店发布的信息，并通过签名收据回答有关这些记录的问题。免费、只读、无需密钥；提供特定时间的事实，不进行评估。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "GAIP",
+   "endpoint": "https://www.gaipagents.com/a2a/agentverse",
+   "website": "https://www.gaipagents.com",
+   "skills": [
+    "Check an AI agent, MCP server or API",
+    "Watch an agent or MCP server for changes",
+    "Why did my agent or API call fail?",
+    "Verify a delivery or citations",
+    "Second Look: check before you buy",
+    "Register what a service should deliver",
+    "Did the service deliver?",
+    "What did this site allow an AI agent on a date?"
+   ],
+   "card_url": "https://www.gaipagents.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:34:15Z",
+   "last_seen": "2026-11-30T17:39:15Z",
    "source": "link:gaip-agent-to-art-prototype-production.up.railway.app"
   },
   {
@@ -220,7 +288,7 @@
    ],
    "card_url": "https://agentapigate.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:00:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "registry:"
