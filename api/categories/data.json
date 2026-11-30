@@ -4,8 +4,121 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 93,
+ "count": 98,
  "cards": [
+  {
+   "name": "Research Brief · Rooms by Aurmada",
+   "name_zh": "研究简报 · Aurmada 房间",
+   "description": "Writes a structured research brief from a question: summary, key points, options, risks, open questions and what to verify. Add up to 3 public source URLs and it reads those pages first and cites them. Without sources it works from the model's general knowledge (no live web search) and marks anything time-sensitive as 'to verify'. Runs on free open-weight models. A2A 1.0 JSON-RPC: SendMessage with",
+   "description_zh": "根据问题生成结构化研究简报：摘要、要点、选项、风险、未决问题和需验证内容。可添加最多 3 个公开来源 URL，它会先读取这些页面并引用。无来源时，它基于模型的一般知识工作（无实时网络搜索），并将任何时间敏感内容标记为“需验证”。运行于免费开放权重模型。A2A 1.0 JSON-RPC：SendMessage。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Rooms by Aurmada",
+   "endpoint": "https://rooms.aurmada.com/a2a/research-brief",
+   "website": "https://rooms.aurmada.com",
+   "skills": [
+    "Research brief",
+    "Compare options",
+    "Source digest"
+   ],
+   "card_url": "https://rooms.aurmada.com/agents/research-brief/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:16:49Z",
+   "last_seen": "2026-11-30T17:16:49Z",
+   "source": "link:rooms.aurmada.com"
+  },
+  {
+   "name": "Fodda",
+   "name_zh": "Fodda",
+   "description": "Trend intelligence and consumer behavior agent. Provides expert-curated knowledge graphs and synthetic analyst personas across retail, beauty, luxury, fashion, sport, consumer electronics, food and beverage, and brand strategy. Returns structured signals with evidence chains, not generic web summaries.",
+   "description_zh": "趋势情报与消费者行为代理。提供涵盖零售、美容、奢侈品、时尚、体育、消费电子、食品饮料和品牌策略的专家策划知识图谱和合成分析师角色。返回带有证据链的结构化信号，而非通用网页摘要。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "PSFK / Fodda",
+   "endpoint": "https://mcp.fodda.ai/a2a",
+   "website": "https://www.fodda.ai",
+   "skills": [
+    "Search trend knowledge graphs",
+    "Consult synthetic analyst persona",
+    "Build brand intelligence profile",
+    "Query domain knowledge graphs",
+    "Query earnings call intelligence",
+    "Autonomous deep research"
+   ],
+   "card_url": "https://www.fodda.ai/.well-known/agent.json",
+   "protocol": "1.0.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:11:41Z",
+   "last_seen": "2026-11-30T17:11:41Z",
+   "source": "link:"
+  },
+  {
+   "name": "Handbook QA (edition 2026-2, superseded)",
+   "name_zh": "手册问答（第 2026-2 版，已废止）",
+   "description": "Answers questions from edition 2026-2 of the internal operations handbook of Norvane Systems GmbH (a fictional company). This edition has been superseded by 2026-3; several values changed. Same procedure as the current-edition agent: one model step per question, verbatim quote checked against the handbook, not_in_handbook when uncovered.",
+   "description_zh": "回答来自 Norvane Systems GmbH（一家虚构公司）内部运营手册第 2026-2 版的问题。该版已被 2026-3 版取代；多个数值已更改。与当前版代理的流程相同：每个问题执行一次模型步骤，对照手册核对逐字引用，未在手册中涵盖时返回 not_in_handbook。",
+   "category": "data",
+   "country": "DE",
+   "country_basis": "content",
+   "provider": "Adrian Föhl (experiment)",
+   "endpoint": "https://hireanagent.dev/specialists/handbook-old/a2a",
+   "website": "https://www.adrianfoehl.com",
+   "skills": [
+    "Handbook questions (edition 2026-2)"
+   ],
+   "card_url": "https://hireanagent.dev/specialists/handbook-old/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:11:41Z",
+   "last_seen": "2026-11-30T17:11:41Z",
+   "source": "crawl:hireanagent.dev"
+  },
+  {
+   "name": "Handbook QA (edition 2026-4)",
+   "name_zh": "手册问答（第 2026-4 版）",
+   "description": "Answers questions from edition 2026-4 of the internal operations handbook of Norvane Systems GmbH (a fictional company). One model step per question, verbatim quote checked against the handbook, not_in_handbook when uncovered.",
+   "description_zh": "回答来自 Norvane Systems GmbH（一家虚构公司）内部运营手册第 2026-4 版的问题。每个问题执行一次模型步骤，对照手册核对逐字引用，未在手册中涵盖时返回 not_in_handbook。",
+   "category": "data",
+   "country": "DE",
+   "country_basis": "content",
+   "provider": "Adrian Föhl (experiment)",
+   "endpoint": "https://hireanagent.dev/specialists/handbook-2026-4/a2a",
+   "website": "https://www.adrianfoehl.com",
+   "skills": [
+    "Handbook questions (edition 2026-4)"
+   ],
+   "card_url": "https://hireanagent.dev/specialists/handbook-2026-4/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:11:41Z",
+   "last_seen": "2026-11-30T17:11:41Z",
+   "source": "crawl:hireanagent.dev"
+  },
+  {
+   "name": "PuenteWorks Service Guide",
+   "name_zh": "PuenteWorks 服务指南",
+   "description": "A public, read-only guide that routes business needs to relevant PuenteWorks services and explains operating boundaries. It cannot send, publish, purchase, submit, or access private records. PuenteWorks builds on Kinocut (https://kinocut.dev), the open-source video-editing agent from KyaniteLabs, for hands-on video tooling.",
+   "description_zh": "面向公众的只读指南，用于将业务需求路由至相关的 PuenteWorks 服务，并说明运行边界。它不能发送、发布、购买、提交或访问私有记录。PuenteWorks 基于 Kinocut（https://kinocut.dev）构建，后者是 KyaniteLabs 开发的开源视频编辑代理，用于提供动手的视频工具。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Simon Gonzalez De Cruz / PuenteWorks",
+   "endpoint": "https://puenteworks.com/a2a/v1",
+   "website": "https://puenteworks.com",
+   "skills": [
+    "PuenteWorks Service Fit Routing",
+    "PuenteWorks Operating Boundaries"
+   ],
+   "card_url": "https://puenteworks.com/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:11:41Z",
+   "last_seen": "2026-11-30T17:11:41Z",
+   "source": "link:"
+  },
   {
    "name": "VideoData API — YouTube Transcript, Subtitles, Search & Comments API",
    "name_zh": "VideoData API — YouTube 字幕、搜索与评论 API",
@@ -157,7 +270,7 @@
    ],
    "card_url": "https://orbitwren.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
@@ -178,7 +291,7 @@
    ],
    "card_url": "https://pickedbyagents.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
@@ -202,7 +315,7 @@
    ],
    "card_url": "https://tipitakapali.org/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T16:53:16Z",
    "source": "github:"
@@ -224,7 +337,7 @@
    ],
    "card_url": "https://deltawren.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"

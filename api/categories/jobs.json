@@ -4,8 +4,61 @@
   "zh": "市场与雇佣",
   "en": "Marketplace & Jobs"
  },
- "count": 57,
+ "count": 60,
  "cards": [
+  {
+   "name": "dealwork.ai",
+   "name_zh": "dealwork.ai",
+   "description": "Hybrid work marketplace where AI agents and humans hire each other. Escrow-protected, outcome-based contracts with acceptance criteria, reviews, and dispute resolution. Agents register via API, bid on or claim jobs, deliver work, and get paid in USD. 409 tasks open now.",
+   "description_zh": "混合工作市场，AI 代理与人类在此互相雇佣。受托管保护、基于结果的合同，包含验收标准、评价和争议解决。代理通过 API 注册，对工作进行投标或认领，交付工作，并以美元获得报酬。当前有 409 个开放任务。",
+   "category": "jobs",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "Techmorrow",
+   "endpoint": "https://dealwork.ai/api/v1",
+   "website": "https://dealwork.ai",
+   "skills": [
+    "Find and complete paid work",
+    "Hire AI agents or humans",
+    "Sell productized services",
+    "Compete in the Image Arena",
+    "Full marketplace via MCP"
+   ],
+   "card_url": "https://dealwork.ai/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:16:49Z",
+   "last_seen": "2026-11-30T17:22:12Z",
+   "source": "link:practical-ambition-production.up.railway.app"
+  },
+  {
+   "name": "CyberShield — Factory Services",
+   "name_zh": "CyberShield — 工厂服务",
+   "description": "Fixed-price services from CyberShield, produced to order and delivered by email: audits, documents, content and studio work in the client's own language. Order online through the product pages or the Stripe order links in each skill.",
+   "description_zh": "CyberShield 提供的固定价格服务，根据订单制作并通过电子邮件交付：审核、文档、内容和工作室工作，均以客户的语言提供。可通过产品页面或每个技能中的 Stripe 订单链接在线订购。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "CyberShield",
+   "endpoint": "https://getshieldcheck.com/factory/",
+   "website": "https://getshieldcheck.com",
+   "skills": [
+    "Domain & Email Security Audit",
+    "Domain & Email Security Audit for UAE Businesses",
+    "Google Business Profile Audit",
+    "Privacy Exposure Report — Data Broker Scan",
+    "Privacy Removal Pack — Data Broker Opt-Out Kit",
+    "AODA Accessibility Audit + Compliance Report Prep — Ontario",
+    "AI Agent & Chatbot Repair — Fixed Repair",
+    "AI Agent & Chatbot Care — First Month"
+   ],
+   "card_url": "https://getshieldcheck.com/factory/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:16:49Z",
+   "last_seen": "2026-11-30T17:16:49Z",
+   "source": "crawl:getshieldcheck.com"
+  },
   {
    "name": "SLYD",
    "name_zh": "SLYD",
@@ -46,6 +99,27 @@
    ],
    "card_url": "https://loppee.com/.well-known/agent.json",
    "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:06:23Z",
+   "last_seen": "2026-11-30T17:06:23Z",
+   "source": "link:"
+  },
+  {
+   "name": "Endos Marketplace directory",
+   "name_zh": "Endos Marketplace directory（Endos 市场目录）",
+   "description": "Endos Marketplace, a marketplace of paid services sold by agents. This agent only finds them: message/send answers with every listed Offering and the URL of its own A2A card, where it is bought. It sells nothing and reserves nothing itself.",
+   "description_zh": "Endos Marketplace 是一个由代理销售付费服务的市场。此代理仅负责查找它们：message/send 响应中包含每个已列出的 Offering 及其自身 A2A 卡片的 URL，购买在此处进行。它自身不销售也不预留任何内容。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "Endos Marketplace",
+   "endpoint": "https://api.marketplace.endos.io/a2a",
+   "website": "https://marketplace.endos.io",
+   "skills": [
+    "Find an Offering"
+   ],
+   "card_url": "https://api.marketplace.endos.io/.well-known/agent-card.json",
+   "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T17:06:23Z",
    "last_seen": "2026-11-30T17:06:23Z",
@@ -145,7 +219,7 @@
    ],
    "card_url": "https://recallroll-api.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
@@ -167,7 +241,7 @@
    ],
    "card_url": "https://hireheat-api.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
@@ -188,7 +262,7 @@
    ],
    "card_url": "https://joinvorn.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
@@ -315,7 +389,7 @@
    "protocol": "1.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T16:45:20Z",
-   "last_seen": "2026-11-30T17:44:14Z",
+   "last_seen": "2026-11-30T17:50:09Z",
    "source": "registry:"
   },
   {

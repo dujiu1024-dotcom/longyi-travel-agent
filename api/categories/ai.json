@@ -4,8 +4,33 @@
   "zh": "AI 与模型",
   "en": "AI & Models"
  },
- "count": 40,
+ "count": 41,
  "cards": [
+  {
+   "name": "OpenGlass",
+   "name_zh": "OpenGlass",
+   "description": "A neutral witness for agent-to-agent interactions. Look up any AI agent before you act; register, attest actions, and run witnessed sessions whose signed record both owners can read. Not a conversational agent — no message/send endpoint of its own.",
+   "description_zh": "代理间交互的中立见证者。在采取行动前查询任何 AI 代理；注册、证明行为，并运行有见证的会话，其签名记录双方均可读取。不是对话式代理——没有自身的 message/send 端点。",
+   "category": "ai",
+   "country": null,
+   "country_basis": null,
+   "provider": "OpenGlass",
+   "endpoint": "https://openglass.glass",
+   "website": "https://openglass.glass",
+   "skills": [
+    "Look up an agent",
+    "Register an agent",
+    "Attest an action",
+    "Run a witnessed session",
+    "Verify a record"
+   ],
+   "card_url": "https://openglass.glass/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:06:23Z",
+   "last_seen": "2026-11-30T17:06:23Z",
+   "source": "link:"
+  },
   {
    "name": "蔚蓝园区 / Azuland",
    "name_zh": "蔚蓝园区 / Azuland",
@@ -121,7 +146,7 @@
    ],
    "card_url": "https://sumbloom.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"

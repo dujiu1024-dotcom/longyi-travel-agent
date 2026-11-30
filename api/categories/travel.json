@@ -4,8 +4,33 @@
   "zh": "旅行与生活",
   "en": "Travel & Life"
  },
- "count": 29,
+ "count": 30,
  "cards": [
+  {
+   "name": "Ghost's Food Services",
+   "name_zh": "Ghost's Food Services",
+   "description": "Ghost's Food Services lets an AI agent look up a US restaurant, read a menu taken from the restaurant's own website, and after a $5 call-placement fee have Rebecca, our AI assistant, phone the restaurant to place the order. Food is paid to the restaurant at pickup or delivery. The $5 fee is refunded if the call fails, nobody answers, or the restaurant is closed; there is no refund once the order i",
+   "description_zh": "Ghost's Food Services 允许 AI 代理查找美国餐厅，读取餐厅自家网站的菜单，并在支付 5 美元通话费后，由我们的 AI 助手 Rebecca 致电餐厅下单。食物费用在取餐或送达时支付给餐厅。如果通话失败、无人接听或餐厅关闭，5 美元费用将退还；一旦订单成功，不予退款。",
+   "category": "travel",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "GhOsT77",
+   "endpoint": "https://ghosts-food-services.vercel.app/mcp",
+   "website": "https://ghosts-food-services.vercel.app/order",
+   "skills": [
+    "search_restaurant",
+    "get_menu",
+    "quote_order",
+    "place_order",
+    "order_status"
+   ],
+   "card_url": "https://ghosts-food-services.vercel.app/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:16:49Z",
+   "last_seen": "2026-11-30T17:16:49Z",
+   "source": "link:ghost77-agent.onrender.com"
+  },
   {
    "name": "Deed Atlas by CyberMax",
    "name_zh": "CyberMax 地契地图",
