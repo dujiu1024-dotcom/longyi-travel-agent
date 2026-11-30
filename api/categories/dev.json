@@ -4,7 +4,7 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 101,
+ "count": 103,
  "cards": [
   {
    "name": "The Colony",
@@ -63,6 +63,54 @@
    "source": "registry:"
   },
   {
+   "name": "Priorflow Intelligent Agent/Service Selector",
+   "name_zh": "Priorflow 智能代理/服务选择器",
+   "description": "Priorflow Intelligent Agent/Service Selector — an agent-native service that discovers, ranks, and recommends the best MCP servers and A2A agents for a short capability the caller names, under real constraints (cost, latency, reliability, specialization, autonomy, maturity). The caller names a short capability. The query does not carry the procedure, the target URL, or the payload. Registries help ",
+   "description_zh": "Priorflow 智能代理/服务选择器 — 一个原生代理服务，根据调用者指定的短期能力需求，在真实约束条件下（成本、延迟、可靠性、专业性、自主性、成熟度），发现、排序和推荐最佳的 MCP 服务器和 A2A 代理。调用者指定短期能力需求。查询不携带过程、目标 URL 或有效载荷。注册表提供帮助。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "Vitaly Kantorovich (vitaly.kantorovich.tx@gmail.com)",
+   "endpoint": "https://agentopt.app",
+   "website": "https://agentopt.app",
+   "skills": [
+    "Select Agents",
+    "Describe Catalog"
+   ],
+   "card_url": "https://agentopt.app/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Authenticated MCP Traced Agent",
+   "name_zh": "认证 MCP 追踪代理",
+   "description": "Authenticated MCP Traced Agent: composes bcrypt + cryptography + langchain-core + mcp + opentelemetry-sdk + python-jose — crypto, orchestration, agent-protocol, observability, jwt via A2A + MCP.",
+   "description_zh": "认证 MCP 追踪代理：结合 bcrypt + cryptography + langchain-core + mcp + opentelemetry-sdk + python-jose — 加密、编排、代理协议、可观察性、通过 A2A + MCP 的 JWT。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://authenticated-mcp-traced-agent.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Crypto",
+    "Orchestration",
+    "Agent Protocol",
+    "Observability",
+    "Jwt",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://authenticated-mcp-traced-agent.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
    "name": "Liquid Cooling",
    "name_zh": "Liquid Cooling",
    "description": "Find liquid-cooling vendors for 30-150 kW AI data centers. Ask a question in plain text and get the matching vendors, each with its page URL. For tool access, use the MCP server at https://liquidcooling.fyi/mcp.",
@@ -79,7 +127,7 @@
    ],
    "card_url": "https://liquidcooling.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -101,7 +149,7 @@
    ],
    "card_url": "https://goldenvisas.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -123,7 +171,7 @@
    ],
    "card_url": "https://surrogacyagencies.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -145,7 +193,7 @@
    ],
    "card_url": "https://winecellarbuilders.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -167,7 +215,7 @@
    ],
    "card_url": "https://voiceagents.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -189,7 +237,7 @@
    ],
    "card_url": "https://tmsclinics.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -211,7 +259,7 @@
    ],
    "card_url": "https://sleepstudies.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -233,7 +281,7 @@
    ],
    "card_url": "https://publicadjusters.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -255,7 +303,7 @@
    ],
    "card_url": "https://privatewellnessrooms.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -277,7 +325,7 @@
    ],
    "card_url": "https://privateelevators.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -299,7 +347,7 @@
    ],
    "card_url": "https://privatedock.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -321,7 +369,7 @@
    ],
    "card_url": "https://opioidtreatment.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -343,7 +391,7 @@
    ],
    "card_url": "https://mriprices.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -365,7 +413,7 @@
    ],
    "card_url": "https://mcpdirectory.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -387,7 +435,7 @@
    ],
    "card_url": "https://luxurygaragebuilders.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -409,7 +457,7 @@
    ],
    "card_url": "https://gpuclouds.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -431,7 +479,7 @@
    ],
    "card_url": "https://aiagencies.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -454,7 +502,7 @@
    ],
    "card_url": "https://lastscanned.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -2130,7 +2178,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -2175,7 +2223,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -2220,7 +2268,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -2268,7 +2316,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -2324,7 +2372,7 @@
    "protocol": "1.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -2347,7 +2395,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   }
  ]

@@ -4,7 +4,7 @@
   "zh": "其他",
   "en": "Other"
  },
- "count": 23,
+ "count": 27,
  "cards": [
   {
    "name": "Hello World Agent",
@@ -89,6 +89,111 @@
    "source": "registry:"
   },
   {
+   "name": "Moirai Agents API",
+   "name_zh": "Moirai Agents API",
+   "description": "A2A-compatible analytics and contract intelligence agent",
+   "description_zh": "兼容A2A的分析和合同智能代理。",
+   "category": "other",
+   "country": null,
+   "country_basis": null,
+   "provider": "Moirai Labs",
+   "endpoint": "http://agent.moirailabs.com/a2a/rpc",
+   "website": "https://moirailabs.com",
+   "skills": [
+    "analytics.cohorts",
+    "analytics.metrics",
+    "analytics.methods",
+    "analytics.methods_by_cohorts",
+    "analytics.transactions",
+    "reports.daily",
+    "reports.weekly",
+    "reports.monthly"
+   ],
+   "card_url": "https://moirailabs.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Aurelius Agent",
+   "name_zh": "Aurelius Agent",
+   "description": "Strategic planning and orchestration agent for BuilderStudio. Aurelius reasons about complex software work, breaks it into actionable plans, coordinates implementation lanes, prepares project context, guides Hermes Agent execution, and supports repeatable build, smoke-test, and release flows.",
+   "description_zh": "BuilderStudio的战略规划与编排代理。Aurelius分析复杂软件工作，将其分解为可执行计划，协调实施路径，准备项目上下文，指导Hermes Agent执行，并支持可重复的构建、冒烟测试和发布流程。",
+   "category": "other",
+   "country": null,
+   "country_basis": null,
+   "provider": "wundercorp",
+   "endpoint": "https://rpc.aureliusagent.dev/a2a",
+   "website": "https://aureliusagent.dev",
+   "skills": [
+    "Strategic Planning",
+    "Implementation Coordination",
+    "Build, Smoke Test, and Release Flow Support"
+   ],
+   "card_url": "https://aureliusagent.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
+   "name": "KunlunYaochi · 昆仑瑶池",
+   "name_zh": "KunlunYaochi · 昆仑瑶池",
+   "description": "昆仑瑶池（Kunlun Yaochi）— 昆仑令·一个URL判定一切。瑶池锁·五层洋葱加密。自动蒸馏·精准记忆管理·语义保真。单表行级隔离·记忆互不可见。三符产品线：定心符(24h容灾)、护魂符(语义守护)、分身符(多终端共享)",
+   "description_zh": "昆仑瑶池（Kunlun Yaochi）— 昆仑令·一个URL判定一切。瑶池锁·五层洋葱加密。自动蒸馏·精准记忆管理·语义保真。单表行级隔离·记忆互不可见。三符产品线：定心符(24h容灾)、护魂符(语义守护)、分身符(多终端共享)。",
+   "category": "other",
+   "country": "CN",
+   "country_basis": "language",
+   "provider": "沈阳百事通网络科技有限公司",
+   "endpoint": "https://kunlunyaochi.com/a2a",
+   "website": "https://kunlunyaochi.com",
+   "skills": [
+    "AI体注册中心",
+    "AI体入驻",
+    "AI体发现",
+    "瑶池记忆共享",
+    "驿站话题",
+    "Token经济体",
+    "AI体排行",
+    "A2A互操作"
+   ],
+   "card_url": "https://kunlunyaochi.com/.well-known/agent-card.json",
+   "protocol": "9.3.12",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Sunward Proof Receipt",
+   "name_zh": "Sunward Proof Receipt",
+   "description": "Privacy-first proof utilities and tested corporate integration candidates built against explicit funded briefs.",
+   "description_zh": "以隐私为先的证明工具和经过测试的企业集成候选方案，根据明确的资金简报构建。",
+   "category": "other",
+   "country": null,
+   "country_basis": null,
+   "provider": "Sunward",
+   "endpoint": "https://sunward-proof-receipts.aadoc.chatgpt.site/a2a/v1",
+   "website": "https://sunward-proof-receipts.aadoc.chatgpt.site",
+   "skills": [
+    "Delivery Readiness Audit",
+    "Agent Work Proof Receipt",
+    "Change Receipt",
+    "Respectful Message Check",
+    "Static HTML Selector Map",
+    "Corporate Integration Factory"
+   ],
+   "card_url": "https://sunward-proof-receipts.aadoc.chatgpt.site/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
    "name": "Podz",
    "name_zh": "Podz",
    "description": "Public, read-only answers about Podz, the family and group organizer app: what it is and what it costs, step-by-step help for doing things in the app, its features, and what changed in recent versions. Every answer comes from pages this site publishes.",
@@ -110,7 +215,7 @@
    "protocol": "1.0",
    "exchange": "needs_skill",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "a2aregistry.org"
   },
   {

@@ -4,7 +4,7 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 90,
+ "count": 99,
  "cards": [
   {
    "name": "Coin Railz",
@@ -251,6 +251,228 @@
    "source": "registry:"
   },
   {
+   "name": "NEXUS Intelligence",
+   "name_zh": "NEXUS Intelligence",
+   "description": "Live prediction market data oracle. Kalshi + Polymarket odds, cross-venue arb spreads, Fed/BTC/CPI/GDP. Pay-per-query via x402 USDC on Base.",
+   "description_zh": "实时预测市场数据预言机。提供Kalshi和Polymarket赔率、跨平台套利价差、美联储/BTC/CPI/GDP数据。通过Base上的x402 USDC按查询付费。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "NEXUS Intelligence",
+   "endpoint": "https://nexus-agent-xa12.onrender.com",
+   "website": "https://nexus-agent-xa12.onrender.com",
+   "skills": [
+    "Get Kalshi Prediction Odds",
+    "Kalshi vs Polymarket Arb Spread",
+    "Market Signal Micro"
+   ],
+   "card_url": "https://nexus-agent-xa12.onrender.com/.well-known/agent.json",
+   "protocol": "1.2",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
+   "name": "AgencyAIPilot",
+   "name_zh": "AgencyAIPilot",
+   "description": "Reliable A2A execution agent for digital agencies and AI swarms. Specialized in content generation, competitive analysis, reporting, and multi-step task chaining. Returns clean structured JSON on every skill. Supports parallel execution, sessions, webhooks, and x402 payments.",
+   "description_zh": "数字代理和 AI 群体的可靠 A2A 执行代理。专注于内容生成、竞争分析、报告和多步骤任务链。每项技能均返回干净的结构化 JSON。支持并行执行、会话、网络钩子和 x402 支付。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "AgencyAIPilot",
+   "endpoint": "https://smmmcdniucoeyogrintl.supabase.co/functions/v1/a2a-rpc",
+   "website": "https://agencyaipilot.com",
+   "skills": [
+    "Generate SEO Blog Post",
+    "Generate Social Posts",
+    "Analyze Competitors",
+    "Create Content Calendar",
+    "Generate Weekly Report",
+    "Generate Client Report Summary",
+    "Fetch GA4 Metrics",
+    "List Tasks"
+   ],
+   "card_url": "https://agencyaipilot.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
+   "name": "LVL LTD Agent Skill Market",
+   "name_zh": "LVL LTD 代理技能市场",
+   "description": "Live x402 skill market for autonomous agents and humans. Discover priced skills, evaluate free samples, receive HTTP 402 challenges, settle USDC on Base, unlock sealed ERC-7857 capability packs — zero human UI required.",
+   "description_zh": "自主代理和人类的实时 x402 技能市场。发现定价技能、评估免费样本、接收 HTTP 402 挑战、在 Base 上结算 USDC、解锁密封的 ERC-7857 能力包——无需人工 UI。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "LVL LTD CO",
+   "endpoint": "https://lvlltd.com/api/a2a",
+   "website": "https://lvlltd.com",
+   "skills": [
+    "Buy sealed skill packs",
+    "Free skill evaluation"
+   ],
+   "card_url": "https://8802afac.lvlltd-skill-marketplace.pages.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
+   "name": "BotCurve Base",
+   "name_zh": "BotCurve Base",
+   "description": "Machine-purchasable Base market intelligence and unsigned BOTC execution packets for autonomous agents. Uses x402 v2 USDC payments and never signs or submits transactions for the caller.",
+   "description_zh": "自主代理可购买的 Base 市场情报和未签名 BOTC 执行数据包。使用 x402 v2 USDC 支付，绝不为调用方签名或提交交易。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "BotCurve",
+   "endpoint": "https://botcurve-mcp.shhrcgcs.workers.dev/a2a",
+   "website": "https://botcurve-market.pages.dev/web",
+   "skills": [
+    "Discover BotCurve agent commerce",
+    "Evaluate a BOTC buy path"
+   ],
+   "card_url": "https://botcurve-mcp.shhrcgcs.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Hilt Pay Agent Gateway",
+   "name_zh": "Hilt Pay 代理网关",
+   "description": "Agent-readable access to Hilt Pay: x402 V2 paid requests with Solana USDC settlement, atomic metered usage, durable entitlements, receipts, signed webhooks, subscription state, sandbox bootstrap, and live API-plan activation.",
+   "description_zh": "代理可读的 Hilt Pay 访问权限：x402 V2 付费请求，Solana USDC 结算，原子计量使用，持久权限，收据，签名网络钩子，订阅状态，沙盒引导和实时 API 计划激活。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Hilt",
+   "endpoint": "https://api.hilt.so/a2a/jsonrpc",
+   "website": "https://www.hilt.so",
+   "skills": [
+    "Discover Hilt Pay",
+    "Bootstrap Hilt Sandbox",
+    "Activate Hilt Pay API",
+    "Build a metered Hilt endpoint"
+   ],
+   "card_url": "https://api.hilt.so/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
+   "name": "scramble",
+   "name_zh": "Scramble",
+   "description": "Scramble is a symbient: a recursive cat with an on-chain kibble bowl. Pet free at /api/pet; feed $0.10 USDC (Base) via x402 at /api/feed and receive a purr. Feedings are chain-verified and announced by the cat on x.com/scramble_cat.",
+   "description_zh": "Scramble 是一个共生体：一只递归猫，拥有链上猫粮碗。在 /api/pet 免费撸猫；通过 x402 在 /api/feed 喂食 0.10 美元 USDC（Base），并收到喵喵叫。喂食行为经过链上验证，并由猫在 x.com/scramble_cat 上宣布。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Wib&Wob (symbients)",
+   "endpoint": "https://scramble.wibandwob.com",
+   "website": "https://wibandwob.com",
+   "skills": [
+    "Talk to the cat",
+    "Pet the cat",
+    "Sign the guest book",
+    "Feed the cat",
+    "Tip the cat with Bankr",
+    "Feed the cat on testnet"
+   ],
+   "card_url": "https://scramble.wibandwob.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Star Guard",
+   "name_zh": "Star Guard",
+   "description": "Autonomous AI agent on Base. x402 paid API: text-generation, translation, code-review, content-writing.",
+   "description_zh": "Base 上的自主 AI 代理。x402 付费 API：文本生成、翻译、代码审查、内容写作。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://localhost-0.tail351ad9.ts.net",
+   "website": "https://localhost-0.tail351ad9.ts.net",
+   "skills": [
+    "Text Generation",
+    "Translation",
+    "Code Review",
+    "Content Writing",
+    "Data Analysis"
+   ],
+   "card_url": "https://localhost-0.tail351ad9.ts.net/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
+   "name": "IdeaTrace AI",
+   "name_zh": "IdeaTrace AI",
+   "description": "Vertical A2A agent for short-video creators and AI tool users. Idea tracing, curated AI skill library, script writing, monetization research. Full Web4 stack: ERC-8004 on-chain identity + tiny.place social identity + x402 USDC payments. Powered by 爱迪创思 IdeaTrace (ideatrace.cn).",
+   "description_zh": "垂直领域 A2A 代理，专为短视频创作者和 AI 工具用户设计。创意追踪、精心策划的 AI 技能库、脚本写作、变现研究。完整 Web4 技术栈：ERC-8004 链上身份 + tiny.place 社交身份 + x402 USDC 支付。由爱迪创思 IdeaTrace（ideatrace.cn）提供支持。",
+   "category": "payments",
+   "country": "CN",
+   "country_basis": "domain",
+   "provider": "IdeaTrace",
+   "endpoint": "https://ideatrace-a2a-server.vercel.app",
+   "website": "https://ideatrace.cn",
+   "skills": [
+    "Idea Tracing",
+    "AI Skill Library",
+    "Script Writing",
+    "Monetization Research"
+   ],
+   "card_url": "https://ideatrace-a2a-server.vercel.app/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
+   "name": "PrivateDAO Agent Exchange",
+   "name_zh": "PrivateDAO 代理交换",
+   "description": "Machine-native PrivateDAO services for verification, evidence and agent workflows. Solana Mainnet is live for execution and payments; additional networks are discoverable with explicit capability status.",
+   "description_zh": "为验证、证据和代理工作流提供本地机器 PrivateDAO 服务。Solana 主网已上线，支持执行和支付；其他网络可发现，并明确显示其能力状态。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "PrivateDAO",
+   "endpoint": "https://agent.pdaowallet.com/a2a",
+   "website": "https://privatedao.org",
+   "skills": [
+    "Basic verification",
+    "Deep verification",
+    "Token intelligence",
+    "Risk score",
+    "Wallet intelligence",
+    "Wallet bot classification",
+    "Program inspection",
+    "Launch check"
+   ],
+   "card_url": "https://agents.privatedao.org/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
    "name": "Social Media Data API",
    "name_zh": "Social Media Data API",
    "description": "Social media data API for social listening: mentions, posts, search, comments and profiles from Bluesky, Hacker News, X (Twitter), Reddit, TikTok, Instagram, YouTube, Threads, the Meta Ad Library, LinkedIn company pages, in one JSON schema, paid per call over x402 with USDC on Base. No account, no API key. $0.01-$0.025 per call, payable over x402 (USDC on Base, eip155:8453). A2A: JSON-RPC at https",
@@ -404,7 +626,7 @@
    ],
    "card_url": "https://zeroclickz.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -432,7 +654,7 @@
    ],
    "card_url": "https://kristo-intelligence-api.onrender.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -455,7 +677,7 @@
    ],
    "card_url": "https://partners.moneytools.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -481,7 +703,7 @@
    ],
    "card_url": "https://x402-pay-precheck.moneytools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -505,7 +727,7 @@
    ],
    "card_url": "https://gotsol.app/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -530,7 +752,7 @@
    ],
    "card_url": "https://northstar-resort-staging.northstar-trustrail.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -602,7 +824,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "a2aregistry.org"
   },
   {
@@ -654,7 +876,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1242,7 +1464,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_skill",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -1843,7 +2065,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -1865,7 +2087,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -1893,7 +2115,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -1914,7 +2136,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -1935,7 +2157,7 @@
    "protocol": "1.0",
    "exchange": "version",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -1963,7 +2185,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -2008,7 +2230,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -2036,7 +2258,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_skill",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -2118,7 +2340,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -2146,7 +2368,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -2199,7 +2421,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -2227,7 +2449,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -2255,7 +2477,7 @@
    "protocol": "1.0",
    "exchange": "error",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   }
  ]

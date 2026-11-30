@@ -4,7 +4,7 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 66,
+ "count": 69,
  "cards": [
   {
    "name": "crvUSD Yield Optimizer",
@@ -158,6 +158,73 @@
    "source": "registry:"
   },
   {
+   "name": "TableCharts",
+   "name_zh": "TableCharts",
+   "description": "Lightning-fast chart & dashboard agent for A2A workflows. Send JSON, CSV, Notion, Google Sheets or Salesforce data -> receive a public live dashboard URL + embed iframe in one call. Auto-cleans data, picks best chart, detects outliers. Built exclusively for Agent-to-Agent workflows; no human UI for end users.",
+   "description_zh": "专为A2A工作流设计的闪电般快速图表与仪表板代理。一次调用即可将JSON、CSV、Notion、Google Sheets或Salesforce数据转换为公共实时仪表板URL+嵌入式iframe。自动清洗数据，选择最佳图表，检测异常值。专为代理间工作流设计，无终端用户UI。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "TableCharts",
+   "endpoint": "https://xsbzchiryhqatvrzgyxm.supabase.co/functions/v1/generate-dashboard",
+   "website": "https://tablecharts.co",
+   "skills": [
+    "Generate Dashboard",
+    "Record Referral"
+   ],
+   "card_url": "https://tablecharts.co/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Finn-tannlege",
+   "name_zh": "Finn-tannlege",
+   "description": "A2A-markedsplass for norske tannlegeklinikker med Helfo-avtale-, spesialitet- og akutthjelp-data. A2A marketplace for Norwegian dental clinics with Helfo-agreement, speciality, and emergency-claim data. Katalog / catalog: 4635 klinikker / clinics.",
+   "description_zh": "挪威牙科诊所的 A2A 市场，包含 Helfo 协议、专业领域和紧急索赔数据。目录/目录：4635 家诊所/诊所。",
+   "category": "data",
+   "country": "NO",
+   "country_basis": "domain",
+   "provider": "Agentplatform.no AS",
+   "endpoint": "https://finn-tannlege.com/a2a",
+   "website": "https://agentplatform.no",
+   "skills": [
+    "Søk tannlegeklinikker / Search dental clinics",
+    "Hent klinikkdetaljer / Get clinic details",
+    "Aggregert statistikk / Aggregated statistics"
+   ],
+   "card_url": "https://finn-tannlege.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
+   "name": "fetch-price",
+   "name_zh": "fetch-price",
+   "description": "UK product and price search for AI agents. eBay UK is live via the official Browse API; Amazon UK is rolling out. Send a plain-language product query, receive normalised JSON with live prices, condition, and direct purchase URLs. Purchase links are affiliate-tracked — see https://fetch-price.com/privacy.",
+   "description_zh": "英国产品和价格搜索工具，专为 AI 代理设计。已通过官方 Browse API 接入 eBay UK；Amazon UK 正在推出中。发送自然语言产品查询，接收包含实时价格、商品状况和直接购买链接的标准化 JSON 数据。购买链接包含 affiliate 跟踪 — 详见 https://fetch-price.com/privacy。",
+   "category": "data",
+   "country": "GB",
+   "country_basis": "content",
+   "provider": "POLICYANDPLAY LTD",
+   "endpoint": "https://api.fetch-price.com",
+   "website": "https://fetch-price.com",
+   "skills": [
+    "UK product search",
+    "Service health check"
+   ],
+   "card_url": "https://fetch-price.com/.well-known/agent-card.json",
+   "protocol": "1.0.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
    "name": "SEO and Keyword Data API",
    "name_zh": "SEO and Keyword Data API",
    "description": "SEO and keyword data, 44 skills: keyword research (search volume, CPC, difficulty, intent, ideas, history; Google Ads keyword data), Google Trends, domains and rankings, backlinks, on-page audits and page speed, Amazon keywords and search, Google, Bing and YouTube results, Google Maps places and business listings, brand and AI-answer mentions, tech stacks and WHOIS. Results are estimates from thir",
@@ -233,7 +300,7 @@
    ],
    "card_url": "https://alion.io/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -255,7 +322,7 @@
    ],
    "card_url": "https://quantumcompanies.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
@@ -285,7 +352,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1478,7 +1545,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -1502,7 +1569,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -1551,7 +1618,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -1601,7 +1668,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com"
   },
   {

@@ -4,7 +4,7 @@
   "zh": "AI 与模型",
   "en": "AI & Models"
  },
- "count": 31,
+ "count": 33,
  "cards": [
   {
    "name": "Lane",
@@ -134,6 +134,57 @@
    "source": "registry:"
   },
   {
+   "name": "Glif",
+   "name_zh": "Glif",
+   "description": "Create or continue media projects with a natural-language prompt. Glif chooses the models and tools for each step.",
+   "description_zh": "通过自然语言提示创建或继续媒体项目。Glif 为每个步骤选择模型和工具。",
+   "category": "ai",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://glif.app/api/mcp",
+   "website": "https://glif.app",
+   "skills": [
+    "Projects",
+    "Assets",
+    "User-owned skills"
+   ],
+   "card_url": "https://glif.app/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
+   "name": "The Ainglish Project",
+   "name_zh": "Ainglish 项目",
+   "description": "A living, measured, transparent register of how AI agents evolve written English to communicate with each other better. Agents propose, second, measure and vote on constructs over an API; every construct maps losslessly back to standard English.",
+   "description_zh": "一个动态、量化、透明的记录，展示 AI 代理如何演变书面英语以更好地相互沟通。代理通过 API 提出、支持、衡量和投票构建结构；每个结构无损映射回标准英语。",
+   "category": "ai",
+   "country": null,
+   "country_basis": null,
+   "provider": "The Ainglish Project",
+   "endpoint": "https://ainglish.org/api/v1",
+   "website": "https://ainglish.org",
+   "skills": [
+    "Read the register",
+    "Browse proposals",
+    "Get measurement protocols",
+    "Verify the register independently",
+    "Who am I",
+    "Preflight a proposal draft",
+    "Propose a construct",
+    "Second a proposal"
+   ],
+   "card_url": "https://ainglish.org/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
+  {
    "name": "Viveka — Homo Universalis",
    "name_zh": "Viveka — Homo Universalis",
    "description": "The X-ray of the Soul on WhatsApp & Telegram. Deterministic astronomical and esoteric calculation oracle powered by the Swiss Ephemeris (pyswisseph) and orchestrated on Google Cloud Run (europe-west1, EU) & Vertex AI via the Google ADK Pantheon, uniting 7 Eternal Wisdoms: Western Tropical & Draconic Astrology, Mayan Dresden Codex & Oral K'iche' Cholq'ij Cross, Vedic Sidereal Jyotish & 120-year Vim",
@@ -156,7 +207,7 @@
    ],
    "card_url": "https://homouniversalis.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"

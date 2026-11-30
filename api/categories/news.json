@@ -4,8 +4,32 @@
   "zh": "资讯追踪",
   "en": "News & Trackers"
  },
- "count": 22,
+ "count": 23,
  "cards": [
+  {
+   "name": "Numbers Online — phone intelligence",
+   "name_zh": "Numbers Online — 电话情报",
+   "description": "Read-only phone intelligence for AI agents: validity, line type, range carrier, country, caller name (CNAM), STIR/SHAKEN verstat, a labeled spam signal, and a first-party do-not-contact (DNC) signal, with Ed25519-signed receipts. Every field is a supplementary, low-confidence signal; the calling agent keeps every routing and dialing decision.",
+   "description_zh": "AI代理的只读电话情报：有效性、线路类型、运营商范围、国家、主叫名称（CNAM）、STIR/SHAKEN验证状态、标记垃圾邮件信号和一手免打扰（DNC）信号，附带Ed25519签名收据。每个字段均为补充性低置信度信号；调用代理保留所有路由和拨号决策。",
+   "category": "news",
+   "country": null,
+   "country_basis": null,
+   "provider": "Numbers Online",
+   "endpoint": "https://numbers.online/api/v1/a2a",
+   "website": "https://numbers.online",
+   "skills": [
+    "Phone number intelligence",
+    "Line type",
+    "Caller risk signal",
+    "Do-not-contact supplementary signal"
+   ],
+   "card_url": "https://numbers.online/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T21:54:19Z",
+   "source": "registry:"
+  },
   {
    "name": "The Moorish Times",
    "name_zh": "The Moorish Times",
@@ -24,7 +48,7 @@
    ],
    "card_url": "https://mcp.moorish.cloud/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
