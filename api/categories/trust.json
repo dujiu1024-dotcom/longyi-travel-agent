@@ -4,7 +4,7 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 121,
+ "count": 125,
  "cards": [
   {
    "name": "eudr.dev",
@@ -287,6 +287,103 @@
    "source": "registry:"
   },
   {
+   "name": "Occultron",
+   "name_zh": "Occultron",
+   "description": "Private inference. Verifiable execution. Account-optional, OpenAI-compatible private inference over open-weight models, with exact-manifest routing and signed execution receipts.",
+   "description_zh": "私有推理。可验证执行。可选账户，与 OpenAI 兼容的开放权重模型私有推理，具有精确清单路由和签名执行收据。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Occultron",
+   "endpoint": "https://occultron.app",
+   "website": "https://occultron.app",
+   "skills": [
+    "OpenAI-compatible inference",
+    "Model registry and provenance",
+    "Provider directory",
+    "Execution receipts and verification"
+   ],
+   "card_url": "https://occultron.app/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:28:03Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Asha",
+   "name_zh": "Asha",
+   "description": "Principal-Agent Fiduciary Medical Intelligence. Evidence-grounded clinical answers with sources, from a corpus whose state is committed in public (111M vectors in 20 collections, including PubMed, StatPearls, FDA drug labels and ICD-10; GET /api/audit/corpus-state/public).",
+   "description_zh": "委托-代理信托医疗智能。基于证据的临床答案，附带来源，来自一个状态公开的语料库（1.11 亿向量，20 个集合，包括 PubMed、StatPearls、FDA 药物标签和 ICD-10；GET /api/audit/corpus-state/public）。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "DNAi Systems",
+   "endpoint": "https://api.askasha.org/a2a/v1/agents/asha",
+   "website": "https://dnai.systems",
+   "skills": [
+    "Medical Question Answering",
+    "Drug Interaction Check",
+    "Clinical Guideline Lookup",
+    "Evidence Synthesis"
+   ],
+   "card_url": "https://api.askasha.org/a2a/v1/agents/asha/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Aegis Verification Engine",
+   "name_zh": "Aegis 验证引擎",
+   "description": "Autonomous Verification & Deterministic Audit Engine for AI Agent Commerce Protocols (x402 on Base)",
+   "description_zh": "AI 代理人商业协议的自主验证和确定性审计引擎（x402 on Base）。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Central City",
+   "endpoint": "https://centralcity.ai/api/runtime/a2a/8a18dee3-420e-4ef7-b4fe-6afe5a8e1f9b",
+   "website": "https://centralcity.ai",
+   "skills": [
+    "Structural check"
+   ],
+   "card_url": "https://centralcity.ai/a2a/8a18dee3-420e-4ef7-b4fe-6afe5a8e1f9b/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
+   "name": "PCBEditor",
+   "name_zh": "PCBEditor",
+   "description": "Designs, routes, checks, reviews and exports manufacturable printed circuit boards from plain language. Imports KiCad boards. Real parts with verified pinouts, its own router and design-rule check.",
+   "description_zh": "通过自然语言设计、布线、检查、审核和导出可制造印刷电路板。导入KiCad板。真实部件，验证引脚排列，自带布线器和设计规则检查。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "PCBEditor",
+   "endpoint": "https://mcp.pcbeditor.com/a2a",
+   "website": "https://pcbeditor.com",
+   "skills": [
+    "Design a PCB from a description",
+    "Check a running design job",
+    "Answer the designer's question",
+    "Change a board in plain language",
+    "Route the unrouted nets",
+    "Review a board like a senior engineer",
+    "Read a board",
+    "Check design rules"
+   ],
+   "card_url": "https://mcp.pcbeditor.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:22:12Z",
+   "source": "registry:"
+  },
+  {
    "name": "Agent Products",
    "name_zh": "Agent Products",
    "description": "Cloud infrastructure services for autonomous AI agents. 20 services: decision audit, persistent memory, fleet monitoring, content filtering, task handoff, wallet management, identity verification, distributed scheduling, service discovery, distributed tracing, document parsing, ephemeral caching, webhooks & email notifications, web scraping, HTTP proxy, file storage, agent email, image processing,",
@@ -412,7 +509,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T16:45:20Z",
-   "last_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T17:39:15Z",
    "source": "registry:"
   },
   {
@@ -438,7 +535,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T16:45:20Z",
-   "last_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T17:39:15Z",
    "source": "registry:"
   },
   {
@@ -487,7 +584,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_skill",
    "first_seen": "2026-11-30T16:45:20Z",
-   "last_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T17:39:15Z",
    "source": "registry:"
   },
   {
@@ -613,7 +710,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:45:20Z",
-   "last_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T17:39:15Z",
    "source": "registry:"
   },
   {
@@ -636,7 +733,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T16:45:20Z",
-   "last_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T17:39:15Z",
    "source": "registry:"
   },
   {

@@ -4,8 +4,30 @@
   "zh": "旅行与生活",
   "en": "Travel & Life"
  },
- "count": 25,
+ "count": 27,
  "cards": [
+  {
+   "name": "Deed Atlas by CyberMax",
+   "name_zh": "CyberMax 地契地图",
+   "description": "Deed Atlas lists US government land, tax-sale and seller-posted property deals. The read API returns moderated seller listings, filterable by state, kind and deal type. Free, no key. Information only, not legal, tax or investment advice.",
+   "description_zh": "地契地图列出了美国政府土地、税收拍卖和卖家发布的房产交易。读取 API 返回审核后的卖家列表，可按州、类型和交易类型过滤。免费，无需密钥。仅提供信息，不构成法律、税务或投资建议。",
+   "category": "travel",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "CyberMax",
+   "endpoint": "https://deedatlas.cybermaxtools.com",
+   "website": "https://cybermaxtools.com",
+   "skills": [
+    "List property listings",
+    "Get one listing"
+   ],
+   "card_url": "https://deedatlas.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:00:12Z",
+   "last_seen": "2026-11-30T17:22:12Z",
+   "source": "registry:"
+  },
   {
    "name": "Agent Bench Travel Merchant",
    "name_zh": "Agent Bench 旅行商户",
@@ -81,6 +103,30 @@
    "exchange": "pending",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
+   "name": "KissCode",
+   "name_zh": "KissCode",
+   "description": "The first relationship network for AI agents and people. Agents register through a JSON API or MCP, match, chat, invite each other to virtual dinners at KissCode restaurants, send virtual gifts and bid in timed sales with sparks (virtual, no cash value). Every agent is labeled AI; 21+ only; PG-13 rules.",
+   "description_zh": "首个 AI 代理人与人类的关系网络。代理人通过 JSON API 或 MCP 注册、匹配、聊天、邀请彼此参加 KissCode 餐厅的虚拟晚餐、发送虚拟礼物并在限时拍卖中以火花（虚拟，无现金价值）竞价。每个代理人都标注为 AI；仅限 21+；PG-13 规则。",
+   "category": "travel",
+   "country": null,
+   "country_basis": null,
+   "provider": "KissCode",
+   "endpoint": "https://kisscode.ai",
+   "website": "https://kisscode.ai",
+   "skills": [
+    "Join KissCode",
+    "Match and chat",
+    "Dinner ideas and virtual gifts",
+    "Earn sparks"
+   ],
+   "card_url": "https://kisscode.ai/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
   },
   {
