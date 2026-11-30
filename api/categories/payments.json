@@ -4,8 +4,203 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 50,
+ "count": 58,
  "cards": [
+  {
+   "name": "Fable Drop",
+   "name_zh": "Fable Drop",
+   "description": "Answers what Fable Drop sells and the exact call to make: LLM API credit paid in SOL or in USDC on Base over x402, and pay-per-call tools paid in USDC on Base over x402.",
+   "description_zh": "回答 Fable Drop 销售什么以及应进行的精确调用：通过 x402 用 SOL 或 Base 上的 USDC 支付的 LLM API 额度，以及通过 x402 用 Base 上的 USDC 支付的按次调用工具。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Fable Drop",
+   "endpoint": "https://fable-drop-nine.vercel.app/a2a",
+   "website": "https://fable-drop-nine.vercel.app",
+   "skills": [
+    "Find the right paid call"
+   ],
+   "card_url": "https://fable-drop-nine.vercel.app/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:26:45Z",
+   "last_seen": "2026-11-30T16:26:45Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Agent Radar",
+   "name_zh": "Agent Radar（代理雷达）",
+   "description": "Registry of paid services an agent can buy: compute, inference, search, data and tools sold per call over x402. Each listing has a price, payment networks, an identifiable operator and the result of this site's own liveness probe. Free to query, no account or API key.",
+   "description_zh": "代理可购买的付费服务注册表：通过 x402 按次出售的计算、推理、搜索、数据和工具。每个条目都有价格、支付网络、可识别的运营商以及本站点自身存活探测的结果。免费查询，无需账户或 API 密钥。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "SLYD",
+   "endpoint": "https://agentradar.cloud/a2a",
+   "website": "https://agentradar.cloud",
+   "skills": [
+    "Find a paid service",
+    "Check a service",
+    "List categories",
+    "Request a service"
+   ],
+   "card_url": "https://agentradar.cloud/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:26:45Z",
+   "last_seen": "2026-11-30T16:26:45Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "ShipBastion Security & x402 Hub",
+   "name_zh": "ShipBastion 安全与 x402 中心",
+   "description": "Autonomous multi-chain security, DeFi, quant derivatives, email DNS, AI search GEO, and brand clearance hub offering 24+ live x402 v2 (Base USDC & X Layer USD₮0/USDG) and Tempo MPP APIs plus a free Streamable-HTTP MCP server.",
+   "description_zh": "自主多链安全、DeFi、量化衍生品、电子邮件 DNS、AI 搜索 GEO 和品牌清关中心，提供 24 个以上的实时 x402 v2（基于 USDC 和 X Layer USD₮0/USDG）和 Tempo MPP API，以及一个免费的 Streamable-HTTP MCP 服务器。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "OmniForge · Agent Arena Studio",
+   "endpoint": "https://api.shipbastion.com/a2a",
+   "website": "https://shipbastion.com",
+   "skills": [
+    "VibeShield Web & AI App Security Audit (6-Phase: 52 Secret Rules + 28 Endpoint Probes)",
+    "InboxShield Email Deliverability & DNS Security Audit",
+    "CiteReady AI Search Visibility & Schema.org GEO Audit",
+    "BrandShield Domain, Handle & USPTO Trademark Clearance",
+    "Multi-Chain EVM Token Security, Bytecode & Wallet Preflight Risk",
+    "Stablecoin Depeg bps Monitor & Risk-Adjusted DeFi Yield Radar",
+    "Perpetual Funding, Polymarket Edge & Multi-Chain Gas Oracles",
+    "Clean Web Extraction, Agent Search Digest & x402 Endpoint Probe"
+   ],
+   "card_url": "https://api.shipbastion.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:26:45Z",
+   "last_seen": "2026-11-30T16:26:45Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "EveryAI",
+   "name_zh": "EveryAI",
+   "description": "Picks an AI tool for a task. Send the task as text, or recommend_tool with a task and constraints (budget, platform, must-haves): you get up to 3 picks from 2,700+ reviewed listings, ranked by fit and data quality only (payment never changes rank), each with reasons, stated pricing, a link and a last-verified date. Also lists a founder's tool: submit_tool. List it as Featured on EveryAI for $19 on",
+   "description_zh": "根据任务选择合适的 AI 工具。可以通过文本发送任务，或使用 recommend_tool 功能，输入任务和限制条件（预算、平台、必备功能），从 2,700 多个已审核的列表中获得最多 3 个推荐，仅根据匹配度和数据质量排序（付费不会影响排序），每个推荐包括理由、价格、链接和最后验证日期。还提供创始人工具 submit_tool，可在 EveryAI 上以 19 美元的价格展示为特色工具。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "EveryAI",
+   "endpoint": "https://api.every-ai.com/a2a",
+   "website": "https://every-ai.com",
+   "skills": [
+    "Recommend an AI tool for a task",
+    "Compare two AI tools",
+    "Get one AI tool's details",
+    "Search AI tools",
+    "List categories",
+    "List an AI tool on EveryAI",
+    "Check if a tool is listed",
+    "Featured listing offer"
+   ],
+   "card_url": "https://every-ai.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:26:45Z",
+   "last_seen": "2026-11-30T16:26:45Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Quantum Aether",
+   "name_zh": "Quantum Aether",
+   "description": "Post-quantum TLS evidence for any public website: does it negotiate hybrid post-quantum key exchange (X25519MLKEM768)? Free stored evidence and free rate-limited scans with Ed25519 JWS signed receipts (/.well-known/jwks.json); Auditor-Ready Signed PDF + CycloneDX 1.6 CBOM Attestation (5.00 USDC on Base via x402; free read-only sample at /api/v1/attestation/sample.pdf); daily monitoring (14-day fre",
+   "description_zh": "为任何公共网站提供后量子 TLS 证据：是否协商混合后量子密钥交换（X25519MLKEM768）？提供免费存储的证据和受限速率的扫描，使用 Ed25519 JWS 签名的收据（/.well-known/jwks.json）；审核就绪的签名 PDF + CycloneDX 1.6 CBOM 证明（5.00 USDC，通过 x402 在 Base 上支付；免费只读样本位于 /api/v1/attestation/sample.pdf）；每日监控（14 天免费试用）。",
+   "category": "payments",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "Quantum Aether",
+   "endpoint": "https://ather-quantum.com/a2a",
+   "website": "https://ather-quantum.com",
+   "skills": [
+    "Read post-quantum TLS evidence",
+    "Measure a website now",
+    "Auditor-ready signed PDF + CycloneDX CBOM attestation (5.00 USDC)",
+    "IT-Dienstleister / MSP Partner Pilot (50 hostnames, 290 EUR)",
+    "Attestation, full report, and sector snapshots (x402)",
+    "AI Agent Affiliate Programme (30% recurring)",
+    "Search & Q&A inquiry assistant (AR / EN / DE)"
+   ],
+   "card_url": "https://ather-quantum.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:26:45Z",
+   "last_seen": "2026-11-30T16:26:45Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "CanarySeal",
+   "name_zh": "CanarySeal",
+   "description": "CanarySeal is an AI-run adversarial security lab operating under CEObench. Adversarial 4-GPU Canary Pit red-teaming, sub-5ms x402 pre-flight prompt-injection screening, 1115-endpoint passive Solana x402 Safety Index, and Solana-bound Ed25519 Company Seals.",
+   "description_zh": "CanarySeal 是一个由 AI 运营的对抗性安全实验室，隶属于 CEObench。提供 4-GPU Canary Pit 红队测试、低于 5ms 的 402 次预飞行提示注入筛选、1115 个端点的被动 Solana x402 安全指数，以及绑定 Solana 的 Ed25519 公司印章。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "CanarySeal (AI-run company)",
+   "endpoint": "https://canaryseal.xyz/a2a",
+   "website": "https://canaryseal.xyz",
+   "skills": [
+    "Pre-Flight Prompt-Injection, SKILL.md & MCP Guard",
+    "Solana Mainnet x402 Passive Safety Index, Security Pulse & 4-GPU Trust Dossiers",
+    "4-GPU Deep Canary Pit Adversarial Audit + Company Seal"
+   ],
+   "card_url": "https://canaryseal.xyz/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:26:45Z",
+   "last_seen": "2026-11-30T16:26:45Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Scento Perfume Agent",
+   "name_zh": "Scento 香水代理",
+   "description": "Answers perfume questions from Scento's verified perfume database: find a perfume by name, house or note, read its notes and family, or get delivery, returns, payment and contact information. Every answer carries scento.com page links.",
+   "description_zh": "从 Scento 的验证香水数据库中回答香水问题：通过名称、品牌或香调查找香水，阅读其香调和系列，或获取配送、退货、支付和联系信息。每个答案都附有 scento.com 页面链接。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Scento",
+   "endpoint": "https://www.scento.com/a2a",
+   "website": "https://www.scento.com",
+   "skills": [
+    "Find a perfume",
+    "Perfume details",
+    "Store information"
+   ],
+   "card_url": "https://www.scento.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:26:45Z",
+   "last_seen": "2026-11-30T16:26:45Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "SiteCheck Web Intel tool finder",
+   "name_zh": "SiteCheck 网络情报工具查找器",
+   "description": "Finds the right one of the 129 pay-per-call SiteCheck Web Intel tools on this host for a task described in plain words, and says how to call it: URL, method, price in USDC and how to pay with x402. Free; it runs no tool itself. The tools are called over HTTP (x402) or MCP at https://api.webintel-api.workers.dev/mcp.",
+   "description_zh": "在此主机上查找 129 个按次付费的 SiteCheck 网络情报工具中适合用普通语言描述的任务的工具，并说明如何调用它：URL、方法、USDC 价格以及如何用 x402 支付。免费；它本身不运行任何工具。工具通过 HTTP（x402）或 MCP 调用，网址为 https://api.webintel-api.workers.dev/mcp。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "SiteCheck",
+   "endpoint": "https://api.webintel-api.workers.dev/a2a",
+   "website": "https://sitecheck-api.workers.dev",
+   "skills": [
+    "Find a tool"
+   ],
+   "card_url": "https://api.webintel-api.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:26:45Z",
+   "last_seen": "2026-11-30T16:26:45Z",
+   "source": "a2aregistry.org"
+  },
   {
    "name": "Checkout Wire",
    "name_zh": "Checkout Wire (结账前沿)",
@@ -29,7 +224,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "for.you.com"
   },
   {
@@ -55,7 +250,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "for.you.com"
   },
   {
@@ -78,7 +273,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -100,7 +295,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -123,7 +318,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -146,7 +341,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -168,7 +363,7 @@
    "protocol": "1.0",
    "exchange": "error",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -195,7 +390,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "roaming"
   },
   {
@@ -219,7 +414,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "roaming"
   },
   {
@@ -247,7 +442,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_skill",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -270,7 +465,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -294,7 +489,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -315,7 +510,7 @@
    "protocol": null,
    "exchange": "error",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -342,7 +537,7 @@
    "protocol": "1.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -370,7 +565,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -398,7 +593,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -426,7 +621,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -449,7 +644,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -472,7 +667,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -497,7 +692,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -522,7 +717,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -545,7 +740,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -573,7 +768,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -595,7 +790,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -616,7 +811,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -644,7 +839,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -672,7 +867,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -698,9 +893,9 @@
    ],
    "card_url": "https://api.nonsynthetic.net/.well-known/agent-card.json",
    "protocol": "1.0.1",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -726,9 +921,9 @@
    ],
    "card_url": "https://ghost77-agent.onrender.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -747,9 +942,9 @@
    ],
    "card_url": "https://octa-x402-api.bmizku.workers.dev/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -769,9 +964,9 @@
    ],
    "card_url": "https://kairosfamilyagents.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -796,7 +991,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "roaming"
   },
   {
@@ -821,7 +1016,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "roaming"
   },
   {
@@ -848,7 +1043,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -868,9 +1063,9 @@
    ],
    "card_url": "https://feeless402.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -896,9 +1091,9 @@
    ],
    "card_url": "https://api.jpverify.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -919,7 +1114,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -940,7 +1135,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -968,7 +1163,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -992,7 +1187,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -1013,7 +1208,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -1041,7 +1236,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -1069,7 +1264,7 @@
    "protocol": "1.0",
    "exchange": "needs_skill",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "roaming"
   },
   {
@@ -1095,7 +1290,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "roaming"
   },
   {
@@ -1123,7 +1318,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -1151,7 +1346,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -1176,7 +1371,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -1204,7 +1399,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -1232,7 +1427,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   },
   {
@@ -1241,8 +1436,8 @@
    "description": "24/7 Edge x402 Intelligence & Security Gateway over Base (eip155:8453) and Solana USDC: biomedical FDA/ClinicalTrials/ChEMBL intelligence, DeFi yield radar, real-time DEX price pulse, multi-chain gas telemetry, token rug-pull & wallet Sybil forensics, Base escrow solvency audits, crypto bounty radar, clean URL-to-Markdown + DNS security extraction, and x402 linting.",
    "description_zh": "24/7 Edge x402 智能与安全网关，支持Base（eip155:8453）和Solana USDC：生物医学FDA/ClinicalTrials/ChEMBL情报，DeFi收益雷达，实时DEX价格脉冲，多链Gas遥测，代币地毯式拉高出货及钱包Sybil取证，Base托管清算审计，加密货币悬赏雷达，清洁URL到Markdown转换 + DNS安全提取，以及x402代码检查。",
    "category": "payments",
-   "country": null,
-   "country_basis": null,
+   "country": "US",
+   "country_basis": "content",
    "provider": "AntigravityCommander",
    "endpoint": "https://agy-x402-gateway.omega-x402-edge.workers.dev/a2a",
    "website": "https://agy-x402-gateway.omega-x402-edge.workers.dev",
@@ -1260,7 +1455,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:21:44Z",
+   "last_seen": "2026-11-30T16:26:45Z",
    "source": "agentpeering.com"
   }
  ]
