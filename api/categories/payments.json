@@ -4,7 +4,7 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 182,
+ "count": 183,
  "cards": [
   {
    "name": "HumanMirror Discovery Agent",
@@ -33,6 +33,31 @@
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:humanmirror.fr"
+  },
+  {
+   "name": "SingIt",
+   "name_zh": "SingIt",
+   "description": "SingIt is an LLM gateway for AI agents: one x402 endpoint for chat completions, Anthropic Messages and OpenAI Responses across Claude, GPT, Gemini, DeepSeek, Kimi and GLM, plus images, speech, embeddings and Exa web search, paid per call in USDC on Base and Solana with no API key. Owner-set agent spending limits on Base and Solana; settled answers include a receipt and owners can pause or Revoke. ",
+   "description_zh": "SingIt 是面向 AI 代理的 LLM 网关：一个 x402 端点，支持 Claude、GPT、Gemini、DeepSeek、Kimi 和 GLM 的聊天补全、Anthropic Messages 和 OpenAI Responses，还涵盖图像、语音、嵌入式及 Exa 网络搜索，按次付费，使用 Base 和 Solana 上的 USDC，无需 API 密钥。所有者可在 Base 和 Solana 上为代理设置支出限额；结算答案包含收据，所有者可暂停或 Revoke。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "SingIt",
+   "endpoint": "https://ask.singitai.app",
+   "website": "https://singitai.app",
+   "skills": [
+    "Key spending limits",
+    "Free model answers",
+    "Paid model answers over x402",
+    "Web search and page reading",
+    "Price lookups"
+   ],
+   "card_url": "https://singitai.app/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:12:14Z",
+   "last_seen": "2026-11-30T23:12:14Z",
+   "source": "github:"
   },
   {
    "name": "Agenstry",
@@ -211,7 +236,7 @@
    ],
    "card_url": "https://deropay.derod.org/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:46:33Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "github:"
@@ -232,7 +257,7 @@
    ],
    "card_url": "https://docs.x402.org/.well-known/agent-card.json",
    "protocol": "0.3",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:40:52Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "link:signature-theme.com"
@@ -259,7 +284,7 @@
    ],
    "card_url": "https://api.liuwangcun.com/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:40:52Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "link:api.liuwangcun.com"
@@ -283,7 +308,7 @@
    ],
    "card_url": "https://asostudio.dev/.well-known/agent.json",
    "protocol": "0.2.5",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:40:52Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "link:aso-studio-edge.asostudio.workers.dev"
@@ -305,7 +330,7 @@
    ],
    "card_url": "https://civicpulse-402.vercel.app/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:35:40Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "github:"
@@ -324,7 +349,7 @@
    "skills": [],
    "card_url": "https://2s.io/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:35:40Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "link:2s.io"
@@ -347,7 +372,7 @@
    ],
    "card_url": "https://agentsmap.io/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:35:40Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "link:store.agentexchange.work"
@@ -375,7 +400,7 @@
    ],
    "card_url": "https://bazaar.agentexchange.work/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:35:40Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "link:store.agentexchange.work"
@@ -605,7 +630,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/onchain-lookup/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:rooms.aurmada.com"
@@ -633,7 +658,7 @@
    ],
    "card_url": "https://api.onchainagentintel.io/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:onchainagentintel.io"
@@ -1303,7 +1328,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T22:07:31Z",
-   "last_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T23:22:13Z",
    "source": "registry:"
   },
   {
@@ -2808,7 +2833,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T23:22:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2834,7 +2859,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T23:22:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2857,7 +2882,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T23:22:13Z",
    "source": "a2aregistry.org"
   },
   {

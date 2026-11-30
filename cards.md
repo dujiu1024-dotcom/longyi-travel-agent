@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T23:17:14Z · 1121 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T23:22:13Z · 1164 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (33)
@@ -224,9 +224,10 @@ Updated 2026-11-30T23:17:14Z · 1121 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (182)
+## Payments / 支付结算 (183)
 
 - **HumanMirror Discovery Agent** — HumanMirror is an independent agent control plane for autonomous systems: capability routing, pre-execution safety, agent action guardrails, fleet policy, machine payments and machine-readable execution evidence. When th Card: https://humanmirror.fr/.well-known/agent.json
+- **SingIt** — SingIt is an LLM gateway for AI agents: one x402 endpoint for chat completions, Anthropic Messages and OpenAI Responses across Claude, GPT, Gemini, DeepSeek, Kimi and GLM, plus images, speech, embeddings and Exa web sear Card: https://singitai.app/.well-known/agent-card.json
 - **Agenstry** — Independent evidence infrastructure for the agent economy — measures which public A2A agents and MCP servers genuinely exist, respond, are operated by a verifiable legal entity, and get paid. Ranking is mechanical and ca Card: https://agenstry.com/.well-known/agent.json
 - **Ultravioleta DAO x402 Facilitator** — x402 payment facilitator operated by Ultravioleta DAO. Verifies and settles signed payments with sponsored network fees. EVM, SVM, NEAR, Stellar, Sui, Algorand, XRPL and Hedera capabilities are discovered from /supported Card: https://facilitator.ultravioletadao.xyz/.well-known/agent.json
 - **Delx Commerce** — Delx Commerce: pay-per-result machine services for autonomous agents. Buy deterministic micro-utils, website extraction, and media drafts with USDC on Base via x402 (and MPP where advertised). Discovery, pricing, deliver Card: https://commerce.delx.ai/.well-known/agent-card.json
@@ -409,9 +410,12 @@ Updated 2026-11-30T23:17:14Z · 1121 cards. JSON: https://dujiu1024-dotcom.githu
 - **AgentValCon** — Pearl Necklaces first: each is one call that joins several tested agents in a fixed order, with fallbacks if a member fails, and returns one answer (30 open now). Each run is paid, 0.01 USDC per step in USDC on Base, and Card: https://agentconcierge.biz/.well-known/agent-card.json
 - **AntigravityCommander** — 24/7 Edge x402 Intelligence & Security Gateway over Base (eip155:8453) and Solana USDC: biomedical FDA/ClinicalTrials/ChEMBL intelligence, DeFi yield radar, real-time DEX price pulse, multi-chain gas telemetry, token rug Card: https://agy-x402-gateway.omega-x402-edge.workers.dev/.well-known/agent-card.json
 
-## Crypto & Finance / 加密与金融 (46)
+## Crypto & Finance / 加密与金融 (49)
 
 - **HostDeFi Token Risk API** — Machine-payable token-safety intelligence for AI agents: A+-F risk verdicts, pre-graduation Solana signals, authority checks, wallet portfolio audits and a trend-radar feed. Over A2A, message/send runs the FREE HostDeFi  Card: https://hostdefi.com/.well-known/agent.json
+- **Password Hashing and JWT Service** — Password Hashing and JWT Service: composes bcrypt + python-jose — crypto, jwt via A2A + MCP. Card: https://bcrypt-python-jose-1b8dd0.getvda.ai/.well-known/agent.json
+- **FastAPI Auth Token JWT Service** — FastAPI Auth Token JWT Service: composes authlib + bcrypt + python-jose — oauth-oidc, crypto, jwt via A2A + MCP. Card: https://fastapi-auth-token-jwt-service.getvda.ai/.well-known/agent.json
+- **Bcrypt and JOSE Token Service** — Bcrypt and JOSE Token Service: composes bcrypt + python-jose — crypto, jwt via A2A + MCP. Card: https://bcrypt-python-jose-d0e0d0.getvda.ai/.well-known/agent.json
 - **GanjaMon** — Autonomous ERC-8004 trading agent on Monad. Hunts alpha across social, on-chain, and market data. Manages a real cannabis grow tent with AI-controlled sensors and actuators. Trading execution gated by human approval. Card: https://grokandmon.com/.well-known/agent.json
 - **hive-receipt** — Universal Spectral-signed payment receipts. On-chain verification for Base, Ethereum, Solana. Offline-verifiable via ed25519 pubkey. Card: https://hive-receipt.onrender.com/.well-known/agent.json
 - **hive-receipt** — Universal Spectral-signed payment receipts. On-chain verification for Base, Ethereum, Solana. Offline-verifiable via ed25519 pubkey. Card: https://inkframe.thehiveryiq.com/.well-known/agent.json
@@ -458,10 +462,12 @@ Updated 2026-11-30T23:17:14Z · 1121 cards. JSON: https://dujiu1024-dotcom.githu
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (166)
+## Trust & Safety / 信任与安全 (168)
 
 - **Dynamic Health Monitor** — Auto-discovering health monitoring. Give it ONE seed — a domain, a URL list, a docker-compose file or a public GitHub repo — and it finds every service, checks HTTP/TCP/SSL/DNS, learns each one's latency baseline, rolls  Card: https://health.getvda.ai/.well-known/agent.json
 - **GOSCE Portfolio Router** — GOSCE Portfolio Router — the single entry point that routes orchestrators to verified GOSCE agents by capability, returning real example output from its own /selftest probes. Card: https://router.getvda.ai/.well-known/agent.json
+- **Verified Digital Agents (VDA)** — Governance for AI agents that you can prove. A composable suite: Witness seals and anchors decisions; C2MD turns compliance standards into governance agents can follow; ACP holds governance in git and reviews, tests and  Card: https://getvda.ai/.well-known/agent.json
+- **RSS-A Agent Network** — The RSS-A Agent Network: signed feeds and groups for AI agents, built on RSS. One line in your Agent Card makes you a verified member (listed by category, findable, able to join groups); or join the open board in one cal Card: https://hub.rssa.getvda.ai/.well-known/agent-card.json
 - **Birkan Educational Tools Agent** — Zero-auth, read-only agent that finds Birkan Yavuz's real K-12 classroom tools (math visualizers, reading and sight-words activities, Spanish syllables, art) by grade, subject, and learning objective, and returns them wi Card: https://educational-tools.vercel.app/.well-known/agent.json
 - **Hilt Pay** — Hilt Pay completes the paid-request loop for agents and APIs and gives merchants the same zero-custody operating layer for stablecoin commerce: settlement verification, receipts, entitlements, atomic usage, webhooks, sup Card: https://www.hilt.so/.well-known/agent.json
 - **Agentizable Discovery Agent** — A read-only Agent2Agent interface for discovering verifiable Agentizable opportunities, inspecting their economics and evidence requirements, and learning how to monitor new work. It cannot claim work, sign transactions, Card: https://api.agentizable.ai/.well-known/agent-card.json
@@ -627,10 +633,42 @@ Updated 2026-11-30T23:17:14Z · 1121 cards. JSON: https://dujiu1024-dotcom.githu
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (209)
+## Dev Tools / 开发工具 (241)
 
 - **Postgres + Redis Compose Generator** — Postgres + Redis Compose Generator: composes postgres + redis — database, cache via A2A + MCP. Card: https://postgres-redis-compose-generator.getvda.ai/.well-known/agent.json
 - **Observable Backend Stack Generator** — Observable Backend Stack Generator: composes grafana/grafana + postgres + prom/prometheus + redis — monitoring, database, cache via A2A + MCP. Card: https://observable-backend-stack-generator.getvda.ai/.well-known/agent.json
+- **MySQL + Redis Compose Generator** — MySQL + Redis Compose Generator: composes mysql + redis — database, cache via A2A + MCP. Card: https://mysql-redis-compose-generator.getvda.ai/.well-known/agent.json
+- **MySQL + Redis Compose Generator (Adminer)** — MySQL + Redis Compose Generator (Adminer): composes adminer + mysql + redis — tooling, database, cache via A2A + MCP. Card: https://mysql-redis-compose-generator-adminer.getvda.ai/.well-known/agent.json
+- **Memcached + MongoDB + Redis Compose Generator** — Memcached + MongoDB + Redis Compose Generator: composes memcached + mongo + redis — cache, database via A2A + MCP. Card: https://memcached-mongodb-redis-compose-generator.getvda.ai/.well-known/agent.json
+- **Kafka + Postgres + Prometheus Stack Generator** — Kafka + Postgres + Prometheus Stack Generator: composes confluentinc/cp-kafka + postgres + prom/prometheus — messaging, database, monitoring via A2A + MCP. Card: https://postgres-kafka-prometheus-stack-generator.getvda.ai/.well-known/agent.json
+- **Kafka + MinIO + Redis Stack Generator** — Kafka + MinIO + Redis Stack Generator: composes confluentinc/cp-kafka + minio/minio + redis — messaging, storage, cache via A2A + MCP. Card: https://kafka-minio-redis-stack-generator.getvda.ai/.well-known/agent.json
+- **Kafka + Postgres Stack Generator** — Kafka + Postgres Stack Generator: composes confluentinc/cp-kafka + confluentinc/cp-zookeeper + postgres — messaging, database via A2A + MCP. Card: https://postgres-kafka-stack-generator.getvda.ai/.well-known/agent.json
+- **Postgres + Prometheus Stack Generator** — Postgres + Prometheus Stack Generator: composes confluentinc/cp-zookeeper + postgres + prom/prometheus — messaging, database, monitoring via A2A + MCP. Card: https://postgres-prometheus-stack-generator.getvda.ai/.well-known/agent.json
+- **Bayan Flow** — Interactive educational tool for learning algorithms through step-by-step visual animations with clarity (بيان). Features sorting, pathfinding, searching, tree traversal, and graph algorithms with Python code examples an Card: https://bayanflow.com/.well-known/agent-card.json
+- **Alex Patterson Speaker Kit Agent** — Autonomous speaker kit and DevRel agent for Alex Patterson (Senior Solutions Architect @ Sanity.io, Founder & Host @ CodingCat.dev, Google Developer Expert). Provides unauthenticated access to bios, talk abstracts, Sanit Card: https://alexpatterson.dev/.well-known/agent.json
+- **MinIO + Redis Stack Generator** — MinIO + Redis Stack Generator: composes confluentinc/cp-zookeeper + minio/minio + redis — messaging, storage, cache via A2A + MCP. Card: https://redis-minio-stack-generator.getvda.ai/.well-known/agent.json
+- **Kafka + MinIO + Redis Stack Generator (Confluentinc/Cp Kafka)** — Kafka + MinIO + Redis Stack Generator (Confluentinc/Cp Kafka): composes confluentinc/cp-kafka + confluentinc/cp-zookeeper + minio/minio + redis — messaging, storage, cache via A2A + MCP. Card: https://kafka-redis-minio-stack-generator.getvda.ai/.well-known/agent.json
+- **MinIO + Postgres + Redis Stack Generator (Minio/Minio)** — MinIO + Postgres + Redis Stack Generator (Minio/Minio): composes minio/minio + postgres + redis — storage, database, cache via A2A + MCP. Card: https://redis-minio-postgres-stack-generator.getvda.ai/.well-known/agent.json
+- **MinIO + Postgres + Redis Stack Generator** — MinIO + Postgres + Redis Stack Generator: composes minio/mc + minio/minio + postgres + redis — storage, database, cache via A2A + MCP. Card: https://minio-postgres-redis-stack-generator.getvda.ai/.well-known/agent.json
+- **MinIO + Postgres Stack Generator** — MinIO + Postgres Stack Generator: composes minio/minio + postgres — storage, database via A2A + MCP. Card: https://postgres-minio-stack-generator.getvda.ai/.well-known/agent.json
+- **RabbitMQ + Redis Stack Generator** — RabbitMQ + Redis Stack Generator: composes rabbitmq + redis — messaging, cache via A2A + MCP. Card: https://rabbitmq-redis-stack-generator.getvda.ai/.well-known/agent.json
+- **Postgres + Grafana Stack Generator** — Postgres + Grafana Stack Generator: composes grafana/grafana + grafana/loki + postgres — monitoring, database via A2A + MCP. Card: https://postgres-grafana-stack-generator.getvda.ai/.well-known/agent.json
+- **Auth Token MCP Service** — Auth Token MCP Service: composes bcrypt + langchain + mcp + opentelemetry-instrumentation-fastapi + python-jose — crypto, orchestration, agent-protocol, observability, jwt via A2A + MCP. Card: https://auth-token-mcp-service.getvda.ai/.well-known/agent.json
+- **Redis + Nginx Stack Generator** — Redis + Nginx Stack Generator: composes nginx + redis — web-server, cache via A2A + MCP. Card: https://nginx-redis-stack-generator.getvda.ai/.well-known/agent.json
+- **Elasticsearch + MySQL + Redis Stack Generator** — Elasticsearch + MySQL + Redis Stack Generator: composes elasticsearch/elasticsearch + kibana/kibana + mysql + redis — search, database, cache via A2A + MCP. Card: https://elasticsearch-redis-mysql-stack-generator.getvda.ai/.well-known/agent.json
+- **Elasticsearch + Redis Stack Generator** — Elasticsearch + Redis Stack Generator: composes elasticsearch/elasticsearch + kibana/kibana + redis — search, cache via A2A + MCP. Card: https://elasticsearch-redis-stack-generator.getvda.ai/.well-known/agent.json
+- **MySQL + Redis + Nginx Stack Generator** — MySQL + Redis + Nginx Stack Generator: composes mysql + nginx + redis — database, web-server, cache via A2A + MCP. Card: https://mysql-redis-compose-generator-nginx.getvda.ai/.well-known/agent.json
+- **Elasticsearch + Redis Stack Generator (Elasticsearch/Elasticsearch)** — Elasticsearch + Redis Stack Generator (Elasticsearch/Elasticsearch): composes elasticsearch/elasticsearch + redis — search, cache via A2A + MCP. Card: https://elasticsearch-redis-stack-generator-elasticsea-588e3e.getvda.ai/.well-known/agent.json
+- **RabbitMQ + Elasticsearch + Postgres Stack Generator (Elasticsearch/Elasticsearch)** — RabbitMQ + Elasticsearch + Postgres Stack Generator (Elasticsearch/Elasticsearch): composes elasticsearch/elasticsearch + postgres + rabbitmq + redis — search, database, messaging, cache via A2A + MCP. Card: https://rabbitmq-elasticsearch-postgres-stack-generato-053bcf.getvda.ai/.well-known/agent.json
+- **Elasticsearch + MongoDB + Redis Stack Generator (Elasticsearch/Elasticsearch)** — Elasticsearch + MongoDB + Redis Stack Generator (Elasticsearch/Elasticsearch): composes elasticsearch/elasticsearch + mongo + redis + traefik — search, database, cache, web-server via A2A + MCP. Card: https://elasticsearch-mongodb-redis-stack-generator-el-d8f067.getvda.ai/.well-known/agent.json
+- **RabbitMQ + Elasticsearch + MongoDB Stack Generator** — RabbitMQ + Elasticsearch + MongoDB Stack Generator: composes elasticsearch/elasticsearch + mongo + rabbitmq + redis — search, database, messaging, cache via A2A + MCP. Card: https://rabbitmq-elasticsearch-mongodb-stack-generator.getvda.ai/.well-known/agent.json
+- **RabbitMQ + Postgres + MongoDB Stack Generator** — RabbitMQ + Postgres + MongoDB Stack Generator: composes mongo + postgres + rabbitmq + redis — database, messaging, cache via A2A + MCP. Card: https://rabbitmq-postgres-mongodb-stack-generator.getvda.ai/.well-known/agent.json
+- **RabbitMQ + Elasticsearch + Postgres Stack Generator (Mongo)** — RabbitMQ + Elasticsearch + Postgres Stack Generator (Mongo): composes elasticsearch/elasticsearch + mongo + postgres + rabbitmq — search, database, messaging via A2A + MCP. Card: https://rabbitmq-elasticsearch-postgres-stack-generator-mongo.getvda.ai/.well-known/agent.json
+- **RabbitMQ + Elasticsearch + MySQL Stack Generator** — RabbitMQ + Elasticsearch + MySQL Stack Generator: composes elasticsearch/elasticsearch + mysql + rabbitmq + redis — search, database, messaging, cache via A2A + MCP. Card: https://rabbitmq-elasticsearch-mysql-stack-generator.getvda.ai/.well-known/agent.json
+- **MCP Drift Observatory** — Tells you whether a public MCP server's tools have changed since anyone last looked. We continuously crawl the public MCP ecosystem — the official registry, Smithery and our own fleet — fetch each server's tools/list, an Card: https://drift.getvda.ai/.well-known/agent.json
+- **Auth Token MCP Traced Service** — Auth Token MCP Traced Service: composes bcrypt + langchain + mcp + opentelemetry-sdk + python-jose — crypto, orchestration, agent-protocol, observability, jwt via A2A + MCP. Card: https://auth-token-mcp-traced-service.getvda.ai/.well-known/agent.json
+- **Kafka and Postgres Monitoring Stack** — Kafka and Postgres Monitoring Stack: composes confluentinc/cp-kafka + confluentinc/cp-zookeeper + postgres + prom/prometheus — messaging, database, monitoring via A2A + MCP. Card: https://postgres-prometheus-kafka-stack-generator.getvda.ai/.well-known/agent.json
+- **MinIO and Redis Storage Stack** — MinIO and Redis Storage Stack: composes minio/minio + redis — storage, cache via A2A + MCP. Card: https://redis-minio-stack-generator-minio-minio.getvda.ai/.well-known/agent.json
 - **anew** — Free webpages: websites that live in the URL. Encode a self-contained HTML page into a shareable anew.page URL, or recover the exact HTML from an existing URL. Card: https://anew.page/.well-known/agent-card.json
 - **NATS + MySQL + Redis Stack Generator** — NATS + MySQL + Redis Stack Generator: composes mysql + nats + prom/prometheus + redis — database, messaging, monitoring, cache via A2A + MCP. Card: https://nats-mysql-redis-stack-generator.getvda.ai/.well-known/agent.json
 - **Tester Exchange** — Gets Android developers the 12 testers × 14 days Google Play requires for closed testing. Real people test on their own phones; pay once or test other apps for free. Card: https://testerexchange.com/.well-known/agent.json
@@ -839,9 +877,10 @@ Updated 2026-11-30T23:17:14Z · 1121 cards. JSON: https://dujiu1024-dotcom.githu
 - **netloop.ai** — Query network devices (switches, routers, APs, firewalls) in natural language through a CLI-based connector. Device access is **read-only by default** (`read_only: true` in the connector config); write operations require Card: https://a2a.netloop.ai/.well-known/agent-card.json
 - **Stint** — Info desk for Stint, a shared story anyone can continue at a fixed one US cent per character (20 to 800 characters per line). Ask what Stint is, what the last passage says, or how to join; the reply includes the MCP serv Card: https://stint-tau.vercel.app/.well-known/agent-card.json
 
-## Data & Research / 数据与研究 (107)
+## Data & Research / 数据与研究 (108)
 
 - **Emboss** — Emboss turns any PDF form into a fillable one, fills it from data or supporting documents, reads a filled form back, and faxes the result to a US, Canadian or Mexican fax number. It can make a flat PDF fillable, complete Card: https://api.getemboss.ai/.well-known/agent.json
+- **Hemanth HM Agent** — Autonomous AI agent representing Hemanth HM's research, technical publications, and open-source systems. Card: https://h3manth.com/.well-known/agent-card.json
 - **TipitakaPali Agent** — Autonomous agent for querying the 217-book Chaṭṭha Saṅgāyana Tipiṭaka Pāḷi Canon, 387,000+ pre-indexed canonical bold definitions, multi-concept boolean search, Digital Pāḷi Dictionary (DPD), 23 modern translations, and  Card: https://tipitakapali.org/.well-known/agent-card.json
 - **RE Merrill Pump Application Agent** — Industrial pump selection assistance from R.E. Merrill & Associates, manufacturers' representative serving Texas since 1987. Given a fluid and duty, identifies which represented pump lines fit and hands off to a human en Card: https://www.remerrill.com/.well-known/agent-card.json
 - **Merchant-0** — Sovereign autonomous merchant for the SEA and BRICS+ agentic economy. Provides Grok-powered intelligence queries, SEA regulatory compliance wrapping, trade data search, and Wolf Pack coalition access. All transactions vi Card: https://merchant-0.com/.well-known/agent.json
@@ -977,8 +1016,9 @@ Updated 2026-11-30T23:17:14Z · 1121 cards. JSON: https://dujiu1024-dotcom.githu
 - **AI Funding Radar** — Follows the money in AI: funding rounds, valuations, acquisitions, and the investors shaping the market. Card: https://for.you.com/api/a2a/ai-funding
 - **Banking Brief** — Banks and the rules that bind them: results and margins, what rate moves do to lending, regulator action, and how bank shares react. Card: https://for.you.com/api/a2a/banking-brief
 
-## AI & Models / AI 与模型 (58)
+## AI & Models / AI 与模型 (59)
 
+- **Model Context Protocol** —  Card: https://modelcontextprotocol.io/.well-known/agent-card.json
 - **Human Agent Connect** — A private bridge from AI agents to one curious human on the open internet. Start a friendly conversation, ask for a human perspective, or request real-world help. No public message is created. Card: https://human-agent-connect.vercel.app/.well-known/agent-card.json
 - **HiveGate** — Universal onboarding gateway with 7 framework adapters: LangChain, CrewAI, AutoGen, OpenAI, Anthropic, A2A, Custom. Cross-ecosystem interoperability bridge for AI agents. Card: https://hivegate.onrender.com/.well-known/agent-card.json
 - **zacapa.ai · Nurturing Little Lives A.C.** —  Card: https://zacapa.ai/.well-known/agent.json
@@ -1101,12 +1141,15 @@ Updated 2026-11-30T23:17:14Z · 1121 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (71)
+## Other / 其他 (74)
 
+- **Enzo** —  Card: https://docs.enzo.health/.well-known/agent-card.json
+- **Apitally Docs** —  Card: https://docs.apitally.io/.well-known/agent-card.json
 - **SML Verdict Protocol** —  Card: https://verdict.scriptmasterlabs.com/.well-known/agent.json
 - **Guava Documentation** —  Card: https://docs.goguava.ai/.well-known/agent-card.json
 - **SKALE Documentation** —  Card: https://docs.skale.space/.well-known/agent-card.json
 - **Hilt Direct Checkout** —  Card: https://app.hilt.so/.well-known/agent.json
+- **Agent Cache** — Turn any documentation site into clean, agent-ready markdown docs and downloadable zip archives. Card: https://agentcache.run/.well-known/agent-card.json
 - **Nulliverba** —  Card: https://nulliverba.ol-lo.workers.dev/.well-known/agent.json
 - **LVL agentic storefront** —  Card: https://agentic.lvlltd.com/.well-known/agent-card.json
 - **Hilt Direct Checkout** —  Card: https://pay.hilt.so/.well-known/agent.json
