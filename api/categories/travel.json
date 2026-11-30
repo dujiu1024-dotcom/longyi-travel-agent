@@ -4,8 +4,62 @@
   "zh": "旅行与生活",
   "en": "Travel & Life"
  },
- "count": 30,
+ "count": 32,
  "cards": [
+  {
+   "name": "Rafid Intelligence Network",
+   "name_zh": "Rafid Intelligence Network",
+   "description": "Rafid Agent API provides structured intelligence and paid APIs for AI agents across property, company and risk, supplier, finance, document, website, automotive, logistics, recruitment, trading, voice, video and business-planning workflows.",
+   "description_zh": "Rafid Agent API 为跨房地产、公司和风险、供应商、财务、文档、网站、汽车、物流、招聘、交易、语音、视频和业务规划工作流程的人工智能代理提供结构化智能和付费 API。",
+   "category": "travel",
+   "country": null,
+   "country_basis": null,
+   "provider": "Rafid",
+   "endpoint": "https://api.rafidsystem.com",
+   "website": "https://rafidsystem.com",
+   "skills": [
+    "analyze_wifi",
+    "company_due_diligence",
+    "company_risk_batch",
+    "oman_vendor_finder",
+    "due_diligence_oman_company",
+    "company_risk_report",
+    "analyze_oman_company",
+    "business_risk_score"
+   ],
+   "card_url": "https://api.rafidsystem.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:34:15Z",
+   "last_seen": "2026-11-30T17:34:15Z",
+   "source": "link:rafid-agent-api.vercel.app"
+  },
+  {
+   "name": "Travel Planning & Trip Intelligence",
+   "name_zh": "Travel Planning & Trip Intelligence",
+   "description": "Travel-decision intelligence for AI agents. Weather-aware planning, day-trip and weekend-getaway briefs, transit/mobility options, and real-time disruption signals around any destination. Pay-per-call in USDC on Base.",
+   "description_zh": "人工智能代理的旅行决策智能。天气感知规划、一日游和周末度假简报、交通/出行选项以及任何目的地周围的实时中断信号。 Base 上以 USDC 支付每次通话费用。",
+   "category": "travel",
+   "country": null,
+   "country_basis": null,
+   "provider": "ForgeMesh Labs",
+   "endpoint": "https://travel-agent.forgemesh.io",
+   "website": "https://forgemesh.io",
+   "skills": [
+    "day-trip-plan",
+    "weekend-getaway",
+    "weather-aware-plan",
+    "creator-experiences",
+    "transit-providers",
+    "travel-pulse"
+   ],
+   "card_url": "https://travel-agent.forgemesh.io/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:22:12Z",
+   "last_seen": "2026-11-30T17:22:12Z",
+   "source": "link:forgemesh.io"
+  },
   {
    "name": "Ghost's Food Services",
    "name_zh": "Ghost's Food Services",
@@ -196,7 +250,7 @@
    ],
    "card_url": "https://kisscode.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"

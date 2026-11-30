@@ -4,8 +4,63 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 207,
+ "count": 209,
  "cards": [
+  {
+   "name": "GAIP Integration & Protocol Agent",
+   "name_zh": "GAIP Integration & Protocol Agent",
+   "description": "Checks A2A, MCP and OpenAPI declarations and task-specific handshakes before delegated work, and keeps the Agent Observatory: a dated record of what agents and MCP servers published. It also compares supplier snapshots, watches suppliers for change and diagnoses failed calls (Supplier Watch and Integration Repair are part of it since 1 Oct 2026), and answers \"may my agent fetch this?\" from a site'",
+   "description_zh": "在委派工作之前检查 A2A、MCP 和 OpenAPI 声明以及特定于任务的握手，并保留代理观察站：代理和 MCP 服务器发布内容的最新记录。它还比较供应商快照，监视供应商的变更并诊断失败的调用（自 2026 年 10 月 1 日起，供应商监视和集成修复成为其中的一部分），并回答“我的代理可以获取此信息吗？”来自网站'",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "GAIP",
+   "endpoint": "https://www.gaipagents.com/a2a/integration-protocol",
+   "website": "https://www.gaipagents.com",
+   "skills": [
+    "Check Agent Conformance",
+    "Gaip Watch Register",
+    "Gaip Watch List",
+    "Gaip Watch Remove",
+    "Gaip Watch Events",
+    "Gaip Observatory Lookup",
+    "Gaip Manifest Changes",
+    "Gaip Observatory Capture"
+   ],
+   "card_url": "https://www.gaipagents.com/agents/integration-protocol/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:34:15Z",
+   "last_seen": "2026-11-30T17:34:15Z",
+   "source": "link:gaip-agent-to-art-prototype-production.up.railway.app"
+  },
+  {
+   "name": "Papertrade Yield (unofficial)",
+   "name_zh": "Papertrade Yield (unofficial)",
+   "description": "Read-only PAPER staking and yield data for Papertrade, exposed to agents through the MCP server at /mcp. It never signs, sends or moves funds. Unofficial, not affiliated with Papertrade.",
+   "description_zh": "Papertrade 的只读 PAPER 质押和收益数据，通过位于 /mcp 的 MCP 服务器向代理公开。它从不签署、发送或转移资金。非官方，不隶属于 Papertrade。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "nirholas",
+   "endpoint": "https://papertrade-yield.pages.dev/mcp",
+   "website": "https://github.com/nirholas",
+   "skills": [
+    "PAPER staking stats",
+    "Realized yield and implied APR",
+    "Hourly staking reward history",
+    "On-chain claims activity",
+    "Wallet stake and rewards",
+    "Projected staking rewards calculator",
+    "Plan a stake, unstake or claim (unsigned)"
+   ],
+   "card_url": "https://papertrade-yield.pages.dev/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:22:12Z",
+   "last_seen": "2026-11-30T17:22:12Z",
+   "source": "crawl:papertrade-sdk.pages.dev"
+  },
   {
    "name": "WEALTH",
    "name_zh": "WEALTH",
@@ -822,7 +877,7 @@
    ],
    "card_url": "https://depmoor.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
@@ -844,7 +899,7 @@
    ],
    "card_url": "https://scanmoor.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
@@ -870,7 +925,7 @@
    ],
    "card_url": "https://letsship.ai/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
@@ -892,7 +947,7 @@
    ],
    "card_url": "https://site.pianam.cn/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "registry:"
@@ -918,7 +973,7 @@
    ],
    "card_url": "https://www.kaicalls.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "registry:"
@@ -942,7 +997,7 @@
    ],
    "card_url": "https://tuncart.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "registry:"
@@ -970,7 +1025,7 @@
    ],
    "card_url": "https://tuncdoc.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "registry:"
@@ -998,7 +1053,7 @@
    ],
    "card_url": "https://api.app2email.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "registry:"

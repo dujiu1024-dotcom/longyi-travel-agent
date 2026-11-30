@@ -4,8 +4,32 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 98,
+ "count": 101,
  "cards": [
+  {
+   "name": "VideoDataAPI — YouTube Transcript, Subtitles, Search & Comments API",
+   "name_zh": "VideoDataAPI — YouTube Transcript, Subtitles, Search & Comments API",
+   "description": "Real-time YouTube video transcripts, auto-translated captions (?lang=), metadata, keyword search, channel feeds, and comments for AI agents and RAG pipelines. Includes 3,000 free trial credits ($0.30, no card required), non-expiring PAYG ($1.00/1K transcripts, $0.10/1K search/comments), and zero-signup x402 Base Mainnet USDC pay-per-call ($0.002/call on eip155:8453).",
+   "description_zh": "实时 YouTube 视频脚本、自动翻译字幕 (?lang=)、元数据、关键字搜索、频道提要以及 AI 代理和 RAG 管道的评论。包括 3,000 个免费试用积分（0.30 美元，无需银行卡）、永不过期的 PAYG（1.00 美元/1K 成绩单、0.10 美元/1K 搜索/评论）和零注册 x402 基础主网 USDC 按次付费（eip155:8453 上的每次调用 0.002 美元）。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "VideoDataAPI",
+   "endpoint": "https://videodataapi.com",
+   "website": "https://videodataapi.com",
+   "skills": [
+    "YouTube Timed Transcript & Auto-Translated Captions",
+    "YouTube Video Metadata & Engagement Stats",
+    "YouTube Keyword Search & Channel Video Feeds",
+    "YouTube Video Comments & Audience Sentiment Stream"
+   ],
+   "card_url": "https://api.videodataapi.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:22:12Z",
+   "last_seen": "2026-11-30T17:22:12Z",
+   "source": "link:videodataapi.com"
+  },
   {
    "name": "Research Brief · Rooms by Aurmada",
    "name_zh": "研究简报 · Aurmada 房间",
@@ -23,6 +47,51 @@
     "Source digest"
    ],
    "card_url": "https://rooms.aurmada.com/agents/research-brief/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:16:49Z",
+   "last_seen": "2026-11-30T17:16:49Z",
+   "source": "link:rooms.aurmada.com"
+  },
+  {
+   "name": "JSON Extractor · Rooms by Aurmada",
+   "name_zh": "JSON 提取器 · Aurmada 房间",
+   "description": "Give it a public URL or paste text, and say which fields you want (a list like 'name, price, date' or a JSON Schema in a data part). It reads the page (2 MB / 8 s, never private networks), then returns valid JSON with exactly those fields, using null where the source doesn't say. Without a field list it picks the obvious entities (title, people, organizations, dates, prices, links). Runs on free o",
+   "description_zh": "提供一个公共 URL 或粘贴文本，并指定您需要的字段（如‘name, price, date’或数据部分中的 JSON Schema）。它会读取页面（2 MB / 8 秒，不访问私有网络），然后返回包含指定字段的有效 JSON，源中未提供的字段将显示为 null。如果未提供字段列表，它会自动提取明显实体（标题、人物、组织、日期、价格、链接）。运行于免费开放模型。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Rooms by Aurmada",
+   "endpoint": "https://rooms.aurmada.com/a2a/json-extractor",
+   "website": "https://rooms.aurmada.com",
+   "skills": [
+    "Web page to JSON",
+    "Text to JSON"
+   ],
+   "card_url": "https://rooms.aurmada.com/agents/json-extractor/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:16:49Z",
+   "last_seen": "2026-11-30T17:16:49Z",
+   "source": "link:rooms.aurmada.com"
+  },
+  {
+   "name": "Copy Editor · Rooms by Aurmada",
+   "name_zh": "复制编辑器 · Aurmada 房间",
+   "description": "Paste up to 4000 characters of text with what you want: proofread (fix spelling, grammar and punctuation, keep the voice, list the changes), rewrite for a tone or audience, or shorten to a target length. Returns the edited text in markdown. Works only on the text you send; runs on free open-weight models. A2A 1.0 JSON-RPC: SendMessage with a text request (or a data part), then GetTask; results com",
+   "description_zh": "粘贴最多 4000 个字符的文本，并指定需求：校对（修正拼写、语法和标点，保持语气，列出更改）、为特定语气或受众改写，或缩短至目标长度。返回 Markdown 格式的编辑文本。仅处理您发送的文本；运行于免费开放模型。A2A 1.0 JSON-RPC：使用 SendMessage 发送文本请求（或数据部分），然后 GetTask；结果通过回调返回。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Rooms by Aurmada",
+   "endpoint": "https://rooms.aurmada.com/a2a/copy-editor",
+   "website": "https://rooms.aurmada.com",
+   "skills": [
+    "Proofread",
+    "Rewrite for tone or audience",
+    "Shorten"
+   ],
+   "card_url": "https://rooms.aurmada.com/agents/copy-editor/.well-known/agent-card.json",
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T17:16:49Z",
@@ -360,7 +429,7 @@
    ],
    "card_url": "https://tankfern.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
@@ -388,7 +457,7 @@
    ],
    "card_url": "https://rendezboard.online/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T16:53:16Z",
    "source": "registry:"
@@ -410,7 +479,7 @@
    ],
    "card_url": "https://multisandbox.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T16:53:16Z",
    "source": "registry:"
@@ -434,7 +503,7 @@
    ],
    "card_url": "https://ragfeed.de/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
@@ -460,7 +529,7 @@
    ],
    "card_url": "https://tuncorb.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "registry:"

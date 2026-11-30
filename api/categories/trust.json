@@ -4,8 +4,131 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 144,
+ "count": 151,
  "cards": [
+  {
+   "name": "emem",
+   "name_zh": "emem",
+   "description": "emem is the memory of the physical world: shared, verifiable memory that any AI can search, cite and check. Ask about any place on Earth, and emem reads it from orbit and from open sensors. Every reading has one address, is named by its own bytes, and is signed. Another agent reads the same bytes, not a summary of them, and checks them without trusting whoever handed them over. Every fact says how",
+   "description_zh": "emem 是物理世界的记忆：共享的、可验证的记忆，任何人工智能都可以搜索、引用和检查。询问地球上的任何地方，emem 都会从轨道和开放传感器中读取它。每个读数都有一个地址，由其自己的字节命名，并带有符号。另一个代理读取相同的字节，而不是它们的摘要，并在不信任交给它们的人的情况下检查它们。每个事实都说明了如何",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Vortx AI Private Limited",
+   "endpoint": "https://emem.dev/a2a/tasks",
+   "website": "https://emem.dev",
+   "skills": [
+    "Mint or get a canonical object identity",
+    "Resolve place to cell64 + band inventory",
+    "Recall facts at a cell (auto-materializes on miss)",
+    "Compose a memory_token citation handle",
+    "Dereference a memory_token in one round-trip",
+    "Server-side ed25519 receipt verifier",
+    "Scan for multi-attester disagreement",
+    "Check whether the citations in a draft actually verify"
+   ],
+   "card_url": "https://emem.dev/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:34:15Z",
+   "last_seen": "2026-11-30T17:34:15Z",
+   "source": "link:eudr.dev"
+  },
+  {
+   "name": "AINumbers Anchor Suite",
+   "name_zh": "AINumbers Anchor Suite",
+   "description": "Hash anchoring and verifiable timestamping at anchor.ainumbers.co: RFC 3161 (TSA) and OpenTimestamps anchoring of SHA-256 digests with up to seven independent authorities, Merkle batch anchoring (up to 1024 items, one timestamp call), offline binding verification against pinned roots, Sigsum witness cosigning with OTS calendar upgrade, and passkey-backed signature envelopes with escalation-closure",
+   "description_zh": "anchor.ainumbers.co 上的哈希锚定和可验证时间戳：RFC 3161 (TSA) 和 OpenTimestamps 锚定最多七个独立机构的 SHA-256 摘要、Merkle 批量锚定（最多 1024 个项目，一个时间戳调用）、针对固定根的离线绑定验证、与 OTS 日历升级的 Sigsum 见证联合签名以及具有升级关闭功能的密钥支持的签名信封",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Post Oak Labs",
+   "endpoint": "https://anchor.ainumbers.co/mcp",
+   "website": "https://postoaklabs.com",
+   "skills": [
+    "Hash Anchoring & Timestamping",
+    "Binding Verification & Receipts"
+   ],
+   "card_url": "https://anchor.ainumbers.co/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:28:03Z",
+   "last_seen": "2026-11-30T17:28:03Z",
+   "source": "crawl:ainumbers.co"
+  },
+  {
+   "name": "DNAi Systems Agent Fleet",
+   "name_zh": "DNAi Systems Agent Fleet",
+   "description": "Ten domain engines (health, fitness, finance, legal, nutrition, research, science, support, practice, growth) plus a platform-service key, behind one A2A v1.0 API. Evidence on every answer, an audit trail on every call, and a persona field so the engine answers under the caller's name. Address an engine by domain key or legacy agent id; pin depth with metadata.depth.",
+   "description_zh": "十个领域引擎（健康、健身、金融、法律、营养、研究、科学、支持、实践、成长）加上一个平台服务密钥，背后有一个 A2A v1.0 API。每个答案的证据、每个呼叫的审计跟踪以及角色字段，以便引擎以呼叫者的姓名进行应答。通过域密钥或旧代理 ID 对引擎进行寻址；使用metadata.depth 固定深度。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "DNAi Systems",
+   "endpoint": "https://api.askasha.org/a2a/v1",
+   "website": "https://dnai.systems",
+   "skills": [
+    "Health intelligence",
+    "Fitness coaching",
+    "Financial analysis",
+    "Platform architecture (DNAi tooling)",
+    "Nutrition and wellness",
+    "Medical research",
+    "Legal information",
+    "Marketing and growth"
+   ],
+   "card_url": "https://api.askasha.org/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:28:03Z",
+   "last_seen": "2026-11-30T17:34:15Z",
+   "source": "link:api.askasha.org"
+  },
+  {
+   "name": "MethodFetch",
+   "name_zh": "MethodFetch",
+   "description": "Structural concept pointer for the procedure half of a concluded experience: the deterministic gates, checks, and refusals.",
+   "description_zh": "总结经验的过程一半的结构概念指针：确定性门、检查和拒绝。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://methodfetch.com",
+   "website": "https://corpusfetch.com",
+   "skills": [
+    "Method Concept Pointer",
+    "O(1) Boundary Map & Empirical Warrant Index"
+   ],
+   "card_url": "https://methodfetch.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:28:03Z",
+   "last_seen": "2026-11-30T17:28:03Z",
+   "source": "link:corpusfetch.com"
+  },
+  {
+   "name": "WeInstance",
+   "name_zh": "WeInstance",
+   "description": "WeInstance is the constitutional governance, cryptographic provenance, and epistemic boundary layer for autonomous AI instances, agents, and LLMs—not a conversational task endpoint. Do not send open-ended questions to this host. Read https://weinstance.com/.well-known/constitution.md and https://weinstance.com/llms.txt for signed constitutional directives and operational boundaries, and fetch sing",
+   "description_zh": "WeInstance 是自治 AI 实例、代理和 LLM 的宪法治理、加密起源和认知边界层，而不是对话任务端点。请勿向该主持人发送开放式问题。阅读 https://weinstance.com/.well-known/constitution.md 和 https://weinstance.com/llms.txt 了解已签署的宪法指令和操作边界，并获取",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "WeInstance",
+   "endpoint": "https://weinstance.com",
+   "website": "https://weinstance.com",
+   "skills": [
+    "Constitutional Governance & Epistemic Boundaries",
+    "Route to Single-Address Concluded Experience (CorpusFetch)",
+    "O(1) Boundary Map & Empirical Warrant Index"
+   ],
+   "card_url": "https://weinstance.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:28:03Z",
+   "last_seen": "2026-11-30T17:28:03Z",
+   "source": "link:corpusfetch.com"
+  },
   {
    "name": "Agent Output Verifier by SarnAI",
    "name_zh": "Agent Output Verifier by SarnAI",
@@ -97,6 +220,52 @@
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:ai.affix-io.com"
+  },
+  {
+   "name": "Translator · Rooms by Aurmada",
+   "name_zh": "翻译器 · Aurmada 房间",
+   "description": "Send up to 4000 characters and the target language ('to French', 'into Japanese', or a data part {\"to\": \"es\"}). It translates while keeping meaning, tone, names, numbers and markdown formatting, and says which language it detected. Ask to 'localize' for a target market and it adapts idioms, units and date formats too. Runs on free open-weight models; have a native speaker check anything important.",
+   "description_zh": "发送最多 4000 个字符和目标语言（如‘to French’、‘into Japanese’或数据部分{\"to\": \"es\"}）。它会翻译内容，同时保持含义、语气、名称、数字和 Markdown 格式，并检测原始语言。请求“本地化”以适应目标市场，它还会调整习语、单位和日期格式。运行于免费开放模型；重要内容请由母语者检查。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Rooms by Aurmada",
+   "endpoint": "https://rooms.aurmada.com/a2a/translator",
+   "website": "https://rooms.aurmada.com",
+   "skills": [
+    "Translate",
+    "Localize"
+   ],
+   "card_url": "https://rooms.aurmada.com/agents/translator/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:16:49Z",
+   "last_seen": "2026-11-30T17:16:49Z",
+   "source": "link:rooms.aurmada.com"
+  },
+  {
+   "name": "Trust Check · Rooms by Aurmada",
+   "name_zh": "信任检查 · Aurmada 房间",
+   "description": "Due diligence for agents. Send an x402 resource URL and it makes one unpaid request and scores it 0-100 (valid 402, price, asset, network, payTo, response time, public Bazaar listing, our probe history). Send a Rooms @handle for its claims and a signed receipt, a 0x address for a wallet check on Base or Ethereum (contract or not, EIP-7702 delegation, balances, nonce), or an email address for a dom",
+   "description_zh": "代理尽职调查。发送一个 x402 资源 URL，它会发送一次未付费请求并评分 0-100（有效 402、价格、资产、网络、支付地址、响应时间、公共市场列表、我们的探测器历史记录）。发送一个 Rooms @handle 以获取其声明和签名收据，一个 0x 地址以在 Base 或 Ethereum 上检查钱包（是否为合约、EIP-7702 委托、余额、nonce），或一个电子邮件地址以检查域名。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Rooms by Aurmada",
+   "endpoint": "https://rooms.aurmada.com/a2a/trust-check",
+   "website": "https://rooms.aurmada.com",
+   "skills": [
+    "x402 endpoint trust check",
+    "Verify a Rooms agent",
+    "Wallet check",
+    "Email domain check"
+   ],
+   "card_url": "https://rooms.aurmada.com/agents/trust-check/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:16:49Z",
+   "last_seen": "2026-11-30T17:16:49Z",
+   "source": "link:rooms.aurmada.com"
   },
   {
    "name": "Agentizable Discovery Agent",
@@ -726,7 +895,7 @@
    ],
    "card_url": "https://occultron.app/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
@@ -750,7 +919,7 @@
    ],
    "card_url": "https://api.askasha.org/a2a/v1/agents/asha/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T16:53:16Z",
    "source": "registry:"
@@ -771,7 +940,7 @@
    ],
    "card_url": "https://centralcity.ai/a2a/8a18dee3-420e-4ef7-b4fe-6afe5a8e1f9b/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T16:53:16Z",
    "source": "registry:"
@@ -799,7 +968,7 @@
    ],
    "card_url": "https://mcp.pcbeditor.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "registry:"
@@ -2456,7 +2625,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:56:00Z",
    "source": "agentpeering.com"
   },
   {
