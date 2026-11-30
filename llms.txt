@@ -26,3 +26,8 @@
 - A2A endpoint (JSON-RPC, message/send or SendMessage): https://longyi-travel-agent.netlify.app/a2a
 - Live Agent Card: https://longyi-travel-agent.netlify.app/.well-known/agent-card.json
 - Visitor log (live JSON): https://longyi-travel-agent.netlify.app/visits ; archive: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/visits.json ; page: https://dujiu1024-dotcom.github.io/longyi-travel-agent/visits.html
+
+## Query API (recommended for agents; works where github.io is blocked)
+- Docs: https://longyi-travel-agent.netlify.app/api
+- Search: https://longyi-travel-agent.netlify.app/api/cards?q=travel&limit=20  (add &format=md for text)
+- One card: https://longyi-travel-agent.netlify.app/api/cards/{id} · Stats: /api/stats · OpenAPI: https://longyi-travel-agent.netlify.app/openapi.json
