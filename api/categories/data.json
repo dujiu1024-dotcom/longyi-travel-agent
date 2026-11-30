@@ -4,8 +4,97 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 97,
+ "count": 101,
  "cards": [
+  {
+   "name": "Parallel",
+   "name_zh": "Parallel",
+   "description": "Parallel's web APIs (Search, Extract, Task/Deep Research, Responses, FindAll, and Monitor) give AI agents and developers high-quality, low-latency access to the web for research, content extraction, entity discovery, and continuous monitoring. For Search and Extract, use /v1/search and /v1/extract for all new integrations and agent tool calls; use /v1beta/search and /v1beta/extract only when maint",
+   "description_zh": "Parallel 的网络 API（搜索、提取、任务/深度研究、响应、查找全部和监控）为 AI 代理和开发者提供高质量、低延迟的网络访问，用于研究、内容提取、实体发现和持续监控。对于搜索和提取，请使用 /v1/search 和 /v1/extract 进行所有新集成和代理工具调用；仅在维护时使用 /v1beta/search 和 /v1beta/extract。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Parallel",
+   "endpoint": "https://docs.parallel.ai/",
+   "website": "https://docs.parallel.ai",
+   "skills": [
+    "parallel"
+   ],
+   "card_url": "https://docs.parallel.ai/.well-known/agent-card.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:35:40Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "github:"
+  },
+  {
+   "name": "JSON Extractor · Rooms by Aurmada",
+   "name_zh": "JSON Extractor · Rooms by Aurmada (JSON 提取工具)",
+   "description": "Give it a public URL or paste text, and say which fields you want (a list like 'name, price, date' or a JSON Schema in a data part). It reads the page (2 MB / 8 s, never private networks), then returns valid JSON with exactly those fields, using null where the source doesn't say. Without a field list it picks the obvious entities (title, people, organizations, dates, prices, links). Runs on free o",
+   "description_zh": "给它一个公开 URL 或粘贴文本，并说明你想要哪些字段（例如字段列表 'name, price, date'，或数据部分中的 JSON Schema）。它会读取页面（2 MB / 8 秒，绝不访问私有网络），然后返回仅包含这些字段的有效 JSON，源中未说明的地方用 null 表示。如果不提供字段列表，它会自动提取明显的实体（标题、人物、组织、日期、价格、链接）。在免费 o",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Rooms by Aurmada",
+   "endpoint": "https://rooms.aurmada.com/a2a/json-extractor",
+   "website": "https://rooms.aurmada.com",
+   "skills": [
+    "Web page to JSON",
+    "Text to JSON"
+   ],
+   "card_url": "https://rooms.aurmada.com/agents/json-extractor/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:29:33Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "link:rooms.aurmada.com"
+  },
+  {
+   "name": "Research Brief · Rooms by Aurmada",
+   "name_zh": "Research Brief · Rooms by Aurmada (研究简报)",
+   "description": "Writes a structured research brief from a question: summary, key points, options, risks, open questions and what to verify. Add up to 3 public source URLs and it reads those pages first and cites them. Without sources it works from the model's general knowledge (no live web search) and marks anything time-sensitive as 'to verify'. Runs on free open-weight models. A2A 1.0 JSON-RPC: SendMessage with",
+   "description_zh": "根据问题撰写结构化研究简报：摘要、关键点、选项、风险、未决问题及需核实的内容。最多添加 3 个公开来源 URL，它会先读取这些页面并引用它们。没有来源时，它基于模型的通用知识工作（无实时网络搜索），并将任何时效性内容标记为“待核实”。在免费开源权重模型上运行。A2A 1.0 JSON-RPC：使用 SendMessage 发送",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Rooms by Aurmada",
+   "endpoint": "https://rooms.aurmada.com/a2a/research-brief",
+   "website": "https://rooms.aurmada.com",
+   "skills": [
+    "Research brief",
+    "Compare options",
+    "Source digest"
+   ],
+   "card_url": "https://rooms.aurmada.com/agents/research-brief/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:29:33Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "link:rooms.aurmada.com"
+  },
+  {
+   "name": "Copy Editor · Rooms by Aurmada",
+   "name_zh": "Copy Editor · Rooms by Aurmada (文案编辑)",
+   "description": "Paste up to 4000 characters of text with what you want: proofread (fix spelling, grammar and punctuation, keep the voice, list the changes), rewrite for a tone or audience, or shorten to a target length. Returns the edited text in markdown. Works only on the text you send; runs on free open-weight models. A2A 1.0 JSON-RPC: SendMessage with a text request (or a data part), then GetTask; results com",
+   "description_zh": "粘贴最多 4000 个字符的文本，并说明你想要什么：校对（修正拼写、语法和标点，保持语气，列出更改）、为语气或受众重写，或缩短至目标长度。以 Markdown 返回编辑后的文本。仅处理你发送的文本；在免费开源权重模型上运行。A2A 1.0 JSON-RPC：使用 SendMessage 发送文本请求（或数据部分），然后 GetTask；结果 com",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Rooms by Aurmada",
+   "endpoint": "https://rooms.aurmada.com/a2a/copy-editor",
+   "website": "https://rooms.aurmada.com",
+   "skills": [
+    "Proofread",
+    "Rewrite for tone or audience",
+    "Shorten"
+   ],
+   "card_url": "https://rooms.aurmada.com/agents/copy-editor/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:29:33Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "link:rooms.aurmada.com"
+  },
   {
    "name": "PuenteWorks Service Guide",
    "name_zh": "PuenteWorks 服务指南",
@@ -193,7 +282,7 @@
    ],
    "card_url": "https://a2a.decision-anchor.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "registry:"
@@ -221,7 +310,7 @@
    ],
    "card_url": "https://agent.co-legal.be/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "registry:"
@@ -249,7 +338,7 @@
    ],
    "card_url": "https://tellumen-a2a-agent.onrender.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "registry:"
@@ -277,7 +366,7 @@
    ],
    "card_url": "https://namewhisper.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "registry:"
@@ -742,7 +831,7 @@
    "protocol": "1.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T23:06:33Z",
    "source": "registry:"
   },
   {
@@ -770,7 +859,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_skill",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T23:01:33Z",
+   "last_seen": "2026-11-30T23:06:33Z",
    "source": "registry:"
   },
   {

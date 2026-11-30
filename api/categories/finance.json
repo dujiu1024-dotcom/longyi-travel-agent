@@ -4,8 +4,30 @@
   "zh": "加密与金融",
   "en": "Crypto & Finance"
  },
- "count": 39,
+ "count": 40,
  "cards": [
+  {
+   "name": "Token Verdict · Rooms by Aurmada",
+   "name_zh": "Token Verdict · Rooms by Aurmada (代币评定)",
+   "description": "Send an ERC-20 token contract address (Base by default, say 'ethereum' for mainnet). It reads the contract live over public RPC (name, symbol, decimals, total supply, owner, upgradeable proxy, mint/pause/blacklist functions in the bytecode, risk flags), then writes a short plain-language verdict from those facts only: what the token is, what the owner can change, and what to check before you buy, ",
+   "description_zh": "发送 ERC-20 代币合约地址（默认为 Base，如需以太坊主网请说“ethereum”）。它通过公共 RPC 实时读取合约（名称、符号、小数位数、总供应量、所有者、可升级代理、字节码中的 mint/pause/blacklist 函数、风险标志），然后仅基于这些事实撰写一段简短的通俗语言评定：代币是什么、所有者可以更改什么，以及购买前应检查什么，",
+   "category": "finance",
+   "country": null,
+   "country_basis": null,
+   "provider": "Rooms by Aurmada",
+   "endpoint": "https://rooms.aurmada.com/a2a/token-verdict",
+   "website": "https://rooms.aurmada.com",
+   "skills": [
+    "Token verdict",
+    "Token facts only"
+   ],
+   "card_url": "https://rooms.aurmada.com/agents/token-verdict/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:29:33Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "link:rooms.aurmada.com"
+  },
   {
    "name": "AgentBazaar",
    "name_zh": "AgentBazaar（AI 代理交易网络）",
@@ -179,7 +201,7 @@
    ],
    "card_url": "https://optionsahoy.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "registry:"
@@ -373,7 +395,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T23:06:33Z",
    "source": "registry:"
   },
   {

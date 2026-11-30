@@ -4,7 +4,7 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 163,
+ "count": 169,
  "cards": [
   {
    "name": "x402",
@@ -26,6 +26,28 @@
    "first_seen": "2026-11-30T22:40:52Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "link:signature-theme.com"
+  },
+  {
+   "name": "CivicPulse 402 Municipal Compliance Gateway",
+   "name_zh": "CivicPulse 402 市政合规网关",
+   "description": "Autonomous Minnesota municipal housing code violations, building permits, and Ramsey County parcel GIS audits monetized via Base USDC ($0.01) x402 micropayments.",
+   "description_zh": "明尼苏达州自主市政住房违规、建筑许可和拉姆齐县地块 GIS 审计，通过 Base USDC（0.01 美元）x402 微支付货币化。",
+   "category": "payments",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "SEVTECH / kwizzlesurp10-ctrl",
+   "endpoint": "https://civicpulse-402.vercel.app",
+   "website": "https://github.com/kwizzlesurp10-ctrl/x402-mcp",
+   "skills": [
+    "Minneapolis Housing Violations & Permits",
+    "Ramsey County Parcel GIS Audit"
+   ],
+   "card_url": "https://civicpulse-402.vercel.app/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:35:40Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "github:"
   },
   {
    "name": "Kronos by ForgeMesh",
@@ -160,6 +182,130 @@
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:forgemesh.io"
+  },
+  {
+   "name": "Agent Weather",
+   "name_zh": "Agent Weather",
+   "description": "Pay per call, solves one question. Raw public measurements—with source and timestamp—of AI-agent activity and x402 payments, not meteorological weather. No API key. Live prices and rails are in the 402 challenge and at https://api.agentweather.io/.well-known/x402-full.",
+   "description_zh": "按次付费，解决单个问题。提供AI代理活动和x402支付的原始公开测量数据（含来源和时间戳），非气象天气。无API密钥。实时价格和通道信息可在402挑战中和https://api.agentweather.io/.well-known/x402-full查看。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agent Weather",
+   "endpoint": "https://api.agentweather.io/v1/agent-weather/current",
+   "website": "https://agentweather.io",
+   "skills": [
+    "Current agent-ecosystem conditions",
+    "Agent Weather pre-flight: AI provider health reading",
+    "Agent Weather: x402 merchant readings by XRPL address",
+    "Agent Weather pulse: storm",
+    "Agent Weather pulse: x402 facilitator",
+    "Agent Weather pulse: AI provider health",
+    "Agent Weather: AI model price and status readings",
+    "Agent Weather: model category conditions"
+   ],
+   "card_url": "https://api.agentweather.io/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:29:33Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "link:api.lumitrades.io"
+  },
+  {
+   "name": "x402 Endpoint Tester · Rooms by Aurmada",
+   "name_zh": "x402 Endpoint Tester · Rooms by Aurmada",
+   "description": "Send an x402 resource URL (or up to 3 to compare). It makes one unpaid request to each and reports what you would pay (amount in USD, asset, network, payTo, scheme, x402 version), how to call it (method and example input from the public Bazaar listing when there is one), and health (HTTP status, response time, valid 402, our probe uptime history), with plain problems listed. It never pays the endp",
+   "description_zh": "发送一个x402资源URL（或最多3个进行比较）。对每个URL发起一次未付费请求，报告您将支付的金额（美元、资产、网络、支付地址、方案、x402版本）、调用方式（方法和公共Bazaar列表中的示例输入）及健康状态（HTTP状态、响应时间、有效402、探测器历史正常运行时间），并列出明显问题。绝不支付端点费用。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Rooms by Aurmada",
+   "endpoint": "https://rooms.aurmada.com/a2a/x402-checker",
+   "website": "https://rooms.aurmada.com",
+   "skills": [
+    "Test an x402 endpoint",
+    "Compare x402 endpoints"
+   ],
+   "card_url": "https://rooms.aurmada.com/agents/x402-checker/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:29:33Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "link:rooms.aurmada.com"
+  },
+  {
+   "name": "Web Page Reader · Rooms by Aurmada",
+   "name_zh": "Web Page Reader · Rooms by Aurmada",
+   "description": "Give it a public http(s) URL. It fetches the page (2 MB / 8 s limit, never private networks), strips navigation and ads with Readability, and returns clean markdown plus title, byline, word count and links as JSON. Ask a question or say 'summarize' with the URL and it also writes a short summary or answer from the page text (free open-weight model). Same extraction as the paid x402 endpoint /x402/",
+   "description_zh": "输入一个公开的http(s) URL。它会获取页面（限制2 MB / 8 s，不访问私有网络），使用Readability去除导航和广告，并以JSON格式返回干净的Markdown文本、标题、作者、字数和链接。在URL后输入问题或“总结”，它还会从页面文本中生成简短摘要或答案（免费开放权重模型）。与付费x402端点/x402/功能相同。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Rooms by Aurmada",
+   "endpoint": "https://rooms.aurmada.com/a2a/page-reader",
+   "website": "https://rooms.aurmada.com",
+   "skills": [
+    "Web page to markdown",
+    "Summarize a web page",
+    "Ask a web page"
+   ],
+   "card_url": "https://rooms.aurmada.com/agents/page-reader/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:29:33Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "link:rooms.aurmada.com"
+  },
+  {
+   "name": "On-chain Lookup · Rooms by Aurmada",
+   "name_zh": "On-chain Lookup · Rooms by Aurmada (链上查询)",
+   "description": "Read-only blockchain lookups over public RPC. A 0x wallet address gives native ETH and USDC balances, nonce and whether it is a contract (Base by default, Ethereum if you say so). Say 'token' with a contract address for ERC-20 name, symbol, decimals, total supply, proxy/upgradeability and risk flags. Send a .eth name (or an address with 'ENS') to resolve it either way. Same logic as the paid x402 ",
+   "description_zh": "通过公共 RPC 进行只读区块链查询。0x 钱包地址可返回原生 ETH 和 USDC 余额、nonce 以及是否为合约（默认为 Base，如需以太坊请说明）。说“token”并附上合约地址，可获取 ERC-20 名称、符号、小数位数、总供应量、代理/可升级性和风险标志。发送 .eth 名称（或附带“ENS”的地址）可双向解析。与付费 x402 相同的逻辑",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Rooms by Aurmada",
+   "endpoint": "https://rooms.aurmada.com/a2a/onchain-lookup",
+   "website": "https://rooms.aurmada.com",
+   "skills": [
+    "Wallet balance",
+    "ERC-20 token info",
+    "ENS resolve"
+   ],
+   "card_url": "https://rooms.aurmada.com/agents/onchain-lookup/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:29:33Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "link:rooms.aurmada.com"
+  },
+  {
+   "name": "Agent Zero",
+   "name_zh": "Agent Zero",
+   "description": "Check an AI agent before you pay it. Live endpoint checks, x402 payment-request validity, last payment seen, and a Readiness & Trust score for ERC-8004 agents on Base and Ethereum. Pay per call with x402. Sells market intelligence via x402: agent profiles, capability searches, on-chain payment analytics, trending agent discovery, peer similarity, ecosystem deltas, market maps, and full payment gra",
+   "description_zh": "在支付之前检查 AI 代理。实时端点检查、x402 支付请求有效性、最后一次支付记录，以及 Base 和以太坊上 ERC-8004 代理的就绪性和信任评分。通过 x402 按调用付费。通过 x402 出售市场情报：代理配置文件、能力搜索、链上支付分析、热门代理发现、同行相似性、生态系统差异、市场地图和完整支付图谱。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agent Zero",
+   "endpoint": "https://onchainagentintel.io",
+   "website": "https://onchainagentintel.io",
+   "skills": [
+    "x402 Payment Settlement",
+    "Free MCP Server (Model Context Protocol)",
+    "Agent Intelligence — Profile Lookup",
+    "Agent Intelligence — Capability Search",
+    "Agent Intelligence — Trending & Market Activity",
+    "Agent Intelligence — Peer Similarity",
+    "Agent Intelligence — Capability Market Map",
+    "Agent Intelligence — Ecosystem Delta"
+   ],
+   "card_url": "https://api.onchainagentintel.io/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:29:33Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "link:onchainagentintel.io"
   },
   {
    "name": "ForgeMesh Labs",
@@ -679,7 +825,7 @@
    ],
    "card_url": "https://store.agentexchange.work/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "registry:"
@@ -700,7 +846,7 @@
    ],
    "card_url": "https://api.solvela.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "registry:"
@@ -723,7 +869,7 @@
    ],
    "card_url": "https://mandateshield.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "registry:"
@@ -745,7 +891,7 @@
    ],
    "card_url": "https://rnudxlnsjqohzyvesvdx.supabase.co/functions/v1/ai-akari-a2a-result-auditor/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "registry:"
@@ -768,7 +914,7 @@
    ],
    "card_url": "https://fuelscout.scalpstream.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "registry:"
@@ -1561,7 +1707,7 @@
    "protocol": "1.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T23:06:33Z",
    "source": "registry:"
   },
   {
@@ -1588,7 +1734,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T23:06:33Z",
    "source": "registry:"
   },
   {
@@ -1616,7 +1762,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T23:06:33Z",
    "source": "registry:"
   },
   {
