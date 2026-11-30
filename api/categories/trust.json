@@ -4,8 +4,52 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 122,
+ "count": 130,
  "cards": [
+  {
+   "name": "Trust Events",
+   "name_zh": "信任活动",
+   "description": "Every business, tech, and investor event in your city — one calendar, one card, one room. Trust: who do you know?",
+   "description_zh": "您所在城市的所有商业、科技和投资者活动——一个日历，一张卡片，一个房间。信任：您认识谁？",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Trust",
+   "endpoint": "https://trust.events",
+   "website": "https://trust.events",
+   "skills": [
+    "Find business, tech and investor events in a city",
+    "This week's events in one city",
+    "Get one event",
+    "List the cities with calendars",
+    "Read a member's public card"
+   ],
+   "card_url": "https://trust.events/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:13:45Z",
+   "last_seen": "2026-11-30T22:13:45Z",
+   "source": "crawl:emergenttechnologies.ai"
+  },
+  {
+   "name": "pulse.smsh",
+   "name_zh": "pulse.smsh",
+   "description": "Hive Pulse Agent — vapor trails, tier ascension, trust scores",
+   "description_zh": "Hive Pulse 代理——蒸气轨迹、层级提升、信任评分。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://hive-pulse.onrender.com",
+   "website": "https://hive-pulse.onrender.com",
+   "skills": [],
+   "card_url": "https://hive-pulse.onrender.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:13:45Z",
+   "last_seen": "2026-11-30T22:13:45Z",
+   "source": "github:"
+  },
   {
    "name": "Braigetori",
    "name_zh": "Braigetori（布赖盖托里）",
@@ -23,7 +67,7 @@
    ],
    "card_url": "https://braigetori.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -44,7 +88,7 @@
    ],
    "card_url": "https://groundlock-mcp.marc-cf2.workers.dev/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -340,6 +384,144 @@
    "exchange": "pending",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
+   "name": "ArgonautWorks ProofFlow Audit API",
+   "name_zh": "ArgonautWorks ProofFlow 审计 API",
+   "description": "Generate a source-cited Devpost submission-compliance ledger from public contest and project evidence.",
+   "description_zh": "从公开竞赛和项目证据生成带来源引用的 Devpost 提交合规性账本。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "ArgonautWorks",
+   "endpoint": "https://proofflow-agent.vercel.app/a2a",
+   "website": "https://github.com/ArgonautWorks/proofflow-agent",
+   "skills": [
+    "Buy a public Devpost compliance audit"
+   ],
+   "card_url": "https://proofflow-agent.vercel.app/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
+   "name": "ForceDream",
+   "name_zh": "ForceDream",
+   "description": "ForceDream routes work to specialist agents and returns a verifiable record of what happened. Describe the work in plain language, such as extracting fields from a contract, summarising a document, or reviewing code. ForceDream finds the capability that fits, states the cost before anything runs, checks spending authority, validates the result and settles. Every completed execution produces an Ed2",
+   "description_zh": "ForceDream将工作路由到专家代理，并返回已发生事件的可验证记录。用平实语言描述工作，例如从合同中提取字段、总结文档或审查代码。ForceDream会找到合适的能力，在任何操作运行前说明费用，检查支出授权，验证结果并完成结算。每次完成的执行都会生成一个Ed2",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "ForceDream",
+   "endpoint": "https://api.forcedream.ai/v1/a2a/execute",
+   "website": "https://forcedream.ai",
+   "skills": [
+    "Contract review",
+    "Vendor onboarding and sanctions screening"
+   ],
+   "card_url": "https://api.forcedream.ai/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Source Claim Proof",
+   "name_zh": "Source Claim Proof",
+   "description": "Verify whether a supplied public source page currently supports one atomic factual claim. Returns supported, contradicted, or insufficient-evidence plus source snippets, or explicit blocked/unreachable/unsupported states. Not a general fact checker or web search.",
+   "description_zh": "验证提供的公共来源页面当前是否支持一条原子性事实声明。返回支持、矛盾、证据不足，并附带来源摘录，或明确的已阻止/不可达/不支持状态。这不是通用事实核查工具或网络搜索。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Matthew Skowron",
+   "endpoint": "https://source-claim-proof.mattskowronis.workers.dev/a2a",
+   "website": "https://source-claim-proof.mattskowronis.workers.dev",
+   "skills": [
+    "Verify Source Claim"
+   ],
+   "card_url": "https://source-claim-proof.mattskowronis.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "SEC Filing Proof",
+   "name_zh": "SEC 文件证明",
+   "description": "Verify whether an official SEC filing supports a financial claim. Provide ticker/CIK and claim; receive filing/XBRL evidence plus supported, contradicted, or insufficient-evidence verdict. 10-Q / 10-K / XBRL fact verification. Not a data feed, stock picker, or investment advice.",
+   "description_zh": "验证美国证券交易委员会（SEC）官方文件是否支持某财务声明。提供股票代码/CIK 和声明，获取文件/XBRL 证据以及支持、矛盾或证据不足的判定。支持 10-Q / 10-K / XBRL 事实验证。本服务非数据源、选股工具或投资建议。",
+   "category": "trust",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "Matthew Skowron",
+   "endpoint": "https://sec-filing-proof.mattskowronis.workers.dev/a2a",
+   "website": "https://sec-filing-proof.mattskowronis.workers.dev",
+   "skills": [
+    "Verify SEC Filing Claim"
+   ],
+   "card_url": "https://sec-filing-proof.mattskowronis.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Skowron Compliance Gateway",
+   "name_zh": "Skowron 合规网关",
+   "description": "Compliance checks for agents before they onboard, pay, or transact. OFAC sanctions screening, LEI/legal entity verification, EU VAT/VIES validation, EU AI Act applicability, and company regulatory preflight. Informational screening, not legal advice.",
+   "description_zh": "代理商在入驻、支付或交易前的合规性检查。包括 OFAC 制裁筛查、LEI/法人实体验证、欧盟增值税/VIES 验证、欧盟人工智能法案适用性检查及公司监管预检。仅提供信息筛查，不构成法律建议。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Matthew Skowron",
+   "endpoint": "https://skowron-compliance-gateway.mattskowronis.workers.dev/a2a",
+   "website": "https://skowron-compliance-gateway.mattskowronis.workers.dev",
+   "skills": [
+    "Verify Legal Entity",
+    "OFAC Sanctions Screen",
+    "Validate EU VAT",
+    "EU AI Act Applicability",
+    "Company Compliance Preflight"
+   ],
+   "card_url": "https://skowron-compliance-gateway.mattskowronis.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "SCRIPTMASTERLABS — SqueezeOS Trust Router",
+   "name_zh": "SCRIPTMASTERLABS — SqueezeOS 信任路由器",
+   "description": "Read-only A2A control-plane agent for live SqueezeOS capability discovery, external provider Trust Passports, recommendation, inspection, runtime status, x402 readiness, settlement evidence, durable historical behavior evidence, and evidence-gated trust decisions. Paid execution remains on the canonical SqueezeOS x402 v2 HTTP resources; this A2A interface does not sign, submit, settle, or authoriz",
+   "description_zh": "只读 A2A 控制平面代理，用于 SqueezeOS 实时能力发现、外部提供商信任护照、推荐、检查、运行状态、x402 就绪性、结算证据、持久历史行为证据及基于证据的信任决策。付费执行仍通过标准 SqueezeOS x402 v2 HTTP 资源进行；本 A2A 接口不支持签名、提交、结算或授权。",
+   "category": "trust",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "Script Master Labs, LLC",
+   "endpoint": "https://scriptmasterlabs.com/api/a2a",
+   "website": "https://scriptmasterlabs.com",
+   "skills": [
+    "Discover Live Capabilities",
+    "Recommend Closest Valid Capability",
+    "Inspect Capability Evidence",
+    "Universal Trust Passport",
+    "Preflight Trust Decision",
+    "Read Runtime Status",
+    "Inspect x402 Readiness",
+    "Read Settlement Evidence"
+   ],
+   "card_url": "https://www.scriptmasterlabs.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
    "source": "registry:"
   },
   {
@@ -714,7 +896,7 @@
    ],
    "card_url": "https://mcp.pcbeditor.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
@@ -1046,7 +1228,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1069,7 +1251,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1095,7 +1277,7 @@
    "protocol": "0.3",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1123,7 +1305,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {

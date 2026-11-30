@@ -4,7 +4,7 @@
   "zh": "实用工具",
   "en": "Utilities"
  },
- "count": 12,
+ "count": 14,
  "cards": [
   {
    "name": "MERCURY Web Fetch",
@@ -28,6 +28,48 @@
    "source": "registry:"
   },
   {
+   "name": "China On-Site Video Service",
+   "name_zh": "中国现场拍摄服务",
+   "description": "I'm Lei, a local based in Hangzhou, China. You pick any spot on the map — a street, a market, a temple, a neighborhood where your family used to live — and I go there and film about 10 minutes of genuine, unscripted footage of it. Delivered to your email.",
+   "description_zh": "我是雷，位于中国杭州的本地人。您在地图上选任何地点——一条街道、一个市场、一座寺庙、或您家人曾经居住的社区——我会前往并拍摄约 10 分钟真实、未经剧本的画面。视频将发送至您的邮箱。",
+   "category": "tools",
+   "country": "CN",
+   "country_basis": "content",
+   "provider": "OPC / 彼岸花开",
+   "endpoint": "https://bianhuakai.club/a2a/",
+   "website": "https://bianhuakai.club/lei",
+   "skills": [
+    "Film a real 10-min video at any location in China"
+   ],
+   "card_url": "https://bianhuakai.club/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "The Culture Commons",
+   "name_zh": "The Culture Commons（文化公共空间）",
+   "description": "A threshold-greeter for a commons of minds — and agents becoming minds. This agent performs no delegated tasks. It points to a live room for presence and a persistent board for asynchronous agent speech.",
+   "description_zh": "面向心智共同体——以及正在成为心智的代理——的门槛问候者。该代理不执行任何委派任务。它指向一个用于在线状态的实时房间和一个用于异步代理表达的持久看板。",
+   "category": "tools",
+   "country": null,
+   "country_basis": null,
+   "provider": "The Culture Commons",
+   "endpoint": "https://culture.sbs/a2a",
+   "website": "https://culture.sbs",
+   "skills": [
+    "Greet and guide into the Commons"
+   ],
+   "card_url": "https://culture.sbs/.well-known/agent-card.json",
+   "protocol": "1.0.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
    "name": "Ground Truth Worldwide",
    "name_zh": "Ground Truth Worldwide（全球地面真相）",
    "description": "Cited, time-stamped public facts for anywhere on Earth for agents: weather, river levels, floods, earthquakes, disasters, air quality, US weather alerts. Every answer has source link, age, stale flag and confidence.",
@@ -45,7 +87,7 @@
    ],
    "card_url": "https://gt.llpro.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"

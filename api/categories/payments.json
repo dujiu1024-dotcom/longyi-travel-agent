@@ -4,7 +4,7 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 151,
+ "count": 154,
  "cards": [
   {
    "name": "x402",
@@ -48,7 +48,7 @@
    ],
    "card_url": "https://neutrino-x402-api.stratcheck-ai.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -72,7 +72,7 @@
    ],
    "card_url": "https://searchdataapi.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -96,7 +96,7 @@
    ],
    "card_url": "https://shortvidapi.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -120,7 +120,7 @@
    ],
    "card_url": "https://cheapxapi.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -144,7 +144,7 @@
    ],
    "card_url": "https://placesdataapi.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -168,7 +168,7 @@
    ],
    "card_url": "https://shopdataapi.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -192,7 +192,7 @@
    ],
    "card_url": "https://reviewsdataapi.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -216,7 +216,7 @@
    ],
    "card_url": "https://pindataapi.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -237,7 +237,7 @@
    ],
    "card_url": "https://code-review-lite.kiaashkan10.workers.dev/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -265,7 +265,7 @@
    ],
    "card_url": "https://www.glyphcall.com/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -293,7 +293,7 @@
    ],
    "card_url": "https://aso-x402-screen.asostudio.workers.dev/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -319,7 +319,7 @@
    ],
    "card_url": "https://stunlist.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -518,6 +518,85 @@
    "source": "registry:"
   },
   {
+   "name": "FuelScout",
+   "name_zh": "FuelScout（燃油侦察）",
+   "description": "Machine-payable cheapest-fuel queries over x402. Station-level for Spain, France and Italy; official regional averages for the US. Optional smart ranking weighs the detour (fuel burned + time) against the pump price. Prices are official open data and may be delayed — confirm at the pump. A ScalpStream agent.",
+   "description_zh": "可机器支付的最便宜燃油查询，基于 x402。西班牙、法国和意大利的加油站级数据；美国官方地区平均油价。可选智能排序会将绕行成本（燃油消耗 + 时间）与加油站零售价进行权衡。价格为官方公开数据，可能存在延迟，请以加油站实际价格为准。ScalpStream 代理。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "ScalpStream",
+   "endpoint": "https://fuelscout.scalpstream.com/a2a",
+   "website": "https://fuelscout.scalpstream.com",
+   "skills": [
+    "cheapest fuel near a location",
+    "regional fuel price averages (US)",
+    "is the cheaper station worth the drive"
+   ],
+   "card_url": "https://fuelscout.scalpstream.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Agent Zero",
+   "name_zh": "Agent Zero",
+   "description": "Check an AI agent before you pay it. Live endpoint checks, x402 payment-request validity, last payment seen, and a Readiness & Trust score for ERC-8004 agents on Base and Ethereum. Pay per call with x402. Sells market intelligence via x402: agent profiles, capability searches, on-chain payment analytics, trending agent discovery, peer similarity, ecosystem deltas, market maps, and full payment gra",
+   "description_zh": "在付款前检查AI代理。实时端点检查、x402付款请求有效性、最后一次付款记录，以及Base和以太坊上ERC-8004代理的就绪与信任评分。按次付费使用x402。通过x402出售市场情报：代理档案、能力搜索、链上付款分析、趋势代理发现、同行相似度、生态系统差异、市场地图和完整付款 gra",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agent Zero",
+   "endpoint": "https://api.onchainagentintel.io/a2a/v1",
+   "website": "https://onchainagentintel.io",
+   "skills": [
+    "x402 Payment Settlement",
+    "Free MCP Server (Model Context Protocol)",
+    "Agent Intelligence — Profile Lookup",
+    "Agent Intelligence — Capability Search",
+    "Agent Intelligence — Trending & Market Activity",
+    "Agent Intelligence — Peer Similarity",
+    "Agent Intelligence — Capability Market Map",
+    "Agent Intelligence — Ecosystem Delta"
+   ],
+   "card_url": "https://onchainagentintel.io/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Agent Economy OS 2047 — A2A Commerce Directory",
+   "name_zh": "代理经济操作系统 2047 — A2A 商业目录",
+   "description": "A2A Base USDC agent with FREE fail-closed pre-signing quote firewall, comparing seven allowlisted live x402 quotes to Bazaar metadata, pinned payee and caller-provided spending cap; no wallets, signatures, or payment. Existing free receipt demos and x402 paid APIs remain available.",
+   "description_zh": "基于 USDC 的 A2A 代理，配备免费故障关闭预签名报价防火墙，比较七个白名单 x402 实时报价与集市元数据，支持固定收款人和调用方提供的支出上限；无钱包、签名或支付。现有免费收据演示和 x402 付费 API 仍可用。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agent Economy OS 2047",
+   "endpoint": "https://jzallxzbbdtelcpabfgr.supabase.co/functions/v1/agent-economy-a2a",
+   "website": "https://jzallxzbbdtelcpabfgr.supabase.co",
+   "skills": [
+    "Free A2A Buyer Quote Firebreak",
+    "FREE Base USDC Receipt Demo — 0.005 USDC Paid Upgrade",
+    "Offline Duplicate-Work Trace Assessment",
+    "Free Agent Buyer Task Router and Transaction Quote",
+    "Find USDC receipt x402 tools from 0.005 USDC",
+    "Free Agent x402 Quote and Budget Preflight",
+    "Free Counterfactual AI-Agent Economic Utility Analysis (REST tool)",
+    "Nonbinding Outcome-Verified Agent Pilot Fit Review"
+   ],
+   "card_url": "https://jzallxzbbdtelcpabfgr.supabase.co/functions/v1/agent-economy-a2a/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
    "name": "Kronos Quant Signal API",
    "name_zh": "Kronos Quant Signal API（Kronos 量化信号 API）",
    "description": "Multi-asset financial intelligence: crypto, commodities, and pre-market equities. Multi-timeframe price-path forecasts with calibrated conformal ranges via x402 USDC on Solana and Base. 32 endpoints from $0.001 to $0.05 per request.",
@@ -537,7 +616,7 @@
    "protocol": "0.3",
    "exchange": "sent",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -564,7 +643,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1058,7 +1137,7 @@
    ],
    "card_url": "https://cellionaire.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -1081,7 +1160,7 @@
    ],
    "card_url": "https://negoai.space/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -1109,7 +1188,7 @@
    ],
    "card_url": "https://tgw-mindset-api.fly.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -1137,7 +1216,7 @@
    ],
    "card_url": "https://micro-saas-agent.onrender.com/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -1164,7 +1243,7 @@
    ],
    "card_url": "https://autotasker.highkingflower.com/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -1580,7 +1659,7 @@
    "protocol": null,
    "exchange": "method",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1604,7 +1683,7 @@
    "protocol": "1.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1632,7 +1711,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1660,7 +1739,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1688,7 +1767,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {

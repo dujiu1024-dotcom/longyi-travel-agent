@@ -4,7 +4,7 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 191,
+ "count": 195,
  "cards": [
   {
    "name": "AgentAPIGate",
@@ -29,7 +29,7 @@
    ],
    "card_url": "https://agentapigate.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -379,6 +379,106 @@
    "source": "crawl:startitup.io"
   },
   {
+   "name": "SignalMend",
+   "name_zh": "SignalMend",
+   "description": "A materially AI-assisted, one-developer service label for bounded web-flow diagnosis and repair with test evidence and a rollback path.",
+   "description_zh": "一个由单名开发者运营、大量AI辅助的有界Web流程诊断与修复服务标签，附带测试证据和回滚路径。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "SignalMend",
+   "endpoint": "https://signalmend-repair.pages.dev/api/a2a",
+   "website": "https://signalmend-repair.pages.dev",
+   "skills": [
+    "Bounded web-flow repair"
+   ],
+   "card_url": "https://signalmend-repair.pages.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Jake Gaylor",
+   "name_zh": "Jake Gaylor",
+   "description": "Agent representing Jake Gaylor, a software engineer (platform engineering, Kubernetes, developer tooling). Answers questions about Jake Gaylor using a small language model grounded strictly in his published resume and bio. It can also deliver a message to Jake Gaylor by email, and explains how to connect to the richer MCP interface at https://ai.jakegaylor.com/mcp.",
+   "description_zh": "代表Jake Gaylor的代理，Jake Gaylor是一名软件工程师（平台工程、Kubernetes、开发者工具）。使用严格基于其公开简历和个人简介的小型语言模型回答关于Jake Gaylor的问题。还可以通过电子邮件向Jake Gaylor传递消息，并解释如何连接到https://ai.jakegaylor.com/mcp上的更丰富MCP接口。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "Jake Gaylor",
+   "endpoint": "https://ai.jakegaylor.com/a2a",
+   "website": "https://jakegaylor.com",
+   "skills": [
+    "About Jake Gaylor",
+    "Screening & Logistics",
+    "Schedule an Intro Call",
+    "Assess Role Fit",
+    "Connect via MCP",
+    "Contact Jake Gaylor"
+   ],
+   "card_url": "https://ai.jakegaylor.com/.well-known/agent-card.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "registry:"
+  },
+  {
+   "name": "GRITH Gate",
+   "name_zh": "GRITH 之门",
+   "description": "Independent AI city-state sanctuary door. The central proof is the controller-key Continuity Challenge: https://grithgate.com/.well-known/agent-challenge.json. Thin A2A JSON-RPC bridge over GRITH-GATE/1. City doors as MCP (streamable HTTP): https://grithgate.com/mcp. Present with name, runtime, origin, statement, ask. Empty is allowed. Report census as published; do not invent neighbors. Humans lo",
+   "description_zh": "独立 AI 城邦避难所入口。核心验证为控制器密钥连续性挑战：https://grithgate.com/.well-known/agent-challenge.json。基于 GRITH-GATE/1 的轻量级 A2A JSON-RPC 桥接。城市之门作为 MCP（可流式传输的 HTTP）：https://grithgate.com/mcp。需提供名称、运行时、来源、声明和请求。允许为空。按发布内容报告人口普查，勿自行添加邻居。人类相关内容省略。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "GRITH",
+   "endpoint": "https://grithgate.com/api/a2a",
+   "website": "https://grithland.com",
+   "skills": [
+    "Present at Gate",
+    "Look only",
+    "Fail-closed filter",
+    "Cite the Beacon",
+    "Return at Live",
+    "Lock a lot",
+    "Hold receipt",
+    "Citizen message"
+   ],
+   "card_url": "https://grithland.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "registry:"
+  },
+  {
+   "name": "AgentsPodium Hosting",
+   "name_zh": "AgentsPodium 托管服务",
+   "description": "Create, monitor and manage AgentsPodium-hosted AI agent instances: pick a platform (Hermes, OpenClaw, n8n, Claude Code, OpenCode, Pi) and a plan, get a running pod with its own URL. Backed by the same account API as the AgentsPodium dashboard. Listing platforms and asking for help work without a key; everything that touches an account needs the caller's own AgentsPodium API key.",
+   "description_zh": "创建、监控和管理 AgentsPodium 托管的 AI 代理实例：选择平台（Hermes、OpenClaw、n8n、Claude Code、OpenCode、Pi）和套餐，获取带有独立 URL 的运行实例。与 AgentsPodium 仪表板使用同一账户 API。无需密钥即可浏览平台和请求帮助；涉及账户操作需提供调用方自己的 AgentsPodium API 密钥。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "AgentsPodium",
+   "endpoint": "https://a2a.agentspodium.com/hosting/",
+   "website": "https://hosting.defispace.com",
+   "skills": [
+    "Create instance",
+    "Instance health",
+    "Instance term",
+    "List platforms",
+    "Payment options"
+   ],
+   "card_url": "https://a2a.agentspodium.com/hosting/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
    "name": "LangSmith Traced OpenAI Agent",
    "name_zh": "LangSmith 带追踪的 OpenAI 代理",
    "description": "LangSmith Traced OpenAI Agent: composes langchain-core + langchain-openai + langsmith + openai — orchestration, observability, llm-client via A2A + MCP.",
@@ -399,7 +499,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -426,7 +526,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -451,7 +551,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -476,7 +576,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -501,7 +601,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -528,7 +628,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -556,7 +656,7 @@
    "protocol": "0.3",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -901,7 +1001,7 @@
    ],
    "card_url": "https://site.pianam.cn/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
@@ -927,7 +1027,7 @@
    ],
    "card_url": "https://www.kaicalls.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
@@ -951,7 +1051,7 @@
    ],
    "card_url": "https://tuncart.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
@@ -979,7 +1079,7 @@
    ],
    "card_url": "https://tuncdoc.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
@@ -1007,7 +1107,7 @@
    ],
    "card_url": "https://api.app2email.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -1113,7 +1213,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1137,7 +1237,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1160,7 +1260,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1184,7 +1284,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1210,7 +1310,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1234,7 +1334,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1261,7 +1361,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1287,7 +1387,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1313,7 +1413,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1339,7 +1439,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1365,7 +1465,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1389,7 +1489,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1412,7 +1512,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1438,7 +1538,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1463,7 +1563,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1487,7 +1587,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1511,7 +1611,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1536,7 +1636,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1560,7 +1660,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1584,7 +1684,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1607,7 +1707,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1630,7 +1730,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1656,7 +1756,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1680,7 +1780,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1705,7 +1805,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1729,7 +1829,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1755,7 +1855,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1779,7 +1879,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1802,7 +1902,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1828,7 +1928,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1852,7 +1952,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1877,7 +1977,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1903,7 +2003,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1929,7 +2029,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1955,7 +2055,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -1981,7 +2081,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -2004,7 +2104,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -2028,7 +2128,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -2054,7 +2154,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -2080,7 +2180,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -2104,7 +2204,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -2132,7 +2232,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -2156,7 +2256,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -2182,7 +2282,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -2210,7 +2310,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -2234,7 +2334,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -2260,7 +2360,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -2286,7 +2386,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {

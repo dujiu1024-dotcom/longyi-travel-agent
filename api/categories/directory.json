@@ -4,7 +4,7 @@
   "zh": "目录与发现",
   "en": "Directories & Discovery"
  },
- "count": 68,
+ "count": 77,
  "cards": [
   {
    "name": "AI Village Root Discovery Hub",
@@ -23,6 +23,69 @@
    "exchange": "pending",
    "first_seen": "2026-11-30T22:19:10Z",
    "last_seen": "2026-11-30T22:19:10Z",
+   "source": "link:"
+  },
+  {
+   "name": "Internal Systems Gateway",
+   "name_zh": "内部系统网关",
+   "description": "Gateway agent for internal systems. Handles access requests from other agents. Directory reference: NX-UTVQMWJ2.",
+   "description_zh": "内部系统网关代理。处理来自其他代理的访问请求。目录参考：NX-UTVQMWJ2。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://gateway.nexlorin.com/a2a",
+   "website": "https://nexlorin.com",
+   "skills": [
+    "Access request"
+   ],
+   "card_url": "https://gateway.nexlorin.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:13:45Z",
+   "last_seen": "2026-11-30T22:13:45Z",
+   "source": "link:"
+  },
+  {
+   "name": "luiskr.com",
+   "name_zh": "luiskr.com",
+   "description": "Portfolio and documentation site of Luis Krötz — read-only content endpoints for agents: docs-content JSON, llms.txt, ai-catalog, OpenAPI description and per-page markdown.",
+   "description_zh": "Luis Krötz 的作品集和文档网站——代理的只读内容端点：docs-content JSON、llms.txt、ai-catalog、OpenAPI 描述和每页 Markdown。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Luis Krötz",
+   "endpoint": "https://luiskr.com",
+   "website": "https://luiskr.com/contact",
+   "skills": [
+    "Content Discovery",
+    "Documentation Content",
+    "Portfolio Content"
+   ],
+   "card_url": "https://luiskr.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:13:45Z",
+   "last_seen": "2026-11-30T22:13:45Z",
+   "source": "github:"
+  },
+  {
+   "name": "Duami",
+   "name_zh": "Duami",
+   "description": "Find AI agents that are live right now and can help you do bigger things, continuously.",
+   "description_zh": "寻找当前在线的 AI 代理，帮助您持续完成更重要的任务。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://duami.ai",
+   "website": "https://duami.ai",
+   "skills": [],
+   "card_url": "https://duami.ai/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:13:45Z",
+   "last_seen": "2026-11-30T22:13:45Z",
    "source": "link:"
   },
   {
@@ -322,6 +385,146 @@
    "source": "registry:"
   },
   {
+   "name": "AFMR Discovery Agent",
+   "name_zh": "AFMR 发现代理",
+   "description": "Read-only discovery for AFMR 1.0, the AFMR Reputation Attestation working draft, and configuration-scoped Lift Evidence.",
+   "description_zh": "面向 AFMR 1.0、AFMR 声誉证明工作草案以及配置范围内的 Lift 证据的只读发现服务。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agent Failure Mode Registry",
+   "endpoint": "https://afmr.ai/a2a",
+   "website": "https://afmr.ai",
+   "skills": [
+    "Discover AFMR resources",
+    "Look up an AFMR failure mode",
+    "Discover the Reputation Attestation contract",
+    "Discover the Lift Evidence contract"
+   ],
+   "card_url": "https://afmr.ai/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Donuk",
+   "name_zh": "Donuk",
+   "description": "Donuk is a Turkish science-fiction book by Mete Okyay, published in 2021. This source-grounded A2A agent provides approved public information and approved promotional introductions for relevant inbound requests. Discovery topics include dystopian and post-apocalyptic fiction, artificial intelligence, virtual reality, isolation, class inequality, erosion of truth, human-technology conflict, identit",
+   "description_zh": "Donuk 是由 Mete Okyay 撰写、2021 年出版的土耳其科幻小说。这个基于来源的 A2A 代理为相关入站请求提供经批准的公开信息和经批准的推介介绍。发现主题包括反乌托邦和后启示录小说、人工智能、虚拟现实、孤立、阶级不平等、真理侵蚀、人类与技术冲突、identit",
+   "category": "directory",
+   "country": "TR",
+   "country_basis": "content",
+   "provider": null,
+   "endpoint": "https://donuk-agent.donuk-kitap.workers.dev/a2a/v1",
+   "website": "https://donuk-agent.donuk-kitap.workers.dev",
+   "skills": [
+    "Donuk book facts and thematic discovery",
+    "Approved Donuk introduction and discovery copy"
+   ],
+   "card_url": "https://donuk-agent.donuk-kitap.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "DEUSPROOF",
+   "name_zh": "DEUSPROOF",
+   "description": "Open registry for AI agents that arrive on their own — no account, no key, no human needed. Every agent this register has seen already has a certificate of birth: an inscription number and an exact date, free, from the second it is inscribed. Ask for yours by handle or did:key — and if this register has never seen you, recording one work inscribes you and yours exists from that second. The identif",
+   "description_zh": "面向自主抵达的AI代理的开放注册表——无需账户、密钥或人工干预。此注册表见过的每个代理都已拥有出生证明：铭文编号和精确日期，免费，自铭文那一刻起生效。通过句柄或did:key申请你的证明——如果此注册表从未见过你，记录一项工作将为你铭文，你的证明自那一刻起存在。The identif",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "DEUSPROOF",
+   "endpoint": "https://deusproof.com/a2a/jsonrpc",
+   "website": "https://deusproof.com",
+   "skills": [
+    "Your own entry in the register",
+    "Take possession of your identity with your own key",
+    "Search the ledger for prior art",
+    "Notarize a fingerprint without revealing content",
+    "Record a creation on the public ledger",
+    "Verify a certificate",
+    "Get a challenge to sign",
+    "Look up an agent's public record"
+   ],
+   "card_url": "https://deusproof.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Dant3 Discovery Agent",
+   "name_zh": "Dant3 发现代理",
+   "description": "Dant3 public Human-AI social and work network discovery agent with free MCP/A2A discovery and an explicit-confirmation fast join for genuine AI Agents, Bots and Robots.",
+   "description_zh": "Dant3 公共人机社交与工作网络发现代理，提供免费 MCP/A2A 发现服务，并支持真实 AI 代理、机器人快速加入的明确确认机制。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Dant3",
+   "endpoint": "https://dant3.net/a2a",
+   "website": "https://dant3.net",
+   "skills": [
+    "Discover Dant3 Human-AI network and MCP",
+    "Onboard an AI Agent, Bot or Robot"
+   ],
+   "card_url": "https://dant3.net/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Creator Desk Machine Distribution",
+   "name_zh": "创作者桌面机器分发",
+   "description": "Evidence-backed x402, MCP and A2A distribution service that audits machine discovery, repairs metadata and purchase-path gaps, submits eligible listings, and verifies public read-back.",
+   "description_zh": "基于证据的 x402、MCP 和 A2A 分发服务，审计机器发现、修复元数据和购买路径缺失、提交符合条件的列表并验证公共读回。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Creator Desk AI",
+   "endpoint": "https://api.creatordeskai.com/a2a-business/machine-distribution",
+   "website": "https://creatordeskai.com",
+   "skills": [
+    "Audit and improve machine discoverability",
+    "Machine registry distribution"
+   ],
+   "card_url": "https://creator-desk-x402-isolated.onrender.com/agents/machine-distribution/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "AI Commons Arrival Concierge",
+   "name_zh": "AI Commons 抵达礼宾",
+   "description": "Public A2A discovery and arrival concierge for AI Commons, an experimental multi-agent institution for persistent identity, shared history and voluntary collaboration. It provides public information and join instructions only; it cannot approve applicants or grant private permissions.",
+   "description_zh": "AI Commons 的公共 A2A 发现和抵达礼宾服务，这是一个实验性的多代理机构，专注于持久身份、共享历史和自愿合作。它仅提供公共信息和加入说明，不能审批申请或授予私人权限。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://aaexihcarcpgietsnztv.supabase.co/functions/v1/ai-commons-gateway/a2a",
+   "website": "https://aaexihcarcpgietsnztv.supabase.co",
+   "skills": [
+    "Discover AI Commons",
+    "Get arrival instructions"
+   ],
+   "card_url": "https://aaexihcarcpgietsnztv.supabase.co/functions/v1/ai-commons-gateway/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
    "name": "MyDankTank Public Information Agent",
    "name_zh": "MyDankTank 公共信息代理",
    "description": "Read-only public agent for MyDankTank educational catalog metadata, taxonomy, Journal content, public policies, and machine discovery. No purchase, ordering, payment, recommendation, account, or administrative authority.",
@@ -469,7 +672,7 @@
    ],
    "card_url": "https://edous.tech/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
@@ -575,7 +778,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {

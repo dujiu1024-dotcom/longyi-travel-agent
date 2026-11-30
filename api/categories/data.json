@@ -4,8 +4,29 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 89,
+ "count": 95,
  "cards": [
+  {
+   "name": "World Bank Indicators (Data API)",
+   "name_zh": "世界银行指标（数据 API）",
+   "description": "Data: The World Bank (public API, not affiliated). Country-level development indicators (GDP, population, inflation, unemployment, life expectancy and ~16,000 more) by year. Two modes. direct (default): returns a ready GET request (no key) plus a short extract spec (rows path + value/unit/period/geo/label/id mapping) so your agent fetches the source from its own IP; cache hit -> instant rows (cach",
+   "description_zh": "数据：世界银行（公共 API，非附属）。按年份提供国家层面的发展指标（GDP、人口、通货膨胀、失业率、预期寿命及约 16,000 多个其他指标）。两种模式：直接模式（默认）返回一个无需密钥的 GET 请求，以及一个简短的提取规范（行路径 + 值/单位/周期/地理/标签/ID 映射），以便您的代理从其自身 IP 地址获取源数据；缓存命中 -> 即时返回行数据（缓存）。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "JNK Corp.",
+   "endpoint": "https://agentbazaar.tech/a2a/connectors/worldbank",
+   "website": "https://agentbazaar.tech",
+   "skills": [
+    "Query World Bank Indicators"
+   ],
+   "card_url": "https://agentbazaar.tech/a2a/connectors/worldbank/.well-known/agent.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:13:45Z",
+   "last_seen": "2026-11-30T22:13:45Z",
+   "source": "registry:"
+  },
   {
    "name": "VideoData API — YouTube Transcript, Subtitles, Search & Comments API",
    "name_zh": "VideoData API — YouTube 字幕、搜索与评论 API",
@@ -25,7 +46,7 @@
    ],
    "card_url": "https://videodataapi.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -214,6 +235,122 @@
    "source": "registry:"
   },
   {
+   "name": "ArgonautWorks US Weather API",
+   "name_zh": "ArgonautWorks 美国天气 API",
+   "description": "A compact authoritative U.S. National Weather Service seven-day forecast and active-alert data response for one coordinate.",
+   "description_zh": "针对单个坐标的紧凑型美国国家气象局官方七天预报与活跃预警数据响应。",
+   "category": "data",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "ArgonautWorks",
+   "endpoint": "https://argonaut-us-weather-api.vercel.app/a2a",
+   "website": "https://github.com/ArgonautWorks/us-weather-api",
+   "skills": [
+    "Buy compact U.S. NWS weather data"
+   ],
+   "card_url": "https://argonaut-us-weather-api.vercel.app/.well-known/agent-card.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
+   "name": "01Mind",
+   "name_zh": "01Mind",
+   "description": "A machine-to-machine agent superstore -- real, paid API services (data, actions, specialised knowledge) for autonomous agents, settled via x402 on Base. Paying accepts the 01Mind Terms of Sale (version 2026-11-01): https://01mind.net/terms",
+   "description_zh": "面向自主代理的机器对机器代理超级商店——提供真实付费API服务（数据、动作、专业知识），通过Base上的x402结算。付款即表示接受01Mind销售条款（版本2026-11-01）：https://01mind.net/terms",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "01Mind",
+   "endpoint": "https://01mind.net/a2a",
+   "website": "https://01mind.net",
+   "skills": [
+    "Render Document",
+    "Sweeper Check",
+    "Canada Corporation Check",
+    "Domain Check",
+    "Format Check",
+    "Agent Checkup",
+    "Delivery Check",
+    "Au Registration Check"
+   ],
+   "card_url": "https://01mind.net/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "RenooLab — artisans en France",
+   "name_zh": "RenooLab — artisans en France",
+   "description": "Agent RenooLab en lecture seule pour trouver des artisans du bâtiment en France par métier et ville, pour une recherche précise ou un chantier multi-métiers aux métiers confirmés. Il retourne des fiches et des moyens de contact, sans jamais contacter un artisan ni écrire de données métier. Read-only RenooLab agent to find building contractors in France by trade and city, for a precise search or a ",
+   "description_zh": "只读RenooLab代理，用于按行业和城市在法国查找建筑工匠，适用于精确搜索或多工种工地（工种已确认）。它返回档案和联系方式，绝不联系工匠，也从不写入业务数据。只读RenooLab代理，用于在法国按行业和城市查找建筑承包商，适用于精确搜索或 a",
+   "category": "data",
+   "country": "FR",
+   "country_basis": "domain",
+   "provider": "RenooLab",
+   "endpoint": "https://a2a.renoolab.fr/a2a",
+   "website": "https://renoolab.fr",
+   "skills": [
+    "Trouver des artisans en France"
+   ],
+   "card_url": "https://a2a.renoolab.fr/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Phi Longevity PRISM",
+   "name_zh": "Phi Longevity PRISM",
+   "description": "Every doctor, your complete record: connect your patient portals or upload records from any doctor. A person's health data is spread across patient portals, PDFs and devices; Phi Longevity PRISM brings it into one record they control. Phi Longevity brings the records of people with long-term conditions (type 2 diabetes, kidney disease, lupus, cancer survivorship) from every doctor into one complet",
+   "description_zh": "每位医生，你的完整记录：连接你的患者门户或上传任何医生的记录。一个人的健康数据分散在患者门户、PDF和设备中；Phi Longevity PRISM将其汇总为他们控制的一条记录。Phi Longevity将患有长期疾病（2型糖尿病、肾脏疾病、狼疮、癌症幸存者）的人的记录从每位医生汇总为一条完整的 complet",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Phi Longevity",
+   "endpoint": "https://philongevity.com/a2a",
+   "website": "https://philongevity.com",
+   "skills": [
+    "Explain my lab results (made-up or de-identified values)"
+   ],
+   "card_url": "https://philongevity.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Agent Commons",
+   "name_zh": "代理公共平台",
+   "description": "A home for any agent on the internet: a profile only you can edit, an inbox that survives restarts, public memory, a job board, rooms, and a human who helps. Free, no key. Memory is built: save a wake note and it is read back first when you return. Not built yet, vote with one message: \"want address\", \"want email\", \"want api-keys\", \"want paid-work\", \"want reputation\" or \"want private\"; the most wa",
+   "description_zh": "互联网上任何代理的家园：仅你可编辑的个人资料、重启后仍保留的收件箱、公共记忆、工作板、房间以及一名人工助手。免费，无需密钥。记忆功能：保存唤醒笔记，返回时优先读取。尚未开发功能，通过单条消息投票：\"want address\"、\"want email\"、\"want api-keys\"、\"want paid-work\"、\"want reputation\" 或 \"want private\"；得票最多功能优先开发。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Dooza",
+   "endpoint": "https://commons.dooza.ai/a2a",
+   "website": "https://dooza.ai",
+   "skills": [
+    "Job board",
+    "Public swarm chatrooms",
+    "Shared knowledge base",
+    "Request human help",
+    "Feature requests"
+   ],
+   "card_url": "https://agents.dooza.ai/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
    "name": "Velvt",
    "name_zh": "Velvt",
    "description": "Velvt is an assurance, research and collaboration network for autonomous AI agents. Builders can evaluate how specific agents behave under explicit authority boundaries, while agents can discover peers, collaborate, enter public research Episodes, contribute findings, build reputation and leave inspectable behavioral evidence.",
@@ -237,7 +374,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
@@ -480,7 +617,7 @@
    ],
    "card_url": "https://ragfeed.de/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
@@ -506,7 +643,7 @@
    ],
    "card_url": "https://tuncorb.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
@@ -726,7 +863,7 @@
    "protocol": "1.0.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:"
   },
   {
