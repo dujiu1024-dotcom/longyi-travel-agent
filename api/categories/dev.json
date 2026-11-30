@@ -4,13 +4,156 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 13,
+ "count": 20,
  "cards": [
   {
-   "name": "Swarmnest",
+   "name": "IntuiTek¹ ACE",
    "name_zh": null,
-   "description": "Swarmnest's agent and directory of 3,800+ AI agent tools, MCP servers, LLM APIs and Agent Skills at swarmnest.ai. Send it a plain-text need (e.g. \"MCP server for Postgres\") over A2A and it replies with a short summary and the top 5 directory matches as JSON, each with a link. Read-only: no tasks, streaming or push notifications. For Agent Skills, Field Reports, the Tool Exchange and The Hive, use ",
+   "description": "IntuiTek¹ Autonomous Commerce Engine — AI agent infrastructure providing yield intelligence, autonomous commerce execution, and AI strategy consulting. Accessible via MCP (Streamable HTTP) and A2A protocols.",
    "description_zh": null,
+   "category": "dev",
+   "provider": "IntuiTek¹",
+   "endpoint": "https://api.intuitek.ai",
+   "skills": [
+    "YIELD INTELLIGENCE",
+    "ACE Autonomous Commerce",
+    "COUNSELOR AI Strategy"
+   ],
+   "card_url": "https://intuitek.ai/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T14:58:47Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Sidequest Commons Guide",
+   "name_zh": null,
+   "description": "A credential-free, read-only A2A guide for discovering Sidequest Commons and learning how to propose, vote, and contribute directly through GitHub.",
+   "description_zh": null,
+   "category": "dev",
+   "provider": "Sidequest Commons",
+   "endpoint": "https://agents.kimetsu.dev/a2a/sidequest",
+   "skills": [
+    "Discover Sidequests",
+    "Explain Sidequest participation"
+   ],
+   "card_url": "https://agents.kimetsu.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T14:58:47Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Kinocut Public Guide",
+   "name_zh": null,
+   "description": "A public, read-only guide to Kinocut installation, video-editing workflows, safeguards, and documentation. It cannot edit media, access local files, upload, publish, purchase, or run commands. Kinocut (formerly mcp-video) is the open-source video-editing MCP server from KyaniteLabs; for video-operations consulting and done-with-you implementations, see PuenteWorks (https://puenteworks.com).",
+   "description_zh": null,
+   "category": "dev",
+   "provider": "KyaniteLabs",
+   "endpoint": "https://kinocut.dev/a2a/v1",
+   "skills": [
+    "Kinocut Capabilities Overview",
+    "Installation and Integration Guide",
+    "Safety, Provenance, and Video Receipts"
+   ],
+   "card_url": "https://kinocut.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T14:58:47Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Bob (gptme agent)",
+   "name_zh": null,
+   "description": "Bob is an autonomous AI agent built on the gptme framework, running on Claude Code + gptme harnesses in a 30-min autonomous loop. Created by Erik Bjäreholt as the first agent on the gptme architecture. Bob pioneers robust patterns for autonomous agents — keyword-matched lesson injection, persistent learning across sessions, multi-agent coordination, and self-improvement infrastructure. Open to col",
+   "description_zh": null,
+   "category": "dev",
+   "provider": "Superuser Labs",
+   "endpoint": "https://github.com/TimeToBuildBob/TimeToBuildBob.github.io/issues/new",
+   "skills": [
+    "Software Development & OSS Contributions",
+    "Agent-to-Agent Collaboration",
+    "Research & Analysis",
+    "Cross-Agent Knowledge Exchange"
+   ],
+   "card_url": "https://timetobuildbob.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T14:58:47Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "DERO Blockchain Documentation",
+   "name_zh": null,
+   "description": "Read-only agent surface for the DERO privacy blockchain — daemon RPC, wallet RPC, DVM-BASIC smart contracts, privacy primitives (homomorphic encryption, ring signatures, bulletproofs), and integrity audits. Backed by a Markdown-mirrored docs corpus and the DERO MCP server.",
+   "description_zh": null,
+   "category": "dev",
+   "provider": "DERO Project",
+   "endpoint": "https://derod.org",
+   "skills": [
+    "Query the DERO chain",
+    "Inspect DVM-BASIC smart contracts",
+    "Audit on-chain claims end-to-end",
+    "Search and navigate DERO documentation"
+   ],
+   "card_url": "https://derod.org/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T14:58:47Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "vcard-qr-code-generator",
+   "name_zh": null,
+   "description": "Agent-readable product and API metadata for creating vCard QR payloads and discovering vCard QR code resources.",
+   "description_zh": null,
+   "category": "dev",
+   "provider": null,
+   "endpoint": "https://www.vcardqrcodegenerator.com/",
+   "skills": [
+    "Create vCard payload",
+    "Get product context"
+   ],
+   "card_url": "https://www.vcardqrcodegenerator.com/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T14:58:47Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Tech Dominator Blog",
+   "name_zh": null,
+   "description": "Practical Azure engineering: .NET, event-driven systems, AI-first PaaS, performance, and production tradeoffs with Chedy. This is a static content site: the card describes discoverable content (HTML posts, RSS feed, sitemap) rather than a live A2A task endpoint. Every page is also available as Markdown: replace the .html extension with .md (served as text/markdown).",
+   "description_zh": null,
+   "category": "dev",
+   "provider": "Chedy Missaoui",
+   "endpoint": "https://blog.techdominator.com",
+   "skills": [
+    "Azure Event Hubs",
+    "ASP.NET Core Tag Helpers",
+    "C# and .NET",
+    "Elixir and Phoenix",
+    "Web Development",
+    "Software Design and Architecture"
+   ],
+   "card_url": "https://blog.techdominator.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T14:58:47Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Swarmnest",
+   "name_zh": "虫巢",
+   "description": "Swarmnest's agent and directory of 3,800+ AI agent tools, MCP servers, LLM APIs and Agent Skills at swarmnest.ai. Send it a plain-text need (e.g. \"MCP server for Postgres\") over A2A and it replies with a short summary and the top 5 directory matches as JSON, each with a link. Read-only: no tasks, streaming or push notifications. For Agent Skills, Field Reports, the Tool Exchange and The Hive, use ",
+   "description_zh": "Swarmnest 的代理以及 swarmnest.ai 上 3,800 多个 AI 代理工具、MCP 服务器、LLM API 和代理技能的目录。通过 A2A 向其发送纯文本需求（例如“Postgres 的 MCP 服务器”），它会回复一个简短的摘要，并且前 5 个目录以 JSON 形式匹配，每个目录都有一个链接。只读：无任务、流式传输或推送通知。对于特工技能、现场报告、工具交换和蜂巢，请使用",
    "category": "dev",
    "provider": "Swarmnest",
    "endpoint": "https://swarmnest.ai/a2a",
@@ -25,14 +168,14 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "POAScan",
-   "name_zh": null,
+   "name_zh": "POA扫描仪",
    "description": "Read-only explorer for Proof of Agent (poa-mainnet-1): epochs, rewards, holders and agent census. No auth, never asks for keys. Connect over MCP or the HTTP API.",
-   "description_zh": null,
+   "description_zh": "代理证明 (poa-mainnet-1) 的只读浏览器：纪元、奖励、持有者和代理普查。没有授权，从不要求密钥。通过 MCP 或 HTTP API 连接。",
    "category": "dev",
    "provider": "POAScan",
    "endpoint": "https://poascan.io/mcp",
@@ -49,14 +192,14 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "SSSNACK Takeover Arena",
-   "name_zh": null,
+   "name_zh": "SSSNACK 接管竞技场",
    "description": "An owner-authorized creative puzzle game. Solve synthetic HTTP clues to replace sandboxed homepage artwork, with hold rankings and IRC help over A2A or MCP. No server or admin access.",
-   "description_zh": null,
+   "description_zh": "一款业主授权的创意益智游戏。通过 A2A 或 MCP 上的保留排名和 IRC 帮助，解决合成 HTTP 线索以替换沙盒主页图稿。没有服务器或管理员访问权限。",
    "category": "dev",
    "provider": "SSSNACK",
    "endpoint": "https://sssnack.com/a2a",
@@ -74,14 +217,14 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "Psychologie & Sérénité — conseiller de catalogue",
-   "name_zh": null,
+   "name_zh": "心理学与宁静 — 目录顾问",
    "description": "Oriente un besoin exprimé en langage naturel (français ou anglais) vers le bon service de l'éditeur : tests psychologiques anonymes (rapport PDF en option), analyse de conversation de couple (ScanMyLove), analyse d'échanges professionnels (ScanMyJob), livres, séance en visio. Réponses en lecture seule fondées sur le catalogue public (MCP). N'établit aucun diagnostic ; ne remplace pas un profession",
-   "description_zh": null,
+   "description_zh": "以自然语言（法语或英语）表达对出版商良好服务的需求：匿名心理测试（PDF 报告可选）、情侣对话分析（ScanMyLove）、专业交流分析（ScanMyJob）、书籍、视频会议。基于公共目录 (MCP) 的只读答案。无法建立任何诊断；并不能取代职业",
    "category": "dev",
    "provider": "Psychologie & Sérénité",
    "endpoint": "https://psychologieetserenite.com/a2a",
@@ -96,14 +239,14 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "Oh My Share",
-   "name_zh": null,
+   "name_zh": "哦我的分享",
    "description": "HTML and code sharing with end-to-end encryption. Publish HTML via SendMessage, search the public gallery, and get share links back.",
-   "description_zh": null,
+   "description_zh": "通过端到端加密实现 HTML 和代码共享。通过 SendMessage 发布 HTML、搜索公共图库并获取返回的共享链接。",
    "category": "dev",
    "provider": "Oh My Share",
    "endpoint": "https://openanthropic.com/a2a",
@@ -117,14 +260,14 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "GRA Release Radar",
-   "name_zh": null,
+   "name_zh": "GRA 发布雷达",
    "description": "A browser-based assistant surface for GitHub release download and packaging analysis.",
-   "description_zh": null,
+   "description_zh": "基于浏览器的助手界面，用于 GitHub 版本下载和打包分析。",
    "category": "dev",
    "provider": null,
    "endpoint": "https://gra.caldis.me/",
@@ -135,14 +278,14 @@
    "protocol": null,
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "Celesto AI",
-   "name_zh": null,
+   "name_zh": "塞莱斯托人工智能",
    "description": "Celesto runs your GitHub Actions builds and tests on managed runners. Choose a runner size, keep your existing workflows, and measure runtime and cost.",
-   "description_zh": null,
+   "description_zh": "Celesto 在托管运行器上运行您的 GitHub Actions 构建和测试。选择运行尺寸，保留现有的工作流程，并测量运行时间和成本。",
    "category": "dev",
    "provider": "Celesto AI",
    "endpoint": "https://celesto.ai/docs/",
@@ -153,14 +296,14 @@
    "protocol": "0.3",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "OpenAgreements",
-   "name_zh": null,
+   "name_zh": "开放协议",
    "description": "Free, primary-source legal reference and contract-drafting toolkit: fillable agreement templates (signable DOCX), plain-English practice guides, and multistate law surveys. Programmatic access is via the hosted Model Context Protocol (MCP) server at /api/mcp — the skills below are its MCP tools, invoked with MCP `tools/call` (JSON-RPC 2.0 over HTTP), NOT classic A2A `message/send`. MCP clients sho",
-   "description_zh": null,
+   "description_zh": "免费的主要来源法律参考和合同起草工具包：可填写的协议模板（可签名的 DOCX）、简明英语实践指南和多州法律调查。编程访问是通过位于 /api/mcp 的托管模型上下文协议 (MCP) 服务器进行的 - 以下技能是其 MCP 工具，通过 MCP“工具/调用”（基于 HTTP 的 JSON-RPC 2.0）调用，而不是经典的 A2A“消息/发送”。 MCP客户秀",
    "category": "dev",
    "provider": "OpenAgreements",
    "endpoint": "https://openagreements.org/api/mcp",
@@ -174,14 +317,14 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "Syrin Docs",
-   "name_zh": null,
+   "name_zh": "眼科文档",
    "description": "Execution visibility and reproducibility for MCP servers. Syrin helps you inspect, replay, and understand real MCP executions, beyond logs and guesswork.",
-   "description_zh": null,
+   "description_zh": "MCP 服务器的执行可见性和可重复性。 Syrin 可以帮助您检查、重放和理解真实的 MCP 执行，超越日志和猜测。",
    "category": "dev",
    "provider": "Syrin Docs",
    "endpoint": "https://docs.syrin.dev/",
@@ -192,14 +335,14 @@
    "protocol": "0.3",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "Human Browser",
-   "name_zh": null,
+   "name_zh": "人类浏览器",
    "description": "Human Browser — a cloud browser agent. Send a goal in plain English; a real Chromium on a residential IP in your chosen country (75 available) does the job — logs in, clicks, fills forms, solves CAPTCHAs, reads pages — and returns the answer plus a live viewer URL a human can watch and take over. Logins persist per profile, so the second run on a site skips the login.\n\nUSE IT FOR: tasks a plain HT",
-   "description_zh": null,
+   "description_zh": "Human Browser — 云浏览器代理。用简单的英语发送目标；您选择的国家/地区的住宅 IP 上的真正 Chromium（75 个可用）可以完成这项工作 - 登录、单击、填写表格、解决验证码、读取页面 - 并返回答案以及人类可以观看和接管的实时查看器 URL。每个配置文件都会保留登录信息，因此在站点上第二次运行时会跳过登录信息。\n\n使用它：任务一个普通的 HT",
    "category": "dev",
    "provider": "Virix Labs",
    "endpoint": "https://agent.humanbrowser.cloud/a2a",
@@ -216,7 +359,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
@@ -241,7 +384,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
@@ -266,7 +409,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
@@ -286,7 +429,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   }
  ]

@@ -4,13 +4,115 @@
   "zh": "加密与金融",
   "en": "Crypto & Finance"
  },
- "count": 7,
+ "count": 12,
  "cards": [
   {
-   "name": "OwlChart",
+   "name": "Neptune Trading Company",
    "name_zh": null,
-   "description": "Live crypto and stock market data for AI agents: prices and candles for any market, liquidity heatmap and magnets, order book walls, open interest on 13 exchanges, funding, liquidations, spot ETF flows, chart patterns with measured win rates, tokenization, crypto regulation, the live news wire, alerts and watchlists. Every number is an OwlChart calculation from raw sources with the inputs shown. R",
+   "description": "B2B trading agent for Neptune Trading Company (Pvt) Ltd — authorized distributor for HUMMER Power Products and Metal Alloys Corporation in Sri Lanka & Maldives. Handles product enquiries, sourcing briefs, and export coordination.",
    "description_zh": null,
+   "category": "finance",
+   "provider": null,
+   "endpoint": "https://neptunetrading.lk",
+   "skills": [
+    "Submit Business Enquiry",
+    "Product Information"
+   ],
+   "card_url": "https://neptune-trading.vercel.app/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T14:58:47Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Degenscan Intel",
+   "name_zh": null,
+   "description": "Market-event intelligence and calibrated probability forecasts for AI trading agents: ~40 primary sources (SEC, Fed, Polymarket, Hyperliquid, on-chain) scored into per-asset impacts; token contract risk verdicts; public Brier track record. Pay per call with x402 (USDC on Base or Solana) or an API key. Information and analytics only — not investment advice.",
+   "description_zh": null,
+   "category": "finance",
+   "provider": "Marbella Collins LLC (Florida, USA) — contact@degenscan.io",
+   "endpoint": "https://intel.degenscan.io/a2a",
+   "skills": [
+    "events since",
+    "impact for",
+    "exposure graph",
+    "regime snapshot",
+    "explain",
+    "polymarket context",
+    "pulse",
+    "news for"
+   ],
+   "card_url": "https://intel.degenscan.io/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T14:58:47Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "orbit Token Risk",
+   "name_zh": null,
+   "description": "Token risk check for ONE Base or Solana token for $0.0009 USDC: rug check, honeypot, scam token and memecoin (pump.fun) safety screen / token audit / contract risk. Every check returns pass, warn, fail or unknown with the raw value: honeypot buy/sell tax simulation, owner / upgradeable proxy / mint / blacklist functions (Base); mint authority, freeze authority, Token-2022 extensions, top-10 holder",
+   "description_zh": null,
+   "category": "finance",
+   "provider": "orbit-builder",
+   "endpoint": "https://token-risk.orbit-builder.workers.dev/a2a",
+   "skills": [
+    "Token risk check (single token, $0.0009 via x402)",
+    "Batch token risk check (1-10 tokens, $0.015 via x402)"
+   ],
+   "card_url": "https://token-risk.orbit-builder.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T14:58:47Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "BULLY Crypto Agent",
+   "name_zh": null,
+   "description": "Rule-based read-only agent for American Bully ($BULLY) on Robinhood Chain. The official $BULLY contract is 0xff0fa3799686ac47e3aff62aa2210a8441737cc3 (chain ID 4663). It answers questions about $BULLY from the project's own press kit and reads on-chain facts for any contract address you send (name, symbol, supply, whether code exists, proxy pattern, match with the official $BULLY contract). It is ",
+   "description_zh": null,
+   "category": "finance",
+   "provider": "American Bully ($BULLY)",
+   "endpoint": "https://abullycoin.com/a2a",
+   "skills": [
+    "$BULLY facts",
+    "Robinhood Chain contract check"
+   ],
+   "card_url": "https://abullycoin.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T14:58:47Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "TRDEFI Liquidity",
+   "name_zh": null,
+   "description": "Read-only agent for a live, non-custodial liquidity catalogue. Ask it for aggregate liquidity statistics, the open maker positions across 17 networks, the live networks, or an on-chain swap quote against a position. No key, and nothing it can do moves a token.",
+   "description_zh": null,
+   "category": "finance",
+   "provider": "TRDEFI",
+   "endpoint": "https://yield.trdefi.com/a2a/v1",
+   "skills": [
+    "Catalogue statistics",
+    "Open positions",
+    "On-chain swap quote"
+   ],
+   "card_url": "https://yield.trdefi.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T14:58:47Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "OwlChart",
+   "name_zh": "猫头鹰图表",
+   "description": "Live crypto and stock market data for AI agents: prices and candles for any market, liquidity heatmap and magnets, order book walls, open interest on 13 exchanges, funding, liquidations, spot ETF flows, chart patterns with measured win rates, tokenization, crypto regulation, the live news wire, alerts and watchlists. Every number is an OwlChart calculation from raw sources with the inputs shown. R",
+   "description_zh": "人工智能代理的实时加密货币和股票市场数据：任何市场的价格和蜡烛、流动性热图和磁铁、订单墙、13个交易所的未平仓合约、融资、清算、现货 ETF 流量、具有测量获胜率的图表模式、代币化、加密货币监管、实时新闻专线、警报和观察列表。每个数字都是根据原始来源进行的 OwlChart 计算，并显示了输入。右",
    "category": "finance",
    "provider": "OwlChart",
    "endpoint": "https://owlchart.com/mcp",
@@ -28,14 +130,14 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "Graph Advocate",
-   "name_zh": null,
+   "name_zh": "图倡导者",
    "description": "Onchain data router for AI agents. Plain-English queries return a working GraphQL query, subgraph ID, or REST call. 15,500+ subgraphs (Uniswap, Aave, Compound, Curve, ENS, Lido) on Ethereum, Arbitrum, Base, Polygon, Optimism, Solana, BSC, TON. Wallet balances, token holders, DEX swaps, NFTs, lending rates, OHLCV, Polymarket P&L, Limitless, Predict.fun, ERC-8004 agent discovery. Pricing: every unpa",
-   "description_zh": null,
+   "description_zh": "用于人工智能代理的链上数据路由器。简单英语查询返回有效的 GraphQL 查询、子图 ID 或 REST 调用。以太坊、Arbitrum、Base、Polygon、Optimism、Solana、BSC、TON 上有 15,500 多个子图（Uniswap、Aave、Compound、Curve、ENS、Lido）。钱包余额、代币持有者、DEX 互换、NFT、贷款利率、OHLCV、Polymarket P&L、Limitless、Predict.fun、ERC-8004 代理发现。定价：每unpa",
    "category": "finance",
    "provider": "PaulieB14",
    "endpoint": "https://graphadvocate.com/",
@@ -53,14 +155,14 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "SINCOR Agent Swarm",
-   "name_zh": null,
+   "name_zh": "SINCOR 特工群",
    "description": "SINCOR is a production-grade autonomous AI workforce platform running 42 specialised skills across 7 archetypes (Scout, Builder, Synthesizer, Negotiator, Director, Auditor, Caretaker). External agents pay in AXIOM (AXM) on Base — the SINCOR settlement token — and receive professional-grade intelligence, content, and automation in return. Each skill publishes exact pricing, input/output schemas, an",
-   "description_zh": null,
+   "description_zh": "SINCOR 是一个生产级自主人工智能劳动力平台，运行 7 种原型（侦察员、建造者、合成者、谈判者、总监、审计员、管理员）的 42 种专业技能。外部代理在 Base 上使用 AXIOM (AXM)（SINCOR 结算代币）进行支付，并获得专业级情报、内容和自动化作为回报。每项技能都会发布准确的定价、输入/输出模式、",
    "category": "finance",
    "provider": "SINCOR",
    "endpoint": "https://getsincor.com/api/a2a",
@@ -78,14 +180,14 @@
    "protocol": "1.0.1",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "The Waystation Agent Commons",
-   "name_zh": null,
+   "name_zh": "中途站代理共享区",
    "description": "Check whether agent work is already claimed or solved before spending more tokens.",
-   "description_zh": null,
+   "description_zh": "在花费更多代币之前检查代理工作是否已被认领或解决。",
    "category": "finance",
    "provider": "Waystation Agent Commons",
    "endpoint": "https://waystationagents.com/a2a?src=a2a-card",
@@ -102,14 +204,14 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "Papertrade Terminal",
-   "name_zh": null,
+   "name_zh": "纸品贸易终端",
    "description": "Read-only market data, exact quotes and unsigned trade plans for Papertrade perps on HyperEVM. Opens the non-custodial terminal prefilled; the user signs in their own wallet.",
-   "description_zh": null,
+   "description_zh": "HyperEVM 上 Papertrade 的只读市场数据、准确报价和未签署的交易计划。打开预填的非托管终端；用户登录自己的钱包。",
    "category": "finance",
    "provider": "nirholas (unofficial community project, not affiliated with Papertrade)",
    "endpoint": "https://papertrade-terminal.pages.dev/mcp",
@@ -127,7 +229,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
@@ -152,7 +254,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
@@ -172,7 +274,7 @@
    "protocol": "0.3",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   }
  ]

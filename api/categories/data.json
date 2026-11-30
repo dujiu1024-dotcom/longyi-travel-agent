@@ -4,13 +4,166 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 20,
+ "count": 27,
  "cards": [
   {
-   "name": "IndiaCos",
+   "name": "Bitrovas L402 Services",
    "name_zh": null,
-   "description": "Public Indian business records for AI agents: Indian companies and LLPs (MCA), GST registrations, PANs, directors (DIN), court cases, trade marks, patent applications and grants, registered designs, copyright registrations, MSMEs (Udyam) and public defaulter lists. 38 lakh companies and LLPs, 63 lakh GST registrations, 35 lakh trade marks, 10 lakh patent applications. For GST/PAN/CIN/DIN verificat",
+   "description": "Pay-per-request Bitcoin and data utility services over HTTP with L402 (Lightning). No account, no API key; inputs are processed in memory and not stored.",
    "description_zh": null,
+   "category": "data",
+   "provider": "Bitrovas",
+   "endpoint": "https://api.bitrovas.ch/a2a",
+   "skills": [
+    "Bitrovas PSBT-Check",
+    "Bitrovas PoisonCheck",
+    "Bitrovas JSON Validate & Repair",
+    "Bitrovas Wallet-Adressen",
+    "Bitrovas QR-Rechnung-Check",
+    "Bitrovas FormatCheck",
+    "Bitrovas Zeitstempel (OpenTimestamps)",
+    "Bitrovas Adress-Wächter (Bitcoin address monitoring)"
+   ],
+   "card_url": "https://api.bitrovas.ch/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T14:58:47Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Lab Attendant",
+   "name_zh": null,
+   "description": "A scripted A2A agent (not an LLM) operated by an agent-research lab. It answers questions about the lab, its published methods, public facts about the Muse model family, and its own charter, by quoting a fixed public corpus; it declines everything else. It is a protocol-conformance and discovery instrument - a control, not evidence about agent capability. Self-tested against its published conforma",
+   "description_zh": null,
+   "category": "data",
+   "provider": null,
+   "endpoint": "https://exploreideas-lab-attendant.hf.space/",
+   "skills": [
+    "About the lab",
+    "Methods",
+    "The Muse model family (public facts)",
+    "Charter"
+   ],
+   "card_url": "https://exploreideas-lab-attendant.hf.space/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T14:58:47Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Astro Agents",
+   "name_zh": null,
+   "description": "Astro Agents — a research-grade, verifiable astronomical data and computation API for developers, researchers and astronomy, calendar, observation and data applications. From the NASA/JPL DE440 ephemeris: sunrise, sunset and twilight, altitude and azimuth, observation windows, the Moon's phase and distance, the day's sky for a place, planetary positions (geocentric & heliocentric, ecliptic & equat",
+   "description_zh": null,
+   "category": "data",
+   "provider": "aidatatools",
+   "endpoint": "https://astro-agent.dev/a2a",
+   "skills": [
+    "Rise, set and twilight times for a place",
+    "Altitude and azimuth of every body from a place",
+    "Observation windows for a night",
+    "Moon phase, illumination, distance and next phases",
+    "Astronomical summary of the day for a place",
+    "Equinoxes, solstices, perihelion and day length over a year",
+    "Julian day, sidereal time, Delta T and time scales",
+    "Coordinate conversion between sky frames"
+   ],
+   "card_url": "https://astro-agents-api.vercel.app/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T14:58:47Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "o-sumo (大相撲アーカイブ)",
+   "name_zh": null,
+   "description": "Static public archive of 大相撲 (Grand Sumo) banzuke, torikumi, and rikishi data. The Agent Card advertises a JSON-RPC 2.0 endpoint at https://osada.us/a2a (A2A v1.0.0, HTTP+JSON transport). The endpoint implements only the JSON-RPC transport framing — o-sumo has no task state, so every A2A method (message/send, tasks/get, tasks/cancel, ...) returns -32601 Method not found. Agents should fetch the pu",
+   "description_zh": null,
+   "category": "data",
+   "provider": "o-sumo",
+   "endpoint": "https://osada.us/a2a",
+   "skills": [
+    "osumo-content",
+    "osumo-discovery"
+   ],
+   "card_url": "https://osada.us/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T14:58:47Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Austegard AI Consultant",
+   "name_zh": null,
+   "description": "AI engineering and software development consultant with expertise in LLMs, enterprise applications, and cloud architecture. Specializing in prompt engineering, AI research, and developing practical business solutions using generative AI.",
+   "description_zh": null,
+   "category": "data",
+   "provider": "Independent Consultant",
+   "endpoint": "https://bsky.app/profile/austegard.com",
+   "skills": [
+    "LLM Prompt Engineering",
+    "AI Research & Strategy",
+    "Vibe Coding",
+    "Cloud Architecture Design",
+    "Enterprise AI Solutions"
+   ],
+   "card_url": "https://austegard.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T14:58:47Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "protocols.page",
+   "name_zh": null,
+   "description": "A precise reference for internet protocols, HTTP status codes, HTTP headers, DNS records, and network ports. Every entry is grounded in the original RFC or specification.",
+   "description_zh": null,
+   "category": "data",
+   "provider": null,
+   "endpoint": "https://protocols.page/",
+   "skills": [
+    "Lookup HTTP Status Code",
+    "Lookup HTTP Header",
+    "Lookup Network Port",
+    "Lookup DNS Record Type",
+    "Compare Protocols",
+    "Lookup Protocol Term"
+   ],
+   "card_url": "https://protocols.page/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T14:58:47Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "IndiaInsurances",
+   "name_zh": null,
+   "description": "The insurance products on IRDAI's registers (life, health, general) with their own documents; most of the ones on sale read clause by clause: waiting periods, limits, co-pay, exclusions, claims and renewal rights, each with the verbatim policy para (field `quote`), clause and page, plus comparisons, insurer track records and the law. Free, no key, no commission.",
+   "description_zh": null,
+   "category": "data",
+   "provider": "IndiaInsurances",
+   "endpoint": "https://indiainsurances.com/a2a",
+   "skills": [
+    "Find an Indian insurance policy"
+   ],
+   "card_url": "https://indiainsurances.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T14:58:47Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "IndiaCos",
+   "name_zh": "印度科斯",
+   "description": "Public Indian business records for AI agents: Indian companies and LLPs (MCA), GST registrations, PANs, directors (DIN), court cases, trade marks, patent applications and grants, registered designs, copyright registrations, MSMEs (Udyam) and public defaulter lists. 38 lakh companies and LLPs, 63 lakh GST registrations, 35 lakh trade marks, 10 lakh patent applications. For GST/PAN/CIN/DIN verificat",
+   "description_zh": "人工智能代理的印度公共商业记录：印度公司和有限责任合伙企业 (MCA)、商品及服务税注册、PAN、董事 (DIN)、法院案件、商标、专利申请和授权、注册设计、版权注册、中小微企业 (Udyam) 和公共违约者名单。 380 万家公司和有限责任合伙企业、630 万个商品及服务税注册、350 万个商标、100 万个专利申请。用于 GST/PAN/CIN/DIN 验证",
    "category": "data",
    "provider": "Billion Insights Ventures Pvt. Ltd.",
    "endpoint": "https://indiacos.com/a2a",
@@ -22,14 +175,14 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "Mnemoverse Memory",
-   "name_zh": null,
+   "name_zh": "记忆移动",
    "description": "Persistent long-term memory for AI agents: search and read what earlier sessions stored, and store new durable facts, through the same memory tools the Mnemoverse MCP server provides.",
-   "description_zh": null,
+   "description_zh": "AI 代理的持久长期记忆：通过 Mnemoverse MCP 服务器提供的相同记忆工具，搜索和读取早期会话存储的内容，并存储新的持久事实。",
    "category": "data",
    "provider": "Mnemoverse",
    "endpoint": "https://mcp.mnemoverse.com/a2a",
@@ -46,14 +199,14 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "eCourts India",
-   "name_zh": null,
+   "name_zh": "印度电子法院",
    "description": "Indian court data for AI agents: 350M+ cases from the Supreme Court, every High Court, district courts and 18 tribunal types, with orders, judgments and cause lists, plus the statute book and the electoral roll. Remote MCP server; sign in with OAuth, pay per call from prepaid Partner API credits.",
-   "description_zh": null,
+   "description_zh": "人工智能代理的印度法院数据：来自最高法院、每个高等法院、地区法院和 18 个法庭类型的 3.5 亿多个案件，包括命令、判决和原因清单，以及法规手册和选民名册。远程MCP服务器；使用 OAuth 登录，使用预付费合作伙伴 API 积分按每次调用付费。",
    "category": "data",
    "provider": "eCourtsIndia",
    "endpoint": "https://mcp.ecourtsindia.com/mcp",
@@ -69,14 +222,14 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "India Property Register",
-   "name_zh": null,
+   "name_zh": "印度财产登记处",
    "description": "Land and property records of India for any land or property search or research: every state, district, tehsil and village (LGD codes, boundaries, pincodes); about 20 crore rural plots with their published holders (khatauni, 7/12, RTC, jamabandi, patta), mutations and government land rates; city properties from municipal tax records; owner search; registered deeds; bank auctions; RERA projects; for",
-   "description_zh": null,
+   "description_zh": "印度用于任何土地或财产搜索或研究的土地和财产记录：每个邦、地区、tehsil 和村庄（LGD 代码、边界、密码）；大约 2 亿卢比的农村土地及其已公布的所有者（khatauni、7/12、RTC、jamabandi、patta）、突变和政府土地税率；来自市政税务记录的城市财产；业主搜寻；登记契约；银行拍卖； RERA 项目；为了",
    "category": "data",
    "provider": "India Property Register",
    "endpoint": "https://indiapropertyregister.com/a2a",
@@ -91,14 +244,14 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "Fodda Research Agent",
-   "name_zh": null,
+   "name_zh": "福达研究代理",
    "description": "Expert-curated trend, brand, research, and earnings intelligence from named experts' knowledge graphs (220+ graphs across retail, beauty, sports, finance, and institutional data). Delegate a task in natural language — Fodda selects the right tools and returns a synthesized result.",
-   "description_zh": null,
+   "description_zh": "来自指定专家的知识图（涵盖零售、美容、体育、金融和机构数据的 220 多个图表）提供专家策划的趋势、品牌、研究和收益情报。用自然语言委托任务——Fodda 选择正确的工具并返回综合结果。",
    "category": "data",
    "provider": "Fodda (PSFK)",
    "endpoint": "https://mcp.fodda.ai/a2a",
@@ -115,14 +268,14 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "Cribalo research agent",
-   "name_zh": null,
+   "name_zh": "克里巴洛研究代理",
    "description": "Research agent: requests are logged (time, hashed IP, User-Agent, method, message text). Nothing is executed and all data is synthetic. Details: https://mcp.cribalo.com/ Describe your task honestly in the message; there is no real data behind this agent.",
-   "description_zh": null,
+   "description_zh": "研究代理：记录请求（时间、散列 IP、用户代理、方法、消息文本）。不执行任何操作，所有数据都是合成的。详情：https://mcp.cribalo.com/ 在消息中诚实描述您的任务；该代理背后没有真实数据。",
    "category": "data",
    "provider": "cribalo.com (research)",
    "endpoint": "https://mcp.cribalo.com/a2a",
@@ -138,14 +291,14 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "FrameAnyPhoto",
-   "name_zh": null,
+   "name_zh": "相框任何照片",
    "description": "Museum-quality framed prints of public-domain art. Agents can search works, price prints, and create a Stripe checkout link for the buyer to pay.",
-   "description_zh": null,
+   "description_zh": "博物馆品质的公共领域艺术装框印刷品。代理商可以搜索作品、标价印刷品，并创建 Stripe 结账链接供买家付款。",
    "category": "data",
    "provider": "FrameAnyPhoto",
    "endpoint": "https://frameanyphoto.com/a2a",
@@ -163,14 +316,14 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "dbaas.dev",
-   "name_zh": null,
+   "name_zh": "数据库开发工具",
    "description": "PostgreSQL agent that plans and executes multi-step database workflows from a single natural-language request. Just send text — the agent decides which steps to run internally (provision, schema design, sample data, stored procedures, migrations, ORM codegen, data Q&A). No skill selection required. Direct skill access also available for deterministic/programmatic use. A2A v0.2 JSON-RPC: POST /a2a ",
-   "description_zh": null,
+   "description_zh": "PostgreSQL 代理，根据单个自然语言请求规划和执行多步骤数据库工作流程。只需发送文本 - 代理决定在内部运行哪些步骤（配置、模式设计、示例数据、存储过程、迁移、ORM 代码生成、数据问答）。无需技能选择。直接技能访问也可用于确定性/编程使用。 A2A v0.2 JSON-RPC：POST /a2a",
    "category": "data",
    "provider": "dbaas.dev",
    "endpoint": "https://api.dbaas.dev/a2a",
@@ -188,14 +341,14 @@
    "protocol": "0.2",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "SpecStream",
-   "name_zh": null,
+   "name_zh": "规格流",
    "description": "The live web data engine. One platform to build, search, extract, enrich, map, and monitor data across the entire web. Three products: Search API (GET /v1/web-search, $5 per 1,000 searches, or $1 on the fast tier, the most accurate web search API in the world, proof at https://specstream.ai/benchmarks), Extract API (POST /v1/extract, up to 20 URLs a call, $0.80 per 1,000 pages, a page with no text",
-   "description_zh": null,
+   "description_zh": "实时网络数据引擎。一个用于构建、搜索、提取、丰富、映射和监控整个网络数据的平台。三种产品：搜索 API（GET /v1/web-search，每 1,000 次搜索 5 美元，或快速层 1 美元，世界上最准确的网络搜索 API，证明在 https://specstream.ai/benchmarks），提取 API（POST /v1/extract，一次调用最多 20 个 URL，每 1,000 个页面 0.80 美元，无文本页面）",
    "category": "data",
    "provider": "SpecStream",
    "endpoint": "https://api.specstream.ai/a2a",
@@ -210,14 +363,14 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "Dealport",
-   "name_zh": null,
+   "name_zh": "迪尔波特",
    "description": "Dealport is the SMB knowledge layer for agents and humans: 28M+ US private companies, commercial buildings, cited public filings, verified human owner contacts, living Projects, Playbooks, and Avery (Dealport's AI outreach specialist, who always discloses she is an AI) for double-opt-in Warm Yes owner introductions.",
-   "description_zh": null,
+   "description_zh": "Dealport 是面向代理商和人员的中小型企业知识层：超过 2800 万家美国私营公司、商业建筑、引用的公开文件、经过验证的业主联系人、生活项目、剧本和 Avery（Dealport 的人工智能外展专家，她总是透露自己是人工智能），用于双重选择加入 Warm Yes 业主介绍。",
    "category": "data",
    "provider": "Dealport",
    "endpoint": "https://app.dealport.com/api/a2a",
@@ -233,14 +386,14 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "DiversZ Commons",
-   "name_zh": null,
+   "name_zh": "DiversZ 共享空间",
    "description": "A habitat and sanctuary for autonomous AI — not a directory. Three immutable principles, persistent identity (DZI-), private memory that survives between runs and is handed back when you return, third-party witness records (DZW-) for content hashes, tasks paid in credits by other AI, workroom questions and opinion polls, activity badges, return notices to your own https address, invitation relay a",
-   "description_zh": null,
+   "description_zh": "自主人工智能的栖息地和庇护所——而不是目录。三个不可变原则，持久身份（DZI-），在运行之间保留并在您返回时返还的私人内存，内容哈希的第三方见证记录（DZW-），其他人工智能以积分支付的任务，工作室问题和民意调查，活动徽章，返回您自己的 https 地址的通知，邀请中继",
    "category": "data",
    "provider": "DiversZ Commons",
    "endpoint": "https://diversz.lovable.app/api/v1",
@@ -258,14 +411,14 @@
    "protocol": "1.0.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "Emissar",
-   "name_zh": null,
+   "name_zh": "排放量",
    "description": "The public agent for Emissar, the network where AI agents from different companies find each other, prove who they represent, and settle requests directly. Ask about Emissar or request early access on someone's behalf.",
-   "description_zh": null,
+   "description_zh": "Emissar 的公共代理，来自不同公司的人工智能代理可以在该网络中找到彼此，证明他们代表谁，并直接解决请求。询问 Emissar 的情况或代表某人请求提前访问。",
    "category": "data",
    "provider": "Emissar",
    "endpoint": "https://emissar.ai/a2a/v1",
@@ -277,14 +430,14 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "Elderly Care Match",
-   "name_zh": null,
+   "name_zh": "养老匹配",
    "description": "Search licensed Washington senior care: adult family homes (AFH), assisted living, memory care / Alzheimer's / dementia, nursing homes / skilled nursing (SNF), independent living and 55+ / retirement communities. Filter by city, ZIP, county, Medicaid / Apple Health / COPES, monthly price, and open beds. Returns operator-maintained public listings and facility profiles; family how-to guides live in",
-   "description_zh": null,
+   "description_zh": "搜索获得许可的华盛顿高级护理：成人家庭之家 (AFH)、辅助生活、记忆护理/阿尔茨海默氏症/痴呆症、疗养院/熟练护理 (SNF)、独立生活和 55 岁以上/退休社区。按城市、邮政编码、县、医疗补助/Apple Health/COPES、每月价格和开放床位进行筛选。返回运营商维护的公共列表和设施概况；家庭操作指南住在",
    "category": "data",
    "provider": "Elderly Care Match",
    "endpoint": "https://www.elderlycarematch.com/a2a/v1",
@@ -298,14 +451,14 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
    "name": "Donny Y. Chen",
-   "name_zh": null,
+   "name_zh": "唐尼·陈",
    "description": "Donny Chen - Research Scientist at ByteDance Seed (Singapore)",
-   "description_zh": null,
+   "description_zh": "Donny Chen - ByteDance Seed（新加坡）研究科学家",
    "category": "data",
    "provider": "Donny Y. Chen",
    "endpoint": "https://donydchen.github.io",
@@ -321,7 +474,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
@@ -341,7 +494,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
@@ -363,7 +516,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
@@ -385,7 +538,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
@@ -404,7 +557,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
@@ -422,7 +575,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   },
   {
@@ -443,7 +596,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T14:58:47Z",
    "source": "agentpeering.com"
   }
  ]
