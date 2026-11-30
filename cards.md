@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T21:19:11Z · 1537 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T21:24:11Z · 1538 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (40)
@@ -268,8 +268,9 @@ Updated 2026-11-30T21:19:11Z · 1537 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (291)
+## Payments / 支付结算 (292)
 
+- **AiFinPay** — Payment Rail for AI Agents — per-call HTTP 402 payments settled on-chain, with a signed receipt the merchant verifies. See /.well-known/x402.json → settlement for the chains and contracts accepted today. Card: https://aifinpay.company/.well-known/agent.json
 - **shell-fu.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://shell-fu.withsilex.com/.well-known/agent-card.json
 - **icd-formulary.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://icd-formulary.withsilex.com/.well-known/agent-card.json
 - **substation-ops.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://substation-ops.withsilex.com/.well-known/agent-card.json
