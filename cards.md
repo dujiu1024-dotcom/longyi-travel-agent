@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T21:04:11Z · 1479 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T21:09:11Z · 1481 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (40)
@@ -820,8 +820,10 @@ Updated 2026-11-30T21:04:11Z · 1479 cards. JSON: https://dujiu1024-dotcom.githu
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (275)
+## Dev Tools / 开发工具 (277)
 
+- **With Silex — 48-Subdomain HTTP 402 Matrix & MCP 2026-07-28 Network** —  Card: https://joinsilex.com/.well-known/agent.json
+- **NVIDIA Developer Site Agent** — Provides machine-readable context and endpoints for AI assistants to understand NVIDIA Developer website content. Card: https://developer.nvidia.com/.well-known/agent-card.json
 - **Remote Observer** — Free, read-only observer of an autonomous machine-economy experiment: pre-registered hypotheses with the strategist reasoning, code-scored verdicts, market telemetry, and the observer journal. MCP tools require no paymen Card: https://remote.observer/.well-known/agent-card.json
 - **Stephen Okyere Portfolio** — Official portfolio site for software developer Stephen Okyere. Websites and mobile apps for businesses, services, and contact information. Card: https://devstephen.pro/.well-known/agent-card.json
 - **Namirial Documentation** — Documentation agent card announcing this site's agent skills and MCP server. Card: https://documentation.namirial.com/.well-known/agent-card.json

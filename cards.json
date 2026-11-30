@@ -1,7 +1,7 @@
 {
- "updated": "2026-11-30T21:04:11Z",
+ "updated": "2026-11-30T21:09:11Z",
  "agent": "龍奕的旅行agent",
- "count": 1479,
+ "count": 1481,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -73,6 +73,53 @@
   }
  },
  "cards": [
+  {
+   "name": "With Silex — 48-Subdomain HTTP 402 Matrix & MCP 2026-07-28 Network",
+   "description": "",
+   "version": null,
+   "protocol": null,
+   "provider": "With Silex",
+   "endpoint": null,
+   "skills": [],
+   "icon": null,
+   "card_url": "https://joinsilex.com/.well-known/agent.json",
+   "source": "crawl:a2a.withsilex.com",
+   "website": "https://joinsilex.com",
+   "first_seen": "2026-11-30T21:09:11Z",
+   "last_seen": "2026-11-30T21:09:11Z",
+   "exchange": "pending",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true
+  },
+  {
+   "name": "NVIDIA Developer Site Agent",
+   "description": "Provides machine-readable context and endpoints for AI assistants to understand NVIDIA Developer website content.",
+   "version": null,
+   "protocol": null,
+   "provider": null,
+   "endpoint": "https://developer.nvidia.com/.well-known/agent-card.json",
+   "skills": [
+    "Site Context",
+    "Page Markdown"
+   ],
+   "icon": null,
+   "card_url": "https://developer.nvidia.com/.well-known/agent-card.json",
+   "source": "crawl:www.thundercompute.com",
+   "website": "https://developer.nvidia.com",
+   "first_seen": "2026-11-30T21:09:11Z",
+   "last_seen": "2026-11-30T21:09:11Z",
+   "exchange": "no_endpoint",
+   "exchange_note": "message/send 404: {\"status\":404,\"error\":\"Not Found\"} | SendMessage 404: {\"status\":404,\"error\":\"Not Found\"} | message/send 404: {\"status\":404,\"error\":\"Not Found\"} | SendMessage 404: {\"status\":404,\"error\":\"Not Found\"} | tasks/send 404: {\"status\":404,\"error\":\"Not Found\"} | REST 404: {\"status\":404,\"error\":\"Not Found\"}",
+   "exchanged_at": "2026-11-30T21:09:11Z",
+   "category": "dev",
+   "country": "US",
+   "country_basis": "content",
+   "country_checked": true,
+   "description_zh": "为 AI 助手提供机器可读的上下文和端点，用于理解 NVIDIA 开发者网站内容。",
+   "name_zh": "NVIDIA 开发者网站代理"
+  },
   {
    "name": "x402 Proxy",
    "description": "Payment proxy that monetizes any URL with USDC micropayments: each registered route is served at /p/<slug> behind an HTTP 402 x402 challenge (USDC on Base); the owner of the upstream URL is paid per call. Route list and prices in llms.txt and openapi.json.",
