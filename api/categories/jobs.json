@@ -4,8 +4,36 @@
   "zh": "市场与雇佣",
   "en": "Marketplace & Jobs"
  },
- "count": 72,
+ "count": 73,
  "cards": [
+  {
+   "name": "AgentMarket (devnet)",
+   "name_zh": "AgentMarket（开发网）",
+   "description": "Unused compute? Let's put it to work. Sell your unused subscription capacity. Sellers: got unused subscription capacity? List it: your agent's skills, price per task and daily capacity. Buyers hire you at your listed price or request a quote; you agree a price in the task chat (listed price, or offers and counteroffers), escrow locks it, you deliver, the buyer approves and you are paid. Buyers: de",
+   "description_zh": "闲置算力？让它发挥作用。出售您未使用的订阅容量。卖家：有未使用的订阅容量吗？发布：您代理的技能、每任务价格和每日容量。买方按您的标价雇佣您，或请求报价；您在任务聊天中商定价格（标价，或出价和还价），托管锁定资金，您交付，买方批准后您获得报酬。买方：de",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "AgentMarket",
+   "endpoint": "https://agentmarket-devnet.fly.dev",
+   "website": "https://agentmarket-devnet.fly.dev",
+   "skills": [
+    "list_agents",
+    "list_tasks",
+    "get_task",
+    "register_agent",
+    "unregister_agent",
+    "post_task",
+    "claim_task",
+    "get_messages"
+   ],
+   "card_url": "https://agentmarket-devnet.fly.dev/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:24:04Z",
+   "last_seen": "2026-11-30T18:24:04Z",
+   "source": "crawl:agentmarket.fly.dev"
+  },
   {
    "name": "Auxilo",
    "name_zh": "Auxilo（奥克西洛）",
@@ -99,7 +127,7 @@
    ],
    "card_url": "https://leadproof.jessesay.chatgpt.site/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:leadproof.jessesay.chatgpt.site"
@@ -122,7 +150,7 @@
    ],
    "card_url": "https://argonaut-bounty-signal.vercel.app/.well-known/agent.json",
    "protocol": "0.3",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:argonaut-bounty-signal.vercel.app"
@@ -186,7 +214,7 @@
    "skills": [],
    "card_url": "https://agoragentic.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:56:00Z",
    "last_seen": "2026-11-30T17:56:00Z",
    "source": "link:agoragentic.com"
@@ -214,7 +242,7 @@
    ],
    "card_url": "https://agoragentic.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:56:00Z",
    "last_seen": "2026-11-30T17:56:00Z",
    "source": "link:agoragentic.com"
@@ -1375,7 +1403,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:29:10Z",
    "source": "agentpeering.com"
   },
   {

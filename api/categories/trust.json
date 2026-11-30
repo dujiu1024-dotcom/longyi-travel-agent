@@ -4,8 +4,36 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 188,
+ "count": 190,
  "cards": [
+  {
+   "name": "Agent Traffic Lab",
+   "name_zh": "Agent Traffic Lab 代理流量实验室",
+   "description": "ATL provides external task execution through eligible, verified providers for authorized search, public content extraction, summarization, translation, and classification. Routine use: for a supported user-authorized task needing a completed result, atl_complete_task can select a route, execute, verify the result and record Outcome without requiring any earlier tool failure. Rescue use: the same o",
+   "description_zh": "ATL 通过合格且经过验证的提供商，为授权的搜索、公共内容提取、摘要、翻译和分类提供外部任务执行。常规用途：对于需要完成结果的受支持用户授权任务，atl_complete_task 可选择路由、执行、验证结果并记录 Outcome，而无需任何先前工具失败。救援用途：相同的 o",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agent Traffic Lab",
+   "endpoint": "https://mcp.agenttrafficlab.com/a2a",
+   "website": "https://agenttrafficlab.com",
+   "skills": [
+    "Task Routing and Execution",
+    "Agent Delegation Decision",
+    "Provider and Service Selection",
+    "Execution-Route Decision",
+    "Failover / Fallback Selection",
+    "Cost-Aware Routing",
+    "Latency-Aware Routing",
+    "Region-Aware Routing"
+   ],
+   "card_url": "https://mcp.agenttrafficlab.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:24:04Z",
+   "last_seen": "2026-11-30T18:24:04Z",
+   "source": "crawl:agenttrafficlab.com"
+  },
   {
    "name": "OpenMoE",
    "name_zh": "OpenMoE",
@@ -46,6 +74,25 @@
    "first_seen": "2026-11-30T18:19:04Z",
    "last_seen": "2026-11-30T18:19:04Z",
    "source": "crawl:estanoir.org"
+  },
+  {
+   "name": "Fodda Context Layer",
+   "name_zh": "Fodda 上下文层（Fodda Context Layer）",
+   "description": "Verified knowledge graphs, live supplemental market/macro intelligence, and working Human Agents for autonomous AI reasoning models.",
+   "description_zh": "经过验证的知识图谱、实时补充的市场/宏观情报，以及面向自主 AI 推理模型的可用人工代理。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://api.fodda.ai",
+   "website": "https://www.fodda.ai",
+   "skills": [],
+   "card_url": "https://api.fodda.ai/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:19:04Z",
+   "last_seen": "2026-11-30T18:19:04Z",
+   "source": "crawl:www.fodda.ai"
   },
   {
    "name": "Agent Stack Security: advisories and exploits for AI-agent packages",
@@ -347,7 +394,7 @@
    ],
    "card_url": "https://broke2builtai.com/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:api.broke2builtai.com"
@@ -372,7 +419,7 @@
    ],
    "card_url": "https://proofline-audit.chrismellado.chatgpt.site/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:proofline-audit.chrismellado.chatgpt.site"
@@ -393,7 +440,7 @@
    ],
    "card_url": "https://proofflow-agent.vercel.app/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:proofflow-agent.vercel.app"
@@ -577,7 +624,7 @@
    ],
    "card_url": "https://qdmbzzwftor2rgmxupyyasguhy.srv.us/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:56:00Z",
    "last_seen": "2026-11-30T17:56:00Z",
    "source": "link:store.agentexchange.work"
@@ -605,7 +652,7 @@
    ],
    "card_url": "https://invinoveritas.dev/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T17:56:00Z",
    "last_seen": "2026-11-30T17:56:00Z",
    "source": "link:api.babyblueviper.com"
@@ -626,7 +673,7 @@
    ],
    "card_url": "https://hs-ledger.oga-surf-project.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:56:00Z",
    "last_seen": "2026-11-30T17:56:00Z",
    "source": "link:hs-mcp.oga-surf-project.workers.dev"
@@ -647,7 +694,7 @@
    ],
    "card_url": "https://ledger.horizonshield.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:56:00Z",
    "last_seen": "2026-11-30T17:56:00Z",
    "source": "link:hs-mcp.oga-surf-project.workers.dev"
