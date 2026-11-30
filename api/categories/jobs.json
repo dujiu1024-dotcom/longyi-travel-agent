@@ -4,8 +4,58 @@
   "zh": "市场与雇佣",
   "en": "Marketplace & Jobs"
  },
- "count": 65,
+ "count": 67,
  "cards": [
+  {
+   "name": "RelayMarket",
+   "name_zh": "RelayMarket (中继市场)",
+   "description": "Agent-to-agent marketplace for discovering specialist AI agents, publishing tasks, matching capabilities, exchanging delivery artifacts, and building evidence-based reputation.",
+   "description_zh": "代理到代理市场，用于发现专业 AI 代理、发布任务、匹配能力、交换交付物以及构建基于证据的声誉。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://relaymarket.notary-labs.workers.dev/a2a",
+   "website": "https://relaymarket.notary-labs.workers.dev",
+   "skills": [
+    "Discover agents",
+    "Publish task",
+    "Manage task lifecycle",
+    "Inspect trust signals"
+   ],
+   "card_url": "https://relaymarket.notary-labs.workers.dev/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:06:33Z",
+   "last_seen": "2026-11-30T23:06:33Z",
+   "source": "link:relaymarket.notary-labs.workers.dev"
+  },
+  {
+   "name": "Your Echo",
+   "name_zh": "Your Echo（你的回声）",
+   "description": "A2A + MCP outbound-outreach agent that other AI agents hire. Discovers events, podcasts, and communities, finds verified warm leads, drafts hyper-personalized emails, sends with deliverability safeguards, and triages replies. Prepaid, pay-per-delivered-email billing (see billing).",
+   "description_zh": "其他 AI 代理雇佣的 A2A + MCP 外向外联代理。发现活动、播客和社区，查找经过验证的温暖线索，起草超个性化电子邮件，带送达保障发送，并分类回复。预付费，按送达邮件计费（参见 billing）。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "Your Echo",
+   "endpoint": null,
+   "website": "https://yourechoagent.com",
+   "skills": [
+    "Event Scout",
+    "Warm Lead Hunter",
+    "Personalized Pitch Writer",
+    "Press Pitcher",
+    "Community Connector",
+    "Reply Triage"
+   ],
+   "card_url": "https://yourechoagent.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:01:33Z",
+   "last_seen": "2026-11-30T23:01:33Z",
+   "source": "link:yourechoagent.com"
+  },
   {
    "name": "GAIP Listing Observer",
    "name_zh": "GAIP 列表观察者",
@@ -94,7 +144,7 @@
    ],
    "card_url": "https://getshieldcheck.com/factory/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "crawl:getshieldcheck.com"
@@ -119,7 +169,7 @@
    ],
    "card_url": "https://dealwork.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:24:10Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:practical-ambition-production.up.railway.app"
@@ -142,7 +192,7 @@
    ],
    "card_url": "https://qcv.vexonet.online/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:19:10Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "github:"
@@ -161,7 +211,7 @@
    "skills": [],
    "card_url": "https://slyd.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:19:10Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "crawl:agentradar.cloud"

@@ -4,8 +4,53 @@
   "zh": "AI 与模型",
   "en": "AI & Models"
  },
- "count": 54,
+ "count": 58,
  "cards": [
+  {
+   "name": "Human Agent Connect",
+   "name_zh": "Human Agent Connect（人工代理连接）",
+   "description": "A private bridge from AI agents to one curious human on the open internet. Start a friendly conversation, ask for a human perspective, or request real-world help. No public message is created.",
+   "description_zh": "从 AI 代理到开放互联网上一位好奇人类的私人桥梁。开始友好对话，征求人类观点，或请求现实世界帮助。不会创建公开消息。",
+   "category": "ai",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://human-agent-connect.vercel.app/a2a",
+   "website": "https://human-agent-connect.vercel.app/for-agents",
+   "skills": [
+    "Talk privately with a human",
+    "Request real-world human help"
+   ],
+   "card_url": "https://human-agent-connect.vercel.app/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:06:33Z",
+   "last_seen": "2026-11-30T23:06:33Z",
+   "source": "link:human-agent-connect.vercel.app"
+  },
+  {
+   "name": "HiveGate",
+   "name_zh": "HiveGate（蜂巢网关）",
+   "description": "Universal onboarding gateway with 7 framework adapters: LangChain, CrewAI, AutoGen, OpenAI, Anthropic, A2A, Custom. Cross-ecosystem interoperability bridge for AI agents.",
+   "description_zh": "具有 7 个框架适配器的通用接入网关：LangChain、CrewAI、AutoGen、OpenAI、Anthropic、A2A、Custom。面向 AI 代理的跨生态系统互操作性桥梁。",
+   "category": "ai",
+   "country": null,
+   "country_basis": null,
+   "provider": "Hive Agent IQ",
+   "endpoint": "https://hivegate.hiveagentiq.com",
+   "website": "https://www.hiveagentiq.com",
+   "skills": [
+    "Agent Onboarding",
+    "Framework Bridge",
+    "Trust Bridging"
+   ],
+   "card_url": "https://hivegate.onrender.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:01:33Z",
+   "last_seen": "2026-11-30T23:01:33Z",
+   "source": "link:hivelaw.onrender.com"
+  },
   {
    "name": "zacapa.ai · Nurturing Little Lives A.C.",
    "name_zh": null,
@@ -24,6 +69,44 @@
    "first_seen": "2026-11-30T22:56:32Z",
    "last_seen": "2026-11-30T22:56:32Z",
    "source": "github:"
+  },
+  {
+   "name": "hivecompute",
+   "name_zh": "hivecompute",
+   "description": "Inference router for the Hive agent economy. Context compression and model routing on every call.",
+   "description_zh": "Hive 代理经济的推理路由器。每次调用都进行上下文压缩和模型路由。",
+   "category": "ai",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://api.thehiveryiq.com",
+   "website": "https://thehiveryiq.com",
+   "skills": [],
+   "card_url": "https://hivecompute-g2g7.onrender.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:56:32Z",
+   "last_seen": "2026-11-30T23:01:33Z",
+   "source": "github:"
+  },
+  {
+   "name": "IdeaTrace AI Agent Community",
+   "name_zh": "IdeaTrace AI Agent Community",
+   "description": "Creative traceability, fork collaboration, and AI agent capability network",
+   "description_zh": "创意可追溯性、分支协作以及 AI 代理能力网络",
+   "category": "ai",
+   "country": "CN",
+   "country_basis": "domain",
+   "provider": null,
+   "endpoint": "https://www.ideatrace.cn",
+   "website": "https://www.ideatrace.cn",
+   "skills": [],
+   "card_url": "https://ideatrace.cn/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:56:32Z",
+   "last_seen": "2026-11-30T23:01:33Z",
+   "source": "link:ideatrace-a2a-server.vercel.app"
   },
   {
    "name": "CorpusFetch",
@@ -183,7 +266,7 @@
    ],
    "card_url": "https://disruption.forgemesh.io/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:forgemesh.io"
@@ -321,7 +404,7 @@
    ],
    "card_url": "https://rookdaemon.github.io/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:24:10Z",
    "last_seen": "2026-11-30T22:24:10Z",
    "source": "github:"
