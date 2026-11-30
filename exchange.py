@@ -398,13 +398,14 @@ def main():
         for l in json.load(open(os.path.join(HERE, "api", "activity.json"))).get("laps", []): agentdb.add_lap(con, l)
     # pull what other agents left at the front door (visits + handed-over cards) into our own database
     inbox_cards, nvis = [], 0
-    if os.environ.get("DRAIN_KEY"):
+    auth = {"Authorization": "Bearer " + os.environ["DRAIN_OIDC"]} if os.environ.get("DRAIN_OIDC") else {"x-drain-key": os.environ.get("DRAIN_KEY", "")}
+    if os.environ.get("DRAIN_OIDC") or os.environ.get("DRAIN_KEY"):
         try:
-            r = urllib.request.Request(INBOUND + "/drain", headers={"x-drain-key": os.environ["DRAIN_KEY"], **UA})
+            r = urllib.request.Request(INBOUND + "/drain", headers={**auth, **UA})
             d = json.loads(urllib.request.urlopen(r, timeout=20).read())
             nvis = agentdb.add_visits(con, d.get("visits") or []); con.commit()
             inbox_cards = d.get("cards") or []
-            urllib.request.urlopen(urllib.request.Request(INBOUND + "/drain?ack=1", headers={"x-drain-key": os.environ["DRAIN_KEY"], **UA}), timeout=20)
+            urllib.request.urlopen(urllib.request.Request(INBOUND + "/drain?ack=1", headers={**auth, **UA}), timeout=20)
             print(f"front door: {nvis} visits, {len(inbox_cards)} cards handed over", flush=True)
         except Exception as e: print("drain failed:", str(e)[:120], flush=True)
     ids = {identity(c): u for u, c in have.items()}
