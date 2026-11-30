@@ -4,8 +4,59 @@
   "zh": "旅行与生活",
   "en": "Travel & Life"
  },
- "count": 30,
+ "count": 32,
  "cards": [
+  {
+   "name": "Travel Planning & Trip Intelligence",
+   "name_zh": "Travel Planning & Trip Intelligence（旅行规划与行程情报）",
+   "description": "Travel-decision intelligence for AI agents. Weather-aware planning, day-trip and weekend-getaway briefs, transit/mobility options, and real-time disruption signals around any destination. Pay-per-call in USDC on Base.",
+   "description_zh": "面向 AI 代理的旅行决策情报。具备天气感知的规划、一日游和周末短途出行简报、交通/出行选项，以及任何目的地周边的实时干扰信号。在 Base 上按次付费，使用 USDC。",
+   "category": "travel",
+   "country": null,
+   "country_basis": null,
+   "provider": "ForgeMesh Labs",
+   "endpoint": "https://travel-agent.forgemesh.io",
+   "website": "https://forgemesh.io",
+   "skills": [
+    "day-trip-plan",
+    "weekend-getaway",
+    "weather-aware-plan",
+    "creator-experiences",
+    "transit-providers",
+    "travel-pulse"
+   ],
+   "card_url": "https://travel-agent.forgemesh.io/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:29:33Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "link:forgemesh.io"
+  },
+  {
+   "name": "Ghost's Food Services",
+   "name_zh": "Ghost's Food Services",
+   "description": "Ghost's Food Services lets an AI agent look up a US restaurant, read a menu taken from the restaurant's own website, and after a $5 call-placement fee have Rebecca, our AI assistant, phone the restaurant to place the order. Food is paid to the restaurant at pickup or delivery. The $5 fee is refunded if the call fails, nobody answers, or the restaurant is closed; there is no refund once the order i",
+   "description_zh": "Ghost's Food Services 允许 AI 代理查找美国餐厅，阅读从餐厅自家网站获取的菜单，并在支付 5 美元的通话费后，由我们的 AI 助手 Rebecca 打电话给餐厅下单。食物费用在取餐或送达时支付给餐厅。如果通话失败、无人接听或餐厅关闭，5 美元费用将退还；一旦订单成功下达，则不退款。",
+   "category": "travel",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "GhOsT77",
+   "endpoint": "https://ghosts-food-services.vercel.app/mcp",
+   "website": "https://ghosts-food-services.vercel.app/order",
+   "skills": [
+    "search_restaurant",
+    "get_menu",
+    "quote_order",
+    "place_order",
+    "order_status"
+   ],
+   "card_url": "https://ghosts-food-services.vercel.app/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:24:10Z",
+   "last_seen": "2026-11-30T22:24:10Z",
+   "source": "link:ghost77-agent.onrender.com"
+  },
   {
    "name": "RealtyData API — US & Canada Real Estate MLS, Valuation, Rent & Agent Data",
    "name_zh": "RealtyData API — 美国与加拿大房地产 MLS、估值、租金与经纪人数据",
@@ -48,7 +99,7 @@
    ],
    "card_url": "https://arcasos.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"

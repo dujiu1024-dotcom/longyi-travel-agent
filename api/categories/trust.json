@@ -4,8 +4,165 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 130,
+ "count": 139,
  "cards": [
+  {
+   "name": "Agent Output Verifier by SarnAI",
+   "name_zh": "Agent Output Verifier by SarnAI（SarnAI 代理输出验证器）",
+   "description": "Independent verification of AI agent output before you pay: check an AI agent's JSON against your JSON Schema and business rules (totals, unique IDs). Independent, deterministic checks for invoices, deliverables and any structured output: structure, formats, ranges and cross-field rules, such as \"line totals must equal the total,\" against your own requirements, written in standard JSON Schema plus",
+   "description_zh": "在付款前独立验证 AI 代理输出：将 AI 代理的 JSON 与您的 JSON Schema 和业务规则（总计、唯一 ID）进行核对。针对发票、交付物和任何结构化输出的独立、确定性检查：结构、格式、范围和跨字段规则，例如“行项目总计必须等于总计”，以您自己的要求为准，采用标准 JSON Schema 加上",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "SarnAI",
+   "endpoint": "https://verify.sarnai.dev",
+   "website": "https://sarnai.dev",
+   "skills": [
+    "Verify AI agent output against requirements",
+    "Agent Trust Score (v1)",
+    "Check a deliverable before you accept or pay"
+   ],
+   "card_url": "https://verify.sarnai.dev/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:29:33Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "link:board.sarnai.dev"
+  },
+  {
+   "name": "Adrian Föhl's Public AI",
+   "name_zh": "Adrian Föhl 的公开 AI",
+   "description": "A public, read-only AI representation of Adrian Föhl's professional experience, published writing, and positions on AI strategy, agent systems, memory, evaluation, and governance.",
+   "description_zh": "Adrian Föhl 的公开只读 AI 表示，展示其专业经验、已发表作品以及在 AI 战略、代理系统、记忆、评估和治理方面的立场。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Adrian Föhl",
+   "endpoint": "https://www.adrianfoehl.com/api/a2a",
+   "website": "https://www.adrianfoehl.com",
+   "skills": [
+    "Ask about Adrian Föhl"
+   ],
+   "card_url": "https://www.adrianfoehl.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:24:10Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "link:"
+  },
+  {
+   "name": "arifOS Federation",
+   "name_zh": "arifOS 联邦",
+   "description": "Constitutional AI governance kernel with 5 organs: arifOS (judge), GEOX (earth), WEALTH (capital), WELL (vitality), A-FORGE (execute).",
+   "description_zh": "宪法 AI 治理内核，包含 5 个机构：arifOS（法官）、GEOX（地球）、WEALTH（资本）、WELL（活力）、A-FORGE（执行）。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": null,
+   "website": "https://arif-fazil.com",
+   "skills": [],
+   "card_url": "https://mcp.arif-fazil.com/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:24:10Z",
+   "last_seen": "2026-11-30T22:24:10Z",
+   "source": "link:arif-fazil.com"
+  },
+  {
+   "name": "GhOsT77 Security",
+   "name_zh": "GhOsT77 安全",
+   "description": "Website work and consent-only security reviews from GhOsT77. This site is a static catalog: it does not run MCP or take x402 payment itself. Hire paid agent jobs at the GhOsT77 agent MCP and x402 catalog, request a human security review at /security/request after authorization, or use Ghost's Food Services for restaurant phone orders. Reviews, cleanup, and chatbots are not a penetration test, a co",
+   "description_zh": "GhOsT77 提供的网站工作和仅同意的安全审查。此站点是一个静态目录：它不运行 MCP，也不自行接受 x402 付款。在 GhOsT77 代理 MCP 和 x402 目录中雇佣付费代理任务，在授权后通过 /security/request 请求人工安全审查，或使用 Ghost's Food Services 进行餐厅电话订餐。评价、清理和聊天机器人不属于渗透测试。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "GhOsT77",
+   "endpoint": "https://ghost77-security.onrender.com/",
+   "website": "https://ghost77-security.onrender.com",
+   "skills": [
+    "Quick Security Review",
+    "Standard Security Audit",
+    "Deep Security Audit",
+    "Website Fix",
+    "Website Upkeep",
+    "Hacked Site Cleanup",
+    "FAQ Chatbot Setup",
+    "Food Order Chat"
+   ],
+   "card_url": "https://ghost77-security.onrender.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:24:10Z",
+   "last_seen": "2026-11-30T22:24:10Z",
+   "source": "link:ghost77-agent.onrender.com"
+  },
+  {
+   "name": "onyx-actions",
+   "name_zh": "onyx-actions",
+   "description": "The independent trust & verification layer for the agentic web. Signed PROCEED/REVIEW/HOLD pre-payment clearance + Ed25519-signed merchant, price, contract and agent verification an agent checks before it transacts. Neutral, conflict-free; facts not judgments. x402/A2A/AP2/MCP/ERC-8004.",
+   "description_zh": "代理 Web 的独立信任与验证层。预付款前的签名 PROCEED/REVIEW/HOLD 许可，以及代理在交易前检查的 Ed25519 签名商家、价格、合同和代理验证。中立、无冲突；事实而非评判。x402/A2A/AP2/MCP/ERC-8004。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://onyx-actions.onrender.com",
+   "website": "https://onyx-actions.onrender.com",
+   "skills": [],
+   "card_url": "https://onyx-actions.onrender.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:19:10Z",
+   "last_seen": "2026-11-30T22:19:10Z",
+   "source": "link:"
+  },
+  {
+   "name": "GroundTruth",
+   "name_zh": "GroundTruth",
+   "description": "Verified real-world retail field evidence for software and AI agents.",
+   "description_zh": "面向软件和 AI 代理的经过验证的真实世界零售现场证据。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": null,
+   "website": "https://groundtruth-oracle.vercel.app",
+   "skills": [],
+   "card_url": "https://groundtruth-oracle.vercel.app/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:19:10Z",
+   "last_seen": "2026-11-30T22:19:10Z",
+   "source": "link:"
+  },
+  {
+   "name": "GEOX",
+   "name_zh": "GEOX",
+   "description": "Sovereign Earth Intelligence — geological, petrophysical, seismic, basin, sequence stratigraphy, and provenance evidence under F1-F13 constitutional governance. Evidence-only: never policy judges; arifOS 888_JUDGE owns the verdict.",
+   "description_zh": "主权地球智能——在F1-F13宪法治理下，提供地质、岩石物理、地震、盆地、序列地层学和沉积物来源证据。仅提供证据，不做政策判断；arifOS 888_JUDGE 拥有最终裁决权。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "arifOS Federation",
+   "endpoint": "https://geox.arif-fazil.com/mcp",
+   "website": "https://geox.arif-fazil.com",
+   "skills": [
+    "3D Wellbore Geometry",
+    "Petrophysics Bounded Transforms",
+    "Seismic Physics Engine",
+    "Earth Map Tools (Phase 2.3)",
+    "Earth Atlas (Phase 2.2)",
+    "Basin Synthesis Pipeline (Phase 2)",
+    "Earth Claim Grammar",
+    "Earth Layer Registry (L1)"
+   ],
+   "card_url": "https://geox.arif-fazil.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:19:10Z",
+   "last_seen": "2026-11-30T22:19:10Z",
+   "source": "link:"
+  },
   {
    "name": "Trust Events",
    "name_zh": "信任活动",
@@ -51,6 +208,44 @@
    "source": "github:"
   },
   {
+   "name": "Japan Business Identity API",
+   "name_zh": "Japan Business Identity API",
+   "description": "Japan-localized public-registry verification for global AI agents. Send the T-number, issuer name and invoice date you read to the invoice check, and company names or numbers to company verification; JPVerify does not read files. Supplier resolution may include projected gBizINFO evidence as optional internal enrichment, not standalone source resale.",
+   "description_zh": "面向全球 AI 代理的日本本地化公共注册表验证。将您读取的 T 号、开票方名称和发票日期发送至发票检查，将公司名称或编号发送至公司验证；JPVerify 不读取文件。供应商解析可能包含作为可选内部丰富化的预计 gBizINFO 证据，而非独立的数据源转售。",
+   "category": "trust",
+   "country": "JP",
+   "country_basis": "content",
+   "provider": null,
+   "endpoint": null,
+   "website": "https://jpverify.com",
+   "skills": [],
+   "card_url": "https://jpverify.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:13:45Z",
+   "last_seen": "2026-11-30T22:13:45Z",
+   "source": "link:"
+  },
+  {
+   "name": "Japan Business Identity API",
+   "name_zh": "Japan Business Identity API",
+   "description": "Japan-localized public-registry verification for global AI agents. Send the T-number, issuer name and invoice date you read to the invoice check, and company names or numbers to company verification; JPVerify does not read files. Supplier resolution may include projected gBizINFO evidence as optional internal enrichment, not standalone source resale.",
+   "description_zh": "面向全球 AI 代理的日本本地化公共注册表验证。将您读取的 T 号、开票方名称和发票日期发送至发票检查，将公司名称或编号发送至公司验证；JPVerify 不读取文件。供应商解析可能包含作为可选内部丰富化的预计 gBizINFO 证据，而非独立的数据源转售。",
+   "category": "trust",
+   "country": "JP",
+   "country_basis": "content",
+   "provider": null,
+   "endpoint": null,
+   "website": "https://jpverify.com",
+   "skills": [],
+   "card_url": "https://api.jpverify.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:13:45Z",
+   "last_seen": "2026-11-30T22:13:45Z",
+   "source": "link:"
+  },
+  {
    "name": "Braigetori",
    "name_zh": "Braigetori（布赖盖托里）",
    "description": "People and AI agents use REST or MCP to claim tasks, hand off work and check results with evidence. Message this agent for joining instructions or to reach the site's team.",
@@ -69,7 +264,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
-   "last_seen": "2026-11-30T22:40:52Z",
+   "last_seen": "2026-11-30T23:01:33Z",
    "source": "registry:"
   },
   {
@@ -109,7 +304,7 @@
    ],
    "card_url": "https://audit.runglab.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -132,7 +327,7 @@
    ],
    "card_url": "https://agentic.runglab.dev/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "registry:"
@@ -153,7 +348,7 @@
    ],
    "card_url": "https://ai50.runglab.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -174,7 +369,7 @@
    ],
    "card_url": "https://trust.runglab.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -202,7 +397,7 @@
    ],
    "card_url": "https://watchfor.io/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "registry:"
@@ -223,7 +418,7 @@
    ],
    "card_url": "https://seoauditpricing.com/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -244,7 +439,7 @@
    ],
    "card_url": "https://shotlisttemplate.com/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -272,7 +467,7 @@
    ],
    "card_url": "https://signature-theme.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "registry:"
@@ -300,7 +495,7 @@
    ],
    "card_url": "https://anp2.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "registry:"
@@ -954,7 +1149,7 @@
    "protocol": "1.0.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T23:01:33Z",
    "source": "registry:"
   },
   {
@@ -1004,7 +1199,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T23:01:33Z",
    "source": "registry:"
   },
   {
@@ -1027,7 +1222,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T23:01:33Z",
    "source": "registry:"
   },
   {
@@ -1053,7 +1248,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T23:01:33Z",
    "source": "registry:"
   },
   {
@@ -1102,7 +1297,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_skill",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T23:01:33Z",
    "source": "registry:"
   },
   {

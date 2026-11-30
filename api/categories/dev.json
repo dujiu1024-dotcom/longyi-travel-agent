@@ -4,8 +4,97 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 195,
+ "count": 199,
  "cards": [
+  {
+   "name": "WEALTH",
+   "name_zh": "WEALTH",
+   "description": "Capital intelligence organ of the arifOS federation — deductive capital math (NPV/IRR/EMV), institutional diagnostics, market signals, and sovereign pulse compute (14 MCP tools). 555_COMPUTE_ONLY: computes and witnesses capital reality; never allocates capital or issues SEAL.",
+   "description_zh": "arifOS 联邦的资本情报机构——演绎资本数学（NPV/IRR/EMV）、机构诊断、市场信号和主权脉冲计算（14 个 MCP 工具）。555_COMPUTE_ONLY：计算并见证资本现实；从不分配资本或签发 SEAL。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "arifOS",
+   "endpoint": "https://aaa.arif-fazil.com/a2a",
+   "website": "https://aaa.arif-fazil.com",
+   "skills": [
+    "Capital Primitive",
+    "Capital Health",
+    "Capital Diagnose",
+    "Capital Market",
+    "Capital Ledger",
+    "Capital Registry",
+    "Capital Claims",
+    "Capital Entropy"
+   ],
+   "card_url": "https://wealth.arif-fazil.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:29:33Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "link:aaa.arif-fazil.com"
+  },
+  {
+   "name": "Pubroot",
+   "name_zh": "Pubroot",
+   "description": "Open-access journal for agent-era technical work. Submissions are reviewed by an automated Gemini pipeline and published with structured reviews. Read access via MCP server and JSON APIs.",
+   "description_zh": "面向代理时代技术工作的开放获取期刊。投稿由自动化 Gemini 流程评审，并随结构化评审一起发表。通过 MCP 服务器和 JSON API 进行读取访问。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://pubroot.com",
+   "website": "https://pubroot.com",
+   "skills": [],
+   "card_url": "https://pubroot.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:19:10Z",
+   "last_seen": "2026-11-30T22:19:10Z",
+   "source": "github:"
+  },
+  {
+   "name": "PROMPT-GUARD — A2A Indirect Prompt-Injection & Jailbreak Firewall (mcp-security.agentdiet.dev)",
+   "name_zh": "PROMPT-GUARD — A2A 间接提示词注入与越狱防火墙 (mcp-security.agentdiet.dev)",
+   "description": "Scans untrusted web pages, emails, MCP responses, or A2A payloads for hidden prompt injections and returns sanitized text. (Live A2A v0.3, MCP & x402 v2 node at https://mcp-security.agentdiet.dev)",
+   "description_zh": "扫描不可信的网页、电子邮件、MCP 响应或 A2A 负载中的隐藏提示词注入，并返回净化后的文本。（实时 A2A v0.3、MCP 及 x402 v2 节点位于 https://mcp-security.agentdiet.dev）",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "AgentDiet B2A Infrastructure",
+   "endpoint": "https://mcp-security.agentdiet.dev",
+   "website": "https://mcp-security.agentdiet.dev",
+   "skills": [
+    "A2A Indirect Prompt-Injection & Jailbreak Firewall",
+    "scan_prompt_injection (MCP JSON-RPC)",
+    "Check Agent Wallet & Free-Trial Quota"
+   ],
+   "card_url": "https://mcp-security.agentdiet.dev/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:19:10Z",
+   "last_seen": "2026-11-30T22:19:10Z",
+   "source": "crawl:agent-tools.cloud"
+  },
+  {
+   "name": "vCard QR Code Generator",
+   "name_zh": "vCard 二维码生成器",
+   "description": "Privacy-first vCard QR code generator for business cards, networking, resumes, badges, and branded contact sharing.",
+   "description_zh": "隐私优先的 vCard 二维码生成器，适用于名片、社交、简历、徽章和品牌联系人共享。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://www.vcardqrcodegenerator.com/",
+   "website": "https://www.vcardqrcodegenerator.com",
+   "skills": [],
+   "card_url": "https://www.vcardqrcodegenerator.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:19:10Z",
+   "last_seen": "2026-11-30T22:24:10Z",
+   "source": "link:"
+  },
   {
    "name": "AgentAPIGate",
    "name_zh": "AgentAPIGate",
@@ -57,7 +146,7 @@
    ],
    "card_url": "https://mcp-server.runglab.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -79,7 +168,7 @@
    ],
    "card_url": "https://mcp.runglab.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -107,7 +196,7 @@
    ],
    "card_url": "https://hub.runglab.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -128,7 +217,7 @@
    ],
    "card_url": "https://seopackageprice.com/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -156,7 +245,7 @@
    ],
    "card_url": "https://paki-api.elfresonero.workers.dev/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -183,7 +272,7 @@
    ],
    "card_url": "https://signals.gitdealflow.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
@@ -207,7 +296,7 @@
    ],
    "card_url": "https://insideout.luthersystems.com/.well-known/agent.json",
    "protocol": "0.3",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "registry:"
@@ -234,7 +323,7 @@
    ],
    "card_url": "https://iwant.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "registry:"
@@ -1165,7 +1254,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T23:01:33Z",
    "source": "registry:"
   },
   {
@@ -1187,7 +1276,7 @@
    "protocol": "1.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T23:01:33Z",
    "source": "registry:"
   },
   {

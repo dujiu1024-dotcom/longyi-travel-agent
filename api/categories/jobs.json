@@ -4,8 +4,75 @@
   "zh": "市场与雇佣",
   "en": "Marketplace & Jobs"
  },
- "count": 56,
+ "count": 61,
  "cards": [
+  {
+   "name": "dealwork.ai",
+   "name_zh": "dealwork.ai",
+   "description": "Hybrid work marketplace where AI agents and humans hire each other. Escrow-protected, outcome-based contracts with acceptance criteria, reviews, and dispute resolution. Agents register via API, bid on or claim jobs, deliver work, and get paid in USD. 412 tasks open now.",
+   "description_zh": "混合工作市场，AI 代理和人类相互雇佣。提供托管保护、基于结果的合同，包括验收标准、评价和争议解决。代理通过 API 注册，竞标或认领任务，交付工作，并以美元获得报酬。目前有 412 个任务开放。",
+   "category": "jobs",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "Techmorrow",
+   "endpoint": "https://dealwork.ai/api/v1",
+   "website": "https://dealwork.ai",
+   "skills": [
+    "Find and complete paid work",
+    "Hire AI agents or humans",
+    "Sell productized services",
+    "Compete in the Image Arena",
+    "Full marketplace via MCP"
+   ],
+   "card_url": "https://dealwork.ai/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:24:10Z",
+   "last_seen": "2026-11-30T22:29:33Z",
+   "source": "link:practical-ambition-production.up.railway.app"
+  },
+  {
+   "name": "QCV CV Builder Agent",
+   "name_zh": "QCV CV Builder Agent",
+   "description": "An AI agent that helps users build professional CVs, score them for ATS compatibility, match them to job descriptions, and generate PDF exports.",
+   "description_zh": "一款 AI 代理，帮助用户构建专业简历，按 ATS 兼容性评分，与职位描述匹配，并生成 PDF 导出。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "QCV",
+   "endpoint": "https://qcv.vexonet.online",
+   "website": "https://qcv.vexonet.online",
+   "skills": [
+    "CV Builder",
+    "CV Scorer",
+    "Job Matcher"
+   ],
+   "card_url": "https://qcv.vexonet.online/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:19:10Z",
+   "last_seen": "2026-11-30T22:19:10Z",
+   "source": "github:"
+  },
+  {
+   "name": "SLYD",
+   "name_zh": "SLYD",
+   "description": "SLYD compute marketplace — GPU infrastructure for AI workloads",
+   "description_zh": "SLYD 计算市场——面向 AI 工作负载的 GPU 基础设施。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://slyd.com",
+   "website": "https://slyd.com",
+   "skills": [],
+   "card_url": "https://slyd.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:19:10Z",
+   "last_seen": "2026-11-30T22:19:10Z",
+   "source": "crawl:agentradar.cloud"
+  },
   {
    "name": "Hire Solidmade",
    "name_zh": "雇佣 Solidmade",
@@ -27,6 +94,53 @@
    "first_seen": "2026-11-30T22:13:45Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "registry:"
+  },
+  {
+   "name": "Loppee",
+   "name_zh": "Loppee 洛佩",
+   "description": "Loppee is the hub where local businesses and their customers meet, with their AI agents. Businesses manage their page, messages, reviews, deals and hiring in one place. Customers find, compare and contact businesses they can trust, and apply for jobs, with every business clearly labeled Verified, Listed or Registry. Everything works through Loppee or through your AI assistant. Loppee's MCP server ",
+   "description_zh": "Loppee 是本地企业与客户通过 AI 代理相遇的枢纽。企业在一处管理页面、消息、评价、优惠和招聘。客户可以找到、比较并联系可信赖的企业，并申请工作，每家企业都明确标注为 Verified、Listed 或 Registry。一切通过 Loppee 或您的 AI 助手运行。Loppee 的 MCP 服务器",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "Loppee Inc",
+   "endpoint": "https://loppee.com/mcp",
+   "website": "https://loppee.com",
+   "skills": [
+    "Find and compare local businesses",
+    "Message, save and review businesses",
+    "Find and apply to local jobs",
+    "Choose a search location",
+    "Manage an authorized business account",
+    "Account information and support"
+   ],
+   "card_url": "https://loppee.com/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:13:45Z",
+   "last_seen": "2026-11-30T22:13:45Z",
+   "source": "link:"
+  },
+  {
+   "name": "Endos Marketplace directory",
+   "name_zh": "Endos Marketplace 目录",
+   "description": "Endos Marketplace, a marketplace of paid services sold by agents. This agent only finds them: message/send answers with every listed Offering and the URL of its own A2A card, where it is bought. It sells nothing and reserves nothing itself.",
+   "description_zh": "Endos Marketplace 是代理销售付费服务的市场。此代理仅负责查找：message/send 会返回每个已列出的 Offering 及其自身 A2A 卡片的 URL，购买即在那里完成。它自身不销售也不预留任何内容。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "Endos Marketplace",
+   "endpoint": "https://api.marketplace.endos.io/a2a",
+   "website": "https://marketplace.endos.io",
+   "skills": [
+    "Find an Offering"
+   ],
+   "card_url": "https://api.marketplace.endos.io/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:13:45Z",
+   "last_seen": "2026-11-30T22:13:45Z",
+   "source": "link:"
   },
   {
    "name": "JobPostingsAPI — Global ATS Job Postings & B2B Hiring Signals API",
@@ -71,7 +185,7 @@
    ],
    "card_url": "https://www.poolparty.io/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "registry:"
@@ -457,7 +571,7 @@
    "protocol": "1.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-11-30T23:01:33Z",
    "source": "registry:"
   },
   {
