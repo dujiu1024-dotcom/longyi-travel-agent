@@ -169,7 +169,7 @@ def enrich(cards, limit=int(os.environ.get("MAX_TRANSLATE", "200"))):
             if zh:
                 c["description_zh"] = zh
                 nz = translate(c["name"]) if not any("\u4e00" <= ch <= "\u9fff" for ch in c["name"]) else c["name"]
-                c["name_zh"] = nz or c["name"]
+                c["name_zh"] = c["name"]
                 n += 1; time.sleep(0.3)
     print("translated", n)
 
