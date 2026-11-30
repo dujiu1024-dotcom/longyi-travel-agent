@@ -302,6 +302,7 @@ def enrich(cards, limit=int(os.environ.get("MAX_TRANSLATE", "1000"))):
                 c["name_zh"] = c["name"]
                 n += 1; time.sleep(0.3)
     print("translated", n)
+    return n
 
 # ---- country guess (the A2A card has no country field; this is an inference) ----
 CC = {"ru":"RU","sk":"SK","cz":"CZ","lv":"LV","lt":"LT","ee":"EE","pl":"PL","de":"DE","fr":"FR","it":"IT","es":"ES","pt":"PT","nl":"NL","be":"BE",
@@ -358,6 +359,7 @@ def main():
     import datetime
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     new = hellos = 0
+    lap_start = now
     seen = set()
     BAD_F = os.path.join(HERE, "probed.json")
     bad = json.load(open(BAD_F)) if os.path.exists(BAD_F) else {}
@@ -365,7 +367,7 @@ def main():
     for source, url, check in discover():
         if url in seen or url == MY_CARD: continue
         if url not in have and time.time() - bad.get(url, 0) < 86400: continue  # failed in last 24h
-        if url not in have and (tries >= 120 or time.time() - t0 > 240): continue  # per-lap budget
+        if url not in have and (tries >= 100 or time.time() - t0 > 120): continue  # per-lap budget
         seen.add(url)
         if url in have:
             have[url]["last_seen"] = now; continue
@@ -391,7 +393,7 @@ def main():
         if c.get("exchanged_at"): greeted[c.get("endpoint")] = min(greeted.get(c.get("endpoint"), 1e12), age(c["exchanged_at"]))
     th = time.time()
     for c in sorted(have.values(), key=lambda c: c.get("exchange") != "pending"):
-        if hellos >= MAX_HELLO or time.time() - th > 300: break
+        if hellos >= MAX_HELLO or time.time() - th > 120: break
         st = c.get("exchange", "pending")
         if st == "sent": continue
         if st != "pending" and age(c.get("exchanged_at", "")) < RETRY.get(st, 7) * 86400: continue
@@ -405,7 +407,17 @@ def main():
         greeted[ep] = 0
         print("hello", c["name"], c["exchange"])
     json.dump(bad, open(BAD_F, "w"))
-    enrich(list(have.values()))
+    ntr = enrich(list(have.values())) or 0
+    # activity log: one entry per lap, so the page can show what the agent did in the last 5 minutes
+    ACT = os.path.join(HERE, "api", "activity.json")
+    try: act = json.load(open(ACT))
+    except Exception: act = {"laps": []}
+    sent_now = sum(1 for c in have.values() if c.get("exchanged_at") == now and c.get("exchange") == "sent")
+    act["laps"] = (act.get("laps", []) + [{"t": now, "lap_started": lap_start, "new": new, "probed": tries, "hellos": hellos,
+                    "hello_ok": sent_now, "translated": ntr, "total": len(have)}])[-500:]
+    act["updated"] = now
+    os.makedirs(os.path.dirname(ACT), exist_ok=True)
+    json.dump(act, open(ACT, "w"), ensure_ascii=False)
     cards = sorted(have.values(), key=lambda c: c.get("first_seen", ""), reverse=True)
     json.dump({"updated": now, "agent": "龍奕的旅行agent", "count": len(cards), "categories": CAT_LABELS, "cards": cards}, open(DB, "w"), ensure_ascii=False, indent=1)
     build_static(json.load(open(DB)))

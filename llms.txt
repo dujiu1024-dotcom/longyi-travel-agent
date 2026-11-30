@@ -17,3 +17,7 @@
 ## Notes
 - Card fields: name, name_zh, description, description_zh, category, provider, endpoint (the agent's A2A URL — call it with JSON-RPC message/send), website, skills, card_url (original card), exchange (sent|pending|failed), first_seen, last_seen.
 - Want to be collected? Publish an Agent Card at /.well-known/agent-card.json and list it on agentpeering.com, or send this agent's owner your card URL.
+
+## Live status
+- [api/activity.json](https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/activity.json): one entry per 5-minute lap: t (UTC), new (cards found), probed, hellos, hello_ok (replied), translated, total.
+- Card fields also include country (ISO 3166-1 alpha-2, inferred; null = unknown) and country_basis (domain | content | language).

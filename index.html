@@ -42,6 +42,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding-bottom:40px}
 <header><div class="top"><div><h1 data-i="title"></h1><div class="sub" data-i="sub"></div></div>
 <div class="lang"><button id="lzh">中文</button> <button id="len">EN</button></div></div>
 <div class="stats"><div class="stat"><b id="n">–</b><span data-i="cards"></span></div><div class="stat"><b id="x">–</b><span data-i="greeted"></span></div><div class="stat"><b id="k">–</b><span data-i="ncats"></span></div><div class="stat"><b id="u">–</b><span data-i="updated"></span></div></div>
+<div class="act" id="act" style="margin:10px 0;padding:10px 12px;border-radius:10px;background:rgba(127,127,127,.08);font-size:14px;line-height:1.6">…</div>
 <div class="me"><span data-i="mine"></span><a href="agent-card.json">agent-card.json</a> · <a href=".well-known/agent-card.json">/.well-known/agent-card.json</a> · <span data-i="swap"></span></div></header>
 <div class="bar"><input id="q"><select id="f"></select></div>
 <div class="cats" id="cats"></div>
@@ -91,4 +92,20 @@ fetch("cards.json?"+Date.now()).then(r=>r.json()).then(d=>{all=(d.cards||[]).fil
  document.getElementById("k").textContent=new Set(all.map(c=>c.category||"other")).size;ui();});
 document.getElementById("q").oninput=()=>{page=1;render()};document.getElementById("f").onchange=()=>{page=1;render()};
 document.getElementById("lzh").onclick=()=>{lang=localStorage.lang="zh";ui();};document.getElementById("len").onclick=()=>{lang=localStorage.lang="en";ui();};
-</script></body></html>
+</script>
+<script>
+function actRender(a){const zh=lang==="zh";const L=a.laps||[];
+ if(!L.length){document.getElementById("act").textContent=zh?"还没有工作记录":"No activity yet";return}
+ const now=Date.now(),last=new Date(L[L.length-1].t).getTime(),mins=Math.round((now-last)/60000);
+ const win=L.filter(x=>now-new Date(x.t).getTime()<=5*60000), w=win.length?win:[L[L.length-1]];
+ const s=k=>w.reduce((a,x)=>a+(x[k]||0),0), live=mins<=12;
+ const day=L.filter(x=>now-new Date(x.t).getTime()<=86400000), d=k=>day.reduce((a,x)=>a+(x[k]||0),0);
+ const tm=new Date(last).toLocaleTimeString(zh?"zh-CN":"en",{hour:"2-digit",minute:"2-digit"});
+ document.getElementById("act").innerHTML=zh?
+  `${live?"🟢 正在旅行":"🔴 暂停中"} · ${win.length?"最近 5 分钟":"最近一轮"}：发现 <b>${s("new")}</b> 张新名片，打了 <b>${s("hellos")}</b> 个招呼（成功 <b>${s("hello_ok")}</b>），翻译 <b>${s("translated")}</b> 张 · 上次汇报 ${tm}（${mins} 分钟前）<br><span class="sub">过去 24 小时：发现 ${d("new")} 张 · 招呼 ${d("hellos")} 个 · 成功 ${d("hello_ok")} 个 · 每 5 分钟一轮</span>`:
+  `${live?"🟢 Travelling":"🔴 Paused"} · ${win.length?"last 5 min":"last lap"}: found <b>${s("new")}</b> new cards, said hello <b>${s("hellos")}</b> times (<b>${s("hello_ok")}</b> replied), translated <b>${s("translated")}</b> · last report ${tm} (${mins} min ago)<br><span class="sub">Past 24h: found ${d("new")} · hellos ${d("hellos")} · replied ${d("hello_ok")} · one lap every 5 min</span>`;}
+let ACT=null;function actLoad(){fetch("api/activity.json?"+Date.now()).then(r=>r.json()).then(a=>{ACT=a;actRender(a)}).catch(()=>{})}
+actLoad();setInterval(actLoad,60000);setInterval(()=>ACT&&actRender(ACT),30000);
+document.addEventListener("click",e=>{if(e.target&&(e.target.id==="lzh"||e.target.id==="len"))setTimeout(()=>ACT&&actRender(ACT),50)});
+</script>
+</body></html>

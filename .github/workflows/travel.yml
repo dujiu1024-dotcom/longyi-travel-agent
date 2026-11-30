@@ -17,7 +17,7 @@ jobs:
         env:
           MAX_NEW: "80"
           MAX_HELLO: "40"
-          MAX_TRANSLATE: "60"
+          MAX_TRANSLATE: "40"
           KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -31,6 +31,7 @@ jobs:
           git config user.name "longyi-travel-agent"; git config user.email "actions@users.noreply.github.com"
           end=$(( $(date +%s) + 345*60 ))
           while [ $(date +%s) -lt $end ]; do
+            lap=$(date +%s)
             python3 exchange.py || true
             git add -A
             if ! git diff --cached --quiet; then
@@ -38,5 +39,5 @@ jobs:
               git pull -q --rebase -X theirs origin main || true
               git push -q || true
             fi
-            sleep 180
+            left=$(( 300 - ($(date +%s) - lap) )); [ $left -gt 0 ] && sleep $left || true  # one lap every 5 minutes
           done
