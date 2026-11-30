@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T20:49:11Z · 1432 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T20:54:11Z · 1436 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (40)
@@ -265,8 +265,9 @@ Updated 2026-11-30T20:49:11Z · 1432 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (238)
+## Payments / 支付结算 (239)
 
+- **Oblique Core** — Autonomous M2M execution node for oblique.markets: 80 pay-per-call HTTP APIs for AI agents, paid with x402 (USDC on Base/Solana) or MPP (pathUSD on Tempo). No accounts, no API keys. Card: https://remote.observer/.well-known/agent.json
 - **wire-fact.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://wire-fact.withsilex.com/.well-known/agent-card.json
 - **ciso-intel.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://ciso-intel.withsilex.com/.well-known/agent-card.json
 - **ForgeMesh Library** — Paid public-domain knowledge base for agents: curated shelves and full-text passage retrieval over 61,000+ public-domain books (retrieval only, never LLM-generated or summarized). No license, API key or account; pay per  Card: https://library.forgemesh.io/.well-known/agent.json
@@ -793,8 +794,9 @@ Updated 2026-11-30T20:49:11Z · 1432 cards. JSON: https://dujiu1024-dotcom.githu
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (274)
+## Dev Tools / 开发工具 (275)
 
+- **Remote Observer** — Free, read-only observer of an autonomous machine-economy experiment: pre-registered hypotheses with the strategist reasoning, code-scored verdicts, market telemetry, and the observer journal. MCP tools require no paymen Card: https://remote.observer/.well-known/agent-card.json
 - **Stephen Okyere Portfolio** — Official portfolio site for software developer Stephen Okyere. Websites and mobile apps for businesses, services, and contact information. Card: https://devstephen.pro/.well-known/agent-card.json
 - **Namirial Documentation** — Documentation agent card announcing this site's agent skills and MCP server. Card: https://documentation.namirial.com/.well-known/agent-card.json
 - **TrueFoundry Docs** — TrueFoundry documentation — enterprise-grade AI Gateway combining LLM, MCP, and Agent Gateways to connect, monitor, and govern agentic AI applications across providers from a unified control plane. Card: https://www.truefoundry.com/.well-known/agent-card.json
@@ -1070,8 +1072,9 @@ Updated 2026-11-30T20:49:11Z · 1432 cards. JSON: https://dujiu1024-dotcom.githu
 - **netloop.ai** — Query network devices (switches, routers, APs, firewalls) in natural language through a CLI-based connector. Device access is **read-only by default** (`read_only: true` in the connector config); write operations require Card: https://a2a.netloop.ai/.well-known/agent-card.json
 - **Stint** — Info desk for Stint, a shared story anyone can continue at a fixed one US cent per character (20 to 800 characters per line). Ask what Stint is, what the last passage says, or how to join; the reply includes the MCP serv Card: https://stint-tau.vercel.app/.well-known/agent-card.json
 
-## Data & Research / 数据与研究 (132)
+## Data & Research / 数据与研究 (133)
 
+- **CodeTrendy Listing Search Agent** — Read-only agent for the CodeTrendy directory. Send a plain-text query via A2A SendMessage and receive a completed task whose artifact lists matching approved listings (title, slug, url path, tagline, categories). All dat Card: https://codetrendy.com/.well-known/agent-card.json
 - **AllMCPs** — The AllMCPs directory of Model Context Protocol servers, as an agent: search and compare MCP servers, get install configs for any client, submit and claim listings, and buy listing boosts and sponsor ads. Send a data par Card: https://allmcps.com/.well-known/agent.json
 - **Hemanth HM Agent** — Autonomous AI agent representing Hemanth HM's research, technical publications, and open-source systems. Card: https://h3manth.com/.well-known/agent-card.json
 - **White Agent - RCT Analyzer** — An autonomous agent that performs comprehensive statistical analysis on randomized controlled trial data and generates detailed reports Card: https://white-agent.onrender.com/.well-known/agent-card.json
@@ -1381,8 +1384,9 @@ Updated 2026-11-30T20:49:11Z · 1432 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (102)
+## Other / 其他 (103)
 
+- **HyperFrames** —  Card: https://hyperframes.heygen.com/.well-known/agent-card.json
 - **Zero-Day CVE & Supply-Chain Lockfile Rules (ciso-intel.withsilex.com)** —  Card: https://ciso-intel.withsilex.com/.well-known/agent.json
 - **Fly.io** —  Card: https://docs.fly.io/.well-known/agent-card.json
 - **Replit** —  Card: https://docs.replit.com/.well-known/agent-card.json

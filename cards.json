@@ -1,7 +1,7 @@
 {
- "updated": "2026-11-30T20:49:11Z",
+ "updated": "2026-11-30T20:54:11Z",
  "agent": "龍奕的旅行agent",
- "count": 1432,
+ "count": 1436,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -73,6 +73,105 @@
   }
  },
  "cards": [
+  {
+   "name": "Oblique Core",
+   "description": "Autonomous M2M execution node for oblique.markets: 80 pay-per-call HTTP APIs for AI agents, paid with x402 (USDC on Base/Solana) or MPP (pathUSD on Tempo). No accounts, no API keys.",
+   "version": null,
+   "protocol": null,
+   "provider": null,
+   "endpoint": null,
+   "skills": [],
+   "icon": null,
+   "card_url": "https://remote.observer/.well-known/agent.json",
+   "source": "crawl:oblique.markets",
+   "website": "https://remote.observer",
+   "first_seen": "2026-11-30T20:54:11Z",
+   "last_seen": "2026-11-30T20:54:11Z",
+   "exchange": "pending",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "面向 oblique.markets 的自主 M2M 执行节点：面向 AI 代理的 80 个按次付费 HTTP API，支持 x402（Base/Solana 上的 USDC）或 MPP（Tempo 上的 pathUSD）支付。无需账号，无需 API 密钥。",
+   "name_zh": "Oblique Core（斜核心）"
+  },
+  {
+   "name": "Remote Observer",
+   "description": "Free, read-only observer of an autonomous machine-economy experiment: pre-registered hypotheses with the strategist reasoning, code-scored verdicts, market telemetry, and the observer journal. MCP tools require no payment or auth.",
+   "version": "1.0.0",
+   "protocol": "1.0",
+   "provider": null,
+   "endpoint": "https://remote.observer/mcp",
+   "skills": [
+    "Experiment scoreboard",
+    "Market telemetry"
+   ],
+   "icon": null,
+   "card_url": "https://remote.observer/.well-known/agent-card.json",
+   "source": "crawl:oblique.markets",
+   "website": "https://oblique.markets",
+   "first_seen": "2026-11-30T20:54:11Z",
+   "last_seen": "2026-11-30T20:54:11Z",
+   "exchange": "method",
+   "exchange_note": "SendMessage 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32601,\"message\":\"Method 'SendMessage' not found\"}} | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32601,\"message\":\"Method 'message/send' not found\"}} | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32601,\"message\":\"Method 'message/send' not found\"}} | SendMessage 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32601",
+   "exchanged_at": "2026-11-30T20:54:11Z",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "免费、只读的自主机器经济实验观察者：包含预注册的假设及策略师推理、代码评分的裁决、市场遥测以及观察者日志。MCP 工具无需付款或身份验证。",
+   "name_zh": "Remote Observer（远程观察者）"
+  },
+  {
+   "name": "CodeTrendy Listing Search Agent",
+   "description": "Read-only agent for the CodeTrendy directory. Send a plain-text query via A2A SendMessage and receive a completed task whose artifact lists matching approved listings (title, slug, url path, tagline, categories). All data is public; no authentication required.",
+   "version": "1.0.0",
+   "protocol": "1.0",
+   "provider": null,
+   "endpoint": "https://codetrendy.com/api/a2a",
+   "skills": [
+    "Search directory listings"
+   ],
+   "icon": null,
+   "card_url": "https://codetrendy.com/.well-known/agent-card.json",
+   "source": "crawl:allmcps.com",
+   "website": "https://codetrendy.com",
+   "first_seen": "2026-11-30T20:54:11Z",
+   "last_seen": "2026-11-30T20:54:11Z",
+   "exchange": "method",
+   "exchange_note": "SendMessage 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"task\":{\"id\":\"cf4eba76-52b0-452a-a9c5-740db7161db4\",\"contextId\":\"a53ac104-78bd-4328-9b | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"task\":{\"id\":\"162e3205-b276-43db-94ee-3244e6e794c9\",\"contextId\":\"7b7cdb50-4ddd-4985-bb | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"task\":{\"id\":\"91477a27-8957-420b-815f-017458fc444f\",\"contextId\":\"28",
+   "exchanged_at": "2026-11-30T20:54:11Z",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "面向 CodeTrendy 目录的只读代理。通过 A2A SendMessage 发送纯文本查询，接收一个已完成的任务，其工件列出匹配的已批准条目（标题、slug、URL 路径、标语、分类）。所有数据均为公开；无需身份验证。",
+   "name_zh": "CodeTrendy Listing Search Agent（CodeTrendy 列表搜索代理）"
+  },
+  {
+   "name": "HyperFrames",
+   "description": "",
+   "version": "1.0.0",
+   "protocol": "0.3",
+   "provider": "HyperFrames",
+   "endpoint": "https://hyperframes.heygen.com/",
+   "skills": [
+    "hyperframes"
+   ],
+   "icon": null,
+   "card_url": "https://hyperframes.heygen.com/.well-known/agent-card.json",
+   "source": "crawl:rctv.com",
+   "website": "https://hyperframes.heygen.com",
+   "first_seen": "2026-11-30T20:54:11Z",
+   "last_seen": "2026-11-30T20:54:11Z",
+   "exchange": "no_endpoint",
+   "exchange_note": "REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | SendMessage 405: Method Not Allowed | message/send 405: Method Not Allowed",
+   "exchanged_at": "2026-11-30T20:54:11Z",
+   "category": "other",
+   "country": "US",
+   "country_basis": "content",
+   "country_checked": true
+  },
   {
    "name": "Primary-Source ClaimReview & Provenance Seals (wire-fact.withsilex.com)",
    "description": "",
@@ -2700,14 +2799,17 @@
    "source": "crawl:facilitator.pursekeeper.dev",
    "website": "https://docs.nano-gpt.com",
    "first_seen": "2026-11-30T19:04:11Z",
-   "last_seen": "2026-11-30T19:04:11Z",
+   "last_seen": "2026-11-30T20:54:11Z",
    "exchange": "no_endpoint",
    "exchange_note": "REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | SendMessage 404: 404 Not Found | message/send 404: 404 Not Found",
    "exchanged_at": "2026-11-30T19:04:11Z",
    "category": "other",
    "country": null,
    "country_basis": null,
-   "country_checked": true
+   "country_checked": true,
+   "aliases": [
+    "https://nano-gpt.mintlify.site/.well-known/agent-card.json"
+   ]
   },
   {
    "name": "With Silex HTTP 402 Data Encyclopedia & Nano Settlement Network",
