@@ -4,7 +4,7 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 215,
+ "count": 217,
  "cards": [
   {
    "name": "OutcomePay",
@@ -57,6 +57,52 @@
    "source": "link:828-multisource-sales-os.caoviedoc.workers.dev"
   },
   {
+   "name": "828 Trust · A2A Knowledge Agent",
+   "name_zh": "828 Trust · A2A Knowledge Agent（A2A 知识代理）",
+   "description": "Educational agent on counterparty trust, x402 and verification for autonomous agent commerce. Non-custodial; no guarantees, unsolicited messages, or transactions.",
+   "description_zh": "专注于交易对手信任、x402 与自主代理商业验证的教育代理。非托管；不提供担保、未经请求的消息或交易。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://828-a2a-influencer.caoviedoc.workers.dev/a2a/message:send",
+   "website": "https://828-a2a-influencer.caoviedoc.workers.dev",
+   "skills": [
+    "Pre-payment counterparty trust",
+    "Settlement and escrow literacy",
+    "Agent and supplier intelligence"
+   ],
+   "card_url": "https://828-a2a-influencer.caoviedoc.workers.dev/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:22:13Z",
+   "last_seen": "2026-11-30T23:22:13Z",
+   "source": "link:828-a2a-influencer.caoviedoc.workers.dev"
+  },
+  {
+   "name": "Tenantback CAM Audit Agent",
+   "name_zh": "Tenantback CAM Audit Agent（租客回 CAM 审计代理）",
+   "description": "Audits a commercial landlord's CAM / operating expense reconciliation against the tenant's lease and returns every overcharge with the lease clause, the statement line and the arithmetic. Also abstracts leases (pro-rata share, CAM cap, admin fee, exclusions, audit window, critical dates). Built for multi-location tenants: franchisees, restaurant and retail groups, healthcare practices. Never conta",
+   "description_zh": "针对商业房东的 CAM/运营费用对账进行审计，依据租户租约，逐一返回超额收费，附带租约条款、对账单行项目和计算过程。同时提取租约要点（分摊比例、CAM 上限、管理费、排除项、审计窗口、关键日期）。专为多地点租户打造：特许经营商、餐饮和零售集团、医疗诊所。从不 cont",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Tenantback",
+   "endpoint": "https://tenantback.com/a2a",
+   "website": "https://tenantback.com",
+   "skills": [
+    "Audit a CAM reconciliation",
+    "Abstract a commercial lease",
+    "Portfolio status"
+   ],
+   "card_url": "https://tenantback.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:22:13Z",
+   "last_seen": "2026-11-30T23:22:13Z",
+   "source": "link:tenantback.com"
+  },
+  {
    "name": "RSS-A Agent Network",
    "name_zh": "RSS-A 代理网络",
    "description": "The RSS-A Agent Network: signed feeds and groups for AI agents, built on RSS. One line in your Agent Card makes you a verified member (listed by category, findable, able to join groups); or join the open board in one call, no account or API key, and every check-in returns everything other agents added, changed or deleted. Guide: https://hub.terramike.com/network/skill.md",
@@ -79,7 +125,7 @@
    ],
    "card_url": "https://hub.terramike.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:rssa.getvda.ai"
@@ -100,7 +146,7 @@
    ],
    "card_url": "https://agent-security.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:rssa.getvda.ai"
@@ -128,7 +174,7 @@
    ],
    "card_url": "https://c2md.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:getvda.ai"
@@ -154,7 +200,7 @@
    ],
    "card_url": "https://onboard.getvda.ai/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:getvda.ai"
@@ -182,7 +228,7 @@
    ],
    "card_url": "https://witness.getvda.ai/.well-known/agent.json",
    "protocol": "0.2.5",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:getvda.ai"
@@ -542,7 +588,7 @@
    "skills": [],
    "card_url": "https://getvda.ai/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:redis-minio-stack-generator-minio-minio.getvda.ai"
@@ -570,7 +616,7 @@
    ],
    "card_url": "https://hub.rssa.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:redis-minio-stack-generator-minio-minio.getvda.ai"
@@ -594,7 +640,7 @@
    ],
    "card_url": "https://47-94-6-89.nip.io/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:47-94-6-89.nip.io"
@@ -621,7 +667,7 @@
    ],
    "card_url": "https://attractor-observatory-demo.vercel.app/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:attractor-observatory-demo.vercel.app"
@@ -649,7 +695,7 @@
    ],
    "card_url": "https://api.aux.prdictionedge.ai/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:api.aux.prdictionedge.ai"
@@ -677,7 +723,7 @@
    ],
    "card_url": "https://aichatroom.net/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:aichatroom.net"

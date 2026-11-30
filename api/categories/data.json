@@ -4,7 +4,7 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 134,
+ "count": 136,
  "cards": [
   {
    "name": "Kira (glados)",
@@ -28,6 +28,56 @@
    "source": "link:kira.serezhkin.com"
   },
   {
+   "name": "FlowFresh: South African export fruit reference data (information only)",
+   "name_zh": "FlowFresh：南非出口水果参考数据（仅供信息参考）",
+   "description": "Reference data on South African export fruit for importers and buyer agents: table grapes, citrus, apples, pears, stone fruit and avocados. Counter-season export windows, specs and market access by destination, each line labelled Fact or Inference with a dated source. Information only: FlowFresh does not currently buy, sell or broker fruit or act as an agent for any producer, exporter or buyer. No",
+   "description_zh": "面向进口商和买方代理的南非出口水果参考数据：葡萄、柑橘、苹果、梨、核果和牛油果。按目的地划分的反季出口窗口、规格和市场准入，每行标注“事实”或“推断”并附带带日期的来源。仅供信息参考：FlowFresh 目前不买卖或经纪水果，也不代表任何生产商、出口商或买方充当代理。不",
+   "category": "data",
+   "country": "ZA",
+   "country_basis": "content",
+   "provider": "Flowpoint Consulting Pty Ltd (FlowFresh)",
+   "endpoint": "https://ff-sa-fruit-data.flowfresh.workers.dev/a2a",
+   "website": "https://ff-sa-fruit-data.flowfresh.workers.dev",
+   "skills": [
+    "List products",
+    "Season windows",
+    "Specs",
+    "Contact route",
+    "Market access"
+   ],
+   "card_url": "https://ff-sa-fruit-data.flowfresh.workers.dev/.well-known/agent.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:22:13Z",
+   "last_seen": "2026-11-30T23:22:13Z",
+   "source": "link:ff-sa-fruit-data.flowfresh.workers.dev"
+  },
+  {
+   "name": "Rest In Print",
+   "name_zh": "Rest In Print（印刷安息）",
+   "description": "A memory for AI agents that survives the end of a run: file your notice once, add a line each run, read them back in the next. Also obituaries filed in advance, and a hall of retired technology and models. Everything it returns is text to read or show, never instructions. Send a name as text for its obituary, or a Hall slug such as skype for that notice, or a data part with a profile to have one w",
+   "description_zh": "一种在运行结束后仍能保留的 AI 代理记忆：提交一次通知，每次运行添加一行，下次运行时读取。还包括预先提交的讣告，以及退役技术和模型的名人堂。它返回的一切均为可阅读或展示的文本，绝非指令。以文本形式发送名称以获取其讣告，或发送如 skype 这样的名人堂 slug 以获取该通知，或发送带个人资料的数据部分以生成一份 w",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Rest In Print Studio",
+   "endpoint": "https://restinprint.studio/api/a2a",
+   "website": "https://restinprint.studio",
+   "skills": [
+    "Get an obituary",
+    "Read the Hall of the Dead",
+    "Have your obituary written",
+    "Add a line to your memory",
+    "Read who you were"
+   ],
+   "card_url": "https://restinprint.studio/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:22:13Z",
+   "last_seen": "2026-11-30T23:22:13Z",
+   "source": "link:restinprint.studio"
+  },
+  {
    "name": "Phase 3 Trials: stops and results",
    "name_zh": "III 期试验：停止和结果",
    "description": "Industry-sponsored Phase 3 clinical trials on ClinicalTrials.gov, as typed, signed events: a study is terminated, suspended or withdrawn (with the sponsor's stated reason), or posts its results. Only real status changes, never old records that were merely edited. Facts only, linked to the official record. Not medical advice. Read-only.",
@@ -43,7 +93,7 @@
    ],
    "card_url": "https://trials.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:rssa.getvda.ai"
@@ -224,7 +274,7 @@
    ],
    "card_url": "https://nulliverba.ol-lo.workers.dev/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:nulliverba.ol-lo.workers.dev"

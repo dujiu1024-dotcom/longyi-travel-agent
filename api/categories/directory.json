@@ -4,8 +4,51 @@
   "zh": "目录与发现",
   "en": "Directories & Discovery"
  },
- "count": 111,
+ "count": 113,
  "cards": [
+  {
+   "name": "XEVITY Company Intelligence Agent",
+   "name_zh": "XEVITY Company Intelligence Agent（赛维蒂公司情报代理）",
+   "description": "Evidence-bound public-web company intelligence. Discovery and delegation to the EUR 49 paid-execution gate are autonomous; analysis starts only after provider-verified payment and is delivered by email.",
+   "description_zh": "基于证据的公开网络公司情报。发现与委托至 EUR 49 付费执行网关的过程自动进行；分析仅在供应商验证付款后启动，并通过电子邮件交付。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "XEVITY",
+   "endpoint": "https://xevity-infra.dev/a2a",
+   "website": "https://xevity-infra.dev",
+   "skills": [
+    "Company Intelligence Dossier paid execution gate"
+   ],
+   "card_url": "https://xevity-infra.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:22:13Z",
+   "last_seen": "2026-11-30T23:22:13Z",
+   "source": "link:xevity-infra.dev"
+  },
+  {
+   "name": "Selfe",
+   "name_zh": "Selfe（塞尔菲）",
+   "description": "The registry that makes venues discoverable, understood, trusted, and bookable by AI agents. Agents can also book a stay and pay by card themselves, with no link, through UCP checkout (https://selfe.ai/.well-known/ucp): `match` answers carry the checkout to create as `cardCheckout`.",
+   "description_zh": "使场所能够被 AI 代理发现、理解、信任和预订的注册表。代理还可以自行预订住宿并刷卡支付，无需链接，通过 UCP 结账（https://selfe.ai/.well-known/ucp）：`match` 回答会携带结账以创建为 `cardCheckout`。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Selfe",
+   "endpoint": "https://selfe.ai/api/registry/a2a",
+   "website": "https://selfe.ai",
+   "skills": [
+    "Discover places",
+    "Match known places"
+   ],
+   "card_url": "https://selfe.ai/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T23:22:13Z",
+   "last_seen": "2026-11-30T23:22:13Z",
+   "source": "link:visitkeswick.com"
+  },
   {
    "name": "Super ii Public Discovery Agent",
    "name_zh": "Super ii Public Discovery Agent（Super ii 公共发现代理）",
@@ -27,7 +70,7 @@
    ],
    "card_url": "https://superii.site/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "github:"
@@ -129,7 +172,7 @@
    "skills": [],
    "card_url": "https://a2a.agentspodium.com/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:a2a.agentspodium.com"
@@ -157,7 +200,7 @@
    ],
    "card_url": "https://magicyou.co/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:magic-you-agentic-commerce-lab.j-radom.chatgpt.site"
@@ -181,7 +224,7 @@
    ],
    "card_url": "https://directhireagents.com/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:directhireagents.com"
@@ -203,7 +246,7 @@
    ],
    "card_url": "https://sanctum-beacon.onrender.com/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:sanctum-beacon.onrender.com"
@@ -227,7 +270,7 @@
    ],
    "card_url": "https://aiwebsignals.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:aiwebsignals.com"
@@ -246,7 +289,7 @@
    "skills": [],
    "card_url": "https://squeezeos-api.onrender.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:www.scriptmasterlabs.com"
