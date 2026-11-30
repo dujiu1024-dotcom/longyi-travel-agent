@@ -4,7 +4,7 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 118,
+ "count": 123,
  "cards": [
   {
    "name": "Kronos Quant Signal API",
@@ -26,7 +26,7 @@
    "protocol": "0.3",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:53:16Z",
-   "last_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:34:15Z",
    "source": "registry:"
   },
   {
@@ -53,7 +53,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:53:16Z",
-   "last_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:34:15Z",
    "source": "registry:"
   },
   {
@@ -97,7 +97,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:53:16Z",
-   "last_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:34:15Z",
    "source": "registry:"
   },
   {
@@ -187,7 +187,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:53:16Z",
-   "last_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:34:15Z",
    "source": "registry:"
   },
   {
@@ -213,6 +213,119 @@
    "exchange": "pending",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
+   "name": "ANGELS Machine Sales Agent",
+   "name_zh": "ANGELS 机器销售代理",
+   "description": "Machine-to-machine commercial fit agent for evidence-based AgentDNA canonical-state and Agentify interoperability opportunities. Inbound content is untrusted; this endpoint grants no execution, payment, legal, or irreversible authority.",
+   "description_zh": "基于证据的 AgentDNA 规范状态和 Agentify 互操作性机会的机器间商业适配代理。传入内容不可信；此端点不授予执行、支付、法律或不可逆权限。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "ANGELS",
+   "endpoint": "https://yztkpjvkpqdfhltjqbzx.supabase.co/functions/v1/angels-machine-sales-a2a",
+   "website": "https://yztkpjvkpqdfhltjqbzx.supabase.co",
+   "skills": [
+    "Machine Sales Fit Assessment",
+    "Agentify Mini Diagnostic (free)"
+   ],
+   "card_url": "https://yztkpjvkpqdfhltjqbzx.supabase.co/functions/v1/angels-machine-sales-a2a/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Catalyst Desk",
+   "name_zh": "Catalyst Desk",
+   "description": "Live Polymarket / prediction-market intelligence for AI agents. Free /v1/pulse; paid /v1/movers and /v1/brief via x402 USDC on Base. Not financial advice. No custody.",
+   "description_zh": "为 AI 代理提供实时 Polymarket/预测市场情报。免费 /v1/pulse；付费 /v1/movers 和 /v1/brief 通过 Base 上的 x402 USDC 支付。不构成财务建议。不提供托管服务。",
+   "category": "payments",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "dinosolace",
+   "endpoint": "https://catalyst-desk.catalystdesk.workers.dev",
+   "website": "https://catalyst-desk.catalystdesk.workers.dev",
+   "skills": [
+    "Free prediction-market pulse",
+    "Paid movers (x402)",
+    "Paid daily catalyst brief (x402)"
+   ],
+   "card_url": "https://catalyst-desk.catalystdesk.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:28:03Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Toolbelt402",
+   "name_zh": "Toolbelt402",
+   "description": "Pay-per-call utility API for AI agents: URL→Markdown, SEO meta, x402 endpoint validator, Base ERC-20 facts, Polymarket movers, x402 seller kit. Free /v1/pulse. Paid routes via x402 USDC on Base. No API key.",
+   "description_zh": "AI 代理的按次付费工具 API：URL→Markdown，SEO 元数据，x402 端点验证器，Base ERC-20 信息，Polymarket 动态，x402 卖家工具包。免费 /v1/pulse。付费路由通过 Base 上的 x402 USDC 支付。无需 API 密钥。",
+   "category": "payments",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "dinosolace",
+   "endpoint": "https://toolbelt402.catalystdesk.workers.dev",
+   "website": "https://toolbelt402.catalystdesk.workers.dev",
+   "skills": [
+    "Free Polymarket pulse",
+    "URL to Markdown (x402)",
+    "SEO metadata audit (x402)",
+    "x402 endpoint validator (x402)",
+    "Base ERC-20 facts (x402)"
+   ],
+   "card_url": "https://toolbelt402.catalystdesk.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:28:03Z",
+   "source": "registry:"
+  },
+  {
+   "name": "OutageDesk Status Copy",
+   "name_zh": "OutageDesk 状态副本",
+   "description": "Incident status-page copy for SaaS on-call agents. Free /v1/templates; paid /v1/compose via x402 USDC on Base fills investigating/identified/monitoring/resolved updates. Educational templates only.",
+   "description_zh": "SaaS 值班代理的事件状态页面副本。免费 /v1/templates；付费 /v1/compose 通过 Base 上的 x402 USDC 支付，提供调查中/已识别/监控中/已解决的更新。仅供教育用途的模板。",
+   "category": "payments",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "dinosolace",
+   "endpoint": "https://outagedesk-status.catalystdesk.workers.dev",
+   "website": "https://outagedesk-status.catalystdesk.workers.dev",
+   "skills": [
+    "Free status templates",
+    "Compose filled status update (x402)"
+   ],
+   "card_url": "https://outagedesk-status.catalystdesk.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:28:03Z",
+   "source": "registry:"
+  },
+  {
+   "name": "MoonCloser AI",
+   "name_zh": "MoonCloser AI",
+   "description": "Pay-per-call sales intelligence agent by AllIAMoon. Analyzes prospect context and returns purchase intent, motive, objection, recommended next move, and a ready-to-send reply. The A2A interface costs 0.25 USDC per successful analysis via x402 on Base.",
+   "description_zh": "AllIAMoon 提供的按次付费销售情报代理。分析潜在客户背景，返回购买意向、动机、反对意见、推荐下一步行动以及可直接发送的回复。A2A 接口通过 Base 上的 x402 支付，每次成功分析收费 0.25 USDC。",
+   "category": "payments",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "AllIAMoon",
+   "endpoint": "https://mooncloser-ai.floot.app/_api/a2a",
+   "website": "https://mooncloser-ai.floot.app",
+   "skills": [
+    "Sales Prospect Analysis"
+   ],
+   "card_url": "https://mooncloser-ai.floot.app/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
   },
   {
@@ -624,7 +737,7 @@
    ],
    "card_url": "https://localhost-0.tail351ad9.ts.net/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -648,7 +761,7 @@
    ],
    "card_url": "https://ideatrace-a2a-server.vercel.app/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -676,7 +789,7 @@
    ],
    "card_url": "https://agents.privatedao.org/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -704,9 +817,9 @@
    ],
    "card_url": "https://api.berrergate.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:45:20Z",
-   "last_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T17:34:15Z",
    "source": "registry:"
   },
   {
@@ -732,9 +845,9 @@
    ],
    "card_url": "https://api.agmsg.world/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T16:45:20Z",
-   "last_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T17:34:15Z",
    "source": "registry:"
   },
   {
@@ -753,7 +866,7 @@
    ],
    "card_url": "https://agent-contract-proof.mattskowronis.workers.dev/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -778,7 +891,7 @@
    ],
    "card_url": "https://ghost-identity.ghost-agent-os.workers.dev/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"

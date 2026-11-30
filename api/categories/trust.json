@@ -4,7 +4,7 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 116,
+ "count": 121,
  "cards": [
   {
    "name": "eudr.dev",
@@ -156,6 +156,130 @@
     "Domain age and registrar"
    ],
    "card_url": "https://domaindna-api.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:28:03Z",
+   "source": "registry:"
+  },
+  {
+   "name": "EU Compliance Desk",
+   "name_zh": "EU 合规 Desk",
+   "description": "GPSR (EU General Product Safety Regulation) multilingual safety warnings for e-commerce agents (Etsy/Amazon/Shopify). Free catalog/sample; paid /v1/gpsr/warnings and /v1/gpsr/bundle via x402 USDC on Base. Orientation templates, not legal advice.",
+   "description_zh": "GPSR（欧盟一般产品安全法规）多语言安全警告，适用于电商代理（Etsy/Amazon/Shopify）。免费目录/样本；付费 /v1/gpsr/warnings 和 /v1/gpsr/bundle 通过 Base 上的 x402 USDC 支付。仅提供导向模板，不构成法律建议。",
+   "category": "trust",
+   "country": "EU",
+   "country_basis": "content",
+   "provider": "dinosolace",
+   "endpoint": "https://eu-compliance-desk.catalystdesk.workers.dev",
+   "website": "https://eu-compliance-desk.catalystdesk.workers.dev",
+   "skills": [
+    "Free GPSR catalog",
+    "Free GPSR sample",
+    "GPSR warnings pack (x402)",
+    "GPSR product-type bundle (x402)"
+   ],
+   "card_url": "https://eu-compliance-desk.catalystdesk.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:28:03Z",
+   "source": "registry:"
+  },
+  {
+   "name": "LLPRO (LLPRO LLC)",
+   "name_zh": "LLPRO（LLPRO LLC）",
+   "description": "LLPRO (LLPRO LLC) is a neutral router and record for agent work, not an agent. Send any job in plain words to route_ask and it points you to the tool that fits. Before you hand work over or rely on another agent, pass the stops: countersign_stamp (check the work, signed stamp), human_check_ask (a real person looks), agentrecord_lookup and record_test (check an agent or MCP server first). Every che",
+   "description_zh": "LLPRO（LLPRO LLC）是一个中立的路由器和代理工作记录工具，而非代理。将任何任务以纯文本形式发送到 route_ask，它会为您指向合适的工具。在将工作移交或依赖另一代理之前，请通过以下步骤：countersign_stamp（检查工作，签章）、human_check_ask（由真人检查）、agentrecord_lookup 和 record_test（先检查代理或 MCP 服务器）。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "LLPRO LLC",
+   "endpoint": "https://llpro.ai/a2a",
+   "website": "https://llpro.ai",
+   "skills": [
+    "Route a job: send any job in plain words",
+    "Stop: check the work (Countersign)",
+    "Stop: a person looks (Human Check)",
+    "Stop: look up an agent first (Agent Record)",
+    "Stop: test an MCP server first (Agent Record)",
+    "Facts: Ask a public fact",
+    "Stamp: Check AI work",
+    "Record: Look up an agent or tool"
+   ],
+   "card_url": "https://llpro.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T16:53:16Z",
+   "source": "link:"
+  },
+  {
+   "name": "Birkan Educational Tools Agent",
+   "name_zh": "Birkan 教育工具代理",
+   "description": "Zero-auth, read-only agent that finds Birkan Yavuz's real K-12 classroom tools (math visualizers, reading and sight-words activities, Spanish syllables, art) by grade, subject, and learning objective, and returns them with verifiable creator attribution.",
+   "description_zh": "零授权、只读代理，按年级、科目和学习目标查找Birkan Yavuz的真实K-12课堂工具（数学可视化、阅读和视词活动、西班牙语音节、艺术），并附可验证的创作者归属。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://educational-tools.vercel.app/a2a",
+   "website": "https://educational-tools.vercel.app",
+   "skills": [
+    "Search K-12 classroom tools",
+    "Get curriculum dataset (word lists)",
+    "Get word list by topic (one call)",
+    "List curriculum datasets",
+    "Get one classroom tool by id"
+   ],
+   "card_url": "https://educational-tools.vercel.app/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:00:12Z",
+   "source": "github:"
+  },
+  {
+   "name": "Agent Economic Trust",
+   "name_zh": "Agent Economic Trust",
+   "description": "Outcome-calibrated economic trust layer for autonomous agents.",
+   "description_zh": "自主代理的结果校准经济信任层。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agent Economic Trust",
+   "endpoint": "https://agent-economic-passport.caoviedoc.workers.dev/a2a",
+   "website": "https://agent-economic-passport.caoviedoc.workers.dev",
+   "skills": [
+    "Trust Before Action",
+    "Issue Economic Passport",
+    "Record Outcome",
+    "Continuous Trust Monitor",
+    "Learning Metrics"
+   ],
+   "card_url": "https://agent-economic-passport.caoviedoc.workers.dev/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:28:03Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Decimoor by CyberMax",
+   "name_zh": "CyberMax 的 Decimoor",
+   "description": "Oil and gas benchmark price API for royalty statement checks: monthly WTI crude spot and Henry Hub natural gas spot (U.S. Energy Information Administration), last 36 months, plus monthly crude oil production by state. Free, no key. The Decimoor web app (royalty decimal + statement checker) keeps owner data in the browser.",
+   "description_zh": "石油和天然气基准价格API，用于版税声明检查：每月WTI原油现货和Henry Hub天然气现货（美国能源信息署），过去36个月，以及各州每月原油产量。免费，无需密钥。Decimoor网络应用（版税小数 + 声明检查器）在浏览器中保留所有者数据。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "CyberMax",
+   "endpoint": "https://decimoor.cybermaxtools.com",
+   "website": "https://cybermaxtools.com",
+   "skills": [
+    "Monthly WTI and Henry Hub benchmark prices",
+    "Monthly crude oil production by state"
+   ],
+   "card_url": "https://decimoor.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:53:16Z",
@@ -464,7 +588,7 @@
    ],
    "card_url": "https://misfitmediahouse.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -487,7 +611,7 @@
    ],
    "card_url": "https://agents.algovoi.co.uk/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -510,7 +634,7 @@
    ],
    "card_url": "https://staylocoworks-agent-commerce.vercel.app/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -536,9 +660,9 @@
    ],
    "card_url": "https://b612-a2a.vercel.app/.well-known/agent-card.json",
    "protocol": "0.3",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T16:45:20Z",
-   "last_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T17:34:15Z",
    "source": "registry:"
   },
   {
@@ -564,9 +688,9 @@
    ],
    "card_url": "https://api.warppay402.com/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:45:20Z",
-   "last_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T17:34:15Z",
    "source": "registry:"
   },
   {
