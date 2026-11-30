@@ -4,8 +4,48 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 227,
+ "count": 229,
  "cards": [
+  {
+   "name": "Oblique Core",
+   "name_zh": "Oblique Core（斜向核心）",
+   "description": "Autonomous M2M execution node for oblique.markets: 80 pay-per-call HTTP APIs for AI agents, paid with x402 (USDC on Base/Solana) or MPP (pathUSD on Tempo). No accounts, no API keys.",
+   "description_zh": "面向 oblique.markets 的自主 M2M 执行节点：面向 AI 代理的 80 个按次付费 HTTP API，支持通过 x402（Base/Solana 上的 USDC）或 MPP（Tempo 上的 pathUSD）付款。无需账号，无需 API 密钥。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": null,
+   "website": "https://oblique.markets",
+   "skills": [],
+   "card_url": "https://oblique.markets/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T19:09:10Z",
+   "last_seen": "2026-11-30T19:09:10Z",
+   "source": "link:api.oblique.markets"
+  },
+  {
+   "name": "Otto AI Docs",
+   "name_zh": "Otto AI Docs（Otto AI 文档）",
+   "description": "Otto AI docs: market intelligence and research for you and your agents, through x402 pay-per-request APIs and MCP, plus swaps, yield and stocks in the Otto app.",
+   "description_zh": "Otto AI 文档：面向您和您的代理提供市场情报与研究，通过 x402 按请求付费 API 和 MCP 实现，此外 Otto 应用还支持兑换、收益和股票。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Otto AI Docs",
+   "endpoint": "https://docs.useotto.xyz/",
+   "website": "https://docs.useotto.xyz",
+   "skills": [
+    "OttoAI"
+   ],
+   "card_url": "https://docs.useotto.xyz/.well-known/agent-card.json",
+   "protocol": "0.3",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T19:09:10Z",
+   "last_seen": "2026-11-30T19:09:10Z",
+   "source": "link:x402.ottoai.services"
+  },
   {
    "name": "Otto AI — x402 Open Router",
    "name_zh": "Otto AI — x402 开放路由器",
@@ -44,7 +84,7 @@
    "protocol": "loyal-spark-mcp-rest-1",
    "exchange": "method",
    "first_seen": "2026-11-30T19:04:11Z",
-   "last_seen": "2026-11-30T19:04:11Z",
+   "last_seen": "2026-11-30T19:09:10Z",
    "source": "crawl:dirtsmith-go.bfurrow26.workers.dev"
   },
   {
@@ -117,7 +157,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T19:04:11Z",
-   "last_seen": "2026-11-30T19:04:11Z",
+   "last_seen": "2026-11-30T19:09:10Z",
    "source": "crawl:dirtsmith-go.bfurrow26.workers.dev"
   },
   {

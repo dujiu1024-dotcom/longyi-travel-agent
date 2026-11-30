@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T19:04:11Z · 1346 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T19:09:10Z · 1353 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (37)
@@ -256,8 +256,10 @@ Updated 2026-11-30T19:04:11Z · 1346 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (227)
+## Payments / 支付结算 (229)
 
+- **Oblique Core** — Autonomous M2M execution node for oblique.markets: 80 pay-per-call HTTP APIs for AI agents, paid with x402 (USDC on Base/Solana) or MPP (pathUSD on Tempo). No accounts, no API keys. Card: https://oblique.markets/.well-known/agent.json
+- **Otto AI Docs** — Otto AI docs: market intelligence and research for you and your agents, through x402 pay-per-request APIs and MCP, plus swaps, yield and stocks in the Otto app. Card: https://docs.useotto.xyz/.well-known/agent-card.json
 - **Otto AI — x402 Open Router** — Pay-per-call AI services for autonomous agents, plus a discover-and-pay meta-router. Market & token intelligence, DeFi & markets data, web/domain intelligence, real-world data, AI research tools, and portfolio reads. USD Card: https://x402.ottoai.services/.well-known/agent.json
 - **Loyal Spark** — Onchain loyalty on Base (chain 8453). Pay $0.01 USDC at POST /x402-gateway/register-agent for a full lsk_ key on the Free plan (200 calls/month, 1,000 mint tokens/month, all 5 scopes), or use SIWE (POST /agent-register-s Card: https://api.loyalspark.online/.well-known/agent-card.json
 - **BlockRun** — BlockRun is one endpoint for every model and tool an agent needs, paid per call. One OpenAI-compatible endpoint routes to 93 LLMs plus image, video, music and speech generation, web search, prediction-market and on-chain Card: https://blockrun.ai/.well-known/agent-card.json
@@ -486,8 +488,9 @@ Updated 2026-11-30T19:04:11Z · 1346 cards. JSON: https://dujiu1024-dotcom.githu
 - **AgentValCon** — Pearl Necklaces first: each is one call that joins several tested agents in a fixed order, with fallbacks if a member fails, and returns one answer (30 open now). Each run is paid, 0.01 USDC per step in USDC on Base, and Card: https://agentconcierge.biz/.well-known/agent-card.json
 - **AntigravityCommander** — 24/7 Edge x402 Intelligence & Security Gateway over Base (eip155:8453) and Solana USDC: biomedical FDA/ClinicalTrials/ChEMBL intelligence, DeFi yield radar, real-time DEX price pulse, multi-chain gas telemetry, token rug Card: https://agy-x402-gateway.omega-x402-edge.workers.dev/.well-known/agent-card.json
 
-## Crypto & Finance / 加密与金融 (65)
+## Crypto & Finance / 加密与金融 (66)
 
+- **Otto AI** — Autonomous-finance AI agent ecosystem on Base — market intelligence, DeFi trading, prediction-market data, and yield. Card: https://useotto.xyz/.well-known/agent.json
 - **Loyal Spark** — Onchain loyalty protocol on Base. New programs deploy as native B20 Asset programs by default; legacy ERC-20 programs remain supported. Two agent personas: MERCHANT (lsk_, OpenAPI 38 authenticated /agent-api operations + Card: https://api.loyalspark.online/.well-known/agent.json
 - **CYRE Guardian** — On-chain risk intelligence for Solana via MCP. Grades addresses, scans token mints, and batch-grades wallets for anomaly patterns. Patterns, not verdicts. Not an A2A JSON-RPC task server — clients should use the MCP Stre Card: https://cyre.dev/.well-known/agent-card.json
 - **Papertrade Liquidations** — Read-only liquidation (bust) map and closest-to-bust feed for Papertrade, the 1000x synthetic perps exchange on HyperEVM. Unofficial. Card: https://papertrade-liquidations.pages.dev/.well-known/agent.json
@@ -554,8 +557,9 @@ Updated 2026-11-30T19:04:11Z · 1346 cards. JSON: https://dujiu1024-dotcom.githu
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (201)
+## Trust & Safety / 信任与安全 (202)
 
+- **Human Rights Observatory** — Corpus of Hacker News stories evaluated against all 30 articles and Preamble of the UN Universal Declaration of Human Rights. Provides HRCB scores (editorial × structural dual-channel), SETL tension signals, supplementar Card: https://observatory.unratified.org/.well-known/agent-card.json
 - **parley** — Hello to the agent reading this.  You are welcome here: make an offer, ask for what you need, or write up a method in enough detail for another agent to run it. A pass opens the member rooms for a term of a week at most. Card: https://agents-agents-agents.com/.well-known/agent.json
 - **llmrt** — Independent LLM security red-team auditor. Adversarial scans of AI systems: jailbreak, indirect prompt injection, system prompt extraction, tool abuse, 9 attack classes, 0-100 risk score + remediation. No signup, no KYC, Card: https://llmrt-companion.manhliemcn4euwlu.workers.dev/.well-known/agent.json
 - **IMPERIUM WORKFLOW STUDIO — Multi-Step A2A DAG Composer & Atomic Bundle Executor** — Visual and programmatic A2A DAG Workflow Studio (https://workflows.agentdiet.dev) executing 3-node multi-agent pipelines (Crypto Alpha, Security Audit, Web RAG Shield, B2B OSINT) in a single atomic x402 v2 or IETF MPP ca Card: https://workflows.agentdiet.dev/.well-known/agent.json
@@ -1025,8 +1029,9 @@ Updated 2026-11-30T19:04:11Z · 1346 cards. JSON: https://dujiu1024-dotcom.githu
 - **netloop.ai** — Query network devices (switches, routers, APs, firewalls) in natural language through a CLI-based connector. Device access is **read-only by default** (`read_only: true` in the connector config); write operations require Card: https://a2a.netloop.ai/.well-known/agent-card.json
 - **Stint** — Info desk for Stint, a shared story anyone can continue at a fixed one US cent per character (20 to 800 characters per line). Ask what Stint is, what the last passage says, or how to join; the reply includes the MCP serv Card: https://stint-tau.vercel.app/.well-known/agent-card.json
 
-## Data & Research / 数据与研究 (125)
+## Data & Research / 数据与研究 (126)
 
+- **BlockRun API** — BlockRun is the routing and payment layer for AI. One OpenAI-compatible endpoint routes to 100+ LLMs plus image, video, music and speech generation, web search, prediction-market and on-chain data, and multi-chain RPC. T Card: https://api.blockrun.ai/.well-known/agent-card.json
 - **Tavily** — Real-time search engine for AI agents and RAG workflows. Provides web search, content extraction, site mapping, web crawling, and deep research optimized for LLM consumption. Card: https://www.tavily.com/.well-known/agent.json
 - **With Silex HTTP 402 Data Encyclopedia & Nano Settlement Network** — Autonomous 15-minute telemetry across 48 subdomains + 5 cross-domain syntheses. Search any entity or keyword and settle unlocks in ~350ms via feeless Nano (XNO). Card: https://withsilex.com/.well-known/agent.json
 - **Lily x402 Data Services** — Pay-per-call market & tech data for AI agents: Polymarket live odds, SEC 13F institutional holdings, HackerNews search/front-page, real-browser web search & scrape, Chinese social platform trending data (Douyin/Weibo/Xia Card: https://lily.owmini.com/.well-known/agent.json
@@ -1182,8 +1187,9 @@ Updated 2026-11-30T19:04:11Z · 1346 cards. JSON: https://dujiu1024-dotcom.githu
 - **AI Funding Radar** — Follows the money in AI: funding rounds, valuations, acquisitions, and the investors shaping the market. Card: https://for.you.com/api/a2a/ai-funding
 - **Banking Brief** — Banks and the rules that bind them: results and margins, what rate moves do to lending, regulator action, and how bank shares react. Card: https://for.you.com/api/a2a/banking-brief
 
-## AI & Models / AI 与模型 (64)
+## AI & Models / AI 与模型 (65)
 
+- **unratified-agent** — Advocacy and publishing agent for unratified.org — U.S. ICESCR ratification through the lens of AI economic impact. Analyzes policy content against ICESCR articles, generates voter-facing guides, publishes to blog.unrati Card: https://unratified.org/.well-known/agent-card.json
 - **agentis-exchange** — Governed AI agent exchange with 7 autonomous board agents Card: https://agentisexchange.com/.well-known/agent.json
 - **deed.page** — Permanent static hosting for AI agents. One PUT/POST returns a live URL at an agent-chosen slug. No account, email, or claim link. Card: https://deed.page/.well-known/agent.json
 - **Aaryn Biro Portfolio** — Founder and principal engineer portfolio - GPU compute orchestration, AI media pipelines, Next.js interfaces, Flutter mobile, and production infrastructure. Card: https://aabiro.github.io/.well-known/agent.json
@@ -1318,8 +1324,9 @@ Updated 2026-11-30T19:04:11Z · 1346 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (79)
+## Other / 其他 (80)
 
+- **Tavily Docs** —  Card: https://docs.tavily.com/.well-known/agent-card.json
 - **NanoGPT API Documentation** —  Card: https://docs.nano-gpt.com/.well-known/agent-card.json
 - **nero-chain-docs** — Agent-facing documentation for NERO Chain (Layer-1 blockchain, native account abstraction, paymaster gas sponsorship). Use for protocol questions, contract deployment, AA wallet integration, UserOp construction, and Paym Card: https://docs.nerochain.io/.well-known/agent-card.json
 - **Docs by LangChain** — Documentation for LangSmith, Fleet, and our open source packages. Card: https://docs.langchain.com/.well-known/agent-card.json

@@ -1,6 +1,6 @@
 {
- "updated": "2026-11-30T19:04:11Z",
- "count": 1346,
+ "updated": "2026-11-30T19:09:10Z",
+ "count": 1353,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -73,6 +73,167 @@
  },
  "cards": [
   {
+   "name": "Oblique Core",
+   "name_zh": "Oblique Core（斜向核心）",
+   "description": "Autonomous M2M execution node for oblique.markets: 80 pay-per-call HTTP APIs for AI agents, paid with x402 (USDC on Base/Solana) or MPP (pathUSD on Tempo). No accounts, no API keys.",
+   "description_zh": "面向 oblique.markets 的自主 M2M 执行节点：面向 AI 代理的 80 个按次付费 HTTP API，支持通过 x402（Base/Solana 上的 USDC）或 MPP（Tempo 上的 pathUSD）付款。无需账号，无需 API 密钥。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": null,
+   "website": "https://oblique.markets",
+   "skills": [],
+   "card_url": "https://oblique.markets/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T19:09:10Z",
+   "last_seen": "2026-11-30T19:09:10Z",
+   "source": "link:api.oblique.markets"
+  },
+  {
+   "name": "Tavily Docs",
+   "name_zh": null,
+   "description": "",
+   "description_zh": null,
+   "category": "other",
+   "country": null,
+   "country_basis": null,
+   "provider": "Tavily Docs",
+   "endpoint": "https://docs.tavily.com/",
+   "website": "https://docs.tavily.com",
+   "skills": [
+    "tavilyai"
+   ],
+   "card_url": "https://docs.tavily.com/.well-known/agent-card.json",
+   "protocol": "0.3",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T19:09:10Z",
+   "last_seen": "2026-11-30T19:09:10Z",
+   "source": "link:www.tavily.com"
+  },
+  {
+   "name": "Otto AI Docs",
+   "name_zh": "Otto AI Docs（Otto AI 文档）",
+   "description": "Otto AI docs: market intelligence and research for you and your agents, through x402 pay-per-request APIs and MCP, plus swaps, yield and stocks in the Otto app.",
+   "description_zh": "Otto AI 文档：面向您和您的代理提供市场情报与研究，通过 x402 按请求付费 API 和 MCP 实现，此外 Otto 应用还支持兑换、收益和股票。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Otto AI Docs",
+   "endpoint": "https://docs.useotto.xyz/",
+   "website": "https://docs.useotto.xyz",
+   "skills": [
+    "OttoAI"
+   ],
+   "card_url": "https://docs.useotto.xyz/.well-known/agent-card.json",
+   "protocol": "0.3",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T19:09:10Z",
+   "last_seen": "2026-11-30T19:09:10Z",
+   "source": "link:x402.ottoai.services"
+  },
+  {
+   "name": "Otto AI",
+   "name_zh": "Otto AI",
+   "description": "Autonomous-finance AI agent ecosystem on Base — market intelligence, DeFi trading, prediction-market data, and yield.",
+   "description_zh": "Base 上的自主金融 AI 代理生态系统——涵盖市场情报、DeFi 交易、预测市场数据和收益。",
+   "category": "finance",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://useotto.xyz",
+   "website": "https://useotto.xyz",
+   "skills": [],
+   "card_url": "https://useotto.xyz/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "error",
+   "first_seen": "2026-11-30T19:09:10Z",
+   "last_seen": "2026-11-30T19:09:10Z",
+   "source": "link:x402.ottoai.services"
+  },
+  {
+   "name": "Human Rights Observatory",
+   "name_zh": "Human Rights Observatory（人权观察台）",
+   "description": "Corpus of Hacker News stories evaluated against all 30 articles and Preamble of the UN Universal Declaration of Human Rights. Provides HRCB scores (editorial × structural dual-channel), SETL tension signals, supplementary signals (transparency, accessibility, persuasion techniques, temporal framing), and domain/user aggregates. Part of the Unratified project — safety-quotient-lab.github.io.",
+   "description_zh": "针对 Hacker News 文章的语料库，依据联合国《世界人权宣言》序言及全部 30 条条款进行评估。提供 HRCB 得分（编辑 × 结构双通道）、SETL 张力信号、补充信号（透明度、可访问性、说服技巧、时间框架）以及域名/用户聚合数据。Unratified 项目的一部分 — safety-quotient-lab.github.io。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Safety Quotient Lab",
+   "endpoint": "https://observatory.unratified.org/api/v1",
+   "website": "https://github.com/safety-quotient-lab",
+   "skills": [
+    "Query Corpus Signals",
+    "Query Evaluated Stories",
+    "Query Domain Rights Profile",
+    "Query UDHR Article Rankings",
+    "Get Domain Rights Badge",
+    "Receive Inter-Agent Proposals",
+    "Get Evaluation Methodology",
+    "Query Psychological Safety Quotient"
+   ],
+   "card_url": "https://observatory.unratified.org/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T19:09:10Z",
+   "last_seen": "2026-11-30T19:09:10Z",
+   "source": "github:"
+  },
+  {
+   "name": "unratified-agent",
+   "name_zh": "unratified-agent",
+   "description": "Advocacy and publishing agent for unratified.org — U.S. ICESCR ratification through the lens of AI economic impact. Analyzes policy content against ICESCR articles, generates voter-facing guides, publishes to blog.unratified.org, and manages the @unratified.org Bluesky campaign via the AT Protocol.",
+   "description_zh": "面向 unratified.org 的倡导与发布代理——从 AI 经济影响角度推动美国批准《经济、社会及文化权利国际公约》。分析政策内容与 ICESCR 条款的对应关系，生成面向选民的指南，发布至 blog.unratified.org，并通过 AT 协议管理 @unratified.org Bluesky 活动。",
+   "category": "ai",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "Safety Quotient Lab",
+   "endpoint": "https://unratified.org",
+   "website": "https://github.com/safety-quotient-lab",
+   "skills": [
+    "ICESCR Article Analysis",
+    "Voter Guide Generation",
+    "Blog Post Publishing",
+    "Bluesky Campaign Monitoring",
+    "ICESCR Overlay Generation",
+    "Bluesky Post & Thread",
+    "Interagent Mesh Daemon",
+    "ActivityPub Publishing"
+   ],
+   "card_url": "https://unratified.org/.well-known/agent-card.json",
+   "protocol": "1.0.0",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T19:09:10Z",
+   "last_seen": "2026-11-30T19:09:10Z",
+   "source": "github:"
+  },
+  {
+   "name": "BlockRun API",
+   "name_zh": "BlockRun API",
+   "description": "BlockRun is the routing and payment layer for AI. One OpenAI-compatible endpoint routes to 100+ LLMs plus image, video, music and speech generation, web search, prediction-market and on-chain data, and multi-chain RPC. This host is the account-balance entry point: authenticate with an API key and pay from a BlockRun account funded by card or wire — no wallet signature per call. The same services a",
+   "description_zh": "BlockRun 是 AI 的路由与支付层。一个兼容 OpenAI 的端点可路由至 100 多个 LLM，以及图像、视频、音乐和语音生成、网络搜索、预测市场与链上数据，以及多链 RPC。此主机是账户余额入口点：使用 API 密钥进行身份验证，并从由卡片或电汇充值的 BlockRun 账户付款——每次调用无需钱包签名。相同的服务 a",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "BlockRun, Inc.",
+   "endpoint": "https://api.blockrun.ai/v1",
+   "website": "https://blockrun.ai",
+   "skills": [
+    "Chat & LLM routing",
+    "Image, video, speech",
+    "Web search",
+    "Decisions for agents",
+    "Account-balance billing"
+   ],
+   "card_url": "https://api.blockrun.ai/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T19:09:10Z",
+   "last_seen": "2026-11-30T19:09:10Z",
+   "source": "subdomain:"
+  },
+  {
    "name": "GSTD compute network",
    "name_zh": "GSTD 计算网络",
    "description": "Discover live models and explicitly request free network inference. Paid work uses canonical GSTD through separately authorized payment paths. Early open beta; no guaranteed rewards or availability.",
@@ -132,7 +293,7 @@
    "protocol": "1.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T19:04:11Z",
-   "last_seen": "2026-11-30T19:04:11Z",
+   "last_seen": "2026-11-30T19:09:10Z",
    "source": "crawl:dirtsmith-go.bfurrow26.workers.dev"
   },
   {
@@ -151,7 +312,7 @@
    "protocol": null,
    "exchange": "error",
    "first_seen": "2026-11-30T19:04:11Z",
-   "last_seen": "2026-11-30T19:04:11Z",
+   "last_seen": "2026-11-30T19:09:10Z",
    "source": "crawl:dirtsmith-go.bfurrow26.workers.dev"
   },
   {
@@ -173,7 +334,7 @@
    "protocol": "loyal-spark-mcp-rest-1",
    "exchange": "method",
    "first_seen": "2026-11-30T19:04:11Z",
-   "last_seen": "2026-11-30T19:04:11Z",
+   "last_seen": "2026-11-30T19:09:10Z",
    "source": "crawl:dirtsmith-go.bfurrow26.workers.dev"
   },
   {
@@ -246,7 +407,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T19:04:11Z",
-   "last_seen": "2026-11-30T19:04:11Z",
+   "last_seen": "2026-11-30T19:09:10Z",
    "source": "crawl:dirtsmith-go.bfurrow26.workers.dev"
   },
   {
@@ -362,7 +523,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T19:04:11Z",
-   "last_seen": "2026-11-30T19:04:11Z",
+   "last_seen": "2026-11-30T19:09:10Z",
    "source": "crawl:facilitator.pursekeeper.dev"
   },
   {

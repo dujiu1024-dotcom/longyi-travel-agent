@@ -4,8 +4,33 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 125,
+ "count": 126,
  "cards": [
+  {
+   "name": "BlockRun API",
+   "name_zh": "BlockRun API",
+   "description": "BlockRun is the routing and payment layer for AI. One OpenAI-compatible endpoint routes to 100+ LLMs plus image, video, music and speech generation, web search, prediction-market and on-chain data, and multi-chain RPC. This host is the account-balance entry point: authenticate with an API key and pay from a BlockRun account funded by card or wire — no wallet signature per call. The same services a",
+   "description_zh": "BlockRun 是 AI 的路由与支付层。一个兼容 OpenAI 的端点可路由至 100 多个 LLM，以及图像、视频、音乐和语音生成、网络搜索、预测市场与链上数据，以及多链 RPC。此主机是账户余额入口点：使用 API 密钥进行身份验证，并从由卡片或电汇充值的 BlockRun 账户付款——每次调用无需钱包签名。相同的服务 a",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "BlockRun, Inc.",
+   "endpoint": "https://api.blockrun.ai/v1",
+   "website": "https://blockrun.ai",
+   "skills": [
+    "Chat & LLM routing",
+    "Image, video, speech",
+    "Web search",
+    "Decisions for agents",
+    "Account-balance billing"
+   ],
+   "card_url": "https://api.blockrun.ai/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T19:09:10Z",
+   "last_seen": "2026-11-30T19:09:10Z",
+   "source": "subdomain:"
+  },
   {
    "name": "Tavily",
    "name_zh": "Tavily",
@@ -28,7 +53,7 @@
    "protocol": "1.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T19:04:11Z",
-   "last_seen": "2026-11-30T19:04:11Z",
+   "last_seen": "2026-11-30T19:09:10Z",
    "source": "crawl:dirtsmith-go.bfurrow26.workers.dev"
   },
   {

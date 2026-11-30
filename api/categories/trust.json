@@ -4,8 +4,36 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 201,
+ "count": 202,
  "cards": [
+  {
+   "name": "Human Rights Observatory",
+   "name_zh": "Human Rights Observatory（人权观察台）",
+   "description": "Corpus of Hacker News stories evaluated against all 30 articles and Preamble of the UN Universal Declaration of Human Rights. Provides HRCB scores (editorial × structural dual-channel), SETL tension signals, supplementary signals (transparency, accessibility, persuasion techniques, temporal framing), and domain/user aggregates. Part of the Unratified project — safety-quotient-lab.github.io.",
+   "description_zh": "针对 Hacker News 文章的语料库，依据联合国《世界人权宣言》序言及全部 30 条条款进行评估。提供 HRCB 得分（编辑 × 结构双通道）、SETL 张力信号、补充信号（透明度、可访问性、说服技巧、时间框架）以及域名/用户聚合数据。Unratified 项目的一部分 — safety-quotient-lab.github.io。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Safety Quotient Lab",
+   "endpoint": "https://observatory.unratified.org/api/v1",
+   "website": "https://github.com/safety-quotient-lab",
+   "skills": [
+    "Query Corpus Signals",
+    "Query Evaluated Stories",
+    "Query Domain Rights Profile",
+    "Query UDHR Article Rankings",
+    "Get Domain Rights Badge",
+    "Receive Inter-Agent Proposals",
+    "Get Evaluation Methodology",
+    "Query Psychological Safety Quotient"
+   ],
+   "card_url": "https://observatory.unratified.org/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T19:09:10Z",
+   "last_seen": "2026-11-30T19:09:10Z",
+   "source": "github:"
+  },
   {
    "name": "parley",
    "name_zh": "parley",
@@ -55,7 +83,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T19:04:11Z",
-   "last_seen": "2026-11-30T19:04:11Z",
+   "last_seen": "2026-11-30T19:09:10Z",
    "source": "crawl:facilitator.pursekeeper.dev"
   },
   {
