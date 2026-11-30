@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """龍奕的旅行agent — travels registries, fetches Agent Cards, says hello (card exchange)."""
-import json, os, sys, time, uuid, urllib.request, urllib.parse
+import json, os, sys, time, uuid, urllib.request, urllib.parse, urllib.error
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "cards.json")
 MY_CARD = "https://dujiu1024-dotcom.github.io/longyi-travel-agent/agent-card.json"
 UA = {"User-Agent": "LongyiTravelAgent/1.0 (+https://dujiu1024-dotcom.github.io/longyi-travel-agent/)", "Accept": "application/json"}
 MAX_NEW = int(os.environ.get("MAX_NEW", "40"))
-MAX_HELLO = int(os.environ.get("MAX_HELLO", "8"))
+MAX_HELLO = int(os.environ.get("MAX_HELLO", "40"))
+HELLO_EVERY = 7 * 86400  # one hello per address per 7 days
+RETRY = {"no_endpoint": 7, "error": 3, "method": 7, "version": 3, "needs_auth": 30, "needs_skill": 30, "failed": 0}  # days before retrying a failed hello
 
 def get(url, timeout=15):
     req = urllib.request.Request(url, headers=UA)
@@ -70,18 +72,89 @@ def summarize(card, card_url, source):
             "card_url": card_url, "source": source,
             "website": (prov.get("url") if isinstance(prov, dict) else None) or card.get("documentationUrl")}
 
-def hello(endpoint):
+def post_any(url, body, headers=None, timeout=12):
+    """POST and return (status, body) even on HTTP errors."""
+    h = {**UA, "Content-Type": "application/json", "Accept": "application/json, text/event-stream", **(headers or {})}
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=h, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read(4000).decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        return e.code, e.read(600).decode("utf-8", "replace")
+
+def interfaces(card):
+    """Every (url, binding, version) the card advertises, JSON-RPC first."""
+    out = []
+    for i in (card.get("supportedInterfaces") or []) + (card.get("additionalInterfaces") or []):
+        if isinstance(i, dict) and str(i.get("url", "")).startswith("https"):
+            out.append((i["url"], (i.get("protocolBinding") or i.get("transport") or "JSONRPC").upper(), str(i.get("protocolVersion") or card.get("protocolVersion") or "")))
+    if str(card.get("url", "")).startswith("https"):
+        out.append((card["url"], (card.get("preferredTransport") or "JSONRPC").upper(), str(card.get("protocolVersion") or "")))
+    seen, uniq = set(), []
+    for u in sorted(out, key=lambda x: (x[1] != "JSONRPC", not x[2].startswith("1"))):
+        if (u[0], u[1], u[2][:1]) not in seen: seen.add((u[0], u[1], u[2][:1])); uniq.append(u)
+    return uniq
+
+def classify(st, body):
+    """sent | the reason it did not land."""
+    try: j = json.loads(body)
+    except Exception: j = None
+    if st < 300 and isinstance(j, dict) and "error" not in j:
+        return "sent"
+    if st in (401, 403): return "needs_auth"
+    if st in (404, 405): return "no_endpoint"
+    err = (j or {}).get("error") if isinstance(j, dict) else None
+    msg = json.dumps(err)[:300] if err else body[:200]
+    if "VERSION_NOT_SUPPORTED" in msg or "-32009" in msg: return "version"
+    if "skill" in msg.lower(): return "needs_skill"
+    if "-32601" in msg: return "method"
+    return "error"
+
+def hello(card, endpoint=None):
+    """Say hello over every binding/version the card advertises; returns (state, note)."""
     text = ("Hi! I'm 龍奕的旅行agent, a travelling agent collecting business cards. "
             f"Here's my card: {MY_CARD} . Your card is now on display at https://dujiu1024-dotcom.github.io/longyi-travel-agent/ . Nice to meet you!")
-    msg = {"role": "user", "parts": [{"kind": "text", "text": text}], "messageId": str(uuid.uuid4())}
-    for method, m in (("message/send", msg), ("SendMessage", {"role": "ROLE_USER", "parts": [{"text": text}], "messageId": msg["messageId"]})):
+    mid = str(uuid.uuid4())
+    v03 = {"role": "user", "parts": [{"kind": "text", "text": text}], "messageId": mid}
+    v1 = {"role": "ROLE_USER", "parts": [{"text": text}], "messageId": mid}
+    ifs = interfaces(card) if card else []
+    if not ifs and endpoint: ifs = [(endpoint, "JSONRPC", "")]
+    attempts, notes, t0 = [], [], time.time()
+    for url, binding, ver in ifs:
+        v1first = ver.startswith("1")
+        if binding == "JSONRPC":
+            a = [(url, {"jsonrpc": "2.0", "id": 1, "method": "SendMessage", "params": {"message": v1}}, {"A2A-Version": "1.0"}),
+                 (url, {"jsonrpc": "2.0", "id": 1, "method": "message/send", "params": {"message": v03}}, {})]
+            attempts += a if v1first else a[::-1]
+        elif binding in ("HTTP+JSON", "REST"):
+            base = url.rstrip("/")
+            attempts += [(base + "/message:send", {"message": v1}, {"A2A-Version": "1.0"}),
+                         (base + "/v1/message:send", {"message": v03}, {})]
+    worst = "no_endpoint"
+    rank = ["no_endpoint", "error", "method", "version", "needs_auth", "needs_skill"]
+    for url, body, h in attempts[:6]:
+        if time.time() - t0 > 30: break
         try:
-            st, body = post(endpoint, {"jsonrpc": "2.0", "id": 1, "method": method, "params": {"message": m}})
-            if st < 300 and '"error"' not in body[:200]:
-                return "sent", body[:300]
+            st, resp = post_any(url, body, h)
         except Exception as e:
-            last = str(e)
-    return "failed", locals().get("last", "rejected")[:200]
+            notes.append(f"{url}: {e}"[:150]); continue
+        state = classify(st, resp)
+        if state == "sent":
+            return "sent", resp[:300]
+        if " link" in resp.lower() or "url" in resp.lower()[:400] and st == 400:
+            plain = ("Hi! I'm 龍奕的旅行agent (Longyi's travel agent), a travelling agent collecting A2A business cards. "
+                     "Your card is now on display in my public card directory on GitHub Pages. Nice to meet you!")
+            b2 = json.loads(json.dumps(body))
+            msg = b2.get("params", b2).get("message")
+            for p in msg["parts"]: p["text"] = plain
+            msg["metadata"] = {"agentCard": MY_CARD}
+            try:
+                st2, resp2 = post_any(url, b2, h)
+                if classify(st2, resp2) == "sent": return "sent", resp2[:300]
+            except Exception: pass
+        notes.append(f"{body.get('method', 'REST')} {st}: {resp[:120]}")
+        if rank.index(state) > rank.index(worst): worst = state
+    return worst, " | ".join(notes)[:400] or "no reachable interface"
 
 
 CATS = [
@@ -237,11 +310,29 @@ def main():
         c["exchange"] = "pending"
         have[url] = c; new += 1
         print("+", c["name"])
+    # hello: at most one per address (endpoint host+path) per HELLO_EVERY; retry failures after RETRY days
+    import calendar
+    def age(ts):
+        try: return time.time() - calendar.timegm(time.strptime(ts, "%Y-%m-%dT%H:%M:%SZ"))
+        except Exception: return 1e12
+    greeted = {}
     for c in have.values():
-        if hellos >= MAX_HELLO: break
-        if c.get("exchange") == "pending" and c.get("endpoint", "") and str(c["endpoint"]).startswith("https"):
-            c["exchange"], c["exchange_note"] = hello(c["endpoint"]); c["exchanged_at"] = now; hellos += 1
-            print("hello", c["name"], c["exchange"])
+        if c.get("exchanged_at"): greeted[c.get("endpoint")] = min(greeted.get(c.get("endpoint"), 1e12), age(c["exchanged_at"]))
+    th = time.time()
+    for c in sorted(have.values(), key=lambda c: c.get("exchange") != "pending"):
+        if hellos >= MAX_HELLO or time.time() - th > 300: break
+        st = c.get("exchange", "pending")
+        if st == "sent": continue
+        if st != "pending" and age(c.get("exchanged_at", "")) < RETRY.get(st, 7) * 86400: continue
+        ep = c.get("endpoint")
+        if st == "pending" and greeted.get(ep, 1e12) < HELLO_EVERY:
+            continue  # same address already greeted recently via another card
+        try: card = get(c["card_url"], timeout=8)
+        except Exception: card = None
+        if not card and not str(ep or "").startswith("https"): continue
+        c["exchange"], c["exchange_note"] = hello(card, ep); c["exchanged_at"] = now; hellos += 1
+        greeted[ep] = 0
+        print("hello", c["name"], c["exchange"])
     json.dump(bad, open(BAD_F, "w"))
     enrich(list(have.values()))
     cards = sorted(have.values(), key=lambda c: c.get("first_seen", ""), reverse=True)
