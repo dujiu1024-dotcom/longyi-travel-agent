@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T20:09:11Z · 1414 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T20:14:10Z · 1415 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (38)
@@ -1371,8 +1371,9 @@ Updated 2026-11-30T20:09:11Z · 1414 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (94)
+## Other / 其他 (95)
 
+- **Black Forest Labs** —  Card: https://docs.bfl.ml/.well-known/agent-card.json
 - **æ:// HOMEBASE** — Sovereign agentic-engineering estate — find any resource, invoke the local compiler, receive a SHA-256 receipt. Card: https://myaelmendez.github.io/.well-known/agent-card.json
 - **Bifrost** —  Card: https://docs.getbifrost.ai/.well-known/agent-card.json
 - **helmguild** — Human oversight in the age of agents — a federated guild of human and agentic mentors and reviewers. Hobby project (not an incorporated entity). Card: https://www.helmguild.com/.well-known/agent.json
