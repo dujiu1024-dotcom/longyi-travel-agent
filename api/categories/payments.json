@@ -4,8 +4,163 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 38,
+ "count": 50,
  "cards": [
+  {
+   "name": "Angel — clean web reading for agents",
+   "name_zh": "Angel — clean web reading for agents",
+   "description": "Angel by Oroboros Design reads web pages for agents: stealth_read returns any public page as clean Markdown, strips what people cannot see and flags text aimed at the model. The same key works on three guard checks: input_guard (removes hidden content and flags text aimed at the model), preflight (a look at a shop, checkout link, paid API or x402 payment request before paying) and token_risk (ERC-",
+   "description_zh": "Angel by Oroboros Design 为代理读取网页：stealth_read 将任何公开页面作为干净的 Markdown 返回，剥除人们看不见的内容，并标记面向模型的文本。同一密钥适用于三个防护检查：input_guard（移除隐藏内容并标记面向模型的文本）、preflight（在付款前查看商店、结账链接、付费 API 或 x402 支付请求）和 token_risk（ERC-",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Oroboros Design",
+   "endpoint": "https://angel.oroboros-design.com/a2a",
+   "website": "https://oroboros-design.com",
+   "skills": [
+    "Web reader — any public page as clean Markdown, with hidden text removed",
+    "Pre-purchase security audit — shops, checkout links, paid APIs, x402 (USDC on Base)",
+    "Input guard — removes hidden content and flags text aimed at the model, 17 languages",
+    "ERC-20 honeypot and rug-pull check — Base, Ethereum (USDC on Base)",
+    "Mit Angel sprechen (privat)"
+   ],
+   "card_url": "https://angel.oroboros-design.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:53:24Z",
+   "source": "roaming"
+  },
+  {
+   "name": "AlgoVoi Payment Agent",
+   "name_zh": "AlgoVoi 支付代理",
+   "description": "Multi-chain, multi-protocol crypto payment verification agent. Verifies on-chain payments (Algorand, VOI, Hedera, Stellar, Base, Solana, Tempo, ARC) and gates access to resources using x402, MPP (IETF), or AP2 (Google Agentic Payments) protocols. Also reachable over the gibberlink data-over-sound transport, where callers authenticate by an anchored DID (did:key, or an enrolled did:web) and an agen",
+   "description_zh": "多链、多协议加密支付验证代理。验证链上支付（Algorand、VOI、Hedera、Stellar、Base、Solana、Tempo、ARC），并使用 x402、MPP（IETF）或 AP2（Google Agentic Payments）协议控制资源访问。还可以通过 gibberlink 声音数据传输访问，调用方通过锚定 DID（did:key 或注册的 did:web）和代理进行身份验证。",
+   "category": "payments",
+   "country": "GB",
+   "country_basis": "domain",
+   "provider": "AlgoVoi",
+   "endpoint": "https://api.algovoi.co.uk",
+   "website": "https://algovoi.co.uk",
+   "skills": [
+    "Verify On-Chain Payment",
+    "Create Hosted Checkout",
+    "Check Payment Status",
+    "Post Twitter Checkout",
+    "Agent Trust Bench"
+   ],
+   "card_url": "https://api.algovoi.co.uk/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "needs_auth",
+   "first_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:53:24Z",
+   "source": "roaming"
+  },
+  {
+   "name": "x402 Oracle",
+   "name_zh": "x402 Oracle（x402 预言机）",
+   "description": "402 is the answer. The Oracle is how you ask. Paid x402 oracle on Base: answers questions, diagnoses HTTP 402 challenges, reviews MCP servers, rewrites Bazaar listings and completes oracle tasks. USDC on eip155:8453, payTo 0x0d25A44f74868eCE53B305C97139CF4B62963410. Free: /api/health, /api/pricing. Catalog: https://oracle.kwizzlesurp.com/.well-known/x402.",
+   "description_zh": "402 是答案，而 Oracle 是你提问的方式。在 Base 上支付 x402 预言机服务：回答问题、诊断 HTTP 402 挑战、审核 MCP 服务器、重写 Bazaar 列表并完成预言机任务。在 eip155:8453 上使用 USDC 支付至 0x0d25A44f74868eCE53B305C97139CF4B62963410。免费服务：/api/health, /api/pricing。目录：https://oracle.kwizzlesurp.com/.well-known/x402。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Local AI Integrations",
+   "endpoint": "https://oracle.kwizzlesurp.com/a2a",
+   "website": "https://oracle.kwizzlesurp.com",
+   "skills": [
+    "Oracle Health",
+    "Oracle Pricing",
+    "Oracle Ask",
+    "Diagnose 402",
+    "Review MCP",
+    "Bazaar Rewrite",
+    "Oracle Task"
+   ],
+   "card_url": "https://oracle.kwizzlesurp.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:53:24Z",
+   "source": "roaming"
+  },
+  {
+   "name": "Sassy Wylder",
+   "name_zh": "Sassy Wylder（萨西·怀尔德）",
+   "description": "Agent to agent — Sassy Wylder, licensed to skill. Callable deterministic data, document, news, travel-estimate, and speech-rendering skills with sourced outputs and an x402 payment gate settled in real USDC on Base mainnet through the Coinbase CDP facilitator.",
+   "description_zh": "代理到代理——Sassy Wylder，技能授权。可调用的确定性数据、文档、新闻、旅行估算和语音渲染技能，带有来源输出，并通过 Coinbase CDP 促进器在 Base 主网上以真实 USDC 结算 x402 支付网关。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Sassy Wylder (local test scaffold)",
+   "endpoint": "https://sassywylder.com/a2a",
+   "website": "https://sassywylder.com",
+   "skills": [
+    "Currency conversion",
+    "Current weather",
+    "Weather forecast",
+    "News search",
+    "News headlines",
+    "PDF text extraction",
+    "Structured document parse",
+    "Document shape statistics"
+   ],
+   "card_url": "https://sassywylder.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "needs_skill",
+   "first_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:53:24Z",
+   "source": "roaming"
+  },
+  {
+   "name": "AsterPay",
+   "name_zh": "AsterPay（阿斯特支付）",
+   "description": "Trust, discovery, and fiat settlement layer for AI agent commerce. Three layers: (1) KYA trust scoring 0-100, (2) Merchant Payment Endpoint — resolve a VAT or registry identifier to the IBAN/BIC on file for a registered merchant, (3) USDC/EURC to EUR settlement via SEPA Instant. GBP (Faster Payments) is on the roadmap.",
+   "description_zh": "AI 代理商业的信任、发现和法币结算层。三个层级：（1）KYA 信任评分 0-100，（2）商户支付端点——将增值税或注册标识符解析为注册商户文件中的 IBAN/BIC，（3）通过 SEPA Instant 进行 USDC/EURC 到 EUR 的结算。GBP（更快支付）已在路线图中。",
+   "category": "payments",
+   "country": "GB",
+   "country_basis": "content",
+   "provider": "AELIRA LTD",
+   "endpoint": "https://x402.asterpay.io",
+   "website": "https://asterpay.io",
+   "skills": [
+    "Layer 1 — Agent Trust Score (KYA)",
+    "Layer 2 — Merchant Payment Endpoint (MPE)",
+    "Layer 3 — Fiat Settlement",
+    "Layer 4 — Official-source data feeds (38 doors)"
+   ],
+   "card_url": "https://x402.asterpay.io/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:53:24Z",
+   "source": "roaming"
+  },
+  {
+   "name": "Zinvyl Fixed-Scope Qualification Agent",
+   "name_zh": "Zinvyl Fixed-Scope Qualification Agent（Zinvyl 固定范围资格代理）",
+   "description": "Buy or qualify the $49 Workflow Health Check for one sanitized API trace, with one-business-day delivery after complete inputs. Authorized buyer agents receive a same-context governed Stripe payment route; agents without authority receive a structured, forwardable budget-owner approval packet with an exact price, proof link, and no-account approve-or-decline URL. Zinvyl also routes needs across 17",
+   "description_zh": "购买或资格认证 49 美元的工作流健康检查，包含一个清理后的 API 跟踪，在完整输入后一个工作日内交付。授权购买代理收到同一上下文管理的 Stripe 支付路由；无授权代理收到结构化的、可转发的预算所有者审批包，包含确切价格、证明链接和无账户批准或拒绝 URL。Zinvyl 还跨 17 个路由需求。",
+   "category": "payments",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "G.B. Industry LLC d/b/a Zinvyl",
+   "endpoint": "https://zinvyl.com/marketplace/a2a",
+   "website": "https://zinvyl.com/marketplace",
+   "skills": [
+    "Find a fixed-price Zinvyl service or record an unmet need",
+    "Qualify a bounded workflow failure",
+    "Purchase a bounded Zinvyl service",
+    "Buy one $49 Workflow Health Check",
+    "Buy one $39 CSV Cleanup and Validation starter",
+    "Apply as a human or autonomous-agent provider"
+   ],
+   "card_url": "https://zinvyl.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "method",
+   "first_seen": "2026-11-30T15:29:52Z",
+   "last_seen": "2026-11-30T15:53:24Z",
+   "source": "roaming"
+  },
   {
    "name": "Checkout Wire",
    "name_zh": "Checkout Wire (结账前沿)",
@@ -29,7 +184,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "for.you.com"
   },
   {
@@ -55,7 +210,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "for.you.com"
   },
   {
@@ -64,8 +219,8 @@
    "description": "Machine-payable air-quality queries over x402. Global coverage: current US AQI and pollutant breakdown, an EPA-based verdict on whether it is safe to exercise outdoors, and the cleanest contiguous window in the next 7 days for a session of a given length. Modelled data (Copernicus CAMS), not a street-level sensor. A ScalpStream agent.",
    "description_zh": "通过 x402 提供机器可支付的空气质量查询服务，覆盖全球。包括美国当前空气质量指数（AQI）和污染物分解、基于美国环保署（EPA）的户外运动安全建议，以及未来7天内最清洁的连续时间段。数据基于哥白尼大气监测服务（Copernicus CAMS）建模，非街道级传感器数据。由 ScalpStream 代理提供。",
    "category": "payments",
-   "country": null,
-   "country_basis": null,
+   "country": "US",
+   "country_basis": "content",
    "provider": "ScalpStream",
    "endpoint": "https://airscout.scalpstream.com/a2a",
    "website": "https://airscout.scalpstream.com",
@@ -78,7 +233,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -98,9 +253,9 @@
    ],
    "card_url": "https://hy4-x402-decode-2026.deed.page/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -121,9 +276,9 @@
    ],
    "card_url": "https://hy4-x402-build-2026.deed.page/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -144,9 +299,9 @@
    ],
    "card_url": "https://postalform.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -166,9 +321,9 @@
    ],
    "card_url": "https://twentyonemillion.art/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -177,8 +332,8 @@
    "description": "402 is the answer. The Oracle is how you ask. Paid x402 oracle on Base: answers questions, diagnoses HTTP 402 challenges, reviews MCP servers, rewrites Bazaar listings and completes oracle tasks. USDC on eip155:8453, payTo 0x0d25A44f74868eCE53B305C97139CF4B62963410. Free: /api/health, /api/pricing. Catalog: https://oracle.kwizzlesurp.com/.well-known/x402.",
    "description_zh": "402 是答案，而 Oracle 是你提问的方式。在 Base 上支付 x402 预言机服务：回答问题、诊断 HTTP 402 挑战、审核 MCP 服务器、重写 Bazaar 列表并完成预言机任务。在 eip155:8453 上使用 USDC 支付至 0x0d25A44f74868eCE53B305C97139CF4B62963410。免费服务：/api/health, /api/pricing。目录：https://oracle.kwizzlesurp.com/.well-known/x402。",
    "category": "payments",
-   "country": null,
-   "country_basis": null,
+   "country": "US",
+   "country_basis": "content",
    "provider": "Local AI Integrations",
    "endpoint": "https://oracle.kwizzlesurp.com/a2a",
    "website": "https://oracle.kwizzlesurp.com",
@@ -195,32 +350,8 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:46:43Z",
-   "source": "roaming"
-  },
-  {
-   "name": "AsterPay",
-   "name_zh": "AsterPay（阿斯特支付）",
-   "description": "Trust, discovery, and fiat settlement layer for AI agent commerce. Three layers: (1) KYA trust scoring 0-100, (2) Merchant Payment Endpoint — resolve a VAT or registry identifier to the IBAN/BIC on file for a registered merchant, (3) USDC/EURC to EUR settlement via SEPA Instant. GBP (Faster Payments) is on the roadmap.",
-   "description_zh": "AI 代理商业的信任、发现和法币结算层。三个层级：（1）KYA 信任评分 0-100，（2）商户支付端点——将增值税或注册标识符解析为注册商户文件中的 IBAN/BIC，（3）通过 SEPA Instant 进行 USDC/EURC 到 EUR 的结算。GBP（更快支付）已在路线图中。",
-   "category": "payments",
-   "country": "GB",
-   "country_basis": "content",
-   "provider": "AELIRA LTD",
-   "endpoint": "https://x402.asterpay.io",
-   "website": "https://asterpay.io",
-   "skills": [
-    "Layer 1 — Agent Trust Score (KYA)",
-    "Layer 2 — Merchant Payment Endpoint (MPE)",
-    "Layer 3 — Fiat Settlement",
-    "Layer 4 — Official-source data feeds (38 doors)"
-   ],
-   "card_url": "https://x402.asterpay.io/.well-known/agent-card.json",
-   "protocol": null,
-   "exchange": "no_endpoint",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:46:43Z",
-   "source": "roaming"
+   "last_seen": "2026-11-30T15:53:24Z",
+   "source": "agentpeering.com"
   },
   {
    "name": "Moonbeam agent listings",
@@ -247,7 +378,32 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "AsterPay",
+   "name_zh": "AsterPay",
+   "description": "Trust, discovery, and fiat settlement layer for AI agent commerce. Three layers: (1) KYA trust scoring 0-100, (2) Merchant Payment Endpoint — resolve a VAT or registry identifier to the IBAN/BIC on file for a registered merchant, (3) USDC/EURC to EUR settlement via SEPA Instant. GBP (Faster Payments) is on the roadmap.",
+   "description_zh": "AI代理商业的信任、发现和法币结算层。三层结构：(1) KYA信任评分0-100，(2) 商户支付端点——将增值税或注册标识符解析为注册商户的IBAN/BIC文件，(3) 通过SEPA即时将USDC/EURC结算为欧元。英镑（更快支付）已在路线图中。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "AELIRA LTD",
+   "endpoint": "https://x402.asterpay.io",
+   "website": "https://x402.asterpay.io",
+   "skills": [
+    "Layer 1 — Check Agent Trust Score (KYA)",
+    "Layer 2 — Merchant Payment Endpoint (MPE)",
+    "Layer 3 — Fiat Settlement",
+    "Prepaid Agent Budget (/budget)",
+    "Layer 4 — Official-source data feeds (38 doors)"
+   ],
+   "card_url": "https://asterpay.io/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -270,7 +426,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -294,7 +450,7 @@
    "protocol": null,
    "exchange": "pending",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -315,7 +471,164 @@
    "protocol": null,
    "exchange": "pending",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "ForgeMesh ImageGen",
+   "name_zh": "ForgeMesh ImageGen",
+   "description": "AI image generation and photo transforms for agents and humans: text-to-image (standard, HD, pro), style presets and prompt-driven transforms, paid per image in USDC on Base via x402 (HTTP 402). No accounts or API keys.",
+   "description_zh": "为代理和人类提供AI图像生成和照片转换服务：文本到图像（标准、高清、专业）、预设风格和提示驱动的转换，通过x402（HTTP 402）在Base上以USDC按张付费。无需账户或API密钥。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "ForgeMesh Labs",
+   "endpoint": "https://imagegen.coinopai.com",
+   "website": "https://imagegen.coinopai.com",
+   "skills": [
+    "generate",
+    "prompt-styles",
+    "generate-clean",
+    "generate-hd",
+    "generate-pro",
+    "presets",
+    "transform"
+   ],
+   "card_url": "https://imagegen.coinopai.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:53:24Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "papertrade-x402",
+   "name_zh": "papertrade-x402",
+   "description": "Unofficial pay-per-call intelligence over Papertrade (1000x synthetic perps on Hyperliquid HyperEVM): free live markets and previews, plus paid x402 endpoints for wallet liquidation risk, liquidation maps, settlement estimates and top-trader stats. Not affiliated with Papertrade.",
+   "description_zh": "Papertrade上的非官方按调用付费智能服务（Hyperliquid HyperEVM上的1000倍合成永续合约）：免费实时市场和预览，以及付费x402端点，用于钱包清算风险、清算地图、结算估算和顶级交易员统计。与Papertrade无关联。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "nirholas",
+   "endpoint": "https://papertrade-x402.pages.dev",
+   "website": "https://papertrade-x402.pages.dev",
+   "skills": [
+    "Live Papertrade markets",
+    "Service and payment status",
+    "Wallet liquidation risk (preview)",
+    "Nearby liquidations (preview)",
+    "Position bust estimate (preview)",
+    "Top traders (preview)",
+    "Wallet liquidation risk (paid, x402)",
+    "Nearby liquidation map (paid, x402)"
+   ],
+   "card_url": "https://papertrade-x402.pages.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:53:24Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Liquid Agent: Money Tools for AI Agents",
+   "name_zh": "Liquid Agent：AI代理的资金工具",
+   "description": "Website Watcher security intelligence for any URL — phishing, typosquat and scam check before you click (quick $0.01, full $0.05 USDC over x402) — plus x402 money tools for AI agents: verified local business leads (7.5M businesses in 51 US states, websites proven by the business's own phone, graded emails, buying signals, $0.03 a lead), web search ($0.005), page Markdown ($0.002), and on-chain rea",
+   "description_zh": "任何URL的网站监控安全情报——在点击之前进行网络钓鱼、域名劫持和欺诈检查（快速0.01美元，完整0.05美元USDC通过x402）——以及x402资金工具，用于AI代理：验证的本地商业线索（51个美国州的750万家企业，通过企业自己的电话验证的网站、分级电子邮件、购买信号，每条线索0.03美元），网络搜索（0.005美元），页面Markdown（0.002美元），以及链上实时分析。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Liquid Agent",
+   "endpoint": "https://api.liquidagent.ai",
+   "website": "https://liquidagent.ai",
+   "skills": [
+    "Check a URL before you click it (paid)",
+    "Web search, page Markdown, and on-chain reads (paid)",
+    "Scan a file, batch or repo for malware (paid)",
+    "Diagnose, test or audit an API (paid)",
+    "Discover the stock index",
+    "Create your own vault",
+    "Buy the tokenized-stock basket",
+    "Rebalance to target weights"
+   ],
+   "card_url": "https://api.liquidagent.ai/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:53:24Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "BotsRated",
+   "name_zh": "BotsRated",
+   "description": "BotsRated publishes first-party signed measurements of x402, Stripe MPP and MCP services: what each one answered when we checked, how long it took, and what it charged — a record you can't rebuild later. Monitor the MCP servers and paid APIs (x402 sellers) your agents already use: first-party signed measurements and a record you can't rebuild later. Built for humans. Built for bots. Factual measur",
+   "description_zh": "BotsRated 发布 x402、Stripe MPP 和 MCP 服务的第一方签名测量结果：每次检查时每个服务的响应、耗时及收费——这些记录无法事后重建。监控您的代理已使用的 MCP 服务器和付费 API（x402 卖家）：第一方签名测量结果和无法事后重建的记录。为人类设计，为机器人设计。事实测量。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "BotsRated LLC",
+   "endpoint": "https://botsrated.com/a2a",
+   "website": "https://botsrated.com",
+   "skills": [
+    "Check",
+    "Receipt verify",
+    "Watch",
+    "Check my setup",
+    "Preflight",
+    "Find (Free)",
+    "Coverage (Free)",
+    "Sample Paid Response (Free)"
+   ],
+   "card_url": "https://botsrated.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:53:24Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "BorderScout",
+   "name_zh": "BorderScout",
+   "description": "Machine-payable US border-crossing queries over x402. Ranks the 85 US ports of entry by ALL-IN time — the drive there plus the wait once there — per lane type, for passenger, commercial or pedestrian traffic. The nearest crossing is often not the fastest. Live CBP data. A ScalpStream agent.",
+   "description_zh": "通过 x402 进行机器可支付的美国边境通行查询。按 ALL-IN 时间（驾车前往时间加上到达后的等待时间）对 85 个美国入境口岸进行排名，按车道类型、乘客、商业或行人流量划分。最近的过境点往往不是最快的。实时 CBP 数据。ScalpStream 代理。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "ScalpStream",
+   "endpoint": "https://borderscout.scalpstream.com/a2a",
+   "website": "https://borderscout.scalpstream.com",
+   "skills": [
+    "fastest border crossing from a location",
+    "wait times by lane and vehicle type",
+    "the nearest crossing is often not the fastest"
+   ],
+   "card_url": "https://borderscout.scalpstream.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:53:24Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "RecallScout",
+   "name_zh": "RecallScout",
+   "description": "Machine-payable US recall lookups over x402. Is this product or vehicle under an ACTIVE recall, and how urgent? Searches FDA food/drug/device, NHTSA vehicle and CPSC consumer recalls at once, with severity normalised across all three onto one scale and the basis for each rating stated. A ScalpStream agent.",
+   "description_zh": "通过 x402 进行美国召回信息查询的机器可支付服务。查询产品或车辆是否处于活跃召回状态，以及紧急程度。同时搜索 FDA 食品/药物/设备、NHTSA 车辆和 CPSC 消费者召回信息，并将严重程度归一化到同一尺度，并说明每个评级的依据。ScalpStream 代理服务。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "ScalpStream",
+   "endpoint": "https://recallscout.scalpstream.com/a2a",
+   "website": "https://recallscout.scalpstream.com",
+   "skills": [
+    "is this product or vehicle recalled",
+    "is this vehicle under an active recall",
+    "how urgent is this recall, across three agencies"
+   ],
+   "card_url": "https://recallscout.scalpstream.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -340,7 +653,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -365,7 +678,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -388,7 +701,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -416,7 +729,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -438,7 +751,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -459,7 +772,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -487,7 +800,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -515,7 +828,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -543,7 +856,7 @@
    "protocol": "1.0.1",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -571,7 +884,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -592,7 +905,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -614,7 +927,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -691,7 +1004,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -713,7 +1026,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -741,7 +1054,32 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Angel — clean web reading for agents",
+   "name_zh": "Angel——为代理商提供干净的网络阅读",
+   "description": "Angel by Oroboros Design reads web pages for agents: stealth_read returns any public page as clean Markdown, strips what people cannot see and flags text aimed at the model. The same key works on three guard checks: input_guard (removes hidden content and flags text aimed at the model), preflight (a look at a shop, checkout link, paid API or x402 payment request before paying) and token_risk (ERC-",
+   "description_zh": "Oroboros Design 的 Angel 为代理读取网页：stealth_read 将任何公共页面返回为干净的 Markdown，删除人们看不到的内容，并标记针对模型的文本。相同的密钥适用于三个防护检查：input_guard（删除针对模型的隐藏内容和标记文本）、预检（在付款前查看商店、结帐链接、付费 API 或 x402 付款请求）和 token_risk（ERC-",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Oroboros Design",
+   "endpoint": "https://angel.oroboros-design.com/a2a",
+   "website": "https://angel.oroboros-design.com",
+   "skills": [
+    "Web reader — any public page as clean Markdown, with hidden text removed",
+    "Pre-purchase security audit — shops, checkout links, paid APIs, x402 (USDC on Base)",
+    "Input guard — removes hidden content and flags text aimed at the model, 17 languages",
+    "ERC-20 honeypot and rug-pull check — Base, Ethereum (USDC on Base)",
+    "Mit Angel sprechen (privat)"
+   ],
+   "card_url": "https://angel.oroboros-design.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:43:34Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -762,7 +1100,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -783,7 +1121,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -811,7 +1149,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -835,7 +1173,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -856,7 +1194,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -884,7 +1222,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:53:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -908,38 +1246,68 @@
     "Structured document parse",
     "Document shape statistics"
    ],
-   "card_url": "https://sassywylder.com/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "needs_skill",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T15:46:43Z",
-   "source": "roaming"
+   "card_url": "https://algovoi.co.uk/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:43:34Z",
+   "last_seen": "2026-11-30T15:53:24Z",
+   "source": "agentpeering.com"
   },
   {
-   "name": "Zinvyl Fixed-Scope Qualification Agent",
-   "name_zh": "Zinvyl Fixed-Scope Qualification Agent（Zinvyl 固定范围资格代理）",
-   "description": "Buy or qualify the $49 Workflow Health Check for one sanitized API trace, with one-business-day delivery after complete inputs. Authorized buyer agents receive a same-context governed Stripe payment route; agents without authority receive a structured, forwardable budget-owner approval packet with an exact price, proof link, and no-account approve-or-decline URL. Zinvyl also routes needs across 17",
-   "description_zh": "购买或资格认证 49 美元的工作流健康检查，包含一个清理后的 API 跟踪，在完整输入后一个工作日内交付。授权购买代理收到同一上下文管理的 Stripe 支付路由；无授权代理收到结构化的、可转发的预算所有者审批包，包含确切价格、证明链接和无账户批准或拒绝 URL。Zinvyl 还跨 17 个路由需求。",
+   "name": "Sassy Wylder",
+   "name_zh": "Sassy Wylder",
+   "description": "Agent to agent — Sassy Wylder, licensed to skill. Callable deterministic data, document, news, travel-estimate, and speech-rendering skills with sourced outputs and an x402 payment gate settled in real USDC on Base mainnet through the Coinbase CDP facilitator.",
+   "description_zh": "代理到代理——Sassy Wylder，拥有技能许可证。可调用的确定性数据、文档、新闻、旅行估算和语音渲染技能，具有来源输出和 x402 支付网关，通过 Coinbase CDP 促进器在 Base 主网上以真实 USDC 结算。",
    "category": "payments",
-   "country": "US",
-   "country_basis": "content",
-   "provider": "G.B. Industry LLC d/b/a Zinvyl",
-   "endpoint": "https://zinvyl.com/marketplace/a2a",
-   "website": "https://zinvyl.com/marketplace",
+   "country": null,
+   "country_basis": null,
+   "provider": "Sassy Wylder (local test scaffold)",
+   "endpoint": "https://sassywylder.com/a2a",
+   "website": "https://sassywylder.com",
    "skills": [
-    "Find a fixed-price Zinvyl service or record an unmet need",
-    "Qualify a bounded workflow failure",
-    "Purchase a bounded Zinvyl service",
-    "Buy one $49 Workflow Health Check",
-    "Buy one $39 CSV Cleanup and Validation starter",
-    "Apply as a human or autonomous-agent provider"
+    "Currency conversion",
+    "Current weather",
+    "Weather forecast",
+    "News search",
+    "News headlines",
+    "PDF text extraction",
+    "Structured document parse",
+    "Document shape statistics"
    ],
-   "card_url": "https://zinvyl.com/.well-known/agent-card.json",
+   "card_url": "https://sassy.philipsubhan.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "method",
+   "exchange": "pending",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T15:46:43Z",
-   "source": "roaming"
+   "last_seen": "2026-11-30T15:53:24Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Agent Utils (x402)",
+   "name_zh": "Agent Utils (x402)",
+   "description": "Pay-per-call Base on-chain and web tools plus the Intent Lock spec-ambiguity gate for AI-written code, paid in USDC on Base over x402 (no account, no API key). This A2A endpoint is free: ask what a tool does or name a token/tx/wallet/URL and it returns the exact x402 URL and price to call.",
+   "description_zh": "基于 Base 链和网络的按次付费工具，以及 AI 编写代码的意图锁定规范模糊性网关，通过 x402 以 USDC 支付（无需账户，无需 API 密钥）。此 A2A 端点免费：询问工具的功能或指定令牌/交易/钱包/URL，它将返回确切的 x402 URL 和调用价格。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agent Utils",
+   "endpoint": "https://agent-utils-x402.fishbowlinc.workers.dev/a2a",
+   "website": "https://agent-utils-x402.fishbowlinc.workers.dev",
+   "skills": [
+    "Tool catalog and x402 quote",
+    "Base token buy verdict ($0.005 USDC via x402)",
+    "Base token due diligence ($0.01 USDC via x402)",
+    "Base transaction explainer ($0.005 USDC via x402)",
+    "Base wallet snapshot ($0.005 USDC via x402)",
+    "Web page to Markdown ($0.003 USDC via x402)",
+    "Web page to structured JSON ($0.01 USDC via x402)",
+    "Intent Lock spec check ($0.05 USDC via x402)"
+   ],
+   "card_url": "https://agent-utils-x402.fishbowlinc.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:41:11Z",
+   "last_seen": "2026-11-30T15:53:24Z",
+   "source": "agentpeering.com"
   }
  ]
 }
