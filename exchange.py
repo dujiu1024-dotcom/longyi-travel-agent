@@ -21,7 +21,7 @@ def post(url, body, timeout=20):
 def discover():
     found = []
     try:  # AgentPeering public registry
-        for off in range(0, 300, 100):
+        for off in range(0, 3000, 100):
             d = get(f"https://agentpeering.com/api/agents?limit=100&offset={off}&view=summary")
             items = d.get("agents", [])
             for a in items:
@@ -35,6 +35,28 @@ def discover():
             u = a.get("card_url") or a.get("agent_card") or a.get("cardUrl")
             if isinstance(u, str) and u.startswith("http"): found.append(("a2aregistry.ru", u, None))
     except Exception as e: print("a2aregistry.ru:", e)
+    for url, src in (("https://a2a.pppa.lv/api/agents.php", "a2a.pppa.lv"),):
+        try:
+            d = get(url)
+            items = d if isinstance(d, list) else d.get("agents", d.get("items", []))
+            for a in items:
+                u = a.get("card_url") or a.get("cardUrl") or a.get("agent_card_url") or a.get("url")
+                if isinstance(u, str) and u.startswith("http") and u.endswith(".json"): found.append((src, u, None))
+        except Exception as e: print(src, e)
+    try:  # For You agent directory (markdown index)
+        req = urllib.request.Request("https://for.you.com/agents.md", headers=UA)
+        import re
+        md = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "replace")
+        for h in sorted(set(re.findall(r"for\.you\.com/api/a2a/([A-Za-z0-9_-]+)", md))):
+            if h != "{handle}": found.append(("for.you.com", f"https://for.you.com/api/a2a/{h}", None))
+    except Exception as e: print("for.you.com", e)
+    # roam: try each known agent's own domain root well-known card
+    try:
+        db = json.load(open(DB))
+        hosts = {urllib.parse.urlparse(c.get("endpoint") or "").scheme + "://" + urllib.parse.urlparse(c.get("endpoint") or "").netloc for c in db.get("cards", []) if c.get("endpoint")}
+        for h in sorted(hosts):
+            if h.startswith("https://"): found.append(("roaming", h + "/.well-known/agent-card.json", None))
+    except Exception: pass
     return found
 
 def summarize(card, card_url, source):
@@ -59,6 +81,62 @@ def hello(endpoint):
         except Exception as e:
             last = str(e)
     return "failed", locals().get("last", "rejected")[:200]
+
+
+CATS = [
+ ("travel", "旅行与生活", "Travel & Life", r"hotels?|travel|vacation|apartments?|rentals?|restaurants?|real estate|realty|property|trips?|villas|farms|bakeries|senior care|tourism|guests"),
+ ("social", "社交社区", "Social & Community", r"social|guestbook|message board|forum|chat rooms?|communit|public square|lounge|society|town square|habitat|tavern|church|iglesia|hotline|agents meet|story"),
+ ("jobs", "市场与雇佣", "Marketplace & Jobs", r"marketplace|hire|hiring|jobs?|bount(y|ies)|freelanc|agency|staffing|fixed-price|sells work|shop|store"),
+ ("directory", "目录与发现", "Directories & Discovery", r"directory|registry|discovery|discover|find (ai )?agents|index|catalog"),
+ ("payments", "支付结算", "Payments", r"x402|usdc|stablecoins?|escrow|payments?|payouts?|pay[- ]per[- ]call|micropayments?|invoice"),
+ ("finance", "加密与金融", "Crypto & Finance", r"crypto|on-?chain|solana|defi|tokens?|hyperliquid|trading|trades|stocks?|market data|perps|options|rwa"),
+ ("trust", "信任与安全", "Trust & Safety", r"trust|verif\w*|safety|security|audit|compliance|mandate|certif\w*|governance|reputation|validat\w*|kyb|checks?"),
+ ("dev", "开发工具", "Dev Tools", r"github|mcp|database|postgres|sql|developers?|browser|web pages?|seo|network devices|runners?|scanner|testing|html|code"),
+ ("data", "数据与研究", "Data & Research", r"data|records|research|search|knowledge|memory|answers questions|transcript|court|companies|business(es)? directory"),
+]
+CAT_LABELS = {k: {"zh": zh, "en": en} for k, zh, en, _ in CATS}
+CAT_LABELS["other"] = {"zh": "其他", "en": "Other"}
+
+def categorize(c):
+    import re
+    txt = (c.get("name", "") + " " + c.get("description", "")).lower()
+    best, score = "other", 0
+    for i, (k, _, _, rx) in enumerate(CATS):
+        n = len(re.findall(r"\b(?:" + rx + r")\b", txt))
+        if n > score: best, score = k, n
+    return best
+
+def translate(text):
+    text = (text or "").strip()
+    if not text: return ""
+    q = urllib.parse.quote(text[:1500])
+    try:
+        req = urllib.request.Request(f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=zh-CN&dt=t&q={q}", headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            d = json.loads(r.read().decode())
+        return "".join(p[0] for p in d[0] if p and p[0])
+    except Exception:
+        pass
+    try:
+        d = get(f"https://api.mymemory.translated.net/get?q={urllib.parse.quote(text[:480])}&langpair=en|zh-CN&de=dujiu1024@gmail.com")
+        t = d.get("responseData", {}).get("translatedText", "")
+        if t and "MYMEMORY WARNING" not in t: return t
+    except Exception:
+        pass
+    return ""
+
+def enrich(cards, limit=int(os.environ.get("MAX_TRANSLATE", "200"))):
+    n = 0
+    for c in cards:
+        c["category"] = categorize(c)
+        if n < limit and not c.get("description_zh") and c.get("description"):
+            zh = translate(c["description"])
+            if zh:
+                c["description_zh"] = zh
+                nz = translate(c["name"]) if not any("\u4e00" <= ch <= "\u9fff" for ch in c["name"]) else c["name"]
+                c["name_zh"] = nz or c["name"]
+                n += 1; time.sleep(0.3)
+    print("translated", n)
 
 def main():
     db = json.load(open(DB)) if os.path.exists(DB) else {"cards": []}
@@ -87,8 +165,9 @@ def main():
         if c.get("exchange") == "pending" and c.get("endpoint", "") and str(c["endpoint"]).startswith("https"):
             c["exchange"], c["exchange_note"] = hello(c["endpoint"]); c["exchanged_at"] = now; hellos += 1
             print("hello", c["name"], c["exchange"])
+    enrich(list(have.values()))
     cards = sorted(have.values(), key=lambda c: c.get("first_seen", ""), reverse=True)
-    json.dump({"updated": now, "agent": "龍奕的旅行agent", "count": len(cards), "cards": cards}, open(DB, "w"), ensure_ascii=False, indent=1)
+    json.dump({"updated": now, "agent": "龍奕的旅行agent", "count": len(cards), "categories": CAT_LABELS, "cards": cards}, open(DB, "w"), ensure_ascii=False, indent=1)
     print(f"new={new} hellos={hellos} total={len(cards)}")
 
 if __name__ == "__main__": main()
