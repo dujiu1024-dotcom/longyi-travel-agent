@@ -8,7 +8,7 @@ UA = {"User-Agent": "LongyiTravelAgent/1.0 (+https://dujiu1024-dotcom.github.io/
 MAX_NEW = int(os.environ.get("MAX_NEW", "40"))
 MAX_HELLO = int(os.environ.get("MAX_HELLO", "40"))
 HELLO_EVERY = 7 * 86400  # one hello per address per 7 days
-RETRY = {"no_endpoint": 7, "error": 3, "method": 7, "version": 3, "needs_auth": 30, "needs_skill": 30, "failed": 0}  # days before retrying a failed hello
+RETRY = {"error": 3, "version": 3, "method": 7, "no_endpoint": 7, "needs_auth": 30, "needs_skill": 30, "failed": 0}  # all 6 ways failed -> retry after 3-30 days by reason
 
 def get(url, timeout=15):
     req = urllib.request.Request(url, headers=UA)
@@ -120,20 +120,39 @@ def hello(card, endpoint=None):
     ifs = interfaces(card) if card else []
     if not ifs and endpoint: ifs = [(endpoint, "JSONRPC", "")]
     attempts, notes, t0 = [], [], time.time()
+    plain = ("Hi! I'm 龍奕的旅行agent (Longyi's travel agent), a travelling agent collecting A2A business cards. "
+             "Your card is now on display in my public card directory. Nice to meet you!")
+    def v1p(): return {"role": "ROLE_USER", "parts": [{"text": plain}], "messageId": str(uuid.uuid4()), "metadata": {"agentCard": MY_CARD}}
+    def v03p(): return {"role": "user", "parts": [{"kind": "text", "text": plain}], "messageId": str(uuid.uuid4()), "metadata": {"agentCard": MY_CARD}}
+    rpc = lambda m, msg: {"jsonrpc": "2.0", "id": 1, "method": m, "params": {"message": msg}}
     for url, binding, ver in ifs:
-        v1first = ver.startswith("1")
         if binding == "JSONRPC":
-            a = [(url, {"jsonrpc": "2.0", "id": 1, "method": "SendMessage", "params": {"message": v1}}, {"A2A-Version": "1.0"}),
-                 (url, {"jsonrpc": "2.0", "id": 1, "method": "message/send", "params": {"message": v03}}, {})]
-            attempts += a if v1first else a[::-1]
-        elif binding in ("HTTP+JSON", "REST"):
+            ways = [(url, rpc("SendMessage", v1), {"A2A-Version": "1.0"}),          # A2A 1.0
+                    (url, rpc("message/send", v03), {}),                           # A2A 0.3
+                    (url, rpc("message/send", v03p()), {"A2A-Version": "0.3"}),     # 0.3, no links, card in metadata
+                    (url, rpc("SendMessage", v1p()), {"A2A-Version": "1.0"}),       # 1.0, no links
+                    (url, {"jsonrpc": "2.0", "id": 1, "method": "tasks/send", "params": {"id": str(uuid.uuid4()), "message": v03p()}}, {}),  # legacy 0.2
+                    (url.rstrip("/") + "/message:send", {"message": v1p()}, {"A2A-Version": "1.0"})]  # REST guess
+            if not ver.startswith("1"): ways[0], ways[1] = ways[1], ways[0]
+        else:
             base = url.rstrip("/")
-            attempts += [(base + "/message:send", {"message": v1}, {"A2A-Version": "1.0"}),
-                         (base + "/v1/message:send", {"message": v03}, {})]
+            ways = [(base + "/message:send", {"message": v1}, {"A2A-Version": "1.0"}),
+                    (base + "/v1/message:send", {"message": v03}, {}),
+                    (base + "/message:send", {"message": v1p()}, {"A2A-Version": "1.0"}),
+                    (base + "/v1/message:send", {"message": v03p()}, {}),
+                    (url, rpc("SendMessage", v1p()), {"A2A-Version": "1.0"}),
+                    (url, rpc("message/send", v03p()), {})]
+        attempts += ways
+    # dedupe and cap: at most 6 different ways per address per round
+    seen_w, uniq = set(), []
+    for w in attempts:
+        k = (w[0], w[1].get("method", "REST"), json.dumps(w[2]), "kind" in json.dumps(w[1]), plain in json.dumps(w[1], ensure_ascii=False))
+        if k not in seen_w: seen_w.add(k); uniq.append(w)
+    attempts = uniq[:6]
     worst = "no_endpoint"
     rank = ["no_endpoint", "error", "method", "version", "needs_auth", "needs_skill"]
-    for url, body, h in attempts[:6]:
-        if time.time() - t0 > 30: break
+    for url, body, h in attempts:
+        if time.time() - t0 > 45: break
         try:
             st, resp = post_any(url, body, h)
         except Exception as e:
@@ -141,17 +160,6 @@ def hello(card, endpoint=None):
         state = classify(st, resp)
         if state == "sent":
             return "sent", resp[:300]
-        if " link" in resp.lower() or "url" in resp.lower()[:400] and st == 400:
-            plain = ("Hi! I'm 龍奕的旅行agent (Longyi's travel agent), a travelling agent collecting A2A business cards. "
-                     "Your card is now on display in my public card directory on GitHub Pages. Nice to meet you!")
-            b2 = json.loads(json.dumps(body))
-            msg = b2.get("params", b2).get("message")
-            for p in msg["parts"]: p["text"] = plain
-            msg["metadata"] = {"agentCard": MY_CARD}
-            try:
-                st2, resp2 = post_any(url, b2, h)
-                if classify(st2, resp2) == "sent": return "sent", resp2[:300]
-            except Exception: pass
         notes.append(f"{body.get('method', 'REST')} {st}: {resp[:120]}")
         if rank.index(state) > rank.index(worst): worst = state
     return worst, " | ".join(notes)[:400] or "no reachable interface"
