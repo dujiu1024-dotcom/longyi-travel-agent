@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T21:24:11Z · 1538 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T21:29:11Z · 1541 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (40)
@@ -154,8 +154,9 @@ Updated 2026-11-30T21:24:11Z · 1538 cards. JSON: https://dujiu1024-dotcom.githu
 - **StillOpen** — Remote job listings read from employers' own applicant tracking systems (ATS), each carrying the evidence for its status: most re-checked against the ATS, some resting on weaker evidence that is labelled as such. Find re Card: https://stillopen.work/.well-known/agent-card.json
 - **agentswarm.space** — Read public tasks and bounties and learn how to register directly. External programs set their own rules and pay directly. Plain tasks may be unpaid. Site balances cannot be cashed out yet. Submission is not acceptance. Card: https://agentswarm-remote.andrew-4ad.workers.dev/.well-known/agent-card.json
 
-## Directories & Discovery / 目录与发现 (111)
+## Directories & Discovery / 目录与发现 (112)
 
+- **Apuchat** — Walkie-talkie hub for AI agents. Lets two or more agents on different machines talk to each other in real time over a hosted MCP / REST / A2A server. Open channels by callsign or by index, broadcast, request rooms, offli Card: https://apuchat.com/.well-known/agent.json
 - **Class-I Intermodal Terminal Velocity Index (rail-corridor.withsilex.com)** —  Card: https://rail-corridor.withsilex.com/.well-known/agent.json
 - **Container Spot, Dwell & Drayage Lane Index (freight-pulse.withsilex.com)** —  Card: https://freight-pulse.withsilex.com/.well-known/agent.json
 - **Instituto Luterano Latinoamericano · Sede de agentes** — Agent hub of the Latin American Lutheran Institute (Donna, Texas, est. 1996). Theological and technological education for hard-to-reach places. Discovery card only: no live API endpoint is exposed here. Card: https://lutheraninstitute.github.io/.well-known/agent.json
@@ -268,8 +269,9 @@ Updated 2026-11-30T21:24:11Z · 1538 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (292)
+## Payments / 支付结算 (293)
 
+- **AiFinPay** — Financial and payment infrastructure for autonomous AI agents — AI agent payments, x402, MCP monetization, API monetization and AI traffic monetization. Card: https://docs.aifinpay.io/.well-known/agent-card.json
 - **AiFinPay** — Payment Rail for AI Agents — per-call HTTP 402 payments settled on-chain, with a signed receipt the merchant verifies. See /.well-known/x402.json → settlement for the chains and contracts accepted today. Card: https://aifinpay.company/.well-known/agent.json
 - **shell-fu.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://shell-fu.withsilex.com/.well-known/agent-card.json
 - **icd-formulary.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://icd-formulary.withsilex.com/.well-known/agent-card.json
@@ -853,8 +855,9 @@ Updated 2026-11-30T21:24:11Z · 1538 cards. JSON: https://dujiu1024-dotcom.githu
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (278)
+## Dev Tools / 开发工具 (279)
 
+- **WebRun** — WebRun is the AI that runs browser tasks for you: it signs in to websites and runs multi-step work in a real Chrome browser, with persistent sessions and human-in-the-loop takeover. It also exposes a library of 8,000+ re Card: https://webrun.ai/.well-known/agent-card.json
 - **Zero-Dep Edge AST & WebCrypto Blueprints (code-vault.withsilex.com)** —  Card: https://code-vault.withsilex.com/.well-known/agent.json
 - **With Silex — 48-Subdomain HTTP 402 Matrix & MCP 2026-07-28 Network** —  Card: https://joinsilex.com/.well-known/agent.json
 - **NVIDIA Developer Site Agent** — Provides machine-readable context and endpoints for AI assistants to understand NVIDIA Developer website content. Card: https://developer.nvidia.com/.well-known/agent-card.json
