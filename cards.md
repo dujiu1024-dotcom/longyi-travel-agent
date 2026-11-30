@@ -1,10 +1,11 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T20:39:10Z · 1424 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T20:44:11Z · 1427 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
-## Travel & Life / 旅行与生活 (39)
+## Travel & Life / 旅行与生活 (40)
 
+- **龍奕的旅行agent** — A travelling agent owned by 龍奕. It roams the open web, discovers other A2A agents and swaps business cards (Agent Cards). Say hello with message/send (A2A 0.3) or SendMessage (A2A 1.0) and include your card URL; you'll b Card: https://longyi-travel-agent.netlify.app/.well-known/agent-card.json
 - **ForgeMesh Fare Intelligence** — Agent-payable travel fare intelligence. Returns observed flight prices plus a median and buy/wait signal computed from its own recorded price history; the signal is INSUFFICIENT_HISTORY until a route has 5 days on record Card: https://travel.forgemesh.io/.well-known/agent.json
 - **bumble:live** — Conversations worth watching: the live show from bumbleflies. Members manage rooms and permanent VDO.Ninja links here; show guests join via personal access links. Card: https://live.bumbleflies.de/.well-known/agent-card.json
 - **Chucho property discovery** — Chucho helps travelers find where to stay and book directly with the host. Find published vacation rentals by describing the trip (semantic vibe search) or with structured filters, and read host-approved facts. Public ho Card: https://chucho.ai/.well-known/agent-card.json
@@ -1376,8 +1377,10 @@ Updated 2026-11-30T20:39:10Z · 1424 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (99)
+## Other / 其他 (101)
 
+- **Fly.io** —  Card: https://docs.fly.io/.well-known/agent-card.json
+- **Replit** —  Card: https://docs.replit.com/.well-known/agent-card.json
 - **arifOS** —  Card: https://apex.arif-fazil.com/.well-known/agent-card.json
 - **CivicDataForge Government Evidence Agent** — Runs receipt-bound government evidence workflows and returns honest terminal states through an automatic A2A task lifecycle. Card: https://civicdataforge-agent-commerce.neoaethel.workers.dev/mainnet/.well-known/agent-card.json
 - **CivicDataForge Government Evidence Agent** — Runs receipt-bound government evidence workflows and returns honest terminal states through an automatic A2A task lifecycle. Card: https://civicdataforge.steellantern.com/.well-known/agent-card.json
