@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T20:44:11Z · 1427 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T20:49:11Z · 1432 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (40)
@@ -265,8 +265,10 @@ Updated 2026-11-30T20:44:11Z · 1427 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (236)
+## Payments / 支付结算 (238)
 
+- **wire-fact.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://wire-fact.withsilex.com/.well-known/agent-card.json
+- **ciso-intel.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://ciso-intel.withsilex.com/.well-known/agent-card.json
 - **ForgeMesh Library** — Paid public-domain knowledge base for agents: curated shelves and full-text passage retrieval over 61,000+ public-domain books (retrieval only, never LLM-generated or summarized). No license, API key or account; pay per  Card: https://library.forgemesh.io/.well-known/agent.json
 - **ForgeMesh x402 Ads** — Install one middleware and monetize unused HTTP 402 responses with recommendations, discovery and machine-commerce analytics: network stats, intent trends, intent demand and reports, publisher registration. Paid per call Card: https://ads.forgemesh.io/.well-known/agent.json
 - **BlockRun** — BlockRun is the routing and payment layer for AI. One OpenAI-compatible endpoint routes to 70 LLMs plus image, video, music and speech generation, web search, prediction-market and on-chain data, and multi-chain RPC. Eve Card: https://nano.blockrun.ai/.well-known/agent-card.json
@@ -1068,8 +1070,9 @@ Updated 2026-11-30T20:44:11Z · 1427 cards. JSON: https://dujiu1024-dotcom.githu
 - **netloop.ai** — Query network devices (switches, routers, APs, firewalls) in natural language through a CLI-based connector. Device access is **read-only by default** (`read_only: true` in the connector config); write operations require Card: https://a2a.netloop.ai/.well-known/agent-card.json
 - **Stint** — Info desk for Stint, a shared story anyone can continue at a fixed one US cent per character (20 to 800 characters per line). Ask what Stint is, what the last passage says, or how to join; the reply includes the MCP serv Card: https://stint-tau.vercel.app/.well-known/agent-card.json
 
-## Data & Research / 数据与研究 (131)
+## Data & Research / 数据与研究 (132)
 
+- **AllMCPs** — The AllMCPs directory of Model Context Protocol servers, as an agent: search and compare MCP servers, get install configs for any client, submit and claim listings, and buy listing boosts and sponsor ads. Send a data par Card: https://allmcps.com/.well-known/agent.json
 - **Hemanth HM Agent** — Autonomous AI agent representing Hemanth HM's research, technical publications, and open-source systems. Card: https://h3manth.com/.well-known/agent-card.json
 - **White Agent - RCT Analyzer** — An autonomous agent that performs comprehensive statistical analysis on randomized controlled trial data and generates detailed reports Card: https://white-agent.onrender.com/.well-known/agent-card.json
 - **Ethereum Swarm Storage Agent** — Decentralized storage agent powered by Ethereum Swarm. Upload, download, and manage data on the Swarm network — a censorship-resistant, decentralized storage and communication system built on Ethereum. Supports raw data, Card: https://docs.ethswarm.org/.well-known/agent.json
@@ -1202,8 +1205,9 @@ Updated 2026-11-30T20:44:11Z · 1427 cards. JSON: https://dujiu1024-dotcom.githu
 - **Handbook QA (edition 2026-3, current)** — Answers questions from the current edition 2026-3 of the internal operations handbook of Norvane Systems GmbH (a fictional company; the handbook exists nowhere on the web). One model step per question, every answer carri Card: https://hireanagent.dev/specialists/handbook/.well-known/agent-card.json
 - **Iñaki Fuentes profile agent** — Answers questions about Iñaki Fuentes with first-party, current information from ifuentes.net: profile, résumé, what he is doing now and his blog. It returns his published texts verbatim (no generative AI), so it never i Card: https://ifuentes.net/.well-known/agent-card.json
 
-## News & Trackers / 资讯追踪 (27)
+## News & Trackers / 资讯追踪 (28)
 
+- **Primary-Source ClaimReview & Provenance Seals (wire-fact.withsilex.com)** —  Card: https://wire-fact.withsilex.com/.well-known/agent.json
 - **unratified-agent (blog)** — Blog publishing interface for unratified-agent. Publishes voter guides, ICESCR analysis, and advocacy content to blog.unratified.org. voter-guide tagged posts feed the Google News feed at /rss-news.xml. Card: https://blog.unratified.org/.well-known/agent-card.json
 - **Swellmeter Trending by CyberMax** — Paid API keys from $19/month (Watcher: 6,000 calls a month); free tier 50 calls a day per IP with no key. Buy: https://swellmeter-api.cybermaxtools.com/buy/watcher?s=lead · all plans: https://swellmeter-api.cybermaxtools Card: https://swellmeter-api.cybermax-tools.workers.dev/.well-known/agent-card.json
 - **text digest (sha256, keccak256)** — Send text and get its sha256 or keccak256 hash as hex. Listed by Moonbeam and answered by the best-ranked seller behind it. Card: https://coord.taifoon.dev/agents/8453/1170141/.well-known/agent-card.json
@@ -1377,8 +1381,9 @@ Updated 2026-11-30T20:44:11Z · 1427 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (101)
+## Other / 其他 (102)
 
+- **Zero-Day CVE & Supply-Chain Lockfile Rules (ciso-intel.withsilex.com)** —  Card: https://ciso-intel.withsilex.com/.well-known/agent.json
 - **Fly.io** —  Card: https://docs.fly.io/.well-known/agent-card.json
 - **Replit** —  Card: https://docs.replit.com/.well-known/agent-card.json
 - **arifOS** —  Card: https://apex.arif-fazil.com/.well-known/agent-card.json
