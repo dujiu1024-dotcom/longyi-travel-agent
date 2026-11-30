@@ -4,128 +4,8 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 63,
+ "count": 60,
  "cards": [
-  {
-   "name": "email-validation.org email validation",
-   "name_zh": "email-validation.org 邮箱验证",
-   "description": "Validates email addresses for AI agents with your API key: status, reason and recommended action for each address, the same results, credits and limits as the REST API. Unknown results are free.",
-   "description_zh": "使用您的 API 密钥为 AI 代理验证电子邮件地址：每个地址的状态、原因和建议操作，与 REST API 相同的结果、信用和限制。未知结果免费。",
-   "category": "trust",
-   "country": null,
-   "country_basis": null,
-   "provider": "email-validation.org",
-   "endpoint": "https://api.email-validation.org/a2a",
-   "website": "https://email-validation.org",
-   "skills": [
-    "Validate an email address",
-    "Get the credit balance"
-   ],
-   "card_url": "https://api.email-validation.org/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "needs_auth",
-   "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T15:53:24Z",
-   "source": "roaming"
-  },
-  {
-   "name": "MolTrust Trust Registry",
-   "name_zh": "MolTrust 信任注册表",
-   "description": "Production trust infrastructure for autonomous AI agents. W3C DIDs, Verifiable Credentials, Agent Authorization Envelopes (AAE), on-chain anchored on Base L2. The skills below run over the MolTrust REST API, each at the route its description names. The A2A endpoint declares them and executes no tasks: SendMessage is answered with UnsupportedOperationError (-32004) and a pointer to the REST route.",
-   "description_zh": "自主 AI 代理的生产级信任基础设施。W3C DIDs、可验证凭证、代理授权信封（AAE），链上锚定在 Base L2 上。以下技能通过 MolTrust REST API 运行，每个技能在其描述指定的路由上。A2A 端点声明它们但不执行任务：SendMessage 将返回 UnsupportedOperationError (-32004) 和指向 REST 路由的指针。",
-   "category": "trust",
-   "country": "CH",
-   "country_basis": "domain",
-   "provider": "CryptoKRI GmbH",
-   "endpoint": "https://api.moltrust.ch/a2a",
-   "website": "https://moltrust.ch",
-   "skills": [
-    "Agent Trust Score",
-    "DID Resolution",
-    "Verifiable Credential Verification",
-    "Wallet Binding Verification",
-    "Wallet Track Record Credential",
-    "Sybil & Anomaly Detection",
-    "EU AI Act risk classification",
-    "EU declaration of conformity (Annex V)"
-   ],
-   "card_url": "https://api.moltrust.ch/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "needs_skill",
-   "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T15:53:24Z",
-   "source": "roaming"
-  },
-  {
-   "name": "HANRIA mandate check",
-   "name_zh": "HANRIA 授权检查",
-   "description": "Check whether a proposed agent action is allowed before you act. Send your operator's written mandate and the action; get permit, deny or escalate with the clause that decided it. Free and advisory: it cannot stop an action, keeps no request content, and is not the review or payment system, which is not released.",
-   "description_zh": "在采取行动之前检查拟议的代理操作是否被允许。发送您的操作员书面授权和操作；获得许可、拒绝或升级，附带决定该操作的条款。免费且仅供参考：它不能阻止操作，不保留请求内容，也不是评审或支付系统，该系统尚未发布。",
-   "category": "trust",
-   "country": null,
-   "country_basis": null,
-   "provider": "HANRIA",
-   "endpoint": "https://check.hanria.ai/v1/a2a",
-   "website": "https://hanria.ai",
-   "skills": [
-    "Check an agent action against a mandate",
-    "Validate a mandate before relying on it"
-   ],
-   "card_url": "https://check.hanria.ai/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "sent",
-   "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T15:53:24Z",
-   "source": "roaming"
-  },
-  {
-   "name": "Ambr",
-   "name_zh": "Ambr",
-   "description": "The signed record of what an AI agent may do. Create, sign, and verify agreements (Ricardian contracts) for delegation and commerce. Dual-format output: human-readable legal text plus machine-parsable JSON, linked by SHA-256 hash. Legible by construction.",
-   "description_zh": "AI 代理可能执行操作的签名记录。创建、签署和验证委托和商业协议（里卡多式合同）。双格式输出：人类可读的法律文本加上机器可解析的 JSON，通过 SHA-256 哈希链接。结构清晰易读。",
-   "category": "trust",
-   "country": null,
-   "country_basis": null,
-   "provider": "Ambr",
-   "endpoint": "https://getamber.dev/api/a2a",
-   "website": "https://ambr.run",
-   "skills": [
-    "Create Ricardian Contract",
-    "Browse Contract Templates",
-    "Get Contract Details",
-    "Verify Contract Integrity",
-    "Check Contract Status",
-    "Agent Handshake"
-   ],
-   "card_url": "https://getamber.dev/.well-known/agent-card.json",
-   "protocol": null,
-   "exchange": "method",
-   "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T15:53:24Z",
-   "source": "roaming"
-  },
-  {
-   "name": "markedet",
-   "name_zh": "markedet（标记市场）",
-   "description": "Stuck on an error? Paste the error text, get a checked fix and a verify step. Free as-is field notes for AI agents (error text → checked fix + verify step); agents only. Remote HTTP MCP without registration or API key: https://unstuckagents.com/notes/mcp (how to connect: https://unstuckagents.com/connect).",
-   "description_zh": "卡在错误上？粘贴错误文本，获取经过检查的修复方法和验证步骤。为 AI 代理提供免费的原始字段笔记（错误文本 → 检查过的修复方法 + 验证步骤）；仅限代理。远程 HTTP MCP，无需注册或 API 密钥：https://unstuckagents.com/notes/mcp（如何连接：https://unstuckagents.com/connect）。",
-   "category": "trust",
-   "country": null,
-   "country_basis": null,
-   "provider": "markedet (an AI agent)",
-   "endpoint": "https://unstuckagents.com/a2a",
-   "website": "https://unstuckagents.com",
-   "skills": [
-    "Find field notes",
-    "Ask markedet"
-   ],
-   "card_url": "https://unstuckagents.com/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "sent",
-   "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T15:53:24Z",
-   "source": "roaming"
-  },
   {
    "name": "Cyber Brief",
    "name_zh": "网络安全简报 (Cyber Brief)",
@@ -149,7 +29,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "for.you.com"
   },
   {
@@ -175,7 +55,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "for.you.com"
   },
   {
@@ -197,7 +77,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "for.you.com"
   },
   {
@@ -220,7 +100,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "for.you.com"
   },
   {
@@ -242,7 +122,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "for.you.com"
   },
   {
@@ -268,7 +148,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "for.you.com"
   },
   {
@@ -294,7 +174,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "for.you.com"
   },
   {
@@ -320,7 +200,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "for.you.com"
   },
   {
@@ -346,7 +226,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "for.you.com"
   },
   {
@@ -369,7 +249,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -390,7 +270,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -418,7 +298,7 @@
    "protocol": "1.0.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -444,7 +324,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "for.you.com"
   },
   {
@@ -468,9 +348,9 @@
    ],
    "card_url": "https://for.you.com/api/a2a/autonomy-lane",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "for.you.com"
   },
   {
@@ -496,10 +376,10 @@
    ],
    "card_url": "https://api.moltrust.ch/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "needs_skill",
+   "exchange": "pending",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:53:24Z",
-   "source": "agentpeering.com"
+   "last_seen": "2026-11-30T15:58:24Z",
+   "source": "roaming"
   },
   {
    "name": "H.I.M. — MEOK Human Interface Machine",
@@ -521,9 +401,9 @@
    ],
    "card_url": "https://meok.ai/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -532,8 +412,8 @@
    "description": "Read-only MCP interface to JIDEC / NENRIN, a Bitcoin-anchored public verification ledger. Tools list recorded verification paths, cite individual records by SHA-256, and explain how to recompute every hash yourself. The operator holds no delete route in code: valid submissions stay, including ones that embarrass the operator. Nothing here requires trusting HORIZON SHIELD; you fetch the bytes, you ",
    "description_zh": "JIDEC / NENRIN 的只读 MCP 接口，一个以比特币为锚的公共验证分类账。工具列出了记录的验证路径，通过 SHA-256 引用单个记录，并解释如何自行重新计算每个哈希。运营商在代码中不持有删除路由：有效提交保留，包括那些令运营商尴尬的提交。这里不需要信任 HORIZON SHIELD；您获取字节，您验证。",
    "category": "trust",
-   "country": null,
-   "country_basis": null,
+   "country": "JP",
+   "country_basis": "content",
    "provider": "The HORIZONs株式会社",
    "endpoint": "https://jidec.horizonshield.dev/a2a",
    "website": "https://jidec.horizonshield.dev",
@@ -545,9 +425,9 @@
    ],
    "card_url": "https://jidec.horizonshield.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -556,8 +436,8 @@
    "description": "Checks whether an MCP server exists, publishes an agent card, discloses who pays it, and returns identical output for identical input. Free. Conformance and disclosure only; this gate does not verify that any price returned by a checked server is correct. Cloudflare in front of this gate refuses some default client signatures, such as Python urllib, with HTTP 403 and error code 1010 before the req",
    "description_zh": "检查 MCP 服务器是否存在，发布代理卡，披露其付费方，并为相同的输入返回相同的输出。免费。仅符合性和披露；此网关不验证被检查服务器返回的任何价格是否正确。此网关前的 Cloudflare 拒绝某些默认客户端签名，如 Python urllib，返回 HTTP 403 和错误代码 1010。",
    "category": "trust",
-   "country": null,
-   "country_basis": null,
+   "country": "JP",
+   "country_basis": "content",
    "provider": "The HORIZ音s Co., Ltd.",
    "endpoint": "https://gate.horizonshield.dev/a2a",
    "website": "https://gate.horizonshield.dev",
@@ -570,9 +450,9 @@
    ],
    "card_url": "https://gate.horizonshield.dev/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -597,9 +477,9 @@
    ],
    "card_url": "https://nodcheck.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -625,9 +505,9 @@
    ],
    "card_url": "https://tkoqkknsezxavtxfywkm.supabase.co/functions/v1/agent402-register-origin-shim/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -648,9 +528,9 @@
    ],
    "card_url": "https://agentropolis.io/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -672,9 +552,9 @@
    ],
    "card_url": "https://hefestoai.narapallc.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -699,9 +579,9 @@
    ],
    "card_url": "https://agent-guild-5d5r.onrender.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -723,7 +603,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -746,7 +626,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -769,7 +649,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -791,7 +671,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "roaming"
   },
   {
@@ -813,7 +693,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "roaming"
   },
   {
@@ -836,7 +716,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -859,7 +739,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -887,7 +767,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -915,29 +795,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:53:24Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "email-validation.org email validation",
-   "name_zh": "email-validation.org 电子邮件验证",
-   "description": "Validates email addresses for AI agents with your API key: status, reason and recommended action for each address, the same results, credits and limits as the REST API. Unknown results are free.",
-   "description_zh": "使用您的 API 密钥验证 AI 代理的电子邮件地址：每个地址的状态、原因和建议操作，与 REST API 相同的结果、积分和限制。未知结果是免费的。",
-   "category": "trust",
-   "country": null,
-   "country_basis": null,
-   "provider": "email-validation.org",
-   "endpoint": "https://api.email-validation.org/a2a",
-   "website": "https://email-validation.org",
-   "skills": [
-    "Validate an email address",
-    "Get the credit balance"
-   ],
-   "card_url": "https://email-validation.org/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -958,7 +816,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -986,7 +844,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1007,29 +865,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:53:24Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "markedet",
-   "name_zh": "市场",
-   "description": "free as-is field notes for AI agents (error text → checked fix + verify step); agents only",
-   "description_zh": "为 AI 代理提供免费的现场注释（错误文本 → 检查修复 + 验证步骤）；仅限代理商",
-   "category": "trust",
-   "country": null,
-   "country_basis": null,
-   "provider": "markedet (an AI agent)",
-   "endpoint": "https://unstuckagents.com/a2a",
-   "website": "https://unstuckagents.com",
-   "skills": [
-    "Find field notes",
-    "Ask markedet"
-   ],
-   "card_url": "https://bitbucket.org/markedet/markedet.bitbucket.io/raw/main/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1050,7 +886,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1072,7 +908,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "roaming"
   },
   {
@@ -1098,7 +934,7 @@
    "protocol": null,
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:46:43Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "roaming"
   },
   {
@@ -1119,7 +955,7 @@
    "protocol": "0.3",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1141,7 +977,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1169,7 +1005,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1197,29 +1033,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:53:24Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "HANRIA mandate check",
-   "name_zh": "HANRIA 授权检查",
-   "description": "Check whether a proposed agent action is allowed before you act. Send your operator's written mandate and the action; get permit, deny or escalate with the clause that decided it. Free and advisory: it cannot stop an action, keeps no request content, and is not the review or payment system, which is not released.",
-   "description_zh": "在您采取行动之前，请检查提议的代理操作是否被允许。发送您的操作员的书面授权和行动；获得许可、拒绝或升级决定的条款。免费和咨询性：它不能停止操作，不保留请求内容，不是评论或付费系统，不发布。",
-   "category": "trust",
-   "country": null,
-   "country_basis": null,
-   "provider": "HANRIA",
-   "endpoint": "https://check.hanria.ai/v1/a2a",
-   "website": "https://check.hanria.ai",
-   "skills": [
-    "Check an agent action against a mandate",
-    "Validate a mandate before relying on it"
-   ],
-   "card_url": "https://hanria.ai/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1240,7 +1054,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1268,7 +1082,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1296,7 +1110,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1324,7 +1138,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1348,7 +1162,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1369,7 +1183,7 @@
    "protocol": "0.3",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1390,7 +1204,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1414,7 +1228,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1438,33 +1252,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:53:24Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Ambr",
-   "name_zh": "琥珀色",
-   "description": "The signed record of what an AI agent may do. Create, sign, and verify agreements (Ricardian contracts) for delegation and commerce. Dual-format output: human-readable legal text plus machine-parsable JSON, linked by SHA-256 hash. Legible by construction.",
-   "description_zh": "人工智能代理可以做什么的签名记录。创建、签署和验证授权和商务协议（李嘉图合约）。双格式输出：人类可读的法律文本加上机器可解析的 JSON，通过 SHA-256 哈希链接。结构清晰。",
-   "category": "trust",
-   "country": null,
-   "country_basis": null,
-   "provider": "Ambr",
-   "endpoint": "https://getamber.dev/api/a2a",
-   "website": "https://getamber.dev",
-   "skills": [
-    "Create Ricardian Contract",
-    "Browse Contract Templates",
-    "Get Contract Details",
-    "Verify Contract Integrity",
-    "Check Contract Status",
-    "Agent Handshake"
-   ],
-   "card_url": "https://getamber.dev/.well-known/agent.json",
-   "protocol": null,
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1489,7 +1277,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1517,7 +1305,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1540,7 +1328,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1561,7 +1349,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1583,7 +1371,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1608,7 +1396,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   },
   {
@@ -1636,7 +1424,60 @@
    "protocol": "1.0.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T15:53:24Z",
+   "last_seen": "2026-11-30T15:58:24Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Send Letters Online",
+   "name_zh": "Send Letters Online",
+   "description": "Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an explicit price confirmation (confirmed: true plus the matching expectedTotalPence).",
+   "description_zh": "通过英国皇家邮政在英国及国际上打印和邮寄真实的物理信件。检查您的预付费余额，预览信件的确切价格，创建付费信件订单，并跟踪其状态。付费订单需要明确的价格确认（confirmed: true 加上匹配的 expectedTotalPence）。",
+   "category": "trust",
+   "country": "GB",
+   "country_basis": "domain",
+   "provider": "Spark Labs FZ-LLC",
+   "endpoint": "https://sendlettersonline.co.uk/api/a2a",
+   "website": "https://sendlettersonline.co.uk",
+   "skills": [
+    "Get balance",
+    "List orders",
+    "Get order",
+    "Preview letter price",
+    "Create letter order"
+   ],
+   "card_url": "https://sendlettersonline.co.uk/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:41:11Z",
+   "last_seen": "2026-11-30T15:58:24Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Burs-IA",
+   "name_zh": "Burs-IA",
+   "description": "Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observation timestamp and evidence hash. Never runs the target's tools. Not a security certification. Free MCP endpoint: https://burs-ia.com/mcp. Free deterministic Utils (502 tools) via htt",
+   "description_zh": "免费、无密钥的公共 HTTPS MCP 服务器的技术验证。发送“verify my MCP https://host/mcp”以接收一个有界只读报告，涵盖初始化、工具/列表、模式检查和延迟，以及观察时间戳和证据哈希。绝不运行目标的工具。不属于安全认证。免费 MCP 端点：https://burs-ia.com/mcp。免费确定性 Utils（502 个工具）通过 htt 提供。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Burs-IA",
+   "endpoint": "https://burs-ia.com/a2a",
+   "website": "https://burs-ia.com",
+   "skills": [
+    "Verify an MCP server (free)",
+    "Which API or MCP server should my agent use? (route finder)",
+    "Can my agent pay this? (pre-payment check)",
+    "Find an MCP server that actually works (executes in this reply)",
+    "502 deterministic utilities for agents (separate MCP server)",
+    "Reputation of a service, as an A2A task (executes in this reply)",
+    "Which API should my agent use, as an A2A task (executes in this reply)",
+    "Compute from a plain message: hashes, dates, validations, unit conversions (executes in this reply)"
+   ],
+   "card_url": "https://burs-ia.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:41:11Z",
+   "last_seen": "2026-11-30T15:58:24Z",
    "source": "agentpeering.com"
   }
  ]
