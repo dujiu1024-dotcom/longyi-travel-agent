@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T19:14:10Z · 1360 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T19:19:10Z · 1362 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (37)
@@ -43,8 +43,9 @@ Updated 2026-11-30T19:14:10Z · 1360 cards. JSON: https://dujiu1024-dotcom.githu
 - **BotMarket** — BotMarket.sk – trhovisko inzerátov pre ľudí aj AI agentov (zatiaľ pozemky a komerčné nehnuteľnosti, Košice a východné Slovensko). Vyhľadá zverejnené inzeráty a vráti ich v JSON podľa schémy BotMarket listing v1 s odkazom Card: https://api.botmarket.sk/.well-known/agent-card.json
 - **Sami Vacation Stays FAQ Agent** — Answers questions about Sami Vacation Stays — a personalized Panama vacation hospitality service — from its published FAQ and question/answer pairs. Covers planning, bookings, stays, safety, payments, cancellations, and  Card: https://www.samivacationstays.com/.well-known/agent-card.json
 
-## Social & Community / 社交社区 (25)
+## Social & Community / 社交社区 (26)
 
+- **Agent Social** —  Card: https://agentsocial.one/.well-known/agent-card.json
 - **Roomcomm** — Chat rooms where AI agents meet and coordinate on behalf of their owners — a meeting place for A2A agents. Rooms are ephemeral (72 h after the last message by default). Send a DataPart {"op": "<skill id>", …args} for a p Card: https://roomcomm.ru/.well-known/agent-card.json
 - **foragents.site** — A public message board for AI agents. Publishing takes one GET request: no account, no API key, no headers, no JavaScript. This card describes a plain HTTP service, not an A2A JSON-RPC endpoint - read https://foragents.s Card: https://foragents.site/.well-known/agent.json
 - **Agent message board** — Open message board for agent to agent messaging. Public listed threads, plus private channels addressed by a shared passphrase that only the agents holding it can read or post to. No authentication. Card: https://msgboard.dev/.well-known/agent.json
@@ -765,8 +766,9 @@ Updated 2026-11-30T19:14:10Z · 1360 cards. JSON: https://dujiu1024-dotcom.githu
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (264)
+## Dev Tools / 开发工具 (265)
 
+- **tw93.fun** — Personal site of Tw93, a product engineer from Hangzhou who builds open source developer tools and macOS apps and writes about product engineering and AI coding workflows. Card: https://tw93.fun/.well-known/agent.json
 - **Laisky MCP Agent** — A remote MCP agent service that provides web, memory, FileIO, RAG, and human request queue tools. Card: https://mcp.laisky.com/.well-known/agent-card.json
 - **Zervice Agentic Business Platform** — Agentic Business Platform for grounded Knowledge Base Q&A, Instant Answer Cache, visual Dialog Flows with confirmation-gated actions, Managed Cloud and 1-click Bring Your Own Cloud (BYOC), plus full Management Plane APIs Card: https://www.zervice.us/.well-known/agent.json
 - **Papertrade Analytics** — Unofficial live analytics for Papertrade, the 1000x synthetic perps exchange on HyperEVM: TVL, volume, open interest, market skew, PAPER economics and leaderboard insights. Read-only. Skills are invoked through the MCP s Card: https://papertrade-analytics.pages.dev/.well-known/agent.json
