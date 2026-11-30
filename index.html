@@ -83,7 +83,7 @@ function render(){const q=document.getElementById("q").value.toLowerCase(),f=doc
  document.getElementById("pg").innerHTML=tp<2?`<span class="sub">${t.pages.replace("{n}",shown.length).replace("{p}",1).replace("{t}",1)}</span>`:
   `<button data-p="${page-1}" ${page<=1?"disabled":""}>${t.prev}</button>${s>1?`<button data-p="1">1</button>…`:""}${btn.join("")}${e<tp?`…<button data-p="${tp}">${tp}</button>`:""}<button data-p="${page+1}" ${page>=tp?"disabled":""}>${t.next}</button><span class="sub" style="margin-left:8px">${t.pages.replace("{n}",shown.length).replace("{p}",page).replace("{t}",tp)}</span>`;
  document.querySelectorAll("#pg button[data-p]").forEach(b=>b.onclick=()=>{page=+b.dataset.p;render();scrollTo({top:document.getElementById("cats").offsetTop-10,behavior:"smooth"});});}
-fetch("cards.json?"+Date.now()).then(r=>r.json()).then(d=>{all=d.cards||[];CL=d.categories||{};upd=d.updated;
+fetch("cards.json?"+Date.now()).then(r=>r.json()).then(d=>{all=(d.cards||[]).filter(c=>c.description_zh||!c.description);CL=d.categories||{};upd=d.updated;
  document.getElementById("n").textContent=all.length;document.getElementById("x").textContent=all.filter(c=>c.exchange==="sent").length;
  document.getElementById("k").textContent=new Set(all.map(c=>c.category||"other")).size;ui();});
 document.getElementById("q").oninput=()=>{page=1;render()};document.getElementById("f").onchange=()=>{page=1;render()};

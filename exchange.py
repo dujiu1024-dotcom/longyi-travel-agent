@@ -155,7 +155,7 @@ def llm_translate_batch(items):
             print(key_env, "translate failed:", str(e)[:120])
     return None
 
-def enrich(cards, limit=int(os.environ.get("MAX_TRANSLATE", "200"))):
+def enrich(cards, limit=int(os.environ.get("MAX_TRANSLATE", "1000"))):
     n = 0
     for c in cards:
         c["category"] = categorize(c)
@@ -181,7 +181,8 @@ BASE = "https://dujiu1024-dotcom.github.io/longyi-travel-agent/"
 def build_static(db):
     """AI-friendly static API: per-category JSON, NDJSON, Markdown, llms.txt, sitemap."""
     os.makedirs(os.path.join(HERE, "api", "categories"), exist_ok=True)
-    cards = db["cards"]
+    cards = [c for c in db["cards"] if c.get("description_zh") or not c.get("description")]  # publish only once translated
+    db = {**db, "cards": cards}
     def w(rel, txt):
         with open(os.path.join(HERE, rel), "w", encoding="utf-8") as f: f.write(txt)
     slim = [{k: c.get(k) for k in ("name","name_zh","description","description_zh","category","provider","endpoint","website","skills","card_url","protocol","exchange","first_seen","last_seen","source")} for c in cards]
