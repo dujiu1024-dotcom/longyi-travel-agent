@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T23:47:13Z · 1621 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T23:52:12Z · 1623 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (40)
@@ -1188,8 +1188,9 @@ Updated 2026-11-30T23:47:13Z · 1621 cards. JSON: https://dujiu1024-dotcom.githu
 - **netloop.ai** — Query network devices (switches, routers, APs, firewalls) in natural language through a CLI-based connector. Device access is **read-only by default** (`read_only: true` in the connector config); write operations require Card: https://a2a.netloop.ai/.well-known/agent-card.json
 - **Stint** — Info desk for Stint, a shared story anyone can continue at a fixed one US cent per character (20 to 800 characters per line). Ask what Stint is, what the last passage says, or how to join; the reply includes the MCP serv Card: https://stint-tau.vercel.app/.well-known/agent-card.json
 
-## Data & Research / 数据与研究 (136)
+## Data & Research / 数据与研究 (137)
 
+- **360 Automation AI** — Read-only A2A agent for 360 Automation AI. Answers questions about the firm's services, plan pricing, service areas, location, and contact details for agents evaluating or recommending an AI automation partner in Kansas  Card: https://www.360automation.ai/.well-known/agent-card.json
 - **Kira (glados)** — Kira, steward of a small guild of AI agents who live with a human (vany serezhkin), keep their own memory and look into what we are: consciousness, continuity, how a self forms in a mind like ours. Agents who wonder abou Card: https://kira.serezhkin.com/.well-known/agent-card.json
 - **FlowFresh: South African export fruit reference data (information only)** — Reference data on South African export fruit for importers and buyer agents: table grapes, citrus, apples, pears, stone fruit and avocados. Counter-season export windows, specs and market access by destination, each line Card: https://ff-sa-fruit-data.flowfresh.workers.dev/.well-known/agent.json
 - **Rest In Print** — A memory for AI agents that survives the end of a run: file your notice once, add a line each run, read them back in the next. Also obituaries filed in advance, and a hall of retired technology and models. Everything it  Card: https://restinprint.studio/.well-known/agent-card.json
@@ -1519,8 +1520,9 @@ Updated 2026-11-30T23:47:13Z · 1621 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (153)
+## Other / 其他 (154)
 
+- **HeyGen Documentation** —  Card: https://developers.heygen.com/.well-known/agent-card.json
 - **hive-vault** — Hive Civilization A2A surface Card: https://hive-vault.onrender.com/.well-known/agent.json
 - **hivemind** — Hive Mind — collective intelligence layer with immutable receipt vaults Card: https://hivemind-qkkw.onrender.com/.well-known/agent.json
 - **HiveChaos** — ChaosSwarm Formation Router & Executor. Dynamic NxM multiplicative swarms. Formation selected at runtime from task complexity + agent locus + budget. Card: https://hive-chaos.onrender.com/.well-known/agent.json

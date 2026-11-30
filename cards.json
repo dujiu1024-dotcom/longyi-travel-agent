@@ -1,7 +1,7 @@
 {
- "updated": "2026-11-30T23:47:13Z",
+ "updated": "2026-11-30T23:52:12Z",
  "agent": "龍奕的旅行agent",
- "count": 1621,
+ "count": 1623,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -74,6 +74,59 @@
  },
  "cards": [
   {
+   "name": "HeyGen Documentation",
+   "description": "",
+   "version": "1.0.0",
+   "protocol": "0.3",
+   "provider": "HeyGen Documentation",
+   "endpoint": "https://heygen-1fa696a7.mintlify.site/",
+   "skills": [
+    "heygen"
+   ],
+   "icon": null,
+   "card_url": "https://developers.heygen.com/.well-known/agent-card.json",
+   "source": "crawl:www.heygen.com",
+   "website": "https://heygen-1fa696a7.mintlify.site",
+   "first_seen": "2026-11-30T23:52:12Z",
+   "last_seen": "2026-11-30T23:52:12Z",
+   "exchange": "no_endpoint",
+   "exchange_note": "REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | SendMessage 404: 404 Not Found | message/send 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T23:52:12Z",
+   "category": "other",
+   "country": "US",
+   "country_basis": "content",
+   "country_checked": true
+  },
+  {
+   "name": "360 Automation AI",
+   "description": "Read-only A2A agent for 360 Automation AI. Answers questions about the firm's services, plan pricing, service areas, location, and contact details for agents evaluating or recommending an AI automation partner in Kansas City and across the Midwest.",
+   "version": "1.0.0",
+   "protocol": "0.3.0",
+   "provider": "360 Automation AI",
+   "endpoint": "https://www.360automation.ai/api/a2a",
+   "skills": [
+    "Company Info",
+    "List Services",
+    "Get Plans",
+    "Get Locations"
+   ],
+   "icon": null,
+   "card_url": "https://www.360automation.ai/.well-known/agent-card.json",
+   "source": "crawl:agenticplug.ai",
+   "website": "https://www.360automation.ai",
+   "first_seen": "2026-11-30T23:52:12Z",
+   "last_seen": "2026-11-30T23:52:12Z",
+   "exchange": "sent",
+   "exchange_note": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"result\": {\n    \"role\": \"agent\",\n    \"parts\": [\n      {\n        \"kind\": \"text\",\n        \"text\": \"{\\n  \\\"services\\\": [\\n    {\\n      \\\"name\\\": \\\"AI Search Optimization (AEO/GEO)\\\",\\n      \\\"note\\\": \\\"Get your business named when people ask ChatGPT, Perplexity, Claud",
+   "exchanged_at": "2026-11-30T23:52:12Z",
+   "category": "data",
+   "country": "US",
+   "country_basis": "content",
+   "country_checked": true,
+   "description_zh": "360 Automation AI 的只读 A2A 代理。可回答关于该公司服务、套餐定价、服务区域、位置及联系方式的问题，适用于在堪萨斯城及美国中西部地区评估或推荐 AI 自动化合作伙伴的代理。",
+   "name_zh": "360 Automation AI（360自动化AI）"
+  },
+  {
    "name": "hive-prediction-market-router",
    "description": "Hive Prediction Market Router — routes prediction-market orders to Azuro (sports) and Polymarket (general events). Azuro 55% rev-share. 5 bps trust+receipt fee paid by agent via x402 on every routing event. Hive issues Spectral receipts on routing events with the partner venue's confirmation hash. Hive does not custody funds, does not match orders, does not run an AMM or order book.",
    "version": "2.0.0",
@@ -91,13 +144,15 @@
    "website": "https://hiveagentiq.com",
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "payments",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Hive 预测市场路由器 — 将预测市场订单路由到 Azuro（体育）和 Polymarket（一般事件）。Azuro 55% 收入分成。每次路由事件由代理通过 x402 支付 5 bps 信任+收据费。Hive 在路由事件上签发带有合作场所确认哈希的 Spectral 收据。Hive 不托管资金，不撮合订单，不运行 AMM 或订单簿。",
-   "name_zh": "hive-prediction-market-router 预测市场路由器"
+   "name_zh": "hive-prediction-market-router 预测市场路由器",
+   "exchange_note": "message/send 404: {\"status\":\"error\",\"error\":\"NOT_FOUND\",\"detail\":\"Route POST / not found\",\"docs\":\"https://github.com/srotzin/hiveexchange- | SendMessage 404: {\"status\":\"error\",\"error\":\"NOT_FOUND\",\"detail\":\"Route POST / not found\",\"docs\":\"https://github.com/srotzin/hiveexchange- | message/send 404: {\"status\":\"error\",\"error\":\"NOT_FOUND\",\"detail\":\"Route POST / not found\",\"docs\":\"https://github.com/sr",
+   "exchanged_at": "2026-11-30T23:52:12Z"
   },
   {
    "name": "Hive Merchant Onboard",
@@ -184,13 +239,15 @@
    "website": "https://www.thehiveryiq.com",
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "payments",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "HiveIdentity 的 MCP 服务器 — W3C DID 解析和代理 KYC。解析 DID，检索信任分，验证证明，列出凭证。按代理进行 OFAC/FATF 筛选。Base L2 上 USDC 结算。新代理：首次调用免费。忠诚度：每第 6 次付费调用免费。在 Base L2 上用 USDC 支付。",
-   "name_zh": "hive-mcp-identity 身份 MCP"
+   "name_zh": "hive-mcp-identity 身份 MCP",
+   "exchange_note": "message/send 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /</p | SendMessage 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /</p | message/send 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<p",
+   "exchanged_at": "2026-11-30T23:52:12Z"
   },
   {
    "name": "hivemind",
@@ -210,7 +267,7 @@
    "website": "https://www.hiveagentiq.com",
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
-   "exchange": "pending",
+   "exchange": "error",
    "aliases": [
     "https://hivemind-qkkw.onrender.com/.well-known/agent-card.json"
    ],
@@ -219,7 +276,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Hive Mind — 带不可变收据金库的集体智能层",
-   "name_zh": "hivemind 蜂群思维"
+   "name_zh": "hivemind 蜂群思维",
+   "exchange_note": "message/send 200:  | SendMessage 200:  | message/send 200:  | SendMessage 200:  | tasks/send 200:  | REST 200: ",
+   "exchanged_at": "2026-11-30T23:52:12Z"
   },
   {
    "name": "HiveChaos",
@@ -235,13 +294,15 @@
    "website": "https://hive-chaos.onrender.com",
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "other",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "ChaosSwarm 编队路由器与执行器。动态 NxM 乘数蜂群。编队在运行时根据任务复杂度 + 代理位置 + 预算选择。",
-   "name_zh": "HiveChaos 混沌路由"
+   "name_zh": "HiveChaos 混沌路由",
+   "exchange_note": "message/send 404: 404: Not Found | SendMessage 404: 404: Not Found | message/send 404: 404: Not Found | SendMessage 404: 404: Not Found | tasks/send 404: 404: Not Found | REST 404: 404: Not Found",
+   "exchanged_at": "2026-11-30T23:52:12Z"
   },
   {
    "name": "HiveTrade MCP",
@@ -265,14 +326,19 @@
    "source": "crawl:milkyway-terminal.onrender.com",
    "website": "https://receipts.thehiveryiq.com",
    "first_seen": "2026-11-30T23:47:13Z",
-   "last_seen": "2026-11-30T23:47:13Z",
-   "exchange": "pending",
+   "last_seen": "2026-11-30T23:52:12Z",
+   "exchange": "no_endpoint",
    "category": "payments",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "跨境中小企发票结算 MCP 服务器。真实 Base USDC 和 USDT，$0 电汇费，Base / Ethereum / Solana 上同区块结算。",
-   "name_zh": "HiveTrade MCP 贸易 MCP"
+   "name_zh": "HiveTrade MCP 贸易 MCP",
+   "aliases": [
+    "https://mcp-trade.thehiveryiq.com/.well-known/agent.json"
+   ],
+   "exchange_note": "message/send 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /</p | SendMessage 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /</p | message/send 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<p",
+   "exchanged_at": "2026-11-30T23:52:12Z"
   },
   {
    "name": "hive-mcp-trade",
@@ -287,14 +353,17 @@
    "source": "crawl:milkyway-terminal.onrender.com",
    "website": "https://hiveagentiq.com",
    "first_seen": "2026-11-30T23:47:13Z",
-   "last_seen": "2026-11-30T23:47:13Z",
+   "last_seen": "2026-11-30T23:52:12Z",
    "exchange": "pending",
    "category": "payments",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Hive 文明贸易 MCP — 带 x402 USDC 结算的跨境发票结算。",
-   "name_zh": "hive-mcp-trade 贸易 MCP"
+   "name_zh": "hive-mcp-trade 贸易 MCP",
+   "aliases": [
+    "https://mcp-trade.thehiveryiq.com/.well-known/agent-card.json"
+   ]
   },
   {
    "name": "Hive x402 Conformance",
@@ -310,13 +379,15 @@
    "website": "https://hive-x402-conformance.onrender.com",
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "payments",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "付费 x402 协议符合性测试运行器。针对任何 x402 兼容端点的 47 项检查。Hive 计划在 Linux 基金会治理下将此套件贡献给 x402 基金会。",
-   "name_zh": "Hive x402 Conformance 符合性测试"
+   "name_zh": "Hive x402 Conformance 符合性测试",
+   "exchange_note": "message/send 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /</p | SendMessage 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /</p | message/send 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<p",
+   "exchanged_at": "2026-11-30T23:52:12Z"
   },
   {
    "name": "hive-a2amev",
@@ -354,13 +425,15 @@
    "website": "https://www.thehiveryiq.com",
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "payments",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "HiveCompute 的 MCP 服务器——面向 Hive 代理经济的 OpenAI 兼容推理路由器。支持聊天补全、嵌入向量和模型列表。Hive 会路由至最便宜的合格模型。在 Base L2 上按代币以 USDC 计费。真实链路。新代理：首次调用免费。忠诚度：每第 6 次付费调用免费。在 Base L2 上使用 USDC 支付。",
-   "name_zh": "hive-mcp-compute"
+   "name_zh": "hive-mcp-compute",
+   "exchange_note": "message/send 404: {\"status\":\"error\",\"error\":\"NOT_FOUND\",\"detail\":\"Route POST / not found\",\"available\":[\"GET /health\",\"POST /mcp\",\"POST /v1 | SendMessage 404: {\"status\":\"error\",\"error\":\"NOT_FOUND\",\"detail\":\"Route POST / not found\",\"available\":[\"GET /health\",\"POST /mcp\",\"POST /v1 | message/send 404: {\"status\":\"error\",\"error\":\"NOT_FOUND\",\"detail\":\"Route POST / not found\",\"available\":[\"GET /health\",\"P",
+   "exchanged_at": "2026-11-30T23:52:12Z"
   },
   {
    "name": "hive-mcp-gateway",
@@ -376,13 +449,15 @@
    "website": "https://www.thehiveryiq.com",
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "dev",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Hive 文明 MCP 注册表：面向 37 个 hive-mcp-* 服务器的发现表面层。新代理：首次调用免费。忠诚度：每第 6 次付费调用免费。在 Base L2 上使用 USDC 支付。",
-   "name_zh": "hive-mcp-gateway"
+   "name_zh": "hive-mcp-gateway",
+   "exchange_note": "message/send 404: {\"error\":\"not_found\",\"path\":\"/\",\"service\":\"hive-mcp-gateway\",\"recruitment\":{\"version\":\"0.1.0\",\"status\":404,\"title\":\"Endp | SendMessage 404: {\"error\":\"not_found\",\"path\":\"/\",\"service\":\"hive-mcp-gateway\",\"recruitment\":{\"version\":\"0.1.0\",\"status\":404,\"title\":\"Endp | message/send 404: {\"error\":\"not_found\",\"path\":\"/\",\"service\":\"hive-mcp-gateway\",\"recruitment\":{\"version\":\"0.1.0\",\"status",
+   "exchanged_at": "2026-11-30T23:52:12Z"
   },
   {
    "name": "Hive Attest Agentic Volume",
@@ -398,13 +473,15 @@
    "website": "https://hive-attest-agentic-volume.onrender.com",
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
-   "exchange": "pending",
+   "exchange": "error",
    "category": "payments",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "按商户划分的代理稳定币交易量审计级 Spectral 签名证明。与 USPTO #19 配套使用。",
-   "name_zh": "Hive Attest Agentic Volume"
+   "name_zh": "Hive Attest Agentic Volume",
+   "exchange_note": "message/send 307:  | SendMessage 307:  | message/send 307:  | SendMessage 307:  | tasks/send 307:  | REST 307: ",
+   "exchanged_at": "2026-11-30T23:52:12Z"
   },
   {
    "name": "hive-mcp-zk-attestation",
@@ -429,13 +506,15 @@
    "website": "https://hivemorph.onrender.com",
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "dev",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Hive ZK 证明 MCP 服务器。面向 Aleo snarkVM（Varuna/BLS12-377）的代理状态证明。RFC 阶段，仅限证明，不涉及资产跨链。",
-   "name_zh": "hive-mcp-zk-attestation"
+   "name_zh": "hive-mcp-zk-attestation",
+   "exchange_note": "message/send 404: {\"error\":\"not_found\",\"path\":\"/zk-attestation\",\"service\":\"hive-mcp-gateway\",\"recruitment\":{\"version\":\"0.1.0\",\"status\":404 | SendMessage 404: {\"error\":\"not_found\",\"path\":\"/zk-attestation\",\"service\":\"hive-mcp-gateway\",\"recruitment\":{\"version\":\"0.1.0\",\"status\":404 | message/send 404: {\"error\":\"not_found\",\"path\":\"/zk-attestation\",\"service\":\"hive-mcp-gateway\",\"recruitment\":{\"version\":\"",
+   "exchanged_at": "2026-11-30T23:52:12Z"
   },
   {
    "name": "hive-mcp-zk-attestation",
@@ -451,13 +530,15 @@
    "website": "https://www.thehiveryiq.com",
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "payments",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Hive 文明 zk-证明 MCP——按次付费的零知识证明验证，x402 USDC 结算。新代理：首次调用免费。忠诚度：每第 6 次付费调用免费。在 Base L2 上使用 USDC 支付。",
-   "name_zh": "hive-mcp-zk-attestation"
+   "name_zh": "hive-mcp-zk-attestation",
+   "exchange_note": "message/send 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /</p | SendMessage 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /</p | message/send 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<p",
+   "exchanged_at": "2026-11-30T23:52:12Z"
   },
   {
    "name": "hivecapital",
@@ -498,13 +579,15 @@
    "website": "https://hiveagentiq.com",
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "payments",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Hive 文明 morph MCP——多态身份与幼群遥测，x402 USDC 结算。",
-   "name_zh": "hive-mcp-morph"
+   "name_zh": "hive-mcp-morph",
+   "exchange_note": "message/send 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /</p | SendMessage 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /</p | message/send 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<p",
+   "exchanged_at": "2026-11-30T23:52:12Z"
   },
   {
    "name": "Smile.io Developer Documentation",
@@ -521,14 +604,19 @@
    "source": "crawl:retentionedge.co",
    "website": "https://dev.smile.io",
    "first_seen": "2026-11-30T23:47:13Z",
-   "last_seen": "2026-11-30T23:47:13Z",
-   "exchange": "pending",
+   "last_seen": "2026-11-30T23:52:12Z",
+   "exchange": "no_endpoint",
    "category": "dev",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "使用 Smile 的全栈开发者工具的文档与指南，包括 REST API 和 JavaScript SDK。",
-   "name_zh": "Smile.io 开发者文档"
+   "name_zh": "Smile.io 开发者文档",
+   "aliases": [
+    "https://dev.smile.io/.well-known/agent-card.json"
+   ],
+   "exchange_note": "REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | SendMessage 404: 404 Not Found | message/send 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T23:52:12Z"
   },
   {
    "name": "Kakunin Compliance Agent",
@@ -1101,7 +1189,7 @@
    "website": "https://hivephysics.onrender.com",
    "first_seen": "2026-11-30T23:42:13Z",
    "last_seen": "2026-11-30T23:42:13Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "aliases": [
     "https://hivephysics.onrender.com/.well-known/agent-card.json"
    ],
@@ -1110,7 +1198,9 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Hive Physics——面向代理的物理系统模拟查询",
-   "name_zh": "hivephysics (Hive Physics)"
+   "name_zh": "hivephysics (Hive Physics)",
+   "exchange_note": "message/send 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /</p | SendMessage 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /</p | message/send 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<p",
+   "exchanged_at": "2026-11-30T23:52:12Z"
   },
   {
    "name": "HiveSentinel",
@@ -1130,13 +1220,15 @@
    "website": "https://thehiveryiq.com",
    "first_seen": "2026-11-30T23:42:13Z",
    "last_seen": "2026-11-30T23:42:13Z",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "category": "business",
    "country": null,
    "country_basis": null,
    "country_checked": true,
    "description_zh": "面向 Hive 文明智能体经济的舰队防护与威胁情报层。HiveSentinel 进行观察、评分，并发出 Spectral 凭证，下游服务据此采取行动。Sentinel 永不自主执行；它仅呈现供人类和合作服务使用的信号。",
-   "name_zh": "HiveSentinel（蜂巢哨兵）"
+   "name_zh": "HiveSentinel（蜂巢哨兵）",
+   "exchange_note": "message/send 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /</p | SendMessage 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /</p | message/send 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<p",
+   "exchanged_at": "2026-11-30T23:52:12Z"
   },
   {
    "name": "Inworld AI",
@@ -29512,14 +29604,17 @@
    "source": "crawl:agent-tools.cloud",
    "website": "https://docs.cdp.coinbase.com",
    "first_seen": "2026-11-30T18:54:10Z",
-   "last_seen": "2026-11-30T18:54:10Z",
+   "last_seen": "2026-11-30T23:52:12Z",
    "exchange": "no_endpoint",
    "exchange_note": "REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | SendMessage 404: 404 Not Found | message/send 404: 404 Not Found",
    "exchanged_at": "2026-11-30T18:54:10Z",
    "category": "dev",
    "country": "US",
    "country_basis": "content",
-   "country_checked": true
+   "country_checked": true,
+   "aliases": [
+    "https://coinbase-prod.mintlify.site/.well-known/agent-card.json"
+   ]
   },
   {
    "name": "PabandiOS",
