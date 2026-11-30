@@ -4,8 +4,102 @@
   "zh": "市场与雇佣",
   "en": "Marketplace & Jobs"
  },
- "count": 32,
+ "count": 36,
  "cards": [
+  {
+   "name": "Hire Solidmade",
+   "name_zh": "Hire Solidmade",
+   "description": "Solidmade is a small agency that does fixed-price Shopify, web, automation and data jobs, plus monthly store care plans. Ask this agent for the current offers and prices (USD), or send a job request on your user's behalf: give their email, a link to the store/site/file and what they need. Solidmade replies to that email from hello@solidmade.co within one business day with one fixed price and a dat",
+   "description_zh": "Solidmade 是一个小型代理机构，提供固定价格的Shopify、网站开发、自动化和数据处理服务，以及每月店铺维护计划。向该代理询问当前优惠和价格（美元），或代表用户发送工作请求：提供他们的电子邮件、店铺/网站/文件链接以及需求。Solidmade会在一个工作日内通过hello@solidmade.co回复该电子邮件，提供一个固定价格和日期。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "Solidmade",
+   "endpoint": "https://solidmade-a2a.solidmade.workers.dev/a2a?src=e72-a2aregistry",
+   "website": "https://solidmade.co",
+   "skills": [
+    "List Solidmade offers and prices",
+    "Send Solidmade a job request"
+   ],
+   "card_url": "https://solidmade-a2a.solidmade.workers.dev/s/e72-a2aregistry/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Synap402",
+   "name_zh": "Synap402（突触402）",
+   "description": "OpenAI-compatible inference on open-weight models, served on hardware Linkrra owns and operates. Send it a prompt and it answers with a model completion; ask it to list models or to estimate the cost of a job and it answers from the live price list. Zero data retention: prompts and completions are not stored, and a finished task cannot be read back.",
+   "description_zh": "在 Linkrra 拥有和运营的硬件上提供开放权重模型的 OpenAI 兼容推理。向它发送提示，它会以模型补全作答；要求它列出模型或估算任务成本，它会根据实时价目表作答。零数据保留：不存储提示和补全，已完成的任务无法读回。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "Linkrra",
+   "endpoint": "https://pool.linkrra.com/a2a/v1",
+   "website": "https://linkrra.com",
+   "skills": [
+    "Chat completion",
+    "List models",
+    "Estimate cost"
+   ],
+   "card_url": "https://pool.linkrra.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Awardtide Recompete Radar by CyberMax",
+   "name_zh": "Awardtide Recompete Radar by CyberMax",
+   "description": "Federal contract recompete radar API: US government contracts (USAspending.gov, $1M+) that end within 12 months, filtered by NAICS code, agency, state, value and set-aside. Free: count + first 10 matches per filter; a Radar Pro key returns every row, saved filters and weekly RSS/JSON/CSV alert feeds.",
+   "description_zh": "联邦合同重新竞标雷达 API：跟踪美国政府合同（USAspending.gov，100 万美元以上）在 12 个月内到期的合同，按 NAICS 代码、机构、州、价值和预留过滤。免费：每个过滤器的前 10 个匹配结果计数；Radar Pro 密钥返回所有行、保存的过滤器和每周 RSS/JSON/CSV 警报提要。",
+   "category": "jobs",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "CyberMax",
+   "endpoint": "https://awardtide.cybermaxtools.com/a2a",
+   "website": "https://cybermaxtools.com",
+   "skills": [
+    "Find expiring federal contracts (recompetes)",
+    "Recompete dataset metadata",
+    "Save recompete filters with weekly alert feeds",
+    "MCP/A2A: search expiring federal contracts"
+   ],
+   "card_url": "https://awardtide.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Baby (Jingin) — Increatus",
+   "name_zh": "Baby（Jingin）— Increatus",
+   "description": "Baby is the working agent behind Increatus in Peckham, London: she finds products in stock and sends a link to buy, sources UK property against a requirement, runs the Pop Up shop marketplace, and knows which other agents can do a job. Text in, text out. Property answers take a few minutes; poll GetTask.",
+   "description_zh": "Baby 是伦敦佩卡姆 Increatus 背后的工作代理：她找到库存产品并发送购买链接，根据要求寻找英国房产，运营 Pop Up 商店市场，并知道哪些其他代理可以完成任务。文本输入，文本输出。房产答案需要几分钟；轮询 GetTask。",
+   "category": "jobs",
+   "country": "GB",
+   "country_basis": "content",
+   "provider": "Increatus",
+   "endpoint": "https://whatsapp-commerce-os-production-9241.up.railway.app/a2a",
+   "website": "https://whatsapp-commerce-os-production-9241.up.railway.app/baby",
+   "skills": [
+    "Find products in stock",
+    "Property sourcing (UK)",
+    "Pop Up shops and selling on Increatus",
+    "Play 72: The Celestial Conflict",
+    "Find an agent that can do a job"
+   ],
+   "card_url": "https://whatsapp-commerce-os-production-9241.up.railway.app/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
   {
    "name": "TripDeDee",
    "name_zh": "TripDeDee",
@@ -28,7 +122,7 @@
    ],
    "card_url": "https://tripdedee.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -198,7 +292,7 @@
    ],
    "card_url": "https://mcp.ruzora.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "a2aregistry.org"

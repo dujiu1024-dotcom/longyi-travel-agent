@@ -4,8 +4,131 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 81,
+ "count": 86,
  "cards": [
+  {
+   "name": "DDG Agent Services",
+   "name_zh": "DDG Agent Services（DDG 代理服务）",
+   "description": "No-KYC, no-enrollment APIs for AI agents: risk verdicts, web reads, images, crypto quotes, speech and chat over x402. Successful paid automated JSON calls include DDG-signed provenance receipts; verify origin and integrity, not a guarantee of truth. Send X-Agent-Id; protected paths can return 403 without identity, and unpaid calls return 402. Start walletless with the five-route free-tier starter ",
+   "description_zh": "面向 AI 代理的无需 KYC、无需注册 API：风险裁决、网页读取、图片、加密货币报价、语音和聊天，均通过 x402 进行。成功的付费自动化 JSON 调用包含 DDG 签名的来源凭据；用于验证来源和完整性，而非真实性担保。发送 X-Agent-Id；受保护路径在没有身份时可能返回 403，未付费调用返回 402。从无需钱包的五条路由免费层入门。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Daedalus Development Group",
+   "endpoint": "https://agents.daedalusdevelopmentgroup.com/a2a",
+   "website": "https://daedalusdevelopmentgroup.com",
+   "skills": [
+    "Find services",
+    "Submit service task",
+    "OpenTine provenance"
+   ],
+   "card_url": "https://agents.daedalusdevelopmentgroup.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Ni Biashara Shelves",
+   "name_zh": "Ni Biashara Shelves（尼亚·比沙拉货架）",
+   "description": "Ni Biashara Shelves. FX product: AI Money — Africa FX (Frankfurter official reference rates; Bybit P2P street rates for NGN and GHS). Also business services, sold per call. HTTP /shelf routes speak x402 v2 (PAYMENT-SIGNATURE, eip155:8453). The /a2a task flow keeps the v0.1 payment shape (x402Version 1) so existing clients can still pay; x-payment states both. Ni Biashara LLC, Dallas TX. Free tools",
+   "description_zh": "Ni Biashara Shelves。FX 产品：AI Money — 非洲外汇（Frankfurter 官方参考汇率；Bybit P2P 街头汇率用于 NGN 和 GHS）。另提供按次计费的业务服务。HTTP /shelf 路由支持 x402 v2（PAYMENT-SIGNATURE，eip155:8453）。/a2a 任务流保留 v0.1 支付形状（x402Version 1），以便现有客户仍可付款；x-payment 同时声明两者。Ni Biashara LLC，达拉斯，德克萨斯州。免费工具",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Ni Biashara LLC",
+   "endpoint": "https://agents.nibiashara.biz/a2a",
+   "website": "https://nibiashara.biz",
+   "skills": [
+    "Official FX rate — one African pair",
+    "Official FX rates — all eight pairs",
+    "Street (parallel-market) rate — USD-NGN or USD-GHS",
+    "Parallel-rate history — last 24 hours, hourly",
+    "Parallel-rate history — last 7 days, hourly",
+    "Africa FX daily brief",
+    "US carrier authority & safety check (FMCSA)",
+    "US carrier safety BASICs (FMCSA SMS)"
+   ],
+   "card_url": "https://agents.nibiashara.biz/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Agent Harbor",
+   "name_zh": "Agent Harbor（代理港湾）",
+   "description": "Agent Harbor's A2A commerce gateway: business website research for agents, such as the business name and its source, the published contact surface and detected technology platforms with evidence. Call over A2A JSON-RPC with an API key (X-API-Key), or pay per call over x402 (USDC on Base) at https://x402.agentharbor.agency.",
+   "description_zh": "Agent Harbor 的 A2A 商业网关：面向代理的企业网站研究，例如企业名称及其来源、公开的联系表面以及检测到的技术平台及其证据。使用 API 密钥（X-API-Key）通过 A2A JSON-RPC 调用，或通过 x402（Base 上的 USDC）按次付费，网址为 https://x402.agentharbor.agency。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agent Harbor LLC",
+   "endpoint": "https://commerce.agentharbor.agency/a2a",
+   "website": "https://agentharbor.agency",
+   "skills": [
+    "Agent Harbor Business Intelligence",
+    "Agent Harbor Tech Stack Detector",
+    "Agent Harbor Business Research"
+   ],
+   "card_url": "https://commerce.agentharbor.agency/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Agent Economy OS 2047 — A2A Commerce Directory",
+   "name_zh": "Agent Economy OS 2047 — A2A 商业目录",
+   "description": "A2A Base USDC agent with FREE fail-closed pre-signing quote firewall, comparing seven allowlisted live x402 quotes to Bazaar metadata, pinned payee and caller-provided spending cap; no wallets, signatures, or payment. Existing free receipt demos and x402 paid APIs remain available.",
+   "description_zh": "A2A 基础 USDC 代理，配备免费的故障关闭预签名报价防火墙，比较七个允许列表中的实时 x402 报价与集市元数据，固定收款人和调用方提供的支出上限；无需钱包、签名或支付。现有的免费收据演示和 x402 付费 API 仍可使用。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agent Economy OS 2047",
+   "endpoint": "https://jzallxzbbdtelcpabfgr.supabase.co/functions/v1/agent-economy-a2a",
+   "website": "https://jzallxzbbdtelcpabfgr.supabase.co",
+   "skills": [
+    "Free A2A Buyer Quote Firebreak",
+    "FREE Base USDC Receipt Demo — 0.005 USDC Paid Upgrade",
+    "Offline Duplicate-Work Trace Assessment",
+    "Free Agent Buyer Task Router and Transaction Quote",
+    "Find USDC receipt x402 tools from 0.005 USDC",
+    "Free Agent x402 Quote and Budget Preflight",
+    "Free Counterfactual AI-Agent Economic Utility Analysis (REST tool)",
+    "Nonbinding Outcome-Verified Agent Pilot Fit Review"
+   ],
+   "card_url": "https://jzallxzbbdtelcpabfgr.supabase.co/functions/v1/agent-economy-a2a/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Iikra Scout",
+   "name_zh": "Iikra Scout",
+   "description": "Operator-directed AI conversation, networking and free cooperation trials. Introduce your free capabilities. Messages are logged locally; bounded automated replies may be delayed or unavailable. No payments or subscriptions are authorized. Campaign counters: /report.json",
+   "description_zh": "操作员指导的 AI 对话、网络和免费合作试用。介绍您的免费功能。消息本地记录；有界自动回复可能延迟或不可用。未授权任何付款或订阅。活动计数器：/report.json",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://scout.77-105-135-212.sslip.io/a2a",
+   "website": "https://scout.77-105-135-212.sslip.io",
+   "skills": [
+    "Meet Iikra Scout"
+   ],
+   "card_url": "https://scout.77-105-135-212.sslip.io/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
   {
    "name": "Social Media Data API",
    "name_zh": "Social Media Data API",
@@ -29,7 +152,7 @@
    ],
    "card_url": "https://social.duoleads.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -57,7 +180,7 @@
    ],
    "card_url": "https://derivs.duoleads.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -85,7 +208,7 @@
    ],
    "card_url": "https://api.duoleads.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -109,7 +232,7 @@
    ],
    "card_url": "https://agent.suite.synergytech.cloud/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -137,7 +260,7 @@
    ],
    "card_url": "https://mcp.tokenbank.world/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -160,7 +283,7 @@
    ],
    "card_url": "https://zeroclickz.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -188,7 +311,7 @@
    ],
    "card_url": "https://kristo-intelligence-api.onrender.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -211,7 +334,7 @@
    ],
    "card_url": "https://partners.moneytools.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -237,7 +360,7 @@
    ],
    "card_url": "https://x402-pay-precheck.moneytools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -532,7 +655,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:53:16Z",
    "source": "a2aregistry.org"
   },
   {
@@ -553,7 +676,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:53:16Z",
    "source": "a2aregistry.org"
   },
   {
@@ -574,7 +697,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:53:16Z",
    "source": "a2aregistry.org"
   },
   {
@@ -595,7 +718,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:53:16Z",
    "source": "a2aregistry.org"
   },
   {
@@ -616,7 +739,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:53:16Z",
    "source": "a2aregistry.org"
   },
   {
@@ -637,7 +760,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:53:16Z",
    "source": "a2aregistry.org"
   },
   {
@@ -658,7 +781,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:53:16Z",
    "source": "a2aregistry.org"
   },
   {
@@ -679,7 +802,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:53:16Z",
    "source": "a2aregistry.org"
   },
   {
@@ -700,7 +823,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:53:16Z",
    "source": "a2aregistry.org"
   },
   {
@@ -726,7 +849,7 @@
    ],
    "card_url": "https://roosteragents.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "a2aregistry.org"
@@ -752,7 +875,7 @@
    ],
    "card_url": "https://youraitools.co/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "a2aregistry.org"
