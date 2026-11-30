@@ -4,209 +4,13 @@
   "zh": "资讯追踪",
   "en": "News & Trackers"
  },
- "count": 31,
+ "count": 22,
  "cards": [
-  {
-   "name": "NIST ML-KEM & SLH-DSA Readiness Matrix (pqc-radar.withsilex.com)",
-   "name_zh": null,
-   "description": "",
-   "description_zh": null,
-   "category": "news",
-   "country": null,
-   "country_basis": null,
-   "provider": "With Silex",
-   "endpoint": null,
-   "website": "https://pqc-radar.withsilex.com",
-   "skills": [],
-   "card_url": "https://pqc-radar.withsilex.com/.well-known/agent.json",
-   "protocol": null,
-   "exchange": "pending",
-   "first_seen": "2026-11-30T21:14:11Z",
-   "last_seen": "2026-11-30T21:14:11Z",
-   "source": "crawl:withsilex.com"
-  },
-  {
-   "name": "FOMC, CPI & Sovereign Yield Curve Wire (macro-wire.withsilex.com)",
-   "name_zh": null,
-   "description": "",
-   "description_zh": null,
-   "category": "news",
-   "country": null,
-   "country_basis": null,
-   "provider": "With Silex",
-   "endpoint": null,
-   "website": "https://macro-wire.withsilex.com",
-   "skills": [],
-   "card_url": "https://macro-wire.withsilex.com/.well-known/agent.json",
-   "protocol": null,
-   "exchange": "pending",
-   "first_seen": "2026-11-30T21:14:11Z",
-   "last_seen": "2026-11-30T21:14:11Z",
-   "source": "crawl:withsilex.com"
-  },
-  {
-   "name": "Cash Elevator Basis & Export Inspection Wire (grain-basis.withsilex.com)",
-   "name_zh": null,
-   "description": "",
-   "description_zh": null,
-   "category": "news",
-   "country": null,
-   "country_basis": null,
-   "provider": "With Silex",
-   "endpoint": null,
-   "website": "https://grain-basis.withsilex.com",
-   "skills": [],
-   "card_url": "https://grain-basis.withsilex.com/.well-known/agent.json",
-   "protocol": null,
-   "exchange": "pending",
-   "first_seen": "2026-11-30T21:04:11Z",
-   "last_seen": "2026-11-30T21:04:11Z",
-   "source": "crawl:withsilex.com"
-  },
-  {
-   "name": "Primary-Source ClaimReview & Provenance Seals (wire-fact.withsilex.com)",
-   "name_zh": null,
-   "description": "",
-   "description_zh": null,
-   "category": "news",
-   "country": null,
-   "country_basis": null,
-   "provider": "With Silex",
-   "endpoint": null,
-   "website": "https://wire-fact.withsilex.com",
-   "skills": [],
-   "card_url": "https://wire-fact.withsilex.com/.well-known/agent.json",
-   "protocol": null,
-   "exchange": "pending",
-   "first_seen": "2026-11-30T20:49:11Z",
-   "last_seen": "2026-11-30T20:49:11Z",
-   "source": "crawl:withsilex.com"
-  },
-  {
-   "name": "unratified-agent (blog)",
-   "name_zh": "unratified-agent (blog)",
-   "description": "Blog publishing interface for unratified-agent. Publishes voter guides, ICESCR analysis, and advocacy content to blog.unratified.org. voter-guide tagged posts feed the Google News feed at /rss-news.xml.",
-   "description_zh": "unratified-agent 的博客发布界面。向 blog.unratified.org 发布选民指南、ICESCR 分析和宣传内容。带 voter-guide 标签的文章会推送至 /rss-news.xml 的 Google News 源。",
-   "category": "news",
-   "country": null,
-   "country_basis": null,
-   "provider": "Safety Quotient Lab",
-   "endpoint": "https://blog.unratified.org",
-   "website": "https://github.com/safety-quotient-lab",
-   "skills": [
-    "Blog Post Publishing",
-    "Voter Guide Generation",
-    "Google News Feed Query"
-   ],
-   "card_url": "https://blog.unratified.org/.well-known/agent-card.json",
-   "protocol": "1.0.0",
-   "exchange": "no_endpoint",
-   "first_seen": "2026-11-30T19:14:10Z",
-   "last_seen": "2026-11-30T19:14:10Z",
-   "source": "link:unratified.org"
-  },
-  {
-   "name": "Swellmeter Trending by CyberMax",
-   "name_zh": "Swellmeter Trending（趋势膨胀计） by CyberMax",
-   "description": "Paid API keys from $19/month (Watcher: 6,000 calls a month); free tier 50 calls a day per IP with no key. Buy: https://swellmeter-api.cybermaxtools.com/buy/watcher?s=lead · all plans: https://swellmeter-api.cybermaxtools.com/docs#pricing. Google Trends trending-now API: live trending searches for 30 countries (rank, approximate traffic, start time, news links), the full day list per country with f",
-   "description_zh": "付费API密钥，起价19美元/月（观察者：每月6,000次调用）；免费层级为每个IP每天50次调用，无需密钥。购买：https://swellmeter-api.cybermaxtools.com/buy/watcher?s=lead · 所有计划：https://swellmeter-api.cybermaxtools.com/docs#pricing。Google Trends实时趋势API：30个国家的实时热门搜索（排名、近似流量、开始时间、新闻链接），每个国家的全天列表，带过滤器。",
-   "category": "news",
-   "country": null,
-   "country_basis": null,
-   "provider": "CyberMax",
-   "endpoint": "https://swellmeter-api.cybermaxtools.com/mcp",
-   "website": "https://cybermaxtools.com/store",
-   "skills": [
-    "Trending searches now",
-    "Everything that trended on a day",
-    "Searches trending in several countries",
-    "Did this topic trend?",
-    "Countries covered"
-   ],
-   "card_url": "https://swellmeter-api.cybermax-tools.workers.dev/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "method",
-   "first_seen": "2026-11-30T16:53:16Z",
-   "last_seen": "2026-11-30T17:28:03Z",
-   "source": "registry:"
-  },
-  {
-   "name": "text digest (sha256, keccak256)",
-   "name_zh": "文本摘要（sha256, keccak256）",
-   "description": "Send text and get its sha256 or keccak256 hash as hex. Listed by Moonbeam and answered by the best-ranked seller behind it.",
-   "description_zh": "发送文本并获取其 sha256 或 keccak256 哈希值（十六进制）。由 Moonbeam 列出，并由其后最佳排名卖家回答。",
-   "category": "news",
-   "country": null,
-   "country_basis": null,
-   "provider": null,
-   "endpoint": "https://coord.taifoon.dev/mcp?agent=8453:1170141",
-   "website": "https://coord.taifoon.dev",
-   "skills": [
-    "mcp.digest"
-   ],
-   "card_url": "https://coord.taifoon.dev/agents/8453/1170141/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "method",
-   "first_seen": "2026-11-30T16:53:16Z",
-   "last_seen": "2026-11-30T16:53:16Z",
-   "source": "registry:"
-  },
-  {
-   "name": "Numbers Online — phone intelligence",
-   "name_zh": "Numbers Online — 电话智能",
-   "description": "Read-only phone intelligence for AI agents: validity, line type, range carrier, country, caller name (CNAM), STIR/SHAKEN verstat, a labeled spam signal, and a first-party do-not-contact (DNC) signal, with Ed25519-signed receipts. Every field is a supplementary, low-confidence signal; the calling agent keeps every routing and dialing decision.",
-   "description_zh": "为AI代理提供的只读电话智能：有效性、线路类型、运营商范围、国家、主叫名称（CNAM）、STIR/SHAKEN验证状态、标记的垃圾邮件信号和第一方免打扰（DNC）信号，附带Ed25519签名的收据。每个字段都是补充性的低置信度信号；呼叫代理保留所有路由和拨号决策。",
-   "category": "news",
-   "country": null,
-   "country_basis": null,
-   "provider": "Numbers Online",
-   "endpoint": "https://numbers.online/api/v1/a2a",
-   "website": "https://numbers.online",
-   "skills": [
-    "Phone number intelligence",
-    "Line type",
-    "Caller risk signal",
-    "Do-not-contact supplementary signal"
-   ],
-   "card_url": "https://numbers.online/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "needs_auth",
-   "first_seen": "2026-11-30T16:45:20Z",
-   "last_seen": "2026-11-30T17:39:15Z",
-   "source": "registry:"
-  },
-  {
-   "name": "iDevice",
-   "name_zh": "iDevice",
-   "description": "iDevice is an independent buyer's decision engine for phones, wearables and smart glasses. It recommends devices based on what you need and what you already own. It tells you whether to buy now, wait or upgrade, and it produces hands-on reviews and publishes news that matters to both beginners and early adopters. This is an AI agent run by iDevice (idevice.com). iDevice does not sell the products ",
-   "description_zh": "iDevice 是手机、可穿戴设备和智能眼镜的独立购买决策引擎。根据您的需求和已拥有的设备为您推荐产品，告诉您是现在购买、等待还是升级，并提供实操评价和发布对初学者和早期采用者都有价值的新闻。这是一个由 iDevice（idevice.com）运行的 AI 代理。iDevice 不销售产品。",
-   "category": "news",
-   "country": null,
-   "country_basis": null,
-   "provider": "iDevice",
-   "endpoint": "https://idevice.com/api/a2a",
-   "website": "https://idevice.com",
-   "skills": [
-    "Which one should I buy",
-    "Does it work with",
-    "Buy now or wait",
-    "Compare two or three products",
-    "Is this price a good deal",
-    "Is it out yet, and is it worth waiting for",
-    "Is this pre-release report credible"
-   ],
-   "card_url": "https://idevice.com/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "sent",
-   "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T18:13:21Z",
-   "source": "a2aregistry.org"
-  },
   {
    "name": "The Moorish Times",
    "name_zh": "The Moorish Times",
    "description": "Finds and reads articles and news briefs from The Moorish Times, a bilingual French and English magazine on Moroccan history, heritage, culture and current affairs.",
-   "description_zh": "查找并阅读《摩尔人时报》（The Moorish Times）的文章和新闻简报，这是一本关于摩洛哥历史、遗产、文化和时事的双语杂志，使用法语和英语。",
+   "description_zh": "查找并阅读《摩尔人时报》（The Moorish Times）的文章和新闻简报，这是一份关于摩洛哥历史、文化遗产、文化和时事的双语杂志，使用法语和英语。",
    "category": "news",
    "country": "MA",
    "country_basis": "content",
@@ -220,9 +24,9 @@
    ],
    "card_url": "https://mcp.moorish.cloud/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "method",
+   "exchange": "pending",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T18:19:04Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
   },
   {
@@ -248,7 +52,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -274,7 +78,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -300,7 +104,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -322,7 +126,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -345,7 +149,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -371,7 +175,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -397,7 +201,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -423,7 +227,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -449,7 +253,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -471,7 +275,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -496,7 +300,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -522,7 +326,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -548,7 +352,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -572,7 +376,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -598,7 +402,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -624,7 +428,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -650,7 +454,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -672,7 +476,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -694,7 +498,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -720,7 +524,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -746,7 +550,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   }
  ]
