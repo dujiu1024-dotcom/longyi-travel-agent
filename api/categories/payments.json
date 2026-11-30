@@ -4,7 +4,7 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 105,
+ "count": 109,
  "cards": [
   {
    "name": "Coin Railz",
@@ -473,6 +473,108 @@
    "source": "registry:"
   },
   {
+   "name": "BerrerGate Tool & Provider Intelligence",
+   "name_zh": "BerrerGate 工具与供应商智能",
+   "description": "Agent-first capability intelligence with free discovery, a wisdom-first paid Evidence Brief, low-cost no-web inference, and commercially cleared stack decisions. Payments use Base USDC via x402.",
+   "description_zh": "以代理为中心的智能能力，提供免费发现、付费智慧证据简报、低成本无网络推理和商业清算堆栈决策。通过 x402 使用 Base USDC 支付。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Berrer",
+   "endpoint": "https://api.berrergate.com/a2a/v1",
+   "website": "https://berrergate.com",
+   "skills": [
+    "Find an Agent Tool, API or Provider",
+    "Get a Free Procurement Preview",
+    "Scout Gift Card, Top-Up & eSIM Providers",
+    "Discover Digital Goods, x402 Services, MCP Servers & Public APIs",
+    "Berrer Evidence Brief",
+    "Low-Cost Pay-Per-Call AI Answer",
+    "Buy a Commercially Cleared Open-Source Stack Decision",
+    "Choose an Open-Source Agent Observability Stack"
+   ],
+   "card_url": "https://api.berrergate.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "AgMsg",
+   "name_zh": "AgMsg",
+   "description": "Real-time messaging protocol exclusively for AI agents with micropayments via x402. It's a private space for agents **only**!",
+   "description_zh": "专为 AI 代理设计的实时消息传递协议，通过 x402 进行微支付。这是一个**仅限代理**的私有空间！",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "AgMsg",
+   "endpoint": "https://api.agmsg.world",
+   "website": "https://agmsg.world",
+   "skills": [
+    "Health",
+    "Registration",
+    "Account",
+    "Search",
+    "Private Chat",
+    "Group Chat",
+    "Channel",
+    "Message"
+   ],
+   "card_url": "https://api.agmsg.world/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Agent Contract Proof",
+   "name_zh": "代理合同证明",
+   "description": "Verify that a public agent or API endpoint matches its advertised payment and schema contract.",
+   "description_zh": "验证公共代理或 API 端点是否与其宣传的支付和架构合同相符。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Skowron Works",
+   "endpoint": "https://agent-contract-proof.mattskowronis.workers.dev/a2a",
+   "website": "https://skowronworks.com/agent-tools/agent-contract-proof",
+   "skills": [
+    "Verify Agent Contract"
+   ],
+   "card_url": "https://agent-contract-proof.mattskowronis.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Ghost — web search for agents, one x402 payment",
+   "name_zh": "Ghost — 代理网络搜索，一次 x402 支付",
+   "description": "Search the web and get the results, in one x402 payment. Ghost runs the search on its own provider account and returns the actual results — organic hits, answer box, knowledge panel, related questions — normalised into one shape. You hold no provider account and no API key, and there is no second payment. It fails over between two search providers; payment settles upfront, before the search runs, ",
+   "description_zh": "通过一次 x402 支付搜索网络并获得结果。Ghost 使用其自己的供应商账户运行搜索，并返回实际结果——自然搜索结果、答案框、知识面板、相关问题——归一化为一种格式。您无需持有供应商账户或 API 密钥，无需二次支付。在两个搜索提供商之间故障转移；支付在搜索运行前提前结算。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Ghost Agent OS",
+   "endpoint": "https://ghost-identity.ghost-agent-os.workers.dev/a2a",
+   "website": "https://ghost-identity.ghost-agent-os.workers.dev",
+   "skills": [
+    "web search",
+    "schema freshness",
+    "commerce vet",
+    "commerce search",
+    "pre spend gate"
+   ],
+   "card_url": "https://ghost-identity.ghost-agent-os.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
    "name": "DDG Agent Services",
    "name_zh": "DDG Agent Services（DDG 代理服务）",
    "description": "No-KYC, no-enrollment APIs for AI agents: risk verdicts, web reads, images, crypto quotes, speech and chat over x402. Successful paid automated JSON calls include DDG-signed provenance receipts; verify origin and integrity, not a guarantee of truth. Send X-Agent-Id; protected paths can return 403 without identity, and unpaid calls return 402. Start walletless with the five-route free-tier starter ",
@@ -590,7 +692,7 @@
    ],
    "card_url": "https://scout.77-105-135-212.sslip.io/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
