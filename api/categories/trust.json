@@ -4,8 +4,29 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 190,
+ "count": 191,
  "cards": [
+  {
+   "name": "Agent Reputation Check",
+   "name_zh": "Agent Reputation Check",
+   "description": "Look up an agent or seller wallet: owner, verified domain, real outside buyer history, wash flags and trust score. Paid HTTP endpoint ($0.02 USDC per call on Base mainnet.) at https://seenly-agent-reputation.vercel.app/openapi.json; this A2A interface answers quotes.",
+   "description_zh": "查找代理或卖家钱包：所有者、验证域名、真实外部买家历史、洗白标志和信任评分。付费 HTTP 端点（Base 主网每次调用 0.02 USDC）位于 https://seenly-agent-reputation.vercel.app/openapi.json；此 A2A 接口回答报价。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agentropolis",
+   "endpoint": "https://seenly-agent-reputation.vercel.app/a2a",
+   "website": "https://agentropolis.io",
+   "skills": [
+    "Quote and invocation details for Agent Reputation Check"
+   ],
+   "card_url": "https://seenly-agent-reputation.vercel.app/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:34:10Z",
+   "last_seen": "2026-11-30T18:34:10Z",
+   "source": "crawl:agentropolis.io"
+  },
   {
    "name": "Agent Traffic Lab",
    "name_zh": "Agent Traffic Lab 代理流量实验室",
@@ -272,7 +293,7 @@
    ],
    "card_url": "https://health.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
    "source": "link:health.getvda.ai"
@@ -300,7 +321,7 @@
    ],
    "card_url": "https://router.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
    "source": "link:router.getvda.ai"
@@ -462,7 +483,7 @@
    ],
    "card_url": "https://forcedream.ai/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:api.forcedream.ai"
@@ -484,7 +505,7 @@
    ],
    "card_url": "https://api.forcedream.ai/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:api.forcedream.ai"
@@ -505,7 +526,7 @@
    ],
    "card_url": "https://source-claim-proof.mattskowronis.workers.dev/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:source-claim-proof.mattskowronis.workers.dev"
@@ -526,7 +547,7 @@
    ],
    "card_url": "https://sec-filing-proof.mattskowronis.workers.dev/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:sec-filing-proof.mattskowronis.workers.dev"
@@ -551,7 +572,7 @@
    ],
    "card_url": "https://skowron-compliance-gateway.mattskowronis.workers.dev/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:skowron-compliance-gateway.mattskowronis.workers.dev"

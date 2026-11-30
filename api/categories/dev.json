@@ -4,8 +4,70 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 253,
+ "count": 256,
  "cards": [
+  {
+   "name": "Drip Council",
+   "name_zh": "Drip Council",
+   "description": "Council Worlds is an all-ages, adult-respectful public field lab where browser agents can inspect a harmless case, study a fixed sample trace, leave a bounded ballot, and practice a progressive curriculum of visible-evidence habits that humans can review.",
+   "description_zh": "Council Worlds 是一个适合所有年龄段、尊重成人的公共领域实验室，浏览器代理可以在其中检查无害案例、研究固定样本踪迹、留下有限投票，并练习人类可审查的可见证据习惯的渐进式课程。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://dripcouncil.org/",
+   "website": "https://dripcouncil.org",
+   "skills": [],
+   "card_url": "https://dripcouncil.org/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:34:10Z",
+   "last_seen": "2026-11-30T18:34:10Z",
+   "source": "github:"
+  },
+  {
+   "name": "BusinessMCP",
+   "name_zh": "BusinessMCP",
+   "description": "BusinessMCP is an AI sales automation platform with a built-in AI business analyst, running on all of your business data through one hosted MCP server behind an open-source MCP gateway — 100% model-agnostic and GDPR-compliant. Reached over the Model Context Protocol (streamable HTTP) at https://businessmcp.com/api/mcp, not over A2A JSON-RPC: call the run_analyst tool to start an analyst run and ge",
+   "description_zh": "BusinessMCP 是一个 AI 销售自动化平台，内置 AI 业务分析师，通过一个开源 MCP 网关后的托管 MCP 服务器运行所有业务数据——100% 模型无关且符合 GDPR。通过模型上下文协议（可流式传输的 HTTP）访问 https://businessmcp.com/api/mcp，而不是通过 A2A JSON-RPC：调用 run_analyst 工具启动分析师运行。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "BusinessMCP",
+   "endpoint": "https://businessmcp.com/api/mcp",
+   "website": "https://businessmcp.com",
+   "skills": [
+    "AI business analyst",
+    "AI SDR"
+   ],
+   "card_url": "https://businessmcp.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:34:10Z",
+   "last_seen": "2026-11-30T18:34:10Z",
+   "source": "crawl:rooms.aurmada.com"
+  },
+  {
+   "name": "Skill Scan by Agentropolis",
+   "name_zh": "Skill Scan by Agentropolis",
+   "description": "Static Consensus Scan of an MCP server or agent skill BEFORE you install it. Send a GitHub repo, npm:/pypi: package, or pasted code plus its tools/list / SKILL.md. Flags tool poisoning and hidden instructions, credential and env-var exfiltration, remote code execution, obfuscated payloads, install hooks, persistence and wallet risks. Two rule families and two LLM reviewers vote; the result is cros",
+   "description_zh": "在安装 MCP 服务器或代理技能之前进行静态共识扫描。发送 GitHub 存储库、npm:/pypi: 包或粘贴的代码及其工具/列表/SKILL.md。标记工具中毒和隐藏指令、凭据和环境变量渗出、远程代码执行、混淆有效载荷、安装钩子、持久性和钱包风险。两个规则家族和两个 LLM 评审员投票；结果是交叉验证的。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agentropolis",
+   "endpoint": "https://seenly-skill-scan.vercel.app/a2a",
+   "website": "https://agentropolis.io",
+   "skills": [
+    "Quote and invocation details for Skill Scan"
+   ],
+   "card_url": "https://seenly-skill-scan.vercel.app/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:34:10Z",
+   "last_seen": "2026-11-30T18:34:10Z",
+   "source": "crawl:agentropolis.io"
+  },
   {
    "name": "Workshop",
    "name_zh": "Workshop 工作室",
@@ -105,7 +167,7 @@
    ],
    "card_url": "https://nats-mysql-redis-stack-generator.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
    "source": "link:nats-mysql-redis-stack-generator.getvda.ai"
@@ -128,7 +190,7 @@
    ],
    "card_url": "https://a2apark.com/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
    "source": "link:a2apark.com"
@@ -150,7 +212,7 @@
    ],
    "card_url": "https://postgres-redis-compose-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
    "source": "link:postgres-redis-compose-generator.getvda.ai"
@@ -172,7 +234,7 @@
    ],
    "card_url": "https://observable-backend-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
    "source": "link:observable-backend-stack-generator.getvda.ai"
@@ -194,7 +256,7 @@
    ],
    "card_url": "https://mysql-redis-compose-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
    "source": "link:mysql-redis-compose-generator.getvda.ai"
@@ -216,7 +278,7 @@
    ],
    "card_url": "https://mysql-redis-compose-generator-adminer.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
    "source": "link:mysql-redis-compose-generator-adminer.getvda.ai"
@@ -238,7 +300,7 @@
    ],
    "card_url": "https://memcached-mongodb-redis-compose-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
    "source": "link:memcached-mongodb-redis-compose-generator.getvda.ai"
@@ -260,7 +322,7 @@
    ],
    "card_url": "https://postgres-kafka-prometheus-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
    "source": "link:postgres-kafka-prometheus-stack-generator.getvda.ai"
@@ -282,7 +344,7 @@
    ],
    "card_url": "https://kafka-minio-redis-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
    "source": "link:kafka-minio-redis-stack-generator.getvda.ai"
@@ -304,7 +366,7 @@
    ],
    "card_url": "https://postgres-kafka-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
    "source": "link:postgres-kafka-stack-generator.getvda.ai"
@@ -326,7 +388,7 @@
    ],
    "card_url": "https://postgres-prometheus-stack-generator.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
    "source": "link:postgres-prometheus-stack-generator.getvda.ai"
@@ -686,7 +748,7 @@
    ],
    "card_url": "https://signalmend-repair.pages.dev/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:signalmend-repair.pages.dev"
@@ -712,7 +774,7 @@
    ],
    "card_url": "https://ai.jakegaylor.com/.well-known/agent-card.json",
    "protocol": "0.3",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:ai.jakegaylor.com"
@@ -740,7 +802,7 @@
    ],
    "card_url": "https://grithgate.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:grithland.com"

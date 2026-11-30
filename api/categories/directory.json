@@ -4,8 +4,51 @@
   "zh": "目录与发现",
   "en": "Directories & Discovery"
  },
- "count": 99,
+ "count": 101,
  "cards": [
+  {
+   "name": "TELA Documentation",
+   "name_zh": "TELA 文档",
+   "description": "Read-only agent surface for TELA — the on-chain decentralized web platform on DERO. Covers TELA-DOC-1 and TELA-INDEX-1 specifications, TELA-CLI, app deployment, MODs, content rating, and the security model. Backed by a Markdown-mirrored docs corpus and the DERO MCP server.",
+   "description_zh": "TELA 的只读代理界面——DERO 上的链上去中心化网页平台。涵盖 TELA-DOC-1 和 TELA-INDEX-1 规范、TELA-CLI、应用部署、MODs、内容评级和安全模型。由 Markdown 镜像文档库和 DERO MCP 服务器支持。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "DERO Project",
+   "endpoint": "https://tela.derod.org",
+   "website": "https://derod.org",
+   "skills": [
+    "Build a TELA application",
+    "Use TELA-CLI",
+    "Understand TELA-MOD-1 extensions",
+    "Search and navigate TELA documentation"
+   ],
+   "card_url": "https://tela.derod.org/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:34:10Z",
+   "last_seen": "2026-11-30T18:34:10Z",
+   "source": "crawl:derod.org"
+  },
+  {
+   "name": "LobeHub",
+   "name_zh": "LobeHub",
+   "description": "Use LobeHub when users need persistent Agent teammates and Group collaboration with shared Context. The public HTTP surface on lobehub.com provides discovery metadata, docs, OG image rendering, and workflow submission helpers. Primary end-user API and OAuth flows are hosted on LobeHub Cloud (app.lobehub.com).",
+   "description_zh": "当用户需要持久代理队友和共享上下文的团队协作时使用 LobeHub。lobehub.com 上的公共 HTTP 界面提供发现元数据、文档、OG 图片渲染和工作流提交助手。主要终端用户 API 和 OAuth 流程托管在 LobeHub Cloud（app.lobehub.com）。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://lobehub.com",
+   "website": "https://lobehub.com",
+   "skills": [],
+   "card_url": "https://lobehub.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:34:10Z",
+   "last_seen": "2026-11-30T18:34:10Z",
+   "source": "crawl:boim.io"
+  },
   {
    "name": "Bursia Interoperability Gateway",
    "name_zh": "Bursia 互操作性网关（Bursia Interoperability Gateway）",
@@ -95,7 +138,7 @@
    ],
    "card_url": "https://viewsmeet.com/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
    "source": "link:viewsmeet.com"
@@ -374,7 +417,7 @@
    ],
    "card_url": "https://donuk-agent.donuk-kitap.workers.dev/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:donuk-agent.donuk-kitap.workers.dev"
@@ -402,7 +445,7 @@
    ],
    "card_url": "https://deusproof.com/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:deusproof.com"
@@ -424,7 +467,7 @@
    ],
    "card_url": "https://dant3.net/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:dant3.net"
@@ -1915,7 +1958,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T18:34:10Z",
    "source": "agentpeering.com"
   },
   {

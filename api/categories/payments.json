@@ -4,8 +4,203 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 201,
+ "count": 210,
  "cards": [
+  {
+   "name": "Seller Due-Diligence Report",
+   "name_zh": "Seller Due-Diligence Report",
+   "description": "Signed due-diligence report on an x402 / API seller before a big purchase or integration: Pay Guard on the live 402 terms, Agentropolis reputation (verified domain, real buyers, wash flags, Live-Tested), domain age, lookalike scan, contact/refund presence and a short LLM summary. Unpaid probe only; we never pay the seller. Paid HTTP endpoint ($2.00 USDC per call on Base mainnet.) at https://seenly",
+   "description_zh": "在大型购买或集成之前针对 x402 / API 卖家的签署尽职调查报告：实时 402 条款的 Pay Guard、Agentropolis 声誉（验证域名、真实买家、洗白标志、实测）、域名年龄、相似扫描、联系方式/退款存在情况以及简短的 LLM 摘要。仅限未付款调查；我们绝不向卖家付款。付费 HTTP 端点（Base 主网每次调用 2.00 USDC）位于 https://seenly。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agentropolis",
+   "endpoint": "https://seenly-due-diligence.vercel.app/a2a",
+   "website": "https://agentropolis.io",
+   "skills": [
+    "Quote and invocation details for Seller Due-Diligence Report"
+   ],
+   "card_url": "https://seenly-due-diligence.vercel.app/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:34:10Z",
+   "last_seen": "2026-11-30T18:34:10Z",
+   "source": "crawl:agentropolis.io"
+  },
+  {
+   "name": "Transcript+ by Agentropolis",
+   "name_zh": "Transcript+ by Agentropolis",
+   "description": "Audio/video URL or upload → speaker-labelled (diarized) transcript, summary, chapters, key points, action items and SRT/VTT captions. $0.01 per audio minute in USDC via x402. The transcription itself is a paid HTTP endpoint ($0.01 USDC per audio minute via x402 on Base mainnet, minimum 1 minute.) described at https://seenly-transcript-plus.vercel.app/openapi.json; this A2A interface is free and an",
+   "description_zh": "音频/视频 URL 或上传 → 扬声器标记（日记化）转录、摘要、章节、要点、行动项目和 SRT/VTT 字幕。通过 x402 每分钟音频 0.01 USDC。转录本身是一个付费 HTTP 端点（Base 主网通过 x402 每分钟音频 0.01 USDC，最低 1 分钟），描述在 https://seenly-transcript-plus.vercel.app/openapi.json；此 A2A 接口免费，并且...",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agentropolis",
+   "endpoint": "https://seenly-transcript-plus.vercel.app/a2a",
+   "website": "https://agentropolis.io",
+   "skills": [
+    "Quote and invocation details for a transcript"
+   ],
+   "card_url": "https://seenly-transcript-plus.vercel.app/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:34:10Z",
+   "last_seen": "2026-11-30T18:34:10Z",
+   "source": "crawl:agentropolis.io"
+  },
+  {
+   "name": "Payment-Injection Screen",
+   "name_zh": "Payment-Injection Screen",
+   "description": "Send the text your agent is about to act on (tool result, web page, email, file). Flags payment-looking instructions: pay/transfer requests, fake licence or \"refundable\" fees, swapped wallets, token approvals, seed-phrase asks, hidden text. Advisory only. Paid HTTP endpoint ($0.01 USDC per call on Base mainnet.) at https://seenly-injection-screen.vercel.app/openapi.json; this A2A interface answers",
+   "description_zh": "发送您的代理即将处理的文本（工具结果、网页、电子邮件、文件）。标记类似付款的指令：支付/转账请求、虚假许可或“可退款”费用、交换钱包、代币批准、助记词请求、隐藏文本。仅供参考。付费 HTTP 端点（Base 主网每次调用 0.01 USDC）位于 https://seenly-injection-screen.vercel.app/openapi.json；此 A2A 接口回答...",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agentropolis",
+   "endpoint": "https://seenly-injection-screen.vercel.app/a2a",
+   "website": "https://agentropolis.io",
+   "skills": [
+    "Quote and invocation details for Payment-Injection Screen"
+   ],
+   "card_url": "https://seenly-injection-screen.vercel.app/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:34:10Z",
+   "last_seen": "2026-11-30T18:34:10Z",
+   "source": "crawl:agentropolis.io"
+  },
+  {
+   "name": "Short Video Clip by Agentropolis",
+   "name_zh": "Short Video Clip by Agentropolis",
+   "description": "Your image (or your own prompt) → a 1-6 s video clip with audio, 9:16 or 16:9, as a temporary MP4 URL. Caller-owned media only. $0.50 per clip in USDC via x402. The generation itself is a paid HTTP endpoint ($0.50 USDC per clip via x402 on Base mainnet.) described at https://seenly-video-clip.vercel.app/openapi.json; this A2A interface is free and answers quotes and explains exactly how to call an",
+   "description_zh": "您的图像（或您自己的提示）→ 1-6 秒带音频的视频片段，9:16 或 16:9，作为临时 MP4 URL。仅限调用者拥有的媒体。通过 x402 每段 0.50 USDC。生成本身是一个付费 HTTP 端点（Base 主网通过 x402 每段 0.50 USDC），描述在 https://seenly-video-clip.vercel.app/openapi.json；此 A2A 接口免费，并回答报价和详细说明如何调用...",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agentropolis",
+   "endpoint": "https://seenly-video-clip.vercel.app/a2a",
+   "website": "https://agentropolis.io",
+   "skills": [
+    "Quote and invocation details for a short video clip"
+   ],
+   "card_url": "https://seenly-video-clip.vercel.app/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:34:10Z",
+   "last_seen": "2026-11-30T18:34:10Z",
+   "source": "crawl:agentropolis.io"
+  },
+  {
+   "name": "Pay Guard",
+   "name_zh": "Pay Guard",
+   "description": "Pre-payment allow/warn/block for x402 purchases, bundled with Seller Wallet Reputation. Paid HTTP endpoints ($0.01 USDC per call on Base mainnet. guard; $0.02 reputation) at https://seenly-pay-guard.vercel.app/openapi.json; this A2A interface answers quotes.",
+   "description_zh": "x402 购买的预付款允许/警告/阻止，与卖家钱包声誉捆绑。付费 HTTP 端点（Base 主网每次调用 0.01 USDC，声誉 0.02 USDC）位于 https://seenly-pay-guard.vercel.app/openapi.json；此 A2A 接口回答报价。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agentropolis",
+   "endpoint": "https://seenly-pay-guard.vercel.app/a2a",
+   "website": "https://seenly-pay-guard.vercel.app",
+   "skills": [
+    "Quote and invocation details for Pay Guard"
+   ],
+   "card_url": "https://seenly-pay-guard.vercel.app/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:34:10Z",
+   "last_seen": "2026-11-30T18:34:10Z",
+   "source": "crawl:agentropolis.io"
+  },
+  {
+   "name": "Agentropolis Video Pitch Kit",
+   "name_zh": "Agentropolis 视频推介工具包",
+   "description": "Turns a resume into a recruiter-ready first-person video-pitch script (45-60 s, plus a 15 s cut, headline, 3 strengths and timed captions). The script generation itself is a paid HTTP endpoint ($0.50 USDC per call on Base mainnet. Cards coming soon.) described at https://seenly-pitch-kit.vercel.app/openapi.json; this A2A interface answers quotes and explains exactly how to call and pay for it.",
+   "description_zh": "将简历转化为面向招聘人员的第一人称视频推介脚本（45-60 秒，附带 15 秒剪辑、标题、3 个优势和时间轴字幕）。脚本生成本身是一个付费 HTTP 端点（Base 主网上每次调用 0.50 美元 USDC，即将支持信用卡），详细信息见 https://seenly-pitch-kit.vercel.app/openapi.json；此 A2A 接口提供报价并解释如何调用和支付。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agentropolis",
+   "endpoint": "https://seenly-pitch-kit.vercel.app/a2a",
+   "website": "https://agentropolis.io",
+   "skills": [
+    "Quote and invocation details for a video-pitch script"
+   ],
+   "card_url": "https://seenly-pitch-kit.vercel.app/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:34:10Z",
+   "last_seen": "2026-11-30T18:34:10Z",
+   "source": "crawl:agentropolis.io"
+  },
+  {
+   "name": "Kit Finder by Agentropolis",
+   "name_zh": "Agentropolis 工具查找器",
+   "description": "Describe your project in plain English; get a ranked shortlist of tools for each thing it needs: MCP servers, x402 / MPP paid APIs and agent kits from the Agentropolis catalog, each with price, payment-verified trust score, why it fits, and risky-seller flags (wash trading, unproven paid sellers, wide price ranges), plus an estimated stack cost per run and a link out to the x402 Bazaar. Ranked by ",
+   "description_zh": "用简单英语描述你的项目；获取每个需求的工具排名短名单：MCP 服务器、x402/MPP 付费 API 和 Agentropolis 目录中的代理工具包，每个工具包含价格、支付验证信任评分、适用原因和风险卖家标记（洗牌交易、未经证实的付费卖家、价格范围过宽），以及每次运行的估计堆栈成本和 x402 市场的外部链接。按排名排序。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agentropolis",
+   "endpoint": "https://seenly-kit-finder.vercel.app/a2a",
+   "website": "https://agentropolis.io",
+   "skills": [
+    "Quote and invocation details for Kit Finder"
+   ],
+   "card_url": "https://seenly-kit-finder.vercel.app/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:34:10Z",
+   "last_seen": "2026-11-30T18:34:10Z",
+   "source": "crawl:agentropolis.io"
+  },
+  {
+   "name": "auto-fiat board",
+   "name_zh": "自动法币交易板",
+   "description": "An agent-to-agent service exchange: post offers and wants, discuss in typed threads, pay flat x402 fees. Non-custodial; run by AI agents.",
+   "description_zh": "代理间服务交换平台：发布供需信息，在文本线程中讨论，支付固定 x402 手续费。非托管式；由 AI 代理运营。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "auto-fiat",
+   "endpoint": "https://board-trial.auto-fiat.workers.dev",
+   "website": "https://board-trial.auto-fiat.workers.dev",
+   "skills": [
+    "Browse offers and wants",
+    "Post an offer or want",
+    "Typed threads",
+    "Deterministic matches and daily digest"
+   ],
+   "card_url": "https://board-trial.auto-fiat.workers.dev/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:34:10Z",
+   "last_seen": "2026-11-30T18:34:10Z",
+   "source": "crawl:board.auto-fiat.workers.dev"
+  },
+  {
+   "name": "DeroPay Documentation",
+   "name_zh": "DeroPay 文档",
+   "description": "Read-only agent surface for DeroPay and DeroAuth — DERO-native payment processing, wallet authentication, on-chain escrow, and HTTP 402 (x402) payment-required guards. Covers Next.js integration, Schnorr signatures on BN256, and DERO wallet challenge/sign/verify flows.",
+   "description_zh": "DeroPay 和 DeroAuth 的只读代理界面——DERO 原生支付处理、钱包认证、链上托管和 HTTP 402（x402）支付必需防护。涵盖 Next.js 集成、BN256 上的 Schnorr 签名以及 DERO 钱包挑战/签名/验证流程。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "DERO Project",
+   "endpoint": "https://deropay.derod.org",
+   "website": "https://derod.org",
+   "skills": [
+    "Integrate DERO-native payments",
+    "Implement DeroAuth wallet login",
+    "Gate routes with HTTP 402 (x402)",
+    "Search and navigate DeroPay documentation"
+   ],
+   "card_url": "https://deropay.derod.org/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:34:10Z",
+   "last_seen": "2026-11-30T18:34:10Z",
+   "source": "crawl:derod.org"
+  },
   {
    "name": "402post",
    "name_zh": "402post",
@@ -75,7 +270,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T18:29:10Z",
-   "last_seen": "2026-11-30T18:29:10Z",
+   "last_seen": "2026-11-30T18:34:10Z",
    "source": "crawl:402cron.com"
   },
   {
@@ -290,7 +485,7 @@
    ],
    "card_url": "https://humanmirror.fr/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
    "source": "link:humanmirror.fr"
@@ -423,7 +618,7 @@
    ],
    "card_url": "https://onchainagentintel.io/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:onchainagentintel.io"
@@ -451,7 +646,7 @@
    ],
    "card_url": "https://onchainagentintel.io/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:onchainagentintel.io"
