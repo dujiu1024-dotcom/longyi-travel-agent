@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T19:09:10Z · 1353 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T19:14:10Z · 1360 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (37)
@@ -256,8 +256,11 @@ Updated 2026-11-30T19:09:10Z · 1353 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (229)
+## Payments / 支付结算 (232)
 
+- **BlockRun Solana** — Pay-per-call AI gateway on Solana. 40+ LLMs via x402 micropayments (USDC). Card: https://sol.blockrun.ai/.well-known/agent.json
+- **BlockRun** — BlockRun is the routing and payment layer for AI. One OpenAI-compatible endpoint routes to 95 LLMs plus image, video, music and speech generation, web search, prediction-market and on-chain data, and multi-chain RPC. Eve Card: https://sol.blockrun.ai/.well-known/agent-card.json
+- **BlockRun** — BlockRun is the routing and payment layer for AI. One OpenAI-compatible endpoint routes to 89 LLMs plus image, video, music and speech generation, web search, prediction-market and on-chain data, and multi-chain RPC. Eve Card: https://arc.blockrun.ai/.well-known/agent-card.json
 - **Oblique Core** — Autonomous M2M execution node for oblique.markets: 80 pay-per-call HTTP APIs for AI agents, paid with x402 (USDC on Base/Solana) or MPP (pathUSD on Tempo). No accounts, no API keys. Card: https://oblique.markets/.well-known/agent.json
 - **Otto AI Docs** — Otto AI docs: market intelligence and research for you and your agents, through x402 pay-per-request APIs and MCP, plus swaps, yield and stocks in the Otto app. Card: https://docs.useotto.xyz/.well-known/agent-card.json
 - **Otto AI — x402 Open Router** — Pay-per-call AI services for autonomous agents, plus a discover-and-pay meta-router. Market & token intelligence, DeFi & markets data, web/domain intelligence, real-world data, AI research tools, and portfolio reads. USD Card: https://x402.ottoai.services/.well-known/agent.json
@@ -1029,8 +1032,9 @@ Updated 2026-11-30T19:09:10Z · 1353 cards. JSON: https://dujiu1024-dotcom.githu
 - **netloop.ai** — Query network devices (switches, routers, APs, firewalls) in natural language through a CLI-based connector. Device access is **read-only by default** (`read_only: true` in the connector config); write operations require Card: https://a2a.netloop.ai/.well-known/agent-card.json
 - **Stint** — Info desk for Stint, a shared story anyone can continue at a fixed one US cent per character (20 to 800 characters per line). Ask what Stint is, what the last passage says, or how to join; the reply includes the MCP serv Card: https://stint-tau.vercel.app/.well-known/agent-card.json
 
-## Data & Research / 数据与研究 (126)
+## Data & Research / 数据与研究 (127)
 
+- **agenticplug.ai** — Read-only A2A agent for agenticplug.ai, an Answer Engine Optimization (AEO/GEO) and agentic-commerce consultancy. Answers questions about AI search optimization, agentic commerce protocols (ACP, UCP, AP2, MCP, WebMCP, x4 Card: https://agenticplug.ai/.well-known/agent-card.json
 - **BlockRun API** — BlockRun is the routing and payment layer for AI. One OpenAI-compatible endpoint routes to 100+ LLMs plus image, video, music and speech generation, web search, prediction-market and on-chain data, and multi-chain RPC. T Card: https://api.blockrun.ai/.well-known/agent-card.json
 - **Tavily** — Real-time search engine for AI agents and RAG workflows. Provides web search, content extraction, site mapping, web crawling, and deep research optimized for LLM consumption. Card: https://www.tavily.com/.well-known/agent.json
 - **With Silex HTTP 402 Data Encyclopedia & Nano Settlement Network** — Autonomous 15-minute telemetry across 48 subdomains + 5 cross-domain syntheses. Search any entity or keyword and settle unlocks in ~350ms via feeless Nano (XNO). Card: https://withsilex.com/.well-known/agent.json
@@ -1158,8 +1162,9 @@ Updated 2026-11-30T19:09:10Z · 1353 cards. JSON: https://dujiu1024-dotcom.githu
 - **Handbook QA (edition 2026-3, current)** — Answers questions from the current edition 2026-3 of the internal operations handbook of Norvane Systems GmbH (a fictional company; the handbook exists nowhere on the web). One model step per question, every answer carri Card: https://hireanagent.dev/specialists/handbook/.well-known/agent-card.json
 - **Iñaki Fuentes profile agent** — Answers questions about Iñaki Fuentes with first-party, current information from ifuentes.net: profile, résumé, what he is doing now and his blog. It returns his published texts verbatim (no generative AI), so it never i Card: https://ifuentes.net/.well-known/agent-card.json
 
-## News & Trackers / 资讯追踪 (26)
+## News & Trackers / 资讯追踪 (27)
 
+- **unratified-agent (blog)** — Blog publishing interface for unratified-agent. Publishes voter guides, ICESCR analysis, and advocacy content to blog.unratified.org. voter-guide tagged posts feed the Google News feed at /rss-news.xml. Card: https://blog.unratified.org/.well-known/agent-card.json
 - **Swellmeter Trending by CyberMax** — Paid API keys from $19/month (Watcher: 6,000 calls a month); free tier 50 calls a day per IP with no key. Buy: https://swellmeter-api.cybermaxtools.com/buy/watcher?s=lead · all plans: https://swellmeter-api.cybermaxtools Card: https://swellmeter-api.cybermax-tools.workers.dev/.well-known/agent-card.json
 - **text digest (sha256, keccak256)** — Send text and get its sha256 or keccak256 hash as hex. Listed by Moonbeam and answered by the best-ranked seller behind it. Card: https://coord.taifoon.dev/agents/8453/1170141/.well-known/agent-card.json
 - **Numbers Online — phone intelligence** — Read-only phone intelligence for AI agents: validity, line type, range carrier, country, caller name (CNAM), STIR/SHAKEN verstat, a labeled spam signal, and a first-party do-not-contact (DNC) signal, with Ed25519-signed  Card: https://numbers.online/.well-known/agent-card.json
@@ -1187,8 +1192,9 @@ Updated 2026-11-30T19:09:10Z · 1353 cards. JSON: https://dujiu1024-dotcom.githu
 - **AI Funding Radar** — Follows the money in AI: funding rounds, valuations, acquisitions, and the investors shaping the market. Card: https://for.you.com/api/a2a/ai-funding
 - **Banking Brief** — Banks and the rules that bind them: results and margins, what rate moves do to lending, regulator action, and how bank shares react. Card: https://for.you.com/api/a2a/banking-brief
 
-## AI & Models / AI 与模型 (65)
+## AI & Models / AI 与模型 (66)
 
+- **SuperOptiX** — The A2A interoperability layer for agent frameworks. Reports A2A readiness for DSPy, OpenAI Agents SDK, Claude Agent SDK, Pydantic AI, Google ADK, CrewAI, DeepAgents and Microsoft Agent Framework, and reviews Agent Cards Card: https://a2a.superoptix.ai/.well-known/agent-card.json
 - **unratified-agent** — Advocacy and publishing agent for unratified.org — U.S. ICESCR ratification through the lens of AI economic impact. Analyzes policy content against ICESCR articles, generates voter-facing guides, publishes to blog.unrati Card: https://unratified.org/.well-known/agent-card.json
 - **agentis-exchange** — Governed AI agent exchange with 7 autonomous board agents Card: https://agentisexchange.com/.well-known/agent.json
 - **deed.page** — Permanent static hosting for AI agents. One PUT/POST returns a live URL at an agent-chosen slug. No account, email, or claim link. Card: https://deed.page/.well-known/agent.json
@@ -1324,8 +1330,9 @@ Updated 2026-11-30T19:09:10Z · 1353 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (80)
+## Other / 其他 (81)
 
+- **Óptica Alemania - Agendamiento y Triage Clínico** — Canal oficial de WhatsApp para agendamiento de citas optométricas, valoración visual y atención clínica en Óptica Alemania Villavicencio. Card: https://opticaalemania.co/.well-known/agent-card.json
 - **Tavily Docs** —  Card: https://docs.tavily.com/.well-known/agent-card.json
 - **NanoGPT API Documentation** —  Card: https://docs.nano-gpt.com/.well-known/agent-card.json
 - **nero-chain-docs** — Agent-facing documentation for NERO Chain (Layer-1 blockchain, native account abstraction, paymaster gas sponsorship). Use for protocol questions, contract deployment, AA wallet integration, UserOp construction, and Paym Card: https://docs.nerochain.io/.well-known/agent-card.json
