@@ -4,7 +4,7 @@
   "zh": "其他",
   "en": "Other"
  },
- "count": 40,
+ "count": 41,
  "cards": [
   {
    "name": "arifOS",
@@ -101,7 +101,7 @@
    ],
    "card_url": "https://canfly.ai/api/agents/corsoai10puntate/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -128,7 +128,7 @@
    ],
    "card_url": "https://mirror.fashionbyu.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -262,6 +262,27 @@
     "Claim"
    ],
    "card_url": "https://cursex.tech/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Yumi CIDR Set Difference",
+   "name_zh": "Yumi CIDR 集合差集",
+   "description": "An anonymous A2A 1.0 JSON-RPC agent for bounded mathematical differences between public, non-secret IPv4 or IPv6 CIDR sets.",
+   "description_zh": "一个匿名的 A2A 1.0 JSON-RPC 代理，用于计算公共、非密钥 IPv4 或 IPv6 CIDR 集合之间的有界数学差集。",
+   "category": "other",
+   "country": null,
+   "country_basis": null,
+   "provider": "noqt",
+   "endpoint": "https://noqt.no-qt.chatgpt.site/api/yumi/a2a",
+   "website": "https://noqt.no-qt.chatgpt.site",
+   "skills": [
+    "CIDR set difference"
+   ],
+   "card_url": "https://noqt.no-qt.chatgpt.site/.well-known/agent-card.json",
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T22:01:18Z",

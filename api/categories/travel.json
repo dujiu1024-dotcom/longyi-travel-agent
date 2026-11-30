@@ -4,8 +4,32 @@
   "zh": "旅行与生活",
   "en": "Travel & Life"
  },
- "count": 25,
+ "count": 27,
  "cards": [
+  {
+   "name": "RealtyData API — US & Canada Real Estate MLS, Valuation, Rent & Agent Data",
+   "name_zh": "RealtyData API — 美国与加拿大房地产 MLS、估值、租金与经纪人数据",
+   "description": "Real-time US & Canada MLS for-sale and rental listings, multi-AVM property valuations, 37-photo comps, Redfin parcels, rent & gross cap-rate underwriting, and verified Realtor directories. Includes 3,000 Free Credits ($0.30) on sign-up (no card required), PAYG from $0.20/1K ($0.08/1K volume), or zero-signup Base Mainnet (eip155:8453) USDC x402 pay-per-call at $0.002/call ($0.00 settled on empty re",
+   "description_zh": "实时获取美国与加拿大 MLS 在售和租赁房源、多 AVM 物业估值、37 张对比照片、Redfin 地块、租金与总资本化率承保，以及验证经纪人目录。注册即得 3,000 免费积分（价值 0.30 美元，无需信用卡），按量付费从 0.20 美元/1K（0.08 美元/1K 大量），或零注册 Base Mainnet（eip155:8453）USDC x402 按次付费（0.002 美元/次，空调用结算 0.00 美元）。",
+   "category": "travel",
+   "country": null,
+   "country_basis": null,
+   "provider": "RealtyData API",
+   "endpoint": "https://realtydataapi.com",
+   "website": "https://realtydataapi.com",
+   "skills": [
+    "Search US & Canada MLS For-Sale & Rental Listings",
+    "Property Valuation (AVM), 37-Photo Comps & Tax History Dossier",
+    "Redfin Parcel Records, County APN, HOA & Condo Building Data",
+    "Real Estate Location Autocomplete & Verified Realtor Directory"
+   ],
+   "card_url": "https://realtydataapi.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:"
+  },
   {
    "name": "Agent Bench Travel Merchant",
    "name_zh": "Agent Bench Travel Merchant（Agent Bench 旅行商家）",
@@ -23,7 +47,7 @@
    ],
    "card_url": "https://travel.agenthaven.dev/.well-known/agent-card.json",
    "protocol": "0.3",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -50,7 +74,7 @@
    ],
    "card_url": "https://fachada.chelsea-hermes.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -105,6 +129,28 @@
    "exchange": "pending",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Deed Atlas by CyberMax",
+   "name_zh": "CyberMax 地契地图",
+   "description": "Deed Atlas lists US government land, tax-sale and seller-posted property deals. The read API returns moderated seller listings, filterable by state, kind and deal type. Free, no key. Information only, not legal, tax or investment advice.",
+   "description_zh": "地契地图列出了美国政府土地、税收拍卖和卖家发布的房产交易。读取 API 返回审核后的卖家列表，可按州、类型和交易类型过滤。免费，无需密钥。仅供参考，不构成法律、税务或投资建议。",
+   "category": "travel",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "CyberMax",
+   "endpoint": "https://deedatlas.cybermaxtools.com",
+   "website": "https://cybermaxtools.com",
+   "skills": [
+    "List property listings",
+    "Get one listing"
+   ],
+   "card_url": "https://deedatlas.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
   },
   {

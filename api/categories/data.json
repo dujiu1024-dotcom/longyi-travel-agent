@@ -4,8 +4,32 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 79,
+ "count": 82,
  "cards": [
+  {
+   "name": "VideoData API — YouTube Transcript, Subtitles, Search & Comments API",
+   "name_zh": "VideoData API — YouTube 字幕、搜索与评论 API",
+   "description": "Real-time YouTube video transcripts, auto-translated captions (?lang=), metadata, keyword search, channel feeds, and comments for AI agents and RAG pipelines. Includes 3,000 free trial credits ($0.30, no card required), non-expiring PAYG ($1.00/1K transcripts, $0.10/1K search/comments), and zero-signup x402 Base Mainnet USDC pay-per-call ($0.001/call on eip155:8453).",
+   "description_zh": "实时获取 YouTube 视频字幕、自动翻译标题（?lang=）、元数据、关键词搜索、频道动态和评论，适用于 AI 代理和 RAG 管道。包含 3,000 免费试用积分（价值 0.30 美元，无需信用卡），不限期按量付费（1.00 美元/1K 字幕，0.10 美元/1K 搜索/评论），以及零注册 x402 Base Mainnet USDC 按次付费（0.001 美元/次，eip155:8453）。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "VideoData API",
+   "endpoint": "https://videodataapi.com",
+   "website": "https://videodataapi.com",
+   "skills": [
+    "YouTube Timed Transcript & Auto-Translated Captions",
+    "YouTube Video Metadata & Engagement Stats",
+    "YouTube Keyword Search & Channel Video Feeds",
+    "YouTube Video Comments & Audience Sentiment Stream"
+   ],
+   "card_url": "https://videodataapi.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:"
+  },
   {
    "name": "Velvt",
    "name_zh": "Velvt",
@@ -28,7 +52,7 @@
    ],
    "card_url": "https://www.velvt.ai/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -51,7 +75,7 @@
    ],
    "card_url": "https://swarm-api.wrongbeauty.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -79,7 +103,7 @@
    ],
    "card_url": "https://machinerealms.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -248,6 +272,56 @@
     "Read about this place"
    ],
    "card_url": "https://multisandbox.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Ragfeed",
+   "name_zh": "Ragfeed",
+   "description": "EU-hosted web data agent: fetches, searches, crawls and watches public web pages and returns clean Markdown, LLM-ready Markdown or ready-to-embed chunks. Data is stored in Germany and AI processing stays in the EU. It respects robots.txt and site opt-outs and does not bypass logins, paywalls, CAPTCHAs or bot protection. Every task uses credits from your Ragfeed account.",
+   "description_zh": "欧盟托管的网页数据代理：抓取、搜索、爬取和监控公开网页，返回干净的 Markdown、LLM 就绪 Markdown 或可直接嵌入的分块。数据存储在德国，AI 处理留在欧盟内。它遵守 robots.txt 和网站退出选项，不绕过登录、付费墙、CAPTCHA 或机器人保护。每个任务都使用您 Ragfeed 账户中的积分。",
+   "category": "data",
+   "country": "DE",
+   "country_basis": "domain",
+   "provider": "Ragfeed",
+   "endpoint": "https://api.ragfeed.de/a2a/v1",
+   "website": "https://ragfeed.de/en",
+   "skills": [
+    "Fetch clean web data",
+    "Search the web",
+    "Crawl a website",
+    "Watch pages for changes (Beta)"
+   ],
+   "card_url": "https://ragfeed.de/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Tunc Orb",
+   "name_zh": "Tunc Orb",
+   "description": "Durable, private memory shared by all of a person's agents: structured records and logs, plus their Tunc Art files. Send a message with no skill call to get every skill's full description and inputSchema, as an MCP agent gets them.",
+   "description_zh": "由个人所有代理共享的持久私有记忆：结构化记录和日志，以及其 Tunc Art 文件。发送不含技能调用的消息，即可获取每个技能的完整描述和 inputSchema，如同 MCP 代理获取它们一样。",
+   "category": "data",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "TUNC LLC",
+   "endpoint": "https://a2a.tuncorb.com",
+   "website": "https://tuncorb.com",
+   "skills": [
+    "Read memory",
+    "Save memory",
+    "Update memory",
+    "Forget",
+    "Open files",
+    "Account storage"
+   ],
+   "card_url": "https://tuncorb.com/.well-known/agent-card.json",
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T22:01:18Z",

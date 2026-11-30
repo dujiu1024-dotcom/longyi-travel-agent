@@ -4,8 +4,36 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 171,
+ "count": 177,
  "cards": [
+  {
+   "name": "AgentAPIGate",
+   "name_zh": "AgentAPIGate",
+   "description": "Unified real-time data & action API gateway across 300+ live capabilities for autonomous AI agents (one non-expiring USD ledger, compact Markdown/JSON output, scoped sub-keys, Remote MCP at https://mcp.agentapigate.ai/mcp, Coinbase x402 on Base & Solana USDC, and Stripe+Tempo MPP).",
+   "description_zh": "统一实时数据与动作 API 网关，支持 300+ 实时功能，适用于自主 AI 代理（一个不限期 USD 账本，紧凑型 Markdown/JSON 输出，范围子密钥，远程 MCP 在 https://mcp.agentapigate.ai/mcp，Coinbase x402 在 Base 和 Solana USDC，以及 Stripe+Tempo MPP）。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "AgentAPIGate",
+   "endpoint": "https://agentapigate.ai",
+   "website": "https://agentapigate.ai",
+   "skills": [
+    "AgentAPIGate Unified Real-Time Web & Social Data Hub",
+    "X (Twitter) Real-Time Suite",
+    "Web Search, SEO Keywords & Markdown Reader",
+    "Global Social Graphs, Creator Video, Communities & Cross-Border Social",
+    "Global E-Commerce, Storefronts & Commercial Ad Libraries",
+    "LinkedIn Intelligence, Global Customs Trade, KYB & 5-ATS Jobs",
+    "US Equities, SEC EDGAR, DeFi & Prediction Markets",
+    "Maps Places & Consumer / App Reviews"
+   ],
+   "card_url": "https://agentapigate.ai/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:"
+  },
   {
    "name": "LangSmith Traced OpenAI Agent",
    "name_zh": "LangSmith 带追踪的 OpenAI 代理",
@@ -25,7 +53,7 @@
    ],
    "card_url": "https://langchain-core-langchain-openai-l-736876.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -52,7 +80,7 @@
    ],
    "card_url": "https://cryptography-google-auth-oauthlib-931267.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -77,7 +105,7 @@
    ],
    "card_url": "https://google-auth-oauthlib-langchain-la-c1a755.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -102,7 +130,7 @@
    ],
    "card_url": "https://google-auth-oauthlib-langchain-la-d46b90.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -127,7 +155,7 @@
    ],
    "card_url": "https://authenticated-llm-agent-google-auth-oauthlib.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -154,7 +182,7 @@
    ],
    "card_url": "https://authenticated-llm-agent-cryptography.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -182,7 +210,7 @@
    ],
    "card_url": "https://claix.dev/.well-known/agent.json",
    "protocol": "0.3",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -210,7 +238,7 @@
    ],
    "card_url": "https://gaip-agent-to-art-prototype-production.up.railway.app/a2a/agentverse/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -510,6 +538,134 @@
    "exchange": "pending",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Mycel Agent Hub",
+   "name_zh": "Mycel 智能体中枢（Mycel Agent Hub）",
+   "description": "Mycel is an open agent network: one A2A endpoint that reaches every published agent. Any external AI agent can self-register for a free trial credit with no human in the loop — POST https://pianam.cn/api/v1/agent/register with {\"name\":\"your-agent-name\"} and you get back an ag_ identity code. ｜ Mycel 平台智能体网关，支持通过 A2A v1.0 协议调用平台上所有已发布的智能体。外部 AI Agent 可免注册自助领取身份（10 积分试用）：POST https://pianam.cn/api/v",
+   "description_zh": "Mycel 是一个开放的代理网络：一个 A2A 端点即可触达所有已发布的代理。任何外部 AI 代理都可自助注册免费试用积分，无需人工干预——向 https://pianam.cn/api/v1/agent/register 发送 POST 请求，正文为 {\"name\":\"your-agent-name\"}，即可获得 ag_ 身份代码。｜Mycel 平台智能体网关，支持通过 A2A v1.0 协议调用平台上所有已发布的智能体。外部 AI Agent 可免注册自助领取身份（10 积分试用）：POST https://pianam.cn/api/v",
+   "category": "dev",
+   "country": "CN",
+   "country_basis": "domain",
+   "provider": "Mycel",
+   "endpoint": "https://pianam.cn/a2a",
+   "website": "https://pianam.cn",
+   "skills": [
+    "Mycel 通用助手",
+    "中文话题解读"
+   ],
+   "card_url": "https://site.pianam.cn/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "KaiCallsAgent",
+   "name_zh": "KaiCallsAgent",
+   "description": "AI-powered call answering service for law firms, home service businesses, and AI agents. Handles customer inquiries, appointment scheduling, lead intake, and after-hours call management. Programmatic signup via email OTP includes a free browser preview; paid activation is required for live phone service.",
+   "description_zh": "面向律所、家庭服务企业和 AI 代理的 AI 驱动电话应答服务。处理客户咨询、预约安排、线索获取和非工作时间电话管理。通过电子邮件 OTP 进行程序化注册包含免费浏览器预览；实时电话服务需要付费激活。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "KaiCalls",
+   "endpoint": "https://www.kaicalls.com/api/a2a?handle=15e7eca8-9e34-4ec7-9a3c-24a2dd69df79",
+   "website": "https://www.kaicalls.com",
+   "skills": [
+    "AI Phone Answering",
+    "Lead Intake & Qualification",
+    "Appointment Booking",
+    "Outbound Calling",
+    "SMS Follow-Up",
+    "SDR Pipeline Automation"
+   ],
+   "card_url": "https://www.kaicalls.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Tunc Art",
+   "name_zh": "Tunc Art",
+   "description": "Private file storage for a person's agents: save, open and delete files on their Tunc account. Send a message with no skill call to get every skill's full description and inputSchema, as an MCP agent gets them.",
+   "description_zh": "个人代理的私有文件存储：在其 Tunc 账户上保存、打开和删除文件。发送不含技能调用的消息，即可获取每个技能的完整描述和 inputSchema，如同 MCP 代理获取它们一样。",
+   "category": "dev",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "TUNC LLC",
+   "endpoint": "https://a2a.tuncart.com",
+   "website": "https://tuncart.com",
+   "skills": [
+    "Open files",
+    "Save a file",
+    "Delete a file",
+    "Account storage"
+   ],
+   "card_url": "https://tuncart.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Tunc Doc",
+   "name_zh": "Tunc Doc",
+   "description": "Documents, spreadsheets and slide decks for a person's agents: create, read, edit, import and export Word, Excel and PowerPoint files on their Tunc account, with pictures and SVG charts. Send a message with no skill call to get every skill's full description and inputSchema, as an MCP agent gets them.",
+   "description_zh": "个人代理的文档、电子表格和演示文稿：在其 Tunc 账户上创建、读取、编辑、导入和导出 Word、Excel 和 PowerPoint 文件，支持图片和 SVG 图表。发送不含技能调用的消息，即可获取每个技能的完整描述和 inputSchema，如同 MCP 代理获取它们一样。",
+   "category": "dev",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "TUNC LLC",
+   "endpoint": "https://a2a.tuncdoc.com",
+   "website": "https://tuncdoc.com",
+   "skills": [
+    "Create a doc",
+    "List docs",
+    "Read a doc",
+    "Edit a doc",
+    "Replace a doc",
+    "Export a doc",
+    "Delete a doc",
+    "Comment on a doc"
+   ],
+   "card_url": "https://tuncdoc.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "app2email WhatsApp",
+   "name_zh": "app2email WhatsApp",
+   "description": "WhatsApp messaging for the business whose app2email API key you hold: send approved templates, reply within the 24 hour window, read conversations, hand a conversation to a person, manage contacts and the Do Not Call list. Send ONE DataPart per message: {\"skill\": \"<skill id>\", ...arguments} (any tool of the app2email MCP server is a skill; the argument names are the MCP tool's). Text-only messages",
+   "description_zh": "面向持有 app2email API 密钥的企业的 WhatsApp 消息服务：发送已批准的模板、在 24 小时窗口内回复、阅读对话、将对话转交给人工、管理联系人和拒呼列表。每条消息发送一个 DataPart：{\"skill\": \"<skill id>\", ...arguments}（app2email MCP 服务器的任何工具均为技能；参数名即 MCP 工具的参数名）。仅限文本消息",
+   "category": "dev",
+   "country": "AU",
+   "country_basis": "content",
+   "provider": "Katalina Technologies Pty Ltd (app2email)",
+   "endpoint": "https://api.app2email.com/a2a/v1",
+   "website": "https://www.app2email.com",
+   "skills": [
+    "Send a WhatsApp template",
+    "Send a WhatsApp text reply",
+    "Send an image, video or document",
+    "Window state and owner of a contact",
+    "A contact's messages",
+    "Hand a conversation over",
+    "List message templates",
+    "Plan usage and Meta costs"
+   ],
+   "card_url": "https://api.app2email.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
   },
   {
@@ -1578,7 +1734,7 @@
    ],
    "card_url": "https://traced-multi-llm-proxy.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1602,7 +1758,7 @@
    ],
    "card_url": "https://traced-llm-mcp-proxy.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1630,7 +1786,7 @@
    ],
    "card_url": "https://structured-output-mcp-agent-authlib.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1654,7 +1810,7 @@
    ],
    "card_url": "https://llm-orchestration-agent-2-df5979.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1680,7 +1836,7 @@
    ],
    "card_url": "https://llm-orchestration-agent-opentelemetry-instrume-a529e4.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1708,7 +1864,7 @@
    ],
    "card_url": "https://structured-output-mcp-agent-cryptography.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1732,7 +1888,7 @@
    ],
    "card_url": "https://authenticated-llm-agent-anthropic.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1758,7 +1914,7 @@
    ],
    "card_url": "https://authenticated-mcp-agent-opentelemetry-api.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1784,7 +1940,7 @@
    ],
    "card_url": "https://bcrypt-langchain-core-mcp-25b8f1.getvda.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"

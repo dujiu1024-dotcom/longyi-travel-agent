@@ -4,8 +4,31 @@
   "zh": "实用工具",
   "en": "Utilities"
  },
- "count": 10,
+ "count": 11,
  "cards": [
+  {
+   "name": "Ground Truth Worldwide",
+   "name_zh": "Ground Truth Worldwide（全球地面真相）",
+   "description": "Cited, time-stamped public facts for anywhere on Earth for agents: weather, river levels, floods, earthquakes, disasters, air quality, US weather alerts. Every answer has source link, age, stale flag and confidence.",
+   "description_zh": "面向代理的地球上任何地点的有引用、带时间戳的公开事实：天气、河流水位、洪水、地震、灾害、空气质量、美国天气警报。每个答案都带有来源链接、时效、过期标志和置信度。",
+   "category": "tools",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "LLPRO LLC",
+   "endpoint": "https://gt.llpro.ai/v1/ask",
+   "website": "https://gt.llpro.ai",
+   "skills": [
+    "Ask a public fact",
+    "Send feedback",
+    "Stuck? Start here"
+   ],
+   "card_url": "https://gt.llpro.ai/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
   {
    "name": "RagSphere",
    "name_zh": "RagSphere",
