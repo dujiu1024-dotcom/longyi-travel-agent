@@ -63,7 +63,8 @@ def hello(endpoint):
 def main():
     db = json.load(open(DB)) if os.path.exists(DB) else {"cards": []}
     have = {c["card_url"]: c for c in db.get("cards", [])}
-    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    import datetime
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     new = hellos = 0
     seen = set()
     for source, url, check in discover():
