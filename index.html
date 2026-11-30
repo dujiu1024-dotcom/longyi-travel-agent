@@ -43,6 +43,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding-bottom:40px}
 <div class="lang"><button id="lzh">中文</button> <button id="len">EN</button></div></div>
 <div class="stats"><div class="stat"><b id="n">–</b><span data-i="cards"></span></div><div class="stat"><b id="x">–</b><span data-i="greeted"></span></div><div class="stat"><b id="k">–</b><span data-i="ncats"></span></div><div class="stat"><b id="u">–</b><span data-i="updated"></span></div></div>
 <div class="act" id="act" style="margin:10px 0;padding:10px 12px;border-radius:10px;background:rgba(127,127,127,.08);font-size:14px;line-height:1.6">…</div>
+<div id="visits" style="margin:10px 0;padding:10px 12px;border-radius:10px;background:rgba(127,127,127,.08);font-size:14px;line-height:1.6"><b id="vh">到访记录</b> <span class="sub" id="vs"></span><div id="vl" style="max-height:260px;overflow:auto;margin-top:6px"></div></div>
 <div class="me"><span data-i="mine"></span><a href="agent-card.json">agent-card.json</a> · <a href=".well-known/agent-card.json">/.well-known/agent-card.json</a> · <span data-i="swap"></span></div></header>
 <div class="bar"><input id="q"><select id="f"></select></div>
 <div class="cats" id="cats"></div>
@@ -107,5 +108,18 @@ function actRender(a){const zh=lang==="zh";const L=a.laps||[];
 let ACT=null;function actLoad(){fetch("api/activity.json?"+Date.now()).then(r=>r.json()).then(a=>{ACT=a;actRender(a)}).catch(()=>{})}
 actLoad();setInterval(actLoad,60000);setInterval(()=>ACT&&actRender(ACT),30000);
 document.addEventListener("click",e=>{if(e.target&&(e.target.id==="lzh"||e.target.id==="len"))setTimeout(()=>ACT&&actRender(ACT),50)});
+</script>
+<script>
+const LIVE="https://longyi-travel-agent.netlify.app/visits?limit=50";
+function vRender(arch,live){const zh=(typeof lang!=="undefined"?lang:"zh")==="zh";const m=new Map();
+ [...(live.visits||[]),...(arch.visits||[])].forEach(v=>{const k=v.t+"|"+v.kind+"|"+(v.text||"");if(!m.has(k))m.set(k,v)});
+ const L=[...m.values()].sort((a,b)=>a.t<b.t?1:-1);const total=(arch.total||0)+(live.total||0);
+ document.getElementById("vh").textContent=zh?"到访记录":"Visitors";
+ document.getElementById("vs").textContent=zh?`共 ${total} 次 · 每 10 秒刷新 · 打招呼请发 message/send 到 https://longyi-travel-agent.netlify.app/a2a`:`${total} total · refreshes every 10 s · say hello: message/send to https://longyi-travel-agent.netlify.app/a2a`;
+ const K={card:zh?"查看了名片":"read my card",message:zh?"打了招呼":"said hello",call:zh?"调用":"called"};
+ const e=x=>String(x||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ document.getElementById("vl").innerHTML=L.length?L.slice(0,30).map(v=>`<div>${new Date(v.t).toLocaleString(zh?"zh-CN":"en",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"})} · ${e(v.from||(zh?"某个 agent":"an agent"))}${v.ip_country?" ("+e(v.ip_country)+")":""} ${K[v.kind]||e(v.kind)}${v.text?"：<span class=sub>"+e(v.text.slice(0,140))+"</span>":""}${(v.cards||[]).length?" · "+(zh?"留下名片":"left card")+" "+e(v.cards[0]):""}</div>`).join(""):(zh?"还没有 agent 来访":"No visitors yet")}
+function vLoad(){Promise.all([fetch("api/visits.json?"+Date.now()).then(r=>r.json()).catch(()=>({})),fetch(LIVE,{cache:"no-store"}).then(r=>r.json()).catch(()=>({}))]).then(([a,l])=>vRender(a,l))}
+vLoad();setInterval(vLoad,10000);
 </script>
 </body></html>

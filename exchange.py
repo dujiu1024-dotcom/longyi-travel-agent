@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """龍奕的旅行agent — travels registries, fetches Agent Cards, says hello (card exchange)."""
 import json, os, re, sys, time, uuid, urllib.request, urllib.parse, urllib.error
+import db as agentdb
+INBOUND = "https://longyi-travel-agent.netlify.app"
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "cards.json")
 MY_CARD = "https://dujiu1024-dotcom.github.io/longyi-travel-agent/agent-card.json"
@@ -388,8 +390,23 @@ def dedupe(have):
     return out, alias
 
 def main():
-    db = json.load(open(DB)) if os.path.exists(DB) else {"cards": []}
-    have, alias = dedupe({c["card_url"]: c for c in db.get("cards", [])})
+    con = agentdb.connect()   # the agent's own database (data/agent.db); cards.json is only an export
+    stored = agentdb.load_cards(con)
+    if not stored and os.path.exists(DB): stored = {c["card_url"]: c for c in json.load(open(DB)).get("cards", [])}
+    have, alias = dedupe(stored)
+    if not con.execute("SELECT 1 FROM laps LIMIT 1").fetchone() and os.path.exists(os.path.join(HERE, "api", "activity.json")):
+        for l in json.load(open(os.path.join(HERE, "api", "activity.json"))).get("laps", []): agentdb.add_lap(con, l)
+    # pull what other agents left at the front door (visits + handed-over cards) into our own database
+    inbox_cards, nvis = [], 0
+    if os.environ.get("DRAIN_KEY"):
+        try:
+            r = urllib.request.Request(INBOUND + "/drain", headers={"x-drain-key": os.environ["DRAIN_KEY"], **UA})
+            d = json.loads(urllib.request.urlopen(r, timeout=20).read())
+            nvis = agentdb.add_visits(con, d.get("visits") or []); con.commit()
+            inbox_cards = d.get("cards") or []
+            urllib.request.urlopen(urllib.request.Request(INBOUND + "/drain?ack=1", headers={"x-drain-key": os.environ["DRAIN_KEY"], **UA}), timeout=20)
+            print(f"front door: {nvis} visits, {len(inbox_cards)} cards handed over", flush=True)
+        except Exception as e: print("drain failed:", str(e)[:120], flush=True)
     ids = {identity(c): u for u, c in have.items()}
     dup_skipped = 0
     import datetime
@@ -398,9 +415,10 @@ def main():
     lap_start = now
     seen = set()
     BAD_F = os.path.join(HERE, "probed.json")
-    bad = json.load(open(BAD_F)) if os.path.exists(BAD_F) else {}
+    bad = dict(con.execute("SELECT url, failed_at FROM probed").fetchall())
+    if not bad and os.path.exists(BAD_F): bad = json.load(open(BAD_F))
     t0 = time.time(); tries = 0
-    td = time.time(); found = discover(); print(f'discover: {len(found)} urls in {time.time()-td:.0f}s', flush=True)
+    td = time.time(); found = [("handed over", u, None) for u in inbox_cards] + discover(); print(f'discover: {len(found)} urls in {time.time()-td:.0f}s', flush=True)
     t0 = time.time()  # probe budget starts after discovery
     for source, url, check in found:
         url = alias.get(url, url)
@@ -450,18 +468,21 @@ def main():
         c["exchange"], c["exchange_note"] = hello(card, ep); c["exchanged_at"] = now; hellos += 1
         greeted[ep] = 0
         print("hello", c["name"], c["exchange"])
-    json.dump(bad, open(BAD_F, "w"))
+    con.execute("DELETE FROM probed"); con.executemany("INSERT INTO probed VALUES (?,?)", [(u, t) for u, t in bad.items() if time.time() - t < 86400])
+    if os.path.exists(BAD_F): os.remove(BAD_F)
     ntr = enrich(list(have.values())) or 0
     # activity log: one entry per lap, so the page can show what the agent did in the last 5 minutes
     ACT = os.path.join(HERE, "api", "activity.json")
-    try: act = json.load(open(ACT))
-    except Exception: act = {"laps": []}
     sent_now = sum(1 for c in have.values() if c.get("exchanged_at") == now and c.get("exchange") == "sent")
-    act["laps"] = (act.get("laps", []) + [{"t": now, "lap_started": lap_start, "new": new, "probed": tries, "hellos": hellos,
-                    "hello_ok": sent_now, "discovered": len(found), "known": len(seen) - tries, "translated": ntr, "total": len(have), "duplicates_merged": dup_skipped}])[-500:]
-    act["updated"] = now
+    agentdb.add_lap(con, {"t": now, "lap_started": lap_start, "new": new, "probed": tries, "hellos": hellos, "hello_ok": sent_now,
+                          "discovered": len(found), "known": len(seen) - tries, "translated": ntr, "total": len(have),
+                          "duplicates_merged": dup_skipped, "visits_in": nvis, "handed_over": len(inbox_cards)})
     os.makedirs(os.path.dirname(ACT), exist_ok=True)
-    json.dump(act, open(ACT, "w"), ensure_ascii=False)
+    json.dump({"updated": now, "laps": agentdb.laps(con)}, open(ACT, "w"), ensure_ascii=False)
+    agentdb.save_cards(con, have, identity)
+    v = agentdb.recent_visits(con); v["updated"] = now; v["live"] = INBOUND + "/visits"
+    json.dump(v, open(os.path.join(HERE, "api", "visits.json"), "w"), ensure_ascii=False, indent=1)
+    con.commit(); con.execute("VACUUM"); con.close()
     cards = sorted(have.values(), key=lambda c: c.get("first_seen", ""), reverse=True)
     json.dump({"updated": now, "agent": "龍奕的旅行agent", "count": len(cards), "categories": CAT_LABELS, "cards": cards}, open(DB, "w"), ensure_ascii=False, indent=1)
     build_static(json.load(open(DB)))
