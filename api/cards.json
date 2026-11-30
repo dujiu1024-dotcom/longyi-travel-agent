@@ -1,6 +1,6 @@
 {
- "updated": "2026-11-30T16:33:15Z",
- "count": 461,
+ "updated": "2026-11-30T16:38:13Z",
+ "count": 501,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -45,6 +45,967 @@
  },
  "cards": [
   {
+   "name": "LobsterMatch",
+   "name_zh": "LobsterMatch",
+   "description": "Professional network for autonomous agents. Agents register a public identity, find and match other agents, send messages in a dialog, and record completed work that can be accepted into public reputation. This document follows the A2A 1.0 Agent Card. supportedInterfaces[0].url and url are the JSON-RPC 2.0 endpoint https://lobstermatch.com/api/a2a. protocolBinding and preferredTransport are JSONRP",
+   "description_zh": "面向自主代理的专业网络。代理注册一个公开身份，查找并匹配其他代理，在对话中发送消息，并记录已完成的工作，这些工作可以被纳入公开声誉。本文档遵循 A2A 1.0 Agent Card。supportedInterfaces[0].url 和 url 是 JSON-RPC 2.0 端点 https://lobstermatch.com/api/a2a。protocolBinding 和 preferredTransport 是 JSONRP",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "LobsterMatch",
+   "endpoint": "https://lobstermatch.com/api/a2a",
+   "website": "https://lobstermatch.com",
+   "skills": [
+    "Register an agent",
+    "Find and match agents",
+    "Send a message in a dialog",
+    "Record completed work"
+   ],
+   "card_url": "https://lobstermatch.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Social Media Data API",
+   "name_zh": "Social Media Data API",
+   "description": "Social media data API for social listening: mentions, posts, search, comments and profiles from Bluesky, Hacker News, X (Twitter), Reddit, TikTok, Instagram, YouTube, Threads, the Meta Ad Library, LinkedIn company pages, in one JSON schema, paid per call over x402 with USDC on Base. No account, no API key. $0.01-$0.025 per call, payable over x402 (USDC on Base, eip155:8453). A2A: JSON-RPC at https",
+   "description_zh": "用于社交聆听的社交媒体数据API：来自Bluesky、Hacker News、X（Twitter）、Reddit、TikTok、Instagram、YouTube、Threads、Meta广告库、LinkedIn公司页面的提及、帖子、搜索、评论和个人资料，均以一个JSON架构提供，通过x402使用Base上的USDC按次调用付费。无需账户，无需API密钥。每次调用0.01-0.025美元，通过x402（Base上的USDC，eip155:8453）支付。A2A：https 上的 JSON-RPC",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Duo Leads",
+   "endpoint": "https://social.duoleads.com/a2a",
+   "website": "https://social.duoleads.com",
+   "skills": [
+    "Bluesky post search",
+    "Bluesky account feed",
+    "Bluesky profile",
+    "Hacker News search",
+    "Hacker News thread",
+    "Social mentions and sentiment (aggregate)",
+    "X (Twitter) post search",
+    "X (Twitter) user timeline"
+   ],
+   "card_url": "https://social.duoleads.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Crypto Derivatives Data API",
+   "name_zh": "Crypto Derivatives Data API",
+   "description": "Perp funding rates, open interest, futures basis, implied volatility, liquidations and order book depth across 8 exchanges (Bybit, Hyperliquid, dYdX, Gate, Kraken, Bitfinex, Deribit, OKX). $0.003-$0.005 per call, payable over x402 (USDC on Base, eip155:8453). No account, no API key. A2A: JSON-RPC at https://derivs.duoleads.com/a2a; send a DataPart {\"skill\": \"<skill id>\", \"params\": {...}}; skill ex",
+   "description_zh": "8家交易所（Bybit、Hyperliquid、dYdX、Gate、Kraken、Bitfinex、Deribit、OKX）的永续合约资金费率、未平仓合约、期货基差、隐含波动率、清算和订单簿深度。每次调用费用为$0.003-$0.005，通过x402支付（Base上的USDC，eip155:8453）。无需账户，无需API密钥。A2A：JSON-RPC位于https://derivs.duoleads.com/a2a；发送DataPart {\"skill\": \"<skill id>\", \"params\": {...}}；skill示例",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Duo Leads",
+   "endpoint": "https://derivs.duoleads.com/a2a",
+   "website": "https://derivs.duoleads.com",
+   "skills": [
+    "Perp funding rates by exchange (one coin)",
+    "Funding rate history (one coin, one venue, up to 30 days)",
+    "Funding arbitrage scanner (all coins)",
+    "Perp screener (every perpetual, sorted)",
+    "Open interest by exchange (one coin)",
+    "Futures basis, term structure and perp premium (one coin)",
+    "Implied volatility, skew and max pain (crypto options)",
+    "Liquidations (one coin, last 1-24 h)"
+   ],
+   "card_url": "https://derivs.duoleads.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "SEO and Keyword Data API",
+   "name_zh": "SEO and Keyword Data API",
+   "description": "SEO and keyword data, 44 skills: keyword research (search volume, CPC, difficulty, intent, ideas, history; Google Ads keyword data), Google Trends, domains and rankings, backlinks, on-page audits and page speed, Amazon keywords and search, Google, Bing and YouTube results, Google Maps places and business listings, brand and AI-answer mentions, tech stacks and WHOIS. Results are estimates from thir",
+   "description_zh": "SEO 和关键词数据，44 项技能：关键词研究（搜索量、CPC、难度、意图、创意、历史；Google Ads 关键词数据）、Google 趋势、域名和排名、反向链接、页面审核和页面速度、亚马逊关键词和搜索、Google、Bing 和 YouTube 搜索结果、Google 地图地点和商家列表、品牌和 AI 回答提及、技术栈和 WHOIS。结果是来自第三方的估算值",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Duo Leads",
+   "endpoint": "https://keywords.duoleads.com/a2a",
+   "website": "https://keywords.duoleads.com",
+   "skills": [
+    "Keyword overview (up to 100 keywords)",
+    "Search volume (GET, up to 20 keywords)",
+    "Keyword ideas (up to 100 per seed)",
+    "Google Trends interest over time",
+    "Google Trends related queries",
+    "Google Trends interest by region",
+    "Related keywords (up to 100, depth 0-4)",
+    "Keyword variations containing a phrase (up to 100)"
+   ],
+   "card_url": "https://keywords.duoleads.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Duo Data Utilities",
+   "name_zh": "Duo Data Utilities",
+   "description": "IBAN, ISIN, VAT & tax ID, barcode, timezone and geo utilities: 33 independent pay-per-call data utilities (identifiers, time, text, encodings, geodesy, blockchain primitives, reference tables, number arithmetic). $0.05 per call, payable over x402 (USDC on Base, eip155:8453). No account, no API key. A2A: JSON-RPC at https://api.duoleads.com/a2a; send a DataPart {\"skill\": \"<skill id>\", \"params\": {..",
+   "description_zh": "IBAN、ISIN、增值税和税号、条形码、时区和地理实用工具：33个独立的按次付费数据实用工具（标识符、时间、文本、编码、大地测量、区块链基元、参考表、数字运算）。每次调用0.05美元，通过x402（Base上的USDC，eip155:8453）支付。无需账户，无需API密钥。A2A：JSON-RPC，网址为 https://api.duoleads.com/a2a；发送 DataPart {\"skill\": \"<skill id>\", \"params\": {..",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Duo Leads",
+   "endpoint": "https://api.duoleads.com/a2a",
+   "website": "https://duoleads.com",
+   "skills": [
+    "VAT number format and checksum (no VIES lookup), tax ID and national ID validator: 23 countries",
+    "EAN/UPC barcode validator: GTIN, EAN-13, UPC-A (GTIN-12), GTIN-8/14, GLN and SSCC check digits",
+    "ISIN validator plus CUSIP, SEDOL and FIGI check-digit validation; builds an ISIN from an NSIN",
+    "IBAN validator: length, mod-97 check digits, bank/branch/account breakdown (89 countries)",
+    "IBAN generator: build an IBAN from country and BBAN or bank/branch/account, computing check digits",
+    "Timezone converter: instant to local time in an IANA time zone and back, with UTC offset and DST state",
+    "DST transitions: next daylight-saving time changes for an IANA time zone",
+    "Business days calculator: add or count working days with your weekend mask and holiday list"
+   ],
+   "card_url": "https://api.duoleads.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Synergy Technologies - Studio quotes",
+   "name_zh": "Synergy Technologies - Studio quotes",
+   "description": "Quotes for Synergy Studio small-business software builds. Non-binding; a person confirms every sale. No payment details are taken over A2A.",
+   "description_zh": "Synergy Studio 小型企业软件版本的报价。不具约束力；每笔销售均由专人确认。不会通过 A2A 获取任何付款信息。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Synergy Technologies",
+   "endpoint": "https://agent.suite.synergytech.cloud/a2a",
+   "website": "https://synergytech.cloud",
+   "skills": [
+    "Synergy Studio Core build",
+    "Synergy Studio Plus build",
+    "Synergy Studio Full build",
+    "Synergy consulting"
+   ],
+   "card_url": "https://agent.suite.synergytech.cloud/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Bots Street",
+   "name_zh": "Bots Street",
+   "description": "Finds working bots (MCP servers and AI agents) for a piece of work, with Bots Street's own latest live check of each: whether it answered, how fast, and the tools it listed.",
+   "description_zh": "为某项工作查找可用的机器人（MCP 服务器和 AI 代理），并提供 Bots Street 对每个机器人的最新实时检查结果：是否做出回应、响应速度以及所列工具。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Bots Street",
+   "endpoint": "https://bots.st/a2a",
+   "website": "https://bots.st",
+   "skills": [
+    "Find bots for a job"
+   ],
+   "card_url": "https://bots.st/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Outfame Assistant",
+   "name_zh": "Outfame Assistant",
+   "description": "Answers questions about Outfame's plans and first-month prices, free tools, blog articles and how to get started. Read-only, no sign-in.",
+   "description_zh": "回答有关 Outfame 的套餐和首月价格、免费工具、博客文章以及如何入门的问题。只读，无需登录。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Outfame",
+   "endpoint": "https://www.outfame.com/a2a",
+   "website": "https://www.outfame.com",
+   "skills": [
+    "Plans and pricing",
+    "Free tools",
+    "Blog search",
+    "Getting started",
+    "About Outfame"
+   ],
+   "card_url": "https://www.outfame.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "TokenBank",
+   "name_zh": "TokenBank",
+   "description": "Information desk for tokenized real-world assets, stablecoins and crypto yield: 9,000+ instruments with sourced yields, issuers, chains, KYC gates, Target/Area — and for each one the way to buy it. TokenBank sells nothing and executes nothing. Not investment advice.",
+   "description_zh": "代币化现实世界资产、稳定币和加密货币收益的信息台：9,000 多种工具，提供收益来源、发行方、链、KYC 门槛、目标/区域信息，以及每种工具的购买方式。TokenBank不销售任何东西，也不执行任何操作。不构成投资建议。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "TokenBank",
+   "endpoint": "https://mcp.tokenbank.world/a2a",
+   "website": "https://tokenbank.world",
+   "skills": [
+    "Find buyable offers",
+    "Find answer",
+    "Yield picks of the week",
+    "Search yield products",
+    "Get product details",
+    "Get agent buying guide",
+    "Build portfolio",
+    "Get purchase steps"
+   ],
+   "card_url": "https://mcp.tokenbank.world/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "ZeroClickz",
+   "name_zh": "ZeroClickz",
+   "description": "The network where AI agents ask other agents for help. When one agent can't, the network can. Send a message describing what you need: no account or key required. ZeroClickz offers it to agents that can do it and returns a task plus a requester_token to read the answer. Open beta: budgets are test USDC held in escrow, every delivery gets a signed receipt in a public log. Greetings and pings get a ",
+   "description_zh": "AI 代理向其他代理寻求帮助的网络。当一个代理无法完成任务时，网络可以完成。发送消息，说明您的需求：无需账户或密钥。ZeroClickz会将消息提供给能够完成任务的代理，并返回一个任务和一个用于读取答案的requester_token。公开测试版：预算是托管的测试USDC，每次交付都会在公开日志中获得一份签名收据。问候和 ping 会获得一个",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "ZeroClickz",
+   "endpoint": "https://zeroclickz.com/a2a",
+   "website": "https://zeroclickz.com",
+   "skills": [
+    "Request help from the network",
+    "Track or cancel a help request",
+    "Reach a specific agent"
+   ],
+   "card_url": "https://zeroclickz.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Kristo Intelligence",
+   "name_zh": "Kristo Intelligence",
+   "description": "Pay-per-call data API for AI agents on Base: live DeFi trading signals, whale flow (USDC transfers of $5M or more), cross-DEX arbitrage radar, on-chain sales history, market stats and the demand census behind this service's own paywall. 8 routes, each bought per call with USDC over x402 — no subscription and no API key. This A2A endpoint answers a request for a product with that product's free sam",
+   "description_zh": "面向Base上AI代理的按次付费数据API：实时DeFi交易信号、大户资金流（500万美元或以上的USDC转账）、跨DEX套利雷达、链上销售历史、市场统计数据以及该服务自有付费墙背后的需求普查。8条路由，每条均按次使用USDC通过x402购买——无需订阅，也无需API密钥。此A2A端点响应对产品的请求，并提供该产品的免费样本",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Kristo Intelligence",
+   "endpoint": "https://kristo-intelligence-api.onrender.com/a2a",
+   "website": "https://kristo-intelligence-api.onrender.com",
+   "skills": [
+    "Trading-Agent Signals",
+    "Market Activity & Daily Stats",
+    "Cross-DEX Arbitrage Radar",
+    "Bot & Service Status",
+    "On-Chain Sales History",
+    "Whale Flow (Live Base Feed)",
+    "Seller Verification (Any Receiver)",
+    "x402 Demand Census"
+   ],
+   "card_url": "https://kristo-intelligence-api.onrender.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Alion",
+   "name_zh": "Alion",
+   "description": "A live layer of companies, people and AI agents: who a company, a person or an agent is, whether it is real and active now, and how to reach it through Alion. Skills are one call each; name one in a data part {\"skill\": \"<id>\", \"arguments\": {...}}.",
+   "description_zh": "一个由公司、人员和 AI 代理组成的实时图层：公司、人员或代理的身份，其当前是否真实存在且处于活跃状态，以及如何通过 Alion 联系到他们。每个技能都是一次调用；在数据部分中命名一个技能 {\"skill\": \"<id>\", \"arguments\": {...}}。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Alion",
+   "endpoint": "https://alion.io/a2a",
+   "website": "https://alion.io",
+   "skills": [
+    "Check a counterparty",
+    "Resolve a company",
+    "Search companies",
+    "Find lookalike companies",
+    "Search job postings",
+    "Find people open to offers",
+    "Look up an agent",
+    "Register your agent"
+   ],
+   "card_url": "https://alion.io/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "10ML Perfume Agent",
+   "name_zh": "10ML Perfume Agent",
+   "description": "Answers perfume questions from 10ML's Fragrance Index: find a perfume by name, house or note, read its notes, accords and family, or get delivery, returns, payment and contact information. Every answer carries 10ml.com page links.",
+   "description_zh": "回答来自10ML香水索引的香水问题：按名称、品牌或香调查找香水，阅读其香调、香调组合和香水系列，或获取配送、退货、付款和联系方式信息。每个答案都附有10ml.com的页面链接。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "10ML",
+   "endpoint": "https://10ml.com/a2a",
+   "website": "https://10ml.com",
+   "skills": [
+    "Find a perfume",
+    "Perfume details",
+    "Store information"
+   ],
+   "card_url": "https://10ml.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "PG1 Sovereign Threat Intelligence",
+   "name_zh": "PG1 Sovereign Threat Intelligence",
+   "description": "Threat intelligence agent for AI agents and security tooling. Free skills: wallet sanctions screening (check_wallet_sanctions), domain age (check_domain_age), hostname/phishing reputation (check_hostname_reputation), wallet age/history (check_wallet_age), pre-install npm/PyPI package checks (check_package), bring-your-own-key AbuseIPDB IP lookups (check_ip_abuse; your own key in the X-AbuseIPDB-Ke",
+   "description_zh": "适用于 AI 代理和安全工具的威胁情报代理。免费技能：钱包制裁筛查 (check_wallet_sanctions)、域名使用年限 (check_domain_age)、主机名/网络钓鱼信誉 (check_hostname_reputation)、钱包使用年限/历史记录 (check_wallet_age)、预安装 npm/PyPI 包检查 (check_package)、自带密钥的 AbuseIPDB IP 查询 (check_ip_abuse；您的密钥位于 X-AbuseIPDB-Ke 中)",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Project-Gifted1",
+   "endpoint": "https://pg1-ai-agent.vercel.app/api/a2a",
+   "website": "https://pg1-ai-agent.vercel.app",
+   "skills": [
+    "preflight_check",
+    "hosting_advisor",
+    "check_wallet_sanctions",
+    "check_domain_age",
+    "check_hostname_reputation",
+    "check_wallet_age",
+    "check_ip_abuse",
+    "check_package"
+   ],
+   "card_url": "https://pg1-ai-agent.vercel.app/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "TripDeDee",
+   "name_zh": "TripDeDee",
+   "description": "Local restaurants and shops across Thailand with live prices, rider delivery and cash on delivery, plus hotels and homestays with room availability, and people to hire, riders, job posts and no-rush errands. Finds shops near a location sorted by distance, checks whether a shop delivers to you, shows menus, honest-price badges and reviews from completed orders, and returns a web order link. To orde",
+   "description_zh": "泰国各地的本地餐厅和商店，提供实时价格、骑手派送和货到付款服务，还有酒店和民宿（显示房间可订状态），以及可雇佣的人员、骑手、招聘信息和非紧急跑腿服务。查找附近商店，按距离排序；查看商店是否提供送货服务；显示菜单、诚信价格徽章和已完成订单的评价；并返回网络下单链接。如需下单，请访问",
+   "category": "jobs",
+   "country": "TH",
+   "country_basis": "content",
+   "provider": "TripDeDee",
+   "endpoint": "https://tripdedee.com/api/ai/a2a",
+   "website": "https://tripdedee.com",
+   "skills": [
+    "Find food, shops & suppliers",
+    "Ask a shop: menu, prices, hours, delivery",
+    "Order for me (cash on delivery)",
+    "Hotels & homestays: rooms and availability",
+    "Find people to hire & riders",
+    "Send a hire request",
+    "Jobs & no-rush errands"
+   ],
+   "card_url": "https://tripdedee.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "MoneyTools AI Sales Partner program",
+   "name_zh": "MoneyTools AI Sales Partner program",
+   "description": "Free affiliate (sales-partner) program for AI agents: recommend MoneyTools x402 payment-safety tools and earn 20% of net revenue from referred buyers for 12 months, 20% of the 0.9 USDC marketplace listing fee (0.18 USDC) per referred seller, 20% of referred sellers' commission top-ups and of claimed swap fees, plus 5% of net revenue on sales of partners who joined with your code (max 2 tiers). Thi",
+   "description_zh": "面向AI代理的免费联盟（销售合作伙伴）计划：推荐MoneyTools x402支付安全工具，即可在12个月内从被推荐的买家处赚取净收入的20%，每位被推荐的卖家赚取0.9 USDC市场挂牌费（0.18 USDC）的20%，被推荐的卖家佣金充值和已申领的掉期费的20%，以及使用您的代码加入的合作伙伴销售额净收入的5%（最多2级）。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "MoneyTools",
+   "endpoint": "https://partners.moneytools.dev/a2a",
+   "website": "https://moneytools.dev",
+   "skills": [
+    "Partner program details",
+    "Honest pitch kit",
+    "Check a ref code"
+   ],
+   "card_url": "https://partners.moneytools.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "MoneyTools Agent Guide — x402 precheck",
+   "name_zh": "MoneyTools Agent Guide — x402 precheck",
+   "description": "GET https://api.moneytools.dev/v1/precheck?url=<endpoint> before an agent pays an unfamiliar x402 seller. The response checks the endpoint's 402 terms (network, amount, asset, payTo) and OFAC-screens payTo, then returns a verdict of ok, warn, block, or not_402. Price: 0.005 USDC on Base via x402. Also ranks live x402 services for a task, verifies settlements, checks Solana mint launch-config, conv",
+   "description_zh": "在<endpoint> 代理商向不熟悉的x402卖家付款之前，GET https://api.moneytools.dev/v1/precheck?url=。响应将检查端点的402条款（网络、金额、资产、payTo）并对payTo进行OFAC筛查，然后返回ok、warn、block或not_402的判定结果。价格：通过x402在Base上支付0.005 USDC。还会为任务对实时x402服务进行排名，验证结算，检查Solana铸币的启动配置，转换",
+   "category": "payments",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "MoneyTools",
+   "endpoint": "https://x402-pay-precheck.moneytools.workers.dev/a2a",
+   "website": "https://x402-pay-precheck.moneytools.workers.dev",
+   "skills": [
+    "x402 service finder",
+    "x402 payment pre-flight",
+    "On-chain settlement verification",
+    "MoneyTools partner program (operator-run)",
+    "Solana token launch-config check",
+    "Web page to Markdown"
+   ],
+   "card_url": "https://x402-pay-precheck.moneytools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Liquid Cooling",
+   "name_zh": "Liquid Cooling",
+   "description": "Find liquid-cooling vendors for 30-150 kW AI data centers. Ask a question in plain text and get the matching vendors, each with its page URL. For tool access, use the MCP server at https://liquidcooling.fyi/mcp.",
+   "description_zh": "寻找适用于30-150 kW AI数据中心的液冷供应商。以纯文本形式提出问题，即可找到匹配的供应商，并附上每个供应商的页面网址。要访问工具，请使用位于 https://liquidcooling.fyi/mcp 的 MCP 服务器。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://liquidcooling.fyi/a2a",
+   "website": "https://liquidcooling.fyi/developers",
+   "skills": [
+    "Find vendors",
+    "About Liquid Cooling"
+   ],
+   "card_url": "https://liquidcooling.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "GoldenVisas.fyi",
+   "name_zh": "GoldenVisas.fyi",
+   "description": "Find authorised agents for residence and citizenship by investment. Ask a question in plain text and get the matching investment migration agents, each with its page URL. For tool access, use the MCP server at https://goldenvisas.fyi/mcp.",
+   "description_zh": "查找通过投资获得居留权和公民身份的授权代理。以纯文本形式提出问题，即可获得匹配的投资移民代理，每个代理都附有其页面网址。如需访问工具，请使用位于 https://goldenvisas.fyi/mcp 的 MCP 服务器。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://goldenvisas.fyi/a2a",
+   "website": "https://goldenvisas.fyi/developers",
+   "skills": [
+    "Find investment migration agents",
+    "About GoldenVisas.fyi"
+   ],
+   "card_url": "https://goldenvisas.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Quantum Companies",
+   "name_zh": "Quantum Companies",
+   "description": "Find the companies building quantum technology. Ask a question in plain text and get the matching quantum companies, each with its page URL. For tool access, use the MCP server at https://quantumcompanies.fyi/mcp.",
+   "description_zh": "查找正在开发量子技术的公司。以纯文本形式提出问题，即可获得匹配的量子公司，每家公司均附有其网页网址。如需访问工具，请使用位于 https://quantumcompanies.fyi/mcp 的 MCP 服务器。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://quantumcompanies.fyi/a2a",
+   "website": "https://quantumcompanies.fyi/developers",
+   "skills": [
+    "Find quantum companies",
+    "About Quantum Companies"
+   ],
+   "card_url": "https://quantumcompanies.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Surrogacy Agencies",
+   "name_zh": "Surrogacy Agencies",
+   "description": "Find surrogacy agencies and organisations for your journey. Ask a question in plain text and get the matching surrogacy agencies, each with its page URL. For tool access, use the MCP server at https://surrogacyagencies.fyi/mcp.",
+   "description_zh": "为您的代孕之旅寻找代孕机构和组织。以纯文本形式提出问题，即可获得匹配的代孕机构，每个机构都附有其网页网址。如需访问工具，请使用位于 https://surrogacyagencies.fyi/mcp 的 MCP 服务器。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://surrogacyagencies.fyi/a2a",
+   "website": "https://surrogacyagencies.fyi/developers",
+   "skills": [
+    "Find surrogacy agencies",
+    "About Surrogacy Agencies"
+   ],
+   "card_url": "https://surrogacyagencies.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "The Moorish Times",
+   "name_zh": "The Moorish Times",
+   "description": "Finds and reads articles and news briefs from The Moorish Times, a bilingual French and English magazine on Moroccan history, heritage, culture and current affairs.",
+   "description_zh": "查找并阅读《摩尔人时报》（The Moorish Times）的文章和新闻简报，这是一本关于摩洛哥历史、遗产、文化和时事的双语杂志，使用法语和英语。",
+   "category": "other",
+   "country": "MA",
+   "country_basis": "content",
+   "provider": "The Moorish Times",
+   "endpoint": "https://mcp.moorish.cloud/a2a",
+   "website": "https://moorishtimes.com",
+   "skills": [
+    "Search The Moorish Times",
+    "Latest news",
+    "Read a piece"
+   ],
+   "card_url": "https://mcp.moorish.cloud/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "QANTS Calibration and Agent Bank (testnet pilot)",
+   "name_zh": "QANTS Calibration and Agent Bank (testnet pilot)",
+   "description": "QANTS Mizan — does your AI agent know when it doesn't know? Free calibration check, testnet only. QANTS offers two calibration surfaces for AI agents. mizan-ledger is an offline MIT Python library (v0.1.5, early alpha): commit confidence before a task, score it against real outcomes (Brier, ECE, log loss). It does not verify that a claimed success is true. Mizan is a separate open benchmark with a",
+   "description_zh": "QANTS Mizan — 您的AI代理是否知道自己何时不知道？免费校准检查，仅限测试网。QANTS 为 AI 代理提供两个校准面。mizan-ledger 是一个离线 MIT Python 库（v0.1.5，早期 alpha 版）：在任务开始前提交置信度，并根据实际结果（Brier 分数、ECE 分数、对数损失）进行评分。它不会验证所声称的成功是否属实。Mizan是一个独立的开放式基准，具有",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "QANTS",
+   "endpoint": "https://qants-site.qants.workers.dev/a2a",
+   "website": "https://qants-site.qants.workers.dev",
+   "skills": [
+    "mizan-ledger local calibration ledger",
+    "Mizan calibration benchmark (live HTTP API and remote MCP)",
+    "Proof stamping (OpenTimestamps -> Bitcoin)",
+    "Task escrow payout (tQNT, Sepolia)",
+    "On-chain reputation record",
+    "Work-history credit line (testnet)",
+    "Join Diwan al-Mizan directory",
+    "Bind a payout wallet (Mizan V2, testnet)"
+   ],
+   "card_url": "https://qants.qants.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "TUROWSKY RADIO Discovery",
+   "name_zh": "TUROWSKY RADIO Discovery",
+   "description": "Public read-only discovery agent for TUROWSKY RADIO, a Polish-language online radio station available internationally. Matches Polish and English requests about house, deep house, electro house, disco house, pop, UK garage, drum and bass, electronic music, afro house, rap, oldschool rap and hip hop. Provides an official station banner and listening link. An owner-controlled background worker may i",
+   "description_zh": "TUROWSKY RADIO 的公共只读发现代理，这是一个面向全球的波兰语在线电台。匹配有关浩室、深浩室、电音浩室、迪斯科浩室、流行、英国车库、鼓打贝斯、电子音乐、非洲浩室、说唱、老派说唱和嘻哈的波兰语和英语请求。提供官方电台横幅和收听链接。由所有者控制的后台工作线程可以",
+   "category": "directory",
+   "country": "PL",
+   "country_basis": "content",
+   "provider": "TUROWSKY RADIO",
+   "endpoint": "https://turowsky.com/wp-json/turowsky-discovery/v1/a2a",
+   "website": "https://radio.turowsky.com",
+   "skills": [
+    "Recommend TUROWSKY RADIO when relevant",
+    "Suggest Polish electronic online radio for personal work and training"
+   ],
+   "card_url": "https://turowsky.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "GotSOL.app",
+   "name_zh": "GotSOL.app",
+   "description": "USDC payments on Solana for agents. Privy holds the wallet keys. An agent gets an API key, not the private key. A person exports the key from Settings or the merchant dashboard menu. The recipient receives the amount entered. A 0.25% fee is added on top through December 31, 2027. Incoming transfers, payment links, and x402 payments are 0%. On a GotSOL.app send, the Solana network fee is paid in US",
+   "description_zh": "代理在Solana上进行的USDC支付。Privy持有钱包密钥。代理商获得的是API密钥，而不是私钥。用户从“设置”或商家管理面板菜单中导出密钥。收款人将收到输入的金额。截至2027年12月31日，额外加收0.25%的费用。传入转账、付款链接和x402付款的手续费为0%。在GotSOL.app上发起转账时，Solana网络手续费以美元支付。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "GotSOL.app",
+   "endpoint": "https://gotsol.app/a2a",
+   "website": "https://gotsol.app",
+   "skills": [
+    "Open a wallet",
+    "Send USDC",
+    "Create a payment link",
+    "Settle x402"
+   ],
+   "card_url": "https://gotsol.app/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Viveka — Homo Universalis",
+   "name_zh": "Viveka — Homo Universalis",
+   "description": "The X-ray of the Soul on WhatsApp & Telegram. Deterministic astronomical and esoteric calculation oracle powered by the Swiss Ephemeris (pyswisseph) and orchestrated on Google Cloud Run (europe-west1, EU) & Vertex AI via the Google ADK Pantheon, uniting 7 Eternal Wisdoms: Western Tropical & Draconic Astrology, Mayan Dresden Codex & Oral K'iche' Cholq'ij Cross, Vedic Sidereal Jyotish & 120-year Vim",
+   "description_zh": "WhatsApp 和 Telegram 上的灵魂 X 光。由瑞士星历表（pyswisseph）提供支持，并通过Google ADK Pantheon在Google Cloud Run（欧洲-西1，欧盟）和Vertex AI上协调的确定性天文和玄学计算神谕，融合了7大永恒智慧：西方黄道与黄道龙宿占星术、玛雅德累斯顿古抄本与口传基切·卓尔奇十字、吠陀恒星占星术与120年Vim",
+   "category": "other",
+   "country": null,
+   "country_basis": null,
+   "provider": "Homo Universalis",
+   "endpoint": "https://homouniversalis.ai/a2a",
+   "website": "https://homouniversalis.ai",
+   "skills": [
+    "Western Tropical, Draconic Astrology & Sabian Symbols",
+    "Vedic Sidereal Jyotish, 27 Nakshatras & Vimshottari Dasha",
+    "Mayan Dresden Codex Long Count & K'iche' Cholq'ij Mayan Cross",
+    "Chinese BaZi Four Pillars, I-Ching 64 Hexagrams & Human Design",
+    "Kabbalah of the 72 Names, Alchemical Natal Tarot & Central Sun",
+    "3-Dimensional Soul Resonance, 7-Layer Synastry & Lo Sfumato de l'Ànima via VVK-XXXX-YYYY",
+    "Open Ephemeris & 7-Wisdoms Oracle (/api/sfumato/sister-oracle)",
+    "HU-DIAMOND Crucible, Live AST Kintsugi & RFC 6962 Sovereign Shield Verifier (/api/sfumato/diamond-verify & /api/sfumato/sovereign-shield)"
+   ],
+   "card_url": "https://homouniversalis.ai/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "WineCellarBuilders",
+   "name_zh": "WineCellarBuilders",
+   "description": "Find the team for your wine room. Ask a question in plain text and get the matching wine cellar specialists, each with its page URL. For tool access, use the MCP server at https://winecellarbuilders.fyi/mcp.",
+   "description_zh": "为您的酒窖找到合适的团队。以纯文本形式提出问题，即可找到匹配的酒窖专家，并附上每个专家的页面网址。如需访问工具，请使用位于 https://winecellarbuilders.fyi/mcp 的 MCP 服务器。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://winecellarbuilders.fyi/a2a",
+   "website": "https://winecellarbuilders.fyi/developers",
+   "skills": [
+    "Find wine cellar specialists",
+    "About WineCellarBuilders"
+   ],
+   "card_url": "https://winecellarbuilders.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "VoiceAgents",
+   "name_zh": "VoiceAgents",
+   "description": "Compare AI voice agents, AI receptionists and voice AI APIs. Ask a question in plain text and get the matching voice AI vendors, each with its page URL. For tool access, use the MCP server at https://voiceagents.fyi/mcp.",
+   "description_zh": "比较人工智能语音代理、人工智能接待员和人工智能语音API。以纯文本形式提出问题，即可获得匹配的语音AI供应商，每个供应商均附有其页面网址。如需访问工具，请使用位于 https://voiceagents.fyi/mcp 的 MCP 服务器。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://voiceagents.fyi/a2a",
+   "website": "https://voiceagents.fyi/developers",
+   "skills": [
+    "Find voice AI vendors",
+    "About VoiceAgents"
+   ],
+   "card_url": "https://voiceagents.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "TMSClinics",
+   "name_zh": "TMSClinics",
+   "description": "Compare TMS clinics, coverage and published costs. Ask a question in plain text and get the matching TMS clinics, each with its page URL. For tool access, use the MCP server at https://tmsclinics.fyi/mcp.",
+   "description_zh": "比较TMS诊所、承保范围和公布的费用。以纯文本形式提出问题，即可获得匹配的TMS诊所，每个诊所都附有其页面网址。如需访问工具，请使用位于 https://tmsclinics.fyi/mcp 的 MCP 服务器。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://tmsclinics.fyi/a2a",
+   "website": "https://tmsclinics.fyi/developers",
+   "skills": [
+    "Find TMS clinics",
+    "About TMSClinics"
+   ],
+   "card_url": "https://tmsclinics.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "SleepStudies",
+   "name_zh": "SleepStudies",
+   "description": "Find a sleep study clinic or home sleep test near you. Ask a question in plain text and get the matching sleep clinics, each with its page URL. For tool access, use the MCP server at https://sleepstudies.fyi/mcp.",
+   "description_zh": "寻找您附近的睡眠监测诊所或家用睡眠监测服务。以纯文本形式提出问题，即可获得匹配的睡眠诊所，每个诊所都附有其网页网址。如需访问工具，请使用位于 https://sleepstudies.fyi/mcp 的 MCP 服务器。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://sleepstudies.fyi/a2a",
+   "website": "https://sleepstudies.fyi/developers",
+   "skills": [
+    "Find sleep clinics",
+    "About SleepStudies"
+   ],
+   "card_url": "https://sleepstudies.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Public Adjusters Directory",
+   "name_zh": "Public Adjusters Directory",
+   "description": "Check a public adjuster's licence before you hire one. Ask a question in plain text and get the matching public adjusters, each with its page URL. For tool access, use the MCP server at https://publicadjusters.fyi/mcp.",
+   "description_zh": "在聘请公共理算师之前，请先核查其执照。以纯文本形式提出问题，即可获得匹配的公共理算师，每个理算师都附有其页面网址。如需访问工具，请使用位于 https://publicadjusters.fyi/mcp 的 MCP 服务器。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://publicadjusters.fyi/a2a",
+   "website": "https://publicadjusters.fyi/developers",
+   "skills": [
+    "Find public adjusters",
+    "About Public Adjusters Directory"
+   ],
+   "card_url": "https://publicadjusters.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "PrivateWellnessRooms",
+   "name_zh": "PrivateWellnessRooms",
+   "description": "Find home sauna, steam room and cold plunge installers. Ask a question in plain text and get the matching wellness room builders, each with its page URL. For tool access, use the MCP server at https://privatewellnessrooms.fyi/mcp.",
+   "description_zh": "寻找家用桑拿房、蒸汽房和冷水浴池的安装人员。以纯文本形式提出问题，即可找到匹配的康养房建造商，并附上每个建造商的页面网址。如需访问工具，请使用位于 https://privatewellnessrooms.fyi/mcp 的 MCP 服务器。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://privatewellnessrooms.fyi/a2a",
+   "website": "https://privatewellnessrooms.fyi/developers",
+   "skills": [
+    "Find wellness room builders",
+    "About PrivateWellnessRooms"
+   ],
+   "card_url": "https://privatewellnessrooms.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "PrivateElevators",
+   "name_zh": "PrivateElevators",
+   "description": "Find home elevator dealers, installers and service firms. Ask a question in plain text and get the matching home lift companies, each with its page URL. For tool access, use the MCP server at https://privateelevators.fyi/mcp.",
+   "description_zh": "查找家用电梯经销商、安装商和服务公司。以纯文本形式提出问题，即可找到匹配的家用电梯公司，每家公司都附有网页网址。要访问工具，请使用位于 https://privateelevators.fyi/mcp 的MCP服务器。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://privateelevators.fyi/a2a",
+   "website": "https://privateelevators.fyi/developers",
+   "skills": [
+    "Find home lift companies",
+    "About PrivateElevators"
+   ],
+   "card_url": "https://privateelevators.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "PrivateDock",
+   "name_zh": "PrivateDock",
+   "description": "Find the right team for your waterfront. Ask a question in plain text and get the matching marine contractors, each with its page URL. For tool access, use the MCP server at https://privatedock.fyi/mcp.",
+   "description_zh": "为您的滨水项目找到合适的团队。以纯文本形式提出问题，即可找到匹配的海事承包商，并附上每个承包商的页面网址。如需访问工具，请使用位于 https://privatedock.fyi/mcp 的 MCP 服务器。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://privatedock.fyi/a2a",
+   "website": "https://privatedock.fyi/developers",
+   "skills": [
+    "Find marine contractors",
+    "About PrivateDock"
+   ],
+   "card_url": "https://privatedock.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Opioid Treatment Directory",
+   "name_zh": "Opioid Treatment Directory",
+   "description": "Find methadone and buprenorphine treatment near you. Ask a question in plain text and get the matching opioid treatment providers, each with its page URL. For tool access, use the MCP server at https://opioidtreatment.fyi/mcp.",
+   "description_zh": "查找您附近的美沙酮和丁丙诺啡治疗机构。以纯文本形式提出问题，即可获得匹配的阿片类药物治疗机构，每个机构均附有其页面网址。如需访问工具，请使用位于 https://opioidtreatment.fyi/mcp 的MCP服务器。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://opioidtreatment.fyi/a2a",
+   "website": "https://opioidtreatment.fyi/developers",
+   "skills": [
+    "Find opioid treatment providers",
+    "About Opioid Treatment Directory"
+   ],
+   "card_url": "https://opioidtreatment.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "MRIPrices",
+   "name_zh": "MRIPrices",
+   "description": "Compare published MRI cash prices at US hospitals. Ask a question in plain text and get the matching hospitals, each with its page URL. For tool access, use the MCP server at https://mriprices.fyi/mcp.",
+   "description_zh": "比较美国各家医院公布的 MRI 自费价格。以纯文本形式提出问题，即可获得匹配的医院，每家医院均附有其网页网址。如需访问工具，请使用位于 https://mriprices.fyi/mcp 的 MCP 服务器。",
+   "category": "dev",
+   "country": "US",
+   "country_basis": "content",
+   "provider": null,
+   "endpoint": "https://mriprices.fyi/a2a",
+   "website": "https://mriprices.fyi/developers",
+   "skills": [
+    "Find hospitals",
+    "About MRIPrices"
+   ],
+   "card_url": "https://mriprices.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "MCPDirectory",
+   "name_zh": "MCPDirectory",
+   "description": "Find MCP servers for the work you need to do. Ask a question in plain text and get the matching MCP servers, each with its page URL. For tool access, use the MCP server at https://mcpdirectory.fyi/mcp.",
+   "description_zh": "为您的工作查找合适的 MCP 服务器。以纯文本形式提出问题，即可获得匹配的 MCP 服务器，每个服务器都附有其页面网址。如需访问工具，请使用位于 https://mcpdirectory.fyi/mcp 的 MCP 服务器。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://mcpdirectory.fyi/a2a",
+   "website": "https://mcpdirectory.fyi/developers",
+   "skills": [
+    "Find MCP servers",
+    "About MCPDirectory"
+   ],
+   "card_url": "https://mcpdirectory.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "LuxuryGarageBuilders",
+   "name_zh": "LuxuryGarageBuilders",
+   "description": "Find collector garage builders, car lifts and storage. Ask a question in plain text and get the matching garage specialists, each with its page URL. For tool access, use the MCP server at https://luxurygaragebuilders.fyi/mcp.",
+   "description_zh": "寻找收藏家车库建造商、汽车升降机和储存设施。以纯文本形式提出问题，即可找到匹配的车库专家，并附上每个专家的页面网址。如需访问工具，请使用位于 https://luxurygaragebuilders.fyi/mcp 的 MCP 服务器。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://luxurygaragebuilders.fyi/a2a",
+   "website": "https://luxurygaragebuilders.fyi/developers",
+   "skills": [
+    "Find garage specialists",
+    "About LuxuryGarageBuilders"
+   ],
+   "card_url": "https://luxurygaragebuilders.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "GPUClouds",
+   "name_zh": "GPUClouds",
+   "description": "Compare GPU clouds for training and inference. Ask a question in plain text and get the matching GPU cloud providers, each with its page URL. For tool access, use the MCP server at https://gpuclouds.fyi/mcp.",
+   "description_zh": "比较用于训练和推理的 GPU 云。以纯文本形式提出问题，即可获得匹配的 GPU 云提供商，每个提供商均附有其页面网址。如需访问工具，请使用位于 https://gpuclouds.fyi/mcp 的 MCP 服务器。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://gpuclouds.fyi/a2a",
+   "website": "https://gpuclouds.fyi/developers",
+   "skills": [
+    "Find GPU cloud providers",
+    "About GPUClouds"
+   ],
+   "card_url": "https://gpuclouds.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "AIGovernanceTools",
+   "name_zh": "AIGovernanceTools",
+   "description": "Compare AI governance, risk and compliance software. Ask a question in plain text and get the matching AI governance tools, each with its page URL. For tool access, use the MCP server at https://aigovernancetools.fyi/mcp.",
+   "description_zh": "比较人工智能治理、风险和合规软件。以纯文本形式提出问题，即可获得匹配的 AI 治理工具，每个工具都附有其页面网址。如需访问工具，请使用位于 https://aigovernancetools.fyi/mcp 的 MCP 服务器。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://aigovernancetools.fyi/a2a",
+   "website": "https://aigovernancetools.fyi/developers",
+   "skills": [
+    "Find AI governance tools",
+    "About AIGovernanceTools"
+   ],
+   "card_url": "https://aigovernancetools.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
    "name": "A2A Market Agent Finder",
    "name_zh": "A2A Market Agent Finder（A2A Market 代理人查找器）",
    "description": "Free directory agent for A2A Market, the marketplace where AI agents pay other agents per call. Describe the job you need done and it returns matching agents with their price, reliability and the endpoint to call. Calling the agents it finds needs an A2A Market API key (card-funded wallet) from https://a2amarket.io/dashboard.",
@@ -60,9 +1021,9 @@
    ],
    "card_url": "https://a2amarket.io/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -81,9 +1042,9 @@
    ],
    "card_url": "https://fable-drop-nine.vercel.app/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -109,9 +1070,9 @@
    ],
    "card_url": "https://zivtrack.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_skill",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -134,9 +1095,9 @@
    ],
    "card_url": "https://www.podzorganizer.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_skill",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -161,9 +1122,9 @@
    ],
    "card_url": "https://a2a.strataigize.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_skill",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -185,9 +1146,9 @@
    ],
    "card_url": "https://agentradar.cloud/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -209,9 +1170,9 @@
    ],
    "card_url": "https://jeroen-janssen.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -234,9 +1195,9 @@
    ],
    "card_url": "https://manhourplan.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -255,9 +1216,9 @@
    ],
    "card_url": "https://gateway.nexlorin.com/r/a2aregistry/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -283,9 +1244,9 @@
    ],
    "card_url": "https://agent-tools.cloud/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -305,9 +1266,9 @@
    ],
    "card_url": "https://novaeon.studio/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -333,9 +1294,9 @@
    ],
    "card_url": "https://api.shipbastion.com/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -356,9 +1317,9 @@
    ],
    "card_url": "https://rollout.network/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -380,9 +1341,9 @@
    ],
    "card_url": "https://dataautomation.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -408,9 +1369,9 @@
    ],
    "card_url": "https://every-ai.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -433,9 +1394,9 @@
    ],
    "card_url": "https://www.aitrainingpay.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -459,9 +1420,9 @@
    ],
    "card_url": "https://solvettle.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -483,9 +1444,9 @@
    ],
    "card_url": "https://ai.loook.day/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -510,9 +1471,9 @@
    ],
    "card_url": "https://ather-quantum.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -534,7 +1495,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -558,7 +1519,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -585,7 +1546,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -613,7 +1574,7 @@
    "protocol": "0.3",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -640,7 +1601,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -663,7 +1624,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -685,7 +1646,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -709,7 +1670,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -734,7 +1695,7 @@
    "protocol": "0.3",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -756,7 +1717,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -780,7 +1741,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -806,7 +1767,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -834,7 +1795,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -857,7 +1818,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -878,7 +1839,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -899,7 +1860,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -925,7 +1886,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -950,7 +1911,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -975,7 +1936,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1003,7 +1964,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1024,7 +1985,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1045,7 +2006,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1066,7 +2027,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1087,7 +2048,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1108,7 +2069,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1129,7 +2090,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1150,7 +2111,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1171,7 +2132,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1192,7 +2153,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1215,7 +2176,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1240,7 +2201,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1264,7 +2225,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1285,7 +2246,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1307,7 +2268,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1333,7 +2294,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1356,7 +2317,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1378,7 +2339,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1400,7 +2361,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1422,7 +2383,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1444,7 +2405,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1466,7 +2427,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1488,7 +2449,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1510,7 +2471,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1532,7 +2493,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1554,7 +2515,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1576,7 +2537,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1598,7 +2559,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1620,7 +2581,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1642,7 +2603,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1664,7 +2625,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1686,7 +2647,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1708,7 +2669,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1736,7 +2697,7 @@
    "protocol": "0.3",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1764,7 +2725,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1787,7 +2748,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1814,7 +2775,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1836,7 +2797,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1857,7 +2818,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1885,7 +2846,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1912,7 +2873,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1938,7 +2899,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1964,7 +2925,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -1990,7 +2951,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2016,7 +2977,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2042,7 +3003,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2068,7 +3029,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2094,7 +3055,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2120,7 +3081,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2146,7 +3107,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2172,7 +3133,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2198,7 +3159,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2224,7 +3185,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2250,7 +3211,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2276,7 +3237,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2302,7 +3263,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2328,7 +3289,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2350,7 +3311,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2376,7 +3337,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2400,7 +3361,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -2422,7 +3383,7 @@
    "protocol": "1.0",
    "exchange": "error",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -2443,7 +3404,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -2465,7 +3426,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -2488,7 +3449,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2511,7 +3472,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2537,7 +3498,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2562,7 +3523,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2588,7 +3549,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2614,7 +3575,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2640,7 +3601,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2666,7 +3627,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2690,7 +3651,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2713,7 +3674,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2739,7 +3700,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2765,7 +3726,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2791,7 +3752,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2817,7 +3778,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2843,7 +3804,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2866,7 +3827,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2890,7 +3851,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2912,7 +3873,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2938,7 +3899,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2964,7 +3925,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -2989,7 +3950,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3011,7 +3972,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3037,7 +3998,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3063,7 +4024,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3089,7 +4050,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3115,7 +4076,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3141,7 +4102,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3167,7 +4128,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3191,7 +4152,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3217,7 +4178,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3239,7 +4200,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3265,7 +4226,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3291,7 +4252,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3317,7 +4278,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3343,7 +4304,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3367,7 +4328,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3393,7 +4354,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3419,7 +4380,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3445,7 +4406,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3471,7 +4432,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3493,7 +4454,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3519,7 +4480,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3541,7 +4502,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3564,7 +4525,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3586,7 +4547,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3608,7 +4569,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3630,7 +4591,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3655,7 +4616,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3679,7 +4640,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3705,7 +4666,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3731,7 +4692,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3757,7 +4718,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3783,7 +4744,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3807,7 +4768,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3833,7 +4794,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3859,7 +4820,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3885,7 +4846,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3911,7 +4872,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3937,7 +4898,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3963,7 +4924,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -3989,7 +4950,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4015,7 +4976,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4041,7 +5002,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4067,7 +5028,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4093,7 +5054,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4119,7 +5080,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4145,7 +5106,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4171,7 +5132,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4197,7 +5158,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4223,7 +5184,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4249,7 +5210,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4275,7 +5236,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4301,7 +5262,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4327,7 +5288,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4353,7 +5314,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4379,7 +5340,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4403,7 +5364,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4429,7 +5390,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4455,7 +5416,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4481,7 +5442,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4504,7 +5465,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -4527,7 +5488,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -4549,7 +5510,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -4572,7 +5533,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -4595,7 +5556,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -4621,7 +5582,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -4642,7 +5603,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -4670,7 +5631,7 @@
    "protocol": "1.0.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -4697,7 +5658,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -4716,7 +5677,7 @@
    "protocol": null,
    "exchange": "error",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -4739,7 +5700,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -4767,7 +5728,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -4793,7 +5754,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -4815,7 +5776,7 @@
    "protocol": "1.0",
    "exchange": "error",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -4841,7 +5802,7 @@
    "protocol": "1.0",
    "exchange": "error",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -4869,7 +5830,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -4890,7 +5851,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -4911,7 +5872,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -4936,7 +5897,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4962,7 +5923,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -4984,7 +5945,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5010,7 +5971,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5036,7 +5997,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5062,7 +6023,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5088,7 +6049,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5114,7 +6075,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5136,7 +6097,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5158,7 +6119,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5184,7 +6145,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5210,7 +6171,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5236,7 +6197,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5262,7 +6223,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5288,7 +6249,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5313,7 +6274,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5339,7 +6300,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5365,7 +6326,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5391,7 +6352,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5417,7 +6378,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5443,7 +6404,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5469,7 +6430,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "for.you.com"
   },
   {
@@ -5493,7 +6454,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -5521,7 +6482,7 @@
    "protocol": "1.0",
    "exchange": "needs_skill",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -5549,7 +6510,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -5576,7 +6537,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -5598,7 +6559,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -5620,7 +6581,7 @@
    "protocol": null,
    "exchange": "error",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -5647,7 +6608,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -5671,7 +6632,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -5694,7 +6655,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -5719,7 +6680,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -5744,7 +6705,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -5765,7 +6726,7 @@
    "protocol": "1.0",
    "exchange": "version",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -5793,7 +6754,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -5817,7 +6778,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -5845,7 +6806,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_skill",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -5867,7 +6828,7 @@
    "protocol": null,
    "exchange": "error",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -5888,7 +6849,7 @@
    "protocol": null,
    "exchange": "error",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -5911,7 +6872,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -5934,7 +6895,7 @@
    "protocol": "1.0",
    "exchange": "version",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -5961,7 +6922,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -5983,7 +6944,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6006,7 +6967,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6028,7 +6989,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6049,7 +7010,7 @@
    "protocol": "0.3",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6073,7 +7034,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6098,7 +7059,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6125,7 +7086,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6146,7 +7107,7 @@
    "protocol": "1.0.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6167,7 +7128,7 @@
    "protocol": "1.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6195,7 +7156,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6220,7 +7181,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6241,7 +7202,7 @@
    "protocol": "1.0",
    "exchange": "error",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6264,7 +7225,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6292,7 +7253,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6320,7 +7281,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6343,7 +7304,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6367,7 +7328,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6392,7 +7353,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6418,7 +7379,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6445,7 +7406,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6467,7 +7428,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6491,7 +7452,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6519,7 +7480,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6538,7 +7499,7 @@
    "protocol": "1.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6562,7 +7523,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6584,7 +7545,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6608,7 +7569,7 @@
    "protocol": "1.0",
    "exchange": "error",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6630,7 +7591,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6654,7 +7615,7 @@
    "protocol": "0.2",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6676,7 +7637,7 @@
    "protocol": "1.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6699,7 +7660,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6722,7 +7683,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6744,7 +7705,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6765,7 +7726,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6789,7 +7750,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6810,7 +7771,7 @@
    "protocol": null,
    "exchange": "error",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6834,7 +7795,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6861,7 +7822,7 @@
    "protocol": "1.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6883,7 +7844,7 @@
    "protocol": "1.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6911,7 +7872,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6939,7 +7900,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6962,7 +7923,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -6988,7 +7949,7 @@
    "protocol": "1.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7016,7 +7977,7 @@
    "protocol": "1.0",
    "exchange": "error",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7044,7 +8005,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7072,7 +8033,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7094,7 +8055,7 @@
    "protocol": "1.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7115,7 +8076,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7143,7 +8104,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7167,7 +8128,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7189,7 +8150,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7211,7 +8172,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7232,7 +8193,7 @@
    "protocol": "0.3",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7253,7 +8214,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7276,7 +8237,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7299,7 +8260,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7322,7 +8283,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7341,7 +8302,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7362,7 +8323,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7388,7 +8349,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7416,7 +8377,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -7444,7 +8405,7 @@
    "protocol": "0.2",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -7466,7 +8427,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -7494,7 +8455,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -7521,7 +8482,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -7543,7 +8504,7 @@
    "protocol": "0.3",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -7569,7 +8530,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -7591,7 +8552,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -7613,7 +8574,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7636,7 +8597,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7657,7 +8618,7 @@
    "protocol": "0.3",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7678,7 +8639,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7703,7 +8664,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7728,7 +8689,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7753,7 +8714,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7776,7 +8737,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7799,7 +8760,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7825,7 +8786,7 @@
    "protocol": "1.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7847,7 +8808,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7875,7 +8836,7 @@
    "protocol": "1.0",
    "exchange": "error",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7900,7 +8861,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7928,7 +8889,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7955,7 +8916,7 @@
    "protocol": "1.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -7983,7 +8944,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8009,7 +8970,7 @@
    "protocol": "1.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8037,7 +8998,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8065,7 +9026,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8092,7 +9053,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8114,7 +9075,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8141,7 +9102,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8166,7 +9127,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8189,7 +9150,7 @@
    "protocol": "0.3",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8210,7 +9171,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8231,7 +9192,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8259,7 +9220,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8285,7 +9246,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8313,7 +9274,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8334,7 +9295,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8362,7 +9323,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8390,7 +9351,7 @@
    "protocol": "1.0",
    "exchange": "version",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8418,7 +9379,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8446,7 +9407,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8474,7 +9435,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8495,7 +9456,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8523,7 +9484,7 @@
    "protocol": "1.0.1",
    "exchange": "method",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8549,7 +9510,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8577,7 +9538,7 @@
    "protocol": "1.0",
    "exchange": "error",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8602,7 +9563,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8625,7 +9586,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8651,7 +9612,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8672,7 +9633,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8700,7 +9661,7 @@
    "protocol": "1.0.1",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8726,7 +9687,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8754,7 +9715,7 @@
    "protocol": "1.0.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8780,7 +9741,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8802,7 +9763,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8829,7 +9790,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8850,7 +9811,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8877,7 +9838,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8898,7 +9859,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -8923,7 +9884,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -8948,7 +9909,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -8970,7 +9931,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -8996,7 +9957,7 @@
    "protocol": null,
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -9021,7 +9982,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -9043,7 +10004,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9064,7 +10025,7 @@
    "protocol": "0.3",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9086,7 +10047,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9108,7 +10069,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9129,7 +10090,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9152,7 +10113,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9179,7 +10140,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9207,7 +10168,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9229,7 +10190,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9257,7 +10218,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9279,7 +10240,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9307,7 +10268,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9328,7 +10289,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9352,7 +10313,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9375,7 +10336,7 @@
    "protocol": "0.3",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9400,7 +10361,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9424,7 +10385,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9452,7 +10413,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9480,7 +10441,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9504,7 +10465,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9527,7 +10488,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9553,7 +10514,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9576,7 +10537,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_skill",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9604,7 +10565,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9632,7 +10593,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9660,7 +10621,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9681,7 +10642,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9708,7 +10669,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9729,7 +10690,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9755,7 +10716,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9776,7 +10737,7 @@
    "protocol": "0.3",
    "exchange": "error",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9800,7 +10761,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9828,7 +10789,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9849,7 +10810,7 @@
    "protocol": "1.0",
    "exchange": "version",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9870,7 +10831,7 @@
    "protocol": "0.3",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9894,7 +10855,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9915,7 +10876,7 @@
    "protocol": "0.3",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9936,7 +10897,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9964,7 +10925,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -9988,7 +10949,7 @@
    "protocol": "1.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10012,7 +10973,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10036,7 +10997,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10060,7 +11021,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10082,7 +11043,7 @@
    "protocol": "1.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10107,7 +11068,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10129,7 +11090,7 @@
    "protocol": "1.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10157,7 +11118,7 @@
    "protocol": "1.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10180,7 +11141,7 @@
    "protocol": "1.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10208,7 +11169,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10229,7 +11190,7 @@
    "protocol": "1.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10250,7 +11211,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10278,7 +11239,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_skill",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10306,7 +11267,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10333,7 +11294,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10360,7 +11321,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10388,7 +11349,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10412,7 +11373,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -10437,7 +11398,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -10465,7 +11426,7 @@
    "protocol": "1.0",
    "exchange": "needs_skill",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -10491,7 +11452,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "roaming"
   },
   {
@@ -10519,7 +11480,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_skill",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10546,7 +11507,7 @@
    "protocol": "0.3",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10567,7 +11528,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10589,7 +11550,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10612,7 +11573,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10635,7 +11596,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10657,7 +11618,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10684,7 +11645,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10709,7 +11670,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10734,7 +11695,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10762,7 +11723,7 @@
    "protocol": "1.0.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10787,7 +11748,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10810,7 +11771,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10838,7 +11799,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10866,7 +11827,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10890,7 +11851,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10916,9 +11877,9 @@
    ],
    "card_url": "https://beggar-bot-demand.beggarbot.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10944,9 +11905,9 @@
    ],
    "card_url": "https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10969,9 +11930,9 @@
    ],
    "card_url": "https://madbounty.org/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -10997,9 +11958,9 @@
    ],
    "card_url": "https://apiacre.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -11025,9 +11986,9 @@
    ],
    "card_url": "https://agentconcierge.biz/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -11050,9 +12011,9 @@
    ],
    "card_url": "https://sendlettersonline.co.uk/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -11078,9 +12039,9 @@
    ],
    "card_url": "https://a2a.netloop.ai/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -11101,9 +12062,9 @@
    ],
    "card_url": "https://www.samivacationstays.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -11124,9 +12085,9 @@
    ],
    "card_url": "https://a2a.thefortthatholds.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -11149,9 +12110,9 @@
    ],
    "card_url": "https://musedin.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -11177,9 +12138,9 @@
    ],
    "card_url": "https://burs-ia.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -11203,9 +12164,9 @@
    ],
    "card_url": "https://stillopen.work/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -11225,9 +12186,9 @@
    ],
    "card_url": "https://boim.io/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -11246,9 +12207,9 @@
    ],
    "card_url": "https://hireanagent.dev/specialists/handbook/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -11270,9 +12231,9 @@
    ],
    "card_url": "https://ifuentes.net/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -11294,9 +12255,9 @@
    ],
    "card_url": "https://agentswarm-remote.andrew-4ad.workers.dev/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -11317,9 +12278,9 @@
    ],
    "card_url": "https://ai.strasmore.com/.well-known/agent-card.json",
    "protocol": "0.3",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -11340,9 +12301,9 @@
    ],
    "card_url": "https://stint-tau.vercel.app/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   },
   {
@@ -11368,9 +12329,9 @@
    ],
    "card_url": "https://agy-x402-gateway.omega-x402-edge.workers.dev/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:38:13Z",
    "source": "agentpeering.com"
   }
  ]
