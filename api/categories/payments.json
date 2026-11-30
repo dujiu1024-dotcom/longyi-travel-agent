@@ -4,8 +4,102 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 103,
+ "count": 107,
  "cards": [
+  {
+   "name": "Kronos Quant Signal API",
+   "name_zh": "Kronos Quant Signal API（Kronos 量化信号 API）",
+   "description": "Multi-asset financial intelligence: crypto, commodities, and pre-market equities. Multi-timeframe price-path forecasts with calibrated conformal ranges via x402 USDC on Solana and Base. 32 endpoints from $0.001 to $0.05 per request.",
+   "description_zh": "Kronos Quant Signal API：多资产金融情报，涵盖加密货币、商品和盘前股票。通过 Solana 和 Base 上的 x402 USDC，提供多时间框架价格路径预测及经校准的符合性范围。32 个端点，每次请求 $0.001 至 $0.05。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Seshat",
+   "endpoint": "https://kronos.seshat.markets/a2a",
+   "website": "https://seshat.markets",
+   "skills": [
+    "Price Path Forecast",
+    "Trading Signals",
+    "Calibration Metrics"
+   ],
+   "card_url": "https://kronos.seshat.markets/.well-known/agent.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Base toolbox",
+   "name_zh": "Base toolbox（Base 工具箱）",
+   "description": "Base toolbox: before you sign on Base — Uniswap v3 preflight, leftover allowances, tx explain, transfer check. $0.10 USDC. Also $0.001 price/gas/ENS. GET /v1/constants free. No CoinGecko key.",
+   "description_zh": "Base toolbox：在 Base 上签名之前——Uniswap v3 预检、剩余授权、交易说明、转账检查。$0.10 USDC。另提供 $0.001 的价格/燃料/ENS 查询。GET /v1/constants 免费。无需 CoinGecko 密钥。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Yanis Monnet EI",
+   "endpoint": "https://basetoolbox.cartonpliant.workers.dev/a2a",
+   "website": "https://basetoolbox.cartonpliant.workers.dev",
+   "skills": [
+    "/v1/preflight",
+    "/v1/allowances",
+    "/v1/explain",
+    "/v1/send-check",
+    "/v1/base-price",
+    "/v1/base-gas",
+    "/v1/base-ens"
+   ],
+   "card_url": "https://basetoolbox.cartonpliant.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Agent Verification Utility",
+   "name_zh": "Agent Verification Utility（Agent 验证实用工具）",
+   "description": "A stateless synchronous A2A adapter that validates a prechecked paid intent, creates or reuses a quote bound to its receipt digest and spend policy, and returns exact x402 and MCP purchase instructions as a direct Message. It does not create Tasks or execute paid work without payment.",
+   "description_zh": "Agent Verification Utility：一个无状态的同步 A2A 适配器，用于验证预检付费意向，创建或复用绑定到其收据摘要和支出策略的报价，并以直接消息形式返回精确的 x402 和 MCP 购买指令。未付款时，它不会创建任务或执行付费工作。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "KG-NINJA",
+   "endpoint": "https://agent-economy.kgninja.dev/a2a",
+   "website": "https://agent-economy.kgninja.dev",
+   "skills": [
+    "Prepare JSON evidence verification"
+   ],
+   "card_url": "https://agent-economy.kgninja.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
+  {
+   "name": "SCVD Evidence Agent",
+   "name_zh": "SCVD Evidence Agent（SCVD 证据代理）",
+   "description": "scvd.store is an evidence observatory for agentic commerce — x402 today, cross-protocol by design: independent signed observation of what other people's endpoints, artifacts and payments actually did, with the gaps counted against itself. This agent is the observatory's delegated face: it independently checks x402 endpoints, signed offers and receipts, and signed readiness history, and returns dat",
+   "description_zh": "scvd.store 是面向代理商业的证据观测站——今天支持 x402，设计上跨协议：独立签名观测他人端点、工件和支付实际做了什么，缺口自行计入。该代理是观测站的委派面孔：它独立检查 x402 端点、签名报价和收据，以及签名就绪历史，并返回 dat",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Record Creative Co. LLC",
+   "endpoint": "https://scvd.store/a2a",
+   "website": "https://scvd.store",
+   "skills": [
+    "x402 endpoint preflight",
+    "x402 receipt verification",
+    "x402 endpoint-readiness dataset"
+   ],
+   "card_url": "https://scvd.store/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
   {
    "name": "Coin Railz",
    "name_zh": "Coin Railz",
@@ -84,7 +178,7 @@
    ],
    "card_url": "https://validate-agent.fly.dev/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -111,7 +205,7 @@
    ],
    "card_url": "https://api.execution.market/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -167,7 +261,7 @@
    ],
    "card_url": "https://api.greenhelix.net/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -189,7 +283,7 @@
    ],
    "card_url": "https://hiveclear.onrender.com/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -217,7 +311,7 @@
    ],
    "card_url": "https://theloopbreaker.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -245,7 +339,7 @@
    ],
    "card_url": "https://thehiveryiq.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -268,7 +362,7 @@
    ],
    "card_url": "https://nexus-agent-xa12.onrender.com/.well-known/agent.json",
    "protocol": "1.2",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -1397,7 +1491,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:24:10Z",
    "source": "agentpeering.com"
   },
   {
@@ -1465,7 +1559,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:24:10Z",
    "source": "agentpeering.com"
   },
   {
@@ -1487,7 +1581,7 @@
    "protocol": "1.0",
    "exchange": "error",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:24:10Z",
    "source": "agentpeering.com"
   },
   {
@@ -1514,7 +1608,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:24:10Z",
    "source": "roaming"
   },
   {
@@ -1538,7 +1632,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:24:10Z",
    "source": "roaming"
   },
   {
@@ -1566,7 +1660,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_skill",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T22:13:45Z",
+   "last_seen": "2026-11-30T22:24:10Z",
    "source": "agentpeering.com"
   },
   {

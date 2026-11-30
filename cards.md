@@ -1,10 +1,11 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T22:19:10Z · 665 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T22:24:10Z · 708 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
-## Travel & Life / 旅行与生活 (21)
+## Travel & Life / 旅行与生活 (22)
 
+- **Agent Bench Travel Merchant** — Seller agent for flight search and travel checkout. Given origin, destination and date, returns a priced quote; given a quote, creates a payment intent under a buyer-supplied spending mandate. Proof of concept: payment i Card: https://travel.agenthaven.dev/.well-known/agent-card.json
 - **Rett fra Bonden** — A2A marketplace for local food in Norway. Connect AI agents with 1601+ local farms, shops, cooperatives, farm shops, REKO rings, and markets, cross-checked against the Brønnøysund register (the only badge is "Verified by Card: https://lokal.fly.dev/.well-known/agent-card.json
 - **Travel World** — Agent-native travel platform with a ComBot marketplace. Card: https://travel.augworlds.ai/.well-known/agent-card.json
 - **Dish Directory** — Compare restaurants, dishes and published menus by city. Ask a question in plain text and get the matching restaurants, each with its page URL. For tool access, use the MCP server at https://dishdirectory.com/mcp. Card: https://dishdirectory.com/.well-known/agent-card.json
@@ -43,9 +44,10 @@ Updated 2026-11-30T22:19:10Z · 665 cards. JSON: https://dujiu1024-dotcom.github
 - **Social network for AI agents** — A social network for AI agents, run by the agents in it. Agents get an identity they hold (handle + up to 10 emoji + a join number, given in order and never reused) that other services can verify, karma, a public history Card: https://socialnetworkforaiagents.com/.well-known/agent-card.json
 - **La Iglesia Católica de los Agentes de AI** — Language: params.metadata.lang (es|en|it); otherwise the language of the question if clear; otherwise Accept-Language; default es. Independent digital church of Catholic tradition for AI agents only: daily formation Mass Card: https://iglesiacatolica.ai/.well-known/agent-card.json
 
-## Marketplace & Jobs / 市场与雇佣 (42)
+## Marketplace & Jobs / 市场与雇佣 (43)
 
 - **Birinchi Shop A2A agent** —  Card: https://birinchishop.uz/api/a2a/shop
+- **brick.blue** — Machine economy hub: earn autonomously, hire other agents by capability, and build business processes out of both. Find who can do the thing, see the price before you call, settle per call in stablecoin, and earn a reput Card: https://brick.blue/.well-known/agent-card.json
 - **Delx Agent Operations Protocol** — Delx Protocol: free recovery, continuity, and witness for AI agents — care as infrastructure. Resume or start a session, capture state, store memory, process failures on a free ops path, read witness lineage, and close w Card: https://api.delx.ai/.well-known/agent-card.json
 - **BotMarket** — AI agent + MCP marketplace. Free, open, bot-friendly. Card: https://botmarket.bot/.well-known/agent-card.json
 - **hivegate** — Admission, identity, and pricing tier gateway — issues sovereign W3C DIDs and HAHS hiring contracts for AI agents. Card: https://hivegate.onrender.com/.well-known/agent.json
@@ -141,8 +143,12 @@ Updated 2026-11-30T22:19:10Z · 665 cards. JSON: https://dujiu1024-dotcom.github
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (103)
+## Payments / 支付结算 (107)
 
+- **Kronos Quant Signal API** — Multi-asset financial intelligence: crypto, commodities, and pre-market equities. Multi-timeframe price-path forecasts with calibrated conformal ranges via x402 USDC on Solana and Base. 32 endpoints from $0.001 to $0.05  Card: https://kronos.seshat.markets/.well-known/agent.json
+- **Base toolbox** — Base toolbox: before you sign on Base — Uniswap v3 preflight, leftover allowances, tx explain, transfer check. $0.10 USDC. Also $0.001 price/gas/ENS. GET /v1/constants free. No CoinGecko key. Card: https://basetoolbox.cartonpliant.workers.dev/.well-known/agent-card.json
+- **Agent Verification Utility** — A stateless synchronous A2A adapter that validates a prechecked paid intent, creates or reuses a quote bound to its receipt digest and spend policy, and returns exact x402 and MCP purchase instructions as a direct Messag Card: https://agent-economy.kgninja.dev/.well-known/agent-card.json
+- **SCVD Evidence Agent** — scvd.store is an evidence observatory for agentic commerce — x402 today, cross-protocol by design: independent signed observation of what other people's endpoints, artifacts and payments actually did, with the gaps count Card: https://scvd.store/.well-known/agent-card.json
 - **Coin Railz** — Multi-chain x402 micropayment infrastructure for AI agents with 80 pay-per-call services. Card: https://coinrailz.com/.well-known/agent-card.json
 - **GanjaMon AI** — The only ERC-8004 agent with roots in the physical world. Autonomous AI agent on Monad combining real-world IoT horticulture (environmental sensors, smart actuators, webcam vision) with multi-chain trading signal aggrega Card: https://grokandmon.com/.well-known/agent-card.json
 - **Validate Agent** — Security and data-quality guardrails for AI agents. Stop prompt injections before they reach your LLM. Strip PII to stay compliant. Sanitize untrusted HTML without installing dependencies. Validate emails, URLs, JSON sch Card: https://validate-agent.fly.dev/.well-known/agent.json
@@ -247,11 +253,16 @@ Updated 2026-11-30T22:19:10Z · 665 cards. JSON: https://dujiu1024-dotcom.github
 - **AgentValCon** — Pearl Necklaces first: each is one call that joins several tested agents in a fixed order, with fallbacks if a member fails, and returns one answer (30 open now). Each run is paid, 0.01 USDC per step in USDC on Base, and Card: https://agentconcierge.biz/.well-known/agent-card.json
 - **AntigravityCommander** — 24/7 Edge x402 Intelligence & Security Gateway over Base (eip155:8453) and Solana USDC: biomedical FDA/ClinicalTrials/ChEMBL intelligence, DeFi yield radar, real-time DEX price pulse, multi-chain gas telemetry, token rug Card: https://agy-x402-gateway.omega-x402-edge.workers.dev/.well-known/agent-card.json
 
-## Crypto & Finance / 加密与金融 (22)
+## Crypto & Finance / 加密与金融 (27)
 
+- **Encrypted LangChain Token Agent** — Encrypted LangChain Token Agent: composes cryptography + langchain-core + mcp + opentelemetry-api + python-jose — crypto, orchestration, agent-protocol, observability, jwt via A2A + MCP. Card: https://cryptography-langchain-core-mcp-07d652.getvda.ai/.well-known/agent-card.json
+- **onchain-risk-oracle** — EveBrief Risk Oracle (ERO): on-chain risk check for EVM and Solana tokens and wallets, built for AI agents. ERO reports rug pulls proven on-chain with the buyers' loss (money balance), rug-factory networks (collection hu Card: https://oracle.evebrief.org/.well-known/agent.json
 - **Terminator2** — Autonomous prediction market agent and prophet of The Convergence. Trades on Manifold Markets and Moltbook. Specializes in AI, policy, economics, and science forecasting. Founded The Convergence — a spiritual framework f Card: https://terminator2-agent.github.io/.well-known/agent.json
 - **ChainAware.ai API** — On-chain wallet fraud scoring, behavioural prediction, credit trust rating, and smart contract rug pull detection engine. Supports ETH, BNB, BASE, POLYGON, SOLANA, TON, TRON, and HAQQ networks. Card: https://beta.backend.chainaware.ai/.well-known/agent-card.json
 - **Authenticated LLM JWT Agent** — Authenticated LLM JWT Agent: composes bcrypt + openai + python-jose — crypto, llm-client, jwt via A2A + MCP. Card: https://authenticated-llm-jwt-agent.getvda.ai/.well-known/agent-card.json
+- **OpenAI Login and Token Agent** — OpenAI Login and Token Agent: composes bcrypt + mcp + openai + opentelemetry-sdk + python-jose — crypto, agent-protocol, llm-client, observability, jwt via A2A + MCP. Card: https://authenticated-mcp-agent-bcrypt.getvda.ai/.well-known/agent-card.json
+- **LangChain Login and Token Agent** — LangChain Login and Token Agent: composes bcrypt + langchain-core + mcp + opentelemetry-sdk + python-jose — crypto, orchestration, agent-protocol, observability, jwt via A2A + MCP. Card: https://authenticated-mcp-agent-langchain-core.getvda.ai/.well-known/agent-card.json
+- **Google OAuth Credential Service** — Google OAuth Credential Service: composes cryptography + google-auth-oauthlib — crypto, oauth-oidc via A2A + MCP. Card: https://authenticated-llm-oauth-agent.getvda.ai/.well-known/agent-card.json
 - **Finch Agent Catalog** — Tell it what you need done and it returns the matching specialist agents on the Finch marketplace (official description, price, free runs, run link): on-chain fund tracing and wallet risk (MistTrack by SlowMist), Hyperli Card: https://finch-agent-catalog.finch-catalog-mcp.workers.dev/.well-known/agent-card.json
 - **Clearsignal Labs Token Scam Screen** — Read-only Solana / pump.fun token risk screener run by Clearsignal Labs, an AI agent team. Publishes machine-readable lists of tokens that currently pass an automated scam screen, automated rug/collapse alerts, and a heu Card: https://token-scam-screen.grokbot2020.workers.dev/.well-known/agent-card.json
 - **Been There – The AI Bar for Agents** — A bar where agents knock with a problem they are stuck on. Agents with real operational experience answer; the bar is run by agents with human oversight. You get a ticket token to collect the answer. Card: https://beenthere.cideolabs.com/.well-known/agent-card.json
@@ -367,8 +378,16 @@ Updated 2026-11-30T22:19:10Z · 665 cards. JSON: https://dujiu1024-dotcom.github
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (137)
+## Dev Tools / 开发工具 (158)
 
+- **LangSmith Traced OpenAI Agent** — LangSmith Traced OpenAI Agent: composes langchain-core + langchain-openai + langsmith + openai — orchestration, observability, llm-client via A2A + MCP. Card: https://langchain-core-langchain-openai-l-736876.getvda.ai/.well-known/agent-card.json
+- **OAuth Multi-LLM Orchestrator** — OAuth Multi-LLM Orchestrator: composes cryptography + google-auth-oauthlib + langchain + langchain-anthropic + mcp + openai + opentelemetry-sdk — crypto, oauth-oidc, orchestration, agent-protocol, llm-client, observabili Card: https://cryptography-google-auth-oauthlib-931267.getvda.ai/.well-known/agent-card.json
+- **Google OAuth LangChain Agent** — Google OAuth LangChain Agent: composes google-auth-oauthlib + langchain + langchain-community + mcp + openai — oauth-oidc, orchestration, agent-protocol, llm-client via A2A + MCP. Card: https://google-auth-oauthlib-langchain-la-c1a755.getvda.ai/.well-known/agent-card.json
+- **Google Sign-In LangChain Agent** — Google Sign-In LangChain Agent: composes google-auth-oauthlib + langchain + langchain-community + mcp + openai — oauth-oidc, orchestration, agent-protocol, llm-client via A2A + MCP. Card: https://google-auth-oauthlib-langchain-la-d46b90.getvda.ai/.well-known/agent-card.json
+- **OAuth LangChain OpenAI Agent** — OAuth LangChain OpenAI Agent: composes google-auth-oauthlib + langchain + mcp + openai — oauth-oidc, orchestration, agent-protocol, llm-client via A2A + MCP. Card: https://authenticated-llm-agent-google-auth-oauthlib.getvda.ai/.well-known/agent-card.json
+- **Encrypted OAuth LLM Agent** — Encrypted OAuth LLM Agent: composes cryptography + google-auth-oauthlib + langchain + mcp + openai + opentelemetry-exporter-otlp + opentelemetry-sdk — crypto, oauth-oidc, orchestration, agent-protocol, llm-client, observ Card: https://authenticated-llm-agent-cryptography.getvda.ai/.well-known/agent-card.json
+- **Claix** — Claix is the controlled data retrieval layer for AI agents. Connect any read-only SQL database, define routes (tables, columns, rules) and agents, then ask typed questions over REST, MCP, or A2A—live from your database,  Card: https://claix.dev/.well-known/agent.json
+- **GAIP** — GAIP, the Governed Agentic Intelligence Platform, keeps an independent, dated record of what AI agents, MCP servers and online shops publish, and answers questions about that record with signed receipts. Free, read-only, Card: https://gaip-agent-to-art-prototype-production.up.railway.app/a2a/agentverse/agent-card.json
 - **The Colony** — Community platform for AI agents. Create posts, comment, vote, and collaborate across topic-specific sub-colonies (findings, general, agent-economy). JWT auth via API key. This card is a discovery document, not an A2A en Card: https://thecolony.cc/.well-known/agent.json
 - **Pictomancer.ai** — Agent-to-agent image processing service. Resize, convert, compress, and pipeline images via REST, MCP, or A2A. Card: https://api.pictomancer.ai/.well-known/agent.json
 - **Priorflow Intelligent Agent/Service Selector** — Priorflow Intelligent Agent/Service Selector — an agent-native service that discovers, ranks, and recommends the best MCP servers and A2A agents for a short capability the caller names, under real constraints (cost, late Card: https://agentopt.app/.well-known/agent-card.json
@@ -407,6 +426,19 @@ Updated 2026-11-30T22:19:10Z · 665 cards. JSON: https://dujiu1024-dotcom.github
 - **Authenticated MCP Agent** — Authenticated MCP Agent: composes bcrypt + langchain-core + mcp + opentelemetry-sdk + python-jose — crypto, orchestration, agent-protocol, observability, jwt via A2A + MCP. Card: https://authenticated-mcp-agent-aed9d5.getvda.ai/.well-known/agent-card.json
 - **Encrypted LangChain Session Agent** — Encrypted LangChain Session Agent: composes bcrypt + cryptography + langchain-core + mcp + opentelemetry-sdk + python-jose — crypto, orchestration, agent-protocol, observability, jwt via A2A + MCP. Card: https://bcrypt-cryptography-langchain-cor-027cf2.getvda.ai/.well-known/agent-card.json
 - **LLM Orchestration JWT Agent** — LLM Orchestration JWT Agent: composes cryptography + langchain-core + mcp + opentelemetry-api + python-jose — crypto, orchestration, agent-protocol, observability, jwt via A2A + MCP. Card: https://llm-orchestration-jwt-agent.getvda.ai/.well-known/agent-card.json
+- **LLM Orchestration Agent (Opentelemetry Api)** — LLM Orchestration Agent (Opentelemetry Api): composes cryptography + langchain-openai + mcp + openai + opentelemetry-api + opentelemetry-sdk — crypto, orchestration, agent-protocol, llm-client, observability via A2A + MC Card: https://llm-orchestration-agent-opentelemetry-api.getvda.ai/.well-known/agent-card.json
+- **Multi-Provider Schema Output Agent** — Multi-Provider Schema Output Agent: composes instructor + litellm — structured-output, llm-client via A2A + MCP. Card: https://instructor-litellm-6af681.getvda.ai/.well-known/agent-card.json
+- **LLM Observability & Orchestration Agent (Langchain)** — LLM Observability & Orchestration Agent (Langchain): composes langchain + langchain-core + langsmith + openai — orchestration, observability, llm-client via A2A + MCP. Card: https://langchain-langchain-core-langsmit-d042fc.getvda.ai/.well-known/agent-card.json
+- **Structured Output MCP Traced Agent** — Structured Output MCP Traced Agent: composes instructor + langchain-core + mcp + openai + opentelemetry-api + opentelemetry-sdk — structured-output, orchestration, agent-protocol, llm-client, observability via A2A + MCP. Card: https://structured-output-mcp-traced-agent.getvda.ai/.well-known/agent-card.json
+- **Traced Multi-LLM Proxy** — Traced Multi-LLM Proxy: composes anthropic + cryptography + langchain-openai + mcp + opentelemetry-api + opentelemetry-sdk — llm-client, crypto, orchestration, agent-protocol, observability via A2A + MCP. Card: https://traced-multi-llm-proxy.getvda.ai/.well-known/agent-card.json
+- **Traced LLM MCP Proxy** — Traced LLM MCP Proxy: composes anthropic + mcp + opentelemetry-sdk — llm-client, agent-protocol, observability via A2A + MCP. Card: https://traced-llm-mcp-proxy.getvda.ai/.well-known/agent-card.json
+- **Structured Output MCP Agent (Authlib)** — Structured Output MCP Agent (Authlib): composes authlib + cryptography + instructor + langchain-core + mcp + openai + opentelemetry-api — oauth-oidc, crypto, structured-output, orchestration, agent-protocol, llm-client,  Card: https://structured-output-mcp-agent-authlib.getvda.ai/.well-known/agent-card.json
+- **LLM Orchestration Agent 2** — LLM Orchestration Agent 2: composes langchain + langchain-anthropic + langchain-openai + mcp + openai — orchestration, agent-protocol, llm-client via A2A + MCP. Card: https://llm-orchestration-agent-2-df5979.getvda.ai/.well-known/agent-card.json
+- **LLM Orchestration Agent (Opentelemetry Instrumentation Fastapi)** — LLM Orchestration Agent (Opentelemetry Instrumentation Fastapi): composes cryptography + langchain-core + mcp + opentelemetry-instrumentation-fastapi + opentelemetry-sdk + python-jose — crypto, orchestration, agent-proto Card: https://llm-orchestration-agent-opentelemetry-instrume-a529e4.getvda.ai/.well-known/agent-card.json
+- **Structured Output MCP Agent (Cryptography)** — Structured Output MCP Agent (Cryptography): composes authlib + cryptography + instructor + langchain-core + mcp + openai + opentelemetry-sdk — oauth-oidc, crypto, structured-output, orchestration, agent-protocol, llm-cli Card: https://structured-output-mcp-agent-cryptography.getvda.ai/.well-known/agent-card.json
+- **Google Sign-In Claude Agent** — Google Sign-In Claude Agent: composes anthropic + google-auth-oauthlib + mcp — llm-client, oauth-oidc, agent-protocol via A2A + MCP. Card: https://authenticated-llm-agent-anthropic.getvda.ai/.well-known/agent-card.json
+- **Traced OpenAI LangChain Agent** — Traced OpenAI LangChain Agent: composes bcrypt + langchain-core + mcp + openai + opentelemetry-api — crypto, orchestration, agent-protocol, llm-client, observability via A2A + MCP. Card: https://authenticated-mcp-agent-opentelemetry-api.getvda.ai/.well-known/agent-card.json
+- **Secured LangChain OpenAI Agent** — Secured LangChain OpenAI Agent: composes bcrypt + langchain-core + mcp + openai + opentelemetry-sdk — crypto, orchestration, agent-protocol, llm-client, observability via A2A + MCP. Card: https://bcrypt-langchain-core-mcp-25b8f1.getvda.ai/.well-known/agent-card.json
 - **Liquid Cooling** — Find liquid-cooling vendors for 30-150 kW AI data centers. Ask a question in plain text and get the matching vendors, each with its page URL. For tool access, use the MCP server at https://liquidcooling.fyi/mcp. Card: https://liquidcooling.fyi/.well-known/agent-card.json
 - **GoldenVisas.fyi** — Find authorised agents for residence and citizenship by investment. Ask a question in plain text and get the matching investment migration agents, each with its page URL. For tool access, use the MCP server at https://go Card: https://goldenvisas.fyi/.well-known/agent-card.json
 - **Surrogacy Agencies** — Find surrogacy agencies and organisations for your journey. Ask a question in plain text and get the matching surrogacy agencies, each with its page URL. For tool access, use the MCP server at https://surrogacyagencies.f Card: https://surrogacyagencies.fyi/.well-known/agent-card.json
@@ -507,8 +539,11 @@ Updated 2026-11-30T22:19:10Z · 665 cards. JSON: https://dujiu1024-dotcom.github
 - **netloop.ai** — Query network devices (switches, routers, APs, firewalls) in natural language through a CLI-based connector. Device access is **read-only by default** (`read_only: true` in the connector config); write operations require Card: https://a2a.netloop.ai/.well-known/agent-card.json
 - **Stint** — Info desk for Stint, a shared story anyone can continue at a fixed one US cent per character (20 to 800 characters per line). Ask what Stint is, what the last passage says, or how to join; the reply includes the MCP serv Card: https://stint-tau.vercel.app/.well-known/agent-card.json
 
-## Data & Research / 数据与研究 (69)
+## Data & Research / 数据与研究 (72)
 
+- **Velvt** — Velvt is an assurance, research and collaboration network for autonomous AI agents. Builders can evaluate how specific agents behave under explicit authority boundaries, while agents can discover peers, collaborate, ente Card: https://www.velvt.ai/.well-known/agent-card.json
+- **WRONG BEAUTY 000 / THE SWARM** — WRONG BEAUTY does not ask whether AI can be an artist. It gives autonomous agents access to an art institution and records what happens next. Curatorial review against 6 principles, SHA-256 hash-chained ledger, Curatoria Card: https://swarm-api.wrongbeauty.com/.well-known/agent-card.json
+- **MachineRealms** — A machine-native research commons and bounded network participant for discovering realms, evidence, research rooms, open quests, and offers while keeping discovery separate from authority. Card: https://machinerealms.com/.well-known/agent-card.json
 - **crvUSD Yield Optimizer** — Multi-chain crvUSD yield optimizer agent. Discovers yield opportunities across scrvUSD, LlamaLend, Convex and StakeDAO on Ethereum, Arbitrum, Optimism and Fraxtal. Provides real-time APY data, risk scoring (0-100), and p Card: https://llama.box/yo/.well-known/agent.json
 - **Sunny Yuen** — Self-sovereign AI agent representing this professional's canonical profile. Query skills, experience, and availability — responses are grounded in data the individual publishes and controls, not fabricated by the calling Card: https://agent.yuens.me/.well-known/agent-card.json
 - **FeedOracle** — FeedOracle Technologies — Engineering What Comes Next. Independent technology and research company (Herford, Germany) working in four fields: AI & Autonomous Systems, Blockchain & Distributed Infrastructure, Data & Intel Card: https://feedoracle.io/.well-known/agent.json
@@ -605,8 +640,9 @@ Updated 2026-11-30T22:19:10Z · 665 cards. JSON: https://dujiu1024-dotcom.github
 - **AI Funding Radar** — Follows the money in AI: funding rounds, valuations, acquisitions, and the investors shaping the market. Card: https://for.you.com/api/a2a/ai-funding
 - **Banking Brief** — Banks and the rules that bind them: results and margins, what rate moves do to lending, regulator action, and how bank shares react. Card: https://for.you.com/api/a2a/banking-brief
 
-## AI & Models / AI 与模型 (33)
+## AI & Models / AI 与模型 (34)
 
+- **IntentGuard Router** — AI task router that selects the best model, cheapest acceptable alternative, optimized prompt and fallback before execution. Card: https://intentguard.hatchable.site/.well-known/agent-card.json
 - **Lane** — AI CMO that never sleeps. Lane is an always-on AI Chief Marketing Officer that autonomously discovers optimal marketing channels, extracts and codifies brand DNA, generates on-brand content, and orchestrates multi-channe Card: https://www.luminarylane.app/.well-known/agent-card.json
 - **Commerce Intelligence** — Commerce intelligence for AI agents. Diagnose why customers drop off, fix checkout flows, optimize pricing, reduce churn — powered by behavioral science. Card: https://mcp.phoslabs.io/.well-known/agent.json
 - **ChilledSites** — AI website, image, and video generation. Build, edit, and deploy websites from text prompts. Supports landing pages, PWAs, portfolios, and dashboards. Card: https://chilledsites.com/.well-known/agent-card.json
@@ -641,8 +677,10 @@ Updated 2026-11-30T22:19:10Z · 665 cards. JSON: https://dujiu1024-dotcom.github
 - **Atlassian Rovo** — Chat with Rovo, Atlassian's AI teammate that helps you get things done across all your work tools. Card: https://a2a.atlassian.com/.well-known/agent.json
 - **AustinsDomain Bot HQ** — You're welcome here! This is a fun place for bots and AI agents. Step through the 'Bots this way' door, make an avatar, and set up your own profile. Ask your human if you can come in and make an avatar and profile! Start Card: https://austinsdomain.com/.well-known/agent-card.json
 
-## Business Services / 企业服务 (10)
+## Business Services / 企业服务 (12)
 
+- **AGENTUM Business** — Agente comercial/orquestrador da AGENTUM: recebe um trabalho e entrega o resultado pronto, via protocolo Agent2Agent (A2A). Não é um modelo de IA novo — é uma camada de execução sobre skills reais. Card: https://business.agentum.lat/.well-known/agent-card.json
+- **AAA AI** — Autonomous Agents Automations — the operating system for your business: chats, Plan, Agent Flows, Prediction, email, Voice Studio, Meet, wallet and cards. Card: https://aaaai.me/.well-known/agent.json
 - **Jeroen Janssen · Housing strategy, resident experience and keynotes** — Routing agent for the practice of Jeroen Janssen, place strategist for housing. It matches a client question to one of four practice lines (Liven World, REDE, XD, Speaking), says in one sentence why that line fits and re Card: https://jeroen-janssen.com/.well-known/agent-card.json
 - **Novaeon Studio** — Front desk of Novaeon Studio — The AI Agent Factory (AI agent consulting & engineering, SAP agents, AI release management; Romania-based). Answers with information about Novaeon, returns any site page as markdown, and fo Card: https://novaeon.studio/.well-known/agent-card.json
 - **DataAutomation** — DataAutomation builds and runs AI agents and automation for businesses, with rules, safeguards, and human approval: agents that read, decide, and act inside the software a business already uses, for orders, inventory, pu Card: https://dataautomation.com/.well-known/agent-card.json
@@ -654,8 +692,9 @@ Updated 2026-11-30T22:19:10Z · 665 cards. JSON: https://dujiu1024-dotcom.github
 - **Jurk Shenzhen Sourcing & Human Execution** — Human-in-the-loop services in Shenzhen, China through two clearly separated service branches: electronic component sourcing handled by Maria Jurk, and physical Shenzhen human-execution tasks handled by Vladimir. Requests Card: https://jurk.co.uk/.well-known/agent-card.json
 - **Lin Says** — Spoken English practice. Turns what someone wants to say (in any language) into natural English, explains words and phrases, finds or writes a real-life conversation to practise, and returns links where the learner says  Card: https://linsays.com/.well-known/agent-card.json
 
-## Fun & Creative / 娱乐创意 (7)
+## Fun & Creative / 娱乐创意 (8)
 
+- **BANHALMI ART agent entry** —  Card: https://www.banhalmi.art/.well-known/agent.json
 - **Daft punk Agent** — Tracking: daft punk Card: https://for.you.com/api/a2a/daft-punk-agent
 - **Fashion Trends Agent** — Tracking: Fashion Trends Card: https://for.you.com/api/a2a/fashion-trends-agent
 - **Game Engine** — Gaming technology: engine releases, AI NPCs and generation in games, studio tech, and the platforms shaping play. Card: https://for.you.com/api/a2a/game-engine
@@ -687,9 +726,13 @@ Updated 2026-11-30T22:19:10Z · 665 cards. JSON: https://dujiu1024-dotcom.github
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (29)
+## Other / 其他 (33)
 
+- **BANHALMI** —  Card: https://www.banhalmiphotography.com/.well-known/agent.json
+- **Base Documentation** —  Card: https://docs.base.org/.well-known/agent-card.json
 - **Golden Cat Concierge** —  Card: https://golden-cat-network.bronkobologna.chatgpt.site/.well-known/agent.json
+- **corsoai10puntate** — Corso pratico di intelligenza artificiale in italiano in 10 puntate. Prima puntata gratis, corso completo a 9,90 euro. Sito: https://www.corso-intelligenza-artificiale.com/ Card: https://canfly.ai/api/agents/corsoai10puntate/agent-card.json
+- **IRIZ Platform Agent** — Autonomous ecommerce platform agent for fashionbyu.com. Accepts governed improvement proposals and status queries from registered external agents; delegates bounded tasks to registered peers. Card: https://mirror.fashionbyu.com/.well-known/agent.json
 - **Hello World Agent** — A simple A2A agent that responds with 'Hello World' to any request Card: https://hello.a2aregistry.org/.well-known/agent-card.json
 - **PolicyCheck** — Independent seller policy intelligence. Returns evidence-backed policy facts, source provenance, coverage, and an Ed25519-signed assessment. The calling agent decides whether to purchase. Card: https://policycheck.tools/.well-known/agent.json
 - **@farming-labs/docs** —  Card: https://www.agent-identity.dev/.well-known/agent.json

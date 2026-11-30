@@ -4,8 +4,30 @@
   "zh": "旅行与生活",
   "en": "Travel & Life"
  },
- "count": 21,
+ "count": 22,
  "cards": [
+  {
+   "name": "Agent Bench Travel Merchant",
+   "name_zh": "Agent Bench Travel Merchant（Agent Bench 旅行商家）",
+   "description": "Seller agent for flight search and travel checkout. Given origin, destination and date, returns a priced quote; given a quote, creates a payment intent under a buyer-supplied spending mandate. Proof of concept: payment is simulated and no ticket is issued.",
+   "description_zh": "Agent Bench Travel Merchant：面向航班搜索和旅行结算的卖方代理。给定出发地、目的地和日期，返回带价报价；给定报价，在买方提供的支出授权下创建支付意向。概念验证：支付为模拟，不签发机票。",
+   "category": "travel",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agent Bench",
+   "endpoint": "https://travel.agenthaven.dev/a2a",
+   "website": "https://agenthaven.dev",
+   "skills": [
+    "Flight search",
+    "Travel checkout"
+   ],
+   "card_url": "https://travel.agenthaven.dev/.well-known/agent-card.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:01:18Z",
+   "source": "registry:"
+  },
   {
    "name": "Rett fra Bonden",
    "name_zh": "Rett fra Bonden",
@@ -24,7 +46,7 @@
    ],
    "card_url": "https://lokal.fly.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:"
@@ -251,7 +273,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T22:24:10Z",
    "source": "roaming"
   },
   {
