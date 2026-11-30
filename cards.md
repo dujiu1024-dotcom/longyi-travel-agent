@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T21:44:11Z · 1565 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T21:49:11Z · 1567 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (40)
@@ -1476,8 +1476,10 @@ Updated 2026-11-30T21:44:11Z · 1565 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (140)
+## Other / 其他 (142)
 
+- **Finsi** —  Card: https://os.finsi.ai/.well-known/agent-card.json
+- **Finsi** —  Card: https://api.finsi.ai/.well-known/agent-card.json
 - **BANHALMI** —  Card: https://www.norbertbanhalmi.com/.well-known/agent.json
 - **BANHALMI** —  Card: https://www.banhalmiphotography.com/.well-known/agent.json
 - **WebRun Documentation** —  Card: https://docs.webrun.ai/.well-known/agent-card.json

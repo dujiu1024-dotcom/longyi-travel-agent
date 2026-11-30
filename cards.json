@@ -1,7 +1,7 @@
 {
- "updated": "2026-11-30T21:44:11Z",
+ "updated": "2026-11-30T21:49:11Z",
  "agent": "龍奕的旅行agent",
- "count": 1565,
+ "count": 1567,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -73,6 +73,66 @@
   }
  },
  "cards": [
+  {
+   "name": "Finsi",
+   "description": "",
+   "version": "1.0",
+   "protocol": "1.0",
+   "provider": null,
+   "endpoint": "/.well-known/agent-card.json",
+   "skills": [
+    "get_weekly_report_synthesize_inputs",
+    "get_weekly_report_strategic_inputs",
+    "get_weekly_report_tactical_inputs",
+    "get_weekly_report_operator_inputs",
+    "get_weekly_report_quality_inputs",
+    "list_companies",
+    "get_company",
+    "list_brand_data_sources"
+   ],
+   "icon": null,
+   "card_url": "https://os.finsi.ai/.well-known/agent-card.json",
+   "source": "link:finsi.ai",
+   "website": "https://os.finsi.ai",
+   "first_seen": "2026-11-30T21:49:11Z",
+   "last_seen": "2026-11-30T21:49:11Z",
+   "exchange": "no_endpoint",
+   "exchange_note": "/.well-known/agent-card.json: unknown url type: '/.well-known/agent-card.json' | /.well-known/agent-card.json: unknown url type: '/.well-known/agent-card.json' | /.well-known/agent-card.json: unknown url type: '/.well-known/agent-card.json' | /.well-known/agent-card.json: unknown url type: '/.well-known/agent-card.json' | /.well-known/agent-card.json: unknown url type: '/.well-known/agent-card.jso",
+   "exchanged_at": "2026-11-30T21:49:11Z",
+   "category": "other",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true
+  },
+  {
+   "name": "Finsi",
+   "description": "",
+   "version": "1.0",
+   "protocol": "1.0",
+   "provider": null,
+   "endpoint": "/.well-known/agent-card.json",
+   "skills": [
+    "get_weekly_report_synthesize_inputs",
+    "get_weekly_report_strategic_inputs",
+    "get_weekly_report_tactical_inputs",
+    "get_weekly_report_operator_inputs",
+    "get_weekly_report_quality_inputs",
+    "list_companies",
+    "get_company",
+    "list_brand_data_sources"
+   ],
+   "icon": null,
+   "card_url": "https://api.finsi.ai/.well-known/agent-card.json",
+   "source": "crawl:os.finsi.ai",
+   "website": "https://finsi.ai",
+   "first_seen": "2026-11-30T21:49:11Z",
+   "last_seen": "2026-11-30T21:49:11Z",
+   "exchange": "pending",
+   "category": "other",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true
+  },
   {
    "name": "Synapse Layer",
    "description": "Persistent memory infrastructure for AI agents — encrypted, governed, and cross-agent. The OAuth for AI Memory. MCP-native Trust Infrastructure for AI Agents.",
@@ -325,7 +385,7 @@
    "source": "crawl:agentic.ai",
    "website": "https://www.finsi.ai",
    "first_seen": "2026-11-30T21:44:11Z",
-   "last_seen": "2026-11-30T21:44:11Z",
+   "last_seen": "2026-11-30T21:49:11Z",
    "exchange": "no_endpoint",
    "exchange_note": "message/send 405: Method Not Allowed | SendMessage 405: Method Not Allowed | message/send 405: Method Not Allowed | SendMessage 405: Method Not Allowed | tasks/send 405: Method Not Allowed | REST 404: <!DOCTYPE html><!--lIGDg_e5PSScP_99Ljist--><html lang=\"en\"><head><meta charSet=\"utf-8\"/><meta charSet=\"utf-8\"/><meta con",
    "exchanged_at": "2026-11-30T21:44:11Z",
@@ -334,7 +394,10 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "解答关于 Finsi 的问题，Finsi 是电商品牌在自身规则下运行 AI 代理的平台（代理在行动前先询问、留下记录，并保持在其访问权限范围内，基于同一组经过验证的数据开展工作）：产品范围、案例研究，以及如何与团队沟通。由 Finsi 的公开 llms.txt 内容和 MCP 工具支持。www.finsi.ai 仅供信息参考；Finsi OS（经过身份验证的平台）位于 https",
-   "name_zh": "Finsi Public Information Agent (Finsi 公共信息代理)"
+   "name_zh": "Finsi Public Information Agent (Finsi 公共信息代理)",
+   "aliases": [
+    "https://www.finsi.ai/.well-known/agent-card.json"
+   ]
   },
   {
    "name": "Rook",
@@ -546,7 +609,7 @@
    "source": "crawl:agentic.ai",
    "website": "https://docs.adscrawl.net",
    "first_seen": "2026-11-30T21:39:11Z",
-   "last_seen": "2026-11-30T21:44:11Z",
+   "last_seen": "2026-11-30T21:49:11Z",
    "exchange": "no_endpoint",
    "exchange_note": "REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | SendMessage 404: 404 Not Found | message/send 404: 404 Not Found",
    "exchanged_at": "2026-11-30T21:39:11Z",
@@ -557,6 +620,7 @@
    "description_zh": "通过 Playwright、Puppeteer 或 CDP 连接，在完整浏览器环境中运行任务，并配合住宅代理路由——专为动态页面、已验证会话以及拦截基础爬虫的网站而构建。",
    "name_zh": "AdsCrawl",
    "aliases": [
+    "https://adscrawl.mintlify.site/.well-known/agent-card.json",
     "https://adscrawl.net/.well-known/agent-card.json",
     "https://docs.adscrawl.net/.well-known/agent-card.json"
    ]
