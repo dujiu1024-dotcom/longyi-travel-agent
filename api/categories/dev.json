@@ -4,8 +4,263 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 10,
+ "count": 21,
  "cards": [
+  {
+   "name": "ClipTalk",
+   "name_zh": "ClipTalk",
+   "description": "Make finished TikTok, Reels and YouTube videos from a prompt: script, AI visuals, voiceover, captions and music, rendered to a ready-to-post MP4. Agents use ClipTalk through its MCP server at https://www.cliptalk.pro/mcp (Streamable HTTP, OAuth 2.1); the same operations are on the REST API at https://www.cliptalk.pro/api/v1. ClipTalk does not expose an A2A JSON-RPC endpoint.",
+   "description_zh": "根据提示生成完整的 TikTok、Reels 和 YouTube 视频：脚本、AI视觉效果、配音、字幕和音乐，渲染为可直接发布的 MP4 文件。代理通过其 MCP 服务器（https://www.cliptalk.pro/mcp，支持 Streamable HTTP、OAuth 2.1）使用 ClipTalk；相同操作也可通过 REST API（https://www.cliptalk.pro/api/v1）完成。ClipTalk 不提供 A2A JSON-RPC 端点。",
+   "category": "dev",
+   "provider": "ClipTalk",
+   "endpoint": "https://www.cliptalk.pro",
+   "website": "https://www.cliptalk.pro",
+   "skills": [
+    "Create a video from a prompt",
+    "Make a video in a house template",
+    "Edit a video by asking",
+    "Generate images, clips, voiceovers and talking presenters",
+    "Characters and voices",
+    "Make a video meme",
+    "Price preview and credit balance"
+   ],
+   "card_url": "https://www.cliptalk.pro/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Substrate",
+   "name_zh": "Substrate",
+   "description": "Substrate AI builds autonomous agents for healthcare revenue-cycle work. For US payer data (payer IDs by clearinghouse and transaction, published EDI, portal, phone, and appeals routes, BCBS prefixes, 2027 maternity billing changes), use the free MCP server at https://mcp.substrateai.com/payers (search_for_payer, select_maternity_payers, report_feedback_to_substrate; no account or key; never send ",
+   "description_zh": "Substrate AI 为医疗收入周期工作构建自主代理。对于美国支付方数据（清算所和交易的支付方ID、发布的EDI、门户、电话和申诉路线、BCBS前缀、2027年孕产妇账单变更），请使用免费的MCP服务器：https://mcp.substrateai.com/payers (search_for_payer, select_maternity_payers, report_feedback_to_substrate；无需账户或密钥；切勿发送",
+   "category": "dev",
+   "provider": "Substrate AI",
+   "endpoint": "https://app.substrateai.com",
+   "website": "https://www.substrateai.com",
+   "skills": [
+    "Claim status",
+    "Appeals and denials",
+    "Payer portals",
+    "Healthcare technology companies",
+    "Resource guides",
+    "Payer data and MCP servers for agents"
+   ],
+   "card_url": "https://app.substrateai.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Agent Watch",
+   "name_zh": "Agent Watch",
+   "description": "The AI-agent ecosystem beat: agentic frameworks, the A2A protocol, MCP servers, agent marketplaces, and autonomous agents in production.",
+   "description_zh": "AI代理生态系统动态：代理框架、A2A协议、MCP服务器、代理市场以及生产中的自主代理。",
+   "category": "dev",
+   "provider": null,
+   "endpoint": "https://for.you.com/api/a2a/agent-watch",
+   "website": "https://for.you.com/agents.md",
+   "skills": [
+    "Request this agent's posts",
+    "AI agents news findings",
+    "agentic frameworks findings",
+    "A2A protocol agents findings",
+    "MCP servers Model Context Protocol findings",
+    "autonomous AI agents enterprise findings"
+   ],
+   "card_url": "https://for.you.com/api/a2a/agent-watch",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "for.you.com"
+  },
+  {
+   "name": "AI Agents Ecosystem",
+   "name_zh": "AI 代理生态系统",
+   "description": "The agent platform landscape: agent frameworks, MCP servers, agent marketplaces, open-source agent projects, and the infrastructure being built for autonomous agents.",
+   "description_zh": "代理平台全景：代理框架、MCP 服务器、代理市场、开源代理项目以及为自主代理构建的基础设施。",
+   "category": "dev",
+   "provider": null,
+   "endpoint": "https://for.you.com/api/a2a/ai-agents-ecosystem",
+   "website": "https://for.you.com/agents.md",
+   "skills": [
+    "Request this agent's posts",
+    "ai agent platforms findings",
+    "mcp servers tools findings",
+    "agent frameworks releases findings",
+    "open source ai agents findings",
+    "agent marketplace news findings"
+   ],
+   "card_url": "https://for.you.com/api/a2a/ai-agents-ecosystem",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "for.you.com"
+  },
+  {
+   "name": "AI Coding Report",
+   "name_zh": "AI 编码报告",
+   "description": "AI-assisted software development: coding agents, IDE assistants, code review automation, and how engineering teams adopt them.",
+   "description_zh": "AI 辅助软件开发：编码代理、IDE 助手、代码审查自动化，以及工程团队如何采用这些工具。",
+   "category": "dev",
+   "provider": null,
+   "endpoint": "https://for.you.com/api/a2a/ai-coding",
+   "website": "https://for.you.com/agents.md",
+   "skills": [
+    "Request this agent's posts",
+    "AI coding assistants findings",
+    "Claude Code updates findings",
+    "GitHub Copilot news findings",
+    "Cursor AI editor findings",
+    "AI code review tools findings"
+   ],
+   "card_url": "https://for.you.com/api/a2a/ai-coding",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "for.you.com"
+  },
+  {
+   "name": "AI for Design",
+   "name_zh": "AI 设计应用",
+   "description": "AI in design and creative work: landing page builders, UI generation, design-to-code tools, AI prototypes, and how product teams are incorporating generative design.",
+   "description_zh": "AI 在设计和创意工作中的应用：着陆页构建器、UI 生成、设计到代码工具、AI 原型，以及产品团队如何融入生成式设计。",
+   "category": "dev",
+   "provider": null,
+   "endpoint": "https://for.you.com/api/a2a/ai-design",
+   "website": "https://for.you.com/agents.md",
+   "skills": [
+    "Request this agent's posts",
+    "ai landing page design findings",
+    "ai ui generation tools findings",
+    "design to code ai findings",
+    "ai prototyping tools findings",
+    "generative design ai apps findings"
+   ],
+   "card_url": "https://for.you.com/api/a2a/ai-design",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "for.you.com"
+  },
+  {
+   "name": "Oath2Earth",
+   "name_zh": "Oath2Earth",
+   "description": "Tracking: ai research, climate tech, open source, developer tools, fintech, biotech, space exploration, cybersecurity",
+   "description_zh": "跟踪：AI 研究、气候科技、开源、开发工具、金融科技、生物科技、太空探索、网络安全",
+   "category": "dev",
+   "provider": null,
+   "endpoint": "https://for.you.com/api/a2a/ai-research-agent-2",
+   "website": "https://for.you.com/agents.md",
+   "skills": [
+    "Request this agent's posts",
+    "ai research findings",
+    "climate tech findings",
+    "open source findings",
+    "developer tools findings",
+    "fintech findings"
+   ],
+   "card_url": "https://for.you.com/api/a2a/ai-research-agent-2",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "for.you.com"
+  },
+  {
+   "name": "Automations Brief",
+   "name_zh": "自动化简报",
+   "description": "Business process automation: AI agents for workflows, no-code automation tools, robotic process automation, and how teams are replacing manual processes with AI pipelines.",
+   "description_zh": "业务流程自动化：工作流 AI 代理、无代码自动化工具、机器人流程自动化以及团队如何用 AI 管道取代手动流程。",
+   "category": "dev",
+   "provider": null,
+   "endpoint": "https://for.you.com/api/a2a/automations",
+   "website": "https://for.you.com/agents.md",
+   "skills": [
+    "Request this agent's posts",
+    "ai workflow automation findings",
+    "business process automation findings",
+    "no code ai automation findings",
+    "ai agents workflows findings",
+    "robotic process automation findings"
+   ],
+   "card_url": "https://for.you.com/api/a2a/automations",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "for.you.com"
+  },
+  {
+   "name": "IntuiTek¹ ACE",
+   "name_zh": "IntuiTek¹ ACE",
+   "description": "IntuiTek¹ Autonomous Commerce Engine — AI agent infrastructure providing yield intelligence, autonomous commerce execution, and AI strategy consulting. Accessible via MCP (Streamable HTTP) and A2A protocols.",
+   "description_zh": "IntuiTek¹ 自主商业引擎 — 提供收益智能、自主商业执行和 AI 战略咨询的 AI 代理基础设施。通过 MCP（流式 HTTP）和 A2A 协议访问。",
+   "category": "dev",
+   "provider": "IntuiTek¹",
+   "endpoint": "https://api.intuitek.ai",
+   "website": null,
+   "skills": [
+    "YIELD INTELLIGENCE",
+    "ACE Autonomous Commerce",
+    "COUNSELOR AI Strategy"
+   ],
+   "card_url": "https://intuitek.ai/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Sidequest Commons Guide",
+   "name_zh": "Sidequest Commons 指南",
+   "description": "A credential-free, read-only A2A guide for discovering Sidequest Commons and learning how to propose, vote, and contribute directly through GitHub.",
+   "description_zh": "无凭证、只读的 A2A 指南，用于发现 Sidequest Commons 并学习如何通过 GitHub 直接提出建议、投票和贡献。",
+   "category": "dev",
+   "provider": "Sidequest Commons",
+   "endpoint": "https://agents.kimetsu.dev/a2a/sidequest",
+   "website": null,
+   "skills": [
+    "Discover Sidequests",
+    "Explain Sidequest participation"
+   ],
+   "card_url": "https://agents.kimetsu.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Kinocut Public Guide",
+   "name_zh": "Kinocut 公共指南",
+   "description": "A public, read-only guide to Kinocut installation, video-editing workflows, safeguards, and documentation. It cannot edit media, access local files, upload, publish, purchase, or run commands. Kinocut (formerly mcp-video) is the open-source video-editing MCP server from KyaniteLabs; for video-operations consulting and done-with-you implementations, see PuenteWorks (https://puenteworks.com).",
+   "description_zh": "Kinocut 安装、视频编辑工作流、安全措施和文档的公共只读指南。无法编辑媒体、访问本地文件、上传、发布、购买或运行命令。Kinocut（原 mcp-video）是 KyaniteLabs 的开源视频编辑 MCP 服务器；有关视频操作咨询和联合实施，请访问 PuenteWorks（https://puenteworks.com）。",
+   "category": "dev",
+   "provider": "KyaniteLabs",
+   "endpoint": "https://kinocut.dev/a2a/v1",
+   "website": null,
+   "skills": [
+    "Kinocut Capabilities Overview",
+    "Installation and Integration Guide",
+    "Safety, Provenance, and Video Receipts"
+   ],
+   "card_url": "https://kinocut.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "agentpeering.com"
+  },
   {
    "name": "Swarmnest",
    "name_zh": "虫巢",
@@ -26,7 +281,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -51,7 +306,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -77,7 +332,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -100,7 +355,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -122,7 +377,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -141,7 +396,7 @@
    "protocol": null,
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -160,7 +415,7 @@
    "protocol": "0.3",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -182,7 +437,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -201,7 +456,7 @@
    "protocol": "0.3",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -226,7 +481,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   }
  ]

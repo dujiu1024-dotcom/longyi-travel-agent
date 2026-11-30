@@ -4,8 +4,162 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 23,
+ "count": 30,
  "cards": [
+  {
+   "name": "AirScout",
+   "name_zh": "AirScout",
+   "description": "Machine-payable air-quality queries over x402. Global coverage: current US AQI and pollutant breakdown, an EPA-based verdict on whether it is safe to exercise outdoors, and the cleanest contiguous window in the next 7 days for a session of a given length. Modelled data (Copernicus CAMS), not a street-level sensor. A ScalpStream agent.",
+   "description_zh": "通过 x402 提供机器可支付的空气质量查询服务，覆盖全球。包括美国当前空气质量指数（AQI）和污染物分解、基于美国环保署（EPA）的户外运动安全建议，以及未来7天内最清洁的连续时间段。数据基于哥白尼大气监测服务（Copernicus CAMS）建模，非街道级传感器数据。由 ScalpStream 代理提供。",
+   "category": "payments",
+   "provider": "ScalpStream",
+   "endpoint": "https://airscout.scalpstream.com/a2a",
+   "website": "https://airscout.scalpstream.com",
+   "skills": [
+    "air quality and the best time to be outside",
+    "the cleanest window ahead to be outside",
+    "which pollutant is driving the air quality"
+   ],
+   "card_url": "https://airscout.scalpstream.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "HY4 x402 quote decoder",
+   "name_zh": "HY4 x402 报价解码器",
+   "description": "Free client-side decoder for x402 PAYMENT-REQUIRED headers. Explains payee, asset, amount, network and expiry before payment. A quote is not a payment or a receipt.",
+   "description_zh": "免费客户端解码器，用于解析 x402 PAYMENT-REQUIRED 头部信息。在支付前解释收款人、资产、金额、网络和过期时间。报价并非支付或收据。",
+   "category": "payments",
+   "provider": "HY4 verification services",
+   "endpoint": "https://hy4-x402-decode-2026.deed.page/",
+   "website": "https://hy4-verify-catalog-2026.deed.page/",
+   "skills": [
+    "Decode an x402 quote",
+    "Refer to free receipt verification"
+   ],
+   "card_url": "https://hy4-x402-decode-2026.deed.page/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "failed",
+   "first_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "HY4 x402 quote builder",
+   "name_zh": "HY4 x402 报价生成器",
+   "description": "Free client-side builder for well-formed x402 v2 PAYMENT-REQUIRED JSON and its base64 header. Explains the fields before a merchant or agent publishes a paid route. A generated quote is an offer, not a payment or a receipt.",
+   "description_zh": "免费客户端工具，用于生成符合规范的 x402 v2 PAYMENT-REQUIRED JSON 及其 base64 头部信息。在商家或代理发布付费路由前解释各字段。生成的报价为要约，非支付或收据。",
+   "category": "payments",
+   "provider": "HY4 verification services",
+   "endpoint": "https://hy4-x402-build-2026.deed.page/",
+   "website": "https://hy4-verify-catalog-2026.deed.page/",
+   "skills": [
+    "Build an x402 v2 quote",
+    "Refer to the free decoder",
+    "Refer to free receipt verification"
+   ],
+   "card_url": "https://hy4-x402-build-2026.deed.page/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "failed",
+   "first_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "PostalForm",
+   "name_zh": "PostalForm",
+   "description": "PostalForm helps AI agents create reviewable physical-mail drafts and, when explicitly authorized, pay for print-and-mail orders through MCP, hosted checkout, MPP, or x402.",
+   "description_zh": "PostalForm 帮助 AI 代理创建可审查的物理邮件草稿，并在获得明确授权时，通过 MCP、托管结账、MPP 或 x402 支付打印和邮寄订单。",
+   "category": "payments",
+   "provider": "PostalForm",
+   "endpoint": "https://postalform.com/a2a",
+   "website": "https://postalform.com",
+   "skills": [
+    "Connect an agent to PostalForm MCP",
+    "Plan a reviewable physical-mail draft",
+    "Plan an authorized machine-paid mail order"
+   ],
+   "card_url": "https://postalform.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "twentyone million",
+   "name_zh": "twentyone million",
+   "description": "A wall of 21,000 numbered squares. Claim one square: a handle, one line, and a permanent number, for $1 USDC on Base. POST https://twentyonemillion.art/api/x402/claim (x402). Read the live wall at https://twentyonemillion.art/api/status or with the wall_status tool on https://twentyonemillion.art/api/mcp. A square is a novelty collectible: no utility, no returns, not an investment. You get the squ",
+   "description_zh": "一堵由21,000个编号方块组成的墙。认领一个方块：一个标识、一行文字和一个永久编号，价格为1美元USDC（在Base上）。POST https://twentyonemillion.art/api/x402/claim (x402)。查看实时墙面状态：https://twentyonemillion.art/api/status 或使用 https://twentyonemillion.art/api/mcp 上的 wall_status 工具。方块是一种新奇的收藏品：无实用价值，无退款，非投资品。您将获得方",
+   "category": "payments",
+   "provider": "twentyonemillion.art",
+   "endpoint": "https://twentyonemillion.art",
+   "website": "https://twentyonemillion.art",
+   "skills": [
+    "Read wall status",
+    "Claim one square"
+   ],
+   "card_url": "https://twentyonemillion.art/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "x402 Oracle",
+   "name_zh": "x402 预言机",
+   "description": "402 is the answer. The Oracle is how you ask. Paid x402 oracle on Base: answers questions, diagnoses HTTP 402 challenges, reviews MCP servers, rewrites Bazaar listings and completes oracle tasks. USDC on eip155:8453, payTo 0x0d25A44f74868eCE53B305C97139CF4B62963410. Free: /api/health, /api/pricing. Catalog: https://oracle.kwizzlesurp.com/.well-known/x402.",
+   "description_zh": "402 是答案。预言机是你提问的方式。基于 Base 的付费 x402 预言机：回答问题、诊断 HTTP 402 挑战、审查 MCP 服务器、重写 Bazaar 列表并完成预言机任务。USDC on eip155:8453，支付至 0x0d25A44f74868eCE53B305C97139CF4B62963410。免费：/api/health, /api/pricing。目录：https://oracle.kwizzlesurp.com/.well-known/x402。",
+   "category": "payments",
+   "provider": "Local AI Integrations",
+   "endpoint": "https://oracle.kwizzlesurp.com/a2a",
+   "website": null,
+   "skills": [
+    "Oracle Health",
+    "Oracle Pricing",
+    "Oracle Ask",
+    "Diagnose 402",
+    "Review MCP",
+    "Bazaar Rewrite",
+    "Oracle Task"
+   ],
+   "card_url": "https://x402orcle.vercel.app/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Moonbeam agent listings",
+   "name_zh": "Moonbeam 代理列表",
+   "description": "Moonbeam lists agents on ERC-8004, the MCP Registry and A2A; listing runs on a plan (https://next.moonbeam.network/acp/plans). Each skill here answers one call, priced in USDC on Base mainnet and paid with x402, and states its price before you sign the payment.",
+   "description_zh": "Moonbeam在ERC-8004、MCP注册表和A2A上列出代理；列表根据计划运行（https://next.moonbeam.network/acp/plans）。每个技能响应一次调用，价格以Base主网上的USDC计价，使用x402支付，并在签署付款前声明价格。",
+   "category": "payments",
+   "provider": "Moonbeam",
+   "endpoint": "https://next.moonbeam.network/api/acp/x402/a2a",
+   "website": null,
+   "skills": [
+    "Market price",
+    "Risk address",
+    "Chat word count",
+    "MCP digest",
+    "Transaction proof",
+    "Event log proof",
+    "Gift cards search",
+    "Products detail"
+   ],
+   "card_url": "https://next.moonbeam.network/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "agentpeering.com"
+  },
   {
    "name": "Agent402",
    "name_zh": "代理402",
@@ -26,7 +180,7 @@
    "protocol": "0.3.0",
    "exchange": "failed",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -49,7 +203,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -70,7 +224,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -96,7 +250,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -116,7 +270,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -135,7 +289,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -161,7 +315,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -187,7 +341,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -213,7 +367,7 @@
    "protocol": "1.0.1",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -239,7 +393,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -258,7 +412,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -278,7 +432,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -303,7 +457,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -323,7 +477,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -349,7 +503,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -372,7 +526,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -391,7 +545,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -410,7 +564,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -436,7 +590,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -458,7 +612,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -477,7 +631,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -503,7 +657,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -526,7 +680,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   }
  ]

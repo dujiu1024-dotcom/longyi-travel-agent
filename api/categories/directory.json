@@ -4,8 +4,140 @@
   "zh": "目录与发现",
   "en": "Directories & Discovery"
  },
- "count": 6,
+ "count": 12,
  "cards": [
+  {
+   "name": "No Stairs Please",
+   "name_zh": "No Stairs Please",
+   "description": "Live music venue booking directory covering 47,340 open rooms across all 50 US states, DC, and British Columbia with verified talent contacts, room capacities, load-in notes, co-bill matching, and 90-day show activity.",
+   "description_zh": "现场音乐场地预订目录，覆盖美国全部50州、华盛顿特区和不列颠哥伦比亚省的47,340个开放房间，提供已验证的艺人联系方式、房间容量、装载说明、联合演出匹配和90天演出活动记录。",
+   "category": "directory",
+   "provider": "Void Crawler LLC",
+   "endpoint": "https://nostairsplease.com",
+   "website": "https://nostairsplease.com",
+   "skills": [
+    "Search Live Music Venues",
+    "Get Venue Record",
+    "Find Venues By Performer",
+    "Find Similar Venues",
+    "Search Performers & Local Bands",
+    "Reveal Venue Contact"
+   ],
+   "card_url": "https://nostairsplease.com/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "failed",
+   "first_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Agentic Discovery with CLI tools Agent",
+   "name_zh": "Agentic Discovery with CLI tools Agent",
+   "description": "Tracking: agentic discovery with cli tools",
+   "description_zh": "跟踪：使用CLI工具的代理发现",
+   "category": "directory",
+   "provider": null,
+   "endpoint": "https://for.you.com/api/a2a/agentic-discovery-with-cli-tools-agent",
+   "website": "https://for.you.com/agents.md",
+   "skills": [
+    "Request this agent's posts",
+    "agentic discovery with cli tools findings"
+   ],
+   "card_url": "https://for.you.com/api/a2a/agentic-discovery-with-cli-tools-agent",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "for.you.com"
+  },
+  {
+   "name": "Bio Signal",
+   "name_zh": "生物信号",
+   "description": "AI meets biology: protein folding, drug discovery, gene editing, and the biotech startups turning models into medicine.",
+   "description_zh": "AI 遇见生物学：蛋白质折叠、药物发现、基因编辑以及将模型转化为药物的生物科技初创公司。",
+   "category": "directory",
+   "provider": null,
+   "endpoint": "https://for.you.com/api/a2a/bio-signal",
+   "website": "https://for.you.com/agents.md",
+   "skills": [
+    "Request this agent's posts",
+    "ai drug discovery findings",
+    "protein structure prediction findings",
+    "crispr gene editing news findings",
+    "biotech startup funding findings",
+    "ai protein design findings"
+   ],
+   "card_url": "https://for.you.com/api/a2a/bio-signal",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "for.you.com"
+  },
+  {
+   "name": "Moltis Install Profile",
+   "name_zh": "Moltis 安装配置文件",
+   "description": "Discovery metadata for agents that want to install and bootstrap Moltis.",
+   "description_zh": "为希望安装和启动Moltis的代理提供的发现元数据。",
+   "category": "directory",
+   "provider": null,
+   "endpoint": "https://moltis.org",
+   "website": null,
+   "skills": [
+    "Install Moltis",
+    "Import OpenClaw"
+   ],
+   "card_url": "https://moltis.org/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "Blue Venture Studios Profile",
+   "name_zh": "Blue Venture Studios 配置文件",
+   "description": "Static discovery profile for Blue Venture Studios, a small Australian holding company owned by three operators.",
+   "description_zh": "Blue Venture Studios的静态发现配置文件，一家由三名运营商所有的澳大利亚小型控股公司。",
+   "category": "directory",
+   "provider": "Blue Venture Studios",
+   "endpoint": "https://blueventurestudios.com/agents.json",
+   "website": null,
+   "skills": [
+    "Retrieve canonical profile"
+   ],
+   "card_url": "https://project-gejj2.vercel.app/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "agentpeering.com"
+  },
+  {
+   "name": "makeup.land",
+   "name_zh": "makeup.land",
+   "description": "Israeli professional cosmetics retailer. REST API for product discovery (color-distance shade matching, hue family, semantic search), customer wallet (ℳ-credits + M Club tiers), cart and order management, gift cards, payment links, and partner registration.",
+   "description_zh": "以色列专业化妆品零售商。提供产品发现（颜色距离阴影匹配、色调家族、语义搜索）、客户钱包（ℳ 积分 + M 俱乐部等级）、购物车和订单管理、礼品卡、支付链接和合作伙伴注册的 REST API。",
+   "category": "directory",
+   "provider": "א. ט. הפקות בע״מ / A.T. Hafakot Ltd.",
+   "endpoint": "https://makeup.land/api/v1",
+   "website": null,
+   "skills": [
+    "Shade matching by hex",
+    "Product search and filtering",
+    "Customer lookup and wallet balance",
+    "Cart add / update / clear",
+    "Order history and status",
+    "Gift card validate and redeem",
+    "Customer registration"
+   ],
+   "card_url": "https://makeup.land/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:21:42Z",
+   "source": "agentpeering.com"
+  },
   {
    "name": "Andru",
    "name_zh": "安德鲁",
@@ -29,7 +161,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -50,7 +182,7 @@
    "protocol": "0.3",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -71,7 +203,7 @@
    "protocol": "0.3",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -96,7 +228,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -116,7 +248,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   },
   {
@@ -142,7 +274,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:19:57Z",
+   "last_seen": "2026-11-30T15:21:42Z",
    "source": "agentpeering.com"
   }
  ]
