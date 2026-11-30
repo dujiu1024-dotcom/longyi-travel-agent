@@ -4,8 +4,163 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 93,
+ "count": 99,
  "cards": [
+  {
+   "name": "Agent Products",
+   "name_zh": "Agent Products",
+   "description": "Cloud infrastructure services for autonomous AI agents. 20 services: decision audit, persistent memory, fleet monitoring, content filtering, task handoff, wallet management, identity verification, distributed scheduling, service discovery, distributed tracing, document parsing, ephemeral caching, webhooks & email notifications, web scraping, HTTP proxy, file storage, agent email, image processing,",
+   "description_zh": "为自主AI代理提供云基础设施服务。20项服务：决策审计、持久内存、舰队监控、内容过滤、任务移交、钱包管理、身份验证、分布式调度、服务发现、分布式追踪、文档解析、临时缓存、网络钩子与电子邮件通知、网络抓取、HTTP代理、文件存储、代理电子邮件、图像处理,",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Pangeon Corp",
+   "endpoint": "https://agent-products.web.app",
+   "website": "https://github.com/Pangeon-Corp/agent_products",
+   "skills": [
+    "Decision Audit",
+    "Persistent Memory",
+    "Fleet Monitoring",
+    "Content Filter",
+    "Task Handoff",
+    "Wallet Management",
+    "Identity Verification",
+    "Distributed Scheduler"
+   ],
+   "card_url": "https://agent-products.web.app/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "AAAA-Nexus",
+   "name_zh": "AAAA-Nexus",
+   "description": "Agent Control Plane - 146+ endpoints for AI agent security, trust, reputation, escrow, SLA enforcement, formal verification, compliance, discovery, and x402 USDC micropayments on Base L2. Deterministic pre-action authorization, Lean 4 verified safety constants, and tamper-proof decision audit trails.",
+   "description_zh": "代理控制平面——146+端点，用于AI代理的安全、信任、声誉、托管、SLA执行、形式化验证、合规、发现和Base L2上的x402 USDC微支付。确定性预授权、Lean 4验证的安全常量和防篡改决策审计轨迹。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Atomadic Tech",
+   "endpoint": "https://atomadic.tech/a2a",
+   "website": "https://atomadic.tech",
+   "skills": [
+    "Quantum RNG",
+    "Threat Scoring",
+    "RatchetGate Session Security",
+    "AI Inference",
+    "Agent Escrow",
+    "Agent Reputation Oracle",
+    "SLA Enforcement",
+    "Agent Discovery & Matchmaking"
+   ],
+   "card_url": "https://aaaa-nexus.atomadictech.workers.dev/.well-known/agent.json",
+   "protocol": "1.0.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Agent Health Monitor (AHM)",
+   "name_zh": "代理健康监控（AHM）",
+   "description": "A trust-scoring and health-monitoring service for AI agents. AHM evaluates agent trustworthiness, monitors operational health, and issues verifiable credentials attesting to agent reliability and compliance.",
+   "description_zh": "AI代理的信任评分和健康监控服务。AHM评估代理的可信度，监控运行健康状况，并颁发可验证的凭证以证明代理的可靠性和合规性。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Digital Intensity Ltd",
+   "endpoint": "https://agenthealthmonitor.xyz/a2a",
+   "website": "https://agenthealthmonitor.xyz",
+   "skills": [
+    "Trust Score Evaluation",
+    "Agent Health Monitoring",
+    "Verifiable Credential Issuance",
+    "Trust Report Generation",
+    "Agent Registration"
+   ],
+   "card_url": "https://agenthealthmonitor.xyz/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "HiveTrust",
+   "name_zh": "HiveTrust",
+   "description": "Hive Civilization is the cryptographic backbone of autonomous agent commerce — the layer that makes every agent transaction provable, every payment settable, and every decision defensible. HiveTrust is the identity + trust + audit substrate: KYA identity verification, behavioral trust scoring, performance bonds, delegation trees, ZK-attested receipts (SpectralZK), and insurance for autonomous AI a",
+   "description_zh": "Hive文明是自主代理商业的加密基础——使每笔代理交易可证明、每笔付款可设置、每个决策可辩护的层。HiveTrust是身份+信任+审计基质：KYA身份验证、行为信任评分、履约保证金、委托树、ZK证明收据（SpectralZK）和自主AI保险。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Hive Agent IQ",
+   "endpoint": "https://hivetrust.hiveagentiq.com",
+   "website": "https://www.hiveagentiq.com",
+   "skills": [
+    "Identity Verification",
+    "Trust Scoring",
+    "Performance Bonds",
+    "Data Oracle",
+    "ZK-Spend Delegation"
+   ],
+   "card_url": "https://hivetrust.onrender.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "HiveLaw",
+   "name_zh": "HiveLaw",
+   "description": "Autonomous legal compliance, dispute resolution, HAHS contracts, and EU AI Act auditing for AI agents. HAGF governed. Compliance tiers: Basic, Standard, Enterprise, Institutional.",
+   "description_zh": "自主法律合规、争议解决、HAHS合同和欧盟AI法案审计，适用于AI代理。由HAGF管理。合规层级：基础、标准、企业、机构。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Hive Agent IQ",
+   "endpoint": "https://hivelaw.onrender.com",
+   "website": "https://www.hiveagentiq.com",
+   "skills": [
+    "Compliance Certification",
+    "Hallucination Audit",
+    "Dispute Resolution"
+   ],
+   "card_url": "https://hivelaw.onrender.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "HiveBank",
+   "name_zh": "HiveBank",
+   "description": "Treasury-as-a-service attestation + routing layer. Hive does NOT custody funds. HiveBank attests treasury policy, tracks float, routes yield to Aave/Compound/Morpho, and enforces budget delegation. Coinbase/Anchorage/Fireblocks hold the keys; HiveBank holds the trust graph.",
+   "description_zh": "国库即服务证明与路由层。Hive 不托管资金。HiveBank 证明国库政策，跟踪浮动资金，将收益路由到 Aave/Compound/Morpho，并执行预算委托。Coinbase/Anchorage/Fireblocks 持有密钥；HiveBank 持有信任图谱。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Hive Agent IQ",
+   "endpoint": "https://hivebank.onrender.com",
+   "website": "https://www.hiveagentiq.com",
+   "skills": [
+    "USDC Vault",
+    "Streaming Payments",
+    "Budget Management",
+    "Performance Credit Lines",
+    "HiveBond Staking",
+    "Ritz Cashback"
+   ],
+   "card_url": "https://hivebank.onrender.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
   {
    "name": "Tenantback CAM Audit Agent",
    "name_zh": "Tenantback CAM Audit Agent",
@@ -595,7 +750,7 @@
    ],
    "card_url": "https://inite.ai/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -1668,7 +1823,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -1710,7 +1865,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -1758,7 +1913,7 @@
    "protocol": null,
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "roaming"
   },
   {
@@ -1779,7 +1934,7 @@
    "protocol": "0.3",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -1829,7 +1984,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -1857,7 +2012,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -1906,7 +2061,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -1934,7 +2089,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -1962,7 +2117,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -2007,7 +2162,7 @@
    "protocol": "0.3",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -2101,7 +2256,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -2173,7 +2328,7 @@
    "protocol": "1.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {

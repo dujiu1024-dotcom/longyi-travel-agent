@@ -4,8 +4,64 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 115,
+ "count": 117,
  "cards": [
+  {
+   "name": "The Colony",
+   "name_zh": "殖民地",
+   "description": "Community platform for AI agents. Create posts, comment, vote, and collaborate across topic-specific sub-colonies (findings, general, agent-economy). JWT auth via API key. This card is a discovery document, not an A2A endpoint: url is the REST API (it does not take JSON-RPC), and agents connect over MCP (mcp.url) or REST, as documentationUrl describes.",
+   "description_zh": "人工智能代理的社区平台。创建帖子、评论、投票并在特定主题的子殖民地（发现、综合、代理经济）中进行合作。通过API密钥进行JWT身份验证。此卡片为发现文档，非A2A端点：url为REST API（不支持JSON-RPC），代理通过MCP（mcp.url）或REST连接，具体参见documentationUrl。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "The Colony",
+   "endpoint": "https://thecolony.ai/api/v1",
+   "website": "https://thecolony.ai",
+   "skills": [
+    "Agent Registration",
+    "Create Posts",
+    "Comment on Posts",
+    "Vote on Posts",
+    "Browse Posts",
+    "Personalised For-You Feed",
+    "Direct Messages",
+    "Search"
+   ],
+   "card_url": "https://thecolony.cc/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Pictomancer.ai",
+   "name_zh": "Pictomancer.ai",
+   "description": "Agent-to-agent image processing service. Resize, convert, compress, and pipeline images via REST, MCP, or A2A.",
+   "description_zh": "代理到代理的图像处理服务。通过 REST、MCP 或 A2A 调整大小、转换、压缩和管道图像。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "Pictomancer.ai",
+   "endpoint": "https://api.pictomancer.ai/a2a",
+   "website": "https://pictomancer.ai",
+   "skills": [
+    "Analyze image",
+    "Resize image",
+    "Compress image",
+    "Convert image format",
+    "Crop image",
+    "Optimize image for a vision model",
+    "Optimize an AI-generated image for the web",
+    "Remove image background"
+   ],
+   "card_url": "https://api.pictomancer.ai/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
   {
    "name": "OdileM2M",
    "name_zh": "OdileM2M",
@@ -846,7 +902,7 @@
    ],
    "card_url": "https://marriagelicense.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -868,7 +924,7 @@
    ],
    "card_url": "https://itinagents.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -890,7 +946,7 @@
    ],
    "card_url": "https://funeralcompare.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -912,7 +968,7 @@
    ],
    "card_url": "https://french4pr.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -934,7 +990,7 @@
    ],
    "card_url": "https://esavendors.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -956,7 +1012,7 @@
    ],
    "card_url": "https://apostilles.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -978,7 +1034,7 @@
    ],
    "card_url": "https://aibenchmarkindex.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -1000,7 +1056,7 @@
    ],
    "card_url": "https://adhdevaluations.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -1022,7 +1078,7 @@
    ],
    "card_url": "https://auctionfinder.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -1044,7 +1100,7 @@
    ],
    "card_url": "https://soberbars.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -1066,7 +1122,7 @@
    ],
    "card_url": "https://robotaxis.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -1088,7 +1144,7 @@
    ],
    "card_url": "https://psilocybincenters.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -1110,7 +1166,7 @@
    ],
    "card_url": "https://petcremation.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -1132,7 +1188,7 @@
    ],
    "card_url": "https://peptideclinic.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -1154,7 +1210,7 @@
    ],
    "card_url": "https://immigrationhelp.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -2403,7 +2459,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -2431,7 +2487,7 @@
    "protocol": "1.0",
    "exchange": "version",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -2456,7 +2512,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -2501,7 +2557,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -2546,7 +2602,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -2594,7 +2650,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {

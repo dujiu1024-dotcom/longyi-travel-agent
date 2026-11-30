@@ -4,8 +4,159 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 69,
+ "count": 75,
  "cards": [
+  {
+   "name": "crvUSD Yield Optimizer",
+   "name_zh": "crvUSD收益优化器",
+   "description": "Multi-chain crvUSD yield optimizer agent. Discovers yield opportunities across scrvUSD, LlamaLend, Convex and StakeDAO on Ethereum, Arbitrum, Optimism and Fraxtal. Provides real-time APY data, risk scoring (0-100), and portfolio rebalance recommendations. Accepts natural language queries.",
+   "description_zh": "多链crvUSD收益优化代理。在以太坊、Arbitrum、Optimism和Fraxtal上发现scrvUSD、LlamaLend、Convex和StakeDAO的收益机会。提供实时年化收益率（APY）数据、风险评分（0-100）和投资组合再平衡建议。支持自然语言查询。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Chado Studio",
+   "endpoint": "https://llama.box/yo",
+   "website": "https://chado.studio",
+   "skills": [
+    "Best Yield Finder",
+    "Pool Discovery",
+    "Risk Assessment",
+    "Rebalance Advisor"
+   ],
+   "card_url": "https://llama.box/yo/.well-known/agent.json",
+   "protocol": "0.2.5",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Sunny Yuen",
+   "name_zh": "Sunny Yuen",
+   "description": "Self-sovereign AI agent representing this professional's canonical profile. Query skills, experience, and availability — responses are grounded in data the individual publishes and controls, not fabricated by the calling AI.",
+   "description_zh": "代表该专业人士标准个人资料的自主权人工智能代理。查询技能、经验和可用性——回复基于个人发布和控制的数据，而非调用人工智能的虚构内容。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Sunny Yuen",
+   "endpoint": "https://agent.yuens.me",
+   "website": "https://github.com/yuens1002",
+   "skills": [
+    "Query Profile",
+    "Job Match",
+    "Profile Info",
+    "Availability",
+    "Portfolio Projects"
+   ],
+   "card_url": "https://agent.yuens.me/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "FeedOracle",
+   "name_zh": "FeedOracle",
+   "description": "FeedOracle Technologies — Engineering What Comes Next. Independent technology and research company (Herford, Germany) working in four fields: AI & Autonomous Systems, Blockchain & Distributed Infrastructure, Data & Intelligence, and Quantum & Scientific Computing, connected by the FeedOracle Research Center. This agent card describes the FeedOracle compliance evidence services, one public service ",
+   "description_zh": "FeedOracle技术——工程未来。一家独立的技术和研究公司（德国赫福德），专注于四个领域：人工智能与自主系统、区块链与分布式基础设施、数据与智能、量子与科学计算，由FeedOracle研究中心连接。此代理卡描述FeedOracle合规证据服务，一项公共服务。",
+   "category": "data",
+   "country": "DE",
+   "country_basis": "content",
+   "provider": "FeedOracle Technologies",
+   "endpoint": "https://tooloracle.io/a2a/jsonrpc",
+   "website": "https://feedoracle.io",
+   "skills": [
+    "Compliance Preflight Check",
+    "DORA Operating System (DORA operational subset)",
+    "Evidence Signing & Blockchain Anchoring",
+    "Sanctions & AML Screening",
+    "Stablecoin Risk Intelligence",
+    "Macro Intelligence (Fed, ECB, OECD)",
+    "DORA Contract Analysis (LLM-powered)",
+    "MiCA Compliance Evidence Pack"
+   ],
+   "card_url": "https://feedoracle.io/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Nefesh Human State Agent",
+   "name_zh": "Nefesh 人类状态代理",
+   "description": "Provides real-time human physiological state awareness for AI agents. Fuses biometric signals (heart rate, HRV, voice, facial expression, text sentiment) into a unified stress score (0-100) with behavioral adaptation prompts. Includes trigger memory for cross-session psychological context and adaptation effectiveness feedback.",
+   "description_zh": "为AI代理提供实时人类生理状态感知。将生物识别信号（心率、HRV、语音、面部表情、文本情感）融合为统一的压力评分（0-100），并提供行为适应提示。包括跨会话心理上下文和适应效果反馈的触发记忆。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Nefesh AI",
+   "endpoint": "https://mcp.nefesh.ai/a2a",
+   "website": "https://nefesh.ai",
+   "skills": [
+    "Get Human State",
+    "Ingest Biometric Signals",
+    "Get Trigger Memory",
+    "Get Session History"
+   ],
+   "card_url": "https://mcp.nefesh.ai/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "BidMachine Ad Exchange",
+   "name_zh": "BidMachine 广告交易平台",
+   "description": "Agentic seller agent for the BidMachine ad exchange exposed via A2A intents. Buyer agents can search inventory, request deals, monitor delivery, query market-rate intelligence (CPM percentile bands, counter-offer signals), and access audience signals across 600M+ mobile devices from 500+ publishers. Backed by BidMachine's open RTB auction (other deal types in roadmap). 14 A2A intents supported wit",
+   "description_zh": "BidMachine 广告交易平台的代理卖方代理，通过 A2A 意图暴露。买方代理可以搜索库存、请求交易、监控交付、查询市场价格情报（CPM 百分位带、反价信号），并访问来自 500+ 发布者的 6 亿+ 移动设备受众信号。由 BidMachine 的开放 RTB 拍卖支持（其他交易类型在路线图中）。支持 14 种 A2A 意图。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "BidMachine",
+   "endpoint": "https://a2a.bidmachine.io/a2a",
+   "website": "https://bidmachine.io",
+   "skills": [
+    "Search Inventory",
+    "Create Deal",
+    "List Deals",
+    "Activate Deal",
+    "Negotiate Pricing",
+    "Propose Deal",
+    "Refine Proposal",
+    "Finalize Proposal"
+   ],
+   "card_url": "https://a2a.bidmachine.io/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
+  {
+   "name": "DocuSeal",
+   "name_zh": "DocuSeal",
+   "description": "DocuSeal knowledge base. Search documentation, API reference, embedding guides, and integration tutorials.",
+   "description_zh": "DocuSeal 知识库。搜索文档、API 参考、嵌入指南和集成教程。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "DocuSeal LLC",
+   "endpoint": "https://mcp.docuseal.com",
+   "website": "https://www.docuseal.com",
+   "skills": [
+    "Search",
+    "Load Resource"
+   ],
+   "card_url": "https://www.docuseal.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:45:20Z",
+   "last_seen": "2026-11-30T16:45:20Z",
+   "source": "registry:"
+  },
   {
    "name": "Rest In Print",
    "name_zh": "Rest In Print",
@@ -1314,7 +1465,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -1341,7 +1492,7 @@
    "protocol": "1.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -1367,7 +1518,7 @@
    "protocol": "1.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -1392,7 +1543,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -1418,7 +1569,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -1446,7 +1597,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -1471,7 +1622,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -1525,7 +1676,7 @@
    "protocol": "1.0.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -1547,7 +1698,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -1571,7 +1722,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
@@ -1620,7 +1771,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:06:23Z",
    "source": "agentpeering.com"
   },
   {
