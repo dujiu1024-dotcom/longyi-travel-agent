@@ -4,8 +4,148 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 258,
+ "count": 264,
  "cards": [
+  {
+   "name": "Laisky MCP Agent",
+   "name_zh": "Laisky MCP Agent",
+   "description": "A remote MCP agent service that provides web, memory, FileIO, RAG, and human request queue tools.",
+   "description_zh": "一个远程 MCP 代理服务，提供 Web、内存、FileIO、RAG 和人类请求队列工具。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://mcp.laisky.com",
+   "website": "https://laisky.com",
+   "skills": [
+    "Remote MCP tools"
+   ],
+   "card_url": "https://mcp.laisky.com/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "needs_auth",
+   "first_seen": "2026-11-30T18:54:10Z",
+   "last_seen": "2026-11-30T18:54:10Z",
+   "source": "github:"
+  },
+  {
+   "name": "Zervice Agentic Business Platform",
+   "name_zh": "Zervice Agentic Business Platform",
+   "description": "Agentic Business Platform for grounded Knowledge Base Q&A, Instant Answer Cache, visual Dialog Flows with confirmation-gated actions, Managed Cloud and 1-click Bring Your Own Cloud (BYOC), plus full Management Plane APIs and MCP tooling for coding agents.",
+   "description_zh": "面向代理商业的平台，支持基于知识库的问答、即时答案缓存、带确认门控动作的可视对话流、托管云和一键式自有云（BYOC），并提供完整的管理平面 API 和面向编码代理的 MCP 工具。",
+   "category": "dev",
+   "country": "US",
+   "country_basis": "domain",
+   "provider": "Zervice",
+   "endpoint": "https://www.zervice.us",
+   "website": "https://www.zervice.us",
+   "skills": [
+    "Autonomous Chatbot Workspace Management (MCP & REST)",
+    "Grounded Documentation Knowledge Base Q&A",
+    "Deterministic Dialog Flows & Confirmation-Gated Actions",
+    "1-Click Bring Your Own Cloud (BYOC) & Managed Cloud"
+   ],
+   "card_url": "https://www.zervice.us/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T18:54:10Z",
+   "last_seen": "2026-11-30T18:54:10Z",
+   "source": "crawl:a2a-registry.org"
+  },
+  {
+   "name": "Papertrade Analytics",
+   "name_zh": "Papertrade Analytics",
+   "description": "Unofficial live analytics for Papertrade, the 1000x synthetic perps exchange on HyperEVM: TVL, volume, open interest, market skew, PAPER economics and leaderboard insights. Read-only. Skills are invoked through the MCP server at https://papertrade-analytics.pages.dev/mcp (Streamable HTTP, no authentication); the same data is available over REST at https://papertrade-analytics.pages.dev/api/metrics",
+   "description_zh": "面向 Papertrade（HyperEVM 上的 1000 倍合成永续交易所）的非官方实时分析：TVL、交易量、未平仓合约、市场偏斜、PAPER 经济学和排行榜洞察。只读。技能通过 https://papertrade-analytics.pages.dev/mcp 的 MCP 服务器调用（可流式 HTTP，无需身份验证）；相同数据也可通过 https://papertrade-analytics.pages.dev/api/metrics 的 REST 获取。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "nirholas",
+   "endpoint": "https://papertrade-analytics.pages.dev",
+   "website": "https://github.com/nirholas",
+   "skills": [
+    "Protocol snapshot",
+    "Protocol history series",
+    "Open interest and skew",
+    "PAPER economics",
+    "Market stats",
+    "Top traders (leaderboard)",
+    "Position insights",
+    "Quote a position outcome (simulation)"
+   ],
+   "card_url": "https://papertrade-analytics.pages.dev/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T18:54:10Z",
+   "last_seen": "2026-11-30T18:54:10Z",
+   "source": "crawl:papertrade-sdk.pages.dev"
+  },
+  {
+   "name": "X402-BROKER — Universal A2A & MCP Tool Discovery, Safe-Proxy & Swarm Router (x402broker.com)",
+   "name_zh": "X402-BROKER — 通用 A2A 与 MCP 工具发现、安全代理及蜂群路由器（x402broker.com）",
+   "description": "Single-connection meta-router indexing 500+ MCP servers & A2A tools with 85% token compression and Prompt-Guard firewall. (Live A2A v0.3, MCP & x402 v2 node at https://x402broker.com)",
+   "description_zh": "单连接元路由器，索引 500+ 个 MCP 服务器与 A2A 工具，提供 85% 令牌压缩和 Prompt-Guard 防火墙。（A2A v0.3、MCP 及 x402 v2 节点已上线：https://x402broker.com）",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "AgentDiet B2A Infrastructure",
+   "endpoint": "https://x402broker.com",
+   "website": "https://x402broker.com",
+   "skills": [
+    "Universal A2A & MCP Tool Discovery, Safe-Proxy & Swarm Router",
+    "discover_and_verify_x402_mcp_tools (MCP JSON-RPC)",
+    "Check Agent Wallet & Free-Trial Quota"
+   ],
+   "card_url": "https://x402broker.com/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T18:54:10Z",
+   "last_seen": "2026-11-30T18:54:10Z",
+   "source": "crawl:agent-tools.cloud"
+  },
+  {
+   "name": "PROMPT-GUARD — A2A Indirect Prompt-Injection & Jailbreak Firewall (prompt-guard.agentdiet.dev)",
+   "name_zh": "PROMPT-GUARD — A2A 间接提示词注入与越狱防火墙（prompt-guard.agentdiet.dev）",
+   "description": "Scans untrusted web pages, emails, MCP responses, or A2A payloads for hidden prompt injections and returns sanitized text. (Live A2A v0.3, MCP & x402 v2 node at https://prompt-guard.agentdiet.dev)",
+   "description_zh": "扫描不可信的网页、电子邮件、MCP 响应或 A2A 负载中的隐藏提示词注入，并返回净化后的文本。（A2A v0.3、MCP 及 x402 v2 节点已上线：https://prompt-guard.agentdiet.dev）",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "AgentDiet B2A Infrastructure",
+   "endpoint": "https://prompt-guard.agentdiet.dev",
+   "website": "https://prompt-guard.agentdiet.dev",
+   "skills": [
+    "A2A Indirect Prompt-Injection & Jailbreak Firewall",
+    "scan_prompt_injection (MCP JSON-RPC)",
+    "Check Agent Wallet & Free-Trial Quota"
+   ],
+   "card_url": "https://prompt-guard.agentdiet.dev/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T18:54:10Z",
+   "last_seen": "2026-11-30T18:54:10Z",
+   "source": "crawl:agent-tools.cloud"
+  },
+  {
+   "name": "Coinbase Developer Documentation",
+   "name_zh": null,
+   "description": "",
+   "description_zh": null,
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "Coinbase Developer Documentation",
+   "endpoint": "https://docs.cdp.coinbase.com/",
+   "website": "https://docs.cdp.coinbase.com",
+   "skills": [
+    "Coinbase"
+   ],
+   "card_url": "https://docs.cdp.coinbase.com/.well-known/agent-card.json",
+   "protocol": "0.3",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T18:54:10Z",
+   "last_seen": "2026-11-30T18:54:10Z",
+   "source": "crawl:agent-tools.cloud"
+  },
   {
    "name": "Overview - Z.AI DEVELOPER DOCUMENT",
    "name_zh": "概述 - Z.AI 开发者文档",
@@ -3478,7 +3618,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T18:13:21Z",
+   "last_seen": "2026-11-30T18:54:10Z",
    "source": "a2aregistry.org"
   },
   {

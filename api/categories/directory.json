@@ -4,8 +4,55 @@
   "zh": "目录与发现",
   "en": "Directories & Discovery"
  },
- "count": 101,
+ "count": 103,
  "cards": [
+  {
+   "name": "Laisky Blog Agent",
+   "name_zh": "Laisky Blog Agent",
+   "description": "A read-only discovery agent card for Laisky's Blog and Laisky MCP public resources.",
+   "description_zh": "面向 Laisky's Blog 及 Laisky MCP 公共资源的只读发现代理卡片。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://blog.laisky.com",
+   "website": "https://blog.laisky.com",
+   "skills": [
+    "Discover Laisky resources"
+   ],
+   "card_url": "https://laisky.com/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "error",
+   "first_seen": "2026-11-30T18:54:10Z",
+   "last_seen": "2026-11-30T18:54:10Z",
+   "source": "github:"
+  },
+  {
+   "name": "Super ii Public Discovery Agent",
+   "name_zh": "Super ii Public Discovery Agent",
+   "description": "Search and inspect reviewed public AI models, datasets, apps, provenance, compatibility, and checksum-verified downloads without executing repository code.",
+   "description_zh": "在不执行仓库代码的前提下，搜索并检查经过审核的公开 AI 模型、数据集、应用、来源、兼容性以及经校验和验证的下载。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Super ii",
+   "endpoint": "https://superii.site/a2a/v1",
+   "website": "https://superii.site",
+   "skills": [
+    "Search company products",
+    "Read company product details",
+    "Search reviewed public AI repositories",
+    "Inspect a reviewed repository",
+    "Resolve a checksum-verified download",
+    "Read Super ii capability state"
+   ],
+   "card_url": "https://superii.site/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T18:54:10Z",
+   "last_seen": "2026-11-30T18:54:10Z",
+   "source": "github:"
+  },
   {
    "name": "TELA Documentation",
    "name_zh": "TELA 文档",

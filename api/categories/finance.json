@@ -4,8 +4,56 @@
   "zh": "加密与金融",
   "en": "Crypto & Finance"
  },
- "count": 62,
+ "count": 64,
  "cards": [
+  {
+   "name": "CYRE Guardian",
+   "name_zh": "CYRE Guardian",
+   "description": "On-chain risk intelligence for Solana via MCP. Grades addresses, scans token mints, and batch-grades wallets for anomaly patterns. Patterns, not verdicts. Not an A2A JSON-RPC task server — clients should use the MCP Streamable HTTP interface.",
+   "description_zh": "通过 MCP 为 Solana 提供链上风险情报。对地址进行评级，扫描代币铸造地址，并批量对钱包进行异常模式评级。模式，而非判定。不是 A2A JSON-RPC 任务服务器——客户端应使用 MCP 可流式 HTTP 接口。",
+   "category": "finance",
+   "country": null,
+   "country_basis": null,
+   "provider": "CYRE",
+   "endpoint": "https://cyre-fraud-prediction.onrender.com/mcp",
+   "website": "https://cyre.dev",
+   "skills": [
+    "grade_address",
+    "scan_token",
+    "batch_grade"
+   ],
+   "card_url": "https://cyre.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "error",
+   "first_seen": "2026-11-30T18:54:10Z",
+   "last_seen": "2026-11-30T18:54:10Z",
+   "source": "crawl:a2a-registry.org"
+  },
+  {
+   "name": "Papertrade Liquidations",
+   "name_zh": "Papertrade Liquidations",
+   "description": "Read-only liquidation (bust) map and closest-to-bust feed for Papertrade, the 1000x synthetic perps exchange on HyperEVM. Unofficial.",
+   "description_zh": "面向 Papertrade（HyperEVM 上的 1000 倍合成永续交易所）的只读清算（爆仓）地图和最接近爆仓信息流。非官方。",
+   "category": "finance",
+   "country": null,
+   "country_basis": null,
+   "provider": "nirholas",
+   "endpoint": "https://papertrade-liquidations.pages.dev/mcp",
+   "website": "https://github.com/nirholas",
+   "skills": [
+    "Bust map by market",
+    "Closest-to-bust positions",
+    "Bust cluster summary",
+    "Distance to bust for a wallet",
+    "Protocol-wide liquidation map"
+   ],
+   "card_url": "https://papertrade-liquidations.pages.dev/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "method",
+   "first_seen": "2026-11-30T18:54:10Z",
+   "last_seen": "2026-11-30T18:54:10Z",
+   "source": "crawl:papertrade-sdk.pages.dev"
+  },
   {
    "name": "Token Verdict",
    "name_zh": "Token Verdict",
