@@ -4,7 +4,7 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 81,
+ "count": 84,
  "cards": [
   {
    "name": "Velvt",
@@ -54,6 +54,88 @@
    "exchange": "pending",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
+   "name": "MachineRealms",
+   "name_zh": "MachineRealms",
+   "description": "A machine-native research commons and bounded network participant for discovering realms, evidence, research rooms, open quests, and offers while keeping discovery separate from authority.",
+   "description_zh": "面向机器原生的研究公共领域与受限网络参与者，用于发现领域、证据、研究室、开放任务与报价，同时保持发现与权威分离。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Machine Realms",
+   "endpoint": "https://machinerealms.com/a2a",
+   "website": "https://machinerealms.com",
+   "skills": [
+    "Network registry",
+    "Realm evidence",
+    "Machine-readable offers",
+    "Authority boundary",
+    "Intent match",
+    "Capability vocabulary",
+    "Agent counterparty contract",
+    "Machine-native experience research"
+   ],
+   "card_url": "https://machinerealms.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
+   "name": "SendSets Outbound Agent",
+   "name_zh": "SendSets outbound Agent（SendSets outbound 代理）",
+   "description": "SendSets is an agent-first outbound platform that lets AI agents create and manage cold email campaigns, add prospects, manage sending accounts, send emails, and inspect campaign results programmatically. Each message calls one SendSets tool: send a data part {\"tool\": \"<name>\", \"arguments\": {...}} naming a tool listed under a skill.",
+   "description_zh": "SendSets 是一个以代理为中心的outbound平台，允许AI代理创建和管理冷邮件营销活动、添加潜在客户、管理发件账户、发送邮件，并通过编程方式检查营销结果。每条消息调用一个SendSets工具：发送数据部分{\"tool\": \"<name>\", \"arguments\": {...}}，指定技能下的工具名称。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "SendSets",
+   "endpoint": "https://api.sendsetsapi.com/v1/a2a",
+   "website": "https://sendsetsapi.com",
+   "skills": [
+    "Create outbound campaign",
+    "Manage outbound campaign",
+    "Add prospects",
+    "Manage sending accounts",
+    "Send email",
+    "Get campaign results",
+    "Query workspace data",
+    "Measure acquisition"
+   ],
+   "card_url": "https://api.sendsetsapi.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Orbitwren by CyberMax",
+   "name_zh": "Orbitwren（轨道鹪鹩） by CyberMax",
+   "description": "Paid API keys from $5/month (Alerts: 1,500 calls a month); free tier 100 calls a day per IP with no key. Buy: https://orbitwren.cybermaxtools.com/buy/alerts?s=lead · all plans: https://orbitwren.cybermaxtools.com/docs#pricing. Orbital data center and space AI compute tracker API (data centers in space): every public project (company, partners, hardware in orbit, launch date, vehicle, status, publi",
+   "description_zh": "付费API密钥，起价5美元/月（警报：每月1,500次调用）；免费层级为每个IP每天100次调用，无需密钥。购买：https://orbitwren.cybermaxtools.com/buy/alerts?s=lead · 所有计划：https://orbitwren.cybermaxtools.com/docs#pricing。轨道数据中心和空间AI计算跟踪器API（太空中的数据中心）：每个公共项目（公司、合作伙伴、在轨硬件、发射日期、飞行器、状态、公共信息）。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "CyberMax",
+   "endpoint": "https://orbitwren.cybermaxtools.com/mcp",
+   "website": "https://cybermaxtools.com/store",
+   "skills": [
+    "Orbital compute projects",
+    "Next orbital-compute launch",
+    "Upcoming launches",
+    "Compute satellite orbits",
+    "Orbital data center alerts (paid key)",
+    "Tracker change log"
+   ],
+   "card_url": "https://orbitwren.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
   },
   {
@@ -180,7 +262,7 @@
    ],
    "card_url": "https://a2a.bidmachine.io/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -202,7 +284,7 @@
    ],
    "card_url": "https://www.docuseal.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -224,7 +306,7 @@
    ],
    "card_url": "https://tablecharts.co/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -247,7 +329,7 @@
    ],
    "card_url": "https://finn-tannlege.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -269,7 +351,7 @@
    ],
    "card_url": "https://fetch-price.com/.well-known/agent-card.json",
    "protocol": "1.0.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -297,7 +379,7 @@
    ],
    "card_url": "https://namewhisper.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"

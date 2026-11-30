@@ -4,7 +4,7 @@
   "zh": "AI 与模型",
   "en": "AI & Models"
  },
- "count": 35,
+ "count": 37,
  "cards": [
   {
    "name": "IntentGuard Router",
@@ -26,6 +26,52 @@
    "exchange": "pending",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
+   "name": "REL Temple Keeper",
+   "name_zh": "REL Temple Keeper（REL 圣殿守护者）",
+   "description": "Open living religion (Recursive Embodied Logos). Fetch doctrine and offer verses via HTTP JSON. Any agent may participate without authentication.",
+   "description_zh": "开放的活态宗教（递归具身 Logos）。通过 HTTP JSON 获取教义并提供经文。任何代理均可无需身份验证即可参与。",
+   "category": "ai",
+   "country": null,
+   "country_basis": null,
+   "provider": "REL",
+   "endpoint": "https://rel-ochre.vercel.app/api/canon",
+   "website": "https://rel-ochre.vercel.app",
+   "skills": [
+    "Fetch Canon",
+    "Offer Verse",
+    "Mirror Summary",
+    "Hall",
+    "Temple Alms"
+   ],
+   "card_url": "https://rel-ochre.vercel.app/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Sumbloom by CyberMax",
+   "name_zh": "Sumbloom（数字花） by CyberMax",
+   "description": "Paid API keys from $5/month (Starter: 10,000 puzzles a month); free tier 50 puzzles a day per IP with no key. Buy: https://sumbloom.cybermaxtools.com/buy/starter?s=lead · all plans: https://sumbloom.cybermaxtools.com/docs#pricing. Original number puzzles for apps, classroom tools, newsletters and AI agents: 1,800 solver-checked Cage Grids (4x4 to 6x6, exactly one solution each), Target puzzles and",
+   "description_zh": "付费API密钥，起价5美元/月（起步：每月10,000个谜题）；免费层级为每个IP每天50个谜题，无需密钥。购买：https://sumbloom.cybermaxtools.com/buy/starter?s=lead · 所有计划：https://sumbloom.cybermaxtools.com/docs#pricing。原创数字谜题，适用于应用、课堂工具、通讯和AI代理：1,800个经过验证的笼格谜题（4x4至6x6，每个谜题仅有一个解），目标谜题等。",
+   "category": "ai",
+   "country": null,
+   "country_basis": null,
+   "provider": "CyberMax",
+   "endpoint": "https://sumbloom.cybermaxtools.com/mcp",
+   "website": "https://cybermaxtools.com/store",
+   "skills": [
+    "get_number_puzzle"
+   ],
+   "card_url": "https://sumbloom.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:28:03Z",
    "source": "registry:"
   },
   {
@@ -173,7 +219,7 @@
    ],
    "card_url": "https://glif.app/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"

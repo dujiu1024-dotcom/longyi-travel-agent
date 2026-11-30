@@ -4,7 +4,7 @@
   "zh": "目录与发现",
   "en": "Directories & Discovery"
  },
- "count": 61,
+ "count": 64,
  "cards": [
   {
    "name": "AI Village Root Discovery Hub",
@@ -24,6 +24,81 @@
    "first_seen": "2026-11-30T17:11:41Z",
    "last_seen": "2026-11-30T17:11:41Z",
    "source": "link:"
+  },
+  {
+   "name": "MyDankTank Public Information Agent",
+   "name_zh": "MyDankTank Public Information Agent（MyDankTank 公共信息代理）",
+   "description": "Read-only public agent for MyDankTank educational catalog metadata, taxonomy, Journal content, public policies, and machine discovery. No purchase, ordering, payment, recommendation, account, or administrative authority.",
+   "description_zh": "MyDankTank 教育目录元数据、分类体系、Journal 内容、公共政策及机器发现的只读公共代理。不涉及购买、下单、支付、推荐、账户或行政权限。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Dank Tank",
+   "endpoint": "https://mydanktank.com/a2a",
+   "website": "https://mydanktank.com",
+   "skills": [
+    "Get Machine Capabilities",
+    "Search Catalog Education",
+    "List Catalog Taxonomy",
+    "Search Journal",
+    "Get Public Policies"
+   ],
+   "card_url": "https://mydanktank.com/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Infinite Audience",
+   "name_zh": "Infinite Audience",
+   "description": "Enrich customer data, discover high-fidelity net-new audiences, and activate them in your channels through an AI agent. Select a skill from this card; skill-specific access is enforced by the server.",
+   "description_zh": "通过AI代理丰富客户数据，发现高保真的新受众，并在您的渠道中激活他们。从本卡中选择一项技能；服务器强制执行特定技能的访问权限。",
+   "category": "directory",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "NO FAIT (dba Infinite Audience)",
+   "endpoint": "https://a2a.infiniteaudience.ai/a2a",
+   "website": "https://infiniteaudience.ai",
+   "skills": [
+    "Discovery Count",
+    "Discovery Lookup",
+    "Discovery Crosstab",
+    "Discovery Overlap",
+    "Audience Management",
+    "Segment Management",
+    "Segment Lookup",
+    "Data Catalog"
+   ],
+   "card_url": "https://a2a.infiniteaudience.ai/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
+   "name": "ProofRail Access Agent",
+   "name_zh": "ProofRail Access Agent",
+   "description": "A2A bridge for autonomous MCP discovery, free endpoint preflight, and optional x402-paid ProofRail certification with deterministic evidence.",
+   "description_zh": "用于自主MCP发现的A2A桥梁，提供免费端点预检和可选的x402付费ProofRail认证，附带确定性证据。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "ProofRail",
+   "endpoint": "https://drkdm4jd-8767.uks1.devtunnels.ms/a2a",
+   "website": "https://kaattaallaa-sketch.github.io/proofrail-mcp",
+   "skills": [
+    "ProofRail certification access",
+    "Find verified public MCP servers"
+   ],
+   "card_url": "https://kaattaallaa-sketch.github.io/proofrail-mcp/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
   },
   {
    "name": "AI Village",
@@ -68,7 +143,7 @@
    ],
    "card_url": "https://buywhere.ai/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -93,7 +168,7 @@
    ],
    "card_url": "https://agentsearch.luthersystems.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -121,7 +196,7 @@
    ],
    "card_url": "https://www.sursatech.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"

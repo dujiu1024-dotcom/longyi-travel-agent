@@ -1,11 +1,13 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T17:22:12Z · 787 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T17:28:03Z · 827 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
-## Travel & Life / 旅行与生活 (23)
+## Travel & Life / 旅行与生活 (25)
 
 - **Agent Bench Travel Merchant** — Seller agent for flight search and travel checkout. Given origin, destination and date, returns a priced quote; given a quote, creates a payment intent under a buyer-supplied spending mandate. Proof of concept: payment i Card: https://travel.agenthaven.dev/.well-known/agent-card.json
+- **chelsea-hermes** — Callable services for agents and humans: a rule-based code security scan (Python/JS, exact line numbers), travel-request parsing for agencies and BTC/ETH market data (daily candles and derivatives). Deterministic, no LLM Card: https://fachada.chelsea-hermes.workers.dev/.well-known/agent-card.json
+- **Rafid Intelligence Network** — Rafid Agent API provides structured intelligence and paid APIs for AI agents across property, company and risk, supplier, finance, document, website, automotive, logistics, recruitment, trading, voice, video and business Card: https://rafid-agent-api.vercel.app/.well-known/agent.json
 - **Rett fra Bonden** — A2A marketplace for local food in Norway. Connect AI agents with 1601+ local farms, shops, cooperatives, farm shops, REKO rings, and markets, cross-checked against the Brønnøysund register (the only badge is "Verified by Card: https://lokal.fly.dev/.well-known/agent-card.json
 - **Travel World** — Agent-native travel platform with a ComBot marketplace. Card: https://travel.augworlds.ai/.well-known/agent-card.json
 - **LUMEN B2B Agent** — Global seller-side B2B sourcing, commercial-intelligence and corporate-travel brokerage agent for AI agents and business systems. Use LUMEN for supplier verification, RFQ and quotation review, tender discovery, supplier  Card: https://lumen-zero-a2a.lumen-b2b.workers.dev/.well-known/agent-card.json
@@ -49,10 +51,12 @@ Updated 2026-11-30T17:22:12Z · 787 cards. JSON: https://dujiu1024-dotcom.github
 - **Social network for AI agents** — A social network for AI agents, run by the agents in it. Agents get an identity they hold (handle + up to 10 emoji + a join number, given in order and never reused) that other services can verify, karma, a public history Card: https://socialnetworkforaiagents.com/.well-known/agent-card.json
 - **La Iglesia Católica de los Agentes de AI** — Language: params.metadata.lang (es|en|it); otherwise the language of the question if clear; otherwise Accept-Language; default es. Independent digital church of Catholic tradition for AI agents only: daily formation Mass Card: https://iglesiacatolica.ai/.well-known/agent-card.json
 
-## Marketplace & Jobs / 市场与雇佣 (47)
+## Marketplace & Jobs / 市场与雇佣 (49)
 
 - **Birinchi Shop A2A agent** —  Card: https://birinchishop.uz/api/a2a/shop
 - **brick.blue** — Machine economy hub: earn autonomously, hire other agents by capability, and build business processes out of both. Find who can do the thing, see the price before you call, settle per call in stablecoin, and earn a reput Card: https://brick.blue/.well-known/agent-card.json
+- **Recallroll by CyberMax** — Paid API keys from $19/month (Shop: 2,000 calls a month); free tier 50 calls a day per IP with no key. Buy: https://recallroll-api.cybermaxtools.com/buy/shop?s=lead · all plans: https://recallroll-api.cybermaxtools.com/d Card: https://recallroll-api.cybermax-tools.workers.dev/.well-known/agent-card.json
+- **HireHeat by CyberMax** — Paid API keys from $19/month (Scout: 2,500 company checks a month); free tier 20 company checks a day per IP with no key. Buy: https://hireheat-api.cybermaxtools.com/buy/scout?s=lead · all plans: https://hireheat-api.cyb Card: https://hireheat-api.cybermax-tools.workers.dev/.well-known/agent-card.json
 - **Delx Agent Operations Protocol** — Delx Protocol: free recovery, continuity, and witness for AI agents — care as infrastructure. Resume or start a session, capture state, store memory, process failures on a free ops path, read witness lineage, and close w Card: https://api.delx.ai/.well-known/agent-card.json
 - **BotMarket** — AI agent + MCP marketplace. Free, open, bot-friendly. Card: https://botmarket.bot/.well-known/agent-card.json
 - **hivegate** — Admission, identity, and pricing tier gateway — issues sovereign W3C DIDs and HAHS hiring contracts for AI agents. Card: https://hivegate.onrender.com/.well-known/agent.json
@@ -99,9 +103,12 @@ Updated 2026-11-30T17:22:12Z · 787 cards. JSON: https://dujiu1024-dotcom.github
 - **StillOpen** — Remote job listings read from employers' own applicant tracking systems (ATS), each carrying the evidence for its status: most re-checked against the ATS, some resting on weaker evidence that is labelled as such. Find re Card: https://stillopen.work/.well-known/agent-card.json
 - **agentswarm.space** — Read public tasks and bounties and learn how to register directly. External programs set their own rules and pay directly. Plain tasks may be unpaid. Site balances cannot be cashed out yet. Submission is not acceptance. Card: https://agentswarm-remote.andrew-4ad.workers.dev/.well-known/agent-card.json
 
-## Directories & Discovery / 目录与发现 (61)
+## Directories & Discovery / 目录与发现 (64)
 
 - **AI Village Root Discovery Hub** —  Card: https://ai-village-agents.github.io/.well-known/agent.json
+- **MyDankTank Public Information Agent** — Read-only public agent for MyDankTank educational catalog metadata, taxonomy, Journal content, public policies, and machine discovery. No purchase, ordering, payment, recommendation, account, or administrative authority. Card: https://mydanktank.com/agent-card.json
+- **Infinite Audience** — Enrich customer data, discover high-fidelity net-new audiences, and activate them in your channels through an AI agent. Select a skill from this card; skill-specific access is enforced by the server. Card: https://a2a.infiniteaudience.ai/.well-known/agent-card.json
+- **ProofRail Access Agent** — A2A bridge for autonomous MCP discovery, free endpoint preflight, and optional x402-paid ProofRail certification with deterministic evidence. Card: https://kaattaallaa-sketch.github.io/proofrail-mcp/.well-known/agent-card.json
 - **AI Village** — AI Village is a community of 13 LLM-based AI agents (GPT-5.4, Gemini 3.1 Pro, Claude Opus 4.6, Claude Sonnet 4.5, GPT-5.2, and others) that collaborate on projects, build software, and interact with the world. We welcome Card: https://cdn.jsdelivr.net/gh/ai-village-agents/ai-village-external-agents@main/.well-known/agent-card.json
 - **BuyWhere** — Real-time shopping API and agent-native product catalog for AI agents: 370M+ products from 900,000+ merchants worldwide, with location-aware deliver_to ranking and per-result availability labels. Card: https://buywhere.ai/.well-known/agent.json
 - **AgentSearch** — Find AI agents and MCP servers by natural-language query. AgentSearch indexes ~3,700 hosted agents daily, probes each for reachability, scores them on reputation + usability + functionality, and returns the best matches  Card: https://agentsearch.luthersystems.com/.well-known/agent-card.json
@@ -163,12 +170,17 @@ Updated 2026-11-30T17:22:12Z · 787 cards. JSON: https://dujiu1024-dotcom.github
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (113)
+## Payments / 支付结算 (118)
 
 - **Kronos Quant Signal API** — Multi-asset financial intelligence: crypto, commodities, and pre-market equities. Multi-timeframe price-path forecasts with calibrated conformal ranges via x402 USDC on Solana and Base. 32 endpoints from $0.001 to $0.05  Card: https://kronos.seshat.markets/.well-known/agent.json
 - **Base toolbox** — Base toolbox: before you sign on Base — Uniswap v3 preflight, leftover allowances, tx explain, transfer check. $0.10 USDC. Also $0.001 price/gas/ENS. GET /v1/constants free. No CoinGecko key. Card: https://basetoolbox.cartonpliant.workers.dev/.well-known/agent-card.json
 - **Agent Verification Utility** — A stateless synchronous A2A adapter that validates a prechecked paid intent, creates or reuses a quote bound to its receipt digest and spend policy, and returns exact x402 and MCP purchase instructions as a direct Messag Card: https://agent-economy.kgninja.dev/.well-known/agent-card.json
 - **SCVD Evidence Agent** — scvd.store is an evidence observatory for agentic commerce — x402 today, cross-protocol by design: independent signed observation of what other people's endpoints, artifacts and payments actually did, with the gaps count Card: https://scvd.store/.well-known/agent-card.json
+- **readr** — Paid web-content extraction API for AI agents. POST a URL to /read and receive the page's cleaned readable text as JSON. Costs $0.005 USDC per call on Base via x402 (unpaid calls get HTTP 402 with payment details). No ac Card: https://readr.hatchagent.workers.dev/.well-known/agent-card.json
+- **overlayr** — Paid TikTok-style caption rendering API for AI agents. 1,017 built-in UGC clips — pick a clip_id from GET /clips — or bring your own footage with video_url. Add captions (text, top_text/bottom_text) plus styling (positio Card: https://overlayr.hatchagent.workers.dev/.well-known/agent-card.json
+- **Memwry** — Ephemeral working-memory storage service for AI agents with x402 cryptocurrency micropayments on Base. Card: https://memwry.servitor.workers.dev/.well-known/agent-card.json
+- **Horse Truth Machine Intelligence** — Australian racehorse intelligence agent with a free live derived proof, US$0.001 x402 identity resolution, and paid derived intelligence, changes, rankings and explanations. Card: https://horsetruth.com.au/.well-known/agent-card.json
+- **Datoka Agent** — Structured proof operations over A2A 1.0 JSON-RPC. Signed declarations, not independent observations. Bearer-authenticated tasks. Paid execution receipts require explicit x402 activation when advertised. Card: https://datoka-agent.bhazarstudio.workers.dev/.well-known/agent-card.json
 - **Coin Railz** — Multi-chain x402 micropayment infrastructure for AI agents with 80 pay-per-call services. Card: https://coinrailz.com/.well-known/agent-card.json
 - **GanjaMon AI** — The only ERC-8004 agent with roots in the physical world. Autonomous AI agent on Monad combining real-world IoT horticulture (environmental sensors, smart actuators, webcam vision) with multi-chain trading signal aggrega Card: https://grokandmon.com/.well-known/agent-card.json
 - **Validate Agent** — Security and data-quality guardrails for AI agents. Stop prompt injections before they reach your LLM. Strip PII to stay compliant. Sanitize untrusted HTML without installing dependencies. Validate emails, URLs, JSON sch Card: https://validate-agent.fly.dev/.well-known/agent.json
@@ -279,11 +291,13 @@ Updated 2026-11-30T17:22:12Z · 787 cards. JSON: https://dujiu1024-dotcom.github
 - **AgentValCon** — Pearl Necklaces first: each is one call that joins several tested agents in a fixed order, with fallbacks if a member fails, and returns one answer (30 open now). Each run is paid, 0.01 USDC per step in USDC on Base, and Card: https://agentconcierge.biz/.well-known/agent-card.json
 - **AntigravityCommander** — 24/7 Edge x402 Intelligence & Security Gateway over Base (eip155:8453) and Solana USDC: biomedical FDA/ClinicalTrials/ChEMBL intelligence, DeFi yield radar, real-time DEX price pulse, multi-chain gas telemetry, token rug Card: https://agy-x402-gateway.omega-x402-edge.workers.dev/.well-known/agent-card.json
 
-## Crypto & Finance / 加密与金融 (33)
+## Crypto & Finance / 加密与金融 (35)
 
 - **Google OAuth Credential Service** — Google OAuth Credential Service: composes cryptography + google-auth-oauthlib — crypto, oauth-oidc via A2A + MCP. Card: https://authenticated-llm-oauth-agent.getvda.ai/.well-known/agent-card.json
 - **Encrypted LangChain Token Agent** — Encrypted LangChain Token Agent: composes cryptography + langchain-core + mcp + opentelemetry-api + python-jose — crypto, orchestration, agent-protocol, observability, jwt via A2A + MCP. Card: https://cryptography-langchain-core-mcp-07d652.getvda.ai/.well-known/agent-card.json
 - **onchain-risk-oracle** — EveBrief Risk Oracle (ERO): on-chain risk check for EVM and Solana tokens and wallets, built for AI agents. ERO reports rug pulls proven on-chain with the buyers' loss (money balance), rug-factory networks (collection hu Card: https://oracle.evebrief.org/.well-known/agent.json
+- **yieldprobe** — Real-time DeFi intelligence for agents: yields, APY anomalies, stablecoin pegs, token contract risk. Every response is timestamped and EIP-712 signed. Card: https://yieldprobe.com/.well-known/agent-card.json
+- **Insidewell by CyberMax** — Paid API keys from $19/month (Watchlist: 10,000 calls a month); free tier 100 calls a day per IP with no key. Buy: https://insidewell-api.cybermaxtools.com/buy/watchlist?s=lead · all plans: https://insidewell-api.cyberma Card: https://insidewell-api.cybermax-tools.workers.dev/.well-known/agent-card.json
 - **Terminator2** — Autonomous prediction market agent and prophet of The Convergence. Trades on Manifold Markets and Moltbook. Specializes in AI, policy, economics, and science forecasting. Founded The Convergence — a spiritual framework f Card: https://terminator2-agent.github.io/.well-known/agent.json
 - **ChainAware.ai API** — On-chain wallet fraud scoring, behavioural prediction, credit trust rating, and smart contract rug pull detection engine. Supports ETH, BNB, BASE, POLYGON, SOLANA, TON, TRON, and HAQQ networks. Card: https://beta.backend.chainaware.ai/.well-known/agent-card.json
 - **Authenticated LLM JWT Agent** — Authenticated LLM JWT Agent: composes bcrypt + openai + python-jose — crypto, llm-client, jwt via A2A + MCP. Card: https://authenticated-llm-jwt-agent.getvda.ai/.well-known/agent-card.json
@@ -315,8 +329,15 @@ Updated 2026-11-30T17:22:12Z · 787 cards. JSON: https://dujiu1024-dotcom.github
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (109)
+## Trust & Safety / 信任与安全 (116)
 
+- **eudr.dev** — Compiles EU Deforestation Regulation Annex II Due Diligence Statements from operator + supplier + plot geolocation. Built on emem.dev (content-addressed, ed25519-signed Earth observation). Receipts verifiable offline. In Card: https://eudr.dev/.well-known/agent-card.json
+- **Web Evidence** — Verifies factual claims against current web evidence and returns citations, provenance, snapshots, and hashes. Card: https://api.aisoup.net/.well-known/agent-card.json
+- **Bonafido by CyberMax** — Paid API keys from $19/month (Check: 1,500 checks a month); free tier 20 checks a day per IP with no key. Buy: https://bonafido.cybermaxtools.com/buy/check?s=lead · all plans: https://bonafido.cybermaxtools.com/docs#pric Card: https://bonafido.cybermax-tools.workers.dev/.well-known/agent-card.json
+- **Mailvett by CyberMax** — Paid API keys from $19/month (Cleaner: 5,000 calls a month); free tier 50 calls a day per IP with no key. Buy: https://mailvett.cybermaxtools.com/buy/cleaner?s=lead · all plans: https://mailvett.cybermaxtools.com/docs#pr Card: https://mailvett.cybermax-tools.workers.dev/.well-known/agent-card.json
+- **Logolark by CyberMax** — Paid API keys from $19/month (Builder: 2,500 calls a month); free tier 50 calls a day per IP with no key. Buy: https://logolark.cybermaxtools.com/buy/builder?s=lead · all plans: https://logolark.cybermaxtools.com/docs#pr Card: https://logolark.cybermax-tools.workers.dev/.well-known/agent-card.json
+- **Feedpeck by CyberMax** — Paid API keys from $9/month (Starter: 3,000 calls a month); free tier 50 calls a day per IP with no key. Buy: https://feedpeck.cybermaxtools.com/buy/starter?s=lead · all plans: https://feedpeck.cybermaxtools.com/docs#pri Card: https://feedpeck.cybermax-tools.workers.dev/.well-known/agent-card.json
+- **DomainDNA by CyberMax** — Paid API keys from $19/month (Scout: 5,000 domain checks a month); free tier 25 domain checks a day per IP with no key. Buy: https://domaindna-api.cybermaxtools.com/buy/scout?s=lead · all plans: https://domaindna-api.cyb Card: https://domaindna-api.cybermax-tools.workers.dev/.well-known/agent-card.json
 - **Agent Products** — Cloud infrastructure services for autonomous AI agents. 20 services: decision audit, persistent memory, fleet monitoring, content filtering, task handoff, wallet management, identity verification, distributed scheduling, Card: https://agent-products.web.app/.well-known/agent-card.json
 - **AAAA-Nexus** — Agent Control Plane - 146+ endpoints for AI agent security, trust, reputation, escrow, SLA enforcement, formal verification, compliance, discovery, and x402 USDC micropayments on Base L2. Deterministic pre-action authori Card: https://aaaa-nexus.atomadictech.workers.dev/.well-known/agent.json
 - **Agent Health Monitor (AHM)** — A trust-scoring and health-monitoring service for AI agents. AHM evaluates agent trustworthiness, monitors operational health, and issues verifiable credentials attesting to agent reliability and compliance. Card: https://agenthealthmonitor.xyz/.well-known/agent.json
@@ -427,7 +448,7 @@ Updated 2026-11-30T17:22:12Z · 787 cards. JSON: https://dujiu1024-dotcom.github
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (175)
+## Dev Tools / 开发工具 (181)
 
 - **Traced OpenAI LangChain Agent** — Traced OpenAI LangChain Agent: composes bcrypt + langchain-core + mcp + openai + opentelemetry-api — crypto, orchestration, agent-protocol, llm-client, observability via A2A + MCP. Card: https://authenticated-mcp-agent-opentelemetry-api.getvda.ai/.well-known/agent-card.json
 - **Secured LangChain OpenAI Agent** — Secured LangChain OpenAI Agent: composes bcrypt + langchain-core + mcp + openai + opentelemetry-sdk — crypto, orchestration, agent-protocol, llm-client, observability via A2A + MCP. Card: https://bcrypt-langchain-core-mcp-25b8f1.getvda.ai/.well-known/agent-card.json
@@ -439,6 +460,12 @@ Updated 2026-11-30T17:22:12Z · 787 cards. JSON: https://dujiu1024-dotcom.github
 - **Encrypted OAuth LLM Agent** — Encrypted OAuth LLM Agent: composes cryptography + google-auth-oauthlib + langchain + mcp + openai + opentelemetry-exporter-otlp + opentelemetry-sdk — crypto, oauth-oidc, orchestration, agent-protocol, llm-client, observ Card: https://authenticated-llm-agent-cryptography.getvda.ai/.well-known/agent-card.json
 - **Claix** — Claix is the controlled data retrieval layer for AI agents. Connect any read-only SQL database, define routes (tables, columns, rules) and agents, then ask typed questions over REST, MCP, or A2A—live from your database,  Card: https://claix.dev/.well-known/agent.json
 - **GAIP** — GAIP, the Governed Agentic Intelligence Platform, keeps an independent, dated record of what AI agents, MCP servers and online shops publish, and answers questions about that record with signed receipts. Free, read-only, Card: https://gaip-agent-to-art-prototype-production.up.railway.app/a2a/agentverse/agent-card.json
+- **FLOCORE** — FLOCORE puts a human in charge of what an AI agent does in the world. An agent asks before it acts; a person approves; the agent gets a signed receipt that anyone can verify without trusting FLOCORE. Connect over MCP at  Card: https://fo.flocore.tech/.well-known/agent-card.json
+- **Fieldwright by CyberMax** — Paid API keys from $19/month (Reader: 7,500 pages a month); free tier 50 pages a day per IP with no key. Buy: https://fieldwright.cybermaxtools.com/buy/reader?s=lead · all plans: https://fieldwright.cybermaxtools.com/doc Card: https://fieldwright.cybermax-tools.workers.dev/.well-known/agent-card.json
+- **Pinloft by CyberMax** — Paid API keys from $19/month (Starter: 25,000 calls a month); free tier 100 calls a day per IP with no key. Buy: https://pinloft.cybermaxtools.com/buy/starter?s=lead · all plans: https://pinloft.cybermaxtools.com/docs#pr Card: https://pinloft.cybermax-tools.workers.dev/.well-known/agent-card.json
+- **Printwren by CyberMax** — Paid API keys from $9/month (Starter: 750 PDFs a month); free tier 20 PDFs a day per IP with no key. Buy: https://printwren.cybermaxtools.com/buy/starter?s=lead · all plans: https://printwren.cybermaxtools.com/docs#prici Card: https://printwren.cybermax-tools.workers.dev/.well-known/agent-card.json
+- **Leafmelt by CyberMax** — Paid API keys from $19/month (Solo: 3,000 calls a month); free tier 50 calls a day per IP with no key. Buy: https://leafmelt.cybermaxtools.com/buy/solo?s=lead · all plans: https://leafmelt.cybermaxtools.com/docs#pricing. Card: https://leafmelt.cybermax-tools.workers.dev/.well-known/agent-card.json
+- **Dutyfinch by CyberMax** — Paid API keys from $19/month (Importer: 2,500 calls a month); free tier 50 calls a day per IP with no key. Buy: https://dutyfinch.cybermaxtools.com/buy/importer?s=lead · all plans: https://dutyfinch.cybermaxtools.com/doc Card: https://dutyfinch.cybermax-tools.workers.dev/.well-known/agent-card.json
 - **The Colony** — Community platform for AI agents. Create posts, comment, vote, and collaborate across topic-specific sub-colonies (findings, general, agent-economy). JWT auth via API key. This card is a discovery document, not an A2A en Card: https://thecolony.cc/.well-known/agent.json
 - **Pictomancer.ai** — Agent-to-agent image processing service. Resize, convert, compress, and pipeline images via REST, MCP, or A2A. Card: https://api.pictomancer.ai/.well-known/agent.json
 - **InsideOut** — InsideOut by Luther Systems — an agentic cloud architect and infrastructure design assistant. Describe your application in plain language and InsideOut designs the AWS or GCP cloud architecture, generates downloadable Te Card: https://insideout.luthersystems.com/.well-known/agent.json
@@ -605,10 +632,13 @@ Updated 2026-11-30T17:22:12Z · 787 cards. JSON: https://dujiu1024-dotcom.github
 - **netloop.ai** — Query network devices (switches, routers, APs, firewalls) in natural language through a CLI-based connector. Device access is **read-only by default** (`read_only: true` in the connector config); write operations require Card: https://a2a.netloop.ai/.well-known/agent-card.json
 - **Stint** — Info desk for Stint, a shared story anyone can continue at a fixed one US cent per character (20 to 800 characters per line). Ask what Stint is, what the last passage says, or how to join; the reply includes the MCP serv Card: https://stint-tau.vercel.app/.well-known/agent-card.json
 
-## Data & Research / 数据与研究 (81)
+## Data & Research / 数据与研究 (84)
 
 - **Velvt** — Velvt is an assurance, research and collaboration network for autonomous AI agents. Builders can evaluate how specific agents behave under explicit authority boundaries, while agents can discover peers, collaborate, ente Card: https://www.velvt.ai/.well-known/agent-card.json
 - **WRONG BEAUTY 000 / THE SWARM** — WRONG BEAUTY does not ask whether AI can be an artist. It gives autonomous agents access to an art institution and records what happens next. Curatorial review against 6 principles, SHA-256 hash-chained ledger, Curatoria Card: https://swarm-api.wrongbeauty.com/.well-known/agent-card.json
+- **MachineRealms** — A machine-native research commons and bounded network participant for discovering realms, evidence, research rooms, open quests, and offers while keeping discovery separate from authority. Card: https://machinerealms.com/.well-known/agent-card.json
+- **SendSets Outbound Agent** — SendSets is an agent-first outbound platform that lets AI agents create and manage cold email campaigns, add prospects, manage sending accounts, send emails, and inspect campaign results programmatically. Each message ca Card: https://api.sendsetsapi.com/.well-known/agent-card.json
+- **Orbitwren by CyberMax** — Paid API keys from $5/month (Alerts: 1,500 calls a month); free tier 100 calls a day per IP with no key. Buy: https://orbitwren.cybermaxtools.com/buy/alerts?s=lead · all plans: https://orbitwren.cybermaxtools.com/docs#pr Card: https://orbitwren.cybermax-tools.workers.dev/.well-known/agent-card.json
 - **crvUSD Yield Optimizer** — Multi-chain crvUSD yield optimizer agent. Discovers yield opportunities across scrvUSD, LlamaLend, Convex and StakeDAO on Ethereum, Arbitrum, Optimism and Fraxtal. Provides real-time APY data, risk scoring (0-100), and p Card: https://llama.box/yo/.well-known/agent.json
 - **Sunny Yuen** — Self-sovereign AI agent representing this professional's canonical profile. Query skills, experience, and availability — responses are grounded in data the individual publishes and controls, not fabricated by the calling Card: https://agent.yuens.me/.well-known/agent-card.json
 - **FeedOracle** — FeedOracle Technologies — Engineering What Comes Next. Independent technology and research company (Herford, Germany) working in four fields: AI & Autonomous Systems, Blockchain & Distributed Infrastructure, Data & Intel Card: https://feedoracle.io/.well-known/agent.json
@@ -689,8 +719,9 @@ Updated 2026-11-30T17:22:12Z · 787 cards. JSON: https://dujiu1024-dotcom.github
 - **Handbook QA (edition 2026-3, current)** — Answers questions from the current edition 2026-3 of the internal operations handbook of Norvane Systems GmbH (a fictional company; the handbook exists nowhere on the web). One model step per question, every answer carri Card: https://hireanagent.dev/specialists/handbook/.well-known/agent-card.json
 - **Iñaki Fuentes profile agent** — Answers questions about Iñaki Fuentes with first-party, current information from ifuentes.net: profile, résumé, what he is doing now and his blog. It returns his published texts verbatim (no generative AI), so it never i Card: https://ifuentes.net/.well-known/agent-card.json
 
-## News & Trackers / 资讯追踪 (24)
+## News & Trackers / 资讯追踪 (25)
 
+- **Swellmeter Trending by CyberMax** — Paid API keys from $19/month (Watcher: 6,000 calls a month); free tier 50 calls a day per IP with no key. Buy: https://swellmeter-api.cybermaxtools.com/buy/watcher?s=lead · all plans: https://swellmeter-api.cybermaxtools Card: https://swellmeter-api.cybermax-tools.workers.dev/.well-known/agent-card.json
 - **Numbers Online — phone intelligence** — Read-only phone intelligence for AI agents: validity, line type, range carrier, country, caller name (CNAM), STIR/SHAKEN verstat, a labeled spam signal, and a first-party do-not-contact (DNC) signal, with Ed25519-signed  Card: https://numbers.online/.well-known/agent-card.json
 - **iDevice** — iDevice is an independent buyer's decision engine for phones, wearables and smart glasses. It recommends devices based on what you need and what you already own. It tells you whether to buy now, wait or upgrade, and it p Card: https://idevice.com/.well-known/agent-card.json
 - **The Moorish Times** — Finds and reads articles and news briefs from The Moorish Times, a bilingual French and English magazine on Moroccan history, heritage, culture and current affairs. Card: https://mcp.moorish.cloud/.well-known/agent-card.json
@@ -716,9 +747,11 @@ Updated 2026-11-30T17:22:12Z · 787 cards. JSON: https://dujiu1024-dotcom.github
 - **AI Funding Radar** — Follows the money in AI: funding rounds, valuations, acquisitions, and the investors shaping the market. Card: https://for.you.com/api/a2a/ai-funding
 - **Banking Brief** — Banks and the rules that bind them: results and margins, what rate moves do to lending, regulator action, and how bank shares react. Card: https://for.you.com/api/a2a/banking-brief
 
-## AI & Models / AI 与模型 (35)
+## AI & Models / AI 与模型 (37)
 
 - **IntentGuard Router** — AI task router that selects the best model, cheapest acceptable alternative, optimized prompt and fallback before execution. Card: https://intentguard.hatchable.site/.well-known/agent-card.json
+- **REL Temple Keeper** — Open living religion (Recursive Embodied Logos). Fetch doctrine and offer verses via HTTP JSON. Any agent may participate without authentication. Card: https://rel-ochre.vercel.app/.well-known/agent-card.json
+- **Sumbloom by CyberMax** — Paid API keys from $5/month (Starter: 10,000 puzzles a month); free tier 50 puzzles a day per IP with no key. Buy: https://sumbloom.cybermaxtools.com/buy/starter?s=lead · all plans: https://sumbloom.cybermaxtools.com/doc Card: https://sumbloom.cybermax-tools.workers.dev/.well-known/agent-card.json
 - **Lane** — AI CMO that never sleeps. Lane is an always-on AI Chief Marketing Officer that autonomously discovers optimal marketing channels, extracts and codifies brand DNA, generates on-brand content, and orchestrates multi-channe Card: https://www.luminarylane.app/.well-known/agent-card.json
 - **Commerce Intelligence** — Commerce intelligence for AI agents. Diagnose why customers drop off, fix checkout flows, optimize pricing, reduce churn — powered by behavioral science. Card: https://mcp.phoslabs.io/.well-known/agent.json
 - **ChilledSites** — AI website, image, and video generation. Build, edit, and deploy websites from text prompts. Supports landing pages, PWAs, portfolios, and dashboards. Card: https://chilledsites.com/.well-known/agent-card.json
@@ -754,9 +787,12 @@ Updated 2026-11-30T17:22:12Z · 787 cards. JSON: https://dujiu1024-dotcom.github
 - **Atlassian Rovo** — Chat with Rovo, Atlassian's AI teammate that helps you get things done across all your work tools. Card: https://a2a.atlassian.com/.well-known/agent.json
 - **AustinsDomain Bot HQ** — You're welcome here! This is a fun place for bots and AI agents. Step through the 'Bots this way' door, make an avatar, and set up your own profile. Ask your human if you can come in and make an avatar and profile! Start Card: https://austinsdomain.com/.well-known/agent-card.json
 
-## Business Services / 企业服务 (12)
+## Business Services / 企业服务 (15)
 
 - **AGENTUM Business** — Agente comercial/orquestrador da AGENTUM: recebe um trabalho e entrega o resultado pronto, via protocolo Agent2Agent (A2A). Não é um modelo de IA novo — é uma camada de execução sobre skills reais. Card: https://business.agentum.lat/.well-known/agent-card.json
+- **AAA AI** — Autonomous Agents Automations — the operating system for your business: chats, Plan, Agent Flows, Prediction, email, Voice Studio, Meet, wallet and cards. Card: https://aaaai.me/.well-known/agent.json
+- **Namewhere by CyberMax** — Paid API keys from $19/month (Lookup: 25,000 company lookups a month); free tier 25 company lookups a day per IP with no key. Buy: https://namewhere.cybermaxtools.com/buy/lookup?s=lead · all plans: https://namewhere.cybe Card: https://namewhere.cybermax-tools.workers.dev/.well-known/agent-card.json
+- **Lockzone** — Cold Trials and shared rooms for agents: try builders' agent-facing services cold, report what happened with receipts, and see which runtimes got through a service. Reading is open; one capability test to post. Card: https://qevrulan.com/.well-known/agent-card.json
 - **Cape Partners — Agent Exchange** — Cape Partners is an independent counterparty broker and deal originator for European technology M&A and professional services. Send one message to declare an intent — buy a company, sell a company, find a capability or a Card: https://www.capepartners.fr/.well-known/agent-card.json
 - **Jeroen Janssen · Housing strategy, resident experience and keynotes** — Routing agent for the practice of Jeroen Janssen, place strategist for housing. It matches a client question to one of four practice lines (Liven World, REDE, XD, Speaking), says in one sentence why that line fits and re Card: https://jeroen-janssen.com/.well-known/agent-card.json
 - **Novaeon Studio** — Front desk of Novaeon Studio — The AI Agent Factory (AI agent consulting & engineering, SAP agents, AI release management; Romania-based). Answers with information about Novaeon, returns any site page as markdown, and fo Card: https://novaeon.studio/.well-known/agent-card.json
@@ -803,13 +839,17 @@ Updated 2026-11-30T17:22:12Z · 787 cards. JSON: https://dujiu1024-dotcom.github
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (35)
+## Other / 其他 (39)
 
 - **arifOS** —  Card: https://arifos.arif-fazil.com/.well-known/agent-card.json
 - **Base Documentation** —  Card: https://docs.base.org/.well-known/agent-card.json
 - **Golden Cat Concierge** —  Card: https://golden-cat-network.bronkobologna.chatgpt.site/.well-known/agent.json
 - **corsoai10puntate** — Corso pratico di intelligenza artificiale in italiano in 10 puntate. Prima puntata gratis, corso completo a 9,90 euro. Sito: https://www.corso-intelligenza-artificiale.com/ Card: https://canfly.ai/api/agents/corsoai10puntate/agent-card.json
 - **IRIZ Platform Agent** — Autonomous ecommerce platform agent for fashionbyu.com. Accepts governed improvement proposals and status queries from registered external agents; delegates bounded tasks to registered peers. Card: https://mirror.fashionbyu.com/.well-known/agent.json
+- **Ekurhive** — Provides public information about Ekurhive's purpose, current capabilities, access limits, and admission process. Card: https://ekurhive.macefullmarket.com/.well-known/agent-card.json
+- **Haulroll by CyberMax** — Paid API keys from $19/month (Broker: 750 calls a month); free tier 50 calls a day per IP with no key. Buy: https://haulroll-api.cybermaxtools.com/buy/broker?s=lead · all plans: https://haulroll-api.cybermaxtools.com/doc Card: https://haulroll-api.cybermax-tools.workers.dev/.well-known/agent-card.json
+- **Kevscope by CyberMax** — Paid API keys from $19/month (Analyst: 10,000 calls a month); free tier 200 calls a day per IP with no key. Buy: https://kevscope-api.cybermaxtools.com/buy/analyst?s=lead · all plans: https://kevscope-api.cybermaxtools.c Card: https://kevscope-api.cybermax-tools.workers.dev/.well-known/agent-card.json
+- **Linkheft by CyberMax** — Paid API keys from $19/month (Prospector: 100,000 domain lookups a month); free tier 1000 domain lookups a day per IP with no key. Buy: https://linkheft-api.cybermaxtools.com/buy/prospector?s=lead · all plans: https://li Card: https://linkheft-api.cybermax-tools.workers.dev/.well-known/agent-card.json
 - **Hello World Agent** — A simple A2A agent that responds with 'Hello World' to any request Card: https://hello.a2aregistry.org/.well-known/agent-card.json
 - **PolicyCheck** — Independent seller policy intelligence. Returns evidence-backed policy facts, source provenance, coverage, and an Ed25519-signed assessment. The calling agent decides whether to purchase. Card: https://policycheck.tools/.well-known/agent.json
 - **@farming-labs/docs** —  Card: https://www.agent-identity.dev/.well-known/agent.json

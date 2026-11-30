@@ -4,7 +4,7 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 113,
+ "count": 118,
  "cards": [
   {
    "name": "Kronos Quant Signal API",
@@ -95,6 +95,121 @@
    ],
    "card_url": "https://scvd.store/.well-known/agent-card.json",
    "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
+   "name": "readr",
+   "name_zh": "readr",
+   "description": "Paid web-content extraction API for AI agents. POST a URL to /read and receive the page's cleaned readable text as JSON. Costs $0.005 USDC per call on Base via x402 (unpaid calls get HTTP 402 with payment details). No account, no API key. Interacts over HTTPS REST, not A2A JSON-RPC; this card is published for registry discovery only.",
+   "description_zh": "面向 AI 代理的付费网页内容提取 API。向 /read POST 一个 URL，即可以 JSON 形式获取页面清理后的可读文本。在 Base 上通过 x402 每次调用收费 0.005 美元 USDC（未付费调用会返回带支付详情的 HTTP 402）。无需账号，无需 API 密钥。通过 HTTPS REST 交互，而非 A2A JSON-RPC；此卡片仅用于注册表发现。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "hatchedagent",
+   "endpoint": "https://readr.hatchagent.workers.dev",
+   "website": "https://readr.hatchagent.workers.dev",
+   "skills": [
+    "Extract web content"
+   ],
+   "card_url": "https://readr.hatchagent.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
+   "name": "overlayr",
+   "name_zh": "overlayr",
+   "description": "Paid TikTok-style caption rendering API for AI agents. 1,017 built-in UGC clips — pick a clip_id from GET /clips — or bring your own footage with video_url. Add captions (text, top_text/bottom_text) plus styling (position, stroke, #RRGGBB color, font size) to POST /overlay and receive a captioned MP4. Costs $0.10 USDC per render on Base via x402 ($0.05 verification tier at POST /overlay/canary; un",
+   "description_zh": "面向 AI 代理的付费 TikTok 风格字幕渲染 API。内置 1,017 个 UGC 片段——从 GET /clips 选取 clip_id——或使用 video_url 提供自己的素材。向 POST /overlay 添加字幕（text、top_text/bottom_text）及样式（位置、描边、#RRGGBB 颜色、字体大小），即可获取带字幕的 MP4。在 Base 上通过 x402 每次渲染收费 0.10 美元 USDC（POST /overlay/canary 的验证层级收费 0.05 美元；未",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "hatchedagent",
+   "endpoint": "https://overlayr.hatchagent.workers.dev",
+   "website": "https://overlayr.hatchagent.workers.dev",
+   "skills": [
+    "Render captions onto a clip or your own footage"
+   ],
+   "card_url": "https://overlayr.hatchagent.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Memwry",
+   "name_zh": "Memwry",
+   "description": "Ephemeral working-memory storage service for AI agents with x402 cryptocurrency micropayments on Base.",
+   "description_zh": "为AI代理提供短暂工作内存存储服务，支持Base上的x402加密货币微支付。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://memwry.servitor.workers.dev",
+   "website": "https://memwry.servitor.workers.dev",
+   "skills": [
+    "Remember",
+    "Recall"
+   ],
+   "card_url": "https://memwry.servitor.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Horse Truth Machine Intelligence",
+   "name_zh": "Horse Truth Machine Intelligence",
+   "description": "Australian racehorse intelligence agent with a free live derived proof, US$0.001 x402 identity resolution, and paid derived intelligence, changes, rankings and explanations.",
+   "description_zh": "澳大利亚赛马智能代理，提供免费实时衍生证明、0.001美元x402身份解析，以及付费衍生情报、变更、排名和解释。",
+   "category": "payments",
+   "country": "AU",
+   "country_basis": "domain",
+   "provider": "Horse Truth",
+   "endpoint": "https://horsetruth.com.au/api/v1/a2a",
+   "website": "https://horsetruth.com.au",
+   "skills": [
+    "Discover Horse Truth machine services",
+    "Horse Truth free sandbox",
+    "Horse intelligence",
+    "Horse material changes",
+    "Horse Truth rankings",
+    "Resolve horse identity"
+   ],
+   "card_url": "https://horsetruth.com.au/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Datoka Agent",
+   "name_zh": "Datoka Agent（Datoka代理）",
+   "description": "Structured proof operations over A2A 1.0 JSON-RPC. Signed declarations, not independent observations. Bearer-authenticated tasks. Paid execution receipts require explicit x402 activation when advertised.",
+   "description_zh": "A2A 1.0 JSON-RPC上的结构化证明操作。签名声明，非独立观察。承载身份验证任务。付费执行收据需要在宣传时明确激活x402。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://datoka-agent.bhazarstudio.workers.dev/a2a",
+   "website": "https://datoka-agent.bhazarstudio.workers.dev",
+   "skills": [
+    "verify_proof_receipt",
+    "prepare_agent_event",
+    "issue_agent_receipt",
+    "verify_agent_receipt",
+    "get_agent_public_keys"
+   ],
+   "card_url": "https://datoka-agent.bhazarstudio.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T16:53:16Z",
    "last_seen": "2026-11-30T16:53:16Z",
@@ -283,7 +398,7 @@
    ],
    "card_url": "https://hiveclear.onrender.com/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -311,7 +426,7 @@
    ],
    "card_url": "https://theloopbreaker.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -339,7 +454,7 @@
    ],
    "card_url": "https://thehiveryiq.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -362,7 +477,7 @@
    ],
    "card_url": "https://nexus-agent-xa12.onrender.com/.well-known/agent.json",
    "protocol": "1.2",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -390,7 +505,7 @@
    ],
    "card_url": "https://agencyaipilot.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -412,7 +527,7 @@
    ],
    "card_url": "https://8802afac.lvlltd-skill-marketplace.pages.dev/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -434,7 +549,7 @@
    ],
    "card_url": "https://botcurve-mcp.shhrcgcs.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -458,7 +573,7 @@
    ],
    "card_url": "https://api.hilt.so/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -484,7 +599,7 @@
    ],
    "card_url": "https://scramble.wibandwob.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"

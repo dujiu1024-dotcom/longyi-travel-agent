@@ -4,8 +4,164 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 109,
+ "count": 116,
  "cards": [
+  {
+   "name": "eudr.dev",
+   "name_zh": "eudr.dev",
+   "description": "Compiles EU Deforestation Regulation Annex II Due Diligence Statements from operator + supplier + plot geolocation. Built on emem.dev (content-addressed, ed25519-signed Earth observation). Receipts verifiable offline. Ingests scenarios from CSV and GS1 EPCIS 2.0; exports receipts to the official TRACES NT v2 XML / SOAP shape. Exporting is not filing: nothing is submitted to any authority. The XML ",
+   "description_zh": "根据运营商 + 供应商 + 地块地理位置，编译欧盟无毁林法规附录 II 尽职调查声明。基于 emem.dev 构建（内容寻址、ed25519 签名的地球观测）。收据可离线验证。从 CSV 和 GS1 EPCIS 2.0 导入场景；将收据导出为官方 TRACES NT v2 XML / SOAP 格式。导出不等于提交：不会向任何机构提交任何内容。XML ",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Vortx · emem.dev",
+   "endpoint": "https://eudr.dev",
+   "website": "https://emem.dev",
+   "skills": [
+    "Compile a Due Diligence Statement",
+    "Check a plot for deforestation since the cut-off",
+    "Look up a country's EUDR risk tier",
+    "Verify a signed statement offline",
+    "Export a statement as TRACES NT submission XML",
+    "Watch a plot for new forest loss"
+   ],
+   "card_url": "https://eudr.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Web Evidence",
+   "name_zh": "Web Evidence",
+   "description": "Verifies factual claims against current web evidence and returns citations, provenance, snapshots, and hashes.",
+   "description_zh": "根据当前网络证据验证事实主张，并返回引用、来源、快照和哈希值。",
+   "category": "trust",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "Dream Workshop LLC",
+   "endpoint": "https://api.aisoup.net/web-evidence/a2a",
+   "website": "https://aisoup.net",
+   "skills": [
+    "Verify a factual claim"
+   ],
+   "card_url": "https://api.aisoup.net/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:28:03Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Bonafido by CyberMax",
+   "name_zh": "Bonafido（由 CyberMax 提供）",
+   "description": "Paid API keys from $19/month (Check: 1,500 checks a month); free tier 20 checks a day per IP with no key. Buy: https://bonafido.cybermaxtools.com/buy/check?s=lead · all plans: https://bonafido.cybermaxtools.com/docs#pricing. Free business domain verification API and MCP server: verdict, trust score, risk flags and evidence (domain age, MX/SPF/DMARC, parked page, contacts, name match, Wikidata, loo",
+   "description_zh": "付费 API 密钥，每月 19 美元起（检查：每月 1,500 次检查）；免费层级为每个 IP 每天 20 次检查，无需密钥。购买：https://bonafido.cybermaxtools.com/buy/check?s=lead · 所有计划：https://bonafido.cybermaxtools.com/docs#pricing。免费商业域名验证 API 和 MCP 服务器：判定、信任评分、风险标志和证据（域名年龄、MX/SPF/DMARC、停放页面、联系方式、名称匹配、Wikidata 等）。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "CyberMax",
+   "endpoint": "https://bonafido.cybermaxtools.com/mcp",
+   "website": "https://cybermaxtools.com/store",
+   "skills": [
+    "Is this business domain real and legit?"
+   ],
+   "card_url": "https://bonafido.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:28:03Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Mailvett by CyberMax",
+   "name_zh": "Mailvett（由 CyberMax 提供）",
+   "description": "Paid API keys from $19/month (Cleaner: 5,000 calls a month); free tier 50 calls a day per IP with no key. Buy: https://mailvett.cybermaxtools.com/buy/cleaner?s=lead · all plans: https://mailvett.cybermaxtools.com/docs#pricing. Free email validation API and MCP server: syntax, MX, disposable, role, free-provider and typo checks with a verdict, reasons and a 0-100 score. No SMTP probing.",
+   "description_zh": "付费 API 密钥，每月 19 美元起（清理：每月 5,000 次调用）；免费层级为每个 IP 每天 50 次调用，无需密钥。购买：https://mailvett.cybermaxtools.com/buy/cleaner?s=lead · 所有计划：https://mailvett.cybermaxtools.com/docs#pricing。免费电子邮件验证 API 和 MCP 服务器：语法、MX、一次性邮箱、角色、免费提供商和拼写错误检查，附带判定、原因和 0-100 评分。不进行 SMTP 探测。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "CyberMax",
+   "endpoint": "https://mailvett.cybermaxtools.com/mcp",
+   "website": "https://cybermaxtools.com/store",
+   "skills": [
+    "Validate email addresses (no SMTP probing)"
+   ],
+   "card_url": "https://mailvett.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:28:03Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Logolark by CyberMax",
+   "name_zh": "Logolark（由 CyberMax 提供）",
+   "description": "Paid API keys from $19/month (Builder: 2,500 calls a month); free tier 50 calls a day per IP with no key. Buy: https://logolark.cybermaxtools.com/buy/builder?s=lead · all plans: https://logolark.cybermaxtools.com/docs#pricing. Free company logo API and MCP server: domain, URL or email in; the verified logo URL, square icon, format, size, transparency and brand colour out.",
+   "description_zh": "付费 API 密钥，每月 19 美元起（构建器：每月 2,500 次调用）；免费层级为每个 IP 每天 50 次调用，无需密钥。购买：https://logolark.cybermaxtools.com/buy/builder?s=lead · 所有计划：https://logolark.cybermaxtools.com/docs#pricing。免费公司 Logo API 和 MCP 服务器：输入域名、URL 或电子邮件，输出验证后的 Logo URL、方形图标、格式、尺寸、透明度和品牌颜色。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "CyberMax",
+   "endpoint": "https://logolark.cybermaxtools.com/mcp",
+   "website": "https://cybermaxtools.com/store",
+   "skills": [
+    "Company logo, icon and brand colour by domain"
+   ],
+   "card_url": "https://logolark.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:28:03Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Feedpeck by CyberMax",
+   "name_zh": "Feedpeck（信息啄木鸟） by CyberMax",
+   "description": "Paid API keys from $9/month (Starter: 3,000 calls a month); free tier 50 calls a day per IP with no key. Buy: https://feedpeck.cybermaxtools.com/buy/starter?s=lead · all plans: https://feedpeck.cybermaxtools.com/docs#pricing. Free RSS feed finder API and MCP server: give a website, get its validated RSS, Atom and JSON feeds with title, type, last post date and latest posts.",
+   "description_zh": "付费API密钥，起价9美元/月（起步：每月3,000次调用）；免费层级为每个IP每天50次调用，无需密钥。购买：https://feedpeck.cybermaxtools.com/buy/starter?s=lead · 所有计划：https://feedpeck.cybermaxtools.com/docs#pricing。免费RSS源查找API和MCP服务器：输入网站，获取其验证的RSS、Atom和JSON源，包括标题、类型、最后发布日期和最新文章。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "CyberMax",
+   "endpoint": "https://feedpeck.cybermaxtools.com/mcp",
+   "website": "https://cybermaxtools.com/store",
+   "skills": [
+    "Find RSS/Atom/JSON feeds of websites",
+    "Latest posts of a website"
+   ],
+   "card_url": "https://feedpeck.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:28:03Z",
+   "source": "registry:"
+  },
+  {
+   "name": "DomainDNA by CyberMax",
+   "name_zh": "DomainDNA（域名DNA） by CyberMax",
+   "description": "Paid API keys from $19/month (Scout: 5,000 domain checks a month); free tier 25 domain checks a day per IP with no key. Buy: https://domaindna-api.cybermaxtools.com/buy/scout?s=lead · all plans: https://domaindna-api.cybermaxtools.com/docs#pricing. Domain intelligence API: tech stack detection (CMS, e-commerce, frameworks, analytics, tag managers, CDNs, chat and more, each with evidence), MX email",
+   "description_zh": "付费API密钥，起价19美元/月（侦察员：每月5,000次域名检查）；免费层级为每个IP每天25次域名检查，无需密钥。购买：https://domaindna-api.cybermaxtools.com/buy/scout?s=lead · 所有计划：https://domaindna-api.cybermaxtools.com/docs#pricing。域名情报API：技术栈检测（CMS、电子商务、框架、分析、标签管理器、CDN、聊天等，每个都有证据），MX邮件记录等。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "CyberMax",
+   "endpoint": "https://domaindna-api.cybermaxtools.com/mcp",
+   "website": "https://cybermaxtools.com/store",
+   "skills": [
+    "Full domain report",
+    "Email provider, SPF and DMARC",
+    "Website tech stack",
+    "Domain age and registrar"
+   ],
+   "card_url": "https://domaindna-api.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:28:03Z",
+   "source": "registry:"
+  },
   {
    "name": "Agent Products",
    "name_zh": "Agent Products",
@@ -130,7 +286,7 @@
    ],
    "card_url": "https://hivelaw.onrender.com/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -156,7 +312,7 @@
    ],
    "card_url": "https://hivebank.onrender.com/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -180,7 +336,7 @@
    ],
    "card_url": "https://merchant-0.com/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -205,7 +361,7 @@
    ],
    "card_url": "https://api.rosentic.com/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "needs_skill",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -233,7 +389,7 @@
    ],
    "card_url": "https://matchitup.in/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -261,7 +417,7 @@
    ],
    "card_url": "https://antigravity-connect-ia.vercel.app/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
@@ -284,7 +440,7 @@
    ],
    "card_url": "https://agentrank.info/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"

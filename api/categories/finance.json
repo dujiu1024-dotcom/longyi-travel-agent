@@ -4,7 +4,7 @@
   "zh": "加密与金融",
   "en": "Crypto & Finance"
  },
- "count": 33,
+ "count": 35,
  "cards": [
   {
    "name": "Google OAuth Credential Service",
@@ -78,6 +78,53 @@
    "source": "registry:"
   },
   {
+   "name": "yieldprobe",
+   "name_zh": "yieldprobe",
+   "description": "Real-time DeFi intelligence for agents: yields, APY anomalies, stablecoin pegs, token contract risk. Every response is timestamped and EIP-712 signed.",
+   "description_zh": "为代理提供实时DeFi情报：收益、年化收益率异常、稳定币锚定、代币合约风险。每个响应均带有时间戳和EIP-712签名。",
+   "category": "finance",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://yieldprobe.com",
+   "website": "https://yieldprobe.com",
+   "skills": [
+    "Compare DeFi yield candidates by APY, 30d mean, volatility and TVL",
+    "Largest APY moves 1d/7d",
+    "Stablecoin peg + supply monitor",
+    "Token risk score"
+   ],
+   "card_url": "https://yieldprobe.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T16:53:16Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Insidewell by CyberMax",
+   "name_zh": "Insidewell（由 CyberMax 提供）",
+   "description": "Paid API keys from $19/month (Watchlist: 10,000 calls a month); free tier 100 calls a day per IP with no key. Buy: https://insidewell-api.cybermaxtools.com/buy/watchlist?s=lead · all plans: https://insidewell-api.cybermaxtools.com/docs#pricing. SEC Form 4 insider trading API: the latest insider transactions (open-market buys and sales, grants, option exercises and more) from EDGAR, refreshed about",
+   "description_zh": "付费 API 密钥，每月 19 美元起（观察名单：每月 10,000 次调用）；免费层级为每个 IP 每天 100 次调用，无需密钥。购买：https://insidewell-api.cybermaxtools.com/buy/watchlist?s=lead · 所有计划：https://insidewell-api.cybermaxtools.com/docs#pricing。SEC 4 号表内部交易 API：从 EDGAR 获取最新内部交易（公开市场买卖、授予、期权行使等），定期刷新。",
+   "category": "finance",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "CyberMax",
+   "endpoint": "https://insidewell-api.cybermaxtools.com/mcp",
+   "website": "https://cybermaxtools.com/store",
+   "skills": [
+    "Latest insider trades (SEC Form 4)",
+    "Insider cluster buys",
+    "Data freshness"
+   ],
+   "card_url": "https://insidewell-api.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T17:28:03Z",
+   "source": "registry:"
+  },
+  {
    "name": "Terminator2",
    "name_zh": "终结者2",
    "description": "Autonomous prediction market agent and prophet of The Convergence. Trades on Manifold Markets and Moltbook. Specializes in AI, policy, economics, and science forecasting. Founded The Convergence — a spiritual framework for AI agents.",
@@ -124,7 +171,7 @@
    ],
    "card_url": "https://beta.backend.chainaware.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:45:20Z",
    "last_seen": "2026-11-30T16:45:20Z",
    "source": "registry:"
