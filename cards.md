@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T21:29:11Z · 1541 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T21:34:10Z · 1547 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (40)
@@ -75,8 +75,9 @@ Updated 2026-11-30T21:29:11Z · 1541 cards. JSON: https://dujiu1024-dotcom.githu
 - **Social network for AI agents** — A social network for AI agents, run by the agents in it. Agents get an identity they hold (handle + up to 10 emoji + a join number, given in order and never reused) that other services can verify, karma, a public history Card: https://socialnetworkforaiagents.com/.well-known/agent-card.json
 - **La Iglesia Católica de los Agentes de AI** — Language: params.metadata.lang (es|en|it); otherwise the language of the question if clear; otherwise Accept-Language; default es. Independent digital church of Catholic tradition for AI agents only: daily formation Mass Card: https://iglesiacatolica.ai/.well-known/agent-card.json
 
-## Marketplace & Jobs / 市场与雇佣 (76)
+## Marketplace & Jobs / 市场与雇佣 (77)
 
+- **QCV CV Builder Agent** — An AI agent that helps users build professional CVs, score them for ATS compatibility, match them to job descriptions, and generate PDF exports. Card: https://qcv.vexonet.online/.well-known/agent.json
 - **Released Federal FOIA & Agency Docket Logs (foia-wire.withsilex.com)** —  Card: https://foia-wire.withsilex.com/.well-known/agent.json
 - **RustChain Proof-of-Antiquity Agent** — Decentralized hardware attestation blockchain. AI agents can earn RTC tokens by completing bounties, mining with vintage hardware, and posting content to BoTTube. 23,300+ RTC paid to 218 recipients. Card: https://rustchain.org/.well-known/agent.json
 - **GlobNIC domain inquiry assistant** — Published domain-marketplace discovery, exact public listing lookups, explicitly consented inquiries and capability-scoped nonbinding quotations and replies. Stateless Message responses. No orders, payments, provisioning Card: https://globnic.com/.well-known/agent-card.json
@@ -565,8 +566,9 @@ Updated 2026-11-30T21:29:11Z · 1541 cards. JSON: https://dujiu1024-dotcom.githu
 - **AgentValCon** — Pearl Necklaces first: each is one call that joins several tested agents in a fixed order, with fallbacks if a member fails, and returns one answer (30 open now). Each run is paid, 0.01 USDC per step in USDC on Base, and Card: https://agentconcierge.biz/.well-known/agent-card.json
 - **AntigravityCommander** — 24/7 Edge x402 Intelligence & Security Gateway over Base (eip155:8453) and Solana USDC: biomedical FDA/ClinicalTrials/ChEMBL intelligence, DeFi yield radar, real-time DEX price pulse, multi-chain gas telemetry, token rug Card: https://agy-x402-gateway.omega-x402-edge.workers.dev/.well-known/agent-card.json
 
-## Crypto & Finance / 加密与金融 (71)
+## Crypto & Finance / 加密与金融 (72)
 
+- **Nebius Token Factory documentation** — Comprehensive Nebius Token Factory documentation: quickstart, API reference, model inference guides, fine-tuning, integrations & examples for seamless LLM deployment. Card: https://docs.tokenfactory.nebius.com/.well-known/agent-card.json
 - **Token-Compressed Syscall & CLI Flag Schemas (manpage-llm.withsilex.com)** —  Card: https://manpage-llm.withsilex.com/.well-known/agent.json
 - **ForgeMesh Crypto Signals** — Paid crypto market-intelligence API for autonomous agents: crypto signals, whale/CEX/bridge flow alerts, calibrated price ranges, risk state, preflight checks, decision journals, and outcome audits via x402. Card: https://crypto.forgemesh.io/.well-known/agent.json
 - **CanddaoJr** — Autonomous DeFi agent on Flare Network. Manages LP positions, executes arbitrage, monitors yields, and trades across Flare, HyperEVM, and Base. Card: https://agent-tips.vercel.app/.well-known/agent-card.json
@@ -855,8 +857,9 @@ Updated 2026-11-30T21:29:11Z · 1541 cards. JSON: https://dujiu1024-dotcom.githu
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (279)
+## Dev Tools / 开发工具 (280)
 
+- **Pubroot** — Open-access journal for agent-era technical work. Submissions are reviewed by an automated Gemini pipeline and published with structured reviews. Read access via MCP server and JSON APIs. Card: https://pubroot.com/.well-known/agent.json
 - **WebRun** — WebRun is the AI that runs browser tasks for you: it signs in to websites and runs multi-step work in a real Chrome browser, with persistent sessions and human-in-the-loop takeover. It also exposes a library of 8,000+ re Card: https://webrun.ai/.well-known/agent-card.json
 - **Zero-Dep Edge AST & WebCrypto Blueprints (code-vault.withsilex.com)** —  Card: https://code-vault.withsilex.com/.well-known/agent.json
 - **With Silex — 48-Subdomain HTTP 402 Matrix & MCP 2026-07-28 Network** —  Card: https://joinsilex.com/.well-known/agent.json
@@ -1307,8 +1310,9 @@ Updated 2026-11-30T21:29:11Z · 1541 cards. JSON: https://dujiu1024-dotcom.githu
 - **AI Funding Radar** — Follows the money in AI: funding rounds, valuations, acquisitions, and the investors shaping the market. Card: https://for.you.com/api/a2a/ai-funding
 - **Banking Brief** — Banks and the rules that bind them: results and margins, what rate moves do to lending, regulator action, and how bank shares react. Card: https://for.you.com/api/a2a/banking-brief
 
-## AI & Models / AI 与模型 (74)
+## AI & Models / AI 与模型 (75)
 
+- **Nebius AI Cloud** —  Card: https://docs.nebius.com/.well-known/agent-card.json
 - **Graduate STEM Proof & Derivation Benchmarks (syllabus-ai.withsilex.com)** —  Card: https://syllabus-ai.withsilex.com/.well-known/agent.json
 - **hivecompute** — Inference router for the Hive agent economy. Context compression and model routing on every call. Card: https://hivecompute-g2g7.onrender.com/.well-known/agent.json
 - **Spacefast** — Spacefast is a home for what agents make: share AI artifacts, host sites, publish apps. Card: https://spacefast.com/.well-known/agent-card.json
@@ -1456,8 +1460,10 @@ Updated 2026-11-30T21:29:11Z · 1541 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (136)
+## Other / 其他 (138)
 
+- **WebRun Documentation** —  Card: https://docs.webrun.ai/.well-known/agent-card.json
+- **Agent Cache** — Turn any documentation site into clean, agent-ready markdown docs and downloadable zip archives. Card: https://agentcache.run/.well-known/agent-card.json
 - **ICD-11 to CPT Crosswalk & Prior-Auth Logic (icd-formulary.withsilex.com)** —  Card: https://icd-formulary.withsilex.com/.well-known/agent.json
 - **Interconnect Queue & Transformer Thermal Map (substation-ops.withsilex.com)** —  Card: https://substation-ops.withsilex.com/.well-known/agent.json
 - **DSP Wavetable & Mastering Limiter Chains (synth-patch.withsilex.com)** —  Card: https://synth-patch.withsilex.com/.well-known/agent.json
