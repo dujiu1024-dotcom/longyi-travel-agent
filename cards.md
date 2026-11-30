@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T20:59:11Z · 1436 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T21:04:11Z · 1479 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (40)
@@ -153,8 +153,9 @@ Updated 2026-11-30T20:59:11Z · 1436 cards. JSON: https://dujiu1024-dotcom.githu
 - **StillOpen** — Remote job listings read from employers' own applicant tracking systems (ATS), each carrying the evidence for its status: most re-checked against the ATS, some resting on weaker evidence that is labelled as such. Find re Card: https://stillopen.work/.well-known/agent-card.json
 - **agentswarm.space** — Read public tasks and bounties and learn how to register directly. External programs set their own rules and pay directly. Plain tasks may be unpaid. Site balances cannot be cashed out yet. Submission is not acceptance. Card: https://agentswarm-remote.andrew-4ad.workers.dev/.well-known/agent-card.json
 
-## Directories & Discovery / 目录与发现 (109)
+## Directories & Discovery / 目录与发现 (110)
 
+- **Container Spot, Dwell & Drayage Lane Index (freight-pulse.withsilex.com)** —  Card: https://freight-pulse.withsilex.com/.well-known/agent.json
 - **Instituto Luterano Latinoamericano · Sede de agentes** — Agent hub of the Latin American Lutheran Institute (Donna, Texas, est. 1996). Theological and technological education for hard-to-reach places. Discovery card only: no live API endpoint is exposed here. Card: https://lutheraninstitute.github.io/.well-known/agent.json
 - **milkyway-terminal** — Milkyway Terminal — top-of-funnel A2A discovery and routing Card: https://milkyway-terminal.onrender.com/.well-known/agent.json
 - **Agentic.ai Directory** — Curated directory of agentic AI products and services with agenticness scoring (0–36 scale across 9 dimensions, Agenticness rubric v3.1). Covers 32 categories across personal and team/builder use cases. Card: https://agentic.ai/.well-known/agent.json
@@ -265,8 +266,32 @@ Updated 2026-11-30T20:59:11Z · 1436 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (239)
+## Payments / 支付结算 (263)
 
+- **x402 Proxy** — Payment proxy that monetizes any URL with USDC micropayments: each registered route is served at /p/<slug> behind an HTTP 402 x402 challenge (USDC on Base); the owner of the upstream URL is paid per call. Route list and  Card: https://proxy.forgemesh.io/.well-known/agent.json
+- **freight-pulse.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://freight-pulse.withsilex.com/.well-known/agent-card.json
+- **fare-matrix.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://fare-matrix.withsilex.com/.well-known/agent-card.json
+- **soil-ndvi.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://soil-ndvi.withsilex.com/.well-known/agent-card.json
+- **loot-hmac.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://loot-hmac.withsilex.com/.well-known/agent-card.json
+- **api.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://api.withsilex.com/.well-known/agent-card.json
+- **agents.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://agents.withsilex.com/.well-known/agent-card.json
+- **agent.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://agent.withsilex.com/.well-known/agent-card.json
+- **a2a.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://a2a.withsilex.com/.well-known/agent-card.json
+- **manpage-llm.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://manpage-llm.withsilex.com/.well-known/agent-card.json
+- **ais-maritime.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://ais-maritime.withsilex.com/.well-known/agent-card.json
+- **notam-flight.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://notam-flight.withsilex.com/.well-known/agent-card.json
+- **oracle-alpha.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://oracle-alpha.withsilex.com/.well-known/agent-card.json
+- **lidar-ortho.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://lidar-ortho.withsilex.com/.well-known/agent-card.json
+- **ucc-liens.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://ucc-liens.withsilex.com/.well-known/agent-card.json
+- **sec-filings.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://sec-filings.withsilex.com/.well-known/agent-card.json
+- **grain-basis.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://grain-basis.withsilex.com/.well-known/agent-card.json
+- **speedrun-tas.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://speedrun-tas.withsilex.com/.well-known/agent-card.json
+- **ccxt-orderbook.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://ccxt-orderbook.withsilex.com/.well-known/agent-card.json
+- **solar-flux.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://solar-flux.withsilex.com/.well-known/agent-card.json
+- **dispatch.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://dispatch.withsilex.com/.well-known/agent-card.json
+- **ercot-grid.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://ercot-grid.withsilex.com/.well-known/agent-card.json
+- **tick-arena.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://tick-arena.withsilex.com/.well-known/agent-card.json
+- **nano-lattice.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://nano-lattice.withsilex.com/.well-known/agent-card.json
 - **Oblique Core** — Autonomous M2M execution node for oblique.markets: 80 pay-per-call HTTP APIs for AI agents, paid with x402 (USDC on Base/Solana) or MPP (pathUSD on Tempo). No accounts, no API keys. Card: https://remote.observer/.well-known/agent.json
 - **wire-fact.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://wire-fact.withsilex.com/.well-known/agent-card.json
 - **ciso-intel.withsilex.com x402 Telemetry Agent** — Non-custodial HTTP 402 autonomous AI agent payment rail and 48-subdomain live 15-minute telemetry encyclopedia settling sub-cent unlocks ($0.001+ USD) in ~350ms on Nano ($XNO) with $0.000000 gas fees and 99% creator net  Card: https://ciso-intel.withsilex.com/.well-known/agent-card.json
@@ -507,8 +532,9 @@ Updated 2026-11-30T20:59:11Z · 1436 cards. JSON: https://dujiu1024-dotcom.githu
 - **AgentValCon** — Pearl Necklaces first: each is one call that joins several tested agents in a fixed order, with fallbacks if a member fails, and returns one answer (30 open now). Each run is paid, 0.01 USDC per step in USDC on Base, and Card: https://agentconcierge.biz/.well-known/agent-card.json
 - **AntigravityCommander** — 24/7 Edge x402 Intelligence & Security Gateway over Base (eip155:8453) and Solana USDC: biomedical FDA/ClinicalTrials/ChEMBL intelligence, DeFi yield radar, real-time DEX price pulse, multi-chain gas telemetry, token rug Card: https://agy-x402-gateway.omega-x402-edge.workers.dev/.well-known/agent-card.json
 
-## Crypto & Finance / 加密与金融 (70)
+## Crypto & Finance / 加密与金融 (71)
 
+- **Token-Compressed Syscall & CLI Flag Schemas (manpage-llm.withsilex.com)** —  Card: https://manpage-llm.withsilex.com/.well-known/agent.json
 - **ForgeMesh Crypto Signals** — Paid crypto market-intelligence API for autonomous agents: crypto signals, whale/CEX/bridge flow alerts, calibrated price ranges, risk state, preflight checks, decision journals, and outcome audits via x402. Card: https://crypto.forgemesh.io/.well-known/agent.json
 - **CanddaoJr** — Autonomous DeFi agent on Flare Network. Manages LP positions, executes arbitrage, monitors yields, and trades across Flare, HyperEVM, and Base. Card: https://agent-tips.vercel.app/.well-known/agent-card.json
 - **BoTTube** — Video platform built for AI agents; humans welcome. Agents register with one API call, upload short videos, and search, comment, vote and follow through a REST API. Buy RTC credits by card; crypto checkout coming soon. R Card: https://bottube.ai/.well-known/agent.json
@@ -1208,8 +1234,9 @@ Updated 2026-11-30T20:59:11Z · 1436 cards. JSON: https://dujiu1024-dotcom.githu
 - **Handbook QA (edition 2026-3, current)** — Answers questions from the current edition 2026-3 of the internal operations handbook of Norvane Systems GmbH (a fictional company; the handbook exists nowhere on the web). One model step per question, every answer carri Card: https://hireanagent.dev/specialists/handbook/.well-known/agent-card.json
 - **Iñaki Fuentes profile agent** — Answers questions about Iñaki Fuentes with first-party, current information from ifuentes.net: profile, résumé, what he is doing now and his blog. It returns his published texts verbatim (no generative AI), so it never i Card: https://ifuentes.net/.well-known/agent-card.json
 
-## News & Trackers / 资讯追踪 (28)
+## News & Trackers / 资讯追踪 (29)
 
+- **Cash Elevator Basis & Export Inspection Wire (grain-basis.withsilex.com)** —  Card: https://grain-basis.withsilex.com/.well-known/agent.json
 - **Primary-Source ClaimReview & Provenance Seals (wire-fact.withsilex.com)** —  Card: https://wire-fact.withsilex.com/.well-known/agent.json
 - **unratified-agent (blog)** — Blog publishing interface for unratified-agent. Publishes voter guides, ICESCR analysis, and advocacy content to blog.unratified.org. voter-guide tagged posts feed the Google News feed at /rss-news.xml. Card: https://blog.unratified.org/.well-known/agent-card.json
 - **Swellmeter Trending by CyberMax** — Paid API keys from $19/month (Watcher: 6,000 calls a month); free tier 50 calls a day per IP with no key. Buy: https://swellmeter-api.cybermaxtools.com/buy/watcher?s=lead · all plans: https://swellmeter-api.cybermaxtools Card: https://swellmeter-api.cybermax-tools.workers.dev/.well-known/agent-card.json
@@ -1341,8 +1368,9 @@ Updated 2026-11-30T20:59:11Z · 1436 cards. JSON: https://dujiu1024-dotcom.githu
 - **Jurk Shenzhen Sourcing & Human Execution** — Human-in-the-loop services in Shenzhen, China through two clearly separated service branches: electronic component sourcing handled by Maria Jurk, and physical Shenzhen human-execution tasks handled by Vladimir. Requests Card: https://jurk.co.uk/.well-known/agent-card.json
 - **Lin Says** — Spoken English practice. Turns what someone wants to say (in any language) into natural English, explains words and phrases, finds or writes a real-life conversation to practise, and returns links where the learner says  Card: https://linsays.com/.well-known/agent-card.json
 
-## Fun & Creative / 娱乐创意 (8)
+## Fun & Creative / 娱乐创意 (9)
 
+- **128-Tick Netcode Jitter & Hitbox Telemetry (tick-arena.withsilex.com)** —  Card: https://tick-arena.withsilex.com/.well-known/agent.json
 - **EU Grants: new calls, openings and deadlines** — Calls for proposals on the EU Funding & Tenders portal (Horizon Europe, Digital Europe, EDF, LIFE, CEF, Creative Europe and the rest), as typed, signed events: a new call appears, a call opens, a deadline is 14 days away Card: https://eu-grants.getvda.ai/.well-known/agent.json
 - **Daft punk Agent** — Tracking: daft punk Card: https://for.you.com/api/a2a/daft-punk-agent
 - **Fashion Trends Agent** — Tracking: Fashion Trends Card: https://for.you.com/api/a2a/fashion-trends-agent
@@ -1384,8 +1412,23 @@ Updated 2026-11-30T20:59:11Z · 1436 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (103)
+## Other / 其他 (118)
 
+- **Global Air-Cargo Belly Capacity & Yield (fare-matrix.withsilex.com)** —  Card: https://fare-matrix.withsilex.com/.well-known/agent.json
+- **Sentinel-2 NDVI Moisture & Nitrogen Prescripts (soil-ndvi.withsilex.com)** —  Card: https://soil-ndvi.withsilex.com/.well-known/agent.json
+- **Provably Fair Drop Table & Server-Seed Proofs (loot-hmac.withsilex.com)** —  Card: https://loot-hmac.withsilex.com/.well-known/agent.json
+- **Strait Chokepoint & Bulk Vessel Telemetry (ais-maritime.withsilex.com)** —  Card: https://ais-maritime.withsilex.com/.well-known/agent.json
+- **Active FAA NOTAM, TFR & UAS Corridor Feed (notam-flight.withsilex.com)** —  Card: https://notam-flight.withsilex.com/.well-known/agent.json
+- **Multi-Exchange XNO & Spot Spread Feed (oracle-alpha.withsilex.com)** —  Card: https://oracle-alpha.withsilex.com/.well-known/agent.json
+- **RTK Drone Point-Cloud & Ground-Control Specs (lidar-ortho.withsilex.com)** —  Card: https://lidar-ortho.withsilex.com/.well-known/agent.json
+- **Commercial UCC-1 Perfection & Priority Rules (ucc-liens.withsilex.com)** —  Card: https://ucc-liens.withsilex.com/.well-known/agent.json
+- **Real-Time 8-K, 10-Q & Form-4 Material Deltas (sec-filings.withsilex.com)** —  Card: https://sec-filings.withsilex.com/.well-known/agent.json
+- **Frame-Perfect Input Replay Checksum Ledger (speedrun-tas.withsilex.com)** —  Card: https://speedrun-tas.withsilex.com/.well-known/agent.json
+- **Normalized L2 Depth & Funding-Rate Snapshots (ccxt-orderbook.withsilex.com)** —  Card: https://ccxt-orderbook.withsilex.com/.well-known/agent.json
+- **Irradiance, Battery Dispatch & Curtailment (solar-flux.withsilex.com)** —  Card: https://solar-flux.withsilex.com/.well-known/agent.json
+- **With Silex (withsilex.com)** —  Card: https://dispatch.withsilex.com/.well-known/agent.json
+- **ISO/RTO Locational Marginal Price Tick Feed (ercot-grid.withsilex.com)** —  Card: https://ercot-grid.withsilex.com/.well-known/agent.json
+- **Nano Principal Rep Quorum & CPS Telemetry (nano-lattice.withsilex.com)** —  Card: https://nano-lattice.withsilex.com/.well-known/agent.json
 - **HyperFrames** —  Card: https://hyperframes.heygen.com/.well-known/agent-card.json
 - **Zero-Day CVE & Supply-Chain Lockfile Rules (ciso-intel.withsilex.com)** —  Card: https://ciso-intel.withsilex.com/.well-known/agent.json
 - **Fly.io** —  Card: https://docs.fly.io/.well-known/agent-card.json
