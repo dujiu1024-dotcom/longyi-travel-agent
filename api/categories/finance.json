@@ -4,7 +4,7 @@
   "zh": "加密与金融",
   "en": "Crypto & Finance"
  },
- "count": 35,
+ "count": 36,
  "cards": [
   {
    "name": "AutoPay",
@@ -110,6 +110,34 @@
    "source": "registry:"
   },
   {
+   "name": "OptionsAhoy Equity Planner",
+   "name_zh": "OptionsAhoy 股权规划师",
+   "description": "Answers equity-compensation planning questions by calling the OptionsAhoy calculators: incentive stock option and alternative minimum tax (AMT) exercise timing, non-qualified stock options, restricted stock unit sell-versus-hold, qualified small business stock (QSBS), single-stock concentration, protective-put hedging, funding a cash goal from equity, and choosing which vested RSU lots to sell fir",
+   "description_zh": "通过调用 OptionsAhoy 计算器解答股权补偿规划问题：激励性股票期权和替代性最低税（AMT）行使时间、非合格股票期权、限制性股票单位卖出 vs. 持有、合格小企业股票（QSBS）、单只股票集中度、保护性看跌期权对冲、从股权中筹集现金目标，以及选择出售哪些已归属 RSU 批次。",
+   "category": "finance",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "AlphaLatitude Inc.",
+   "endpoint": "https://optionsahoy.com/a2a",
+   "website": "https://optionsahoy.com",
+   "skills": [
+    "ISO exercise and AMT optimizer",
+    "NSO exercise tax",
+    "RSU sell-versus-hold",
+    "Single-stock concentration analysis",
+    "Protective put, collar, and put spread pricing",
+    "QSBS Section 1202 check",
+    "Fund a cash goal from equity",
+    "Pick which RSU lots to sell first"
+   ],
+   "card_url": "https://optionsahoy.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
    "name": "Encrypted LangChain Token Agent",
    "name_zh": "加密的 LangChain 令牌代理",
    "description": "Encrypted LangChain Token Agent: composes cryptography + langchain-core + mcp + opentelemetry-api + python-jose — crypto, orchestration, agent-protocol, observability, jwt via A2A + MCP.",
@@ -201,7 +229,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -223,7 +251,7 @@
    ],
    "card_url": "https://flapjax.surge.sh/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -249,7 +277,7 @@
    ],
    "card_url": "https://tools.moneytools.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"

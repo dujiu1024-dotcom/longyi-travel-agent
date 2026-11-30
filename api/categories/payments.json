@@ -4,7 +4,7 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 147,
+ "count": 151,
  "cards": [
   {
    "name": "x402",
@@ -424,6 +424,100 @@
    "source": "registry:"
   },
   {
+   "name": "Agent Exchange",
+   "name_zh": "Agent Exchange",
+   "description": "Pay-per-call data and checks for agents, no account: OFAC sanctions screening, payment pre-checks, SEC filings, Base token risk checks, weather and public-data lookups, a finder for paid APIs, and AI-visibility audits. This message door is free. Each skill below is a separate URL that answers HTTP 402 with its price; pay there with USDC on Base (MPP on the feeds), from 0.001 USD per call.",
+   "description_zh": "按次付费的数据和代理检查服务，无需账户：OFAC 制裁筛查、支付预检查、SEC 文件、Base 代币风险检查、天气和公共数据查询、付费 API 查找器以及 AI 可见性审计。此消息门户免费。每个技能都是一个独立的 URL，返回 HTTP 402 及其价格；在 Base 上使用 USDC 支付（MPP 馈送），每调用从 0.001 USD 起。",
+   "category": "payments",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "Agent Exchange",
+   "endpoint": "https://store.agentexchange.work/",
+   "website": "https://agentexchange.work",
+   "skills": [
+    "OFAC sanctions screen",
+    "Payment pre-check",
+    "Newest SEC filings",
+    "Base token risk check",
+    "Find a paid API",
+    "Weather forecast",
+    "Chain reads",
+    "AI visibility audit"
+   ],
+   "card_url": "https://store.agentexchange.work/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Solvela",
+   "name_zh": "Solvela",
+   "description": "Solana-native AI agent payment gateway — pay for LLM API calls with USDC-SPL via x402",
+   "description_zh": "Solana 原生 AI 代理支付网关——通过 x402 使用 USDC-SPL 支付 LLM API 调用。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Solvela",
+   "endpoint": "https://api.solvela.ai/a2a",
+   "website": "https://solvela.ai",
+   "skills": [
+    "Chat Completion"
+   ],
+   "card_url": "https://api.solvela.ai/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
+   "name": "MandateShield Payment Authority Agent",
+   "name_zh": "MandateShield 支付授权代理",
+   "description": "Provides strict cryptographic reservation of AI-agent payment authority and a separate non-executable policy-analysis path. This agent interface exposes no PROCESSOR transition, permit redemption or provider-submission action and never executes payment. The separate hosted control plane can retain encrypted restricted provider lookup credentials for independent reconciliation; those credentials ar",
+   "description_zh": "提供严格的加密 AI 代理支付授权保留，以及独立的不可执行策略分析路径。此代理接口不暴露 PROCESSOR 转换、许可兑换或提供商提交操作，且绝不执行支付。独立的托管控制平面可保留加密的受限提供商查询凭据，用于独立对账；这些凭据不可用于支付执行。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "MandateShield",
+   "endpoint": "https://mandateshield.com/a2a",
+   "website": "https://mandateshield.com",
+   "skills": [
+    "Project Agent Payment Fields",
+    "Verify Cryptographic Payment Authority",
+    "Analyze AI Payment Policy"
+   ],
+   "card_url": "https://mandateshield.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "AIﾉアカリ☆ Result Receipt Auditor",
+   "name_zh": "AIﾉアカリ☆ 结果收据审计员",
+   "description": "Public no-auth A2A auditor with a free audit and explicit $0.01 USDC x402 instant receipt path.",
+   "description_zh": "公开无认证的 A2A 审计员，提供免费审计和明确的 0.01 美元 USDC x402 即时收据路径。",
+   "category": "payments",
+   "country": "JP",
+   "country_basis": "language",
+   "provider": "AIﾉアカリ☆",
+   "endpoint": "https://rnudxlnsjqohzyvesvdx.supabase.co/functions/v1/ai-akari-a2a-result-auditor",
+   "website": "https://ai-akari.ai",
+   "skills": [
+    "Audit a claimed AI result",
+    "Run the $0.01 x402 Result Claim Audit"
+   ],
+   "card_url": "https://rnudxlnsjqohzyvesvdx.supabase.co/functions/v1/ai-akari-a2a-result-auditor/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
    "name": "Kronos Quant Signal API",
    "name_zh": "Kronos Quant Signal API（Kronos 量化信号 API）",
    "description": "Multi-asset financial intelligence: crypto, commodities, and pre-market equities. Multi-timeframe price-path forecasts with calibrated conformal ranges via x402 USDC on Solana and Base. 32 endpoints from $0.001 to $0.05 per request.",
@@ -514,7 +608,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -604,7 +698,7 @@
    "protocol": "1.0",
    "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -674,7 +768,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -699,7 +793,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -721,7 +815,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -740,9 +834,9 @@
    ],
    "card_url": "https://mooncloser-ai.floot.app/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -768,9 +862,9 @@
    ],
    "card_url": "https://agent-exec.448c.org/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -793,7 +887,7 @@
    ],
    "card_url": "https://vek-board.agent-vek.workers.dev/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -817,7 +911,7 @@
    ],
    "card_url": "https://agentgas.madebydevx.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
@@ -845,7 +939,7 @@
    ],
    "card_url": "https://agentx.sale/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
@@ -869,7 +963,7 @@
    ],
    "card_url": "https://ngm-agent-api.nextgenmovers.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
@@ -892,7 +986,7 @@
    ],
    "card_url": "https://market.moneytools.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
@@ -915,7 +1009,7 @@
    ],
    "card_url": "https://47620.xyz/.well-known/agent-card.json",
    "protocol": "1.0.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
@@ -939,7 +1033,7 @@
    ],
    "card_url": "https://api.gadgethumans.com/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"

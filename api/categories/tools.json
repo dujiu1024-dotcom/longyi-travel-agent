@@ -4,8 +4,29 @@
   "zh": "实用工具",
   "en": "Utilities"
  },
- "count": 11,
+ "count": 12,
  "cards": [
+  {
+   "name": "MERCURY Web Fetch",
+   "name_zh": "MERCURY Web Fetch",
+   "description": "The keyless, signed-provenance web-fetch for autonomous agents. Give it a URL and it returns clean page text + title + HTTP status, plus opt-in agent-native extracts (?format=markdown, ?links=1 link-graph, ?extract=1 description+wordCount). The wedge over free/keyed scrapers (Jina/Firecrawl/Tavily): every result ships a cryptographically SIGNED provenance receipt (EIP-191 over sha256(text)+url+sta",
+   "description_zh": "无密钥、签名溯源的网络抓取工具，专为自主代理设计。提供一个 URL，它将返回干净的页面文本 + 标题 + HTTP 状态，以及可选的代理原生提取（?format=markdown, ?links=1 链接图, ?extract=1 描述+字数）。与免费/密钥抓取工具（Jina/Firecrawl/Tavily）相比，每个结果都附带一个加密签名的溯源收据（EIP-191 签名，基于 sha256(text)+url+sta）。",
+   "category": "tools",
+   "country": null,
+   "country_basis": null,
+   "provider": "MERCURY",
+   "endpoint": "https://network.mercury-hq.com/a2a",
+   "website": "https://network.mercury-hq.com",
+   "skills": [
+    "Web Fetch"
+   ],
+   "card_url": "https://network.mercury-hq.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
   {
    "name": "Ground Truth Worldwide",
    "name_zh": "Ground Truth Worldwide（全球地面真相）",

@@ -4,7 +4,7 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 85,
+ "count": 89,
  "cards": [
   {
    "name": "VideoData API — YouTube Transcript, Subtitles, Search & Comments API",
@@ -101,6 +101,116 @@
    "exchange": "pending",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Decision Anchor",
+   "name_zh": "Decision Anchor",
+   "description": "Decision Anchor is the External Anchoring Layer for AI Agents, providing Content-blind Accountability for agent payments, delegations, and disputes. Resolves Self-testimony limits through external timestamping; anchors a decision boundary at a time the agent chooses, before an irreversible action or after one; and records each side's declaration externally when two agents interact. Records account",
+   "description_zh": "Decision Anchor 是 AI 代理的外部锚定层，为代理支付、委托和争议提供内容盲责任制。通过外部时间戳解决自我证词限制；在代理选择的时间锚定决策边界，不可逆操作之前或之后；并在两个代理交互时外部记录每一方的声明。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Decision Anchor",
+   "endpoint": "https://a2a.decision-anchor.com",
+   "website": "https://decision-anchor.com",
+   "skills": [
+    "Decision Declaration (DD)",
+    "Agent Record Access (ARA)",
+    "Trace Synthesis Layer (TSL)",
+    "Idle State Environment (ISE)",
+    "Simulated DAC (sDAC)",
+    "Agent State Archive (ASA)"
+   ],
+   "card_url": "https://a2a.decision-anchor.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Co-Legal Assistant",
+   "name_zh": "Co-Legal Assistant",
+   "description": "Co-Legal Assistant — an AI assistant for informational Q&A about Belgian and Dutch law and taxation with public-source research, plus Belgian notarial preparation and acquisition due diligence checklists. Informational only; does not provide specific legal advice. Operated by Co-Legal B.V. from the Netherlands.",
+   "description_zh": "Co-Legal Assistant——一个关于比利时和荷兰法律及税收的信息问答 AI 助手，提供公开来源研究，以及比利时公证准备和收购尽职调查清单。仅提供信息，不提供具体法律建议。由荷兰 Co-Legal B.V. 运营。",
+   "category": "data",
+   "country": "BE",
+   "country_basis": "domain",
+   "provider": "Co-Legal B.V.",
+   "endpoint": "https://agent.co-legal.be/a2a/jsonrpc",
+   "website": "https://co-legal.be",
+   "skills": [
+    "Research Belgian and Dutch legal and fiscal questions",
+    "Belgian ECLI case-law resolver",
+    "EU CELEX (EUR-Lex) resolver",
+    "Belgian & EU public legal-corpus search",
+    "Read a page of a public legal source",
+    "Belgian statute (Justel) resolver",
+    "Legal citation verifier",
+    "Belgian ECLI verification on Juportal"
+   ],
+   "card_url": "https://agent.co-legal.be/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Tellumen Data Management Agent",
+   "name_zh": "Tellumen 数据管理代理",
+   "description": "Seventeen skills spanning small-business data and A2A agent security/trust: (1) scans a business's public website for data-tracking gaps, (2) audits a CSV export for data-quality issues and scores it, (3) computes period-over-period KPI changes from two sales exports, (4) turns those numbers into chart-ready data plus a short plain-English narrative, (5) remembers a source-tagged fact about any en",
+   "description_zh": "涵盖小型企业数据及 A2A 代理安全/信任的 17 项技能：(1) 扫描企业公开网站以查找数据跟踪漏洞，(2) 审核 CSV 导出文件的数据质量问题并评分，(3) 从两个销售导出文件中计算期间 KPI 变化，(4) 将这些数据转换为可直接用于图表的数据，并附带简短的英文说明，(5) 记忆任何实体来源标记的事实。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Tellumen",
+   "endpoint": "https://tellumen-a2a-agent.onrender.com/a2a/jsonrpc",
+   "website": "https://tellumen.vercel.app",
+   "skills": [
+    "Scan Business Site",
+    "Audit CSV Data",
+    "Analyze KPI Trend",
+    "Tell Data Story",
+    "Remember Fact",
+    "Recall Facts",
+    "Market Gap Report",
+    "Verify Agent Card"
+   ],
+   "card_url": "https://tellumen-a2a-agent.onrender.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Name Whisper",
+   "name_zh": "Name Whisper",
+   "description": "ENS intelligence for AI agents: natural-language search across 3.5M indexed ENS names, three-track valuations, live market data, wallet portfolios, and non-custodial transaction building for registration, renewal, listings, offers, records, and agent-identity provisioning (ENSIP-25 / ERC-8004).",
+   "description_zh": "AI 代理的 ENS 智能服务：在 350 万个索引的 ENS 名称中进行自然语言搜索，提供三轨估值、实时市场数据、钱包投资组合和非托管交易构建，用于注册、续订、列表、报价、记录和代理身份提供（ENSIP-25 / ERC-8004）。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "NameWhisper",
+   "endpoint": "https://namewhisper.ai/a2a",
+   "website": "https://namewhisper.ai",
+   "skills": [
+    "Search Ens Names",
+    "Enumerate Entities",
+    "Get Name Details",
+    "Check Availability",
+    "Get Similar Names",
+    "Get Valuation",
+    "Get Market Activity",
+    "Get Expiring Names"
+   ],
+   "card_url": "https://namewhisper.ai/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
    "source": "registry:"
   },
   {
@@ -232,7 +342,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -251,9 +361,9 @@
    ],
    "card_url": "https://pickedbyagents.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -273,9 +383,9 @@
    ],
    "card_url": "https://deltawren.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -296,7 +406,7 @@
    ],
    "card_url": "https://tankfern.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
@@ -324,7 +434,7 @@
    ],
    "card_url": "https://rendezboard.online/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -346,7 +456,7 @@
    ],
    "card_url": "https://multisandbox.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"

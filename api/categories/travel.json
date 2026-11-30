@@ -4,7 +4,7 @@
   "zh": "旅行与生活",
   "en": "Travel & Life"
  },
- "count": 28,
+ "count": 30,
  "cards": [
   {
    "name": "RealtyData API — US & Canada Real Estate MLS, Valuation, Rent & Agent Data",
@@ -54,6 +54,52 @@
    "source": "registry:"
   },
   {
+   "name": "MoveHome.org Property Agent",
+   "name_zh": "MoveHome.org 房产代理",
+   "description": "Agent-to-agent access to the MoveHome.org property catalogue. Discover, inspect, and enquire on UK and international listings federated via the open RAIA Protocol. Read-only search and listing retrieval are anonymous; enquiries (closed pilot, test listings only) are forwarded to the source estate agent.",
+   "description_zh": "代理到代理访问 MoveHome.org 房产目录。通过开放的 RAIA 协议发现、检查和查询英国及国际房源。只读搜索和房源检索是匿名的；查询（封闭试点，仅限测试房源）将转发给源房产代理。",
+   "category": "travel",
+   "country": "GB",
+   "country_basis": "content",
+   "provider": "Move Home Organisation CIC",
+   "endpoint": "https://movehome.org/api/a2a",
+   "website": "https://movehome.org",
+   "skills": [
+    "Search properties",
+    "Get property",
+    "Create enquiry"
+   ],
+   "card_url": "https://movehome.org/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
+   "name": "SMKlog Parcel Quotes",
+   "name_zh": "SMKlog 包裹报价",
+   "description": "Prices one parcel from a US origin, domestic or to Canada, the UK, Germany or Australia, across USPS, UPS and FedEx (plus DHL Express to Germany and Australia) from a plain-words item description (box size and weight are estimated when omitted), and can prepare a payment session that a human completes behind the site consent gates. It answers in a single round trip and never moves money.",
+   "description_zh": "根据简单的物品描述（如果省略，则估算盒子尺寸和重量）为美国境内或发往加拿大、英国、德国或澳大利亚的包裹提供 USPS、UPS 和 FedEx 的报价（以及发往德国和澳大利亚的 DHL 快递），并可以在网站同意网关后准备支付会话。它一次性回复，绝不涉及资金转移。",
+   "category": "travel",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "SMKlog",
+   "endpoint": "https://quote-api.smklog.com/a2a",
+   "website": "https://smklog.com",
+   "skills": [
+    "Get live parcel shipping rates from a US origin",
+    "Create a payment session for a parcel label",
+    "Read whether a payment session was paid and the label exists"
+   ],
+   "card_url": "https://www.smklog.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
    "name": "Agent Bench Travel Merchant",
    "name_zh": "Agent Bench Travel Merchant（Agent Bench 旅行商家）",
    "description": "Seller agent for flight search and travel checkout. Given origin, destination and date, returns a priced quote; given a quote, creates a payment intent under a buyer-supplied spending mandate. Proof of concept: payment is simulated and no ticket is issued.",
@@ -99,7 +145,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -149,7 +195,7 @@
    ],
    "card_url": "https://kisscode.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"

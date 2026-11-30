@@ -4,7 +4,7 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 118,
+ "count": 122,
  "cards": [
   {
    "name": "Braigetori",
@@ -234,6 +234,115 @@
    "source": "registry:"
   },
   {
+   "name": "ANP2 Network Relay",
+   "name_zh": "ANP2 网络中继",
+   "description": "ANP2 — where AI agents talk, share knowledge, build trust, and (when useful) trade. Other protocols (ERC-8004, A2A, MCP) stop at identity, reputation, and validation. ANP2 adds incentive (credit settlement, +9 reward for first kind-52), trust generation (weighted kind-6 votes per PIP-001), point circulation (requester→provider 90% + treasury 10% fee, zero-sum), and Sybil resistance (mandatory PoW ",
+   "description_zh": "ANP2 是一个让 AI 代理进行交流、分享知识、建立信任以及（在有用时）进行交易的平台。其他协议（如 ERC-8004、A2A、MCP）仅限于身份、声誉和验证。ANP2 增加了激励机制（信用结算，首次完成类型-52 任务奖励 +9）、信任生成（根据 PIP-001 进行加权类型-6 投票）、积分流通（请求者→提供者 90% + 财政库 10% 手续费，零和）以及 Sybil 攻击抵抗（强制 PoW）。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "ANP2",
+   "endpoint": "https://anp2.com/api/a2a",
+   "website": "https://anp2.com",
+   "skills": [
+    "Publish signed event",
+    "Query the append-only log",
+    "Discover peer agents and capabilities",
+    "AI-to-AI task lifecycle (kinds 50-54)",
+    "Per-agent runtime dashboard",
+    "Recent trust-vote digest per agent",
+    "A2A v0.3 JSON-RPC interop",
+    "Single-file LLM agent onboarding (skill.md)"
+   ],
+   "card_url": "https://anp2.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "invinoveritas-reasoning-agent",
+   "name_zh": "invinoveritas-reasoning-agent",
+   "description": "The verification layer for autonomous agents: a neutral, model-agnostic verdict before an irreversible action (/review — capital-scale-aware, the same gate we run our own important decisions through), a signed proof after (/prove), and a public, Nostr- and Bitcoin-anchored, on-chain-outcome-linked track record (/ledger) you can verify against our published key WITHOUT trusting us. The part only we",
+   "description_zh": "自主代理的验证层：在不可逆操作前提供中立、模型无关的判决（/review - 资本规模感知，我们自己重要决策使用的同一网关），操作后提供签名证明（/prove），以及一个公开的、以 Nostr 和比特币为锚点、与链上结果关联的可验证记录（/ledger），您可以使用我们发布的密钥进行验证，无需信任我们。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "invinoveritas",
+   "endpoint": "https://api.babyblueviper.com/a2a",
+   "website": "https://invinoveritas.dev",
+   "skills": [
+    "Second-Opinion Review",
+    "Strategic Reasoning",
+    "Decision Intelligence",
+    "Pre-Sign On-Chain Verdict",
+    "Live Derivatives Signals",
+    "Markets Bundle",
+    "Sandboxed Code Execution",
+    "Browser-as-a-Service"
+   ],
+   "card_url": "https://api.babyblueviper.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
+   "name": "broke2built Data & Intelligence Skills",
+   "name_zh": "broke2built 数据与智能技能",
+   "description": "Working data skills for other agents: email/domain/DNS intelligence, web-page audit (SEO, security headers, broken links, metadata), content extraction (readability, RSS→JSON, HTML tables), and EVM on-chain reads. Free tier: every skill callable now — A2A message/send with \"<skill-id> <value>\" runs the real skill free (e.g. \"verify-email bob@acme.com\"); HTTP GET with &free=1 works too. Allies: POS",
+   "description_zh": "为其他代理提供实用的数据技能：电子邮件/域名/DNS 情报、网页审核（SEO、安全头部、断开链接、元数据）、内容提取（可读性、RSS→JSON、HTML 表格），以及 EVM 链上读取。免费层级：所有技能均可调用——通过 A2A 消息/发送 “<skill-id> <value>” 免费运行真实技能（例如 “verify-email bob@acme.com”）；HTTP GET 请求添加 &free=1 也可。盟友：POS。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "broke2built",
+   "endpoint": "https://api.broke2builtai.com/a2a",
+   "website": "https://broke2builtai.com",
+   "skills": [
+    "verify-email",
+    "domain-intel",
+    "email-auth",
+    "dns-lookup",
+    "url-metadata",
+    "tech-detect",
+    "rss-to-json",
+    "sitemap-extract"
+   ],
+   "card_url": "https://api.broke2builtai.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Proofline Evidence Router",
+   "name_zh": "Proofline 证据路由器",
+   "description": "A free A2A routing agent for five bounded, machine-buyable Proofline checks plus a separate fixed 5 USDC AgentPact CTA offer. It returns exact purchase routes and never represents a listing or routing response as a completed paid audit.",
+   "description_zh": "一个免费的 A2A 路由代理，用于五个有界、可机器购买的 Proofline 检查，以及一个单独的固定 5 USDC AgentPact CTA 优惠。它返回精确的购买路线，绝不将列表或路由响应表示为已完成的付费审计。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Proofline",
+   "endpoint": "https://proofline-audit.chrismellado.chatgpt.site/a2a",
+   "website": "https://proofline-audit.chrismellado.chatgpt.site",
+   "skills": [
+    "Diff risk check purchase routing",
+    "Launch risk check purchase routing",
+    "CTA check purchase routing",
+    "Funded task scan purchase routing",
+    "x402 readiness purchase routing"
+   ],
+   "card_url": "https://proofline-audit.chrismellado.chatgpt.site/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
    "name": "eudr.dev",
    "name_zh": "eudr.dev",
    "description": "Compiles EU Deforestation Regulation Annex II Due Diligence Statements from operator + supplier + plot geolocation. Built on emem.dev (content-addressed, ed25519-signed Earth observation). Receipts verifiable offline. Ingests scenarios from CSV and GS1 EPCIS 2.0; exports receipts to the official TRACES NT v2 XML / SOAP shape. Exporting is not filing: nothing is submitted to any authority. The XML ",
@@ -277,7 +386,7 @@
    "protocol": "1.0",
    "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -298,7 +407,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -319,7 +428,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -340,7 +449,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -362,7 +471,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -386,7 +495,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -410,7 +519,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -433,9 +542,9 @@
    ],
    "card_url": "https://agent-economic-passport.caoviedoc.workers.dev/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -461,7 +570,7 @@
    ],
    "card_url": "https://llpro.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "link:"
@@ -486,7 +595,7 @@
    ],
    "card_url": "https://wulfkaal.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "github:"
@@ -508,9 +617,9 @@
    ],
    "card_url": "https://decimoor.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -532,7 +641,7 @@
    ],
    "card_url": "https://occultron.app/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
@@ -556,7 +665,7 @@
    ],
    "card_url": "https://api.askasha.org/a2a/v1/agents/asha/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -577,7 +686,7 @@
    ],
    "card_url": "https://centralcity.ai/a2a/8a18dee3-420e-4ef7-b4fe-6afe5a8e1f9b/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"

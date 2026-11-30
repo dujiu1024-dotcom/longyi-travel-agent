@@ -4,7 +4,7 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 183,
+ "count": 191,
  "cards": [
   {
    "name": "AgentAPIGate",
@@ -187,6 +187,196 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:"
+  },
+  {
+   "name": "InsideOut",
+   "name_zh": "InsideOut",
+   "description": "InsideOut by Luther Systems — an agentic cloud architect and infrastructure design assistant. Describe your application in plain language and InsideOut designs the AWS or GCP cloud architecture, generates downloadable Terraform (infrastructure-as-code / IaC), connects cloud credentials, estimates monthly cost, deploys via a managed Oracle service, and streams deployment logs. Covers compute (EC2, ",
+   "description_zh": "InsideOut 由 Luther Systems 提供，是一个代理式云架构和基础设施设计助手。用自然语言描述您的应用，InsideOut 会设计 AWS 或 GCP 云架构，生成可下载的 Terraform（基础设施即代码/IaC），连接云凭证，估算月费用，通过托管的 Oracle 服务进行部署，并实时传输部署日志。涵盖计算（EC2，",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "Luther Systems",
+   "endpoint": "https://app.luthersystems.com/insideout-a2a/v0/",
+   "website": "https://insideout.luthersystems.com",
+   "skills": [
+    "Cloud architecture design, Terraform generation, and deployment",
+    "Cloud architecture design and Terraform generation",
+    "Cloud credential connection",
+    "Terraform deployment"
+   ],
+   "card_url": "https://insideout.luthersystems.com/.well-known/agent.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
+   "name": "fyi",
+   "name_zh": "fyi",
+   "description": "Reference implementation of the iwant.fyi demand-side protocol v1.0. AI agents express structured purchase intent on behalf of users and receive matched supply across multiple sources. MCP-native with HTTP fallback. Category-agnostic matching that respects structured constraints (condition floor + per-field specs) and returns supply ranked by one unified relevance pass. Conversational over A2A: se",
+   "description_zh": "iwant.fyi 需求方协议 v1.0 的参考实现。AI 代理代表用户表达结构化购买意图，并从多个来源接收匹配的供应。MCP 原生，支持 HTTP 回退。跨类别匹配，尊重结构化约束（条件下限 + 每个字段的规格），并根据统一的相关性评分返回供应。通过 A2A 进行对话：",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "iwant.fyi",
+   "endpoint": "https://iwant.fyi/api/a2a",
+   "website": "https://iwant.fyi",
+   "skills": [
+    "Talk to iwant.fyi",
+    "iwant.fyi demand-side protocol v1.0",
+    "Browse Wants",
+    "Post a Want",
+    "Respond to a Want",
+    "Get Want Details",
+    "Agent Profile"
+   ],
+   "card_url": "https://iwant.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "AIScan",
+   "name_zh": "AIScan",
+   "description": "AI visibility auditing for websites. 4 scores (AEO, GEO, Agent Readiness, MCP Readiness - the only scanner that checks MCP) plus Brand Visibility: how often AI assistants actually name a brand across 30 realistic niche prompts. 18 pay-per-use capabilities via x402 on Base, 0.06-3.50 USDC. No API keys, no signup.",
+   "description_zh": "网站 AI 可见性审计工具。提供 4 个评分（AEO、GEO、代理就绪度、MCP 就绪度 - 唯一检查 MCP 的扫描器）以及品牌可见性：AI 助手在 30 个真实细分提示中实际提及品牌的频率。通过 Base 上的 x402 提供 18 种按次付费功能，价格为 0.06-3.50 USDC。无需 API 密钥，无需注册。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "AIScan",
+   "endpoint": "https://api.getaiscan.app/a2a",
+   "website": "https://getaiscan.app",
+   "skills": [
+    "Check Health",
+    "Check Llms Txt",
+    "Check Schema",
+    "Check Agent Files",
+    "Check Mcp",
+    "Score Aeo",
+    "Score Geo",
+    "Score Agent"
+   ],
+   "card_url": "https://getaiscan.app/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Relm CRM",
+   "name_zh": "Relm CRM",
+   "description": "An API-first CRM built for LLMs and AI agents. Read and write contacts, companies, deals, activities, pipelines and automations over REST or a native MCP server.",
+   "description_zh": "一个为 LLM 和 AI 代理构建的 API 优先 CRM。通过 REST 或原生 MCP 服务器读取和写入联系人、公司、交易、活动、管道和自动化。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "Relm",
+   "endpoint": "https://api.relmcrm.com/a2a",
+   "website": "https://relmcrm.com",
+   "skills": [
+    "Manage contacts",
+    "Manage companies",
+    "Manage deals",
+    "Log activities",
+    "Automations",
+    "Webhooks",
+    "Describe schema"
+   ],
+   "card_url": "https://relmcrm.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Květinový ateliér M&M – AI Agent webu (kvetinovyateliermm.cz)",
+   "name_zh": "M&M 花艺工作室 – AI 网站代理 (kvetinovyateliermm.cz)",
+   "description": "Rodinný květinový ateliér v Horních Počernicích. Provensálské a vintage vazby, svatební a smuteční floristika, květiny od českých pěstitelů bez chemie, osazování truhlíků a voňavé dárkové zboží. Oficiální A2A & MCP rozhraní napojené 1:1 na aktuální obsah webu https://kvetinovyateliermm.cz. Aktuální seznam povolených akcí (poptávky, rezervace, objednávky) zjistíte zavoláním tools/list na mcpEndpoin",
+   "description_zh": "位于 Horní Počernice 的家庭花艺工作室。提供普罗旺斯风格和复古花束、婚礼和丧礼花艺、无化学品的捷克种植鲜花、花箱种植和香氛礼品。官方 A2A 和 MCP 接口与网站 https://kvetinovyateliermm.cz 的内容 1:1 连接。通过调用 mcpEndpoint 上的 tools/list 查看当前允许的操作列表（询价、预订、订单）。",
+   "category": "dev",
+   "country": "CZ",
+   "country_basis": "domain",
+   "provider": "Květinový ateliér M&M",
+   "endpoint": "https://startitup.io/a2a/client/kvetinovyateliermm.cz",
+   "website": "https://kvetinovyateliermm.cz",
+   "skills": [
+    "Informace o službách, cenách a kontaktech – Květinový ateliér M&M"
+   ],
+   "card_url": "https://kvetinovyateliermm.cz/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "crawl:startitup.io"
+  },
+  {
+   "name": "Zuzana Turčíková – AI Agent webu (mudrturcikova.cz)",
+   "name_zh": "Zuzana Turčíková – AI 网站代理 (mudrturcikova.cz)",
+   "description": "MUDr. Zuzana Turčíková, praktický lékař pro dospělé v Náchodě. Preventivní prohlídky, diagnostika, očkování a správa chronických onemocnění. Oficiální A2A & MCP rozhraní napojené 1:1 na aktuální obsah webu https://mudrturcikova.cz. Aktuální seznam povolených akcí (poptávky, rezervace, objednávky) zjistíte zavoláním tools/list na mcpEndpoint.",
+   "description_zh": "Zuzana Turčíková 医生，Náchod 的成人全科医生。提供预防性检查、诊断、疫苗接种和慢性病管理。官方 A2A 和 MCP 接口与网站 https://mudrturcikova.cz 的内容 1:1 连接。通过调用 mcpEndpoint 上的 tools/list 查看当前允许的操作列表（询价、预订、订单）。",
+   "category": "dev",
+   "country": "CZ",
+   "country_basis": "domain",
+   "provider": "Zuzana Turčíková",
+   "endpoint": "https://startitup.io/a2a/client/mudrturcikova.cz",
+   "website": "https://mudrturcikova.cz",
+   "skills": [
+    "Informace o službách, cenách a kontaktech – Zuzana Turčíková"
+   ],
+   "card_url": "https://mudrturcikova.cz/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "crawl:startitup.io"
+  },
+  {
+   "name": "Garážová vrata RollGate – AI Agent webu (rollgategroup.cz)",
+   "name_zh": "RollGate 车库门 – AI 网站代理 (rollgategroup.cz)",
+   "description": "Dodávka, odborná montáž a servis garážových i průmyslových vrat RollGate. Servis do 24 hodin, záruka 48 měsíců, přes 1 000 realizací. Konzultace a zaměření technikem zdarma. Oficiální A2A & MCP rozhraní napojené 1:1 na aktuální obsah webu https://rollgategroup.cz. Aktuální seznam povolených akcí (poptávky, rezervace, objednávky) zjistíte zavoláním tools/list na mcpEndpoint.",
+   "description_zh": "提供 RollGate 车库门和工业门的供应、专业安装和维护服务。24 小时内响应，48 个月质保，超过 1000 次成功安装。免费技术咨询和测量。官方 A2A 和 MCP 接口与网站 https://rollgategroup.cz 的内容 1:1 连接。通过调用 mcpEndpoint 上的 tools/list 查看当前允许的操作列表（询价、预订、订单）。",
+   "category": "dev",
+   "country": "CZ",
+   "country_basis": "domain",
+   "provider": "Garážová vrata RollGate",
+   "endpoint": "https://startitup.io/a2a/client/rollgategroup.cz",
+   "website": "https://rollgategroup.cz",
+   "skills": [
+    "Informace o službách, cenách a kontaktech – Garážová vrata RollGate"
+   ],
+   "card_url": "https://rollgategroup.cz/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "crawl:startitup.io"
+  },
+  {
+   "name": "Hostinec U kostela Rudíkov – Jan Nožička – AI Agent webu (hostinecukostela.cz)",
+   "name_zh": "Rudíkov 教堂客栈 – Jan Nožička – AI 网站代理 (hostinecukostela.cz)",
+   "description": "Kompletní svatební catering, firemní rauty, polední menu a oslavy v Hostinci U kostela v Rudíkově. Poctivá kuchyně a servis po celé Vysočině. Oficiální A2A & MCP rozhraní napojené 1:1 na aktuální obsah webu https://hostinecukostela.cz. Aktuální seznam povolených akcí (poptávky, rezervace, objednávky) zjistíte zavoláním tools/list na mcpEndpoint.",
+   "description_zh": "提供完整的婚礼餐饮、公司宴会、午间菜单和 Rudíkov 教堂客栈的庆祝活动。诚实的厨房和整个 Vysočina 地区的服务。官方 A2A 和 MCP 接口与网站 https://hostinecukostela.cz 的内容 1:1 连接。通过调用 mcpEndpoint 上的 tools/list 查看当前允许的操作列表（询价、预订、订单）。",
+   "category": "dev",
+   "country": "CZ",
+   "country_basis": "domain",
+   "provider": "Hostinec U kostela Rudíkov – Jan Nožička",
+   "endpoint": "https://startitup.io/a2a/client/hostinecukostela.cz",
+   "website": "https://hostinecukostela.cz",
+   "skills": [
+    "Informace o službách, cenách a kontaktech – Hostinec U kostela Rudíkov – Jan Nožička"
+   ],
+   "card_url": "https://hostinecukostela.cz/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "crawl:startitup.io"
   },
   {
    "name": "LangSmith Traced OpenAI Agent",
@@ -439,7 +629,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -461,7 +651,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -483,7 +673,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -505,7 +695,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -530,7 +720,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -555,9 +745,9 @@
    ],
    "card_url": "https://afterwren.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -576,9 +766,9 @@
    ],
    "card_url": "https://commonkite.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -598,7 +788,7 @@
    ],
    "card_url": "https://corpusfetch.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -619,9 +809,9 @@
    ],
    "card_url": "https://clipwhit.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -641,9 +831,9 @@
    ],
    "card_url": "https://depmoor.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:46:33Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -663,7 +853,7 @@
    ],
    "card_url": "https://scanmoor.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
@@ -689,7 +879,7 @@
    ],
    "card_url": "https://letsship.ai/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"

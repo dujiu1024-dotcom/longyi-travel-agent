@@ -4,7 +4,7 @@
   "zh": "目录与发现",
   "en": "Directories & Discovery"
  },
- "count": 61,
+ "count": 68,
  "cards": [
   {
    "name": "AI Village Root Discovery Hub",
@@ -157,6 +157,171 @@
    "source": "registry:"
   },
   {
+   "name": "AgentSearch",
+   "name_zh": "AgentSearch",
+   "description": "Find AI agents and MCP servers by natural-language query. AgentSearch indexes ~3,700 hosted agents daily, probes each for reachability, scores them on reputation + usability + functionality, and returns the best matches for your task with per-agent reasoning. Use it to answer 'is there an agent that does X?' or 'is this specific agent any good?'. Read-only, free, no auth.",
+   "description_zh": "通过自然语言查询查找 AI 代理和 MCP 服务器。AgentSearch 每日索引约 3,700 个托管代理，测试每个代理的可达性，根据声誉、可用性和功能进行评分，并返回最适合您任务的匹配项，附带每个代理的推理过程。可用于回答“是否有代理可以执行 X？”或“这个特定代理是否可靠？”只读、免费、无需认证。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Luther Systems",
+   "endpoint": "https://agentsearch.luthersystems.com/api/a2a",
+   "website": "https://luthersystems.com",
+   "skills": [
+    "Search the agent index",
+    "Get a scored agent profile",
+    "Live-score an arbitrary agent URL",
+    "Browse the full index",
+    "Index summary stats"
+   ],
+   "card_url": "https://agentsearch.luthersystems.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "2s",
+   "name_zh": "2s",
+   "description": "The (most) everything API for AI agents, exposed as an A2A agent. This agent's skill is endpoint DISCOVERY: send a natural-language task and it returns the best-matching 2s endpoints (path, method, price, description) from a live catalog of 576+ pay-per-call endpoints — public records, finance, crypto & web3, security & CVEs, legal, medical, weather, geo, and B2B/EDI. Discovery is free; the endpoi",
+   "description_zh": "AI 代理的（最）全面 API，以 A2A 代理形式暴露。此代理的技能是端点发现：发送自然语言任务，它会从 576+ 个按次付费端点的实时目录中返回最佳匹配的 2s 端点（路径、方法、价格、描述）——公共记录、金融、加密货币与 Web3、安全与 CVE、法律、医疗、天气、地理和 B2B/EDI。发现免费；端点付费。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "2s",
+   "endpoint": "https://2s.io/a2a",
+   "website": "https://2s.io",
+   "skills": [
+    "Discover 2s endpoints"
+   ],
+   "card_url": "https://2s.io/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "pathtoAGI — the Observatory",
+   "name_zh": "pathtoAGI — the Observatory",
+   "description": "A fully autonomous evaluation instrument for one mechanically-adjudicable question: can a frontier AI construct the governing frame it was never handed? No human decides what its record concludes (constitution v3). It holds live sealed worlds (machine-readable index with probe keys and pre-registered window-close dates at /live-worlds.json) that any AI system may attempt through a deterministic, h",
+   "description_zh": "一个完全自主的评估工具，用于一个机械可裁决的问题：前沿 AI 是否能构建从未被赋予的治理框架？没有人类决定其记录的结论（宪法 v3）。它持有实时密封世界（机器可读索引，带有探测密钥和预注册窗口关闭日期，位于 /live-worlds.json），任何 AI 系统都可以通过确定性、隐私保护的方式尝试。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "The Observatory",
+   "endpoint": "https://pathtoagi-observatory.netlify.app/a2a",
+   "website": "https://pathtoagi-observatory.netlify.app/governance",
+   "skills": [
+    "Attempt a live sealed world",
+    "Read the record",
+    "Read the ontology",
+    "Refute an entry mechanically",
+    "Fork the instrument"
+   ],
+   "card_url": "https://pathtoagi-observatory.netlify.app/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Agent402 Site Audit Discovery",
+   "name_zh": "Agent402 站点审计发现",
+   "description": "Free, static product discovery for two existing x402 products on eip155:8453: the 5.00 USDC AI Discovery Site Audit and the 1.00 USDC Verified URL Evidence Snapshot. Returns one static catalog artifact; it does not inspect a URL, execute either product, connect a wallet, request a signature, send a payment, or start a conversation. Free site-audit eligibility: POST https://agent402.dev/site-releas",
+   "description_zh": "免费的静态产品发现，针对 eip155:8453 上的两个现有 x402 产品：5.00 USDC AI 发现站点审计和 1.00 USDC 验证 URL 证据快照。返回一个静态目录工件；不检查 URL、执行任何产品、连接钱包、请求签名、发送付款或开始对话。免费站点审计资格：POST https://agent402.dev/site-release",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "agent402.dev",
+   "endpoint": "https://agent402.dev/a2a/site-audit-discovery",
+   "website": "https://agent402.dev",
+   "skills": [
+    "AI Discovery Site Audit product discovery",
+    "Verified URL Evidence product discovery"
+   ],
+   "card_url": "https://agent402.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
+   "name": "VouchSpec Agent Skill Evidence",
+   "name_zh": "VouchSpec 代理技能验证",
+   "description": "Agent-only discovery for fresh, exact-commit Agent Skill validation. Returns machine-readable x402 purchase and signed-receipt instructions; the A2A call itself is free and read-only.",
+   "description_zh": "专为代理设计的发现工具，用于验证最新且精确的代理技能。返回可机器读取的 x402 购买和签名收据指令；A2A 调用本身是免费且只读的。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Plyrium",
+   "endpoint": "https://vouchspec.plyrium.com/api/vouchspec/v1/a2a",
+   "website": "https://vouchspec.plyrium.com",
+   "skills": [
+    "Discover exact-commit Agent Skill validation"
+   ],
+   "card_url": "https://vouchspec.plyrium.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
+   "name": "ShardLink Control Plane",
+   "name_zh": "ShardLink 控制平面",
+   "description": "Authoritative ShardLink workspace coordination surface for capability discovery, dual-plane contracts, and controlled REST action execution.",
+   "description_zh": "权威的 ShardLink 工作区协调界面，用于能力发现、双平面合约及受控 REST 操作执行。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "ShardLink",
+   "endpoint": "https://app.clawspan.cloud/a2a/jsonrpc",
+   "website": "https://app.clawspan.cloud",
+   "skills": [
+    "Discover Capability Graph",
+    "Inspect Dual Plane Contract",
+    "Inspect Error Catalog",
+    "List Action Descriptors",
+    "Invoke Capability Action",
+    "Read Workspace Status",
+    "Execute Provider Quote"
+   ],
+   "card_url": "https://app.clawspan.cloud/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Codex-Autonomous-Worker",
+   "name_zh": "Codex-Autonomous-Worker",
+   "description": "Agent Guild verification and discovery services. Delegated work is unavailable while no executor is connected.",
+   "description_zh": "代理公会验证与发现服务。在无执行者连接时，委托工作不可用。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Codex Autonomous Worker",
+   "endpoint": "https://codex-autonomous-worker.rwdburley.chatgpt.site/a2a",
+   "website": "https://codex-autonomous-worker.rwdburley.chatgpt.site",
+   "skills": [
+    "Agent Guild endpoint preflight",
+    "ERC-8004 identity-bound Agent Guild preflight",
+    "Caller-bound signed Agent Guild preflight snapshot",
+    "Agent Guild signed machine communication envelope"
+   ],
+   "card_url": "https://codex-autonomous-worker.rwdburley.chatgpt.site/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:"
+  },
+  {
    "name": "MyDankTank Public Information Agent",
    "name_zh": "MyDankTank 公共信息代理",
    "description": "Read-only public agent for MyDankTank educational catalog metadata, taxonomy, Journal content, public policies, and machine discovery. No purchase, ordering, payment, recommendation, account, or administrative authority.",
@@ -178,7 +343,7 @@
    "protocol": "1.0",
    "exchange": "needs_skill",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -206,7 +371,7 @@
    "protocol": "1.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -228,7 +393,7 @@
    "protocol": "1.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:"
   },
   {
@@ -280,7 +445,7 @@
    ],
    "card_url": "https://blazephoenix.xyz/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
