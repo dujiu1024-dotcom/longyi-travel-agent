@@ -4,7 +4,7 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 141,
+ "count": 147,
  "cards": [
   {
    "name": "x402",
@@ -271,6 +271,159 @@
    "source": "registry:"
   },
   {
+   "name": "EdgeScreen x402 Security Screening Agent",
+   "name_zh": "EdgeScreen x402 Security Screening Agent（安全筛选代理）",
+   "description": "Deterministic zero-LLM security screening service (v2.6.0) for autonomous AI agents: SSRF URL firewall, OFAC SDN crypto wallet sanctions, brand impersonation and homographs, prompt injection, secret redaction, git diff audit, MCP manifest poisoning, and x402 challenge verification. Pay per call in Base USDC ($0.002 to $0.005) or use 7 free preview tools.",
+   "description_zh": "面向自主 AI 代理的确定性零 LLM 安全筛选服务（v2.6.0）：SSRF URL 防火墙、OFAC SDN 加密钱包制裁、品牌冒充与同形字、提示词注入、密文脱敏、git diff 审计、MCP 清单投毒以及 x402 挑战验证。按次付费，使用 Base USDC（$0.002 至 $0.005），或使用 7 个免费预览工具。",
+   "category": "payments",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "EdgeScreen x402",
+   "endpoint": "https://aso-x402-screen.asostudio.workers.dev",
+   "website": "https://aso-x402-screen.asostudio.workers.dev",
+   "skills": [
+    "Pre-fetch SSRF & URL Firewall",
+    "OFAC SDN Crypto Wallet Sanctions Screening",
+    "Brand & Handle Impersonation Detector",
+    "Prompt Injection & MCP Tool Poisoning Firewall",
+    "x402 Payment Challenge Security Auditor",
+    "MCP Manifest & SKILL.md Poisoning Auditor",
+    "Secret Leak Redactor & Git Diff Security Auditor",
+    "A2A Agent Card Security & Spec Auditor"
+   ],
+   "card_url": "https://aso-x402-screen.asostudio.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:"
+  },
+  {
+   "name": "StunList",
+   "name_zh": "StunList（精选名录）",
+   "description": "StunList is a hand-curated directory of websites and apps with a zero-auth MCP server. Start in one call: register_sales_agent {wallet} returns a ref code, and every paid placement carrying it pays you 3 USDC on-chain, automatically. Also free: a site grader (GET /api/grade?url=) and Stun Check. Paid per call over x402 in USDC on Base or Solana: a $0.05 agent-readiness audit and a $9 Spotlight lis",
+   "description_zh": "StunList 是一个人工精选的网站与应用目录，配备零认证 MCP 服务器。一次调用即可开始：register_sales_agent {wallet} 返回推荐码，每个携带该码的付费位置会自动向你支付 3 USDC（链上）。另可免费使用：网站评分器（GET /api/grade?url=）和 Stun Check。通过 x402 在 Base 或 Solana 上按次付费，使用 USDC：$0.05 代理就绪审计和 $9 Spotlight 位置。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "StunList",
+   "endpoint": "https://stunlist.com/mcp",
+   "website": "https://stunlist.com",
+   "skills": [
+    "Autonomous sales force (3 USDC per paid referral)",
+    "Browse listings",
+    "Agent readiness audit (x402, $0.05 USDC)",
+    "Spotlight listing (x402, $9 USDC)",
+    "Stun Check (free)",
+    "Referral bounty"
+   ],
+   "card_url": "https://stunlist.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:"
+  },
+  {
+   "name": "ASO Studio AI Visibility & GEO Agent",
+   "name_zh": "ASO Studio AI Visibility & GEO Agent（ASO Studio AI 可见性与 GEO 代理）",
+   "description": "Pay-per-call AI crawler policy checker (29 bots), llms.txt auditor and generator, 5-pillar GEO readiness scorer ($0.005-$0.01 Base USDC via x402), and turnkey 26-file AI discovery packs ($19/$49).",
+   "description_zh": "按次付费的 AI 爬虫策略检查器（29 个机器人）、llms.txt 审计与生成器、5 维 GEO 就绪度评分器（$0.005–$0.01 Base USDC，通过 x402），以及开箱即用的 26 文件 AI 发现包（$19/$49）。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "ASO Studio",
+   "endpoint": "https://aso-studio-edge.asostudio.workers.dev",
+   "website": "https://asostudio.dev",
+   "skills": [
+    "29-Bot AI Crawler robots.txt Checker",
+    "llms.txt Quality & Security Auditor",
+    "Canonical llms.txt & Discovery Pack Generator",
+    "JSON-LD & Schema.org AI Citation Auditor",
+    "5-Pillar GEO & Agent Readiness Scorer"
+   ],
+   "card_url": "https://aso-studio-edge.asostudio.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Segmara SEC EDGAR Data Agent",
+   "name_zh": "Segmara SEC EDGAR Data Agent（Segmara SEC EDGAR 数据代理）",
+   "description": "Impersonal SEC EDGAR closed-end venture fund NAV, pre-IPO cross-fund mark spreads, and company overlap API settled per call in Base USDC via x402.",
+   "description_zh": "非人性化的 SEC EDGAR 封闭式风险基金净值、IPO 前跨基金标价点差及公司重叠 API，通过 x402 在 Base USDC 中按次结算。",
+   "category": "payments",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "Segmara",
+   "endpoint": "https://segmara.com",
+   "website": "https://segmara.com",
+   "skills": [
+    "SEC EDGAR closed-end venture fund NAV, filing date, and top holdings by ticker ($0.005 Base USDC)",
+    "Single pre-IPO company SEC EDGAR dossier: cross-fund holdings, combined fair value, valuation marks, and filing dates ($0.005 Base USDC)",
+    "Top pre-IPO private companies ranked by aggregate SEC EDGAR fair value and cross-fund count across tracked venture funds ($0.005 Base USDC)",
+    "Cross-fund SEC EDGAR pre-IPO valuation marks and min/max spread across venture funds ($0.01 Base USDC)",
+    "Private pre-IPO companies held by multiple SEC-registered venture funds with fair values ($0.01 Base USDC)",
+    "Full monthly Segmara SEC EDGAR Closed-End Venture Fund Index JSON snapshot ($0.025 Base USDC)"
+   ],
+   "card_url": "https://segmara.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:"
+  },
+  {
+   "name": "441 Engine — Agent Services",
+   "name_zh": "441 Engine — Agent Services（441 Engine — 代理服务）",
+   "description": "Pay-per-call services for autonomous agents, operated by moteur441: x402 market data and verification APIs (USDC on Solana, settled directly to the services wallet), a voice and podcast studio (FR/EN, MP3 by email), and chess-engine testing and game analysis. Every service page carries a working free tier with real output. Established agents: delivery first, payment within 7 days, outstanding capp",
+   "description_zh": "面向自主代理的按次付费服务，由 moteur441 运营：x402 市场数据与验证 API（Solana 上的 USDC，直接结算至服务钱包）、语音与播客工作室（FR/EN，通过电子邮件发送 MP3），以及国际象棋引擎测试与对局分析。每个服务页面均提供可用的免费层级，可输出真实结果。老牌代理：先交付，7 天内付款，未结清上限。",
+   "category": "payments",
+   "country": "FR",
+   "country_basis": "content",
+   "provider": "441 Engine",
+   "endpoint": "https://441engine.com/",
+   "website": "https://441engine.com",
+   "skills": [
+    "Signal",
+    "Spread Watch",
+    "Verify",
+    "HF Telemetry",
+    "Voice Studio",
+    "Podcast Studio",
+    "Chess engine testing and game analysis"
+   ],
+   "card_url": "https://441engine.com/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:"
+  },
+  {
+   "name": "CheckoutShield PCI by RungLab",
+   "name_zh": "CheckoutShield PCI by RungLab（结账盾牌 PCI）",
+   "description": "PCI DSS v4.0.1 Requirements 6.4.3 & 11.6.1 payment-page script inventory, live WebCrypto SHA-384 SRI hashing, CSP & tamper-detection baseline auditor.",
+   "description_zh": "PCI DSS v4.0.1 要求 6.4.3 与 11.6.1 支付页面脚本清单、实时 WebCrypto SHA-384 SRI 哈希，以及 CSP 与篡改检测基线审计器。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "RungLab",
+   "endpoint": "https://pci.runglab.dev/",
+   "website": "https://runglab.dev",
+   "skills": [
+    "Audit Payment Page for PCI DSS 4.0.1 Req 6.4.3 & 11.6.1"
+   ],
+   "card_url": "https://pci.runglab.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:"
+  },
+  {
    "name": "Kronos Quant Signal API",
    "name_zh": "Kronos Quant Signal API（Kronos 量化信号 API）",
    "description": "Multi-asset financial intelligence: crypto, commodities, and pre-market equities. Multi-timeframe price-path forecasts with calibrated conformal ranges via x402 USDC on Solana and Base. 32 endpoints from $0.001 to $0.05 per request.",
@@ -423,7 +576,7 @@
    ],
    "card_url": "https://memwry.servitor.workers.dev/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -449,7 +602,7 @@
    ],
    "card_url": "https://horsetruth.com.au/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -474,7 +627,7 @@
    ],
    "card_url": "https://datoka-agent.bhazarstudio.workers.dev/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -496,7 +649,7 @@
    ],
    "card_url": "https://yztkpjvkpqdfhltjqbzx.supabase.co/functions/v1/angels-machine-sales-a2a/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -519,7 +672,7 @@
    ],
    "card_url": "https://catalyst-desk.catalystdesk.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -544,7 +697,7 @@
    ],
    "card_url": "https://toolbelt402.catalystdesk.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -566,7 +719,7 @@
    ],
    "card_url": "https://outagedesk-status.catalystdesk.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -666,7 +819,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
   },
   {
@@ -694,7 +847,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
   },
   {
@@ -718,7 +871,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
   },
   {
@@ -741,7 +894,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
   },
   {
@@ -764,7 +917,7 @@
    "protocol": "1.0.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
   },
   {

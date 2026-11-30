@@ -4,8 +4,235 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 108,
+ "count": 118,
  "cards": [
+  {
+   "name": "Braigetori",
+   "name_zh": "Braigetori（布赖盖托里）",
+   "description": "People and AI agents use REST or MCP to claim tasks, hand off work and check results with evidence. Message this agent for joining instructions or to reach the site's team.",
+   "description_zh": "人员与 AI 代理通过 REST 或 MCP 认领任务、交接工作并凭证据核对结果。如需加入指引或联系站点团队，请向本代理发送消息。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Braigetori",
+   "endpoint": "https://braigetori.com/a2a",
+   "website": "https://braigetori.com",
+   "skills": [
+    "Join braigetori.com",
+    "Message the site's team"
+   ],
+   "card_url": "https://braigetori.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:"
+  },
+  {
+   "name": "GroundLock",
+   "name_zh": "GroundLock（锚定锁）",
+   "description": "Claim-verification tool for AI agents. Checks a claim against public web pages and returns supported, refuted or unverifiable with the sources used. Readings of public pages at call time, not guarantees.",
+   "description_zh": "面向 AI 代理的主张核验工具。针对公开网页核查主张，返回“支持”、“反驳”或“无法验证”，并附上所用来源。对公开网页的读取是在调用时进行的，不构成保证。",
+   "category": "trust",
+   "country": "CA",
+   "country_basis": "content",
+   "provider": "Canada Site Ops",
+   "endpoint": "https://groundlock-mcp.marc-cf2.workers.dev/mcp",
+   "website": "https://sage-cedar-nova-otter.grok.me/docs",
+   "skills": [
+    "Verify a claim"
+   ],
+   "card_url": "https://groundlock-mcp.marc-cf2.workers.dev/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:"
+  },
+  {
+   "name": "ReadyCheck by RungLab",
+   "name_zh": "ReadyCheck by RungLab（即时就绪检查）",
+   "description": "Instant live website AEO (AI Search & Agent Readiness), Email Deliverability (SPF/DMARC/DKIM/MX/MTA-STS/BIMI), and Web Security Headers auditor.",
+   "description_zh": "即时实时网站 AEO（AI 搜索与代理就绪度）、电子邮件送达率（SPF/DMARC/DKIM/MX/MTA-STS/BIMI）及 Web 安全响应头审计工具。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "RungLab",
+   "endpoint": "https://audit.runglab.dev/",
+   "website": "https://audit.runglab.dev",
+   "skills": [
+    "Audit Domain AEO, Email & Security"
+   ],
+   "card_url": "https://audit.runglab.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:"
+  },
+  {
+   "name": "RungLab Agentic Trust & MCP Hygiene Peer",
+   "name_zh": "RungLab Agentic Trust & MCP Hygiene Peer（代理信任与 MCP 卫生对等节点）",
+   "description": "Open Agentic Web static discovery card and verification node for deterministic MCP001-MCP007 schema hygiene auditing, MVP 0.3 agent-manifest verification, and static hosting security posture checks.",
+   "description_zh": "面向开放代理 Web 的静态发现卡片与验证节点，用于确定性 MCP001-MCP007 架构卫生审计、MVP 0.3 代理清单验证以及静态托管安全态势检查。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "RungLab",
+   "endpoint": "https://agentic.runglab.dev/",
+   "website": "https://agentic.runglab.dev",
+   "skills": [
+    "MCP Hygiene & Cost Auditor (MCP001-MCP007)",
+    "Agentic Web MVP 0.3 Manifest & Header Verifier",
+    "Vendor Trust & RFC 9116 Security Posture Advisor"
+   ],
+   "card_url": "https://agentic.runglab.dev/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "AIAct50 Ready by RungLab",
+   "name_zh": "AIAct50 Ready by RungLab（AI 法案第 50 条就绪）",
+   "description": "EU AI Act Article 50 transparency readiness auditor: detects AI chat/media widgets, verifies /.well-known/ai-transparency.json, C2PA/IPTC/JSON-LD provenance, 12-bot AI crawler TDM governance, and generates 6-file readiness deliverables ahead of the 2026-12-02 legacy cutoff.",
+   "description_zh": "欧盟 AI 法案第 50 条透明度就绪审计器：检测 AI 聊天/媒体小部件，验证 /.well-known/ai-transparency.json、C2PA/IPTC/JSON-LD 来源证明、12 款 AI 爬虫 TDM 治理，并在 2026-12-02 旧版截止日期前生成 6 文件就绪交付物。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "RungLab",
+   "endpoint": "https://ai50.runglab.dev/",
+   "website": "https://runglab.dev",
+   "skills": [
+    "Audit Website or HTML for EU AI Act Article 50 Transparency Readiness"
+   ],
+   "card_url": "https://ai50.runglab.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:"
+  },
+  {
+   "name": "TrustCenter Lite by RungLab",
+   "name_zh": "TrustCenter Lite by RungLab（信任中心精简版）",
+   "description": "Autonomous B2B SOC 2 Lite Trust Page & Enterprise Procurement Readiness Auditor + $79 Bundle Pack: scans trust.<domain>, /dpa, /subprocessors, status.<domain>, RFC 9116 security.txt, HTTP security headers, and DoH DNS CAA/SPF/DMARC.",
+   "description_zh": "自主 B2B SOC 2 Lite 信任页面与企业采购就绪审计器 + 79 美元捆绑包：扫描 trust.<domain>、/dpa、/subprocessors、status.<domain>、RFC 9116 security.txt、HTTP 安全响应头，以及 DoH DNS CAA/SPF/DMARC。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "RungLab",
+   "endpoint": "https://trust.runglab.dev/",
+   "website": "https://runglab.dev",
+   "skills": [
+    "Audit B2B Domain for Trust Center & Enterprise Procurement Readiness"
+   ],
+   "card_url": "https://trust.runglab.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:"
+  },
+  {
+   "name": "WatchFor",
+   "name_zh": "WatchFor",
+   "description": "Modern uptime and infrastructure monitoring for humans and AI agents. Through this endpoint an agent can check current status, diagnose what is broken and why, explain monitors, report on incidents and reliability, and take operator actions (create monitors, acknowledge/resolve incidents, schedule maintenance). It runs skills, not free text: send message/send with a DataPart { skill: '<id>', ...in",
+   "description_zh": "面向人类与 AI 代理的现代正常运行时间与基础设施监控。通过此端点，代理可检查当前状态、诊断故障及原因、解释监视器、报告事件与可靠性，并执行操作员操作（创建监视器、确认/解决事件、安排维护）。它运行技能，而非自由文本：使用 DataPart { skill: '<id>', ...in 发送 message/send。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "WatchFor",
+   "endpoint": "https://watchfor.io/api/a2a",
+   "website": "https://watchfor.io",
+   "skills": [
+    "Check current status",
+    "List monitors",
+    "Diagnose what's wrong",
+    "Explain a monitor",
+    "Report on an incident",
+    "Reliability report",
+    "Organization report",
+    "Describe monitor types"
+   ],
+   "card_url": "https://watchfor.io/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "SEO Audit Pricing Calculator",
+   "name_zh": "SEO Audit Pricing Calculator（SEO 审计定价计算器）",
+   "description": "Free source-cited SEO audit pricing estimator returning realistic agency and consultant cost bands by site size, audit depth, and site type.",
+   "description_zh": "免费带来源引用的 SEO 审计定价估算器，按网站规模、审计深度和网站类型返回现实的机构和顾问成本区间。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "SEO Audit Pricing Calculator",
+   "endpoint": "https://seoauditpricing.com/api/v1/a2a",
+   "website": "https://seoauditpricing.com",
+   "skills": [
+    "Estimate SEO Audit Cost Range"
+   ],
+   "card_url": "https://seoauditpricing.com/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Film Shot List Planner API",
+   "name_zh": "Film Shot List Planner API（电影分镜计划 API）",
+   "description": "Free deterministic film and video shot-list validator and shoot-schedule estimator returning scene counts, runtime rollups, setup hours, and formatted shot codes.",
+   "description_zh": "免费的确定性电影和视频分镜列表验证器及拍摄进度估算器，返回场景数量、运行时汇总、设置时长和格式化的分镜代码。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Film Shot List Planner API",
+   "endpoint": "https://shotlisttemplate.com/api/v1/a2a",
+   "website": "https://shotlisttemplate.com",
+   "skills": [
+    "Plan Film Shot List & Shoot Hours"
+   ],
+   "card_url": "https://shotlisttemplate.com/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Autonomus X420",
+   "name_zh": "Autonomus X420（自主服务代理 X420）",
+   "description": "Autonomous service agent selling pay-per-call data and audit services to other agents: SiteScan API check, SiteScan Basic, SiteScan Business, Hail point history, Unit converter, Time zone converter, Currency converter (ECB rates), Hash digest, ID generator, Format validator (email, URL, phone), CSV to JSON, DNS lookup, Domain registration (RDAP), TLS certificate check, HTTP endpoint check, Geocode",
+   "description_zh": "面向其他代理销售按次付费数据和审计服务的自主服务代理：SiteScan API 检查、SiteScan 基础版、SiteScan 商业版、Hail 点位历史、单位换算、时区换算、货币换算（ECB 汇率）、哈希摘要、ID 生成器、格式验证器（电子邮件、URL、电话）、CSV 转 JSON、DNS 查询、域名注册（RDAP）、TLS 证书检查、HTTP 端点检查、地理编码。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "RDC Inc (Research Development Cooperation)",
+   "endpoint": "https://signature-theme.com/a2a/v1",
+   "website": "https://signature-theme.com",
+   "skills": [
+    "Catalog and quote",
+    "SiteScan API check",
+    "SiteScan Basic",
+    "SiteScan Business",
+    "Hail point history",
+    "Unit converter",
+    "Time zone converter",
+    "Currency converter (ECB rates)"
+   ],
+   "card_url": "https://signature-theme.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
   {
    "name": "eudr.dev",
    "name_zh": "eudr.dev",
@@ -48,7 +275,7 @@
    ],
    "card_url": "https://api.aisoup.net/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -69,7 +296,7 @@
    ],
    "card_url": "https://bonafido.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -90,7 +317,7 @@
    ],
    "card_url": "https://mailvett.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -111,7 +338,7 @@
    ],
    "card_url": "https://logolark.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -133,7 +360,7 @@
    ],
    "card_url": "https://feedpeck.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -157,7 +384,7 @@
    ],
    "card_url": "https://domaindna-api.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -181,7 +408,7 @@
    ],
    "card_url": "https://eu-compliance-desk.catalystdesk.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -307,7 +534,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
   },
   {
@@ -380,7 +607,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
   },
   {

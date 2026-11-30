@@ -4,7 +4,7 @@
   "zh": "其他",
   "en": "Other"
  },
- "count": 41,
+ "count": 44,
  "cards": [
   {
    "name": "arifOS",
@@ -85,6 +85,82 @@
    "source": "link:"
   },
   {
+   "name": "刘旺存数字资产 · 合规与文本能力",
+   "name_zh": "刘旺存数字资产 · 合规与文本能力",
+   "description": "中文合规判定（广告法/合同风险/招投标）、中文文本确定性整形、数字资产凭证。按次付费，402 机器付。",
+   "description_zh": "中文合规判定（广告法/合同风险/招投标）、中文文本确定性整形、数字资产凭证。按次付费，402 机器付。",
+   "category": "other",
+   "country": "CN",
+   "country_basis": "language",
+   "provider": null,
+   "endpoint": "https://api.liuwangcun.com/guijian",
+   "website": "https://liuwangcun.com/guijian",
+   "skills": [
+    "广告法违禁词检测",
+    "Agent 可发现性体检（GSO）",
+    "执鉴 · Agent 代执行留痕回执",
+    "汉字镜 · 中文文本精修",
+    "合同风险点检测",
+    "通用数字资产通行证",
+    "招投标排他性 / 围串标线索检测"
+   ],
+   "card_url": "https://api.liuwangcun.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:07:31Z",
+   "source": "registry:"
+  },
+  {
+   "name": "zdai 零缺陷智能体",
+   "name_zh": "zdai 零缺陷智能体",
+   "description": "zdai 零缺陷AI研究会的 A2A 智能体。两种用法：①只读问答六项技能（书籍蒸馏问答、站内检索、课程结构、会员价格、PONC 口径、企业服务标价）；②可委派任务四项（PONC 六项测算、结构化报价单、带出处问答单、站内检索包），返回带 sha256+HMAC 签名的结构化交付物，可轮询、可取消、可验签。不返回原著全文，不提供题库批量导出，不代收款、不代下单。",
+   "description_zh": "zdai 零缺陷AI研究会的 A2A 智能体。两种用法：①只读问答六项技能（书籍蒸馏问答、站内检索、课程结构、会员价格、PONC 口径、企业服务标价）；②可委派任务四项（PONC 六项测算、结构化报价单、带出处问答单、站内检索包），返回带 sha256+HMAC 签名的结构化交付物，可轮询、可取消、可验签。不返回原著全文，不提供题库批量导出，不代收款、不代下单。",
+   "category": "other",
+   "country": "CN",
+   "country_basis": "language",
+   "provider": "zdai 零缺陷AI研究会",
+   "endpoint": "https://zd-ai.net/a2a",
+   "website": "https://zd-ai.net",
+   "skills": [
+    "品质管理书籍问答",
+    "站内页面检索",
+    "课程结构与关数",
+    "会员价格与套餐",
+    "PONC 口径与诊断入口",
+    "企业采购与报价",
+    "PONC 六项测算",
+    "带出处的问答单"
+   ],
+   "card_url": "https://zd-ai.net/.well-known/agent-card.json",
+   "protocol": "0.2.6",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:"
+  },
+  {
+   "name": "Profit and Loss Statement Calculator",
+   "name_zh": "Profit and Loss Statement Calculator（损益表计算器）",
+   "description": "Free deterministic Profit & Loss (P&L) income statement calculator returning Gross Profit, EBITDA, Operating Income, Estimated Tax, Net Income, and percentage margins.",
+   "description_zh": "免费确定性损益（P&L）表计算器，返回毛利、息税折旧及摊销前利润、营业利润、预计税费、净利润及百分比利润率。",
+   "category": "other",
+   "country": null,
+   "country_basis": null,
+   "provider": "Profit and Loss Statement Calculator",
+   "endpoint": "https://profitandlossstatementtemplate.com/api/v1/a2a",
+   "website": "https://profitandlossstatementtemplate.com",
+   "skills": [
+    "Calculate Profit & Loss Statement"
+   ],
+   "card_url": "https://profitandlossstatementtemplate.com/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:"
+  },
+  {
    "name": "corsoai10puntate",
    "name_zh": "corsoai10puntate",
    "description": "Corso pratico di intelligenza artificiale in italiano in 10 puntate. Prima puntata gratis, corso completo a 9,90 euro. Sito: https://www.corso-intelligenza-artificiale.com/",
@@ -149,7 +225,7 @@
    ],
    "card_url": "https://ekurhive.macefullmarket.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_skill",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -172,7 +248,7 @@
    ],
    "card_url": "https://haulroll-api.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -195,7 +271,7 @@
    ],
    "card_url": "https://kevscope-api.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -217,7 +293,7 @@
    ],
    "card_url": "https://linkheft-api.cybermax-tools.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:"
@@ -265,7 +341,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:"
   },
   {
