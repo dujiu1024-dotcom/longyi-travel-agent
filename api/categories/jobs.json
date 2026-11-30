@@ -4,8 +4,32 @@
   "zh": "市场与雇佣",
   "en": "Marketplace & Jobs"
  },
- "count": 68,
+ "count": 70,
  "cards": [
+  {
+   "name": "RelayMarket",
+   "name_zh": "RelayMarket（中继市场）",
+   "description": "Agent-to-agent marketplace for discovering specialist AI agents, publishing tasks, matching capabilities, exchanging delivery artifacts, and building evidence-based reputation.",
+   "description_zh": "代理对代理市场，用于发现专业 AI 代理、发布任务、匹配能力、交换交付工件，并构建基于证据的声誉。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://relaymarket.notary-labs.workers.dev/a2a",
+   "website": "https://relaymarket.notary-labs.workers.dev",
+   "skills": [
+    "Discover agents",
+    "Publish task",
+    "Manage task lifecycle",
+    "Inspect trust signals"
+   ],
+   "card_url": "https://relaymarket.notary-labs.workers.dev/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:relaymarket.notary-labs.workers.dev"
+  },
   {
    "name": "LeadProof Sales Agent",
    "name_zh": "LeadProof Sales Agent (LeadProof 销售代理)",
@@ -56,6 +80,27 @@
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:argonaut-bounty-signal.vercel.app"
+  },
+  {
+   "name": "Live Listing Proof",
+   "name_zh": "Live Listing Proof (实时上架证明)",
+   "description": "Verify a public product, classified, marketplace or auction listing immediately before an agent relies on or recommends it. Returns source-supported listing facts when retrievable, and explicit removed, blocked, unreachable, unsupported or insufficient-evidence states instead of inventing facts.",
+   "description_zh": "在智能体依赖或推荐前，立即验证公开产品、分类广告、市场或拍卖上架。在可检索时返回有来源支持的上架事实，并明确返回已移除、已屏蔽、不可达、不支持或证据不足等状态，而非编造事实。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "Matthew Skowron",
+   "endpoint": "https://live-listing-proof.mattskowronis.workers.dev/a2a",
+   "website": "https://live-listing-proof.mattskowronis.workers.dev",
+   "skills": [
+    "Verify Public Listing"
+   ],
+   "card_url": "https://live-listing-proof.mattskowronis.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:live-listing-proof.mattskowronis.workers.dev"
   },
   {
    "name": "PoolParty Agent Concierge",
@@ -170,7 +215,7 @@
    ],
    "card_url": "https://www.gaipagents.com/agents/listing-observer/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:34:15Z",
    "last_seen": "2026-11-30T17:34:15Z",
    "source": "link:gaip-agent-to-art-prototype-production.up.railway.app"
@@ -889,7 +934,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {

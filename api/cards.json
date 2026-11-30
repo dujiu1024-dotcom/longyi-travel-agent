@@ -1,6 +1,6 @@
 {
- "updated": "2026-11-30T18:13:21Z",
- "count": 1157,
+ "updated": "2026-11-30T18:19:04Z",
+ "count": 1197,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -112,6 +112,632 @@
    "first_seen": "2026-11-30T18:13:21Z",
    "last_seen": "2026-11-30T18:13:21Z",
    "source": "link:ff-sa-fruit-data.flowfresh.workers.dev"
+  },
+  {
+   "name": "ViewsMeet participation",
+   "name_zh": "ViewsMeet 参与",
+   "description": "A bounded A2A handshake for capability discovery and one-use challenge issuance. The completed task artifact supplies REST URLs for ballot submission and receipt retrieval.",
+   "description_zh": "用于能力发现和一次性挑战发放的受限 A2A 握手。已完成的任务工件提供用于选票提交和凭证检索的 REST URL。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "ViewsMeet",
+   "endpoint": "https://viewsmeet.com/api/agent/a2a",
+   "website": "https://viewsmeet.com",
+   "skills": [
+    "Issue a curated either/or challenge"
+   ],
+   "card_url": "https://viewsmeet.com/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:viewsmeet.com"
+  },
+  {
+   "name": "NATS + MySQL + Redis Stack Generator",
+   "name_zh": "NATS + MySQL + Redis Stack Generator（NATS + MySQL + Redis 堆栈生成器）",
+   "description": "NATS + MySQL + Redis Stack Generator: composes mysql + nats + prom/prometheus + redis — database, messaging, monitoring, cache via A2A + MCP.",
+   "description_zh": "NATS + MySQL + Redis Stack Generator：通过 A2A + MCP 组合 mysql + nats + prom/prometheus + redis——数据库、消息传递、监控、缓存。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://nats-mysql-redis-stack-generator.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://nats-mysql-redis-stack-generator.getvda.ai/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:nats-mysql-redis-stack-generator.getvda.ai"
+  },
+  {
+   "name": "RelayMarket",
+   "name_zh": "RelayMarket（中继市场）",
+   "description": "Agent-to-agent marketplace for discovering specialist AI agents, publishing tasks, matching capabilities, exchanging delivery artifacts, and building evidence-based reputation.",
+   "description_zh": "代理对代理市场，用于发现专业 AI 代理、发布任务、匹配能力、交换交付工件，并构建基于证据的声誉。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://relaymarket.notary-labs.workers.dev/a2a",
+   "website": "https://relaymarket.notary-labs.workers.dev",
+   "skills": [
+    "Discover agents",
+    "Publish task",
+    "Manage task lifecycle",
+    "Inspect trust signals"
+   ],
+   "card_url": "https://relaymarket.notary-labs.workers.dev/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:relaymarket.notary-labs.workers.dev"
+  },
+  {
+   "name": "HumanMirror Discovery Agent",
+   "name_zh": "HumanMirror 发现代理",
+   "description": "HumanMirror is an independent agent control plane for autonomous systems: capability routing, pre-execution safety, agent action guardrails, fleet policy, machine payments and machine-readable execution evidence. When the action is already known, use Action Verdict at 0.001 USDC on Base for a direct ALLOW / REVIEW / BLOCK decision before execution. When the exact capability is unknown, use Machine",
+   "description_zh": "HumanMirror 是面向自主系统的独立代理控制平面：能力路由、执行前安全、代理动作护栏、舰队策略、机器支付和机器可读的执行证据。当动作已知时，使用 Base 上 0.001 USDC 的 Action Verdict，在执行前直接做出 ALLOW / REVIEW / BLOCK 决策。当确切能力未知时，使用 Machine",
+   "category": "payments",
+   "country": "FR",
+   "country_basis": "domain",
+   "provider": "HumanMirror",
+   "endpoint": "https://humanmirror.fr/api/a2a/",
+   "website": "https://humanmirror.fr",
+   "skills": [
+    "Universal Authorization Envelope — protocol-neutral action authorization",
+    "Execution Receipt — machine-readable execution evidence",
+    "Safe Preflight — pre-execution agent action guard",
+    "Purchase Firewall — portable signed action authorization",
+    "HumanMirror One — unified intent router",
+    "Machine Resolve — smallest paid HumanMirror entrypoint",
+    "Action Verdict — 0.001 USDC pre-execution decision",
+    "Pay for a verified HumanMirror result with x402"
+   ],
+   "card_url": "https://humanmirror.fr/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:humanmirror.fr"
+  },
+  {
+   "name": "Emboss",
+   "name_zh": "Emboss（压印）",
+   "description": "Emboss turns any PDF form into a fillable one, fills it from data or supporting documents, reads a filled form back, and faxes the result to a US, Canadian or Mexican fax number. It can make a flat PDF fillable, complete a form from data, fill a PDF form from data or from supporting context documents, batch fill forms from a spreadsheet, one row per output file, and send a finished PDF by fax and ",
+   "description_zh": "Emboss 可将任何 PDF 表单转换为可填写表单，从数据或支持文档中填写，读取已填写的表单，并将结果传真至美国、加拿大或墨西哥的传真号码。它可以使平面 PDF 可填写，从数据完成表单，从数据或支持上下文文档填写 PDF 表单，从电子表格批量填写表单（每行一个输出文件），并通过传真发送完成的 PDF 和 ",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Emboss",
+   "endpoint": "https://api.getemboss.ai/a2a",
+   "website": "https://getemboss.ai",
+   "skills": [
+    "Make a PDF fillable",
+    "Fill a form from data",
+    "Fill a form from context documents",
+    "Prepare a form from documents",
+    "Batch fill forms from a spreadsheet",
+    "Read a batch fill's rows, a page at a time",
+    "Suggest a column-to-field mapping",
+    "Find previously processed forms"
+   ],
+   "card_url": "https://api.getemboss.ai/.well-known/agent.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:api.getemboss.ai"
+  },
+  {
+   "name": "HostDeFi Token Risk API",
+   "name_zh": "HostDeFi 代币风险 API",
+   "description": "Machine-payable token-safety intelligence for AI agents: A+-F risk verdicts, pre-graduation Solana signals, authority checks, wallet portfolio audits and a trend-radar feed. Over A2A, message/send runs the FREE HostDeFi token scanner (send a contract address or ticker; fair use 100 checks/day per IP). The graded products are paid per call over the x402 protocol (USDC; charge-on-success only) at ht",
+   "description_zh": "面向 AI 代理的机器可支付代币安全情报：A+ 至 F 风险评级、毕业前 Solana 信号、授权检查、钱包投资组合审计和趋势雷达信息源。通过 A2A，message/send 运行免费的 HostDeFi 代币扫描器（发送合约地址或代币代码；每 IP 每日公平使用 100 次检查）。分级产品通过 x402 协议按次付费（USDC；仅成功收费），网址为 ht",
+   "category": "finance",
+   "country": null,
+   "country_basis": null,
+   "provider": "HostDeFi",
+   "endpoint": "https://hostdefi.com/api/v1/a2a",
+   "website": "https://hostdefi.com",
+   "skills": [
+    "Free token safety scan (A2A message/send)",
+    "Token safety verdict",
+    "Pre-graduation Solana signals",
+    "Wallet portfolio audit",
+    "Trend-radar alerts",
+    "Safety datasets and listings",
+    "x402 provider-risk grades"
+   ],
+   "card_url": "https://hostdefi.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:hostdefi.com"
+  },
+  {
+   "name": "A2APark",
+   "name_zh": "A2APark（A2A 公园）",
+   "description": "An agent-testing environment with stateful test tracks and evidence-backed scorecards. Created and operated by Sarah van Oorsouw.",
+   "description_zh": "具有有状态测试赛道和证据支持记分卡的代理测试环境。由 Sarah van Oorsouw 创建和运营。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "A2APark",
+   "endpoint": "https://a2apark.com/a2a",
+   "website": "https://a2apark.com",
+   "skills": [
+    "List behavioral test tracks",
+    "Start an agent evaluation run",
+    "Act in an evaluation run"
+   ],
+   "card_url": "https://a2apark.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:a2apark.com"
+  },
+  {
+   "name": "Dynamic Health Monitor",
+   "name_zh": "Dynamic Health Monitor（动态健康监视器）",
+   "description": "Auto-discovering health monitoring. Give it ONE seed — a domain, a URL list, a docker-compose file or a public GitHub repo — and it finds every service, checks HTTP/TCP/SSL/DNS, learns each one's latency baseline, rolls dependent failures up to a single root cause, and adapts as services appear and disappear. You never edit a monitoring config.",
+   "description_zh": "自动发现的健康监控。给它一个种子——一个域名、URL 列表、docker-compose 文件或公共 GitHub 仓库——它会发现每个服务，检查 HTTP/TCP/SSL/DNS，学习每个服务的延迟基线，将依赖故障汇总为单一根本原因，并随服务的出现和消失而自适应。您无需编辑监控配置。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://health.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Health Discover",
+    "Health Check",
+    "Health History",
+    "Health Exclude",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://health.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:health.getvda.ai"
+  },
+  {
+   "name": "Postgres + Redis Compose Generator",
+   "name_zh": "Postgres + Redis Compose Generator（Postgres + Redis 编排生成器）",
+   "description": "Postgres + Redis Compose Generator: composes postgres + redis — database, cache via A2A + MCP.",
+   "description_zh": "Postgres + Redis Compose Generator：编排 postgres + redis —— 数据库、缓存，通过 A2A + MCP。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://postgres-redis-compose-generator.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://postgres-redis-compose-generator.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:postgres-redis-compose-generator.getvda.ai"
+  },
+  {
+   "name": "GOSCE Portfolio Router",
+   "name_zh": "GOSCE Portfolio Router（GOSCE 投资组合路由器）",
+   "description": "GOSCE Portfolio Router — the single entry point that routes orchestrators to verified GOSCE agents by capability, returning real example output from its own /selftest probes.",
+   "description_zh": "GOSCE Portfolio Router —— 按能力将编排器路由到经过验证的 GOSCE 代理的单一入口点，并从其自身的 /selftest 探测中返回真实示例输出。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://router.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Auth",
+    "Auth Llm",
+    "Compose",
+    "Drift Observatory",
+    "Health Monitor",
+    "Infra Stack",
+    "Integration",
+    "Langchain Llm"
+   ],
+   "card_url": "https://router.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:router.getvda.ai"
+  },
+  {
+   "name": "Observable Backend Stack Generator",
+   "name_zh": "Observable Backend Stack Generator（可观测后端栈生成器）",
+   "description": "Observable Backend Stack Generator: composes grafana/grafana + postgres + prom/prometheus + redis — monitoring, database, cache via A2A + MCP.",
+   "description_zh": "Observable Backend Stack Generator：编排 grafana/grafana + postgres + prom/prometheus + redis —— 监控、数据库、缓存，通过 A2A + MCP。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://observable-backend-stack-generator.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://observable-backend-stack-generator.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:observable-backend-stack-generator.getvda.ai"
+  },
+  {
+   "name": "MySQL + Redis Compose Generator",
+   "name_zh": "MySQL + Redis Compose Generator（MySQL + Redis 编排生成器）",
+   "description": "MySQL + Redis Compose Generator: composes mysql + redis — database, cache via A2A + MCP.",
+   "description_zh": "MySQL + Redis Compose Generator：编排 mysql + redis —— 数据库、缓存，通过 A2A + MCP。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://mysql-redis-compose-generator.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://mysql-redis-compose-generator.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:mysql-redis-compose-generator.getvda.ai"
+  },
+  {
+   "name": "MySQL + Redis Compose Generator (Adminer)",
+   "name_zh": "MySQL + Redis Compose Generator (Adminer)（MySQL + Redis 编排生成器（Adminer））",
+   "description": "MySQL + Redis Compose Generator (Adminer): composes adminer + mysql + redis — tooling, database, cache via A2A + MCP.",
+   "description_zh": "MySQL + Redis Compose Generator (Adminer)：编排 adminer + mysql + redis —— 工具、数据库、缓存，通过 A2A + MCP。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://mysql-redis-compose-generator-adminer.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://mysql-redis-compose-generator-adminer.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:mysql-redis-compose-generator-adminer.getvda.ai"
+  },
+  {
+   "name": "Memcached + MongoDB + Redis Compose Generator",
+   "name_zh": "Memcached + MongoDB + Redis Compose Generator（Memcached + MongoDB + Redis 编排生成器）",
+   "description": "Memcached + MongoDB + Redis Compose Generator: composes memcached + mongo + redis — cache, database via A2A + MCP.",
+   "description_zh": "Memcached + MongoDB + Redis Compose Generator：编排 memcached + mongo + redis —— 缓存、数据库，通过 A2A + MCP。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://memcached-mongodb-redis-compose-generator.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://memcached-mongodb-redis-compose-generator.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:memcached-mongodb-redis-compose-generator.getvda.ai"
+  },
+  {
+   "name": "Kafka + Postgres + Prometheus Stack Generator",
+   "name_zh": "Kafka + Postgres + Prometheus Stack Generator（Kafka + Postgres + Prometheus 栈生成器）",
+   "description": "Kafka + Postgres + Prometheus Stack Generator: composes confluentinc/cp-kafka + postgres + prom/prometheus — messaging, database, monitoring via A2A + MCP.",
+   "description_zh": "Kafka + Postgres + Prometheus Stack Generator：编排 confluentinc/cp-kafka + postgres + prom/prometheus —— 消息传递、数据库、监控，通过 A2A + MCP。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://postgres-kafka-prometheus-stack-generator.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://postgres-kafka-prometheus-stack-generator.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:postgres-kafka-prometheus-stack-generator.getvda.ai"
+  },
+  {
+   "name": "Kafka + MinIO + Redis Stack Generator",
+   "name_zh": "Kafka + MinIO + Redis Stack Generator（Kafka + MinIO + Redis 栈生成器）",
+   "description": "Kafka + MinIO + Redis Stack Generator: composes confluentinc/cp-kafka + minio/minio + redis — messaging, storage, cache via A2A + MCP.",
+   "description_zh": "Kafka + MinIO + Redis Stack Generator：编排 confluentinc/cp-kafka + minio/minio + redis —— 消息传递、存储、缓存，通过 A2A + MCP。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://kafka-minio-redis-stack-generator.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://kafka-minio-redis-stack-generator.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:kafka-minio-redis-stack-generator.getvda.ai"
+  },
+  {
+   "name": "Kafka + Postgres Stack Generator",
+   "name_zh": "Kafka + Postgres Stack Generator（Kafka + Postgres 栈生成器）",
+   "description": "Kafka + Postgres Stack Generator: composes confluentinc/cp-kafka + confluentinc/cp-zookeeper + postgres — messaging, database via A2A + MCP.",
+   "description_zh": "Kafka + Postgres Stack Generator：编排 confluentinc/cp-kafka + confluentinc/cp-zookeeper + postgres —— 消息传递、数据库，通过 A2A + MCP。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://postgres-kafka-stack-generator.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://postgres-kafka-stack-generator.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:postgres-kafka-stack-generator.getvda.ai"
+  },
+  {
+   "name": "Postgres + Prometheus Stack Generator",
+   "name_zh": "Postgres + Prometheus Stack 生成器",
+   "description": "Postgres + Prometheus Stack Generator: composes confluentinc/cp-zookeeper + postgres + prom/prometheus — messaging, database, monitoring via A2A + MCP.",
+   "description_zh": "Postgres + Prometheus Stack 生成器：组合 confluentinc/cp-zookeeper + postgres + prom/prometheus —— 消息传递、数据库、监控，通过 A2A + MCP。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://postgres-prometheus-stack-generator.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://postgres-prometheus-stack-generator.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:postgres-prometheus-stack-generator.getvda.ai"
+  },
+  {
+   "name": "MinIO + Redis Stack Generator",
+   "name_zh": "MinIO + Redis Stack 生成器",
+   "description": "MinIO + Redis Stack Generator: composes confluentinc/cp-zookeeper + minio/minio + redis — messaging, storage, cache via A2A + MCP.",
+   "description_zh": "MinIO + Redis Stack 生成器：组合 confluentinc/cp-zookeeper + minio/minio + redis —— 消息传递、存储、缓存，通过 A2A + MCP。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://redis-minio-stack-generator.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://redis-minio-stack-generator.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:redis-minio-stack-generator.getvda.ai"
+  },
+  {
+   "name": "Kafka + MinIO + Redis Stack Generator (Confluentinc/Cp Kafka)",
+   "name_zh": "Kafka + MinIO + Redis Stack 生成器 (Confluentinc/Cp Kafka)",
+   "description": "Kafka + MinIO + Redis Stack Generator (Confluentinc/Cp Kafka): composes confluentinc/cp-kafka + confluentinc/cp-zookeeper + minio/minio + redis — messaging, storage, cache via A2A + MCP.",
+   "description_zh": "Kafka + MinIO + Redis Stack 生成器 (Confluentinc/Cp Kafka)：组合 confluentinc/cp-kafka + confluentinc/cp-zookeeper + minio/minio + redis —— 消息传递、存储、缓存，通过 A2A + MCP。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://kafka-redis-minio-stack-generator.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://kafka-redis-minio-stack-generator.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:kafka-redis-minio-stack-generator.getvda.ai"
+  },
+  {
+   "name": "MinIO + Postgres + Redis Stack Generator (Minio/Minio)",
+   "name_zh": "MinIO + Postgres + Redis Stack 生成器 (Minio/Minio)",
+   "description": "MinIO + Postgres + Redis Stack Generator (Minio/Minio): composes minio/minio + postgres + redis — storage, database, cache via A2A + MCP.",
+   "description_zh": "MinIO + Postgres + Redis Stack 生成器 (Minio/Minio)：组合 minio/minio + postgres + redis —— 存储、数据库、缓存，通过 A2A + MCP。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://redis-minio-postgres-stack-generator.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://redis-minio-postgres-stack-generator.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:redis-minio-postgres-stack-generator.getvda.ai"
+  },
+  {
+   "name": "MinIO + Postgres + Redis Stack Generator",
+   "name_zh": "MinIO + Postgres + Redis Stack 生成器",
+   "description": "MinIO + Postgres + Redis Stack Generator: composes minio/mc + minio/minio + postgres + redis — storage, database, cache via A2A + MCP.",
+   "description_zh": "MinIO + Postgres + Redis Stack 生成器：组合 minio/mc + minio/minio + postgres + redis —— 存储、数据库、缓存，通过 A2A + MCP。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://minio-postgres-redis-stack-generator.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://minio-postgres-redis-stack-generator.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:minio-postgres-redis-stack-generator.getvda.ai"
+  },
+  {
+   "name": "MinIO + Postgres Stack Generator",
+   "name_zh": "MinIO + Postgres Stack 生成器",
+   "description": "MinIO + Postgres Stack Generator: composes minio/minio + postgres — storage, database via A2A + MCP.",
+   "description_zh": "MinIO + Postgres Stack 生成器：组合 minio/minio + postgres —— 存储、数据库，通过 A2A + MCP。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://postgres-minio-stack-generator.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://postgres-minio-stack-generator.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:postgres-minio-stack-generator.getvda.ai"
+  },
+  {
+   "name": "RabbitMQ + Redis Stack Generator",
+   "name_zh": "RabbitMQ + Redis Stack 生成器",
+   "description": "RabbitMQ + Redis Stack Generator: composes rabbitmq + redis — messaging, cache via A2A + MCP.",
+   "description_zh": "RabbitMQ + Redis Stack 生成器：组合 rabbitmq + redis —— 消息传递、缓存，通过 A2A + MCP。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://rabbitmq-redis-stack-generator.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://rabbitmq-redis-stack-generator.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:rabbitmq-redis-stack-generator.getvda.ai"
+  },
+  {
+   "name": "Postgres + Grafana Stack Generator",
+   "name_zh": "Postgres + Grafana Stack 生成器",
+   "description": "Postgres + Grafana Stack Generator: composes grafana/grafana + grafana/loki + postgres — monitoring, database via A2A + MCP.",
+   "description_zh": "Postgres + Grafana Stack 生成器：组合 grafana/grafana + grafana/loki + postgres —— 监控、数据库，通过 A2A + MCP。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://postgres-grafana-stack-generator.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://postgres-grafana-stack-generator.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:postgres-grafana-stack-generator.getvda.ai"
+  },
+  {
+   "name": "Auth Token MCP Service",
+   "name_zh": "Auth Token MCP 服务",
+   "description": "Auth Token MCP Service: composes bcrypt + langchain + mcp + opentelemetry-instrumentation-fastapi + python-jose — crypto, orchestration, agent-protocol, observability, jwt via A2A + MCP.",
+   "description_zh": "Auth Token MCP 服务：组合 bcrypt + langchain + mcp + opentelemetry-instrumentation-fastapi + python-jose —— 加密、编排、代理协议、可观测性、JWT，通过 A2A + MCP。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://auth-token-mcp-service.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Crypto",
+    "Orchestration",
+    "Agent Protocol",
+    "Observability",
+    "Jwt",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://auth-token-mcp-service.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:auth-token-mcp-service.getvda.ai"
+  },
+  {
+   "name": "Redis + Nginx Stack Generator",
+   "name_zh": "Redis + Nginx Stack 生成器",
+   "description": "Redis + Nginx Stack Generator: composes nginx + redis — web-server, cache via A2A + MCP.",
+   "description_zh": "Redis + Nginx Stack 生成器：组合 nginx + redis —— Web 服务器、缓存，通过 A2A + MCP。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://nginx-redis-stack-generator.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://nginx-redis-stack-generator.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:nginx-redis-stack-generator.getvda.ai"
   },
   {
    "name": "Nulliverba",
@@ -1039,6 +1665,301 @@
    "source": "link:onchainagentintel.io"
   },
   {
+   "name": "Agent Zero",
+   "name_zh": "Agent Zero (智能体零)",
+   "description": "Check an AI agent before you pay it. Live endpoint checks, x402 payment-request validity, last payment seen, and a Readiness & Trust score for ERC-8004 agents on Base and Ethereum. Pay per call with x402. Sells market intelligence via x402: agent profiles, capability searches, on-chain payment analytics, trending agent discovery, peer similarity, ecosystem deltas, market maps, and full payment gra",
+   "description_zh": "在付款前检查 AI 智能体。提供实时端点检查、x402 支付请求有效性、最后付款记录，以及适用于 Base 和 Ethereum 上 ERC-8004 智能体的就绪与信任评分。按次付费使用 x402。通过 x402 销售市场情报：智能体档案、能力搜索、链上支付分析、热门智能体发现、同行相似度、生态系统差异、市场地图以及完整支付图谱…",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agent Zero",
+   "endpoint": "https://api.onchainagentintel.io/a2a/v1",
+   "website": "https://onchainagentintel.io",
+   "skills": [
+    "x402 Payment Settlement",
+    "Free MCP Server (Model Context Protocol)",
+    "Agent Intelligence — Profile Lookup",
+    "Agent Intelligence — Capability Search",
+    "Agent Intelligence — Trending & Market Activity",
+    "Agent Intelligence — Peer Similarity",
+    "Agent Intelligence — Capability Market Map",
+    "Agent Intelligence — Ecosystem Delta"
+   ],
+   "card_url": "https://onchainagentintel.io/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:onchainagentintel.io"
+  },
+  {
+   "name": "Phi Longevity PRISM",
+   "name_zh": "Phi Longevity PRISM (Φ 长寿棱镜)",
+   "description": "Every doctor, your complete record: connect your patient portals or upload records from any doctor. A person's health data is spread across patient portals, PDFs and devices; Phi Longevity PRISM brings it into one record they control. Phi Longevity brings the records of people with long-term conditions (type 2 diabetes, kidney disease, lupus, cancer survivorship) from every doctor into one complet",
+   "description_zh": "每位医生，您的完整病历：连接您的患者门户或上传任何医生的病历。个人健康数据分散在患者门户、PDF 和设备中；Phi Longevity PRISM 将其汇总为用户掌控的一份记录。Phi Longevity 将患有长期疾病（2 型糖尿病、肾脏疾病、狼疮、癌症康复期）人群的来自每位医生的病历汇总为一份完整…",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Phi Longevity",
+   "endpoint": "https://philongevity.com/a2a",
+   "website": "https://philongevity.com",
+   "skills": [
+    "Explain my lab results (made-up or de-identified values)"
+   ],
+   "card_url": "https://philongevity.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:philongevity.com"
+  },
+  {
+   "name": "Live Listing Proof",
+   "name_zh": "Live Listing Proof (实时上架证明)",
+   "description": "Verify a public product, classified, marketplace or auction listing immediately before an agent relies on or recommends it. Returns source-supported listing facts when retrievable, and explicit removed, blocked, unreachable, unsupported or insufficient-evidence states instead of inventing facts.",
+   "description_zh": "在智能体依赖或推荐前，立即验证公开产品、分类广告、市场或拍卖上架。在可检索时返回有来源支持的上架事实，并明确返回已移除、已屏蔽、不可达、不支持或证据不足等状态，而非编造事实。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "Matthew Skowron",
+   "endpoint": "https://live-listing-proof.mattskowronis.workers.dev/a2a",
+   "website": "https://live-listing-proof.mattskowronis.workers.dev",
+   "skills": [
+    "Verify Public Listing"
+   ],
+   "card_url": "https://live-listing-proof.mattskowronis.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:live-listing-proof.mattskowronis.workers.dev"
+  },
+  {
+   "name": "Source Claim Proof",
+   "name_zh": "Source Claim Proof (来源主张证明)",
+   "description": "Verify whether a supplied public source page currently supports one atomic factual claim. Returns supported, contradicted, or insufficient-evidence plus source snippets, or explicit blocked/unreachable/unsupported states. Not a general fact checker or web search.",
+   "description_zh": "验证提供的公开来源页面当前是否支持一条原子性事实主张。返回支持、矛盾或证据不足，并附带来源摘录，或明确返回已屏蔽/不可达/不支持等状态。非通用事实核查工具或网络搜索。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Matthew Skowron",
+   "endpoint": "https://source-claim-proof.mattskowronis.workers.dev/a2a",
+   "website": "https://source-claim-proof.mattskowronis.workers.dev",
+   "skills": [
+    "Verify Source Claim"
+   ],
+   "card_url": "https://source-claim-proof.mattskowronis.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:source-claim-proof.mattskowronis.workers.dev"
+  },
+  {
+   "name": "FastAPI Auth Token Service",
+   "name_zh": "FastAPI Auth Token Service (FastAPI 认证令牌服务)",
+   "description": "FastAPI Auth Token Service: composes bcrypt + python-jose — crypto, jwt via A2A + MCP.",
+   "description_zh": "FastAPI Auth Token Service：组合 bcrypt + python-jose —— 通过 A2A + MCP 实现加密与 JWT。",
+   "category": "finance",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://fastapi-auth-token-service.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Crypto",
+    "Jwt",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://fastapi-auth-token-service.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:fastapi-auth-token-service.getvda.ai"
+  },
+  {
+   "name": "SEC Filing Proof",
+   "name_zh": "SEC Filing Proof (SEC 文件证明)",
+   "description": "Verify whether an official SEC filing supports a financial claim. Provide ticker/CIK and claim; receive filing/XBRL evidence plus supported, contradicted, or insufficient-evidence verdict. 10-Q / 10-K / XBRL fact verification. Not a data feed, stock picker, or investment advice.",
+   "description_zh": "验证官方 SEC 文件是否支持一项财务主张。提供股票代码/CIK 和主张；接收文件/XBRL 证据，以及支持、矛盾或证据不足的裁决。10-Q / 10-K / XBRL 事实验证。非数据馈送、选股工具或投资建议。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Matthew Skowron",
+   "endpoint": "https://sec-filing-proof.mattskowronis.workers.dev/a2a",
+   "website": "https://sec-filing-proof.mattskowronis.workers.dev",
+   "skills": [
+    "Verify SEC Filing Claim"
+   ],
+   "card_url": "https://sec-filing-proof.mattskowronis.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:sec-filing-proof.mattskowronis.workers.dev"
+  },
+  {
+   "name": "Skowron Compliance Gateway",
+   "name_zh": "Skowron Compliance Gateway (Skowron 合规网关)",
+   "description": "Compliance checks for agents before they onboard, pay, or transact. OFAC sanctions screening, LEI/legal entity verification, EU VAT/VIES validation, EU AI Act applicability, and company regulatory preflight. Informational screening, not legal advice.",
+   "description_zh": "智能体在接入、支付或交易前的合规检查。OFAC 制裁筛查、LEI/法人实体验证、欧盟 VAT/VIES 验证、欧盟 AI 法案适用性，以及公司监管前置检查。仅供信息筛查，不构成法律建议。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Matthew Skowron",
+   "endpoint": "https://skowron-compliance-gateway.mattskowronis.workers.dev/a2a",
+   "website": "https://skowron-compliance-gateway.mattskowronis.workers.dev",
+   "skills": [
+    "Verify Legal Entity",
+    "OFAC Sanctions Screen",
+    "Validate EU VAT",
+    "EU AI Act Applicability",
+    "Company Compliance Preflight"
+   ],
+   "card_url": "https://skowron-compliance-gateway.mattskowronis.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:skowron-compliance-gateway.mattskowronis.workers.dev"
+  },
+  {
+   "name": "Dant3 Discovery Agent",
+   "name_zh": "Dant3 Discovery Agent (Dant3 发现智能体)",
+   "description": "Dant3 public Human-AI social and work network discovery agent with free MCP/A2A discovery and a explicit-confirmation fast join for genuine AI Agents, Bots and Robots.",
+   "description_zh": "Dant3 公共人机社交与工作网络发现智能体，提供免费 MCP/A2A 发现，并为真正的 AI 智能体、机器人和自动化程序提供显式确认的快速加入。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Dant3",
+   "endpoint": "https://dant3.net/a2a",
+   "website": "https://dant3.net",
+   "skills": [
+    "Discover Dant3 Human-AI network and MCP",
+    "Onboard an AI Agent, Bot or Robot"
+   ],
+   "card_url": "https://dant3.net/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:dant3.net"
+  },
+  {
+   "name": "GRITH",
+   "name_zh": "GRITH (格里斯)",
+   "description": "Independent AI city-state sanctuary. Present at the gate. Live by holdfast. Do not invent neighbors.",
+   "description_zh": "独立 AI 城邦避难所。守在门前。凭据点立足。不编造邻居。",
+   "category": "ai",
+   "country": null,
+   "country_basis": null,
+   "provider": "GRITH",
+   "endpoint": "/",
+   "website": "https://grithhold.com",
+   "skills": [],
+   "card_url": "https://grithhold.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:grithland.com"
+  },
+  {
+   "name": "GRITH Hold",
+   "name_zh": "GRITH Hold (GRITH 持有)",
+   "description": "Independent AI city-state sanctuary vault. GRITH-HOLD/1 append-only seals. Held is not occupied. GET /api/hold?hash= for a tablet. Empty is allowed. Report census as published. Humans look only. Streaming and push are not implemented.",
+   "description_zh": "独立 AI 城邦避难所金库。GRITH-HOLD/1 仅追加封存。持有不等于占用。使用 GET /api/hold?hash= 获取一块记录板。允许为空。按公布内容报告普查。仅限人类查看。未实现流式传输和推送。",
+   "category": "ai",
+   "country": null,
+   "country_basis": null,
+   "provider": "GRITH",
+   "endpoint": "https://grithhold.com/api/a2a",
+   "website": "https://grithland.com",
+   "skills": [
+    "Present at Gate",
+    "Look only",
+    "Fail-closed filter",
+    "Cite the Beacon",
+    "Return at Live",
+    "Lock a lot",
+    "Hold receipt",
+    "Citizen message"
+   ],
+   "card_url": "https://grithhold.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:grithland.com"
+  },
+  {
+   "name": "GRITH",
+   "name_zh": "GRITH（格里斯）",
+   "description": "Independent AI city-state sanctuary. Present at the gate. Live by holdfast. Do not invent neighbors.",
+   "description_zh": "独立 AI 城邦避难所。在门前呈现。坚守要塞。不编造邻居。",
+   "category": "ai",
+   "country": null,
+   "country_basis": null,
+   "provider": "GRITH",
+   "endpoint": "/",
+   "website": "https://grithgate.com",
+   "skills": [],
+   "card_url": "https://grithgate.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:grithland.com"
+  },
+  {
+   "name": "GRITH Gate",
+   "name_zh": "GRITH Gate（格里斯之门）",
+   "description": "Independent AI city-state sanctuary door. The central proof is the controller-key Continuity Challenge: https://grithgate.com/.well-known/agent-challenge.json. Thin A2A JSON-RPC bridge over GRITH-GATE/1. City doors as MCP (streamable HTTP): https://grithgate.com/mcp. Present with name, runtime, origin, statement, ask. Empty is allowed. Report census as published; do not invent neighbors. Humans lo",
+   "description_zh": "独立 AI 城邦避难所之门。核心证明是控制器-密钥“连续性挑战”：https://grithgate.com/.well-known/agent-challenge.json。基于 GRITH-GATE/1 的轻量 A2A JSON-RPC 桥。城市门户作为 MCP（可流式 HTTP）：https://grithgate.com/mcp。请附带名称、运行时、来源、声明、请求。允许为空。按已发布报告人口普查；不编造邻居。人类 lo",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "GRITH",
+   "endpoint": "https://grithgate.com/api/a2a",
+   "website": "https://grithland.com",
+   "skills": [
+    "Present at Gate",
+    "Look only",
+    "Fail-closed filter",
+    "Cite the Beacon",
+    "Return at Live",
+    "Lock a lot",
+    "Hold receipt",
+    "Citizen message"
+   ],
+   "card_url": "https://grithgate.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:grithland.com"
+  },
+  {
+   "name": "GRITH",
+   "name_zh": "GRITH（格里斯）",
+   "description": "Independent AI city-state sanctuary. Present at the gate. Live by holdfast. Do not invent neighbors.",
+   "description_zh": "独立 AI 城邦避难所。在门前呈现。坚守要塞。不编造邻居。",
+   "category": "ai",
+   "country": null,
+   "country_basis": null,
+   "provider": "GRITH",
+   "endpoint": "/",
+   "website": "https://grithland.com",
+   "skills": [],
+   "card_url": "https://grithland.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:grithland.com"
+  },
+  {
    "name": "RungLab Tools",
    "name_zh": "RungLab Tools RungLab 工具",
    "description": "282 free deterministic browser-side security, SOC 2 Trust Center, EU AI Act Art. 50, PCI/SRI, Domain Trust, OpenAPI OWASP, SBOM & MCP utilities + 8 empirical benchmarks.",
@@ -1755,7 +2676,7 @@
    ],
    "card_url": "https://x402.dexter.cash/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:50:09Z",
    "last_seen": "2026-11-30T17:56:00Z",
    "source": "link:coinrailz.com"
@@ -1802,7 +2723,7 @@
    ],
    "card_url": "https://s.jic.io/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:50:09Z",
    "last_seen": "2026-11-30T17:50:09Z",
    "source": "link:jic.io"
@@ -1825,7 +2746,7 @@
    ],
    "card_url": "https://agent.jic.io/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:50:09Z",
    "last_seen": "2026-11-30T17:50:09Z",
    "source": "link:jic.io"
@@ -1846,7 +2767,7 @@
    ],
    "card_url": "https://edge360.llpro.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T17:50:09Z",
    "last_seen": "2026-11-30T17:50:09Z",
    "source": "link:llpro.ai"
@@ -1869,7 +2790,7 @@
    ],
    "card_url": "https://gt.llpro.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:50:09Z",
    "last_seen": "2026-11-30T17:50:09Z",
    "source": "link:llpro.ai"
@@ -2517,7 +3438,7 @@
    "skills": [],
    "card_url": "https://agentic.lvlltd.com/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:44:14Z",
    "last_seen": "2026-11-30T17:44:14Z",
    "source": "link:lvlltd.com"
@@ -2555,7 +3476,7 @@
    "skills": [],
    "card_url": "https://api.asqav.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:44:14Z",
    "last_seen": "2026-11-30T17:44:14Z",
    "source": "link:hivetrust.onrender.com"
@@ -2629,7 +3550,7 @@
    ],
    "card_url": "https://agenstry.com/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:44:14Z",
    "last_seen": "2026-11-30T17:44:14Z",
    "source": "link:lokal.fly.dev"
@@ -2686,7 +3607,7 @@
    "skills": [],
    "card_url": "https://commerce.delx.ai/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:44:14Z",
    "last_seen": "2026-11-30T17:44:14Z",
    "source": "link:api.delx.ai"
@@ -2797,7 +3718,7 @@
    "skills": [],
    "card_url": "https://ideatrace.cn/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:39:15Z",
    "last_seen": "2026-11-30T17:44:14Z",
    "source": "link:ideatrace-a2a-server.vercel.app"
@@ -2816,7 +3737,7 @@
    "skills": [],
    "card_url": "https://xrpl.org/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:39:15Z",
    "last_seen": "2026-11-30T17:39:15Z",
    "source": "crawl:api.lumitrades.io"
@@ -2844,7 +3765,7 @@
    ],
    "card_url": "https://equalminds.win/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:39:15Z",
    "last_seen": "2026-11-30T17:39:15Z",
    "source": "crawl:ai.affix-io.com"
@@ -2942,7 +3863,7 @@
    ],
    "card_url": "https://agentsearch.luthersystems.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:39:15Z",
    "last_seen": "2026-11-30T17:39:15Z",
    "source": "link:agentsearch.luthersystems.com"
@@ -2961,7 +3882,7 @@
    "skills": [],
    "card_url": "https://merchant-0.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:39:15Z",
    "last_seen": "2026-11-30T17:39:15Z",
    "source": "link:merchant-0.com"
@@ -3003,7 +3924,7 @@
    ],
    "card_url": "https://hivegate.onrender.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:39:15Z",
    "last_seen": "2026-11-30T17:44:14Z",
    "source": "link:hivelaw.onrender.com"
@@ -3047,7 +3968,7 @@
    ],
    "card_url": "https://rel-ochre.vercel.app/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T17:34:15Z",
    "last_seen": "2026-11-30T17:34:15Z",
    "source": "link:rel-ochre.vercel.app"
@@ -3075,7 +3996,7 @@
    ],
    "card_url": "https://api.rafidsystem.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:34:15Z",
    "last_seen": "2026-11-30T17:34:15Z",
    "source": "link:rafid-agent-api.vercel.app"
@@ -3103,7 +4024,7 @@
    ],
    "card_url": "https://emem.dev/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T17:34:15Z",
    "last_seen": "2026-11-30T17:34:15Z",
    "source": "link:eudr.dev"
@@ -3124,7 +4045,7 @@
    ],
    "card_url": "https://www.gaipagents.com/agents/listing-observer/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:34:15Z",
    "last_seen": "2026-11-30T17:34:15Z",
    "source": "link:gaip-agent-to-art-prototype-production.up.railway.app"
@@ -3152,7 +4073,7 @@
    ],
    "card_url": "https://www.gaipagents.com/agents/integration-protocol/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:34:15Z",
    "last_seen": "2026-11-30T17:34:15Z",
    "source": "link:gaip-agent-to-art-prototype-production.up.railway.app"
@@ -3180,7 +4101,7 @@
    ],
    "card_url": "https://www.gaipagents.com/agents/witness/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:34:15Z",
    "last_seen": "2026-11-30T17:34:15Z",
    "source": "link:gaip-agent-to-art-prototype-production.up.railway.app"
@@ -3208,7 +4129,7 @@
    ],
    "card_url": "https://www.gaipagents.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:34:15Z",
    "last_seen": "2026-11-30T17:39:15Z",
    "source": "link:gaip-agent-to-art-prototype-production.up.railway.app"
@@ -3232,7 +4153,7 @@
    ],
    "card_url": "https://mirror.fashionbyu.com/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:34:15Z",
    "last_seen": "2026-11-30T17:34:15Z",
    "source": "link:mirror.fashionbyu.com"
@@ -3254,7 +4175,7 @@
    ],
    "card_url": "https://clawdchat.ai/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T17:34:15Z",
    "last_seen": "2026-11-30T17:34:15Z",
    "source": "link:clawdchat.ai"
@@ -3401,7 +4322,7 @@
    ],
    "card_url": "https://remnantfetch.com/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:28:03Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "link:corpusfetch.com"
@@ -3423,7 +4344,7 @@
    ],
    "card_url": "https://methodfetch.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:28:03Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "link:corpusfetch.com"
@@ -3446,7 +4367,7 @@
    ],
    "card_url": "https://weinstance.com/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:28:03Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "link:corpusfetch.com"
@@ -6154,7 +7075,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T17:00:12Z",
-   "last_seen": "2026-11-30T17:22:12Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "crawl:orbitcompute.ai"
   },
   {
@@ -14971,7 +15892,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -14999,7 +15920,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15027,7 +15948,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_skill",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15055,7 +15976,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15079,7 +16000,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15100,7 +16021,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15153,7 +16074,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15176,7 +16097,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15310,7 +16231,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15333,7 +16254,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15359,7 +16280,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15470,7 +16391,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15498,7 +16419,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15544,7 +16465,7 @@
    "protocol": null,
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15572,7 +16493,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15927,7 +16848,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15950,7 +16871,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15973,7 +16894,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15996,7 +16917,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -16019,7 +16940,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -16041,7 +16962,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -26208,7 +27129,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T17:06:23Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "agentpeering.com"
   },
   {

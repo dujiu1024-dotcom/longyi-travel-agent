@@ -4,8 +4,36 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 112,
+ "count": 114,
  "cards": [
+  {
+   "name": "Emboss",
+   "name_zh": "Emboss（压印）",
+   "description": "Emboss turns any PDF form into a fillable one, fills it from data or supporting documents, reads a filled form back, and faxes the result to a US, Canadian or Mexican fax number. It can make a flat PDF fillable, complete a form from data, fill a PDF form from data or from supporting context documents, batch fill forms from a spreadsheet, one row per output file, and send a finished PDF by fax and ",
+   "description_zh": "Emboss 可将任何 PDF 表单转换为可填写表单，从数据或支持文档中填写，读取已填写的表单，并将结果传真至美国、加拿大或墨西哥的传真号码。它可以使平面 PDF 可填写，从数据完成表单，从数据或支持上下文文档填写 PDF 表单，从电子表格批量填写表单（每行一个输出文件），并通过传真发送完成的 PDF 和 ",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Emboss",
+   "endpoint": "https://api.getemboss.ai/a2a",
+   "website": "https://getemboss.ai",
+   "skills": [
+    "Make a PDF fillable",
+    "Fill a form from data",
+    "Fill a form from context documents",
+    "Prepare a form from documents",
+    "Batch fill forms from a spreadsheet",
+    "Read a batch fill's rows, a page at a time",
+    "Suggest a column-to-field mapping",
+    "Find previously processed forms"
+   ],
+   "card_url": "https://api.getemboss.ai/.well-known/agent.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:api.getemboss.ai"
+  },
   {
    "name": "Tellumen Data Management Agent",
    "name_zh": "Tellumen数据管理代理",
@@ -103,6 +131,27 @@
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:a2a.renoolab.fr"
+  },
+  {
+   "name": "Phi Longevity PRISM",
+   "name_zh": "Phi Longevity PRISM (Φ 长寿棱镜)",
+   "description": "Every doctor, your complete record: connect your patient portals or upload records from any doctor. A person's health data is spread across patient portals, PDFs and devices; Phi Longevity PRISM brings it into one record they control. Phi Longevity brings the records of people with long-term conditions (type 2 diabetes, kidney disease, lupus, cancer survivorship) from every doctor into one complet",
+   "description_zh": "每位医生，您的完整病历：连接您的患者门户或上传任何医生的病历。个人健康数据分散在患者门户、PDF 和设备中；Phi Longevity PRISM 将其汇总为用户掌控的一份记录。Phi Longevity 将患有长期疾病（2 型糖尿病、肾脏疾病、狼疮、癌症康复期）人群的来自每位医生的病历汇总为一份完整…",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Phi Longevity",
+   "endpoint": "https://philongevity.com/a2a",
+   "website": "https://philongevity.com",
+   "skills": [
+    "Explain my lab results (made-up or de-identified values)"
+   ],
+   "card_url": "https://philongevity.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:philongevity.com"
   },
   {
    "name": "Perkoon — Agent Data Layer",
@@ -251,7 +300,7 @@
    ],
    "card_url": "https://agentsearch.luthersystems.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:39:15Z",
    "last_seen": "2026-11-30T17:39:15Z",
    "source": "link:agentsearch.luthersystems.com"
@@ -270,7 +319,7 @@
    "skills": [],
    "card_url": "https://merchant-0.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:39:15Z",
    "last_seen": "2026-11-30T17:39:15Z",
    "source": "link:merchant-0.com"
@@ -1294,7 +1343,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_skill",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {

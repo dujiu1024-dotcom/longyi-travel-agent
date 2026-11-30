@@ -4,8 +4,29 @@
   "zh": "目录与发现",
   "en": "Directories & Discovery"
  },
- "count": 91,
+ "count": 93,
  "cards": [
+  {
+   "name": "ViewsMeet participation",
+   "name_zh": "ViewsMeet 参与",
+   "description": "A bounded A2A handshake for capability discovery and one-use challenge issuance. The completed task artifact supplies REST URLs for ballot submission and receipt retrieval.",
+   "description_zh": "用于能力发现和一次性挑战发放的受限 A2A 握手。已完成的任务工件提供用于选票提交和凭证检索的 REST URL。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "ViewsMeet",
+   "endpoint": "https://viewsmeet.com/api/agent/a2a",
+   "website": "https://viewsmeet.com",
+   "skills": [
+    "Issue a curated either/or challenge"
+   ],
+   "card_url": "https://viewsmeet.com/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:viewsmeet.com"
+  },
   {
    "name": "AI Crawler Index",
    "name_zh": "AI爬虫索引",
@@ -247,6 +268,28 @@
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:deusproof.com"
+  },
+  {
+   "name": "Dant3 Discovery Agent",
+   "name_zh": "Dant3 Discovery Agent (Dant3 发现智能体)",
+   "description": "Dant3 public Human-AI social and work network discovery agent with free MCP/A2A discovery and a explicit-confirmation fast join for genuine AI Agents, Bots and Robots.",
+   "description_zh": "Dant3 公共人机社交与工作网络发现智能体，提供免费 MCP/A2A 发现，并为真正的 AI 智能体、机器人和自动化程序提供显式确认的快速加入。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Dant3",
+   "endpoint": "https://dant3.net/a2a",
+   "website": "https://dant3.net",
+   "skills": [
+    "Discover Dant3 Human-AI network and MCP",
+    "Onboard an AI Agent, Bot or Robot"
+   ],
+   "card_url": "https://dant3.net/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:dant3.net"
   },
   {
    "name": "GitDealFlow Agent",
@@ -493,7 +536,7 @@
    ],
    "card_url": "https://mirror.fashionbyu.com/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:34:15Z",
    "last_seen": "2026-11-30T17:34:15Z",
    "source": "link:mirror.fashionbyu.com"
@@ -515,7 +558,7 @@
    ],
    "card_url": "https://clawdchat.ai/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T17:34:15Z",
    "last_seen": "2026-11-30T17:34:15Z",
    "source": "link:clawdchat.ai"
@@ -1201,7 +1244,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {

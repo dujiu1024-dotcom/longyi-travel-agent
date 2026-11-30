@@ -4,8 +4,36 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 186,
+ "count": 188,
  "cards": [
+  {
+   "name": "HumanMirror Discovery Agent",
+   "name_zh": "HumanMirror 发现代理",
+   "description": "HumanMirror is an independent agent control plane for autonomous systems: capability routing, pre-execution safety, agent action guardrails, fleet policy, machine payments and machine-readable execution evidence. When the action is already known, use Action Verdict at 0.001 USDC on Base for a direct ALLOW / REVIEW / BLOCK decision before execution. When the exact capability is unknown, use Machine",
+   "description_zh": "HumanMirror 是面向自主系统的独立代理控制平面：能力路由、执行前安全、代理动作护栏、舰队策略、机器支付和机器可读的执行证据。当动作已知时，使用 Base 上 0.001 USDC 的 Action Verdict，在执行前直接做出 ALLOW / REVIEW / BLOCK 决策。当确切能力未知时，使用 Machine",
+   "category": "payments",
+   "country": "FR",
+   "country_basis": "domain",
+   "provider": "HumanMirror",
+   "endpoint": "https://humanmirror.fr/api/a2a/",
+   "website": "https://humanmirror.fr",
+   "skills": [
+    "Universal Authorization Envelope — protocol-neutral action authorization",
+    "Execution Receipt — machine-readable execution evidence",
+    "Safe Preflight — pre-execution agent action guard",
+    "Purchase Firewall — portable signed action authorization",
+    "HumanMirror One — unified intent router",
+    "Machine Resolve — smallest paid HumanMirror entrypoint",
+    "Action Verdict — 0.001 USDC pre-execution decision",
+    "Pay for a verified HumanMirror result with x402"
+   ],
+   "card_url": "https://humanmirror.fr/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:humanmirror.fr"
+  },
   {
    "name": "2s",
    "name_zh": "2s",
@@ -94,6 +122,34 @@
    ],
    "card_url": "https://onchainagentintel.io/.well-known/agent.json",
    "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:onchainagentintel.io"
+  },
+  {
+   "name": "Agent Zero",
+   "name_zh": "Agent Zero (智能体零)",
+   "description": "Check an AI agent before you pay it. Live endpoint checks, x402 payment-request validity, last payment seen, and a Readiness & Trust score for ERC-8004 agents on Base and Ethereum. Pay per call with x402. Sells market intelligence via x402: agent profiles, capability searches, on-chain payment analytics, trending agent discovery, peer similarity, ecosystem deltas, market maps, and full payment gra",
+   "description_zh": "在付款前检查 AI 智能体。提供实时端点检查、x402 支付请求有效性、最后付款记录，以及适用于 Base 和 Ethereum 上 ERC-8004 智能体的就绪与信任评分。按次付费使用 x402。通过 x402 销售市场情报：智能体档案、能力搜索、链上支付分析、热门智能体发现、同行相似度、生态系统差异、市场地图以及完整支付图谱…",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agent Zero",
+   "endpoint": "https://api.onchainagentintel.io/a2a/v1",
+   "website": "https://onchainagentintel.io",
+   "skills": [
+    "x402 Payment Settlement",
+    "Free MCP Server (Model Context Protocol)",
+    "Agent Intelligence — Profile Lookup",
+    "Agent Intelligence — Capability Search",
+    "Agent Intelligence — Trending & Market Activity",
+    "Agent Intelligence — Peer Similarity",
+    "Agent Intelligence — Capability Market Map",
+    "Agent Intelligence — Ecosystem Delta"
+   ],
+   "card_url": "https://onchainagentintel.io/.well-known/agent-card.json",
+   "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
@@ -218,7 +274,7 @@
    ],
    "card_url": "https://x402.dexter.cash/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:50:09Z",
    "last_seen": "2026-11-30T17:56:00Z",
    "source": "link:coinrailz.com"
@@ -241,7 +297,7 @@
    ],
    "card_url": "https://agent.jic.io/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:50:09Z",
    "last_seen": "2026-11-30T17:50:09Z",
    "source": "link:jic.io"
@@ -338,7 +394,7 @@
    ],
    "card_url": "https://agenstry.com/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:44:14Z",
    "last_seen": "2026-11-30T17:44:14Z",
    "source": "link:lokal.fly.dev"
@@ -357,7 +413,7 @@
    "skills": [],
    "card_url": "https://commerce.delx.ai/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:44:14Z",
    "last_seen": "2026-11-30T17:44:14Z",
    "source": "link:api.delx.ai"
@@ -2639,7 +2695,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2667,7 +2723,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2695,7 +2751,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2719,7 +2775,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2747,7 +2803,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2770,7 +2826,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2821,7 +2877,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2847,7 +2903,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2871,7 +2927,7 @@
    "protocol": null,
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2896,7 +2952,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {

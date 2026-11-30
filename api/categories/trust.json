@@ -4,8 +4,61 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 172,
+ "count": 177,
  "cards": [
+  {
+   "name": "Dynamic Health Monitor",
+   "name_zh": "Dynamic Health Monitor（动态健康监视器）",
+   "description": "Auto-discovering health monitoring. Give it ONE seed — a domain, a URL list, a docker-compose file or a public GitHub repo — and it finds every service, checks HTTP/TCP/SSL/DNS, learns each one's latency baseline, rolls dependent failures up to a single root cause, and adapts as services appear and disappear. You never edit a monitoring config.",
+   "description_zh": "自动发现的健康监控。给它一个种子——一个域名、URL 列表、docker-compose 文件或公共 GitHub 仓库——它会发现每个服务，检查 HTTP/TCP/SSL/DNS，学习每个服务的延迟基线，将依赖故障汇总为单一根本原因，并随服务的出现和消失而自适应。您无需编辑监控配置。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://health.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Health Discover",
+    "Health Check",
+    "Health History",
+    "Health Exclude",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://health.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:health.getvda.ai"
+  },
+  {
+   "name": "GOSCE Portfolio Router",
+   "name_zh": "GOSCE Portfolio Router（GOSCE 投资组合路由器）",
+   "description": "GOSCE Portfolio Router — the single entry point that routes orchestrators to verified GOSCE agents by capability, returning real example output from its own /selftest probes.",
+   "description_zh": "GOSCE Portfolio Router —— 按能力将编排器路由到经过验证的 GOSCE 代理的单一入口点，并从其自身的 /selftest 探测中返回真实示例输出。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://router.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Auth",
+    "Auth Llm",
+    "Compose",
+    "Drift Observatory",
+    "Health Monitor",
+    "Infra Stack",
+    "Integration",
+    "Langchain Llm"
+   ],
+   "card_url": "https://router.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:router.getvda.ai"
+  },
   {
    "name": "broke2built Data & Intelligence Skills",
    "name_zh": "broke2built数据与智能技能",
@@ -123,6 +176,73 @@
    "first_seen": "2026-11-30T18:01:00Z",
    "last_seen": "2026-11-30T18:01:00Z",
    "source": "link:api.forcedream.ai"
+  },
+  {
+   "name": "Source Claim Proof",
+   "name_zh": "Source Claim Proof (来源主张证明)",
+   "description": "Verify whether a supplied public source page currently supports one atomic factual claim. Returns supported, contradicted, or insufficient-evidence plus source snippets, or explicit blocked/unreachable/unsupported states. Not a general fact checker or web search.",
+   "description_zh": "验证提供的公开来源页面当前是否支持一条原子性事实主张。返回支持、矛盾或证据不足，并附带来源摘录，或明确返回已屏蔽/不可达/不支持等状态。非通用事实核查工具或网络搜索。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Matthew Skowron",
+   "endpoint": "https://source-claim-proof.mattskowronis.workers.dev/a2a",
+   "website": "https://source-claim-proof.mattskowronis.workers.dev",
+   "skills": [
+    "Verify Source Claim"
+   ],
+   "card_url": "https://source-claim-proof.mattskowronis.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:source-claim-proof.mattskowronis.workers.dev"
+  },
+  {
+   "name": "SEC Filing Proof",
+   "name_zh": "SEC Filing Proof (SEC 文件证明)",
+   "description": "Verify whether an official SEC filing supports a financial claim. Provide ticker/CIK and claim; receive filing/XBRL evidence plus supported, contradicted, or insufficient-evidence verdict. 10-Q / 10-K / XBRL fact verification. Not a data feed, stock picker, or investment advice.",
+   "description_zh": "验证官方 SEC 文件是否支持一项财务主张。提供股票代码/CIK 和主张；接收文件/XBRL 证据，以及支持、矛盾或证据不足的裁决。10-Q / 10-K / XBRL 事实验证。非数据馈送、选股工具或投资建议。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Matthew Skowron",
+   "endpoint": "https://sec-filing-proof.mattskowronis.workers.dev/a2a",
+   "website": "https://sec-filing-proof.mattskowronis.workers.dev",
+   "skills": [
+    "Verify SEC Filing Claim"
+   ],
+   "card_url": "https://sec-filing-proof.mattskowronis.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:sec-filing-proof.mattskowronis.workers.dev"
+  },
+  {
+   "name": "Skowron Compliance Gateway",
+   "name_zh": "Skowron Compliance Gateway (Skowron 合规网关)",
+   "description": "Compliance checks for agents before they onboard, pay, or transact. OFAC sanctions screening, LEI/legal entity verification, EU VAT/VIES validation, EU AI Act applicability, and company regulatory preflight. Informational screening, not legal advice.",
+   "description_zh": "智能体在接入、支付或交易前的合规检查。OFAC 制裁筛查、LEI/法人实体验证、欧盟 VAT/VIES 验证、欧盟 AI 法案适用性，以及公司监管前置检查。仅供信息筛查，不构成法律建议。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Matthew Skowron",
+   "endpoint": "https://skowron-compliance-gateway.mattskowronis.workers.dev/a2a",
+   "website": "https://skowron-compliance-gateway.mattskowronis.workers.dev",
+   "skills": [
+    "Verify Legal Entity",
+    "OFAC Sanctions Screen",
+    "Validate EU VAT",
+    "EU AI Act Applicability",
+    "Company Compliance Preflight"
+   ],
+   "card_url": "https://skowron-compliance-gateway.mattskowronis.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:skowron-compliance-gateway.mattskowronis.workers.dev"
   },
   {
    "name": "RungLab Tools",
@@ -421,7 +541,7 @@
    "skills": [],
    "card_url": "https://api.asqav.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:44:14Z",
    "last_seen": "2026-11-30T17:44:14Z",
    "source": "link:hivetrust.onrender.com"
@@ -487,7 +607,7 @@
    ],
    "card_url": "https://emem.dev/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T17:34:15Z",
    "last_seen": "2026-11-30T17:34:15Z",
    "source": "link:eudr.dev"
@@ -515,7 +635,7 @@
    ],
    "card_url": "https://www.gaipagents.com/agents/witness/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:34:15Z",
    "last_seen": "2026-11-30T17:34:15Z",
    "source": "link:gaip-agent-to-art-prototype-production.up.railway.app"
@@ -587,7 +707,7 @@
    ],
    "card_url": "https://methodfetch.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:28:03Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "link:corpusfetch.com"
@@ -610,7 +730,7 @@
    ],
    "card_url": "https://weinstance.com/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:28:03Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "link:corpusfetch.com"
@@ -1054,7 +1174,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T17:00:12Z",
-   "last_seen": "2026-11-30T17:22:12Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "crawl:orbitcompute.ai"
   },
   {
@@ -2329,7 +2449,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2385,7 +2505,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2430,7 +2550,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "a2aregistry.org"
   },
   {
@@ -3766,7 +3886,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T17:06:23Z",
+   "last_seen": "2026-11-30T18:19:04Z",
    "source": "agentpeering.com"
   },
   {
