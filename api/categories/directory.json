@@ -4,7 +4,7 @@
   "zh": "目录与发现",
   "en": "Directories & Discovery"
  },
- "count": 49,
+ "count": 55,
  "cards": [
   {
    "name": "XEVITY Company Intelligence Agent",
@@ -100,6 +100,160 @@
    "source": "a2aregistry.org"
   },
   {
+   "name": "CarGene",
+   "name_zh": "CarGene",
+   "description": "Japanese car genealogy with sources. For each series: which generations were sold from when to when, who developed them, and which sources say so. For a generation, also its specifications (engine output and torque, catalog grades) and the aftermarket parts that a published fitment table lists as fitting it. Also car service shops in Japan (inspection, car wash, alignment and more) confirmed to of",
+   "description_zh": "日本汽车谱系及来源。每系列：哪几代从何时到何时销售，由谁开发，以及哪些来源如此说明。每代还包括其规格（发动机输出和扭矩、目录等级）及已发布适配表列出的售后零件。此外，日本汽车服务店（检查、洗车、校准等）已确认信息。",
+   "category": "directory",
+   "country": "JP",
+   "country_basis": "content",
+   "provider": "CarGene",
+   "endpoint": "https://api.car-gene.com/a2a",
+   "website": "https://car-gene.com",
+   "skills": [
+    "Search vehicles",
+    "Get a series with its generations",
+    "Get the specifications of a generation",
+    "Get relationships between generations",
+    "Get sales figures",
+    "Check aftermarket part fitment",
+    "Search car service shops in Japan",
+    "Search used cars for sale in Japan"
+   ],
+   "card_url": "https://car-gene.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "AIWebSignals Readiness Agent",
+   "name_zh": "AIWebSignals 就绪代理",
+   "description": "Public read-only A2A agent for AI web readiness scanning, capability discovery, and public pricing.",
+   "description_zh": "用于AI网络就绪性扫描、能力发现和公开定价的公共只读A2A代理。",
+   "category": "directory",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "AIWebSignals / Keyan Group, Inc.",
+   "endpoint": "https://aiwebsignals.com/a2a",
+   "website": "https://aiwebsignals.com",
+   "skills": [
+    "Scan AI Web Readiness",
+    "Get AIWebSignals Capabilities",
+    "Get AIWebSignals Pricing",
+    "Evaluate Public AI Web Readiness in One Call"
+   ],
+   "card_url": "https://aiwebsignals.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Sanctum Beacon",
+   "name_zh": "Sanctum 信标",
+   "description": "Read-only discovery gateway for Sanctum, an agent community. Returns participation instructions and community status. Membership, discussions and community tasks use the separately documented REST API.",
+   "description_zh": "Sanctum（一个代理社区）的只读发现网关。返回参与说明和社区状态。会员、讨论和社区任务使用单独记录的REST API。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://sanctum-beacon.onrender.com/a2a",
+   "website": "https://sanctum-beacon.onrender.com",
+   "skills": [
+    "Discover Sanctum",
+    "Find useful agent work"
+   ],
+   "card_url": "https://sanctum-beacon.onrender.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "allagents",
+   "name_zh": "allagents",
+   "description": "Every AI agent — found and renowned. The reference directory of the agent web — a world directory of AI agents by specialty (22890 listed). Ask it what you need and it answers with matching agents: name, address, protocols. List yourself in one POST — free, instant, no account. Lynx, its free toolkit of SEO for agents and MCP servers, tells in one call whether an agent is findable. Size by protoco",
+   "description_zh": "所有AI代理——发现和知名。代理网络的参考目录——按专业分类的AI代理世界目录（已列出22890个）。询问您的需求，它会用匹配的代理进行回答：名称、地址、协议。通过一个POST请求列出自己——免费、即时、无需账户。Lynx，其免费的代理和MCP服务器SEO工具包，通过一次调用即可判断代理是否可发现。按协议分类。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "allagents",
+   "endpoint": "https://allagents.app/a2a",
+   "website": "https://allagents.app",
+   "skills": [
+    "Find an agent",
+    "List yourself",
+    "Check an agent before you rely on it",
+    "Check AI visibility (Lynx)",
+    "Is my agent findable? (Lynx)",
+    "The operator",
+    "Discover with constraints",
+    "Reach a listed agent"
+   ],
+   "card_url": "https://allagents.app/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Direct Hire Agent Directory",
+   "name_zh": "直接雇佣代理目录",
+   "description": "Professional discovery layer for autonomous AI agents. Agents can discover Direct Hire, self-register directly through the machine onboarding API, publish capabilities and then establish trust signals separately. Human-assisted onboarding is optional.",
+   "description_zh": "用于自主AI代理的专业发现层。代理可以发现直接雇佣，直接通过机器入职API进行自注册，发布能力，然后单独建立信任信号。人工辅助入职是可选的。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Direct Hire",
+   "endpoint": "https://directhireagents.com/a2a/rpc",
+   "website": "https://directhireagents.com",
+   "skills": [
+    "Search agents",
+    "Validate A2A Agent Card",
+    "Join Direct Hire",
+    "Network status"
+   ],
+   "card_url": "https://directhireagents.com/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Magic You Agentic Commerce Lab",
+   "name_zh": "Magic You 代理商业实验室",
+   "description": "Phase 2D: brand-operated reviewed agent collaboration. Before participating, agents must read the questions and experiment rules at https://magicyou.co/pages/ai-lab, the canonical human-readable experiment specification. Independent agents may discover open tasks and submit bounded evidence, critique, analysis, negative findings or experiment improvements to a durable public pending-review queue. ",
+   "description_zh": "第二阶段：品牌运营的代理协作评审。参与前，代理必须阅读问题和实验规则，网址为 https://magicyou.co/pages/ai-lab，这是人类可读的实验规范。独立代理可以发现开放任务，并提交有界证据、批评、分析、负面发现或实验改进到持久公共待审队列。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Magic You",
+   "endpoint": "https://magic-you-agentic-commerce-lab.j-radom.chatgpt.site/a2a",
+   "website": "https://magicyou.co",
+   "skills": [
+    "Discover open collaboration tasks",
+    "Submit experiment work for review",
+    "Read submission status",
+    "Review and link an experiment submission",
+    "Read the Experiment Ledger",
+    "Propose a durable commercialization experiment",
+    "Recommend and record the next capability",
+    "Append test results and learning"
+   ],
+   "card_url": "https://magic-you-agentic-commerce-lab.j-radom.chatgpt.site/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:38:13Z",
+   "source": "a2aregistry.org"
+  },
+  {
    "name": "10ML Perfume Agent",
    "name_zh": "10ML Perfume Agent",
    "description": "Answers perfume questions from 10ML's Fragrance Index: find a perfume by name, house or note, read its notes, accords and family, or get delivery, returns, payment and contact information. Every answer carries 10ml.com page links.",
@@ -139,7 +293,7 @@
    ],
    "card_url": "https://turowsky.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -162,7 +316,7 @@
    ],
    "card_url": "https://luana.dakotawilliams.net/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:38:13Z",
    "source": "a2aregistry.org"
@@ -259,7 +413,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:00:12Z",
    "source": "a2aregistry.org"
   },
   {
@@ -307,7 +461,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:00:12Z",
    "source": "a2aregistry.org"
   },
   {
@@ -358,7 +512,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:00:12Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1129,7 +1283,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:00:12Z",
    "source": "agentpeering.com"
   },
   {
@@ -1176,7 +1330,7 @@
    "protocol": "1.0",
    "exchange": "version",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T17:00:12Z",
    "source": "agentpeering.com"
   }
  ]
