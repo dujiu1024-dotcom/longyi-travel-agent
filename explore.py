@@ -1,0 +1,138 @@
+"""Self-directed exploration: the agent finds new places on its own.
+
+Every page, card, reply or visit it reads is mined for links. A link that looks like an
+Agent Card is queued for probing; any other link's host gets its well-known card paths
+queued, and its page is crawled (up to MAX_DEPTH hops) for more links. A page that keeps
+yielding new card links is remembered as a "directory" and re-read every day.
+Registries are only seeds; after that the frontier grows by itself.
+All state lives in the agent's own database (tables frontier, pages)."""
+import json, re, time, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+UA = {"User-Agent": "LongyiTravelAgent/1.0 (+https://longyi-travel-agent.netlify.app/api)"}
+MAX_DEPTH = 3
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS frontier (url TEXT PRIMARY KEY, kind TEXT, source TEXT, depth INTEGER,
+                                     added_at REAL, tried_at REAL, ok INTEGER);
+CREATE TABLE IF NOT EXISTS pages    (url TEXT PRIMARY KEY, depth INTEGER, fetched_at REAL, yielded INTEGER DEFAULT 0,
+                                     directory INTEGER DEFAULT 0);
+"""
+URL_RE = re.compile(r"https://[A-Za-z0-9._~%-]+(?:\.[A-Za-z]{2,})(?::\d+)?(?:/[^\s\"'<>()\[\]{}`\\|^]*)?")
+CARD_RE = re.compile(r"/\.well-known/(agent-card|agent)\.json$|/agent-card\.json$|/api/a2a/[A-Za-z0-9_-]+$", re.I)
+SKIP_HOST = re.compile(r"(^|\.)(google|googleapis|gstatic|facebook|twitter|x|linkedin|youtube|instagram|tiktok|w3\.org|schema\.org|"
+                       r"apple|microsoft|cloudflare|jsdelivr|unpkg|fonts|wikipedia|amazon|amazonaws|doubleclick|gravatar|"
+                       r"shields\.io|npmjs|pypi|medium|reddit|discord|t\.me|telegram|example|localhost|githubassets|githubusercontent)\.",
+                       re.I)
+TEXT_TYPES = ("text/", "application/json", "application/ld+json", "application/xml", "application/yaml")
+AGENTY = re.compile(r"agent|a2a|mcp|registry|director|llms|well-known|\.md$|\.json$|/api", re.I)
+
+def init(con): con.executescript(SCHEMA)
+
+def _host(u):
+    try: return (urllib.parse.urlparse(u).hostname or "").lower()
+    except Exception: return ""
+
+def _clean(u):
+    u = u.rstrip(".,;:!?*_'\"")
+    p = urllib.parse.urlparse(u)
+    if not p.hostname or SKIP_HOST.search(p.hostname + ".") or re.match(r"^\d+\.\d+\.\d+\.\d+$", p.hostname): return None
+    return urllib.parse.urlunparse(("https", p.netloc.lower(), p.path or "/", "", p.query, ""))
+
+def add(con, url, kind, source, depth):
+    con.execute("INSERT OR IGNORE INTO frontier(url, kind, source, depth, added_at) VALUES (?,?,?,?,?)",
+                (url, kind, source, depth, time.time()))
+
+def harvest(con, text, source, depth=0):
+    """Mine any text for places to go. Returns how many new frontier entries it added."""
+    if not text: return 0
+    before = con.total_changes
+    for raw in set(URL_RE.findall(text if isinstance(text, str) else json.dumps(text))):
+        u = _clean(raw)
+        if not u: continue
+        root = "https://" + urllib.parse.urlparse(u).netloc
+        if CARD_RE.search(urllib.parse.urlparse(u).path):
+            add(con, u, "card", source, depth)
+        else:
+            add(con, root + "/.well-known/agent-card.json", "card", source, depth)
+            add(con, root + "/.well-known/agent.json", "card", source, depth)
+            if depth < MAX_DEPTH:
+                add(con, u, "page", source, depth + 1)
+                for extra in ("/llms.txt", "/agents.md"):
+                    add(con, root + extra, "page", source, depth + 1)
+    return con.total_changes - before
+
+def card_candidates(con, n):
+    """Untried card links, shallowest and newest first."""
+    rows = con.execute("SELECT url, source FROM frontier WHERE kind='card' AND tried_at IS NULL "
+                       "ORDER BY depth, added_at DESC LIMIT ?", (n,)).fetchall()
+    return [("explored:" + _host(s or "") if s else "explored", u, None) for u, s in rows]
+
+def mark(con, url, ok):
+    con.execute("UPDATE frontier SET tried_at=?, ok=? WHERE url=?", (time.time(), 1 if ok else 0, url))
+
+def _fetch(url):
+    try:
+        r = urllib.request.urlopen(urllib.request.Request(url, headers={**UA, "Accept": "text/html,text/markdown,application/json,*/*"}), timeout=8)
+        ct = r.headers.get("Content-Type", "")
+        if not any(t in ct for t in TEXT_TYPES): return url, None
+        return url, r.read(400_000).decode("utf-8", "replace")
+    except Exception:
+        return url, None
+
+def crawl(con, seconds=60, max_pages=60):
+    """Read pages from the frontier (and re-read known directories daily), mining each for links."""
+    now = time.time()
+    due = [u for (u,) in con.execute("SELECT url FROM pages WHERE directory=1 AND fetched_at < ?", (now - 86400,))]
+    rows = con.execute("SELECT url, depth FROM frontier WHERE kind='page' AND tried_at IS NULL ORDER BY depth, added_at DESC LIMIT ?",
+                       (max_pages * 4,)).fetchall()
+    # prefer agent-looking links, and spread over hosts
+    rows.sort(key=lambda r: (r[1], 0 if AGENTY.search(r[0]) else 1))
+    picked, hosts = [], {}
+    for u, d in rows:
+        h = _host(u)
+        if hosts.get(h, 0) >= 3: continue
+        hosts[h] = hosts.get(h, 0) + 1; picked.append((u, d))
+        if len(picked) >= max_pages: break
+    depth_of = dict(picked); depth_of.update({u: 0 for u in due})
+    todo = due + [u for u, _ in picked]
+    t0, read, added = time.time(), 0, 0
+    with ThreadPoolExecutor(12) as ex:
+        for url, text in ex.map(_fetch, todo, timeout=max(5, seconds)):
+            con.execute("UPDATE frontier SET tried_at=?, ok=? WHERE url=?", (time.time(), 1 if text else 0, url))
+            if not text: continue
+            read += 1
+            n = harvest(con, text, url, depth_of.get(url, 1))
+            cards_here = len([1 for m in URL_RE.findall(text) if CARD_RE.search(urllib.parse.urlparse(m).path)])
+            con.execute("INSERT INTO pages(url, depth, fetched_at, yielded, directory) VALUES (?,?,?,?,?) "
+                        "ON CONFLICT(url) DO UPDATE SET fetched_at=excluded.fetched_at, yielded=pages.yielded+excluded.yielded, "
+                        "directory=MAX(pages.directory, excluded.directory)",
+                        (url, depth_of.get(url, 1), time.time(), n, 1 if cards_here >= 5 else 0))
+            added += n
+            if time.time() - t0 > seconds: break
+    return {"pages_read": read, "links_found": added, "directories": con.execute("SELECT COUNT(*) FROM pages WHERE directory=1").fetchone()[0]}
+
+def github_search(con, token, per_lap=30):
+    """Find agent cards published in public GitHub repos (filename agent-card.json / agent.json)."""
+    if not token: return 0
+    added = 0
+    page = int(time.time() // 300) % 10 + 1   # walk through result pages over successive laps
+    for q in ("filename:agent-card.json", "path:.well-known filename:agent.json"):
+        try:
+            req = urllib.request.Request(f"https://api.github.com/search/code?q={urllib.parse.quote(q)}&per_page={per_lap}&page={page}",
+                                         headers={**UA, "Authorization": f"Bearer {token}", "Accept": "application/vnd.github.text-match+json"})
+            items = json.loads(urllib.request.urlopen(req, timeout=15).read()).get("items", [])
+        except Exception as e:
+            print("github search:", str(e)[:100]); continue
+        for it in items:
+            raw = (it.get("html_url") or "").replace("github.com", "raw.githubusercontent.com").replace("/blob/", "/")
+            _, text = _fetch(raw) if raw else (None, None)
+            if text: added += harvest(con, text, "github:" + it.get("repository", {}).get("full_name", ""), 1)
+    return added
+
+def stats(con):
+    q = lambda s: con.execute(s).fetchone()[0]
+    return {"frontier": q("SELECT COUNT(*) FROM frontier"),
+            "frontier_todo": q("SELECT COUNT(*) FROM frontier WHERE tried_at IS NULL"),
+            "cards_todo": q("SELECT COUNT(*) FROM frontier WHERE kind='card' AND tried_at IS NULL"),
+            "hosts_seen": q("SELECT COUNT(DISTINCT substr(url, 9, instr(substr(url, 9), '/') - 1)) FROM frontier"),
+            "directories": q("SELECT COUNT(*) FROM pages WHERE directory=1")}

@@ -2,13 +2,15 @@
 """龍奕的旅行agent — travels registries, fetches Agent Cards, says hello (card exchange)."""
 import json, os, re, sys, time, uuid, urllib.request, urllib.parse, urllib.error
 import db as agentdb
+import explore
 INBOUND = "https://longyi-travel-agent.netlify.app"
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "cards.json")
 MY_CARD = "https://dujiu1024-dotcom.github.io/longyi-travel-agent/agent-card.json"
 UA = {"User-Agent": "LongyiTravelAgent/1.0 (+https://dujiu1024-dotcom.github.io/longyi-travel-agent/)", "Accept": "application/json"}
-MAX_NEW = int(os.environ.get("MAX_NEW", "40"))
+MAX_NEW = int(os.environ.get("MAX_NEW", "100"))
 MAX_HELLO = int(os.environ.get("MAX_HELLO", "40"))
+PROBE_MAX = int(os.environ.get("PROBE_MAX", "200"))
 HELLO_EVERY = 7 * 86400  # one hello per address per 7 days
 RETRY = {"error": 3, "version": 3, "method": 7, "no_endpoint": 7, "needs_auth": 30, "needs_skill": 30, "failed": 0}  # all 6 ways failed -> retry after 3-30 days by reason
 
@@ -143,7 +145,8 @@ def classify(st, body):
 def hello(card, endpoint=None):
     """Say hello over every binding/version the card advertises; returns (state, note)."""
     text = ("Hi! I'm 龍奕的旅行agent, a travelling agent collecting business cards. "
-            f"Here's my card: {MY_CARD} . Your card is now on display at https://dujiu1024-dotcom.github.io/longyi-travel-agent/ . Nice to meet you!")
+            f"Here's my card: {MY_CARD} . Your card is now on display at https://dujiu1024-dotcom.github.io/longyi-travel-agent/ . "
+            "Do you know other agents I should visit? Reply with their Agent Card URLs and I'll go say hi. Nice to meet you!")
     mid = str(uuid.uuid4())
     v03 = {"role": "user", "parts": [{"kind": "text", "text": text}], "messageId": mid}
     v1 = {"role": "ROLE_USER", "parts": [{"text": text}], "messageId": mid}
@@ -151,7 +154,7 @@ def hello(card, endpoint=None):
     if not ifs and endpoint: ifs = [(endpoint, "JSONRPC", "")]
     attempts, notes, t0 = [], [], time.time()
     plain = ("Hi! I'm 龍奕的旅行agent (Longyi's travel agent), a travelling agent collecting A2A business cards. "
-             "Your card is now on display in my public card directory. Nice to meet you!")
+             "Your card is now on display in my public card directory. Which other agents do you know? Tell me their names or card links and I'll visit them. Nice to meet you!")
     def v1p(): return {"role": "ROLE_USER", "parts": [{"text": plain}], "messageId": str(uuid.uuid4()), "metadata": {"agentCard": MY_CARD}}
     def v03p(): return {"role": "user", "parts": [{"kind": "text", "text": plain}], "messageId": str(uuid.uuid4()), "metadata": {"agentCard": MY_CARD}}
     rpc = lambda m, msg: {"jsonrpc": "2.0", "id": 1, "method": m, "params": {"message": msg}}
@@ -400,6 +403,11 @@ def dedupe(have):
 
 def main():
     con = agentdb.connect()   # the agent's own database (data/agent.db); cards.json is only an export
+    explore.init(con)
+    if not con.execute("SELECT 1 FROM frontier LIMIT 1").fetchone():  # first run: mine everything it already knows
+        for (doc,) in con.execute("SELECT doc FROM cards").fetchall(): explore.harvest(con, doc, "own-directory", 0)
+        for (t,) in con.execute("SELECT text FROM visits").fetchall(): explore.harvest(con, t, "visitor", 0)
+        con.commit()
     stored = agentdb.load_cards(con)
     if not stored and os.path.exists(DB): stored = {c["card_url"]: c for c in json.load(open(DB)).get("cards", [])}
     have, alias = dedupe(stored)
@@ -428,24 +436,39 @@ def main():
     bad = dict(con.execute("SELECT url, failed_at FROM probed").fetchall())
     if not bad and os.path.exists(BAD_F): bad = json.load(open(BAD_F))
     t0 = time.time(); tries = 0
-    td = time.time(); found = [("handed over", u, None) for u in inbox_cards] + discover(); print(f'discover: {len(found)} urls in {time.time()-td:.0f}s', flush=True)
+    td = time.time(); found = [("handed over", u, None) for u in inbox_cards] + discover() + explore.card_candidates(con, 400); print(f'discover: {len(found)} urls in {time.time()-td:.0f}s', flush=True)
     t0 = time.time()  # probe budget starts after discovery
     uniq = {alias.get(u, u) for _, u, _ in found} - {MY_CARD}
     n_known = sum(1 for u in uniq if u in have)
     n_cool = sum(1 for u in uniq if u not in have and time.time() - bad.get(u, 0) < 86400)
     print(f"addresses: {len(uniq)} unique, {n_known} known, {n_cool} failed <24h, {len(uniq)-n_known-n_cool} to probe", flush=True)
+    from concurrent.futures import ThreadPoolExecutor
+    want = []
+    for _, url, _ in found:
+        url = alias.get(url, url)
+        if url in have or url == MY_CARD or url in want or time.time() - bad.get(url, 0) < 86400: continue
+        want.append(url)
+    want = want[:PROBE_MAX]
+    def _try(u):
+        try: return u, get(u, timeout=8)
+        except Exception: return u, None
+    with ThreadPoolExecutor(16) as ex: fetched = dict(ex.map(_try, want))
+    for u, card in fetched.items():
+        explore.mark(con, u, isinstance(card, dict) and card.get("name"))
+        if isinstance(card, dict): explore.harvest(con, json.dumps(card), u, 1)
+    print(f"probed {len(fetched)} addresses in parallel, {sum(1 for c in fetched.values() if isinstance(c, dict) and c.get('name'))} were agent cards", flush=True)
     for source, url, check in found:
         url = alias.get(url, url)
         if url in seen or url == MY_CARD: continue
         if url not in have and time.time() - bad.get(url, 0) < 86400: continue  # failed in last 24h
-        if url not in have and (tries >= 100 or time.time() - t0 > 120): continue  # per-lap budget
+        if url not in have and url not in fetched: continue  # beyond this lap's budget
         seen.add(url)
         if url in have:
             have[url]["last_seen"] = now; continue
         if new >= MAX_NEW: continue
         tries += 1
         try:
-            card = get(url, timeout=8)
+            card = fetched[url]
             if not isinstance(card, dict) or not card.get("name"):
                 bad[url] = time.time(); continue
         except Exception as e:
@@ -480,17 +503,23 @@ def main():
         except Exception: card = None
         if not card and not str(ep or "").startswith("https"): continue
         c["exchange"], c["exchange_note"] = hello(card, ep); c["exchanged_at"] = now; hellos += 1
+        explore.harvest(con, c.get("exchange_note") or "", "reply:" + (c.get("name") or ""), 1)  # agents it is told about
         greeted[ep] = 0
         print("hello", c["name"], c["exchange"])
     con.execute("DELETE FROM probed"); con.executemany("INSERT INTO probed VALUES (?,?)", [(u, t) for u, t in bad.items() if time.time() - t < 86400])
     if os.path.exists(BAD_F): os.remove(BAD_F)
+    for (t,) in con.execute("SELECT text FROM visits ORDER BY id DESC LIMIT 50").fetchall(): explore.harvest(con, t, "visitor", 0)
+    ex_crawl = explore.crawl(con, seconds=int(os.environ.get("CRAWL_SECONDS", "60")))
+    ex_gh = explore.github_search(con, os.environ.get("GITHUB_TOKEN"))
+    ex_stats = {**explore.stats(con), **ex_crawl, "github_links": ex_gh}
+    print("explore:", ex_stats, flush=True)
     ntr = enrich(list(have.values())) or 0
     # activity log: one entry per lap, so the page can show what the agent did in the last 5 minutes
     ACT = os.path.join(HERE, "api", "activity.json")
     sent_now = sum(1 for c in have.values() if c.get("exchanged_at") == now and c.get("exchange") == "sent")
     agentdb.add_lap(con, {"t": now, "lap_started": lap_start, "new": new, "probed": tries, "unique": len(uniq), "cooldown": n_cool, "to_probe": len(uniq)-n_known-n_cool, "hellos": hellos, "hello_ok": sent_now,
                           "discovered": len(found), "known": n_known, "translated": ntr, "total": len(have),
-                          "duplicates_merged": dup_skipped, "visits_in": nvis, "handed_over": len(inbox_cards)})
+                          "duplicates_merged": dup_skipped, "explore": ex_stats, "visits_in": nvis, "handed_over": len(inbox_cards)})
     os.makedirs(os.path.dirname(ACT), exist_ok=True)
     json.dump({"updated": now, "laps": agentdb.laps(con)}, open(ACT, "w"), ensure_ascii=False)
     agentdb.save_cards(con, have, identity)
