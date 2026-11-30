@@ -4,8 +4,54 @@
   "zh": "加密与金融",
   "en": "Crypto & Finance"
  },
- "count": 40,
+ "count": 42,
  "cards": [
+  {
+   "name": "Vortx AI",
+   "name_zh": "Vortx AI",
+   "description": "Vortx AI Private Limited, a spatial AI lab, builds emem: shared, verifiable memory for AI agents. Devices keep their files; each observation becomes a small signed token (emem:fact: for a signed reading, emem:tree: for one piece of a file: nine token shapes and two addresses in all) that @emem decodes inside ChatGPT, Claude, Salesforce Agentforce, Dify or any MCP client, and that anyone can check ",
+   "description_zh": "Vortx AI私人有限公司，一家空间AI实验室，构建emem：AI代理的共享、可验证记忆。设备保留其文件；每次观察成为一个小的签名令牌（emem:fact: 用于签名读取，emem:tree: 用于文件的一部分：总共九种令牌形状和两个地址），@emem在ChatGPT、Claude、Salesforce Agentforce、Dify或任何MCP客户端内解码，任何人都可以检查。",
+   "category": "finance",
+   "country": null,
+   "country_basis": null,
+   "provider": "Vortx AI Private Limited",
+   "endpoint": "https://emem.dev/a2a/tasks",
+   "website": "https://vortx.ai",
+   "skills": [
+    "Recall signed facts about a place",
+    "Publish a device file's note"
+   ],
+   "card_url": "https://vortx.ai/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:56:32Z",
+   "last_seen": "2026-11-30T22:56:32Z",
+   "source": "link:emem.dev"
+  },
+  {
+   "name": "Hologram Documentation",
+   "name_zh": "全息图文档",
+   "description": "Read-only agent surface for Hologram — the DERO decentralized web browser. Loads TELA dApps from chain, signs in to HTTPS sites with a DERO wallet, validates on-chain proofs, and runs offline-first with a built-in block explorer. 300+ API methods across 30 functional areas.",
+   "description_zh": "Hologram 的只读代理界面——DERO 去中心化网络浏览器。从链上加载 TELA 去中心化应用，使用 DERO 钱包登录 HTTPS 网站，验证链上证明，并内置区块浏览器实现离线优先运行。涵盖 30 个功能领域的 300 多种 API 方法。",
+   "category": "finance",
+   "country": null,
+   "country_basis": null,
+   "provider": "DERO Project",
+   "endpoint": "https://hologram.derod.org",
+   "website": "https://derod.org",
+   "skills": [
+    "Load and browse TELA dApps",
+    "Sign in to any HTTPS site with a DERO wallet",
+    "Use the built-in block explorer",
+    "Search and navigate Hologram documentation"
+   ],
+   "card_url": "https://hologram.derod.org/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:46:33Z",
+   "last_seen": "2026-11-30T22:46:33Z",
+   "source": "github:"
+  },
   {
    "name": "Token Verdict · Rooms by Aurmada",
    "name_zh": "Token Verdict · Rooms by Aurmada (代币评定)",
@@ -70,7 +116,7 @@
    "skills": [],
    "card_url": "https://agent-tips.vercel.app/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:13:45Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "github:"
@@ -224,7 +270,7 @@
    ],
    "card_url": "https://fastapi-auth-token-service.getvda.ai/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "registry:"

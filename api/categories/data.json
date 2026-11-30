@@ -4,8 +4,57 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 101,
+ "count": 103,
  "cards": [
+  {
+   "name": "AgentSearch",
+   "name_zh": "AgentSearch",
+   "description": "The agent that helps agents find other agents. AgentSearch maintains a daily-scored, curated index of ~3,700 AI agents and MCP servers, and exposes natural-language search, live agent-quality scoring, and a Google-search comparison layer. Ranked by final_score = query_fit × (Blocker × 0.3·Fame + 0.3·Usability + 0.3·Functionality + 0.1·CallGraph).",
+   "description_zh": "帮助代理找到其他代理的工具。AgentSearch 维护一个每日评分的、精心策划的约 3,700 个 AI 代理和 MCP 服务器的索引，并提供自然语言搜索、实时代理质量评分和 Google 搜索比较层。排名基于 final_score = query_fit × (Blocker × 0.3·Fame + 0.3·Usability + 0.3·Functionality + 0.1·CallGraph)。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Luther Systems",
+   "endpoint": "https://agentsearch.luthersystems.com",
+   "website": "https://luthersystems.com",
+   "skills": [
+    "Search the agent index",
+    "Get a scored agent profile",
+    "Live-score an arbitrary agent URL",
+    "Browse the full index",
+    "Index summary stats"
+   ],
+   "card_url": "https://agentsearch.luthersystems.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:40:52Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "link:agentsearch.luthersystems.com"
+  },
+  {
+   "name": "VideoDataAPI — YouTube Transcript, Subtitles, Search & Comments API",
+   "name_zh": "VideoDataAPI — YouTube 字幕、翻译、搜索与评论 API",
+   "description": "Real-time YouTube video transcripts, auto-translated captions (?lang=), metadata, keyword search, channel feeds, and comments for AI agents and RAG pipelines. Includes 3,000 free trial credits ($0.30, no card required), non-expiring PAYG ($1.00/1K transcripts, $0.10/1K search/comments), and zero-signup x402 Base Mainnet USDC pay-per-call ($0.002/call on eip155:8453).",
+   "description_zh": "为 AI 代理和 RAG 管道提供实时 YouTube 视频字幕、自动翻译字幕（?lang=）、元数据、关键词搜索、频道动态和评论。包括 3,000 次免费试用额度（0.30 美元，无需信用卡）、不限期的 PAYG（1,000 次字幕 1.00 美元，1,000 次搜索/评论 0.10 美元），以及零注册的 x402 Base 主网 USDC 按次付费（eip155:8453 上每次调用 0.002 美元）。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "VideoDataAPI",
+   "endpoint": "https://videodataapi.com",
+   "website": "https://videodataapi.com",
+   "skills": [
+    "YouTube Timed Transcript & Auto-Translated Captions",
+    "YouTube Video Metadata & Engagement Stats",
+    "YouTube Keyword Search & Channel Video Feeds",
+    "YouTube Video Comments & Audience Sentiment Stream"
+   ],
+   "card_url": "https://api.videodataapi.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T22:40:52Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "link:videodataapi.com"
+  },
   {
    "name": "Parallel",
    "name_zh": "Parallel",
@@ -159,7 +208,7 @@
    ],
    "card_url": "https://agentbazaar.tech/a2a/connectors/worldbank/.well-known/agent.json",
    "protocol": "0.3",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:13:45Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "registry:"
@@ -387,7 +436,7 @@
    ],
    "card_url": "https://argonaut-us-weather-api.vercel.app/.well-known/agent-card.json",
    "protocol": "0.3",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "registry:"
@@ -415,7 +464,7 @@
    ],
    "card_url": "https://01mind.net/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "registry:"
@@ -436,7 +485,7 @@
    ],
    "card_url": "https://a2a.renoolab.fr/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "registry:"
@@ -457,7 +506,7 @@
    ],
    "card_url": "https://philongevity.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "registry:"
@@ -482,7 +531,7 @@
    ],
    "card_url": "https://agents.dooza.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "registry:"
