@@ -4,7 +4,7 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 71,
+ "count": 99,
  "cards": [
   {
    "name": "Liquid Cooling",
@@ -359,6 +359,623 @@
    "source": "a2aregistry.org"
   },
   {
+   "name": "AIAgencies",
+   "name_zh": "AIAgencies",
+   "description": "Find an AI agency for your next project. Ask a question in plain text and get the matching AI agencies, each with its page URL. For tool access, use the MCP server at https://aiagencies.fyi/mcp.",
+   "description_zh": "为您的下一个项目找到合适的AI代理机构。以纯文本形式提出问题，获取匹配的AI代理机构，每个机构都有其页面URL。对于工具访问，请使用MCP服务器：https://aiagencies.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://aiagencies.fyi/a2a",
+   "website": "https://aiagencies.fyi/developers",
+   "skills": [
+    "Find AI agencies",
+    "About AIAgencies"
+   ],
+   "card_url": "https://aiagencies.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "lastscanned",
+   "name_zh": "lastscanned",
+   "description": "Synchronous package tracking REST API, stateless MCP server, No-Code Dashboard Watches (https://app.lastscanned.com/watches), and HMAC-SHA256 webhooks (with 17TRACK v2.2 drop-in compatibility at https://app.lastscanned.com/webhooks) across 549 global carriers (USPS, UPS, FedEx, DHL, OnTrac, UniUni, SpeedX, GOFO, Veho, Intelcom/Dragonfly, Yanwen, 4PX, Cainiao, YunExpress, and LTL freight). Free tie",
+   "description_zh": "同步包裹跟踪REST API、无状态MCP服务器、无代码仪表板监控（https://app.lastscanned.com/watches）以及HMAC-SHA256网络钩子（与17TRACK v2.2兼容，网址为https://app.lastscanned.com/webhooks），支持549家全球承运商（包括USPS、UPS、FedEx、DHL、OnTrac、UniUni、SpeedX、GOFO、Veho、Intelcom/Dragonfly、Yanwen、4PX、Cainiao、YunExpress和LTL货运）。免费绑定。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "lastscanned",
+   "endpoint": "https://lastscanned.com/api/a2a",
+   "website": "https://lastscanned.com",
+   "skills": [
+    "Track Package (549 Carriers)",
+    "Detect Carrier",
+    "List 549 Supported Carriers"
+   ],
+   "card_url": "https://lastscanned.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Studiofinder",
+   "name_zh": "Studiofinder",
+   "description": "Yoga, pilates, barre, aerial, hoop and pole studios by city. Ask a question in plain text and get the matching studios, each with its page URL. For tool access, use the MCP server at https://studiofinder.ca/mcp.",
+   "description_zh": "按城市查找瑜伽、普拉提、芭蕾形体、空中、呼啦圈和杆舞工作室。以纯文本形式提出问题，获取匹配的工作室，每个工作室都有其页面URL。对于工具访问，请使用MCP服务器：https://studiofinder.ca/mcp。",
+   "category": "dev",
+   "country": "CA",
+   "country_basis": "domain",
+   "provider": null,
+   "endpoint": "https://studiofinder.ca/a2a",
+   "website": "https://studiofinder.ca/developers",
+   "skills": [
+    "Find studios",
+    "About Studiofinder"
+   ],
+   "card_url": "https://studiofinder.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "MemoryCareHomes",
+   "name_zh": "MemoryCareHomes",
+   "description": "Memory care homes, checkable against the public register. Ask a question in plain text and get the matching memory care homes, each with its page URL. For tool access, use the MCP server at https://memorycarehomes.fyi/mcp.",
+   "description_zh": "记忆护理院，可与公共登记册核对。以纯文本形式提出问题，获取匹配的记忆护理院，每个护理院都有其页面URL。对于工具访问，请使用MCP服务器：https://memorycarehomes.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://memorycarehomes.fyi/a2a",
+   "website": "https://memorycarehomes.fyi/developers",
+   "skills": [
+    "Find memory care homes",
+    "About MemoryCareHomes"
+   ],
+   "card_url": "https://memorycarehomes.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "MarriageLicense.fyi",
+   "name_zh": "MarriageLicense.fyi",
+   "description": "Where to give notice of marriage or get a marriage licence, country by country. Ask a question in plain text and get the matching marriage licence offices, each with its page URL. For tool access, use the MCP server at https://marriagelicense.fyi/mcp.",
+   "description_zh": "按国家查找婚姻通知或婚姻执照办理地点。以纯文本形式提出问题，获取匹配的婚姻执照办公室，每个办公室都有其页面URL。对于工具访问，请使用MCP服务器：https://marriagelicense.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://marriagelicense.fyi/a2a",
+   "website": "https://marriagelicense.fyi/developers",
+   "skills": [
+    "Find marriage licence offices",
+    "About MarriageLicense.fyi"
+   ],
+   "card_url": "https://marriagelicense.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "ITINAgents",
+   "name_zh": "ITINAgents",
+   "description": "The directory of IRS acceptance agents. Ask a question in plain text and get the matching ITIN acceptance agents, each with its page URL. For tool access, use the MCP server at https://itinagents.fyi/mcp.",
+   "description_zh": "IRS认证代理目录。以纯文本形式提出问题，获取匹配的ITIN认证代理，每个代理都有其页面URL。对于工具访问，请使用MCP服务器：https://itinagents.fyi/mcp。",
+   "category": "dev",
+   "country": "US",
+   "country_basis": "content",
+   "provider": null,
+   "endpoint": "https://itinagents.fyi/a2a",
+   "website": "https://itinagents.fyi/developers",
+   "skills": [
+    "Find ITIN acceptance agents",
+    "About ITINAgents"
+   ],
+   "card_url": "https://itinagents.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "FuneralCompare",
+   "name_zh": "FuneralCompare（葬礼比较）",
+   "description": "Compare funeral homes and cremation providers by what they publish. Ask a question in plain text and get the matching funeral providers, each with its page URL. For tool access, use the MCP server at https://funeralcompare.fyi/mcp.",
+   "description_zh": "通过发布的信息比较殡仪馆和火化服务提供商。以纯文本形式提出问题，获取匹配的葬礼服务提供商，每个都有其页面URL。访问工具请使用MCP服务器：https://funeralcompare.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://funeralcompare.fyi/a2a",
+   "website": "https://funeralcompare.fyi/developers",
+   "skills": [
+    "Find funeral providers",
+    "About FuneralCompare"
+   ],
+   "card_url": "https://funeralcompare.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "French4PR",
+   "name_zh": "French4PR（法语为加拿大永久居民）",
+   "description": "French tests and schools that count for Canadian PR. Ask a question in plain text and get the matching French providers, each with its page URL. For tool access, use the MCP server at https://french4pr.com/mcp.",
+   "description_zh": "为加拿大永久居民提供法语测试和学校信息。以纯文本形式提出问题，获取匹配的法语服务提供商，每个都有其页面URL。访问工具请使用MCP服务器：https://french4pr.com/mcp。",
+   "category": "dev",
+   "country": "CA",
+   "country_basis": "content",
+   "provider": null,
+   "endpoint": "https://french4pr.com/a2a",
+   "website": "https://french4pr.com/developers",
+   "skills": [
+    "Find French providers",
+    "About French4PR"
+   ],
+   "card_url": "https://french4pr.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "ESA Vendors",
+   "name_zh": "ESA Vendors（教育基金供应商）",
+   "description": "Find learning vendors your education fund reimburses. Ask a question in plain text and get the matching education vendors, each with its page URL. For tool access, use the MCP server at https://esavendors.fyi/mcp.",
+   "description_zh": "查找您的教育基金可报销的学习供应商。以纯文本形式提出问题，获取匹配的教育供应商，每个都有其页面URL。访问工具请使用MCP服务器：https://esavendors.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://esavendors.fyi/a2a",
+   "website": "https://esavendors.fyi/developers",
+   "skills": [
+    "Find education vendors",
+    "About ESA Vendors"
+   ],
+   "card_url": "https://esavendors.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Apostille Finder",
+   "name_zh": "Apostille Finder（公证认证查找器）",
+   "description": "Find the government office that issues your apostille. Ask a question in plain text and get the matching apostille authorities, each with its page URL. For tool access, use the MCP server at https://apostilles.fyi/mcp.",
+   "description_zh": "查找签发您公证认证的政府机构。以纯文本形式提出问题，获取匹配的公证认证机构，每个都有其页面URL。访问工具请使用MCP服务器：https://apostilles.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://apostilles.fyi/a2a",
+   "website": "https://apostilles.fyi/developers",
+   "skills": [
+    "Find apostille authorities",
+    "About Apostille Finder"
+   ],
+   "card_url": "https://apostilles.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "AI Benchmark Index",
+   "name_zh": "AI Benchmark Index（人工智能基准指数）",
+   "description": "Compare AI benchmarks, data licences and reported scores. Ask a question in plain text and get the matching benchmarks, each with its page URL. For tool access, use the MCP server at https://aibenchmarkindex.com/mcp.",
+   "description_zh": "比较人工智能基准、数据许可和报告得分。以纯文本形式提出问题，获取匹配的基准，每个都有其页面URL。访问工具请使用MCP服务器：https://aibenchmarkindex.com/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://aibenchmarkindex.com/a2a",
+   "website": "https://aibenchmarkindex.com/developers",
+   "skills": [
+    "Find benchmarks",
+    "About AI Benchmark Index"
+   ],
+   "card_url": "https://aibenchmarkindex.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "ADHDEvaluations",
+   "name_zh": "ADHDEvaluations（多动症评估）",
+   "description": "Find an ADHD evaluation provider near you. Ask a question in plain text and get the matching ADHD evaluation providers, each with its page URL. For tool access, use the MCP server at https://adhdevaluations.fyi/mcp.",
+   "description_zh": "查找您附近的多动症评估提供商。以纯文本形式提出问题，获取匹配的多动症评估提供商，每个都有其页面URL。访问工具请使用MCP服务器：https://adhdevaluations.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://adhdevaluations.fyi/a2a",
+   "website": "https://adhdevaluations.fyi/developers",
+   "skills": [
+    "Find ADHD evaluation providers",
+    "About ADHDEvaluations"
+   ],
+   "card_url": "https://adhdevaluations.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "AuctionFinder",
+   "name_zh": "AuctionFinder（拍卖查找器）",
+   "description": "Auction houses, online auctions and government surplus. Ask a question in plain text and get the matching auction houses and platforms, each with its page URL. For tool access, use the MCP server at https://auctionfinder.fyi/mcp.",
+   "description_zh": "查找拍卖行、在线拍卖和政府剩余物资。以纯文本形式提出问题，获取匹配的拍卖行和平台，每个都有其页面URL。访问工具请使用MCP服务器：https://auctionfinder.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://auctionfinder.fyi/a2a",
+   "website": "https://auctionfinder.fyi/developers",
+   "skills": [
+    "Find auction houses and platforms",
+    "About AuctionFinder"
+   ],
+   "card_url": "https://auctionfinder.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Sober Bars",
+   "name_zh": "Sober Bars（无酒精酒吧）",
+   "description": "Find alcohol-free bars and bottle shops by city. Ask a question in plain text and get the matching alcohol-free venues, each with its page URL. For tool access, use the MCP server at https://soberbars.fyi/mcp.",
+   "description_zh": "按城市查找无酒精酒吧和酒瓶店。以纯文本形式提出问题，获取匹配的无酒精场所，每个都有其页面URL。访问工具请使用MCP服务器：https://soberbars.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://soberbars.fyi/a2a",
+   "website": "https://soberbars.fyi/developers",
+   "skills": [
+    "Find alcohol-free venues",
+    "About Sober Bars"
+   ],
+   "card_url": "https://soberbars.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Robotaxis",
+   "name_zh": "自动驾驶出租车服务（Robotaxis）",
+   "description": "Compare robotaxi services and service areas by city. Ask a question in plain text and get the matching robotaxi services, each with its page URL. For tool access, use the MCP server at https://robotaxis.fyi/mcp.",
+   "description_zh": "按城市比较自动驾驶出租车服务及其服务区域。以纯文本形式提出问题，获取匹配的自动驾驶出租车服务，每个服务均附有其页面URL。对于工具访问，请使用MCP服务器：https://robotaxis.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://robotaxis.fyi/a2a",
+   "website": "https://robotaxis.fyi/developers",
+   "skills": [
+    "Find robotaxi services",
+    "About Robotaxis"
+   ],
+   "card_url": "https://robotaxis.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Psilocybin Centers",
+   "name_zh": "裸盖菇素治疗中心（Psilocybin Centers）",
+   "description": "Find a state-licensed psilocybin center by city. Ask a question in plain text and get the matching psilocybin centers, each with its page URL. For tool access, use the MCP server at https://psilocybincenters.fyi/mcp.",
+   "description_zh": "按城市查找州许可的裸盖菇素治疗中心。以纯文本形式提出问题，获取匹配的裸盖菇素治疗中心，每个中心均附有其页面URL。对于工具访问，请使用MCP服务器：https://psilocybincenters.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://psilocybincenters.fyi/a2a",
+   "website": "https://psilocybincenters.fyi/developers",
+   "skills": [
+    "Find psilocybin centers",
+    "About Psilocybin Centers"
+   ],
+   "card_url": "https://psilocybincenters.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "PetCremation",
+   "name_zh": "宠物火化服务（PetCremation）",
+   "description": "Find pet crematories near you and compare what they publish. Ask a question in plain text and get the matching pet crematories, each with its page URL. For tool access, use the MCP server at https://petcremation.fyi/mcp.",
+   "description_zh": "查找附近的宠物火化服务机构，并比较其发布的信息。以纯文本形式提出问题，获取匹配的宠物火化服务机构，每个机构均附有其页面URL。对于工具访问，请使用MCP服务器：https://petcremation.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://petcremation.fyi/a2a",
+   "website": "https://petcremation.fyi/developers",
+   "skills": [
+    "Find pet crematories",
+    "About PetCremation"
+   ],
+   "card_url": "https://petcremation.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "PeptideClinic",
+   "name_zh": "多肽诊所（PeptideClinic）",
+   "description": "Compare peptide clinics, clinicians and pharmacies. Ask a question in plain text and get the matching peptide providers, each with its page URL. For tool access, use the MCP server at https://peptideclinic.fyi/mcp.",
+   "description_zh": "比较多肽诊所、临床医生和药房。以纯文本形式提出问题，获取匹配的多肽服务提供商，每个提供商均附有其页面URL。对于工具访问，请使用MCP服务器：https://peptideclinic.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://peptideclinic.fyi/a2a",
+   "website": "https://peptideclinic.fyi/developers",
+   "skills": [
+    "Find peptide providers",
+    "About PeptideClinic"
+   ],
+   "card_url": "https://peptideclinic.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "ImmigrationHelp",
+   "name_zh": "移民帮助（ImmigrationHelp）",
+   "description": "Find DOJ-authorized immigration legal help near you. Ask a question in plain text and get the matching immigration legal providers, each with its page URL. For tool access, use the MCP server at https://immigrationhelp.fyi/mcp.",
+   "description_zh": "查找附近经美国司法部授权的移民法律帮助机构。以纯文本形式提出问题，获取匹配的移民法律服务提供商，每个提供商均附有其页面URL。对于工具访问，请使用MCP服务器：https://immigrationhelp.fyi/mcp。",
+   "category": "dev",
+   "country": "US",
+   "country_basis": "content",
+   "provider": null,
+   "endpoint": "https://immigrationhelp.fyi/a2a",
+   "website": "https://immigrationhelp.fyi/developers",
+   "skills": [
+    "Find immigration legal providers",
+    "About ImmigrationHelp"
+   ],
+   "card_url": "https://immigrationhelp.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "ForeclosureListings",
+   "name_zh": "法拍房列表（ForeclosureListings）",
+   "description": "Where foreclosure sales happen, and who can help, by place. Ask a question in plain text and get the matching foreclosure resources, each with its page URL. For tool access, use the MCP server at https://foreclosurelistings.fyi/mcp.",
+   "description_zh": "按地点查找法拍房销售信息及可提供帮助的机构。以纯文本形式提出问题，获取匹配的法拍房资源，每个资源均附有其页面URL。对于工具访问，请使用MCP服务器：https://foreclosurelistings.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://foreclosurelistings.fyi/a2a",
+   "website": "https://foreclosurelistings.fyi/developers",
+   "skills": [
+    "Find foreclosure resources",
+    "About ForeclosureListings"
+   ],
+   "card_url": "https://foreclosurelistings.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "FertilityClinics",
+   "name_zh": "生育诊所（FertilityClinics）",
+   "description": "US fertility and IVF clinics from the CDC's public data. Ask a question in plain text and get the matching fertility clinics, each with its page URL. For tool access, use the MCP server at https://fertilityclinics.fyi/mcp.",
+   "description_zh": "基于美国疾控中心公共数据的美国生育和试管婴儿诊所信息。以纯文本形式提出问题，获取匹配的生育诊所，每个诊所均附有其页面URL。对于工具访问，请使用MCP服务器：https://fertilityclinics.fyi/mcp。",
+   "category": "dev",
+   "country": "US",
+   "country_basis": "content",
+   "provider": null,
+   "endpoint": "https://fertilityclinics.fyi/a2a",
+   "website": "https://fertilityclinics.fyi/developers",
+   "skills": [
+    "Find fertility clinics",
+    "About FertilityClinics"
+   ],
+   "card_url": "https://fertilityclinics.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Eating Disorder Directory",
+   "name_zh": "进食障碍目录",
+   "description": "Find eating disorder treatment programs near you. Ask a question in plain text and get the matching eating disorder programs, each with its page URL. For tool access, use the MCP server at https://eatingdisorder.fyi/mcp.",
+   "description_zh": "查找您附近的进食障碍治疗项目。以纯文本形式提出问题，获取匹配的进食障碍项目，每个项目都有其页面URL。如需访问工具，请使用MCP服务器：https://eatingdisorder.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://eatingdisorder.fyi/a2a",
+   "website": "https://eatingdisorder.fyi/developers",
+   "skills": [
+    "Find eating disorder programs",
+    "About Eating Disorder Directory"
+   ],
+   "card_url": "https://eatingdisorder.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Driving Schools",
+   "name_zh": "驾校",
+   "description": "Compare driving schools by city: prices, languages, cars. Ask a question in plain text and get the matching driving schools, each with its page URL. For tool access, use the MCP server at https://drivingschools.fyi/mcp.",
+   "description_zh": "按城市比较驾校：价格、语言、车辆。以纯文本形式提出问题，获取匹配的驾校，每个驾校都有其页面URL。如需访问工具，请使用MCP服务器：https://drivingschools.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://drivingschools.fyi/a2a",
+   "website": "https://drivingschools.fyi/developers",
+   "skills": [
+    "Find driving schools",
+    "About Driving Schools"
+   ],
+   "card_url": "https://drivingschools.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Doulas",
+   "name_zh": "导乐（Doulas）",
+   "description": "Find a birth, postpartum or end-of-life doula near you. Ask a question in plain text and get the matching doulas, each with its page URL. For tool access, use the MCP server at https://doulas.fyi/mcp.",
+   "description_zh": "查找您附近的分娩、产后或临终导乐。以纯文本形式提出问题，获取匹配的导乐，每个导乐都有其页面URL。如需访问工具，请使用MCP服务器：https://doulas.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://doulas.fyi/a2a",
+   "website": "https://doulas.fyi/developers",
+   "skills": [
+    "Find doulas",
+    "About Doulas"
+   ],
+   "card_url": "https://doulas.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Dating Coaches Directory",
+   "name_zh": "约会教练目录",
+   "description": "Compare dating coaches and matchmakers by city and price. Ask a question in plain text and get the matching dating coaches, each with its page URL. For tool access, use the MCP server at https://datingcoaches.fyi/mcp.",
+   "description_zh": "按城市和价格比较约会教练和媒人。以纯文本形式提出问题，获取匹配的约会教练，每个教练都有其页面URL。如需访问工具，请使用MCP服务器：https://datingcoaches.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://datingcoaches.fyi/a2a",
+   "website": "https://datingcoaches.fyi/developers",
+   "skills": [
+    "Find dating coaches",
+    "About Dating Coaches Directory"
+   ],
+   "card_url": "https://datingcoaches.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "CreditUnions",
+   "name_zh": "信用合作社（CreditUnions）",
+   "description": "Which credit union can you join? Compare eligibility. Ask a question in plain text and get the matching credit unions, each with its page URL. For tool access, use the MCP server at https://creditunions.fyi/mcp.",
+   "description_zh": "您可以加入哪个信用合作社？比较资格条件。以纯文本形式提出问题，获取匹配的信用合作社，每个合作社都有其页面URL。如需访问工具，请使用MCP服务器：https://creditunions.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://creditunions.fyi/a2a",
+   "website": "https://creditunions.fyi/developers",
+   "skills": [
+    "Find credit unions",
+    "About CreditUnions"
+   ],
+   "card_url": "https://creditunions.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "Agent Wallet Index",
+   "name_zh": "AI代理钱包指数（Agent Wallet Index）",
+   "description": "Compare wallets and payment services for AI agents. Ask a question in plain text and get the matching agent wallets, each with its page URL. For tool access, use the MCP server at https://agentwalletindex.fyi/mcp.",
+   "description_zh": "比较AI代理的钱包和支付服务。以纯文本形式提出问题，获取匹配的代理钱包，每个钱包都有其页面URL。如需访问工具，请使用MCP服务器：https://agentwalletindex.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://agentwalletindex.fyi/a2a",
+   "website": "https://agentwalletindex.fyi/developers",
+   "skills": [
+    "Find agent wallets",
+    "About Agent Wallet Index"
+   ],
+   "card_url": "https://agentwalletindex.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
+   "name": "AgentSandboxes",
+   "name_zh": "AI代理沙盒（AgentSandboxes）",
+   "description": "Compare cloud sandboxes for AI agents. Ask a question in plain text and get the matching sandbox providers, each with its page URL. For tool access, use the MCP server at https://agentsandboxes.fyi/mcp.",
+   "description_zh": "比较AI代理的云沙盒。以纯文本形式提出问题，获取匹配的沙盒提供商，每个提供商都有其页面URL。如需访问工具，请使用MCP服务器：https://agentsandboxes.fyi/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://agentsandboxes.fyi/a2a",
+   "website": "https://agentsandboxes.fyi/developers",
+   "skills": [
+    "Find sandbox providers",
+    "About AgentSandboxes"
+   ],
+   "card_url": "https://agentsandboxes.fyi/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "a2aregistry.org"
+  },
+  {
    "name": "Countersign",
    "name_zh": "Countersign",
    "description": "Signed check of AI work by code that did not make it (no AI model decides the result). Send a report, calculation, summary, filing draft or code; Countersign re-computes the arithmetic, looks up quotes in the cited sources, opens links, parses code, and returns a signed stamp: pass, fail or inconclusive, exactly what is wrong, time and method. Every stamp is in a public, verifiable log. It never c",
@@ -377,9 +994,9 @@
    ],
    "card_url": "https://countersign.llpro.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "sent",
+   "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:53:16Z",
+   "last_seen": "2026-11-30T22:01:18Z",
    "source": "a2aregistry.org"
   },
   {
@@ -399,9 +1016,9 @@
    ],
    "card_url": "https://greasecleaning.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "version",
+   "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
   },
   {
@@ -421,9 +1038,9 @@
    ],
    "card_url": "https://backflowtesters.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "version",
+   "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
   },
   {
@@ -443,9 +1060,9 @@
    ],
    "card_url": "https://extinguishers.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "version",
+   "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
   },
   {
@@ -465,9 +1082,9 @@
    ],
    "card_url": "https://heatpumppros.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "sent",
+   "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
   },
   {
@@ -487,9 +1104,9 @@
    ],
    "card_url": "https://pesttreatment.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "version",
+   "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
   },
   {
@@ -509,9 +1126,9 @@
    ],
    "card_url": "https://arborists.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "version",
+   "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
   },
   {
@@ -531,9 +1148,9 @@
    ],
    "card_url": "https://abatement.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "version",
+   "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
   },
   {
@@ -553,9 +1170,9 @@
    ],
    "card_url": "https://boardingschools.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "version",
+   "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
   },
   {
@@ -575,9 +1192,9 @@
    ],
    "card_url": "https://welldrillers.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "sent",
+   "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
   },
   {
@@ -597,9 +1214,9 @@
    ],
    "card_url": "https://plumberpros.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "version",
+   "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
   },
   {
@@ -619,9 +1236,9 @@
    ],
    "card_url": "https://electricianpros.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "sent",
+   "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
   },
   {
@@ -641,9 +1258,9 @@
    ],
    "card_url": "https://exterminator.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "sent",
+   "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
   },
   {
@@ -663,9 +1280,9 @@
    ],
    "card_url": "https://boilerpros.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "sent",
+   "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
   },
   {
@@ -685,9 +1302,9 @@
    ],
    "card_url": "https://alarminstallers.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "sent",
+   "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
   },
   {
@@ -707,9 +1324,9 @@
    ],
    "card_url": "https://hvacpros.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "sent",
+   "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
   },
   {
@@ -729,9 +1346,9 @@
    ],
    "card_url": "https://firesprinklers.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "version",
+   "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
   },
   {
@@ -751,9 +1368,9 @@
    ],
    "card_url": "https://septics.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "version",
+   "exchange": "pending",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org"
   },
   {
@@ -779,7 +1396,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -805,7 +1422,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -831,7 +1448,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -854,7 +1471,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -880,7 +1497,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -905,7 +1522,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -927,7 +1544,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -953,7 +1570,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -979,7 +1596,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:21:42Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -1006,7 +1623,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T19:24:10Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1032,7 +1649,7 @@
    "protocol": "1.0",
    "exchange": "error",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1058,7 +1675,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -1084,7 +1701,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -1110,7 +1727,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -1136,7 +1753,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -1162,7 +1779,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -1188,7 +1805,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com"
   },
   {
@@ -1211,7 +1828,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1233,7 +1850,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T17:11:41Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1256,7 +1873,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1280,7 +1897,7 @@
    "protocol": "1.0",
    "exchange": "error",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1304,7 +1921,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1326,7 +1943,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1352,7 +1969,7 @@
    "protocol": "0.3.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1377,7 +1994,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T17:11:41Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1404,7 +2021,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T17:06:23Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1432,7 +2049,7 @@
    "protocol": "1.0",
    "exchange": "version",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T17:06:23Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1457,7 +2074,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T17:06:23Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1481,7 +2098,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1502,7 +2119,7 @@
    "protocol": null,
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T17:06:23Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1523,7 +2140,7 @@
    "protocol": "0.3",
    "exchange": "error",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1547,7 +2164,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T17:06:23Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1568,7 +2185,7 @@
    "protocol": "0.3",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T18:29:10Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1595,7 +2212,7 @@
    "protocol": "0.3.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T17:06:23Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1623,7 +2240,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1651,7 +2268,7 @@
    "protocol": "1.0",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T17:00:12Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   },
   {
@@ -1674,7 +2291,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T17:00:12Z",
+   "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com"
   }
  ]
