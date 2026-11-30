@@ -1,7 +1,7 @@
 {
- "updated": "2026-11-30T20:19:11Z",
+ "updated": "2026-11-30T20:24:11Z",
  "agent": "龍奕的旅行agent",
- "count": 1415,
+ "count": 1417,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -73,6 +73,59 @@
   }
  },
  "cards": [
+  {
+   "name": "CivicDataForge Government Evidence Agent",
+   "description": "Runs receipt-bound government evidence workflows and returns honest terminal states through an automatic A2A task lifecycle.",
+   "version": "1.0.0-testnet",
+   "protocol": "1.0",
+   "provider": "CivicDataForge",
+   "endpoint": "https://civicdataforge-agent-commerce.neoaethel.workers.dev/a2a/v1",
+   "skills": [
+    "Government evidence and change-state monitoring"
+   ],
+   "icon": null,
+   "card_url": "https://civicdataforge.steellantern.com/.well-known/agent-card.json",
+   "source": "crawl:steellantern.com",
+   "website": "https://civicdataforge.pages.dev",
+   "first_seen": "2026-11-30T20:24:11Z",
+   "last_seen": "2026-11-30T20:24:11Z",
+   "exchange": "error",
+   "exchange_note": "REST 400: {\"error\":\"INVALID_INPUT\",\"ok\":false,\"status\":400,\"code\":\"EXACTLY_ONE_JSON_DATA_PART_REQUIRED\",\"charged\":false,\"inputCont | REST 404: {\"error\":\"NOT_FOUND\",\"documentation\":\"https://civicdataforge-agent-commerce.neoaethel.workers.dev\"} | REST 400: {\"error\":\"INVALID_INPUT\",\"ok\":false,\"status\":400,\"code\":\"EXACTLY_ONE_JSON_DATA_PART_REQUIRED\",\"charged\":false,\"inputCont | REST 404: {\"error\":\"NO",
+   "exchanged_at": "2026-11-30T20:24:11Z",
+   "category": "other",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "运行与收据绑定的政府证据工作流，并通过自动 A2A 任务生命周期如实返回终端状态。",
+   "name_zh": "CivicDataForge 政府证据智能体"
+  },
+  {
+   "name": "ProofFetch",
+   "description": "Evidence-bearing public web extraction for autonomous agents.",
+   "version": "0.3.1",
+   "protocol": null,
+   "provider": null,
+   "endpoint": "https://prooffetch.steellantern.com",
+   "skills": [
+    "Free URL preflight",
+    "Cited extraction"
+   ],
+   "icon": null,
+   "card_url": "https://prooffetch.steellantern.com/.well-known/agent-card.json",
+   "source": "crawl:steellantern.com",
+   "website": "https://prooffetch.steellantern.com",
+   "first_seen": "2026-11-30T20:24:11Z",
+   "last_seen": "2026-11-30T20:24:11Z",
+   "exchange": "no_endpoint",
+   "exchange_note": "message/send 404: {\"error\":\"not_found\",\"message\":\"There is no endpoint here. Start with GET /llms.txt, GET /offer or POST /v1/preflight.\"} | SendMessage 404: {\"error\":\"not_found\",\"message\":\"There is no endpoint here. Start with GET /llms.txt, GET /offer or POST /v1/preflight.\"} | message/send 404: {\"error\":\"not_found\",\"message\":\"There is no endpoint here. Start with GET /llms.txt, GET /offer or PO",
+   "exchanged_at": "2026-11-30T20:24:11Z",
+   "category": "other",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "面向自主智能体的附带证据公共网页提取。",
+   "name_zh": "ProofFetch 证据获取"
+  },
   {
    "name": "Black Forest Labs",
    "description": "",
