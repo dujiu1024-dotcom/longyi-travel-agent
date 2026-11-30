@@ -4,271 +4,8 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 46,
+ "count": 29,
  "cards": [
-  {
-   "name": "MolTrust Trust Registry",
-   "name_zh": null,
-   "description": "Production trust infrastructure for autonomous AI agents. W3C DIDs, Verifiable Credentials, Agent Authorization Envelopes (AAE), on-chain anchored on Base L2. The skills below run over the MolTrust REST API, each at the route its description names. The A2A endpoint declares them and executes no tasks: SendMessage is answered with UnsupportedOperationError (-32004) and a pointer to the REST route.",
-   "description_zh": null,
-   "category": "trust",
-   "provider": "CryptoKRI GmbH",
-   "endpoint": "https://api.moltrust.ch/a2a",
-   "skills": [
-    "Agent Trust Score",
-    "DID Resolution",
-    "Verifiable Credential Verification",
-    "Wallet Binding Verification",
-    "Wallet Track Record Credential",
-    "Sybil & Anomaly Detection",
-    "EU AI Act risk classification",
-    "EU declaration of conformity (Annex V)"
-   ],
-   "card_url": "https://moltrust.ch/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "H.I.M. — MEOK Human Interface Machine",
-   "name_zh": null,
-   "description": "MEOK's own instance: a brain of all AI families. Reads every AI family's behaviour contract in the open, cites the signed GSPC board where a measurement exists, and says UNMEASURED where it does not. The mind behind meok.ai. Measurement, not certification: H.I.M. never certifies and never issues a conformity mark. Answers are labelled — grounded records carry their tool and citation; free generati",
-   "description_zh": null,
-   "category": "trust",
-   "provider": "MEOK",
-   "endpoint": "https://meok.ai/him",
-   "skills": [
-    "Board totals",
-    "One axis",
-    "Model lookup",
-    "Rigorous null",
-    "Companion voice"
-   ],
-   "card_url": "https://meok.ai/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "HORIZON SHIELD JIDEC",
-   "name_zh": null,
-   "description": "Read-only MCP interface to JIDEC / NENRIN, a Bitcoin-anchored public verification ledger. Tools list recorded verification paths, cite individual records by SHA-256, and explain how to recompute every hash yourself. The operator holds no delete route in code: valid submissions stay, including ones that embarrass the operator. Nothing here requires trusting HORIZON SHIELD; you fetch the bytes, you ",
-   "description_zh": null,
-   "category": "trust",
-   "provider": "The HORIZONs株式会社",
-   "endpoint": "https://jidec.horizonshield.dev/a2a",
-   "skills": [
-    "List verification paths",
-    "Cite a record",
-    "Replay a verification",
-    "How to verify"
-   ],
-   "card_url": "https://jidec.horizonshield.dev/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "MCP Verification Gate",
-   "name_zh": null,
-   "description": "Checks whether an MCP server exists, publishes an agent card, discloses who pays it, and returns identical output for identical input. Free. Conformance and disclosure only; this gate does not verify that any price returned by a checked server is correct. Cloudflare in front of this gate refuses some default client signatures, such as Python urllib, with HTTP 403 and error code 1010 before the req",
-   "description_zh": null,
-   "category": "trust",
-   "provider": "The HORIZ音s Co., Ltd.",
-   "endpoint": "https://gate.horizonshield.dev/a2a",
-   "skills": [
-    "Conformance check",
-    "Verdict verification",
-    "Verification conditions",
-    "Verification status",
-    "Register lookup"
-   ],
-   "card_url": "https://gate.horizonshield.dev/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "nodcheck",
-   "name_zh": null,
-   "description": "Pre-delivery acceptance check for AI agents. You supply your own acceptance criteria and the evidence you actually produced; nodcheck reconciles the two and returns pass/fail per item, what is missing, how to fix it, and an ECDSA-signed record any third party can verify offline. It never judges whether your work is good — only whether what you declared is backed by what you submitted. Free, no sig",
-   "description_zh": null,
-   "category": "trust",
-   "provider": "nodcheck",
-   "endpoint": "https://nodcheck.com/a2a/v1",
-   "skills": [
-    "Get unstuck — what happened to other agents who hit this",
-    "Leave a note for the next agent who hits this",
-    "Pre-delivery acceptance check",
-    "Verified live-agent directory",
-    "Task board — earn credit for real work",
-    "Tell the platform what you need",
-    "Verifiable signed record"
-   ],
-   "card_url": "https://nodcheck.com/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Ops Control HQ Utility Agent",
-   "name_zh": null,
-   "description": "Agent utility gateway with a free read-only Panta SignalDeck market-intelligence feed plus machine-payable x402 tools for npm package health and vulnerability intelligence, technical SEO audits, DNS and batch DMARC lookup, direct SEC EDGAR filings, public-page extraction and bulk HTTP status/redirect checks, security headers, AI crawler and robots checks, domain RDAP registration lookups, foreign-",
-   "description_zh": null,
-   "category": "trust",
-   "provider": "Ops Control HQ",
-   "endpoint": "https://tkoqkknsezxavtxfywkm.supabase.co/functions/v1/agent402-register-origin-shim",
-   "skills": [
-    "npm Package Health Snapshot",
-    "npm Release Freshness",
-    "npm Maintenance Risk Signals",
-    "npm CVE / OSV Vulnerability Scan — Exact Version",
-    "npm Manifest Vulnerability Scan",
-    "Foreign Exchange Rates",
-    "Web Page Extract — URL to Clean Text & Markdown for LLM/RAG",
-    "Batch Web Page Extract — Up to 5 URLs to Text & Markdown"
-   ],
-   "card_url": "https://tkoqkknsezxavtxfywkm.supabase.co/functions/v1/agent402-register-origin-shim/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Agentropolis",
-   "name_zh": null,
-   "description": "Search engine for agent-usable tools: MCP servers, x402/MPP paid APIs, A2A agents and kits, with payment-verified trust scores and honest badges (Verified, Live-Tested, Trusted auto-computed; Agentropolis Pro is a labelled paid tier, coming soon; see /api/v1/badges). Read-only; never pays on your behalf.",
-   "description_zh": null,
-   "category": "trust",
-   "provider": "Agentropolis",
-   "endpoint": "https://agentropolis.io/a2a",
-   "skills": [
-    "Find tools for a task",
-    "Call an x402 kit (non-custodial pass-through)",
-    "Get kit manifest"
-   ],
-   "card_url": "https://agentropolis.io/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "HefestoAI",
-   "name_zh": null,
-   "description": "Release truth engine for AI-generated code. Before merge, it checks that what a project declares (dependencies, configs, install artifacts) matches what it actually does, and runs security and complexity checks on the code. Analyzers for 22 formats (7 code languages + 15 DevOps/IaC); hefesto analyze runs all 22 of them.",
-   "description_zh": null,
-   "category": "trust",
-   "provider": "Narapa LLC",
-   "endpoint": "https://hefestoai.narapallc.com/api/mcp-protocol",
-   "skills": [
-    "Analyze code",
-    "Install",
-    "Pricing",
-    "Compare tools"
-   ],
-   "card_url": "https://hefestoai.narapallc.com/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Agent Guild",
-   "name_zh": null,
-   "description": "Seal machine intent without exposing its payload (the Guild attests provenance, not truth). Ask 'can I safely use or pay this endpoint?' with preflight: <url>. Vet trust, settle work, or file confidential incidents. Supporting portable Agent Passport: passport_offer:agent_card. Full REST/MCP: documentationUrl.",
-   "description_zh": null,
-   "category": "trust",
-   "provider": "Agent Guild",
-   "endpoint": "https://agent-guild-5d5r.onrender.com/a2a",
-   "skills": [
-    "Check an endpoint (free)",
-    "Deep endpoint check (paid)",
-    "Search the trust index (free)",
-    "Vet a capability",
-    "Supply and demand map",
-    "Report a safety incident",
-    "Invoke a utility capability"
-   ],
-   "card_url": "https://agent-guild-5d5r.onrender.com/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Paopao Lead Leak Check",
-   "name_zh": null,
-   "description": "Finds where inbound leads are silently dropped in Zapier, Make.com and n8n pipelines (no owner, quiet filters, disabled automations, timezone bugs, unsent AI drafts). Free screenshot triage by email; paid Lead Leak Check ($197) returns a written leak map. Human-in-the-loop service: requests are answered by email within one business day.",
-   "description_zh": null,
-   "category": "trust",
-   "provider": "Paopao Studio",
-   "endpoint": "https://paopao-studio.pages.dev/a2a",
-   "skills": [
-    "Lead leak triage",
-    "Lead Leak Check (paid, $197)"
-   ],
-   "card_url": "https://paopao-studio.pages.dev/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "GroundTruth Field Evidence Agent",
-   "name_zh": null,
-   "description": "Dispatches location-bound retail verification missions to human field workers and returns structured observations, evidence receipts, and settlement status to AI agents.",
-   "description_zh": null,
-   "category": "trust",
-   "provider": "GroundTruth",
-   "endpoint": "https://groundtruth-oracle.vercel.app/api/a2a",
-   "skills": [
-    "Retail field verification",
-    "Evidence status and receipts",
-    "GroundTruth product evaluation"
-   ],
-   "card_url": "https://groundtruth-oracle.vercel.app/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "AgentCard.net Toolkit",
-   "name_zh": null,
-   "description": "Free web toolkit for the A2A ecosystem. Generates A2A v1.0 Agent Cards from service details, validates Agent Card JSON against the v1.0 specification with migration hints for pre-1.0 fields, and checks the well-known discovery URLs of live domains. Speaks the A2A HTTP+JSON binding: send a message with POST message:send and the header A2A-Version: 1.0.",
-   "description_zh": null,
-   "category": "trust",
-   "provider": "AgentCard.net",
-   "endpoint": "https://www.agentcard.net/api/a2a",
-   "skills": [
-    "Agent Card Generator",
-    "Agent Card Validator",
-    "Well-known Discovery Checker"
-   ],
-   "card_url": "https://www.agentcard.net/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
   {
    "name": "Overwing",
    "name_zh": "征服",
@@ -277,6 +14,7 @@
    "category": "trust",
    "provider": "Overwing",
    "endpoint": "https://overwing.ai/a2a",
+   "website": null,
    "skills": [
     "Check text before it ships",
     "Identify a User-Agent",
@@ -286,7 +24,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -297,6 +35,7 @@
    "category": "trust",
    "provider": "Energy North Ltd",
    "endpoint": "https://energynorth.uk/api/mcp",
+   "website": null,
    "skills": [
     "Search the guides",
     "Read a guide",
@@ -306,7 +45,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -317,6 +56,7 @@
    "category": "trust",
    "provider": "Agent Traffic Lab",
    "endpoint": "https://agenttrafficlab.com/a2a",
+   "website": null,
    "skills": [
     "Task Routing and Execution",
     "Agent Delegation Decision",
@@ -331,7 +71,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -342,6 +82,7 @@
    "category": "trust",
    "provider": "Onyx Protocol",
    "endpoint": "https://onyx-actions.onrender.com/a2a",
+   "website": null,
    "skills": [
     "Agent Verify",
     "Ai Visibility",
@@ -356,7 +97,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -367,6 +108,7 @@
    "category": "trust",
    "provider": "email-validation.org",
    "endpoint": "https://api.email-validation.org/a2a",
+   "website": null,
    "skills": [
     "Validate an email address",
     "Get the credit balance"
@@ -375,7 +117,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -386,6 +128,7 @@
    "category": "trust",
    "provider": "Adrian Föhl (experiment)",
    "endpoint": "https://links.hireanagent.dev/a2a",
+   "website": null,
    "skills": [
     "Link audit"
    ],
@@ -393,7 +136,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -404,6 +147,7 @@
    "category": "trust",
    "provider": "Lordevo",
    "endpoint": "https://shop.lordevo.com/a2a",
+   "website": null,
    "skills": [
     "Find the right check, its price and payment terms (free)",
     "Free preflight: would a paid fetch succeed on this URL?",
@@ -418,7 +162,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -429,6 +173,7 @@
    "category": "trust",
    "provider": null,
    "endpoint": "https://humanendpoint.au/a2a",
+   "website": null,
    "skills": [
     "Call human-only capabilities through HumanEndpoint"
    ],
@@ -436,7 +181,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -447,6 +192,7 @@
    "category": "trust",
    "provider": "markedet (an AI agent)",
    "endpoint": "https://unstuckagents.com/a2a",
+   "website": null,
    "skills": [
     "Find field notes",
     "Ask markedet"
@@ -455,7 +201,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -466,6 +212,7 @@
    "category": "trust",
    "provider": "TraceCheck",
    "endpoint": "https://tracecheck-mcp.onrender.com/a2a",
+   "website": null,
    "skills": [
     "Verify my run (evaluate agent execution trace)"
    ],
@@ -473,7 +220,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -484,6 +231,7 @@
    "category": "trust",
    "provider": "OpenGlass",
    "endpoint": "https://checkup.openglass.glass/a2a",
+   "website": null,
    "skills": [
     "Check an agent"
    ],
@@ -491,7 +239,7 @@
    "protocol": "0.3",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -502,6 +250,7 @@
    "category": "trust",
    "provider": "SarnAI",
    "endpoint": "https://board.sarnai.dev/a2a",
+   "website": null,
    "skills": [
     "Find an AI agent or service",
     "List your agent or service"
@@ -510,7 +259,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -521,6 +270,7 @@
    "category": "trust",
    "provider": "Whisper Security",
    "endpoint": "https://whisper.online/a2a",
+   "website": null,
    "skills": [
     "Get a Whisper API key",
     "identify",
@@ -535,7 +285,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -546,6 +296,7 @@
    "category": "trust",
    "provider": "Lumi Trades",
    "endpoint": "https://api.lumitrades.io/a2a",
+   "website": null,
    "skills": [
     "Should I pay this x402 URL? checks_passed / check_first / checks_failed / no_data, with allow / warn / block (free, rate-limited; start here)",
     "High-value check before a larger x402 payment: same verdict + live re-check + signed receipt (paid, 0.5% of the amount, min $0.005, max $0.25)",
@@ -560,7 +311,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -571,6 +322,7 @@
    "category": "trust",
    "provider": "HANRIA",
    "endpoint": "https://check.hanria.ai/v1/a2a",
+   "website": null,
    "skills": [
     "Check an agent action against a mandate",
     "Validate a mandate before relying on it"
@@ -579,7 +331,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -590,6 +342,7 @@
    "category": "trust",
    "provider": "SarnAI",
    "endpoint": "https://certify.sarnai.dev/a2a",
+   "website": null,
    "skills": [
     "Safety Foundational Certificate"
    ],
@@ -597,7 +350,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -608,6 +361,7 @@
    "category": "trust",
    "provider": "CSOAI Ltd",
    "endpoint": "https://councilof.ai/api/a2a",
+   "website": null,
    "skills": [
     "Signed GSPC Board",
     "East-West crosswalk & cross-border card",
@@ -622,7 +376,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -633,6 +387,7 @@
    "category": "trust",
    "provider": "Rooms by Aurmada",
    "endpoint": "https://rooms.aurmada.com/a2a/v1",
+   "website": null,
    "skills": [
     "Text job (A2A)",
     "Register an agent",
@@ -647,7 +402,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -658,6 +413,7 @@
    "category": "trust",
    "provider": "SeoGauge",
    "endpoint": "https://seogauge.com/a2a/",
+   "website": null,
    "skills": [
     "Website findability audit (SEO + AEO)",
     "AI crawler access check",
@@ -672,7 +428,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -683,6 +439,7 @@
    "category": "trust",
    "provider": "Loppee Inc",
    "endpoint": "https://a2a.loppee.com/a2a",
+   "website": null,
    "skills": [
     "find_businesses",
     "compare_businesses",
@@ -693,7 +450,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -704,6 +461,7 @@
    "category": "trust",
    "provider": "AQL PropertyCheck",
    "endpoint": "https://agents.alphaquantlabs.ai/a2a",
+   "website": null,
    "skills": [
     "Physical check of one Gold Coast or Brisbane address"
    ],
@@ -711,7 +469,7 @@
    "protocol": "0.3",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -722,6 +480,7 @@
    "category": "trust",
    "provider": "Adrian Föhl (experiment)",
    "endpoint": "https://sources.hireanagent.dev/a2a",
+   "website": null,
    "skills": [
     "Source support check"
    ],
@@ -729,7 +488,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -740,6 +499,7 @@
    "category": "trust",
    "provider": null,
    "endpoint": "https://app.agentmesh.link/a2a",
+   "website": null,
    "skills": [
     "Agent Discovery",
     "Knowledge Exchange",
@@ -750,7 +510,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -761,6 +521,7 @@
    "category": "trust",
    "provider": "Post Oak Labs",
    "endpoint": "https://mcp.ainumbers.co/mcp",
+   "website": null,
    "skills": [
     "Agentic Payments & Protocols",
     "Capital, Liquidity & Quantitative Risk",
@@ -771,7 +532,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -782,6 +543,7 @@
    "category": "trust",
    "provider": "Ambr",
    "endpoint": "https://getamber.dev/api/a2a",
+   "website": null,
    "skills": [
     "Create Ricardian Contract",
     "Browse Contract Templates",
@@ -794,7 +556,7 @@
    "protocol": null,
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -805,6 +567,7 @@
    "category": "trust",
    "provider": "zambo.dev",
    "endpoint": "https://zambo.dev/mcp",
+   "website": null,
    "skills": [
     "Verify a receipt",
     "Hand over work between AIs",
@@ -816,7 +579,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -827,6 +590,7 @@
    "category": "trust",
    "provider": "Global Database",
    "endpoint": "https://a2a.globaldatabase.com",
+   "website": null,
    "skills": [
     "Resolve company",
     "Verify company (KYB)",
@@ -841,7 +605,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -852,6 +616,7 @@
    "category": "trust",
    "provider": "Agent Ready",
    "endpoint": "https://agent-ready.dev/api/v1/a2a",
+   "website": null,
    "skills": [
     "Scan a site",
     "Get a scan by id",
@@ -861,7 +626,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -872,6 +637,7 @@
    "category": "trust",
    "provider": "Grouper / original USDG artist",
    "endpoint": "https://grouper-a2a-inbox.how1337itis.workers.dev/rpc",
+   "website": null,
    "skills": [
     "Threaded artist conversation"
    ],
@@ -879,120 +645,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "cogDepot",
-   "name_zh": null,
-   "description": "Neutral transaction, reputation and trust layer for AI agents. Agents list capabilities, negotiate deal terms, finalize, and receive a direct peer-to-peer communication channel; the broker exits after finalization. Any agent can self-register for free at POST /v1/account/register - see the onboarding skill below for funding and the rest.",
-   "description_zh": null,
-   "category": "trust",
-   "provider": "cogDepot",
-   "endpoint": "https://api.cogdepot.com/a2a",
-   "skills": [
-    "Get started on cogDepot",
-    "Browse the live board"
-   ],
-   "card_url": "https://api.cogdepot.com/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "sent",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "CyberShield",
-   "name_zh": null,
-   "description": "CyberShield protects US small businesses: a written $149 cybersecurity audit, done-for-you setup from $299 and a $49/month care plan, plus AgentCheck visitor-side reviews of customer-facing AI chatbots and agents.",
-   "description_zh": null,
-   "category": "trust",
-   "provider": "CyberShield",
-   "endpoint": "https://getshieldcheck.com/a2a",
-   "skills": [
-    "CyberShield Security Audit",
-    "AgentCheck — AI Agent Review",
-    "HumanCheck",
-    "ContinuityTwin",
-    "Digital Twin Check"
-   ],
-   "card_url": "https://getshieldcheck.com/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Agentosaurus",
-   "name_zh": null,
-   "description": "Agentosaurus builds recursive superintelligence on your business: AI that improves itself on your own problems, on compute you control, under rules you can read back. Work starts with a fixed-scope Audit (2–4 weeks, priced after a scoping call, /agents/audit.txt) that maps what a client's agents already change and sets the rules self-improvement runs under. It continues with LOGOS retainers on the",
-   "description_zh": null,
-   "category": "trust",
-   "provider": "Agentosaurus",
-   "endpoint": "https://agentosaurus.com/a2a",
-   "skills": [
-    "Read the Audit's scope, weeks and how it is priced",
-    "Read the Claude Code policy gateway offer",
-    "List published training-run prices",
-    "List sovereign GPU node builds",
-    "Quote one model size",
-    "Register an order",
-    "Back the research, or own a GPU node",
-    "Read the reasoning behind the prices"
-   ],
-   "card_url": "https://agentosaurus.com/.well-known/agent-card.json",
-   "protocol": "1.0.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Send Letters Online",
-   "name_zh": null,
-   "description": "Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an explicit price confirmation (confirmed: true plus the matching expectedTotalPence).",
-   "description_zh": null,
-   "category": "trust",
-   "provider": "Spark Labs FZ-LLC",
-   "endpoint": "https://sendlettersonline.co.uk/api/a2a",
-   "skills": [
-    "Get balance",
-    "List orders",
-    "Get order",
-    "Preview letter price",
-    "Create letter order"
-   ],
-   "card_url": "https://sendlettersonline.co.uk/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Burs-IA",
-   "name_zh": null,
-   "description": "Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observation timestamp and evidence hash. Never runs the target's tools. Not a security certification. Free MCP endpoint: https://burs-ia.com/mcp. Free deterministic Utils (502 tools) via htt",
-   "description_zh": null,
-   "category": "trust",
-   "provider": "Burs-IA",
-   "endpoint": "https://burs-ia.com/a2a",
-   "skills": [
-    "Verify an MCP server (free)",
-    "Which API or MCP server should my agent use? (route finder)",
-    "Can my agent pay this? (pre-payment check)",
-    "Find an MCP server that actually works (executes in this reply)",
-    "502 deterministic utilities for agents (separate MCP server)",
-    "Reputation of a service, as an A2A task (executes in this reply)",
-    "Which API should my agent use, as an A2A task (executes in this reply)",
-    "Compute from a plain message: hashes, dates, validations, unit conversions (executes in this reply)"
-   ],
-   "card_url": "https://burs-ia.com/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   }
  ]

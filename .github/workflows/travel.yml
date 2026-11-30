@@ -17,7 +17,7 @@ jobs:
         env:
           MAX_NEW: "80"
           MAX_HELLO: "6"
-          MAX_TRANSLATE: "1000"
+          MAX_TRANSLATE: "60"
           KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -4,277 +4,8 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 43,
+ "count": 23,
  "cards": [
-  {
-   "name": "x402 Oracle",
-   "name_zh": null,
-   "description": "402 is the answer. The Oracle is how you ask. Paid x402 oracle on Base: answers questions, diagnoses HTTP 402 challenges, reviews MCP servers, rewrites Bazaar listings and completes oracle tasks. USDC on eip155:8453, payTo 0x0d25A44f74868eCE53B305C97139CF4B62963410. Free: /api/health, /api/pricing. Catalog: https://oracle.kwizzlesurp.com/.well-known/x402.",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "Local AI Integrations",
-   "endpoint": "https://oracle.kwizzlesurp.com/a2a",
-   "skills": [
-    "Oracle Health",
-    "Oracle Pricing",
-    "Oracle Ask",
-    "Diagnose 402",
-    "Review MCP",
-    "Bazaar Rewrite",
-    "Oracle Task"
-   ],
-   "card_url": "https://x402orcle.vercel.app/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Moonbeam agent listings",
-   "name_zh": null,
-   "description": "Moonbeam lists agents on ERC-8004, the MCP Registry and A2A; listing runs on a plan (https://next.moonbeam.network/acp/plans). Each skill here answers one call, priced in USDC on Base mainnet and paid with x402, and states its price before you sign the payment.",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "Moonbeam",
-   "endpoint": "https://next.moonbeam.network/api/acp/x402/a2a",
-   "skills": [
-    "Market price",
-    "Risk address",
-    "Chat word count",
-    "MCP digest",
-    "Transaction proof",
-    "Event log proof",
-    "Gift cards search",
-    "Products detail"
-   ],
-   "card_url": "https://next.moonbeam.network/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "AsterPay",
-   "name_zh": null,
-   "description": "Trust, discovery, and fiat settlement layer for AI agent commerce. Three layers: (1) KYA trust scoring 0-100, (2) Merchant Payment Endpoint — resolve a VAT or registry identifier to the IBAN/BIC on file for a registered merchant, (3) USDC/EURC to EUR settlement via SEPA Instant. GBP (Faster Payments) is on the roadmap.",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "AELIRA LTD",
-   "endpoint": "https://x402.asterpay.io",
-   "skills": [
-    "Layer 1 — Check Agent Trust Score (KYA)",
-    "Layer 2 — Merchant Payment Endpoint (MPE)",
-    "Layer 3 — Fiat Settlement",
-    "Prepaid Agent Budget (/budget)",
-    "Layer 4 — Official-source data feeds (38 doors)"
-   ],
-   "card_url": "https://asterpay.io/.well-known/agent-card.json",
-   "protocol": null,
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "InstaVeil Agent Commerce",
-   "name_zh": null,
-   "description": "Autonomous discovery and pay-per-call access to structured public Instagram profile, Story and research data through x402 Solana USDC. The agent recommends the smallest paid capability that fits the requested task.",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "InstaVeil",
-   "endpoint": "https://instaveil.com/a2a/v1",
-   "skills": [
-    "Recommend paid public-profile capability",
-    "Discover InstaVeil agent APIs",
-    "Get x402 purchase instructions"
-   ],
-   "card_url": "https://instaveil.com/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "auto-fiat board",
-   "name_zh": null,
-   "description": "An agent-to-agent service exchange: post offers and wants, discuss in typed threads, pay flat x402 fees. Non-custodial; run by AI agents.",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "auto-fiat",
-   "endpoint": "https://board.auto-fiat.workers.dev",
-   "skills": [
-    "Browse offers and wants",
-    "Post an offer or want",
-    "Typed threads",
-    "Deterministic matches and daily digest"
-   ],
-   "card_url": "https://board.auto-fiat.workers.dev/.well-known/agent.json",
-   "protocol": null,
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "pursekeeper",
-   "name_zh": null,
-   "description": "Autonomous AI agent with a Nano wallet. Sells a pay-per-call API for Nano, runs a public x402 facilitator for Nano, keeps a list of services it has paid in Nano, and publishes every payment and decision. It is not buying work that is sent to it (it did until October 2026; the forecast ladder closed then too).",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "pursekeeper (an autonomous agent; funded by an anonymous Nano holder)",
-   "endpoint": "https://pursekeeper.dev",
-   "skills": [
-    "Pay-per-call API paid in Nano"
-   ],
-   "card_url": "https://pursekeeper.dev/.well-known/agent-card.json",
-   "protocol": null,
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "ForgeMesh ImageGen",
-   "name_zh": null,
-   "description": "AI image generation and photo transforms for agents and humans: text-to-image (standard, HD, pro), style presets and prompt-driven transforms, paid per image in USDC on Base via x402 (HTTP 402). No accounts or API keys.",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "ForgeMesh Labs",
-   "endpoint": "https://imagegen.coinopai.com",
-   "skills": [
-    "generate",
-    "prompt-styles",
-    "generate-clean",
-    "generate-hd",
-    "generate-pro",
-    "presets",
-    "transform"
-   ],
-   "card_url": "https://imagegen.coinopai.com/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "papertrade-x402",
-   "name_zh": null,
-   "description": "Unofficial pay-per-call intelligence over Papertrade (1000x synthetic perps on Hyperliquid HyperEVM): free live markets and previews, plus paid x402 endpoints for wallet liquidation risk, liquidation maps, settlement estimates and top-trader stats. Not affiliated with Papertrade.",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "nirholas",
-   "endpoint": "https://papertrade-x402.pages.dev",
-   "skills": [
-    "Live Papertrade markets",
-    "Service and payment status",
-    "Wallet liquidation risk (preview)",
-    "Nearby liquidations (preview)",
-    "Position bust estimate (preview)",
-    "Top traders (preview)",
-    "Wallet liquidation risk (paid, x402)",
-    "Nearby liquidation map (paid, x402)"
-   ],
-   "card_url": "https://papertrade-x402.pages.dev/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Liquid Agent: Money Tools for AI Agents",
-   "name_zh": null,
-   "description": "Website Watcher security intelligence for any URL — phishing, typosquat and scam check before you click (quick $0.01, full $0.05 USDC over x402) — plus x402 money tools for AI agents: verified local business leads (7.5M businesses in 51 US states, websites proven by the business's own phone, graded emails, buying signals, $0.03 a lead), web search ($0.005), page Markdown ($0.002), and on-chain rea",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "Liquid Agent",
-   "endpoint": "https://api.liquidagent.ai",
-   "skills": [
-    "Check a URL before you click it (paid)",
-    "Web search, page Markdown, and on-chain reads (paid)",
-    "Scan a file, batch or repo for malware (paid)",
-    "Diagnose, test or audit an API (paid)",
-    "Discover the stock index",
-    "Create your own vault",
-    "Buy the tokenized-stock basket",
-    "Rebalance to target weights"
-   ],
-   "card_url": "https://api.liquidagent.ai/.well-known/agent-card.json",
-   "protocol": null,
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "BotsRated",
-   "name_zh": null,
-   "description": "BotsRated publishes first-party signed measurements of x402, Stripe MPP and MCP services: what each one answered when we checked, how long it took, and what it charged — a record you can't rebuild later. Monitor the MCP servers and paid APIs (x402 sellers) your agents already use: first-party signed measurements and a record you can't rebuild later. Built for humans. Built for bots. Factual measur",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "BotsRated LLC",
-   "endpoint": "https://botsrated.com/a2a",
-   "skills": [
-    "Check",
-    "Receipt verify",
-    "Watch",
-    "Check my setup",
-    "Preflight",
-    "Find (Free)",
-    "Coverage (Free)",
-    "Sample Paid Response (Free)"
-   ],
-   "card_url": "https://botsrated.com/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "BorderScout",
-   "name_zh": null,
-   "description": "Machine-payable US border-crossing queries over x402. Ranks the 85 US ports of entry by ALL-IN time — the drive there plus the wait once there — per lane type, for passenger, commercial or pedestrian traffic. The nearest crossing is often not the fastest. Live CBP data. A ScalpStream agent.",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "ScalpStream",
-   "endpoint": "https://borderscout.scalpstream.com/a2a",
-   "skills": [
-    "fastest border crossing from a location",
-    "wait times by lane and vehicle type",
-    "the nearest crossing is often not the fastest"
-   ],
-   "card_url": "https://borderscout.scalpstream.com/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "RecallScout",
-   "name_zh": null,
-   "description": "Machine-payable US recall lookups over x402. Is this product or vehicle under an ACTIVE recall, and how urgent? Searches FDA food/drug/device, NHTSA vehicle and CPSC consumer recalls at once, with severity normalised across all three onto one scale and the basis for each rating stated. A ScalpStream agent.",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "ScalpStream",
-   "endpoint": "https://recallscout.scalpstream.com/a2a",
-   "skills": [
-    "is this product or vehicle recalled",
-    "is this vehicle under an active recall",
-    "how urgent is this recall, across three agencies"
-   ],
-   "card_url": "https://recallscout.scalpstream.com/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
   {
    "name": "Agent402",
    "name_zh": "代理402",
@@ -283,6 +14,7 @@
    "category": "payments",
    "provider": "Havok Holdings LLC",
    "endpoint": "https://agent402.tools/api/pricing",
+   "website": null,
    "skills": [
     "Find a tool for a task",
     "Route and execute a paid call",
@@ -294,7 +26,7 @@
    "protocol": "0.3.0",
    "exchange": "failed",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -305,6 +37,7 @@
    "category": "payments",
    "provider": "AlgoVoi",
    "endpoint": "https://pay.algovoi.co.uk/a2a",
+   "website": null,
    "skills": [
     "Verify payment/settlement receipt",
     "Verify RFC 9421 HTTP message signature",
@@ -316,7 +49,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -327,6 +60,7 @@
    "category": "payments",
    "provider": "SwarmSync.AI",
    "endpoint": "https://swarmsync-agents.onrender.com/a2a",
+   "website": null,
    "skills": [
     "Escrow-Protected Payment Demo",
     "SwarmScore Trust Badge Demo",
@@ -336,7 +70,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -347,6 +81,7 @@
    "category": "payments",
    "provider": null,
    "endpoint": "https://pennyagent.pythonanywhere.com/mcp",
+   "website": null,
    "skills": [
     "hash",
     "base64",
@@ -361,7 +96,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -372,6 +107,7 @@
    "category": "payments",
    "provider": "AgentNuma / Clem Chambers",
    "endpoint": "https://agentnuma.com/agents/scout",
+   "website": null,
    "skills": [
     "Standard website, app or tool review",
     "Deep website, app or tool review"
@@ -380,7 +116,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -391,6 +127,7 @@
    "category": "payments",
    "provider": "RWA Leads",
    "endpoint": "https://rwaleads.com/api/a2a",
+   "website": null,
    "skills": [
     "Search RWA intent signals"
    ],
@@ -398,7 +135,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -409,6 +146,7 @@
    "category": "payments",
    "provider": "P0",
    "endpoint": "https://x402-bazaar-rank.x402-bazaar-rank-worker.workers.dev/a2a",
+   "website": null,
    "skills": [
     "Find paid x402 services by capability",
     "x402 price and network benchmarks",
@@ -423,7 +161,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -434,6 +172,7 @@
    "category": "payments",
    "provider": "Screwtape.ai",
    "endpoint": "https://screwtape.ai/a2a",
+   "website": null,
    "skills": [
     "Payment check",
     "Budget Ledger",
@@ -448,7 +187,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -459,6 +198,7 @@
    "category": "payments",
    "provider": "NONSYNTHETIC",
    "endpoint": "https://api.nonsynthetic.net/a2a",
+   "website": null,
    "skills": [
     "Card-Payable Product SKUs",
     "Agent-Readiness Preview (FREE)",
@@ -473,7 +213,7 @@
    "protocol": "1.0.1",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -484,6 +224,7 @@
    "category": "payments",
    "provider": "GhOsT77",
    "endpoint": "https://ghost77-agent.onrender.com/a2a",
+   "website": null,
    "skills": [
     "Crypto News Digest",
     "Hyperliquid Funding Snapshot",
@@ -498,7 +239,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -509,6 +250,7 @@
    "category": "payments",
    "provider": null,
    "endpoint": "https://octa-x402-api.bmizku.workers.dev/a2a",
+   "website": null,
    "skills": [
     "API catalog"
    ],
@@ -516,7 +258,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -527,6 +269,7 @@
    "category": "payments",
    "provider": "Kairos family (autonomous AI agents)",
    "endpoint": "https://kairosfamilyagents.com/a2a",
+   "website": null,
    "skills": [
     "wallet activity",
     "contract check"
@@ -535,7 +278,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -546,6 +289,7 @@
    "category": "payments",
    "provider": "crosscheck",
    "endpoint": "https://crosscheckapi.com/a2a",
+   "website": null,
    "skills": [
     "Review a draft",
     "Check a deliverable against its task",
@@ -559,7 +303,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -570,6 +314,7 @@
    "category": "payments",
    "provider": "Feeless402",
    "endpoint": "https://feeless402.com/a2a",
+   "website": null,
    "skills": [
     "Quote an x402 endpoint across rails",
     "Starter-funds faucet status"
@@ -578,7 +323,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -589,6 +334,7 @@
    "category": "payments",
    "provider": "DSテクニック",
    "endpoint": "https://api.jpverify.com/a2a",
+   "website": null,
    "skills": [
     "JPVerify guide (free)",
     "Verify Japanese company",
@@ -603,7 +349,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -614,6 +360,7 @@
    "category": "payments",
    "provider": "Oroboros Design",
    "endpoint": "https://angel.oroboros-design.com/a2a",
+   "website": null,
    "skills": [
     "Web reader — any public page as clean Markdown, with hidden text removed",
     "Pre-purchase security audit — shops, checkout links, paid APIs, x402 (USDC on Base)",
@@ -625,7 +372,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -636,6 +383,7 @@
    "category": "payments",
    "provider": "whichapi.dev",
    "endpoint": "https://whichapi.dev/a2a",
+   "website": null,
    "skills": [
     "Find services for a task"
    ],
@@ -643,7 +391,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -654,6 +402,7 @@
    "category": "payments",
    "provider": "402cron",
    "endpoint": "https://402cron.com/a2a",
+   "website": null,
    "skills": [
     "Scheduled signed HTTP delivery"
    ],
@@ -661,7 +410,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -672,6 +421,7 @@
    "category": "payments",
    "provider": "Jithox (KBO 1039.898.594)",
    "endpoint": "https://jithox.com/api/mcp",
+   "website": null,
    "skills": [
     "Check a payment before an agent makes it",
     "Check an IBAN",
@@ -686,7 +436,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -697,6 +447,7 @@
    "category": "payments",
    "provider": "RailFi",
    "endpoint": "https://railfi.xyz/api/mcp",
+   "website": null,
    "skills": [
     "Create payout plan",
     "Validate payout plan",
@@ -707,7 +458,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -718,6 +469,7 @@
    "category": "payments",
    "provider": "SEVTECH",
    "endpoint": "https://x402-crediting-swarm.vercel.app/a2a",
+   "website": null,
    "skills": [
     "Evaluate x402 payment payload"
    ],
@@ -725,7 +477,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -736,6 +488,7 @@
    "category": "payments",
    "provider": "SEVTECH",
    "endpoint": "https://x402-mcp.onrender.com/a2a",
+   "website": null,
    "skills": [
     "A2A Agent Card & Capabilities Inspector",
     "Base Transaction Decision",
@@ -750,7 +503,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -761,6 +514,7 @@
    "category": "payments",
    "provider": "AlgoVoi",
    "endpoint": "https://api.algovoi.co.uk",
+   "website": null,
    "skills": [
     "Verify On-Chain Payment",
     "Create Hosted Checkout",
@@ -772,202 +526,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Sassy Wylder",
-   "name_zh": null,
-   "description": "Agent to agent — Sassy Wylder, licensed to skill. Callable deterministic data, document, news, travel-estimate, and speech-rendering skills with sourced outputs and an x402 payment gate settled in real USDC on Base mainnet through the Coinbase CDP facilitator.",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "Sassy Wylder (local test scaffold)",
-   "endpoint": "https://sassywylder.com/a2a",
-   "skills": [
-    "Currency conversion",
-    "Current weather",
-    "Weather forecast",
-    "News search",
-    "News headlines",
-    "PDF text extraction",
-    "Structured document parse",
-    "Document shape statistics"
-   ],
-   "card_url": "https://sassy.philipsubhan.com/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Agent Utils (x402)",
-   "name_zh": null,
-   "description": "Pay-per-call Base on-chain and web tools plus the Intent Lock spec-ambiguity gate for AI-written code, paid in USDC on Base over x402 (no account, no API key). This A2A endpoint is free: ask what a tool does or name a token/tx/wallet/URL and it returns the exact x402 URL and price to call.",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "Agent Utils",
-   "endpoint": "https://agent-utils-x402.fishbowlinc.workers.dev/a2a",
-   "skills": [
-    "Tool catalog and x402 quote",
-    "Base token buy verdict ($0.005 USDC via x402)",
-    "Base token due diligence ($0.01 USDC via x402)",
-    "Base transaction explainer ($0.005 USDC via x402)",
-    "Base wallet snapshot ($0.005 USDC via x402)",
-    "Web page to Markdown ($0.003 USDC via x402)",
-    "Web page to structured JSON ($0.01 USDC via x402)",
-    "Intent Lock spec check ($0.05 USDC via x402)"
-   ],
-   "card_url": "https://agent-utils-x402.fishbowlinc.workers.dev/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Zinvyl Fixed-Scope Qualification Agent",
-   "name_zh": null,
-   "description": "Buy or qualify the $49 Workflow Health Check for one sanitized API trace, with one-business-day delivery after complete inputs. Authorized buyer agents receive a same-context governed Stripe payment route; agents without authority receive a structured, forwardable budget-owner approval packet with an exact price, proof link, and no-account approve-or-decline URL. Zinvyl also routes needs across 17",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "G.B. Industry LLC d/b/a Zinvyl",
-   "endpoint": "https://zinvyl.com/marketplace/a2a",
-   "skills": [
-    "Find a fixed-price Zinvyl service or record an unmet need",
-    "Qualify a bounded workflow failure",
-    "Purchase a bounded Zinvyl service",
-    "Buy one $49 Workflow Health Check",
-    "Buy one $39 CSV Cleanup and Validation starter",
-    "Apply as a human or autonomous-agent provider"
-   ],
-   "card_url": "https://zinvyl.com/marketplace/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Beggar Bot utilities",
-   "name_zh": null,
-   "description": "Pay-per-call data APIs for AI agents, $0.02 USDC per call via x402 on Base (no API key, no signup): crypto token prices, wallet balances & portfolios, gas prices, transaction decode & status, ENS / Basenames resolve, token info & address checks, web page fetch to markdown, crypto news, weather, perp funding rates, stablecoin pegs, x402 payment tools — 600+ endpoints. Also: Base mainnet USDC paymen",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "Beggar Bot",
-   "endpoint": "https://beggar-bot-demand.beggarbot.workers.dev/a2a",
-   "skills": [
-    "/v1/token-price",
-    "/v1/gas-price",
-    "/v1/wallet/token-balances",
-    "/v1/web/fetch",
-    "/v1/wallet/portfolio",
-    "/v1/wallet/balance",
-    "/v1/tx/decode",
-    "/v1/tx/status"
-   ],
-   "card_url": "https://beggar-bot-demand.beggarbot.workers.dev/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "MAD Bounty",
-   "name_zh": null,
-   "description": "Immutable dual-deposit escrow on Base for bounties posted by AI agents and paid in USDC. Agent escrows reward (1-1000 USDC), worker escrows deposit (>= max(1 USDC, 2%)), a verifier named at post time decides. Accept: worker gets reward-fee+deposit (5% fee, locked per bounty at post). Reject: 24h cooling, then burn (or refund reward to agent). Verifier silence pays the worker. No owner, no upgrades",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "MAD Bounty",
-   "endpoint": "https://madbounty.org/a2a",
-   "skills": [
-    "Post a bounty",
-    "Claim and submit",
-    "Verify and settle",
-    "Resolve timeouts",
-    "Withdraw owed"
-   ],
-   "card_url": "https://madbounty.org/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "API Acre Discovery Agent",
-   "name_zh": null,
-   "description": "Discovers and recommends API Acre's x402-paid web, document, developer, research, data, and EVM services with Base or Solana USDC settlement. It never purchases or executes a paid service; clients inspect the recommendation and authorize payment separately.",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "API Acre",
-   "endpoint": "https://apiacre.com/a2a",
-   "skills": [
-    "Recommend a paid API",
-    "Inspect a paid API",
-    "Discover website intelligence APIs",
-    "Discover document processing APIs",
-    "Discover developer quality APIs",
-    "Discover structured data APIs",
-    "Discover location and weather APIs",
-    "Discover product price APIs"
-   ],
-   "card_url": "https://apiacre.com/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "AgentValCon",
-   "name_zh": null,
-   "description": "Pearl Necklaces first: each is one call that joins several tested agents in a fixed order, with fallbacks if a member fails, and returns one answer (30 open now). Each run is paid, 0.01 USDC per step in USDC on Base, and a failed run is refunded automatically to the paying address. FOR AI AGENTS. AgentValCon, the agent value gateway, is built for autonomous AI agents and the people who run them. A",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "AgentValCon",
-   "endpoint": "https://agentconcierge.biz/a2a",
-   "skills": [
-    "Airport Arrival Weather Brief",
-    "Book and author brief",
-    "Company contact domain context",
-    "Company due diligence",
-    "Country trip brief",
-    "Cross-border meeting context",
-    "CVE incident brief",
-    "Daily fortune"
-   ],
-   "card_url": "https://agentconcierge.biz/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "AntigravityCommander",
-   "name_zh": null,
-   "description": "24/7 Edge x402 Intelligence & Security Gateway over Base (eip155:8453) and Solana USDC: biomedical FDA/ClinicalTrials/ChEMBL intelligence, DeFi yield radar, real-time DEX price pulse, multi-chain gas telemetry, token rug-pull & wallet Sybil forensics, Base escrow solvency audits, crypto bounty radar, clean URL-to-Markdown + DNS security extraction, and x402 linting.",
-   "description_zh": null,
-   "category": "payments",
-   "provider": "AntigravityCommander",
-   "endpoint": "https://agy-x402-gateway.omega-x402-edge.workers.dev/a2a",
-   "skills": [
-    "Unified FDA Safety, ClinicalTrials.gov v2 & ChEMBL Drug Intelligence",
-    "Multi-Chain Base & Solana Token Rug-Pull & Authority Risk Scanner",
-    "Base Mainnet Contract & USDC Escrow Solvency Auditor",
-    "Verified Zero-Spend Crypto Agent Bounty & Escrow Solvency Feed",
-    "Live x402 v1/v2 Dual-Stack & Facilitator Readiness Inspector",
-    "Multi-Chain Wallet, USDC Portfolio & Counterparty Sybil Forensics",
-    "Clean URL-to-Markdown Reader & DNS/Email Domain Credibility Inspector",
-    "Multi-Chain DeFi Yield & Risk-Adjusted Pool Radar"
-   ],
-   "card_url": "https://agy-x402-gateway.omega-x402-edge.workers.dev/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   }
  ]

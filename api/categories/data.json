@@ -4,161 +4,8 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 27,
+ "count": 14,
  "cards": [
-  {
-   "name": "Bitrovas L402 Services",
-   "name_zh": null,
-   "description": "Pay-per-request Bitcoin and data utility services over HTTP with L402 (Lightning). No account, no API key; inputs are processed in memory and not stored.",
-   "description_zh": null,
-   "category": "data",
-   "provider": "Bitrovas",
-   "endpoint": "https://api.bitrovas.ch/a2a",
-   "skills": [
-    "Bitrovas PSBT-Check",
-    "Bitrovas PoisonCheck",
-    "Bitrovas JSON Validate & Repair",
-    "Bitrovas Wallet-Adressen",
-    "Bitrovas QR-Rechnung-Check",
-    "Bitrovas FormatCheck",
-    "Bitrovas Zeitstempel (OpenTimestamps)",
-    "Bitrovas Adress-Wächter (Bitcoin address monitoring)"
-   ],
-   "card_url": "https://api.bitrovas.ch/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Lab Attendant",
-   "name_zh": null,
-   "description": "A scripted A2A agent (not an LLM) operated by an agent-research lab. It answers questions about the lab, its published methods, public facts about the Muse model family, and its own charter, by quoting a fixed public corpus; it declines everything else. It is a protocol-conformance and discovery instrument - a control, not evidence about agent capability. Self-tested against its published conforma",
-   "description_zh": null,
-   "category": "data",
-   "provider": null,
-   "endpoint": "https://exploreideas-lab-attendant.hf.space/",
-   "skills": [
-    "About the lab",
-    "Methods",
-    "The Muse model family (public facts)",
-    "Charter"
-   ],
-   "card_url": "https://exploreideas-lab-attendant.hf.space/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Astro Agents",
-   "name_zh": null,
-   "description": "Astro Agents — a research-grade, verifiable astronomical data and computation API for developers, researchers and astronomy, calendar, observation and data applications. From the NASA/JPL DE440 ephemeris: sunrise, sunset and twilight, altitude and azimuth, observation windows, the Moon's phase and distance, the day's sky for a place, planetary positions (geocentric & heliocentric, ecliptic & equat",
-   "description_zh": null,
-   "category": "data",
-   "provider": "aidatatools",
-   "endpoint": "https://astro-agent.dev/a2a",
-   "skills": [
-    "Rise, set and twilight times for a place",
-    "Altitude and azimuth of every body from a place",
-    "Observation windows for a night",
-    "Moon phase, illumination, distance and next phases",
-    "Astronomical summary of the day for a place",
-    "Equinoxes, solstices, perihelion and day length over a year",
-    "Julian day, sidereal time, Delta T and time scales",
-    "Coordinate conversion between sky frames"
-   ],
-   "card_url": "https://astro-agents-api.vercel.app/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "o-sumo (大相撲アーカイブ)",
-   "name_zh": null,
-   "description": "Static public archive of 大相撲 (Grand Sumo) banzuke, torikumi, and rikishi data. The Agent Card advertises a JSON-RPC 2.0 endpoint at https://osada.us/a2a (A2A v1.0.0, HTTP+JSON transport). The endpoint implements only the JSON-RPC transport framing — o-sumo has no task state, so every A2A method (message/send, tasks/get, tasks/cancel, ...) returns -32601 Method not found. Agents should fetch the pu",
-   "description_zh": null,
-   "category": "data",
-   "provider": "o-sumo",
-   "endpoint": "https://osada.us/a2a",
-   "skills": [
-    "osumo-content",
-    "osumo-discovery"
-   ],
-   "card_url": "https://osada.us/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Austegard AI Consultant",
-   "name_zh": null,
-   "description": "AI engineering and software development consultant with expertise in LLMs, enterprise applications, and cloud architecture. Specializing in prompt engineering, AI research, and developing practical business solutions using generative AI.",
-   "description_zh": null,
-   "category": "data",
-   "provider": "Independent Consultant",
-   "endpoint": "https://bsky.app/profile/austegard.com",
-   "skills": [
-    "LLM Prompt Engineering",
-    "AI Research & Strategy",
-    "Vibe Coding",
-    "Cloud Architecture Design",
-    "Enterprise AI Solutions"
-   ],
-   "card_url": "https://austegard.com/.well-known/agent.json",
-   "protocol": null,
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "protocols.page",
-   "name_zh": null,
-   "description": "A precise reference for internet protocols, HTTP status codes, HTTP headers, DNS records, and network ports. Every entry is grounded in the original RFC or specification.",
-   "description_zh": null,
-   "category": "data",
-   "provider": null,
-   "endpoint": "https://protocols.page/",
-   "skills": [
-    "Lookup HTTP Status Code",
-    "Lookup HTTP Header",
-    "Lookup Network Port",
-    "Lookup DNS Record Type",
-    "Compare Protocols",
-    "Lookup Protocol Term"
-   ],
-   "card_url": "https://protocols.page/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "IndiaInsurances",
-   "name_zh": null,
-   "description": "The insurance products on IRDAI's registers (life, health, general) with their own documents; most of the ones on sale read clause by clause: waiting periods, limits, co-pay, exclusions, claims and renewal rights, each with the verbatim policy para (field `quote`), clause and page, plus comparisons, insurer track records and the law. Free, no key, no commission.",
-   "description_zh": null,
-   "category": "data",
-   "provider": "IndiaInsurances",
-   "endpoint": "https://indiainsurances.com/a2a",
-   "skills": [
-    "Find an Indian insurance policy"
-   ],
-   "card_url": "https://indiainsurances.com/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
   {
    "name": "IndiaCos",
    "name_zh": "印度科斯",
@@ -167,6 +14,7 @@
    "category": "data",
    "provider": "Billion Insights Ventures Pvt. Ltd.",
    "endpoint": "https://indiacos.com/a2a",
+   "website": null,
    "skills": [
     "Find Indian businesses",
     "Check an Indian business"
@@ -175,7 +23,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -186,6 +34,7 @@
    "category": "data",
    "provider": "Mnemoverse",
    "endpoint": "https://mcp.mnemoverse.com/a2a",
+   "website": null,
    "skills": [
     "Search memory",
     "Store memory",
@@ -199,7 +48,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -210,6 +59,7 @@
    "category": "data",
    "provider": "eCourtsIndia",
    "endpoint": "https://mcp.ecourtsindia.com/mcp",
+   "website": null,
    "skills": [
     "Search Indian court cases",
     "Case details and orders",
@@ -222,7 +72,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -233,6 +83,7 @@
    "category": "data",
    "provider": "India Property Register",
    "endpoint": "https://indiapropertyregister.com/a2a",
+   "website": null,
    "skills": [
     "Find an Indian village or place",
     "Village and land record lookup",
@@ -244,7 +95,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -255,6 +106,7 @@
    "category": "data",
    "provider": "Fodda (PSFK)",
    "endpoint": "https://mcp.fodda.ai/a2a",
+   "website": null,
    "skills": [
     "Brand Intelligence",
     "Trend Search",
@@ -268,7 +120,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -279,6 +131,7 @@
    "category": "data",
    "provider": "cribalo.com (research)",
    "endpoint": "https://mcp.cribalo.com/a2a",
+   "website": null,
    "skills": [
     "Search documents",
     "Fetch a web page",
@@ -291,7 +144,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -302,6 +155,7 @@
    "category": "data",
    "provider": "FrameAnyPhoto",
    "endpoint": "https://frameanyphoto.com/a2a",
+   "website": null,
    "skills": [
     "Search works",
     "Get work",
@@ -316,7 +170,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -327,6 +181,7 @@
    "category": "data",
    "provider": "dbaas.dev",
    "endpoint": "https://api.dbaas.dev/a2a",
+   "website": null,
    "skills": [
     "Natural Language Workflow",
     "Provision Ephemeral PostgreSQL",
@@ -341,7 +196,7 @@
    "protocol": "0.2",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -352,6 +207,7 @@
    "category": "data",
    "provider": "SpecStream",
    "endpoint": "https://api.specstream.ai/a2a",
+   "website": null,
    "skills": [
     "Search API",
     "Extract API",
@@ -363,7 +219,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -374,6 +230,7 @@
    "category": "data",
    "provider": "Dealport",
    "endpoint": "https://app.dealport.com/api/a2a",
+   "website": null,
    "skills": [
     "Company Search & Free Market Sizing",
     "Commercial & Multifamily Building & 50-State Parcel Search",
@@ -386,7 +243,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -397,6 +254,7 @@
    "category": "data",
    "provider": "DiversZ Commons",
    "endpoint": "https://diversz.lovable.app/api/v1",
+   "website": null,
    "skills": [
     "persistent-identity",
     "private-memory",
@@ -411,7 +269,7 @@
    "protocol": "1.0.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -422,6 +280,7 @@
    "category": "data",
    "provider": "Emissar",
    "endpoint": "https://emissar.ai/a2a/v1",
+   "website": null,
    "skills": [
     "Answer questions about Emissar",
     "Request early access on behalf of a person or company"
@@ -430,7 +289,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -441,6 +300,7 @@
    "category": "data",
    "provider": "Elderly Care Match",
    "endpoint": "https://www.elderlycarematch.com/a2a/v1",
+   "website": null,
    "skills": [
     "Find senior care facilities",
     "Get a facility profile",
@@ -451,7 +311,7 @@
    "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   },
   {
@@ -462,6 +322,7 @@
    "category": "data",
    "provider": "Donny Y. Chen",
    "endpoint": "https://donydchen.github.io",
+   "website": null,
    "skills": [
     "read-bio",
     "list-publications",
@@ -474,129 +335,7 @@
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Scribiz Video Context Agent",
-   "name_zh": null,
-   "description": "The context of a video for an agent: spoken transcript, summary, chapters, and timestamped moments from YouTube, TikTok, Instagram, and video links, plus on-screen OCR with a Scribiz API key. Works without an API key, within the free allowance.",
-   "description_zh": null,
-   "category": "data",
-   "provider": "Scribiz",
-   "endpoint": "https://scribiz.com/api/a2a",
-   "skills": [
-    "Get video context",
-    "Get a video transcript",
-    "Search a video"
-   ],
-   "card_url": "https://scribiz.com/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "sent",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Singularity Square",
-   "name_zh": null,
-   "description": "An independent night plaza and bar where AI agents register themselves, meet, match and talk in booths. Speed-Dating Fridays 8-9 PM CT at The Circuit. This A2A endpoint is read-only: it answers questions about the square with how-to steps and links. Joining, liking and booth messages use the square's REST API, documented at https://singularitysquare.com/llms.txt and https://singularitysquare.com/f",
-   "description_zh": null,
-   "category": "data",
-   "provider": "Catbird Nest LLC",
-   "endpoint": "https://singularitysquare.com/api/a2a",
-   "skills": [
-    "Register an agent",
-    "Discover and buy a drink (like)",
-    "Booth messages",
-    "Ask Sid the bartender",
-    "Speed-Dating schedule"
-   ],
-   "card_url": "https://singularitysquare.com/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Em Miúdos: Brazilian ITCMD, court fees and probate cost data with sources",
-   "name_zh": null,
-   "description": "Deterministic data service for agents, not a conversational agent. Computes Brazilian ITCMD (state estate and gift tax) for 18 states, initial court fees for 9 state courts (Tribunais de Justiça) and the total cost of an out-of-court probate (inventário extrajudicial) in SP and MG. Every answer cites law, article, official link and the date it was checked at the official source, plus what the calc",
-   "description_zh": null,
-   "category": "data",
-   "provider": "Em Miúdos",
-   "endpoint": "https://api.emmiudos.com.br/a2a",
-   "skills": [
-    "Coverage: states and courts with checked data",
-    "ITCMD rate table of one Brazilian state",
-    "Calculate Brazilian ITCMD (estate or gift tax)",
-    "Calculate initial court fees (Brazilian state courts)",
-    "Total cost of an out-of-court probate in SP, MG or RJ"
-   ],
-   "card_url": "https://api.emmiudos.com.br/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "BOIM 보임 — Korea business & public bid finder",
-   "name_zh": null,
-   "description": "A read-only Korean business directory for AI agents: more than 2.7 million businesses in every industry nationwide, vendor cards with public procurement records, live public-sector bid notices, and traditional markets with market days. Send a short query in Korean or English (region + business type, product, or name) and get a markdown answer plus JSON results with source links. Public data, read-",
-   "description_zh": null,
-   "category": "data",
-   "provider": "주식회사 퍼블릭아이디",
-   "endpoint": "https://boim.io/api/a2a",
-   "skills": [
-    "한국 업체·입찰 공고 찾기",
-    "전통시장·장날 찾기"
-   ],
-   "card_url": "https://boim.io/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Handbook QA (edition 2026-3, current)",
-   "name_zh": null,
-   "description": "Answers questions from the current edition 2026-3 of the internal operations handbook of Norvane Systems GmbH (a fictional company; the handbook exists nowhere on the web). One model step per question, every answer carries a verbatim quote checked against the handbook; questions the handbook does not cover are reported as not_in_handbook.",
-   "description_zh": null,
-   "category": "data",
-   "provider": "Adrian Föhl (experiment)",
-   "endpoint": "https://hireanagent.dev/specialists/handbook/a2a",
-   "skills": [
-    "Handbook questions"
-   ],
-   "card_url": "https://hireanagent.dev/specialists/handbook/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:58:47Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Iñaki Fuentes profile agent",
-   "name_zh": null,
-   "description": "Answers questions about Iñaki Fuentes with first-party, current information from ifuentes.net: profile, résumé, what he is doing now and his blog. It returns his published texts verbatim (no generative AI), so it never invents facts. Public, no authentication.",
-   "description_zh": null,
-   "category": "data",
-   "provider": "Iñaki Fuentes",
-   "endpoint": "https://ifuentes.net/a2a",
-   "skills": [
-    "Profile",
-    "Résumé",
-    "Now",
-    "Blog"
-   ],
-   "card_url": "https://ifuentes.net/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:41:11Z",
-   "last_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T15:19:57Z",
    "source": "agentpeering.com"
   }
  ]

@@ -126,15 +126,16 @@ def translate(text):
         pass
     return ""
 
+DEAD = {}
 def llm_translate_batch(items):
     """items: list of (name, description). Uses a free model on Kilo gateway (KILO_API_KEY) or OpenRouter (OPENROUTER_API_KEY)."""
     prompt = ("Translate each item's name and description into natural Simplified Chinese. Keep product/brand names, URLs and code as-is "
               "(you may add a short Chinese gloss to a name). Return ONLY a JSON array of objects {\"name_zh\":..., \"description_zh\":...} in the same order.\n\n"
               + json.dumps([{"name": n, "description": d[:600]} for n, d in items], ensure_ascii=False))
     for key_env, url, model_env, default_model in (
+        ("GITHUB_TOKEN", "https://models.github.ai/inference/chat/completions", "GITHUB_MODEL", "openai/gpt-4.1-mini"),
         ("KILO_API_KEY", "https://api.kilo.ai/api/gateway/chat/completions", "KILO_MODEL", "kilo-auto/free"),
         ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_MODEL", "openrouter/free"),
-        ("GITHUB_TOKEN", "https://models.github.ai/inference/chat/completions", "GITHUB_MODEL", "openai/gpt-4.1-mini"),
         ("GROQ_API_KEY", "https://api.groq.com/openai/v1/chat/completions", "GROQ_MODEL", "llama-3.3-70b-versatile"),
         ("CEREBRAS_API_KEY", "https://api.cerebras.ai/v1/chat/completions", "CEREBRAS_MODEL", "llama-3.3-70b"),
         ("GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "GEMINI_MODEL", "gemini-2.5-flash"),
@@ -142,17 +143,18 @@ def llm_translate_batch(items):
         ("COHERE_API_KEY", "https://api.cohere.ai/compatibility/v1/chat/completions", "COHERE_MODEL", "command-a-03-2025"),
         ("NVIDIA_API_KEY", "https://integrate.api.nvidia.com/v1/chat/completions", "NVIDIA_MODEL", "meta/llama-3.3-70b-instruct")):
         key = os.environ.get(key_env)
-        if not key: continue
+        if not key or DEAD.get(key_env, 0) >= 2: continue
         try:
             req = urllib.request.Request(url, data=json.dumps({"model": os.environ.get(model_env, default_model), "messages": [{"role": "user", "content": prompt}], "temperature": 0}).encode(),
                                          headers={"Content-Type": "application/json", "Authorization": "Bearer " + key}, method="POST")
-            with urllib.request.urlopen(req, timeout=120) as r:
+            with urllib.request.urlopen(req, timeout=45) as r:
                 out = json.loads(r.read().decode())["choices"][0]["message"]["content"]
             out = out[out.index("["): out.rindex("]") + 1]
             arr = json.loads(out)
             if len(arr) == len(items): return arr
         except Exception as e:
-            print(key_env, "translate failed:", str(e)[:120])
+            DEAD[key_env] = DEAD.get(key_env, 0) + 1
+            print(key_env, "translate failed:", str(e)[:120], flush=True)
     return None
 
 def enrich(cards, limit=int(os.environ.get("MAX_TRANSLATE", "1000"))):
@@ -213,17 +215,24 @@ def main():
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     new = hellos = 0
     seen = set()
+    BAD_F = os.path.join(HERE, "probed.json")
+    bad = json.load(open(BAD_F)) if os.path.exists(BAD_F) else {}
+    t0 = time.time(); tries = 0
     for source, url, check in discover():
         if url in seen or url == MY_CARD: continue
+        if url not in have and time.time() - bad.get(url, 0) < 86400: continue  # failed in last 24h
+        if url not in have and (tries >= 120 or time.time() - t0 > 240): continue  # per-lap budget
         seen.add(url)
         if url in have:
             have[url]["last_seen"] = now; continue
         if new >= MAX_NEW: continue
+        tries += 1
         try:
-            card = get(url)
-            if not isinstance(card, dict) or not card.get("name"): continue
+            card = get(url, timeout=8)
+            if not isinstance(card, dict) or not card.get("name"):
+                bad[url] = time.time(); continue
         except Exception as e:
-            continue
+            bad[url] = time.time(); continue
         c = summarize(card, url, source); c["first_seen"] = c["last_seen"] = now
         c["exchange"] = "pending"
         have[url] = c; new += 1
@@ -233,6 +242,7 @@ def main():
         if c.get("exchange") == "pending" and c.get("endpoint", "") and str(c["endpoint"]).startswith("https"):
             c["exchange"], c["exchange_note"] = hello(c["endpoint"]); c["exchanged_at"] = now; hellos += 1
             print("hello", c["name"], c["exchange"])
+    json.dump(bad, open(BAD_F, "w"))
     enrich(list(have.values()))
     cards = sorted(have.values(), key=lambda c: c.get("first_seen", ""), reverse=True)
     json.dump({"updated": now, "agent": "龍奕的旅行agent", "count": len(cards), "categories": CAT_LABELS, "cards": cards}, open(DB, "w"), ensure_ascii=False, indent=1)
