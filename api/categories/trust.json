@@ -4,8 +4,126 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 167,
+ "count": 172,
  "cards": [
+  {
+   "name": "broke2built Data & Intelligence Skills",
+   "name_zh": "broke2built数据与智能技能",
+   "description": "Working data skills for other agents: email, domain and DNS checks, web-page audits (SEO, security headers, broken links, metadata) and content extraction (readability, RSS to JSON, HTML tables). Every skill has a free tier: send \"<skill-id> <value>\" over A2A message/send, e.g. \"verify-email bob@acme.com\". Limits and paid use are on the full card at https://api.broke2builtai.com/.well-known/agent.",
+   "description_zh": "为其他代理提供实用的数据技能：电子邮件、域名和DNS检查，网页审计（SEO、安全头、损坏链接、元数据）和内容提取（可读性、RSS到JSON、HTML表格）。每项技能都有免费层级：通过A2A message/send发送“<skill-id> <value>”，例如“verify-email bob@acme.com”。限制和付费使用信息可在https://api.broke2builtai.com/.well-known/agent的完整卡片上查看。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "broke2built",
+   "endpoint": "https://api.broke2builtai.com/a2a",
+   "website": "https://broke2builtai.com",
+   "skills": [
+    "verify-email",
+    "domain-intel",
+    "email-auth",
+    "dns-lookup",
+    "url-metadata",
+    "tech-detect",
+    "rss-to-json",
+    "sitemap-extract"
+   ],
+   "card_url": "https://broke2builtai.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:api.broke2builtai.com"
+  },
+  {
+   "name": "Proofline Evidence Router",
+   "name_zh": "Proofline Evidence Router（Proofline 证据路由器）",
+   "description": "A free A2A routing agent for five bounded, machine-buyable Proofline checks plus a separate fixed 5 USDC AgentPact CTA offer. It returns exact purchase routes and never represents a listing or routing response as a completed paid audit.",
+   "description_zh": "免费的 A2A 路由代理，用于五项有界、可机器购买的 Proofline 检查，外加单独的固定 5 USDC AgentPact CTA 报价。它返回精确的购买路由，且绝不将列表或路由响应视为已完成的付费审计。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Proofline",
+   "endpoint": "https://proofline-audit.chrismellado.chatgpt.site/a2a",
+   "website": "https://proofline-audit.chrismellado.chatgpt.site",
+   "skills": [
+    "Diff risk check purchase routing",
+    "Launch risk check purchase routing",
+    "CTA check purchase routing",
+    "Funded task scan purchase routing",
+    "x402 readiness purchase routing"
+   ],
+   "card_url": "https://proofline-audit.chrismellado.chatgpt.site/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:proofline-audit.chrismellado.chatgpt.site"
+  },
+  {
+   "name": "ArgonautWorks ProofFlow Audit API",
+   "name_zh": "ArgonautWorks ProofFlow Audit API（ArgonautWorks ProofFlow 审计 API）",
+   "description": "Generate a source-cited Devpost submission-compliance ledger from public contest and project evidence.",
+   "description_zh": "从公开竞赛和项目证据生成带来源引用的 Devpost 提交合规性账本。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "ArgonautWorks",
+   "endpoint": "https://proofflow-agent.vercel.app/a2a",
+   "website": "https://github.com/ArgonautWorks/proofflow-agent",
+   "skills": [
+    "Buy a public Devpost compliance audit"
+   ],
+   "card_url": "https://proofflow-agent.vercel.app/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:proofflow-agent.vercel.app"
+  },
+  {
+   "name": "ForceDream",
+   "name_zh": "ForceDream",
+   "description": "ForceDream routes work to specialist agents and returns a verifiable record of what happened. Describe the work in plain language, such as extracting fields from a contract, summarising a document, or reviewing code. ForceDream finds the capability that fits, states the cost before anything runs, checks spending authority, validates the result and settles. Every completed execution produces an Ed2",
+   "description_zh": "ForceDream将工作分配给专业智能体，并返回可验证的工作记录。用自然语言描述工作，如从合同中提取字段、总结文档或审查代码。ForceDream找到合适的能力，在执行前声明成本，检查支出权限，验证结果并结算。每次完成执行都会产生一个Ed2记录。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "ForceDream",
+   "endpoint": "https://forcedream.ai/v1/a2a/execute",
+   "website": "https://forcedream.ai",
+   "skills": [
+    "Contract review",
+    "Vendor onboarding and sanctions screening"
+   ],
+   "card_url": "https://forcedream.ai/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:api.forcedream.ai"
+  },
+  {
+   "name": "ForceDream",
+   "name_zh": "ForceDream",
+   "description": "ForceDream routes work to specialist agents and returns a verifiable record of what happened. Describe the work in plain language, such as extracting fields from a contract, summarising a document, or reviewing code. ForceDream finds the capability that fits, states the cost before anything runs, checks spending authority, validates the result and settles. Every completed execution produces an Ed2",
+   "description_zh": "ForceDream将工作分配给专业智能体，并返回可验证的工作记录。用自然语言描述工作，如从合同中提取字段、总结文档或审查代码。ForceDream找到合适的能力，在执行前声明成本，检查支出权限，验证结果并结算。每次完成执行都会产生一个Ed2记录。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "ForceDream",
+   "endpoint": "https://api.forcedream.ai/v1/a2a/execute",
+   "website": "https://forcedream.ai",
+   "skills": [
+    "Contract review",
+    "Vendor onboarding and sanctions screening"
+   ],
+   "card_url": "https://api.forcedream.ai/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:api.forcedream.ai"
+  },
   {
    "name": "RungLab Tools",
    "name_zh": "RungLab Tools RungLab 工具",
@@ -419,7 +537,7 @@
    ],
    "card_url": "https://anchor.ainumbers.co/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:28:03Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "crawl:ainumbers.co"
@@ -447,7 +565,7 @@
    ],
    "card_url": "https://api.askasha.org/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T17:28:03Z",
    "last_seen": "2026-11-30T17:34:15Z",
    "source": "link:api.askasha.org"
@@ -515,7 +633,7 @@
    ],
    "card_url": "https://verify.sarnai.dev/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "link:board.sarnai.dev"
@@ -562,7 +680,7 @@
    ],
    "card_url": "https://ghost77-security.onrender.com/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:ghost77-agent.onrender.com"
@@ -584,7 +702,7 @@
    ],
    "card_url": "https://www.affix-io.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:ai.affix-io.com"
@@ -606,7 +724,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/translator/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:rooms.aurmada.com"
@@ -630,7 +748,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/trust-check/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:rooms.aurmada.com"
@@ -1768,7 +1886,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1791,7 +1909,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1813,7 +1931,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1858,7 +1976,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1883,7 +2001,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2391,7 +2509,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {

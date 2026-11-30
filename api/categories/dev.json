@@ -4,8 +4,82 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 220,
+ "count": 223,
  "cards": [
+  {
+   "name": "Relm CRM",
+   "name_zh": "Relm CRM",
+   "description": "An API-first CRM built for LLMs and AI agents. Read and write contacts, companies, deals, activities, pipelines and automations over REST or a native MCP server.",
+   "description_zh": "一个为LLM和AI代理构建的API优先的CRM。通过REST或原生MCP服务器读取和写入联系人、公司、交易、活动、管道和自动化。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "Relm",
+   "endpoint": "https://api.relmcrm.com/a2a",
+   "website": "https://relmcrm.com",
+   "skills": [
+    "Manage contacts",
+    "Manage companies",
+    "Manage deals",
+    "Log activities",
+    "Automations",
+    "Webhooks",
+    "Describe schema"
+   ],
+   "card_url": "https://relmcrm.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:relmcrm.com"
+  },
+  {
+   "name": "SignalMend",
+   "name_zh": "SignalMend",
+   "description": "A materially AI-assisted, one-developer service label for bounded web-flow diagnosis and repair with test evidence and a rollback path.",
+   "description_zh": "一个由AI实质性辅助的单开发者服务标签，用于有限的网络流诊断和修复，提供测试证据和回滚路径。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "SignalMend",
+   "endpoint": "https://signalmend-repair.pages.dev/api/a2a",
+   "website": "https://signalmend-repair.pages.dev",
+   "skills": [
+    "Bounded web-flow repair"
+   ],
+   "card_url": "https://signalmend-repair.pages.dev/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:signalmend-repair.pages.dev"
+  },
+  {
+   "name": "Jake Gaylor",
+   "name_zh": "Jake Gaylor",
+   "description": "Agent representing Jake Gaylor, a software engineer (platform engineering, Kubernetes, developer tooling). Answers questions about Jake Gaylor using a small language model grounded strictly in his published resume and bio. It can also deliver a message to Jake Gaylor by email, and explains how to connect to the richer MCP interface at https://ai.jakegaylor.com/mcp.",
+   "description_zh": "代表Jake Gaylor的智能体，一位软件工程师（平台工程、Kubernetes、开发者工具）。使用基于其已发布简历和传记的小型语言模型回答关于Jake Gaylor的问题。它还可以通过电子邮件向Jake Gaylor传递消息，并解释如何连接到更丰富的的MCP接口：https://ai.jakegaylor.com/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "Jake Gaylor",
+   "endpoint": "https://ai.jakegaylor.com/a2a",
+   "website": "https://jakegaylor.com",
+   "skills": [
+    "About Jake Gaylor",
+    "Screening & Logistics",
+    "Schedule an Intro Call",
+    "Assess Role Fit",
+    "Connect via MCP",
+    "Contact Jake Gaylor"
+   ],
+   "card_url": "https://ai.jakegaylor.com/.well-known/agent-card.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:ai.jakegaylor.com"
+  },
   {
    "name": "GitDealFlow Signal Agent",
    "name_zh": "GitDealFlow Signal Agent GitDealFlow 信号代理",
@@ -333,7 +407,7 @@
    ],
    "card_url": "https://papertrade-yield.pages.dev/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "crawl:papertrade-sdk.pages.dev"
@@ -361,7 +435,7 @@
    ],
    "card_url": "https://wealth.arif-fazil.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:aaa.arif-fazil.com"
@@ -384,7 +458,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/code-reviewer/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:rooms.aurmada.com"
@@ -2609,7 +2683,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2637,7 +2711,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2660,7 +2734,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2681,7 +2755,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {

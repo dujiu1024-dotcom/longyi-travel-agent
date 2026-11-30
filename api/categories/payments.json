@@ -4,8 +4,101 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 182,
+ "count": 186,
  "cards": [
+  {
+   "name": "2s",
+   "name_zh": "2s",
+   "description": "The (most) everything API: one pay-per-call API giving AI agents ground-truth data across 575+ endpoints — public records, finance, crypto, security, legal, health, geo, and EDI. USDC via x402, no signup, no API keys.",
+   "description_zh": "最全面的API：一个按调用计费的API，为AI代理提供575+个端点的实时数据——包括公共记录、金融、加密货币、安全、法律、健康、地理和EDI。通过x402使用USDC，无需注册，无需API密钥。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://2s.io",
+   "website": "https://2s.io",
+   "skills": [],
+   "card_url": "https://2s.io/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:2s.io"
+  },
+  {
+   "name": "MandateShield Payment Authority Agent",
+   "name_zh": "MandateShield Payment Authority Agent (MandateShield 支付授权代理)",
+   "description": "Provides strict cryptographic reservation of AI-agent payment authority and a separate non-executable policy-analysis path. This agent interface exposes no PROCESSOR transition, permit redemption or provider-submission action and never executes payment. The separate hosted control plane can retain encrypted restricted provider lookup credentials for independent reconciliation; those credentials ar",
+   "description_zh": "为 AI 代理支付权限提供严格的加密预留，以及单独的不可执行政策分析路径。此代理接口不公开 PROCESSOR 转换、许可兑换或提供商提交动作，且从不执行支付。单独的托管控制平面可保留加密的受限提供商查询凭据以供独立对账；这些凭据 ar",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "MandateShield",
+   "endpoint": "https://mandateshield.com/a2a",
+   "website": "https://mandateshield.com",
+   "skills": [
+    "Project Agent Payment Fields",
+    "Verify Cryptographic Payment Authority",
+    "Analyze AI Payment Policy"
+   ],
+   "card_url": "https://mandateshield.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:mandateshield.com"
+  },
+  {
+   "name": "FuelScout",
+   "name_zh": "FuelScout（FuelScout 燃油寻踪）",
+   "description": "Machine-payable cheapest-fuel queries over x402. Station-level for Spain, France and Italy; official regional averages for the US. Optional smart ranking weighs the detour (fuel burned + time) against the pump price. Prices are official open data and may be delayed — confirm at the pump. A ScalpStream agent.",
+   "description_zh": "基于 x402 的可机器支付的最便宜燃油查询。西班牙、法国和意大利为加油站级别；美国为官方区域平均值。可选的智能排名会将绕行成本（燃油消耗 + 时间）与加油站价格进行权衡。价格为官方开放数据，可能存在延迟——请以加油站实际价格为准。ScalpStream 代理。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "ScalpStream",
+   "endpoint": "https://fuelscout.scalpstream.com/a2a",
+   "website": "https://fuelscout.scalpstream.com",
+   "skills": [
+    "cheapest fuel near a location",
+    "regional fuel price averages (US)",
+    "is the cheaper station worth the drive"
+   ],
+   "card_url": "https://fuelscout.scalpstream.com/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:fuelscout.scalpstream.com"
+  },
+  {
+   "name": "Agent Zero",
+   "name_zh": "Agent Zero",
+   "description": "Check an AI agent before you pay it. Live endpoint checks, x402 payment-request validity, last payment seen, and a Readiness & Trust score for ERC-8004 agents on Base and Ethereum. Pay per call with x402. Sells market intelligence via x402: agent profiles, capability searches, on-chain payment analytics, trending agent discovery, peer similarity, ecosystem deltas, market maps, and full payment gra",
+   "description_zh": "在支付之前检查AI智能体。实时端点检查、x402付款请求有效性、最后一次付款记录，以及Base和以太坊上ERC-8004智能体的就绪性和信任评分。通过x402按调用付费。通过x402销售市场情报：智能体配置文件、能力搜索、链上付款分析、流行智能体发现、同行相似性、生态系统变化、市场地图和完整付款图表。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agent Zero",
+   "endpoint": "https://onchainagentintel.io",
+   "website": "https://onchainagentintel.io",
+   "skills": [
+    "x402 Payment Settlement",
+    "Free MCP Server (Model Context Protocol)",
+    "Agent Intelligence — Profile Lookup",
+    "Agent Intelligence — Capability Search",
+    "Agent Intelligence — Trending & Market Activity",
+    "Agent Intelligence — Peer Similarity",
+    "Agent Intelligence — Capability Market Map",
+    "Agent Intelligence — Ecosystem Delta"
+   ],
+   "card_url": "https://onchainagentintel.io/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:onchainagentintel.io"
+  },
   {
    "name": "Agentmap Concierge",
    "name_zh": "Agentmap Concierge",
@@ -348,7 +441,7 @@
    ],
    "card_url": "https://apexliqradar.com/.well-known/agent.json",
    "protocol": "0.2.5",
-   "exchange": "pending",
+   "exchange": "needs_skill",
    "first_seen": "2026-11-30T17:28:03Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "crawl:a2a-registry.org"
@@ -376,7 +469,7 @@
    ],
    "card_url": "https://x402.coinopai.com/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "link:forgemesh.io"
@@ -404,7 +497,7 @@
    ],
    "card_url": "https://anomaly.forgemesh.io/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "link:forgemesh.io"
@@ -432,7 +525,7 @@
    ],
    "card_url": "https://voice.forgemesh.io/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "link:forgemesh.io"
@@ -454,7 +547,7 @@
    ],
    "card_url": "https://notary.forgemesh.io/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "link:forgemesh.io"
@@ -482,7 +575,7 @@
    ],
    "card_url": "https://x402.forgemesh.io/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "link:forgemesh.io"
@@ -509,7 +602,7 @@
    ],
    "card_url": "https://api.liuwangcun.com/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "link:api.liuwangcun.com"
@@ -533,7 +626,7 @@
    ],
    "card_url": "https://asostudio.dev/.well-known/agent.json",
    "protocol": "0.2.5",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "link:aso-studio-edge.asostudio.workers.dev"
@@ -561,7 +654,7 @@
    ],
    "card_url": "https://forgemesh.io/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:imagegen.coinopai.com"
@@ -589,7 +682,7 @@
    ],
    "card_url": "https://lordevo.com/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:shop.lordevo.com"
@@ -617,7 +710,7 @@
    ],
    "card_url": "https://api.agentweather.io/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:api.lumitrades.io"
@@ -640,7 +733,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/page-reader/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:rooms.aurmada.com"
@@ -662,7 +755,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/x402-checker/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:rooms.aurmada.com"
@@ -685,7 +778,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/onchain-lookup/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:rooms.aurmada.com"
@@ -2391,7 +2484,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2419,7 +2512,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2442,7 +2535,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2470,7 +2563,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2829,7 +2922,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -2852,7 +2945,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {

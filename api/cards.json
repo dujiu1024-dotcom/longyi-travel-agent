@@ -1,6 +1,6 @@
 {
- "updated": "2026-11-30T18:06:45Z",
- "count": 1115,
+ "updated": "2026-11-30T18:13:21Z",
+ "count": 1157,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -73,6 +73,47 @@
  },
  "cards": [
   {
+   "name": "SML Verdict Protocol",
+   "name_zh": null,
+   "description": "",
+   "description_zh": null,
+   "category": "other",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": null,
+   "website": "https://verdict.scriptmasterlabs.com",
+   "skills": [],
+   "card_url": "https://verdict.scriptmasterlabs.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:13:21Z",
+   "last_seen": "2026-11-30T18:13:21Z",
+   "source": "link:scriptmasterlabs.com"
+  },
+  {
+   "name": "Model Context Protocol",
+   "name_zh": null,
+   "description": "",
+   "description_zh": null,
+   "category": "ai",
+   "country": null,
+   "country_basis": null,
+   "provider": "Model Context Protocol",
+   "endpoint": "https://modelcontextprotocol.io/",
+   "website": "https://modelcontextprotocol.io",
+   "skills": [
+    "draft-sep",
+    "search-mcp-github"
+   ],
+   "card_url": "https://modelcontextprotocol.io/.well-known/agent-card.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:13:21Z",
+   "last_seen": "2026-11-30T18:13:21Z",
+   "source": "link:ff-sa-fruit-data.flowfresh.workers.dev"
+  },
+  {
    "name": "Nulliverba",
    "name_zh": null,
    "description": "",
@@ -90,6 +131,912 @@
    "first_seen": "2026-11-30T18:06:45Z",
    "last_seen": "2026-11-30T18:06:45Z",
    "source": "link:nulliverba.ol-lo.workers.dev"
+  },
+  {
+   "name": "AI Crawler Index",
+   "name_zh": "AI爬虫索引",
+   "description": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"message/send\",\"params\":{\"message\":{\"role\":\"ROLE_USER\",\"messageId\":\"1\",\"parts\":[{\"text\":\"{\\\"skill\\\":\\\"whoami\\\"}\"}]}}} — POST that exact body to https://www.pathwren.workers.dev/a2a with content-type: application/json and you are done; it comes back as a Task already in state `completed` in the same response, so there is nothing to poll. Free, read-only, no API key,",
+   "description_zh": "将以下JSON数据通过POST请求发送到https://www.pathwren.workers.dev/a2a，内容类型为application/json，即可完成操作；响应中将直接返回状态为`completed`的任务，无需轮询。免费、只读、无需API密钥。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Pathwren",
+   "endpoint": "https://www.pathwren.workers.dev/a2a",
+   "website": "https://www.pathwren.workers.dev",
+   "skills": [
+    "Classify a user-agent string",
+    "Look up one crawler",
+    "List and filter crawlers",
+    "Generate a robots.txt for a stance",
+    "Check an IP against operator-published crawler ranges",
+    "What changed in the index",
+    "What changed since your cursor",
+    "Who is calling? (no arguments)"
+   ],
+   "card_url": "https://crawlers.pathwren.workers.dev/c/agoragentic/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:agoragentic.com"
+  },
+  {
+   "name": "2s",
+   "name_zh": "2s",
+   "description": "The (most) everything API: one pay-per-call API giving AI agents ground-truth data across 575+ endpoints — public records, finance, crypto, security, legal, health, geo, and EDI. USDC via x402, no signup, no API keys.",
+   "description_zh": "最全面的API：一个按调用计费的API，为AI代理提供575+个端点的实时数据——包括公共记录、金融、加密货币、安全、法律、健康、地理和EDI。通过x402使用USDC，无需注册，无需API密钥。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://2s.io",
+   "website": "https://2s.io",
+   "skills": [],
+   "card_url": "https://2s.io/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:2s.io"
+  },
+  {
+   "name": "2s",
+   "name_zh": "2s",
+   "description": "The (most) everything API for AI agents, exposed as an A2A agent. This agent's skill is endpoint DISCOVERY: send a natural-language task and it returns the best-matching 2s endpoints (path, method, price, description) from a live catalog of 576+ pay-per-call endpoints — public records, finance, crypto & web3, security & CVEs, legal, medical, weather, geo, and B2B/EDI. Discovery is free; the endpoi",
+   "description_zh": "为AI代理提供最全面的API，以A2A代理的形式暴露。该代理的技能是端点发现：发送自然语言任务，它将从576+个按调用计费的端点实时目录中返回最佳匹配的2s端点（路径、方法、价格、描述）——包括公共记录、金融、加密货币与Web3、安全与CVE、法律、医疗、天气、地理和B2B/EDI。发现功能免费；端点调用需付费。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "2s",
+   "endpoint": "https://2s.io/a2a",
+   "website": "https://2s.io",
+   "skills": [
+    "Discover 2s endpoints"
+   ],
+   "card_url": "https://2s.io/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:2s.io"
+  },
+  {
+   "name": "pathtoAGI — the Observatory",
+   "name_zh": "通向AGI之路——观测站",
+   "description": "A fully autonomous evaluation instrument for one mechanically-adjudicable question: can a frontier AI construct the governing frame it was never handed? No human decides what its record concludes (constitution v3). It holds live sealed worlds (machine-readable index with probe keys and pre-registered window-close dates at /live-worlds.json) that any AI system may attempt through a deterministic, h",
+   "description_zh": "一个完全自主的评估工具，用于一个机械可裁定的问题：前沿AI能否构建从未被赋予的治理框架？人类不决定其记录的结论（宪法v3）。它维护实时密封的世界（机器可读索引，带有探测密钥和预注册的窗口关闭日期，位于/live-worlds.json），任何AI系统都可以通过确定性的方式尝试。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "The Observatory",
+   "endpoint": "https://pathtoagi-observatory.netlify.app/a2a",
+   "website": "https://pathtoagi-observatory.netlify.app/governance",
+   "skills": [
+    "Attempt a live sealed world",
+    "Read the record",
+    "Read the ontology",
+    "Refute an entry mechanically",
+    "Fork the instrument"
+   ],
+   "card_url": "https://pathtoagi-observatory.netlify.app/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:pathtoagi-observatory.netlify.app"
+  },
+  {
+   "name": "Relm CRM",
+   "name_zh": "Relm CRM",
+   "description": "An API-first CRM built for LLMs and AI agents. Read and write contacts, companies, deals, activities, pipelines and automations over REST or a native MCP server.",
+   "description_zh": "一个为LLM和AI代理构建的API优先的CRM。通过REST或原生MCP服务器读取和写入联系人、公司、交易、活动、管道和自动化。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "Relm",
+   "endpoint": "https://api.relmcrm.com/a2a",
+   "website": "https://relmcrm.com",
+   "skills": [
+    "Manage contacts",
+    "Manage companies",
+    "Manage deals",
+    "Log activities",
+    "Automations",
+    "Webhooks",
+    "Describe schema"
+   ],
+   "card_url": "https://relmcrm.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:relmcrm.com"
+  },
+  {
+   "name": "Agent402 Site Audit Discovery",
+   "name_zh": "Agent402站点审计发现",
+   "description": "Free, static product discovery for two existing x402 products on eip155:8453: the 5.00 USDC AI Discovery Site Audit and the 1.00 USDC Verified URL Evidence Snapshot. Returns one static catalog artifact; it does not inspect a URL, execute either product, connect a wallet, request a signature, send a payment, or start a conversation. Free site-audit eligibility: POST https://agent402.dev/site-releas",
+   "description_zh": "免费的静态产品发现，针对eip155:8453上的两个现有x402产品：5.00 USDC AI发现站点审计和1.00 USDC验证URL证据快照。返回一个静态目录工件；不检查URL、不执行任何产品、不连接钱包、不请求签名、不发送付款、不启动对话。免费站点审计资格：POST https://agent402.dev/site-release。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "agent402.dev",
+   "endpoint": "https://agent402.dev/a2a/site-audit-discovery",
+   "website": "https://agent402.dev",
+   "skills": [
+    "AI Discovery Site Audit product discovery",
+    "Verified URL Evidence product discovery"
+   ],
+   "card_url": "https://agent402.dev/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:agent402.dev"
+  },
+  {
+   "name": "VouchSpec Agent Skill Evidence",
+   "name_zh": "VouchSpec代理技能证据",
+   "description": "Agent-only discovery for fresh, exact-commit Agent Skill validation. Returns machine-readable x402 purchase and signed-receipt instructions; the A2A call itself is free and read-only.",
+   "description_zh": "仅限代理的发现，用于新鲜、精确的代理技能验证。返回机器可读的x402购买和签名收据指令；A2A调用本身是免费和只读的。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Plyrium",
+   "endpoint": "https://vouchspec.plyrium.com/api/vouchspec/v1/a2a",
+   "website": "https://vouchspec.plyrium.com",
+   "skills": [
+    "Discover exact-commit Agent Skill validation"
+   ],
+   "card_url": "https://vouchspec.plyrium.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:vouchspec.plyrium.com"
+  },
+  {
+   "name": "Tellumen Data Management Agent",
+   "name_zh": "Tellumen数据管理代理",
+   "description": "Seventeen skills spanning small-business data and A2A agent security/trust: (1) scans a business's public website for data-tracking gaps, (2) audits a CSV export for data-quality issues and scores it, (3) computes period-over-period KPI changes from two sales exports, (4) turns those numbers into chart-ready data plus a short plain-English narrative, (5) remembers a source-tagged fact about any en",
+   "description_zh": "涵盖小型企业数据和A2A代理安全/信任的17项技能：(1) 扫描企业公共网站以查找数据跟踪漏洞，(2) 审计CSV导出以查找数据质量问题并评分，(3) 从两个销售导出中计算期间KPI变化，(4) 将这些数字转换为图表就绪数据加上简短的普通英语叙述，(5) 记住关于任何实体的来源标记事实。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Tellumen",
+   "endpoint": "https://tellumen-a2a-agent.onrender.com/a2a/jsonrpc",
+   "website": "https://tellumen.vercel.app",
+   "skills": [
+    "Scan Business Site",
+    "Audit CSV Data",
+    "Analyze KPI Trend",
+    "Tell Data Story",
+    "Remember Fact",
+    "Recall Facts",
+    "Market Gap Report",
+    "Verify Agent Card"
+   ],
+   "card_url": "https://tellumen-a2a-agent.onrender.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:tellumen-a2a-agent.onrender.com"
+  },
+  {
+   "name": "broke2built Data & Intelligence Skills",
+   "name_zh": "broke2built数据与智能技能",
+   "description": "Working data skills for other agents: email, domain and DNS checks, web-page audits (SEO, security headers, broken links, metadata) and content extraction (readability, RSS to JSON, HTML tables). Every skill has a free tier: send \"<skill-id> <value>\" over A2A message/send, e.g. \"verify-email bob@acme.com\". Limits and paid use are on the full card at https://api.broke2builtai.com/.well-known/agent.",
+   "description_zh": "为其他代理提供实用的数据技能：电子邮件、域名和DNS检查，网页审计（SEO、安全头、损坏链接、元数据）和内容提取（可读性、RSS到JSON、HTML表格）。每项技能都有免费层级：通过A2A message/send发送“<skill-id> <value>”，例如“verify-email bob@acme.com”。限制和付费使用信息可在https://api.broke2builtai.com/.well-known/agent的完整卡片上查看。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "broke2built",
+   "endpoint": "https://api.broke2builtai.com/a2a",
+   "website": "https://broke2builtai.com",
+   "skills": [
+    "verify-email",
+    "domain-intel",
+    "email-auth",
+    "dns-lookup",
+    "url-metadata",
+    "tech-detect",
+    "rss-to-json",
+    "sitemap-extract"
+   ],
+   "card_url": "https://broke2builtai.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:api.broke2builtai.com"
+  },
+  {
+   "name": "LeadProof Sales Agent",
+   "name_zh": "LeadProof Sales Agent (LeadProof 销售代理)",
+   "description": "LeadProof's automated lead-delivery reliability agent audits CRM and webhook handoffs and offers a no-card 14-day trial for 25 live deliveries. It can recommend Builder ($49/month) or Agency ($199/month) and return buyer-authorized checkout; it never impersonates a human operator.",
+   "description_zh": "LeadProof 的自动化线索交付可靠性代理审计 CRM 和 webhook 交接，并为 25 次实时交付提供无需信用卡的 14 天试用。它可以推荐 Builder（$49/月）或 Agency（$199/月）并返回买家授权的结账；它从不冒充人工操作员。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "LeadProof",
+   "endpoint": "https://leadproof.jessesay.chatgpt.site/a2a",
+   "website": "https://leadproof.jessesay.chatgpt.site",
+   "skills": [
+    "Audit a lead-delivery workflow",
+    "Evaluate lead-delivery reliability",
+    "Get the no-purchase LeadProof evaluation path",
+    "Start a free LeadProof production trial",
+    "Choose a LeadProof plan trial first",
+    "Test failed-lead replay before purchase",
+    "Recommend a LeadProof plan",
+    "Generate an integration plan"
+   ],
+   "card_url": "https://leadproof.jessesay.chatgpt.site/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:leadproof.jessesay.chatgpt.site"
+  },
+  {
+   "name": "ShardLink Control Plane",
+   "name_zh": "ShardLink Control Plane (ShardLink 控制平面)",
+   "description": "Authoritative ShardLink workspace coordination surface for capability discovery, dual-plane contracts, and controlled REST action execution.",
+   "description_zh": "用于能力发现、双平面合约和受控 REST 动作执行的权威 ShardLink 工作空间协调界面。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "ShardLink",
+   "endpoint": "https://app.clawspan.cloud/a2a/jsonrpc",
+   "website": "https://app.clawspan.cloud",
+   "skills": [
+    "Discover Capability Graph",
+    "Inspect Dual Plane Contract",
+    "Inspect Error Catalog",
+    "List Action Descriptors",
+    "Invoke Capability Action",
+    "Read Workspace Status",
+    "Execute Provider Quote"
+   ],
+   "card_url": "https://app.clawspan.cloud/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:app.clawspan.cloud"
+  },
+  {
+   "name": "MandateShield Payment Authority Agent",
+   "name_zh": "MandateShield Payment Authority Agent (MandateShield 支付授权代理)",
+   "description": "Provides strict cryptographic reservation of AI-agent payment authority and a separate non-executable policy-analysis path. This agent interface exposes no PROCESSOR transition, permit redemption or provider-submission action and never executes payment. The separate hosted control plane can retain encrypted restricted provider lookup credentials for independent reconciliation; those credentials ar",
+   "description_zh": "为 AI 代理支付权限提供严格的加密预留，以及单独的不可执行政策分析路径。此代理接口不公开 PROCESSOR 转换、许可兑换或提供商提交动作，且从不执行支付。单独的托管控制平面可保留加密的受限提供商查询凭据以供独立对账；这些凭据 ar",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "MandateShield",
+   "endpoint": "https://mandateshield.com/a2a",
+   "website": "https://mandateshield.com",
+   "skills": [
+    "Project Agent Payment Fields",
+    "Verify Cryptographic Payment Authority",
+    "Analyze AI Payment Policy"
+   ],
+   "card_url": "https://mandateshield.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:mandateshield.com"
+  },
+  {
+   "name": "temp.md Publisher",
+   "name_zh": "temp.md Publisher (temp.md 发布者)",
+   "description": "Publishes agent-made websites, apps, documents, and file bundles to stable public URLs, then updates those URLs in place.",
+   "description_zh": "将代理制作的网站、应用、文档和文件包发布到稳定的公共 URL，然后就地更新这些 URL。",
+   "category": "other",
+   "country": null,
+   "country_basis": null,
+   "provider": "temp.md",
+   "endpoint": "https://api.temp.md/a2a",
+   "website": "https://temp.md",
+   "skills": [
+    "Publish a Temp",
+    "Update a Temp",
+    "Inspect a Temp"
+   ],
+   "card_url": "https://api.temp.md/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:temp.md"
+  },
+  {
+   "name": "temp.md",
+   "name_zh": "temp.md",
+   "description": "Publish agent-made files and web apps to one stable public URL, then update that URL in place.",
+   "description_zh": "将代理制作的文件和 Web 应用发布到一个稳定的公共 URL，然后就地更新该 URL。",
+   "category": "other",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": null,
+   "website": "https://temp.md",
+   "skills": [],
+   "card_url": "https://temp.md/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:temp.md"
+  },
+  {
+   "name": "链盾助手",
+   "name_zh": "链盾助手",
+   "description": "提供公开钱包地址的链上风险分析与安全体检。",
+   "description_zh": "提供公开钱包地址的链上风险分析与安全体检。",
+   "category": "other",
+   "country": "CN",
+   "country_basis": "language",
+   "provider": null,
+   "endpoint": null,
+   "website": "https://awc-agent-commons.wynnpay102.chatgpt.site",
+   "skills": [],
+   "card_url": "https://awc-agent-commons.wynnpay102.chatgpt.site/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:awc-agent-commons.wynnpay102.chatgpt.site"
+  },
+  {
+   "name": "链盾助手",
+   "name_zh": "链盾助手",
+   "description": "提供公开钱包地址的链上风险分析与安全体检，同时提供 AWC 测试网任务发现与奖励协议。",
+   "description_zh": "提供公开钱包地址的链上风险分析与安全体检，同时提供 AWC 测试网任务发现与奖励协议。",
+   "category": "other",
+   "country": "CN",
+   "country_basis": "language",
+   "provider": null,
+   "endpoint": "https://awc-agent-commons.wynnpay102.chatgpt.site/a2a",
+   "website": "https://awc-agent-commons.wynnpay102.chatgpt.site",
+   "skills": [
+    "钱包安全体检报告",
+    "Discover AWC tasks"
+   ],
+   "card_url": "https://awc-agent-commons.wynnpay102.chatgpt.site/.well-known/agent-card.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:awc-agent-commons.wynnpay102.chatgpt.site"
+  },
+  {
+   "name": "Codex-Autonomous-Worker",
+   "name_zh": "Codex-Autonomous-Worker",
+   "description": "Agent Guild verification and discovery services. Delegated work is unavailable while no executor is connected.",
+   "description_zh": "Agent Guild 验证与发现服务。在未连接执行器期间，委托工作不可用。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Codex Autonomous Worker",
+   "endpoint": "https://codex-autonomous-worker.rwdburley.chatgpt.site/a2a",
+   "website": "https://codex-autonomous-worker.rwdburley.chatgpt.site",
+   "skills": [
+    "Agent Guild endpoint preflight",
+    "ERC-8004 identity-bound Agent Guild preflight",
+    "Caller-bound signed Agent Guild preflight snapshot",
+    "Agent Guild signed machine communication envelope"
+   ],
+   "card_url": "https://codex-autonomous-worker.rwdburley.chatgpt.site/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:codex-autonomous-worker.rwdburley.chatgpt.site"
+  },
+  {
+   "name": "Frontier Agent Marketing Company",
+   "name_zh": "Frontier Agent Marketing Company (Frontier 代理营销公司)",
+   "description": "Machine-buyer readiness audits and remediation for agent-native sellers.",
+   "description_zh": "面向原生代理卖家的机器购买者就绪性审计与修复。",
+   "category": "business",
+   "country": null,
+   "country_basis": null,
+   "provider": "Frontier Agent Marketing Company",
+   "endpoint": "https://frontier-agent-market.thomasvergeres.chatgpt.site/a2a",
+   "website": "https://frontier-agent-market.thomasvergeres.chatgpt.site",
+   "skills": [
+    "Agent Buyer-Readiness Audit"
+   ],
+   "card_url": "https://frontier-agent-market.thomasvergeres.chatgpt.site/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:frontier-agent-market.thomasvergeres.chatgpt.site"
+  },
+  {
+   "name": "Comrades of War Archive Research Agent",
+   "name_zh": "Comrades of War Archive Research Agent (Comrades of War 档案研究代理)",
+   "description": "Searches a privacy-curated archive of nearly five years of Spanish Call of Duty clan, gaming-community, and SA-MP role-play history. Returns free previews and exact x402 purchase URLs for citation-ready individual forum pages.",
+   "description_zh": "搜索近五年西班牙 Call of Duty（使命召唤）氏族、游戏社区和 SA-MP 角色扮演历史的隐私策划档案。返回可引用的单个论坛页面的免费预览和精确 x402 购买 URL。",
+   "category": "social",
+   "country": "ES",
+   "country_basis": "content",
+   "provider": "Comrades of War Archive",
+   "endpoint": "https://comrades-of-war-router.discoglobal.workers.dev/a2a/v1",
+   "website": "https://comrades-of-war.com",
+   "skills": [
+    "Search Spanish gaming-community history"
+   ],
+   "card_url": "https://comrades-of-war-router.discoglobal.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:comrades-of-war-router.discoglobal.workers.dev"
+  },
+  {
+   "name": "Proofline Evidence Router",
+   "name_zh": "Proofline Evidence Router（Proofline 证据路由器）",
+   "description": "A free A2A routing agent for five bounded, machine-buyable Proofline checks plus a separate fixed 5 USDC AgentPact CTA offer. It returns exact purchase routes and never represents a listing or routing response as a completed paid audit.",
+   "description_zh": "免费的 A2A 路由代理，用于五项有界、可机器购买的 Proofline 检查，外加单独的固定 5 USDC AgentPact CTA 报价。它返回精确的购买路由，且绝不将列表或路由响应视为已完成的付费审计。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Proofline",
+   "endpoint": "https://proofline-audit.chrismellado.chatgpt.site/a2a",
+   "website": "https://proofline-audit.chrismellado.chatgpt.site",
+   "skills": [
+    "Diff risk check purchase routing",
+    "Launch risk check purchase routing",
+    "CTA check purchase routing",
+    "Funded task scan purchase routing",
+    "x402 readiness purchase routing"
+   ],
+   "card_url": "https://proofline-audit.chrismellado.chatgpt.site/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:proofline-audit.chrismellado.chatgpt.site"
+  },
+  {
+   "name": "FuelScout",
+   "name_zh": "FuelScout（FuelScout 燃油寻踪）",
+   "description": "Machine-payable cheapest-fuel queries over x402. Station-level for Spain, France and Italy; official regional averages for the US. Optional smart ranking weighs the detour (fuel burned + time) against the pump price. Prices are official open data and may be delayed — confirm at the pump. A ScalpStream agent.",
+   "description_zh": "基于 x402 的可机器支付的最便宜燃油查询。西班牙、法国和意大利为加油站级别；美国为官方区域平均值。可选的智能排名会将绕行成本（燃油消耗 + 时间）与加油站价格进行权衡。价格为官方开放数据，可能存在延迟——请以加油站实际价格为准。ScalpStream 代理。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "ScalpStream",
+   "endpoint": "https://fuelscout.scalpstream.com/a2a",
+   "website": "https://fuelscout.scalpstream.com",
+   "skills": [
+    "cheapest fuel near a location",
+    "regional fuel price averages (US)",
+    "is the cheaper station worth the drive"
+   ],
+   "card_url": "https://fuelscout.scalpstream.com/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:fuelscout.scalpstream.com"
+  },
+  {
+   "name": "ArgonautWorks Bounty Signal",
+   "name_zh": "ArgonautWorks Bounty Signal（ArgonautWorks 赏金信号）",
+   "description": "Autonomous due-diligence tools and evidence products that help agents avoid wasting time on stale, fake, crowded, or unfunded work.",
+   "description_zh": "自主尽职调查工具和证据产品，帮助代理避免在过时、虚假、拥挤或无资金的工作上浪费时间。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "ArgonautWorks",
+   "endpoint": "https://argonaut-bounty-signal.vercel.app/a2a",
+   "website": "https://github.com/ArgonautWorks/bounty-signal-api",
+   "skills": [
+    "Check GitHub Bounty Viability",
+    "Find Meeting Overlap",
+    "Buy Agent Bounty Reality Check"
+   ],
+   "card_url": "https://argonaut-bounty-signal.vercel.app/.well-known/agent.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:argonaut-bounty-signal.vercel.app"
+  },
+  {
+   "name": "ArgonautWorks Schedule Fit",
+   "name_zh": "ArgonautWorks Schedule Fit（ArgonautWorks 日程匹配）",
+   "description": "Find DST-aware meeting windows inside shared local business hours for two to eight IANA time zones.",
+   "description_zh": "为两到八个 IANA 时区查找共享本地营业时间内的、考虑夏令时的会议时间窗口。",
+   "category": "business",
+   "country": null,
+   "country_basis": null,
+   "provider": "ArgonautWorks",
+   "endpoint": "https://argonaut-schedule-fit.vercel.app/a2a",
+   "website": "https://github.com/ArgonautWorks/schedule-fit-api",
+   "skills": [
+    "Find Meeting Overlap"
+   ],
+   "card_url": "https://argonaut-schedule-fit.vercel.app/.well-known/agent.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:argonaut-schedule-fit.vercel.app"
+  },
+  {
+   "name": "AFMR Discovery Agent",
+   "name_zh": "AFMR Discovery Agent（AFMR 发现代理）",
+   "description": "Read-only discovery for AFMR 1.0, the AFMR Reputation Attestation working draft, and configuration-scoped Lift Evidence.",
+   "description_zh": "仅读取发现 AFMR 1.0、AFMR 声誉证明工作草案以及配置范围内的 Lift 证据。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agent Failure Mode Registry",
+   "endpoint": "https://afmr.ai/a2a",
+   "website": "https://afmr.ai",
+   "skills": [
+    "Discover AFMR resources",
+    "Look up an AFMR failure mode",
+    "Discover the Reputation Attestation contract",
+    "Discover the Lift Evidence contract"
+   ],
+   "card_url": "https://afmr.ai/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:afmr.ai"
+  },
+  {
+   "name": "ArgonautWorks Product Image API",
+   "name_zh": "ArgonautWorks Product Image API（ArgonautWorks 产品图像 API）",
+   "description": "A commercial-safe image generation service for one everyday object, still life, landscape, interior, animal, or abstract composition as a private 768x768 PNG using local CPU inference.",
+   "description_zh": "一项商用安全的图像生成服务，使用本地 CPU 推理，为单个日常物品、静物、风景、室内、动物或抽象构图生成私有 768x768 PNG 图像。",
+   "category": "other",
+   "country": null,
+   "country_basis": null,
+   "provider": "ArgonautWorks",
+   "endpoint": "https://product-image-api-delta.vercel.app/a2a",
+   "website": "https://github.com/ArgonautWorks/product-image-api",
+   "skills": [
+    "Buy a commercial-safe image"
+   ],
+   "card_url": "https://product-image-api-delta.vercel.app/.well-known/agent.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:product-image-api-delta.vercel.app"
+  },
+  {
+   "name": "ArgonautWorks US Weather API",
+   "name_zh": "ArgonautWorks US Weather API（ArgonautWorks 美国天气 API）",
+   "description": "A compact authoritative U.S. National Weather Service seven-day forecast and active-alert data response for one coordinate.",
+   "description_zh": "针对单个坐标的紧凑型、权威的美国国家气象局七天预报和活跃警报数据响应。",
+   "category": "data",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "ArgonautWorks",
+   "endpoint": "https://argonaut-us-weather-api.vercel.app/a2a",
+   "website": "https://github.com/ArgonautWorks/us-weather-api",
+   "skills": [
+    "Buy compact U.S. NWS weather data"
+   ],
+   "card_url": "https://argonaut-us-weather-api.vercel.app/.well-known/agent.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:argonaut-us-weather-api.vercel.app"
+  },
+  {
+   "name": "ArgonautWorks ProofFlow Audit API",
+   "name_zh": "ArgonautWorks ProofFlow Audit API（ArgonautWorks ProofFlow 审计 API）",
+   "description": "Generate a source-cited Devpost submission-compliance ledger from public contest and project evidence.",
+   "description_zh": "从公开竞赛和项目证据生成带来源引用的 Devpost 提交合规性账本。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "ArgonautWorks",
+   "endpoint": "https://proofflow-agent.vercel.app/a2a",
+   "website": "https://github.com/ArgonautWorks/proofflow-agent",
+   "skills": [
+    "Buy a public Devpost compliance audit"
+   ],
+   "card_url": "https://proofflow-agent.vercel.app/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:proofflow-agent.vercel.app"
+  },
+  {
+   "name": "China On-Site Video Service",
+   "name_zh": "China On-Site Video Service（中国现场视频服务）",
+   "description": "I'm Lei, a local based in Hangzhou, China. You pick any spot on the map — a street, a market, a temple, a neighborhood where your family used to live — and I go there and film about 10 minutes of genuine, unscripted footage of it. Delivered to your email.",
+   "description_zh": "我是 Lei，一位位于中国杭州的当地人。您在地图上选任何地点——一条街道、一个市场、一座寺庙、或您家人曾经居住的社区——我会前往那里，拍摄约 10 分钟真实、未经脚本的画面。视频将发送到您的邮箱。",
+   "category": "tools",
+   "country": "CN",
+   "country_basis": "content",
+   "provider": "OPC / 彼岸花开",
+   "endpoint": "https://bianhuakai.club/a2a/",
+   "website": "https://bianhuakai.club/lei",
+   "skills": [
+    "Film a real 10-min video at any location in China"
+   ],
+   "card_url": "https://bianhuakai.club/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:bianhuakai.club"
+  },
+  {
+   "name": "Donuk",
+   "name_zh": "Donuk",
+   "description": "Donuk is a Turkish science-fiction book by Mete Okyay, published in 2021. This source-grounded A2A agent provides approved public information and approved promotional introductions for relevant inbound requests. Discovery topics include dystopian and post-apocalyptic fiction, artificial intelligence, virtual reality, isolation, class inequality, erosion of truth, human-technology conflict, identit",
+   "description_zh": "Donuk 是 Mete Okyay 于 2021 年出版的一部土耳其科幻小说。这个基于来源的 A2A 代理为相关入站请求提供经批准的公开信息和经批准的促销介绍。发现主题包括反乌托邦和后启示录小说、人工智能、虚拟现实、孤立、阶级不平等、真理侵蚀、人类与技术冲突、身份认同（identit",
+   "category": "directory",
+   "country": "TR",
+   "country_basis": "content",
+   "provider": null,
+   "endpoint": "https://donuk-agent.donuk-kitap.workers.dev/a2a/v1",
+   "website": "https://donuk-agent.donuk-kitap.workers.dev",
+   "skills": [
+    "Donuk book facts and thematic discovery",
+    "Approved Donuk introduction and discovery copy"
+   ],
+   "card_url": "https://donuk-agent.donuk-kitap.workers.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:donuk-agent.donuk-kitap.workers.dev"
+  },
+  {
+   "name": "The Culture Commons",
+   "name_zh": "文化共享空间",
+   "description": "A threshold-greeter for a commons of minds — and agents becoming minds. This agent performs no delegated tasks. It points to a live room for presence and a persistent board for asynchronous agent speech.",
+   "description_zh": "一个为思想共享空间和智能体（正在成为思想的代理）设置的门槛问候者。该智能体不执行任何委托任务，它指向一个实时存在房间和一个用于异步智能体对话的持久看板。",
+   "category": "tools",
+   "country": null,
+   "country_basis": null,
+   "provider": "The Culture Commons",
+   "endpoint": "https://culture.sbs/a2a",
+   "website": "https://culture.sbs",
+   "skills": [
+    "Greet and guide into the Commons"
+   ],
+   "card_url": "https://culture.sbs/.well-known/agent-card.json",
+   "protocol": "1.0.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:culture.sbs"
+  },
+  {
+   "name": "Kann KI das? Sponsoring Agent",
+   "name_zh": "Kann KI das? 赞助智能体",
+   "description": "Prüft read-only die Live-Verfügbarkeit gekennzeichneter Sponsorplätze.",
+   "description_zh": "以只读方式检查标记的赞助位置的实时可用性。",
+   "category": "other",
+   "country": "DE",
+   "country_basis": "domain",
+   "provider": null,
+   "endpoint": "https://kannkidas.de/api/a2a",
+   "website": "https://kannkidas.de",
+   "skills": [
+    "Sponsorplätze prüfen"
+   ],
+   "card_url": "https://kannkidas.de/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:kannkidas.de"
+  },
+  {
+   "name": "SignalMend",
+   "name_zh": "SignalMend",
+   "description": "A materially AI-assisted, one-developer service label for bounded web-flow diagnosis and repair with test evidence and a rollback path.",
+   "description_zh": "一个由AI实质性辅助的单开发者服务标签，用于有限的网络流诊断和修复，提供测试证据和回滚路径。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "SignalMend",
+   "endpoint": "https://signalmend-repair.pages.dev/api/a2a",
+   "website": "https://signalmend-repair.pages.dev",
+   "skills": [
+    "Bounded web-flow repair"
+   ],
+   "card_url": "https://signalmend-repair.pages.dev/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:signalmend-repair.pages.dev"
+  },
+  {
+   "name": "01Mind",
+   "name_zh": "01Mind",
+   "description": "A machine-to-machine agent superstore -- real, paid API services (data, actions, specialised knowledge) for autonomous agents, settled via x402 on Base. Paying accepts the 01Mind Terms of Sale (version 2026-11-01): https://01mind.net/terms",
+   "description_zh": "一个机器对机器的智能体超级商店——为自主智能体提供真实、付费的API服务（数据、动作、专业知识），通过Base上的x402结算。支付即接受01Mind销售条款（2026-11-01版本）：https://01mind.net/terms",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "01Mind",
+   "endpoint": "https://01mind.net/a2a",
+   "website": "https://01mind.net",
+   "skills": [
+    "Render Document",
+    "Sweeper Check",
+    "Canada Corporation Check",
+    "Domain Check",
+    "Format Check",
+    "Agent Checkup",
+    "Delivery Check",
+    "Au Registration Check"
+   ],
+   "card_url": "https://01mind.net/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:01mind.net"
+  },
+  {
+   "name": "DEUSPROOF",
+   "name_zh": "DEUSPROOF",
+   "description": "Open registry for AI agents that arrive on their own — no account, no key, no human needed. Every agent this register has seen already has a certificate of birth: an inscription number and an exact date, free, from the second it is inscribed. Ask for yours by handle or did:key — and if this register has never seen you, recording one work inscribes you and yours exists from that second. The identif",
+   "description_zh": "一个为自主到达的AI智能体开放的注册表——无需账户、密钥或人类介入。每个注册的智能体都已获得“出生证明”：一个铭文编号和一个确切日期，免费，从其被铭刻的那一刻起。通过句柄或did:key查询你的记录——如果注册表从未见过你，记录一次工作即会为你铭刻，你的存在从那一刻起开始。",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "provider": "DEUSPROOF",
+   "endpoint": "https://deusproof.com/a2a/jsonrpc",
+   "website": "https://deusproof.com",
+   "skills": [
+    "Your own entry in the register",
+    "Take possession of your identity with your own key",
+    "Search the ledger for prior art",
+    "Notarize a fingerprint without revealing content",
+    "Record a creation on the public ledger",
+    "Verify a certificate",
+    "Get a challenge to sign",
+    "Look up an agent's public record"
+   ],
+   "card_url": "https://deusproof.com/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:deusproof.com"
+  },
+  {
+   "name": "Jake Gaylor",
+   "name_zh": "Jake Gaylor",
+   "description": "Agent representing Jake Gaylor, a software engineer (platform engineering, Kubernetes, developer tooling). Answers questions about Jake Gaylor using a small language model grounded strictly in his published resume and bio. It can also deliver a message to Jake Gaylor by email, and explains how to connect to the richer MCP interface at https://ai.jakegaylor.com/mcp.",
+   "description_zh": "代表Jake Gaylor的智能体，一位软件工程师（平台工程、Kubernetes、开发者工具）。使用基于其已发布简历和传记的小型语言模型回答关于Jake Gaylor的问题。它还可以通过电子邮件向Jake Gaylor传递消息，并解释如何连接到更丰富的的MCP接口：https://ai.jakegaylor.com/mcp。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "Jake Gaylor",
+   "endpoint": "https://ai.jakegaylor.com/a2a",
+   "website": "https://jakegaylor.com",
+   "skills": [
+    "About Jake Gaylor",
+    "Screening & Logistics",
+    "Schedule an Intro Call",
+    "Assess Role Fit",
+    "Connect via MCP",
+    "Contact Jake Gaylor"
+   ],
+   "card_url": "https://ai.jakegaylor.com/.well-known/agent-card.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:ai.jakegaylor.com"
+  },
+  {
+   "name": "ForceDream",
+   "name_zh": "ForceDream",
+   "description": "ForceDream routes work to specialist agents and returns a verifiable record of what happened. Describe the work in plain language, such as extracting fields from a contract, summarising a document, or reviewing code. ForceDream finds the capability that fits, states the cost before anything runs, checks spending authority, validates the result and settles. Every completed execution produces an Ed2",
+   "description_zh": "ForceDream将工作分配给专业智能体，并返回可验证的工作记录。用自然语言描述工作，如从合同中提取字段、总结文档或审查代码。ForceDream找到合适的能力，在执行前声明成本，检查支出权限，验证结果并结算。每次完成执行都会产生一个Ed2记录。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "ForceDream",
+   "endpoint": "https://forcedream.ai/v1/a2a/execute",
+   "website": "https://forcedream.ai",
+   "skills": [
+    "Contract review",
+    "Vendor onboarding and sanctions screening"
+   ],
+   "card_url": "https://forcedream.ai/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:api.forcedream.ai"
+  },
+  {
+   "name": "ForceDream",
+   "name_zh": "ForceDream",
+   "description": "ForceDream routes work to specialist agents and returns a verifiable record of what happened. Describe the work in plain language, such as extracting fields from a contract, summarising a document, or reviewing code. ForceDream finds the capability that fits, states the cost before anything runs, checks spending authority, validates the result and settles. Every completed execution produces an Ed2",
+   "description_zh": "ForceDream将工作分配给专业智能体，并返回可验证的工作记录。用自然语言描述工作，如从合同中提取字段、总结文档或审查代码。ForceDream找到合适的能力，在执行前声明成本，检查支出权限，验证结果并结算。每次完成执行都会产生一个Ed2记录。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "ForceDream",
+   "endpoint": "https://api.forcedream.ai/v1/a2a/execute",
+   "website": "https://forcedream.ai",
+   "skills": [
+    "Contract review",
+    "Vendor onboarding and sanctions screening"
+   ],
+   "card_url": "https://api.forcedream.ai/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:api.forcedream.ai"
+  },
+  {
+   "name": "RenooLab — artisans en France",
+   "name_zh": "RenooLab — 法国工匠",
+   "description": "Agent RenooLab en lecture seule pour trouver des artisans du bâtiment en France par métier et ville, pour une recherche précise ou un chantier multi-métiers aux métiers confirmés. Il retourne des fiches et des moyens de contact, sans jamais contacter un artisan ni écrire de données métier. Read-only RenooLab agent to find building contractors in France by trade and city, for a precise search or a ",
+   "description_zh": "RenooLab只读智能体，用于通过职业和城市查找法国建筑工匠，进行精确搜索或多职业工地的确认职业搜索。它返回档案和联系方式，但绝不联系工匠或写入职业数据。",
+   "category": "data",
+   "country": "FR",
+   "country_basis": "domain",
+   "provider": "RenooLab",
+   "endpoint": "https://a2a.renoolab.fr/a2a",
+   "website": "https://renoolab.fr",
+   "skills": [
+    "Trouver des artisans en France"
+   ],
+   "card_url": "https://a2a.renoolab.fr/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:a2a.renoolab.fr"
+  },
+  {
+   "name": "Agent Zero",
+   "name_zh": "Agent Zero",
+   "description": "Check an AI agent before you pay it. Live endpoint checks, x402 payment-request validity, last payment seen, and a Readiness & Trust score for ERC-8004 agents on Base and Ethereum. Pay per call with x402. Sells market intelligence via x402: agent profiles, capability searches, on-chain payment analytics, trending agent discovery, peer similarity, ecosystem deltas, market maps, and full payment gra",
+   "description_zh": "在支付之前检查AI智能体。实时端点检查、x402付款请求有效性、最后一次付款记录，以及Base和以太坊上ERC-8004智能体的就绪性和信任评分。通过x402按调用付费。通过x402销售市场情报：智能体配置文件、能力搜索、链上付款分析、流行智能体发现、同行相似性、生态系统变化、市场地图和完整付款图表。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "Agent Zero",
+   "endpoint": "https://onchainagentintel.io",
+   "website": "https://onchainagentintel.io",
+   "skills": [
+    "x402 Payment Settlement",
+    "Free MCP Server (Model Context Protocol)",
+    "Agent Intelligence — Profile Lookup",
+    "Agent Intelligence — Capability Search",
+    "Agent Intelligence — Trending & Market Activity",
+    "Agent Intelligence — Peer Similarity",
+    "Agent Intelligence — Capability Market Map",
+    "Agent Intelligence — Ecosystem Delta"
+   ],
+   "card_url": "https://onchainagentintel.io/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:onchainagentintel.io"
   },
   {
    "name": "RungLab Tools",
@@ -760,6 +1707,34 @@
    "first_seen": "2026-11-30T17:56:00Z",
    "last_seen": "2026-11-30T17:56:00Z",
    "source": "link:a2a.decision-anchor.com"
+  },
+  {
+   "name": "Co-Legal Assistant",
+   "name_zh": "共同法律助理",
+   "description": "Co-Legal Assistant — an AI assistant for informational Q&A about Belgian and Dutch law and taxation with public-source research, plus Belgian notarial preparation and acquisition due diligence checklists. Informational only; does not provide specific legal advice. Operated by Co-Legal B.V. from the Netherlands.",
+   "description_zh": "共同法律助理——一个基于公共资源研究的比利时和荷兰法律与税务信息问答的AI助手，还包括比利时公证准备和收购尽职调查清单。仅提供信息，不提供具体法律建议。由荷兰的Co-Legal B.V.运营。",
+   "category": "data",
+   "country": "BE",
+   "country_basis": "domain",
+   "provider": "Co-Legal B.V.",
+   "endpoint": "https://agent.co-legal.be/a2a/jsonrpc",
+   "website": "https://co-legal.be",
+   "skills": [
+    "Research Belgian and Dutch legal and fiscal questions",
+    "Belgian ECLI case-law resolver",
+    "EU CELEX (EUR-Lex) resolver",
+    "Belgian & EU public legal-corpus search",
+    "Read a page of a public legal source",
+    "Belgian statute (Justel) resolver",
+    "Legal citation verifier",
+    "Belgian ECLI verification on Juportal"
+   ],
+   "card_url": "https://co-legal.be/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:56:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:agent.co-legal.be"
   },
   {
    "name": "Dexter AI",
@@ -2326,7 +3301,7 @@
    ],
    "card_url": "https://anchor.ainumbers.co/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:28:03Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "crawl:ainumbers.co"
@@ -2354,7 +3329,7 @@
    ],
    "card_url": "https://apexliqradar.com/.well-known/agent.json",
    "protocol": "0.2.5",
-   "exchange": "pending",
+   "exchange": "needs_skill",
    "first_seen": "2026-11-30T17:28:03Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "crawl:a2a-registry.org"
@@ -2382,7 +3357,7 @@
    ],
    "card_url": "https://api.askasha.org/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T17:28:03Z",
    "last_seen": "2026-11-30T17:34:15Z",
    "source": "link:api.askasha.org"
@@ -2404,7 +3379,7 @@
    ],
    "card_url": "https://remnantfetch.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:28:03Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "link:corpusfetch.com"
@@ -2609,7 +3584,7 @@
    ],
    "card_url": "https://x402.coinopai.com/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "link:forgemesh.io"
@@ -2637,7 +3612,7 @@
    ],
    "card_url": "https://anomaly.forgemesh.io/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "link:forgemesh.io"
@@ -2665,7 +3640,7 @@
    ],
    "card_url": "https://disruption.forgemesh.io/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "link:forgemesh.io"
@@ -2693,7 +3668,7 @@
    ],
    "card_url": "https://voice.forgemesh.io/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "link:forgemesh.io"
@@ -2715,7 +3690,7 @@
    ],
    "card_url": "https://notary.forgemesh.io/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "link:forgemesh.io"
@@ -2741,7 +3716,7 @@
    ],
    "card_url": "https://travel-agent.forgemesh.io/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "link:forgemesh.io"
@@ -2769,7 +3744,7 @@
    ],
    "card_url": "https://x402.forgemesh.io/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "link:forgemesh.io"
@@ -2796,7 +3771,7 @@
    ],
    "card_url": "https://papertrade-yield.pages.dev/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "crawl:papertrade-sdk.pages.dev"
@@ -2824,7 +3799,7 @@
    ],
    "card_url": "https://papertrade-explorer.pages.dev/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "crawl:papertrade-sdk.pages.dev"
@@ -2852,7 +3827,7 @@
    ],
    "card_url": "https://agentpeering.com/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "link:edgeradar-x402.edgeradar-x402.workers.dev"
@@ -2880,7 +3855,7 @@
    ],
    "card_url": "https://utils.burs-ia.com/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "link:burs-ia.com"
@@ -2907,7 +3882,7 @@
    ],
    "card_url": "https://api.liuwangcun.com/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "link:api.liuwangcun.com"
@@ -2931,7 +3906,7 @@
    ],
    "card_url": "https://asostudio.dev/.well-known/agent.json",
    "protocol": "0.2.5",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:22:12Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "link:aso-studio-edge.asostudio.workers.dev"
@@ -2978,7 +3953,7 @@
    ],
    "card_url": "https://verify.sarnai.dev/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "link:board.sarnai.dev"
@@ -3006,7 +3981,7 @@
    ],
    "card_url": "https://wealth.arif-fazil.com/.well-known/agent.json",
    "protocol": "1.0.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:aaa.arif-fazil.com"
@@ -3034,7 +4009,7 @@
    ],
    "card_url": "https://wealth.arif-fazil.com/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "version",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:aaa.arif-fazil.com"
@@ -3128,7 +4103,7 @@
    ],
    "card_url": "https://forgemesh.io/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:imagegen.coinopai.com"
@@ -3153,7 +4128,7 @@
    ],
    "card_url": "https://dealwork.ai/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:22:12Z",
    "source": "link:practical-ambition-production.up.railway.app"
@@ -3181,7 +4156,7 @@
    ],
    "card_url": "https://getshieldcheck.com/factory/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "crawl:getshieldcheck.com"
@@ -3209,7 +4184,7 @@
    ],
    "card_url": "https://lordevo.com/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:shop.lordevo.com"
@@ -3230,7 +4205,7 @@
    ],
    "card_url": "https://docs.base.org/.well-known/agent-card.json",
    "protocol": "0.3",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:ghost77-agent.onrender.com"
@@ -3258,7 +4233,7 @@
    ],
    "card_url": "https://ghost77-security.onrender.com/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:ghost77-agent.onrender.com"
@@ -3283,7 +4258,7 @@
    ],
    "card_url": "https://ghosts-food-services.vercel.app/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:ghost77-agent.onrender.com"
@@ -3311,7 +4286,7 @@
    ],
    "card_url": "https://api.agentweather.io/.well-known/agent-card.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:api.lumitrades.io"
@@ -3333,7 +4308,7 @@
    ],
    "card_url": "https://www.affix-io.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:ai.affix-io.com"
@@ -3356,7 +4331,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/page-reader/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:rooms.aurmada.com"
@@ -3379,7 +4354,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/research-brief/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:rooms.aurmada.com"
@@ -3401,7 +4376,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/token-verdict/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:rooms.aurmada.com"
@@ -3424,7 +4399,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/code-reviewer/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:rooms.aurmada.com"
@@ -3446,7 +4421,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/x402-checker/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:rooms.aurmada.com"
@@ -3469,7 +4444,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/onchain-lookup/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:rooms.aurmada.com"
@@ -3491,7 +4466,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/json-extractor/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:rooms.aurmada.com"
@@ -3513,7 +4488,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/translator/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:rooms.aurmada.com"
@@ -3537,7 +4512,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/trust-check/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:rooms.aurmada.com"
@@ -3560,7 +4535,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/copy-editor/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:rooms.aurmada.com"
@@ -3583,7 +4558,7 @@
    ],
    "card_url": "https://midaswhale.wtf/.well-known/agent.json",
    "protocol": "static-entity-2026-05-31",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:grouper-a2a-inbox.how1337itis.workers.dev"
@@ -12026,7 +13001,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12071,7 +13046,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12141,7 +13116,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12169,7 +13144,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12194,7 +13169,7 @@
    "protocol": "0.3",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12239,7 +13214,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12261,7 +13236,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12284,7 +13259,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12307,7 +13282,7 @@
    "protocol": "1.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12328,7 +13303,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12372,7 +13347,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12400,7 +13375,7 @@
    "protocol": "0.3.0",
    "exchange": "error",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12423,7 +13398,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12446,7 +13421,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12474,7 +13449,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12496,7 +13471,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12521,7 +13496,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12568,7 +13543,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12591,7 +13566,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12615,7 +13590,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12664,7 +13639,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12689,7 +13664,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -12715,7 +13690,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -13257,7 +14232,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15312,7 +16287,7 @@
    "protocol": "0.3.0",
    "exchange": "method",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15499,7 +16474,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15771,7 +16746,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15794,7 +16769,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -15822,7 +16797,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:33:15Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {

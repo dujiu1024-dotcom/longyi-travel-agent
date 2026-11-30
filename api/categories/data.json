@@ -4,8 +4,106 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 107,
+ "count": 112,
  "cards": [
+  {
+   "name": "Tellumen Data Management Agent",
+   "name_zh": "Tellumen数据管理代理",
+   "description": "Seventeen skills spanning small-business data and A2A agent security/trust: (1) scans a business's public website for data-tracking gaps, (2) audits a CSV export for data-quality issues and scores it, (3) computes period-over-period KPI changes from two sales exports, (4) turns those numbers into chart-ready data plus a short plain-English narrative, (5) remembers a source-tagged fact about any en",
+   "description_zh": "涵盖小型企业数据和A2A代理安全/信任的17项技能：(1) 扫描企业公共网站以查找数据跟踪漏洞，(2) 审计CSV导出以查找数据质量问题并评分，(3) 从两个销售导出中计算期间KPI变化，(4) 将这些数字转换为图表就绪数据加上简短的普通英语叙述，(5) 记住关于任何实体的来源标记事实。",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "Tellumen",
+   "endpoint": "https://tellumen-a2a-agent.onrender.com/a2a/jsonrpc",
+   "website": "https://tellumen.vercel.app",
+   "skills": [
+    "Scan Business Site",
+    "Audit CSV Data",
+    "Analyze KPI Trend",
+    "Tell Data Story",
+    "Remember Fact",
+    "Recall Facts",
+    "Market Gap Report",
+    "Verify Agent Card"
+   ],
+   "card_url": "https://tellumen-a2a-agent.onrender.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:tellumen-a2a-agent.onrender.com"
+  },
+  {
+   "name": "ArgonautWorks US Weather API",
+   "name_zh": "ArgonautWorks US Weather API（ArgonautWorks 美国天气 API）",
+   "description": "A compact authoritative U.S. National Weather Service seven-day forecast and active-alert data response for one coordinate.",
+   "description_zh": "针对单个坐标的紧凑型、权威的美国国家气象局七天预报和活跃警报数据响应。",
+   "category": "data",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "ArgonautWorks",
+   "endpoint": "https://argonaut-us-weather-api.vercel.app/a2a",
+   "website": "https://github.com/ArgonautWorks/us-weather-api",
+   "skills": [
+    "Buy compact U.S. NWS weather data"
+   ],
+   "card_url": "https://argonaut-us-weather-api.vercel.app/.well-known/agent.json",
+   "protocol": "0.3",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:argonaut-us-weather-api.vercel.app"
+  },
+  {
+   "name": "01Mind",
+   "name_zh": "01Mind",
+   "description": "A machine-to-machine agent superstore -- real, paid API services (data, actions, specialised knowledge) for autonomous agents, settled via x402 on Base. Paying accepts the 01Mind Terms of Sale (version 2026-11-01): https://01mind.net/terms",
+   "description_zh": "一个机器对机器的智能体超级商店——为自主智能体提供真实、付费的API服务（数据、动作、专业知识），通过Base上的x402结算。支付即接受01Mind销售条款（2026-11-01版本）：https://01mind.net/terms",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "provider": "01Mind",
+   "endpoint": "https://01mind.net/a2a",
+   "website": "https://01mind.net",
+   "skills": [
+    "Render Document",
+    "Sweeper Check",
+    "Canada Corporation Check",
+    "Domain Check",
+    "Format Check",
+    "Agent Checkup",
+    "Delivery Check",
+    "Au Registration Check"
+   ],
+   "card_url": "https://01mind.net/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:01mind.net"
+  },
+  {
+   "name": "RenooLab — artisans en France",
+   "name_zh": "RenooLab — 法国工匠",
+   "description": "Agent RenooLab en lecture seule pour trouver des artisans du bâtiment en France par métier et ville, pour une recherche précise ou un chantier multi-métiers aux métiers confirmés. Il retourne des fiches et des moyens de contact, sans jamais contacter un artisan ni écrire de données métier. Read-only RenooLab agent to find building contractors in France by trade and city, for a precise search or a ",
+   "description_zh": "RenooLab只读智能体，用于通过职业和城市查找法国建筑工匠，进行精确搜索或多职业工地的确认职业搜索。它返回档案和联系方式，但绝不联系工匠或写入职业数据。",
+   "category": "data",
+   "country": "FR",
+   "country_basis": "domain",
+   "provider": "RenooLab",
+   "endpoint": "https://a2a.renoolab.fr/a2a",
+   "website": "https://renoolab.fr",
+   "skills": [
+    "Trouver des artisans en France"
+   ],
+   "card_url": "https://a2a.renoolab.fr/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:01:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:a2a.renoolab.fr"
+  },
   {
    "name": "Perkoon — Agent Data Layer",
    "name_zh": "Perkoon — Agent Data Layer Perkoon 代理数据层",
@@ -55,6 +153,34 @@
    "first_seen": "2026-11-30T17:56:00Z",
    "last_seen": "2026-11-30T17:56:00Z",
    "source": "link:a2a.decision-anchor.com"
+  },
+  {
+   "name": "Co-Legal Assistant",
+   "name_zh": "共同法律助理",
+   "description": "Co-Legal Assistant — an AI assistant for informational Q&A about Belgian and Dutch law and taxation with public-source research, plus Belgian notarial preparation and acquisition due diligence checklists. Informational only; does not provide specific legal advice. Operated by Co-Legal B.V. from the Netherlands.",
+   "description_zh": "共同法律助理——一个基于公共资源研究的比利时和荷兰法律与税务信息问答的AI助手，还包括比利时公证准备和收购尽职调查清单。仅提供信息，不提供具体法律建议。由荷兰的Co-Legal B.V.运营。",
+   "category": "data",
+   "country": "BE",
+   "country_basis": "domain",
+   "provider": "Co-Legal B.V.",
+   "endpoint": "https://agent.co-legal.be/a2a/jsonrpc",
+   "website": "https://co-legal.be",
+   "skills": [
+    "Research Belgian and Dutch legal and fiscal questions",
+    "Belgian ECLI case-law resolver",
+    "EU CELEX (EUR-Lex) resolver",
+    "Belgian & EU public legal-corpus search",
+    "Read a page of a public legal source",
+    "Belgian statute (Justel) resolver",
+    "Legal citation verifier",
+    "Belgian ECLI verification on Juportal"
+   ],
+   "card_url": "https://co-legal.be/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T17:56:00Z",
+   "last_seen": "2026-11-30T18:01:00Z",
+   "source": "link:agent.co-legal.be"
   },
   {
    "name": "CHRYSALIS NODE-001",
@@ -191,7 +317,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/research-brief/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:rooms.aurmada.com"
@@ -213,7 +339,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/json-extractor/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:rooms.aurmada.com"
@@ -236,7 +362,7 @@
    ],
    "card_url": "https://rooms.aurmada.com/agents/copy-editor/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "error",
    "first_seen": "2026-11-30T17:16:49Z",
    "last_seen": "2026-11-30T17:16:49Z",
    "source": "link:rooms.aurmada.com"
@@ -991,7 +1117,7 @@
    "protocol": "0.3",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1037,7 +1163,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
@@ -1063,7 +1189,7 @@
    "protocol": "1.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T16:38:13Z",
-   "last_seen": "2026-11-30T16:38:13Z",
+   "last_seen": "2026-11-30T18:13:21Z",
    "source": "a2aregistry.org"
   },
   {
