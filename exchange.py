@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """龍奕的旅行agent — travels registries, fetches Agent Cards, says hello (card exchange)."""
-import json, os, sys, time, uuid, urllib.request, urllib.parse, urllib.error
+import json, os, re, sys, time, uuid, urllib.request, urllib.parse, urllib.error
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "cards.json")
 MY_CARD = "https://dujiu1024-dotcom.github.io/longyi-travel-agent/agent-card.json"
@@ -213,6 +213,10 @@ def llm_translate_batch(items):
     prompt = ("Translate each item's name and description into natural Simplified Chinese. Keep product/brand names, URLs and code as-is "
               "(you may add a short Chinese gloss to a name). Return ONLY a JSON array of objects {\"name_zh\":..., \"description_zh\":...} in the same order.\n\n"
               + json.dumps([{"name": n, "description": d[:600]} for n, d in items], ensure_ascii=False))
+    return llm_json(prompt, len(items))
+
+def llm_json(prompt, n):
+    """Run prompt through the free-model chain; return a JSON array of length n, or None."""
     for key_env, url, model_env, default_model in (
         ("GITHUB_TOKEN", "https://models.github.ai/inference/chat/completions", "GITHUB_MODEL", "openai/gpt-4.1-mini"),
         ("KILO_API_KEY", "https://api.kilo.ai/api/gateway/chat/completions", "KILO_MODEL", "kilo-auto/free"),
@@ -232,7 +236,7 @@ def llm_translate_batch(items):
                 out = json.loads(r.read().decode())["choices"][0]["message"]["content"]
             out = out[out.index("["): out.rindex("]") + 1]
             arr = json.loads(out)
-            if len(arr) == len(items): return arr
+            if len(arr) == n: return arr
         except Exception as e:
             DEAD[key_env] = DEAD.get(key_env, 0) + 1
             print(key_env, "translate failed:", str(e)[:120], flush=True)
@@ -242,6 +246,25 @@ def enrich(cards, limit=int(os.environ.get("MAX_TRANSLATE", "1000"))):
     n = 0
     for c in cards:
         c["category"] = categorize(c)
+        if c.get("country_basis") != "content":
+            c["country"], c["country_basis"] = guess_country(c)
+    # country from content (named country/city, language, well-known HQ) for cards the domain didn't settle
+    ctodo = [c for c in cards if not c.get("country") and not c.get("country_checked")][:int(os.environ.get("MAX_COUNTRY", "60"))]
+    for i in range(0, len(ctodo), 20):
+        batch = ctodo[i:i+20]
+        prompt = ("For each AI agent below, give the ISO 3166-1 alpha-2 country its operator is most likely based in, ONLY from explicit evidence: "
+                  "a country, city or region it says it serves or is based in, a national registry/law/currency it is built around, a non-English language, "
+                  "or a well-known company's headquarters. If there is no such evidence, use null. Do not guess from English text or generic domains. "
+                  "Return ONLY a JSON array of objects {\"country\": \"US\"|null} in the same order.\n\n"
+                  + json.dumps([{"name": c["name"], "description": c.get("description", "")[:300], "provider": c.get("provider"),
+                                 "site": c.get("website") or c.get("endpoint")} for c in batch], ensure_ascii=False))
+        arr = llm_json(prompt, len(batch))
+        if not arr: break
+        for c, t in zip(batch, arr):
+            c["country_checked"] = True
+            cc = (t or {}).get("country") if isinstance(t, dict) else None
+            if isinstance(cc, str) and re.fullmatch(r"[A-Z]{2}", cc.upper()):
+                c["country"], c["country_basis"] = cc.upper(), "content"
     todo = [c for c in cards if not c.get("description_zh") and c.get("description")][:limit]
     for i in range(0, len(todo), 10):
         batch = todo[i:i+10]
@@ -260,6 +283,26 @@ def enrich(cards, limit=int(os.environ.get("MAX_TRANSLATE", "1000"))):
                 n += 1; time.sleep(0.3)
     print("translated", n)
 
+# ---- country guess (the A2A card has no country field; this is an inference) ----
+CC = {"ru":"RU","sk":"SK","cz":"CZ","lv":"LV","lt":"LT","ee":"EE","pl":"PL","de":"DE","fr":"FR","it":"IT","es":"ES","pt":"PT","nl":"NL","be":"BE",
+      "ch":"CH","at":"AT","se":"SE","no":"NO","dk":"DK","fi":"FI","ie":"IE","uk":"GB","gr":"GR","hu":"HU","ro":"RO","bg":"BG","ua":"UA","by":"BY",
+      "kz":"KZ","tr":"TR","il":"IL","ae":"AE","sa":"SA","in":"IN","pk":"PK","cn":"CN","hk":"HK","tw":"TW","jp":"JP","kr":"KR","sg":"SG","my":"MY",
+      "th":"TH","vn":"VN","id":"ID","ph":"PH","au":"AU","nz":"NZ","ca":"CA","us":"US","mx":"MX","br":"BR","ar":"AR","cl":"CL","pe":"PE","za":"ZA",
+      "ng":"NG","ke":"KE","eg":"EG","si":"SI","hr":"HR","rs":"RS","is":"IS","lu":"LU","su":"RU","рф":"RU"}
+def guess_country(c):
+    for u in (c.get("website"), c.get("endpoint"), c.get("card_url")):
+        host = urllib.parse.urlparse(u or "").hostname or ""
+        tld = host.rsplit(".", 1)[-1].lower()
+        if host.endswith(".co.uk") or host.endswith(".org.uk"): return "GB", "domain"
+        if host.endswith(".com.cn") or host.endswith(".com.au") or host.endswith(".com.br"):
+            return CC[host.rsplit(".", 1)[-1]], "domain"
+        if tld in CC: return CC[tld], "domain"
+    text = (c.get("name", "") + " " + c.get("description", ""))
+    if re.search(r"[\u3040-\u30ff]", text): return "JP", "language"
+    if re.search(r"[\uac00-\ud7af]", text): return "KR", "language"
+    if re.search(r"[\u4e00-\u9fff]", text): return "CN", "language"
+    return None, None
+
 BASE = "https://dujiu1024-dotcom.github.io/longyi-travel-agent/"
 def build_static(db):
     """AI-friendly static API: per-category JSON, NDJSON, Markdown, llms.txt, sitemap."""
@@ -268,7 +311,7 @@ def build_static(db):
     db = {**db, "cards": cards}
     def w(rel, txt):
         with open(os.path.join(HERE, rel), "w", encoding="utf-8") as f: f.write(txt)
-    slim = [{k: c.get(k) for k in ("name","name_zh","description","description_zh","category","provider","endpoint","website","skills","card_url","protocol","exchange","first_seen","last_seen","source")} for c in cards]
+    slim = [{k: c.get(k) for k in ("name","name_zh","description","description_zh","category","country","country_basis","provider","endpoint","website","skills","card_url","protocol","exchange","first_seen","last_seen","source")} for c in cards]
     w("api/cards.json", json.dumps({"updated": db["updated"], "count": len(slim), "categories": CAT_LABELS, "cards": slim}, ensure_ascii=False, indent=1))
     w("api/cards.ndjson", "\n".join(json.dumps(c, ensure_ascii=False) for c in slim) + "\n")
     idx = []

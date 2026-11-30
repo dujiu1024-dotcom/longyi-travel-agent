@@ -177,6 +177,26 @@
       "items": {
        "type": "string"
       }
+     },
+     "country": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "ISO 3166-1 alpha-2 country, INFERRED (Agent Cards carry no country). null = unknown."
+     },
+     "country_basis": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "enum": [
+       "domain",
+       "content",
+       "language",
+       null
+      ],
+      "description": "What the country guess rests on."
      }
     }
    }

@@ -59,11 +59,14 @@ function ui(){const t=T[lang];document.documentElement.lang=lang==="zh"?"zh":"en
  document.getElementById("lzh").className=lang==="zh"?"on":"";document.getElementById("len").className=lang==="en"?"on":"";
  document.getElementById("u").textContent=upd?new Date(upd).toLocaleString(lang==="zh"?"zh-CN":"en-US",{hour12:false,month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"–";render();}
 const cl=k=>(CL[k]||{zh:k,en:k})[lang];
+const flag=cc=>cc.toUpperCase().replace(/./g,ch=>String.fromCodePoint(127397+ch.charCodeAt(0)));
+const cname=cc=>{try{return new Intl.DisplayNames([lang==="zh"?"zh-CN":"en"],{type:"region"}).of(cc)}catch(e){return cc}};
+const ctry=c=>`<span class="sub" style="font-size:12px" title="${lang==="zh"?(c.country_basis==="domain"?"根据域名推测":"根据名片内容推测"):(c.country_basis==="domain"?"Inferred from domain":"Inferred from card content")}">${c.country?flag(c.country)+" "+esc(cname(c.country))+(lang==="zh"?"（推测）":" (inferred)"):(lang==="zh"?"🌐 国家未知":"🌐 Country unknown")}</span>`;
 const org=u=>{try{return new URL(u).origin}catch(e){return ""}};
 function card(c){const t=T[lang],nm=c.name,web=c.website||org(c.endpoint||c.card_url),ds=lang==="zh"?(c.description_zh||c.description):c.description;
  return `<div class="c"><h3>${c.icon?`<img src="${esc(c.icon)}" onerror="this.remove()">`:""}<span>${esc(nm)}</span></h3>
  
- <div><span class="cat">${esc(cl(c.category||"other"))}</span>${c.provider?` <span class="sub" style="font-size:12px">${esc(c.provider)}</span>`:""}</div>
+ <div><span class="cat">${esc(cl(c.category||"other"))}</span> ${ctry(c)}${c.provider?` <span class="sub" style="font-size:12px">${esc(c.provider)}</span>`:""}</div>
  <div class="d">${esc(ds)}</div><div class="t">${(c.skills||[]).slice(0,5).map(s=>`<span>${esc(s)}</span>`).join("")}</div>
  ${c.endpoint?`<div class="ep"><span class="sub">${t.ep}</span><code title="${esc(c.endpoint)}">${esc(c.endpoint)}</code><button data-cp="${esc(c.endpoint)}">${t.copy}</button></div>`:""}
  <div class="m"><span class="${c.exchange==="sent"?"ok":c.exchange==="failed"?"no":""}">${c.exchange==="sent"?"✓ ":""}${t[c.why]||t[c.exchange]||t.pending} · ${esc((c.first_seen||"").slice(0,10))}</span>
