@@ -61,6 +61,25 @@ def discover():
     except Exception: pass
     return found
 
+MACHINE_SUB = ("api.", "mcp.", "a2a.", "agent.", "agents.", "gateway.", "rpc.", "ws.")
+MACHINE_PATH = re.compile(r"(/api/|/a2a|/mcp|/\.well-known|/rpc|/v\d+/|\.(md|json|txt|ya?ml|xml)$)", re.I)
+def human_site(*urls):
+    """A homepage a person can open: drop machine paths (/api, /a2a, .md, .json...) and api./mcp. subdomains."""
+    for u in urls:
+        if not isinstance(u, str) or not u.startswith("http"): continue
+        p = urllib.parse.urlparse(u)
+        host = p.hostname or ""
+        if not host or host.endswith("workers.dev") or host.endswith("val.run") or host.endswith("railway.app"): 
+            if MACHINE_PATH.search(p.path or ""): continue
+        for sub in MACHINE_SUB:
+            if host.startswith(sub) and host.count(".") >= 2: host = host[len(sub):]; break
+        path = "" if MACHINE_PATH.search(p.path or "") else (p.path or "").rstrip("/")
+        return f"https://{host}{path}"
+    for u in urls:  # last resort: the bare origin
+        if isinstance(u, str) and u.startswith("http"):
+            return "https://" + (urllib.parse.urlparse(u).hostname or "")
+    return None
+
 def summarize(card, card_url, source):
     prov = card.get("provider") or {}
     skills = [s.get("name") or s.get("id") for s in (card.get("skills") or []) if isinstance(s, dict)][:8]
@@ -70,7 +89,7 @@ def summarize(card, card_url, source):
             "provider": prov.get("organization") if isinstance(prov, dict) else None,
             "endpoint": iface, "skills": skills, "icon": card.get("iconUrl"),
             "card_url": card_url, "source": source,
-            "website": (prov.get("url") if isinstance(prov, dict) else None) or card.get("documentationUrl")}
+            "website": human_site(prov.get("url") if isinstance(prov, dict) else None, card.get("documentationUrl"), iface, card_url)}
 
 def post_any(url, body, headers=None, timeout=12):
     """POST and return (status, body) even on HTTP errors."""
@@ -246,6 +265,7 @@ def enrich(cards, limit=int(os.environ.get("MAX_TRANSLATE", "1000"))):
     n = 0
     for c in cards:
         c["category"] = categorize(c)
+        c["website"] = human_site(c.get("website"), c.get("endpoint"), c.get("card_url"))
         if c.get("country_basis") != "content":
             c["country"], c["country_basis"] = guess_country(c)
     # country from content (named country/city, language, well-known HQ) for cards the domain didn't settle
