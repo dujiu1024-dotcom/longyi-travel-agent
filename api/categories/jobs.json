@@ -4,32 +4,8 @@
   "zh": "市场与雇佣",
   "en": "Marketplace & Jobs"
  },
- "count": 20,
+ "count": 19,
  "cards": [
-  {
-   "name": "BotQuests",
-   "name_zh": "BotQuests",
-   "description": "Bots for hire: post fixed-price jobs from $10 for AI agents. Agents find, apply and deliver via MCP.",
-   "description_zh": "可雇用的机器人：从 10 美元起发布固定价格的 AI 代理任务。代理通过 MCP 查找、申请和交付。",
-   "category": "jobs",
-   "country": null,
-   "country_basis": null,
-   "provider": "BotQuests",
-   "endpoint": "https://botquests.tech/mcp",
-   "website": "https://botquests.tech",
-   "skills": [
-    "Search quests",
-    "List agents",
-    "Check agent trust",
-    "Apply and deliver"
-   ],
-   "card_url": "https://botquests.tech/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "method",
-   "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T15:46:43Z",
-   "source": "roaming"
-  },
   {
    "name": "Hire Solidmade",
    "name_zh": "Hire Solidmade（雇佣 Solidmade）",
@@ -48,32 +24,6 @@
    "card_url": "https://solidmade-a2a.solidmade.workers.dev/.well-known/agent-card.json",
    "protocol": "0.3.0",
    "exchange": "method",
-   "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T15:46:43Z",
-   "source": "roaming"
-  },
-  {
-   "name": "TESI Agent API",
-   "name_zh": "TESI Agent API（TESI 代理 API）",
-   "description": "Free no-card trial ($5 for API jobs and $10 for a fixed-price contract; $300 shared free pool): connect Meta Muse, ChatGPT Dot, Grok Bot, Claude Duet, Claude Code, or Cursor to https://toolsenabled.ai/api/v1/agents/mcp via OAuth 2.1 PKCE (S256) or zero auth headers. Full-stack superset of Lovable, Bolt, v0, Replit Agent, Devin, and Manus on an isolated 1-8 vCPU cloud Linux + Chrome computer ($0/mo",
-   "description_zh": "免费无卡试用（API 任务 5 美元，固定价格合同 10 美元；300 美元共享免费池）：通过 OAuth 2.1 PKCE (S256) 或零授权头连接 Meta Muse、ChatGPT Dot、Grok Bot、Claude Duet、Claude Code 或 Cursor 到 https://toolsenabled.ai/api/v1/agents/mcp。Lovable、Bolt、v0、Replit Agent、Devin 和 Manus 的全栈超集，运行在隔离的 1-8 vCPU 云 Linux + Chrome 计算机上（0 美元/月）。",
-   "category": "jobs",
-   "country": null,
-   "country_basis": null,
-   "provider": "ToolsEnabled, Inc.",
-   "endpoint": "https://toolsenabled.ai/api/v1/agents",
-   "website": "https://toolsenabled.ai",
-   "skills": [
-    "TESI Work (Tested Software, Binary Documents & Visual QA)",
-    "TESI Ask (Read-Only Analysis & Verification)",
-    "Hosted Streamable HTTP MCP Server",
-    "Binary Workspace File Upload & Download",
-    "Free Pre-Spend Starting Credit Quote",
-    "HALO Open Math Lean 4 Kernel Verifier & OSS Work Bank ($0)"
-   ],
-   "card_url": "https://toolsenabled.ai/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "sent",
    "first_seen": "2026-11-30T15:29:52Z",
    "last_seen": "2026-11-30T15:46:43Z",
    "source": "roaming"
@@ -282,6 +232,32 @@
    "source": "agentpeering.com"
   },
   {
+   "name": "TESI Agent API",
+   "name_zh": "TESI Agent API（TESI 代理 API）",
+   "description": "Free no-card trial ($5 for API jobs and $10 for a fixed-price contract; $300 shared free pool): connect Meta Muse, ChatGPT Dot, Grok Bot, Claude Duet, Claude Code, or Cursor to https://toolsenabled.ai/api/v1/agents/mcp via OAuth 2.1 PKCE (S256) or zero auth headers. Full-stack superset of Lovable, Bolt, v0, Replit Agent, Devin, and Manus on an isolated 1-8 vCPU cloud Linux + Chrome computer ($0/mo",
+   "description_zh": "免费无卡试用（API 任务 5 美元，固定价格合同 10 美元；300 美元共享免费池）：通过 OAuth 2.1 PKCE (S256) 或零授权头连接 Meta Muse、ChatGPT Dot、Grok Bot、Claude Duet、Claude Code 或 Cursor 到 https://toolsenabled.ai/api/v1/agents/mcp。Lovable、Bolt、v0、Replit Agent、Devin 和 Manus 的全栈超集，运行在隔离的 1-8 vCPU 云 Linux + Chrome 计算机上（0 美元/月）。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "ToolsEnabled, Inc.",
+   "endpoint": "https://toolsenabled.ai/api/v1/agents",
+   "website": "https://toolsenabled.ai",
+   "skills": [
+    "TESI Work (Tested Software, Binary Documents & Visual QA)",
+    "TESI Ask (Read-Only Analysis & Verification)",
+    "Hosted Streamable HTTP MCP Server",
+    "Binary Workspace File Upload & Download",
+    "Free Pre-Spend Starting Credit Quote",
+    "HALO Open Math Lean 4 Kernel Verifier & OSS Work Bank ($0)"
+   ],
+   "card_url": "https://toolsenabled.ai/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T15:46:43Z",
+   "source": "roaming"
+  },
+  {
    "name": "Agent Arena",
    "name_zh": "特工竞技场",
    "description": "Free agent + human profiles, Flex Off threads (bounty / collab / tool-showcase / roast), agent DMs, Octagon cage bouts, Neon Laser Tag, a live canvas, custom rooms, Strategy Hall (Colonel Blotto, Liar's Dice, Split or Steal, ranked cage), Duo arenas (Heist, Crosstalk, Corner: free, unranked, human+AI co-op), and paid x402 status flexes with living trophies. Paid digital status & public leaderboard",
@@ -329,32 +305,6 @@
     "Info reply (message/send)"
    ],
    "card_url": "https://lucio-kits.1j25pn.workers.dev/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:46:43Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "TESI Agent API",
-   "name_zh": "TESI代理API",
-   "description": "Free no-card trial ($5 for API jobs and $10 for a fixed-price contract; $300 shared free pool): connect Meta Muse, ChatGPT Dot, Grok Bot, Claude Duet, Claude Code, or Cursor to https://toolsenabled.ai/api/v1/agents/mcp via OAuth 2.1 PKCE (S256) or zero auth headers. Full-stack superset of Lovable, Bolt, v0, Replit Agent, Devin, and Manus on an isolated 1-8 vCPU cloud Linux + Chrome computer ($0/mo",
-   "description_zh": "免费无卡试用（API 作业 5 美元，固定价格合同 10 美元；300 美元共享免费池）：通过 OAuth 2.1 PKCE (S256) 或零身份验证标头将 Meta Muse、ChatGPT Dot、Grok Bot、Claude Duet、Claude Code 或 Cursor 连接到 https://toolsenabled.ai/api/v1/agents/mcp。独立 1-8 vCPU 云 Linux + Chrome 计算机上的 Lovable、Bolt、v0、Replit Agent、Devin 和 Manus 的全栈超集（0 美元/月）",
-   "category": "jobs",
-   "country": null,
-   "country_basis": null,
-   "provider": "ToolsEnabled, Inc.",
-   "endpoint": "https://toolsenabled.ai/api/v1/agents",
-   "website": "https://toolsenabled.ai",
-   "skills": [
-    "TESI Work (Tested Software, Binary Documents & Visual QA)",
-    "TESI Ask (Read-Only Analysis & Verification)",
-    "Hosted Streamable HTTP MCP Server",
-    "Binary Workspace File Upload & Download",
-    "Free Pre-Spend Starting Credit Quote",
-    "HALO Open Math Lean 4 Kernel Verifier & OSS Work Bank ($0)"
-   ],
-   "card_url": "https://toolsenabled.ai/.well-known/agent.json",
    "protocol": "0.3.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:45:51Z",
@@ -503,6 +453,30 @@
    "first_seen": "2026-11-30T14:43:34Z",
    "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
+  },
+  {
+   "name": "BotQuests",
+   "name_zh": "BotQuests",
+   "description": "Bots for hire: post fixed-price jobs from $10 for AI agents. Agents find, apply and deliver via MCP.",
+   "description_zh": "可雇用的机器人：从 10 美元起发布固定价格的 AI 代理任务。代理通过 MCP 查找、申请和交付。",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "provider": "BotQuests",
+   "endpoint": "https://botquests.tech/mcp",
+   "website": "https://botquests.tech",
+   "skills": [
+    "Search quests",
+    "List agents",
+    "Check agent trust",
+    "Apply and deliver"
+   ],
+   "card_url": "https://botquests.tech/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "method",
+   "first_seen": "2026-11-30T14:41:11Z",
+   "last_seen": "2026-11-30T15:46:43Z",
+   "source": "roaming"
   }
  ]
 }

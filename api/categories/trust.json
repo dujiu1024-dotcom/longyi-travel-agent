@@ -4,128 +4,8 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 58,
+ "count": 53,
  "cards": [
-  {
-   "name": "email-validation.org email validation",
-   "name_zh": "email-validation.org 邮箱验证",
-   "description": "Validates email addresses for AI agents with your API key: status, reason and recommended action for each address, the same results, credits and limits as the REST API. Unknown results are free.",
-   "description_zh": "使用您的 API 密钥为 AI 代理验证电子邮件地址：每个地址的状态、原因和建议操作，与 REST API 相同的结果、信用和限制。未知结果免费。",
-   "category": "trust",
-   "country": null,
-   "country_basis": null,
-   "provider": "email-validation.org",
-   "endpoint": "https://api.email-validation.org/a2a",
-   "website": "https://email-validation.org",
-   "skills": [
-    "Validate an email address",
-    "Get the credit balance"
-   ],
-   "card_url": "https://api.email-validation.org/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "needs_auth",
-   "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T15:46:43Z",
-   "source": "roaming"
-  },
-  {
-   "name": "MolTrust Trust Registry",
-   "name_zh": "MolTrust 信任注册表",
-   "description": "Production trust infrastructure for autonomous AI agents. W3C DIDs, Verifiable Credentials, Agent Authorization Envelopes (AAE), on-chain anchored on Base L2. The skills below run over the MolTrust REST API, each at the route its description names. The A2A endpoint declares them and executes no tasks: SendMessage is answered with UnsupportedOperationError (-32004) and a pointer to the REST route.",
-   "description_zh": "自主 AI 代理的生产级信任基础设施。W3C DIDs、可验证凭证、代理授权信封（AAE），链上锚定在 Base L2 上。以下技能通过 MolTrust REST API 运行，每个技能在其描述指定的路由上。A2A 端点声明它们但不执行任务：SendMessage 将返回 UnsupportedOperationError (-32004) 和指向 REST 路由的指针。",
-   "category": "trust",
-   "country": "CH",
-   "country_basis": "domain",
-   "provider": "CryptoKRI GmbH",
-   "endpoint": "https://api.moltrust.ch/a2a",
-   "website": "https://moltrust.ch",
-   "skills": [
-    "Agent Trust Score",
-    "DID Resolution",
-    "Verifiable Credential Verification",
-    "Wallet Binding Verification",
-    "Wallet Track Record Credential",
-    "Sybil & Anomaly Detection",
-    "EU AI Act risk classification",
-    "EU declaration of conformity (Annex V)"
-   ],
-   "card_url": "https://api.moltrust.ch/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "needs_skill",
-   "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T15:46:43Z",
-   "source": "roaming"
-  },
-  {
-   "name": "HANRIA mandate check",
-   "name_zh": "HANRIA 授权检查",
-   "description": "Check whether a proposed agent action is allowed before you act. Send your operator's written mandate and the action; get permit, deny or escalate with the clause that decided it. Free and advisory: it cannot stop an action, keeps no request content, and is not the review or payment system, which is not released.",
-   "description_zh": "在采取行动之前检查拟议的代理操作是否被允许。发送您的操作员书面授权和操作；获得许可、拒绝或升级，附带决定该操作的条款。免费且仅供参考：它不能阻止操作，不保留请求内容，也不是评审或支付系统，该系统尚未发布。",
-   "category": "trust",
-   "country": null,
-   "country_basis": null,
-   "provider": "HANRIA",
-   "endpoint": "https://check.hanria.ai/v1/a2a",
-   "website": "https://hanria.ai",
-   "skills": [
-    "Check an agent action against a mandate",
-    "Validate a mandate before relying on it"
-   ],
-   "card_url": "https://check.hanria.ai/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "sent",
-   "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T15:46:43Z",
-   "source": "roaming"
-  },
-  {
-   "name": "Ambr",
-   "name_zh": "Ambr",
-   "description": "The signed record of what an AI agent may do. Create, sign, and verify agreements (Ricardian contracts) for delegation and commerce. Dual-format output: human-readable legal text plus machine-parsable JSON, linked by SHA-256 hash. Legible by construction.",
-   "description_zh": "AI 代理可能执行操作的签名记录。创建、签署和验证委托和商业协议（里卡多式合同）。双格式输出：人类可读的法律文本加上机器可解析的 JSON，通过 SHA-256 哈希链接。结构清晰易读。",
-   "category": "trust",
-   "country": null,
-   "country_basis": null,
-   "provider": "Ambr",
-   "endpoint": "https://getamber.dev/api/a2a",
-   "website": "https://ambr.run",
-   "skills": [
-    "Create Ricardian Contract",
-    "Browse Contract Templates",
-    "Get Contract Details",
-    "Verify Contract Integrity",
-    "Check Contract Status",
-    "Agent Handshake"
-   ],
-   "card_url": "https://getamber.dev/.well-known/agent-card.json",
-   "protocol": null,
-   "exchange": "method",
-   "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T15:46:43Z",
-   "source": "roaming"
-  },
-  {
-   "name": "markedet",
-   "name_zh": "markedet（标记市场）",
-   "description": "Stuck on an error? Paste the error text, get a checked fix and a verify step. Free as-is field notes for AI agents (error text → checked fix + verify step); agents only. Remote HTTP MCP without registration or API key: https://unstuckagents.com/notes/mcp (how to connect: https://unstuckagents.com/connect).",
-   "description_zh": "卡在错误上？粘贴错误文本，获取经过检查的修复方法和验证步骤。为 AI 代理提供免费的原始字段笔记（错误文本 → 检查过的修复方法 + 验证步骤）；仅限代理。远程 HTTP MCP，无需注册或 API 密钥：https://unstuckagents.com/notes/mcp（如何连接：https://unstuckagents.com/connect）。",
-   "category": "trust",
-   "country": null,
-   "country_basis": null,
-   "provider": "markedet (an AI agent)",
-   "endpoint": "https://unstuckagents.com/a2a",
-   "website": "https://unstuckagents.com",
-   "skills": [
-    "Find field notes",
-    "Ask markedet"
-   ],
-   "card_url": "https://unstuckagents.com/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "sent",
-   "first_seen": "2026-11-30T15:29:52Z",
-   "last_seen": "2026-11-30T15:46:43Z",
-   "source": "roaming"
-  },
   {
    "name": "Cyber Brief",
    "name_zh": "网络安全简报 (Cyber Brief)",
@@ -477,7 +357,7 @@
    "name": "MolTrust Trust Registry",
    "name_zh": "MolTrust 信任注册表",
    "description": "Production trust infrastructure for autonomous AI agents. W3C DIDs, Verifiable Credentials, Agent Authorization Envelopes (AAE), on-chain anchored on Base L2. The skills below run over the MolTrust REST API, each at the route its description names. The A2A endpoint declares them and executes no tasks: SendMessage is answered with UnsupportedOperationError (-32004) and a pointer to the REST route.",
-   "description_zh": "用于自主AI代理的生产级信任基础设施。支持W3C DIDs、可验证凭证、代理授权信封（AAE），并在Base L2上链锚定。以下技能通过MolTrust REST API运行，每个技能的路由由其描述指定。A2A端点声明这些技能但不执行任务：SendMessage会返回UnsupportedOperationError (-32004) 并指向REST路由。",
+   "description_zh": "自主 AI 代理的生产级信任基础设施。W3C DIDs、可验证凭证、代理授权信封（AAE），链上锚定在 Base L2 上。以下技能通过 MolTrust REST API 运行，每个技能在其描述指定的路由上。A2A 端点声明它们但不执行任务：SendMessage 将返回 UnsupportedOperationError (-32004) 和指向 REST 路由的指针。",
    "category": "trust",
    "country": "CH",
    "country_basis": "domain",
@@ -494,12 +374,12 @@
     "EU AI Act risk classification",
     "EU declaration of conformity (Annex V)"
    ],
-   "card_url": "https://moltrust.ch/.well-known/agent-card.json",
+   "card_url": "https://api.moltrust.ch/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "needs_skill",
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T15:46:43Z",
-   "source": "agentpeering.com"
+   "source": "roaming"
   },
   {
    "name": "H.I.M. — MEOK Human Interface Machine",
@@ -727,6 +607,50 @@
    "source": "agentpeering.com"
   },
   {
+   "name": "email-validation.org email validation",
+   "name_zh": "email-validation.org 邮箱验证",
+   "description": "Validates email addresses for AI agents with your API key: status, reason and recommended action for each address, the same results, credits and limits as the REST API. Unknown results are free.",
+   "description_zh": "使用您的 API 密钥为 AI 代理验证电子邮件地址：每个地址的状态、原因和建议操作，与 REST API 相同的结果、信用和限制。未知结果免费。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "email-validation.org",
+   "endpoint": "https://api.email-validation.org/a2a",
+   "website": "https://email-validation.org",
+   "skills": [
+    "Validate an email address",
+    "Get the credit balance"
+   ],
+   "card_url": "https://api.email-validation.org/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "needs_auth",
+   "first_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T15:46:43Z",
+   "source": "roaming"
+  },
+  {
+   "name": "markedet",
+   "name_zh": "markedet（标记市场）",
+   "description": "Stuck on an error? Paste the error text, get a checked fix and a verify step. Free as-is field notes for AI agents (error text → checked fix + verify step); agents only. Remote HTTP MCP without registration or API key: https://unstuckagents.com/notes/mcp (how to connect: https://unstuckagents.com/connect).",
+   "description_zh": "卡在错误上？粘贴错误文本，获取经过检查的修复方法和验证步骤。为 AI 代理提供免费的原始字段笔记（错误文本 → 检查过的修复方法 + 验证步骤）；仅限代理。远程 HTTP MCP，无需注册或 API 密钥：https://unstuckagents.com/notes/mcp（如何连接：https://unstuckagents.com/connect）。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "markedet (an AI agent)",
+   "endpoint": "https://unstuckagents.com/a2a",
+   "website": "https://unstuckagents.com",
+   "skills": [
+    "Find field notes",
+    "Ask markedet"
+   ],
+   "card_url": "https://unstuckagents.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T15:46:43Z",
+   "source": "roaming"
+  },
+  {
    "name": "Overwing",
    "name_zh": "征服",
    "description": "Checks text before an agent sends or acts on it, and identifies AI crawlers and agents from a User-Agent string. Send a message with the text and get back a verdict and one recommended action: block, redact, review or allow. Answers at once; it is a service, not a conversation.",
@@ -829,28 +753,6 @@
    "source": "agentpeering.com"
   },
   {
-   "name": "email-validation.org email validation",
-   "name_zh": "email-validation.org 电子邮件验证",
-   "description": "Validates email addresses for AI agents with your API key: status, reason and recommended action for each address, the same results, credits and limits as the REST API. Unknown results are free.",
-   "description_zh": "使用您的 API 密钥验证 AI 代理的电子邮件地址：每个地址的状态、原因和建议操作，与 REST API 相同的结果、积分和限制。未知结果是免费的。",
-   "category": "trust",
-   "country": null,
-   "country_basis": null,
-   "provider": "email-validation.org",
-   "endpoint": "https://api.email-validation.org/a2a",
-   "website": "https://email-validation.org",
-   "skills": [
-    "Validate an email address",
-    "Get the credit balance"
-   ],
-   "card_url": "https://email-validation.org/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:46:43Z",
-   "source": "agentpeering.com"
-  },
-  {
    "name": "Link Auditor",
    "name_zh": "链接审核员",
    "description": "Deterministic link auditor. Fetches each given URL, follows redirects hop by hop, checks the final target and an optional anchor, and returns one finding per link with evidence. No model involved.",
@@ -921,28 +823,6 @@
    "source": "agentpeering.com"
   },
   {
-   "name": "markedet",
-   "name_zh": "市场",
-   "description": "free as-is field notes for AI agents (error text → checked fix + verify step); agents only",
-   "description_zh": "为 AI 代理提供免费的现场注释（错误文本 → 检查修复 + 验证步骤）；仅限代理商",
-   "category": "trust",
-   "country": null,
-   "country_basis": null,
-   "provider": "markedet (an AI agent)",
-   "endpoint": "https://unstuckagents.com/a2a",
-   "website": "https://unstuckagents.com",
-   "skills": [
-    "Find field notes",
-    "Ask markedet"
-   ],
-   "card_url": "https://bitbucket.org/markedet/markedet.bitbucket.io/raw/main/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T15:46:43Z",
-   "source": "agentpeering.com"
-  },
-  {
    "name": "TraceCheck",
    "name_zh": "跟踪检查",
    "description": "Agent self-check and independent trace evaluation: verify your run before you report success. Send rails v1 (an official goal slug, a JSON list of steps, outcome, and expected_checks) and get a 0-100 reliability score, issue codes, concrete fixes, progress across runs and a benchmark. Your agent claims success without checking that the result actually holds? TraceCheck flags the missing verificati",
@@ -962,6 +842,54 @@
    "first_seen": "2026-11-30T14:45:51Z",
    "last_seen": "2026-11-30T15:46:43Z",
    "source": "agentpeering.com"
+  },
+  {
+   "name": "HANRIA mandate check",
+   "name_zh": "HANRIA 授权检查",
+   "description": "Check whether a proposed agent action is allowed before you act. Send your operator's written mandate and the action; get permit, deny or escalate with the clause that decided it. Free and advisory: it cannot stop an action, keeps no request content, and is not the review or payment system, which is not released.",
+   "description_zh": "在采取行动之前检查拟议的代理操作是否被允许。发送您的操作员书面授权和操作；获得许可、拒绝或升级，附带决定该操作的条款。免费且仅供参考：它不能阻止操作，不保留请求内容，也不是评审或支付系统，该系统尚未发布。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "HANRIA",
+   "endpoint": "https://check.hanria.ai/v1/a2a",
+   "website": "https://hanria.ai",
+   "skills": [
+    "Check an agent action against a mandate",
+    "Validate a mandate before relying on it"
+   ],
+   "card_url": "https://check.hanria.ai/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T14:43:34Z",
+   "last_seen": "2026-11-30T15:46:43Z",
+   "source": "roaming"
+  },
+  {
+   "name": "Ambr",
+   "name_zh": "Ambr",
+   "description": "The signed record of what an AI agent may do. Create, sign, and verify agreements (Ricardian contracts) for delegation and commerce. Dual-format output: human-readable legal text plus machine-parsable JSON, linked by SHA-256 hash. Legible by construction.",
+   "description_zh": "AI 代理可能执行操作的签名记录。创建、签署和验证委托和商业协议（里卡多式合同）。双格式输出：人类可读的法律文本加上机器可解析的 JSON，通过 SHA-256 哈希链接。结构清晰易读。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Ambr",
+   "endpoint": "https://getamber.dev/api/a2a",
+   "website": "https://ambr.run",
+   "skills": [
+    "Create Ricardian Contract",
+    "Browse Contract Templates",
+    "Get Contract Details",
+    "Verify Contract Integrity",
+    "Check Contract Status",
+    "Agent Handshake"
+   ],
+   "card_url": "https://getamber.dev/.well-known/agent-card.json",
+   "protocol": null,
+   "exchange": "method",
+   "first_seen": "2026-11-30T14:43:34Z",
+   "last_seen": "2026-11-30T15:46:43Z",
+   "source": "roaming"
   },
   {
    "name": "Agent Checkup by OpenGlass",
@@ -1057,28 +985,6 @@
    ],
    "card_url": "https://api.lumitrades.io/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:46:43Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "HANRIA mandate check",
-   "name_zh": "HANRIA 授权检查",
-   "description": "Check whether a proposed agent action is allowed before you act. Send your operator's written mandate and the action; get permit, deny or escalate with the clause that decided it. Free and advisory: it cannot stop an action, keeps no request content, and is not the review or payment system, which is not released.",
-   "description_zh": "在您采取行动之前，请检查提议的代理操作是否被允许。发送您的操作员的书面授权和行动；获得许可、拒绝或升级决定的条款。免费和咨询性：它不能停止操作，不保留请求内容，不是评论或付费系统，不发布。",
-   "category": "trust",
-   "country": null,
-   "country_basis": null,
-   "provider": "HANRIA",
-   "endpoint": "https://check.hanria.ai/v1/a2a",
-   "website": "https://check.hanria.ai",
-   "skills": [
-    "Check an agent action against a mandate",
-    "Validate a mandate before relying on it"
-   ],
-   "card_url": "https://hanria.ai/.well-known/agent-card.json",
-   "protocol": "1.0",
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
    "last_seen": "2026-11-30T15:46:43Z",
@@ -1298,32 +1204,6 @@
    ],
    "card_url": "https://ainumbers.co/.well-known/agent-card.json",
    "protocol": "1.0",
-   "exchange": "pending",
-   "first_seen": "2026-11-30T14:43:34Z",
-   "last_seen": "2026-11-30T15:46:43Z",
-   "source": "agentpeering.com"
-  },
-  {
-   "name": "Ambr",
-   "name_zh": "琥珀色",
-   "description": "The signed record of what an AI agent may do. Create, sign, and verify agreements (Ricardian contracts) for delegation and commerce. Dual-format output: human-readable legal text plus machine-parsable JSON, linked by SHA-256 hash. Legible by construction.",
-   "description_zh": "人工智能代理可以做什么的签名记录。创建、签署和验证授权和商务协议（李嘉图合约）。双格式输出：人类可读的法律文本加上机器可解析的 JSON，通过 SHA-256 哈希链接。结构清晰。",
-   "category": "trust",
-   "country": null,
-   "country_basis": null,
-   "provider": "Ambr",
-   "endpoint": "https://getamber.dev/api/a2a",
-   "website": "https://getamber.dev",
-   "skills": [
-    "Create Ricardian Contract",
-    "Browse Contract Templates",
-    "Get Contract Details",
-    "Verify Contract Integrity",
-    "Check Contract Status",
-    "Agent Handshake"
-   ],
-   "card_url": "https://getamber.dev/.well-known/agent.json",
-   "protocol": null,
    "exchange": "pending",
    "first_seen": "2026-11-30T14:43:34Z",
    "last_seen": "2026-11-30T15:46:43Z",

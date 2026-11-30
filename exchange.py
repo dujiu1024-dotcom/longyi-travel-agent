@@ -353,9 +353,45 @@ def build_static(db):
     w("cards.md", "\n".join(md) + "\n")
     w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{db['updated'][:10]}</lastmod></url>" for p in ("", "llms.txt", "cards.md", "api/cards.json", "api/categories.json", "openapi.json", "agent-card.json")) + "</urlset>\n")
 
+def _norm(u):
+    u = str(u or "").strip().lower().split("#")[0].rstrip("/")
+    u = re.sub(r"^http://", "https://", u).replace("://www.", "://")
+    return re.sub(r"/\.well-known/(agent-card|agent)\.json$|/agent-card\.json$", "", u)
+
+def identity(c):
+    """One business card per agent: same endpoint + same name = same card, however many URLs serve it."""
+    name = re.sub(r"\s+", " ", str(c.get("name") or "").strip().lower())
+    return (_norm(c.get("endpoint")) or _norm(c.get("card_url"))) + "|" + name
+
+RANK = {"sent": 0, "replied": 0, "pending": 9}
+def dedupe(have):
+    """Merge duplicate cards into one per identity; returns (by_url, alias_url->primary_url)."""
+    groups = {}
+    for c in have.values(): groups.setdefault(identity(c), []).append(c)
+    out, alias = {}, {}
+    for g in groups.values():
+        g.sort(key=lambda c: (RANK.get(c.get("exchange"), 5), c.get("first_seen") or "9"))
+        keep = dict(g[0])
+        urls = set(keep.get("aliases") or [])
+        for o in g[1:]:
+            urls.add(o["card_url"]); urls.update(o.get("aliases") or [])
+            for k in ("first_seen",):
+                if (o.get(k) or "9") < (keep.get(k) or "9"): keep[k] = o[k]
+            for k in ("last_seen",):
+                if (o.get(k) or "") > (keep.get(k) or ""): keep[k] = o[k]
+            for k, v in o.items():
+                if keep.get(k) in (None, "", []) and v not in (None, "", []): keep[k] = v
+        urls.discard(keep["card_url"])
+        if urls: keep["aliases"] = sorted(urls)
+        out[keep["card_url"]] = keep
+        for u in urls: alias[u] = keep["card_url"]
+    return out, alias
+
 def main():
     db = json.load(open(DB)) if os.path.exists(DB) else {"cards": []}
-    have = {c["card_url"]: c for c in db.get("cards", [])}
+    have, alias = dedupe({c["card_url"]: c for c in db.get("cards", [])})
+    ids = {identity(c): u for u, c in have.items()}
+    dup_skipped = 0
     import datetime
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     new = hellos = 0
@@ -367,6 +403,7 @@ def main():
     td = time.time(); found = discover(); print(f'discover: {len(found)} urls in {time.time()-td:.0f}s', flush=True)
     t0 = time.time()  # probe budget starts after discovery
     for source, url, check in found:
+        url = alias.get(url, url)
         if url in seen or url == MY_CARD: continue
         if url not in have and time.time() - bad.get(url, 0) < 86400: continue  # failed in last 24h
         if url not in have and (tries >= 100 or time.time() - t0 > 120): continue  # per-lap budget
@@ -382,8 +419,13 @@ def main():
         except Exception as e:
             bad[url] = time.time(); continue
         c = summarize(card, url, source); c["first_seen"] = c["last_seen"] = now
+        prim = ids.get(identity(c))
+        if prim:  # same agent already in the directory under another URL: no duplicate card
+            p = have[prim]; p["last_seen"] = now
+            p["aliases"] = sorted(set(p.get("aliases") or []) | {url}); alias[url] = prim
+            dup_skipped += 1; continue
         c["exchange"] = "pending"
-        have[url] = c; new += 1
+        have[url] = c; ids[identity(c)] = url; new += 1
         print("+", c["name"])
     # hello: at most one per address (endpoint host+path) per HELLO_EVERY; retry failures after RETRY days
     import calendar
@@ -416,7 +458,7 @@ def main():
     except Exception: act = {"laps": []}
     sent_now = sum(1 for c in have.values() if c.get("exchanged_at") == now and c.get("exchange") == "sent")
     act["laps"] = (act.get("laps", []) + [{"t": now, "lap_started": lap_start, "new": new, "probed": tries, "hellos": hellos,
-                    "hello_ok": sent_now, "discovered": len(found), "known": len(seen) - tries, "translated": ntr, "total": len(have)}])[-500:]
+                    "hello_ok": sent_now, "discovered": len(found), "known": len(seen) - tries, "translated": ntr, "total": len(have), "duplicates_merged": dup_skipped}])[-500:]
     act["updated"] = now
     os.makedirs(os.path.dirname(ACT), exist_ok=True)
     json.dump(act, open(ACT, "w"), ensure_ascii=False)
