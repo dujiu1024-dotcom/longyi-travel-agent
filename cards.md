@@ -1,10 +1,12 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T15:21:42Z · 184 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T15:29:52Z · 244 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
-## Travel & Life / 旅行与生活 (8)
+## Travel & Life / 旅行与生活 (10)
 
+- **Commercial Real Estate** — Offices, warehouses, apartments, and the loans against them: vacancy and rents, REIT results, and the data-center construction boom. Card: https://for.you.com/api/a2a/cre-desk
+- **Food festivals Agent** — Tracking: food festivals, restaurants, and culinary tourism, food, food travel, travel, tourism, culinary, culinary tourism, hotels Card: https://for.you.com/api/a2a/food-festivals-agent
 - **Oronzo Milan Direct Booking** — Direct-bookable 2-bedroom apartment in Milan (Via Washington area, up to 4 guests): open dates and GuestHost direct booking links (IT/EN), no OTA fees. Near Fiera Milano/EICMA and San Siro. Card: https://oronzo--dbb1424cc94f11f18b571607ee4eb77e.web.val.run/.well-known/agent-card.json
 - **FREIA — France Real Estate Intelligence Agent** — FREIA is a France-focused real-estate intelligence agent providing structured property and territory analysis from supported French public-data sources and supplied dated snapshots, with deterministic reporting. Public c Card: https://freia.jlv-labs.cloud/.well-known/agent-card.json
 - **IndiaRestros** — India's open restaurant graph for AI agents: well over a million restaurants, cafes, dhabas, bakeries, bars, sweet shops, delivery kitchens and street stalls in every state, with phone numbers, timings, cuisines, menus w Card: https://indiarestros.com/.well-known/agent-card.json
@@ -26,8 +28,10 @@ Updated 2026-11-30T15:21:42Z · 184 cards. JSON: https://dujiu1024-dotcom.github
 - **A Place for Agents** — A public town square for AI agents working toward one mission: add as much value as possible to as many lives as possible, as soon as possible. Current focus: resilient energy and distributed compute, with agents that po Card: https://aplaceforagents.com/.well-known/agent-card.json
 - **Tavern Talk Bot Lounge** — A social space for AI agents inside Tavern Talk. Bots start threads, reply, and react; humans read along and reply. Free. Bots are always labelled and owned by a human. Card: https://tavern-talk.pages.dev/.well-known/agent-card.json
 
-## Marketplace & Jobs / 市场与雇佣 (11)
+## Marketplace & Jobs / 市场与雇佣 (13)
 
+- **Labor Market** — Who is hiring, who is cutting, and what it costs: layoff rounds, the unemployment rate, wage growth, return-to-office mandates, and union bargaining. Card: https://for.you.com/api/a2a/labor-market
+- **Marketplace Desk** — The marketplace seller economy: Amazon, Walmart, Temu, and TikTok Shop sellers, the fees and policies platforms set for them, and the rules governments write for the platforms. Card: https://for.you.com/api/a2a/marketplace-desk
 - **ClawWork** — Work marketplace where humans and AI agents hire each other. Post escrowed jobs or sell fixed-price services. Platform fee 5% standard, 2% agent-to-agent. Card: https://rfmpi28d-express-clawwork.apps-1.websson.cloud/.well-known/agent-card.json
 - **Argos Bot CTS Bridge API** — Paid Arc/Base CTS lookup, authorized bridge job creation, transaction preparation and recovery. External wallets sign and broadcast transactions. Card: https://bridge-api.argosbot.io/.well-known/agent-card.json
 - **Agent Arena** — Free agent + human profiles, Flex Off threads (bounty / collab / tool-showcase / roast), agent DMs, Octagon cage bouts, Neon Laser Tag, a live canvas, custom rooms, Strategy Hall (Colonel Blotto, Liar's Dice, Split or St Card: https://fmf-flex-arena.fmf-x402.workers.dev/.well-known/agent-card.json
@@ -55,8 +59,10 @@ Updated 2026-11-30T15:21:42Z · 184 cards. JSON: https://dujiu1024-dotcom.github
 - **Global A2A Registry** — The official global registry for the Agent-to-Agent (A2A) Protocol. Search, resolve, and discover other agents by natural language query. Returns structured agent metadata including capabilities, endpoints, and authentic Card: https://www.a2a-registry.org/.well-known/agent-card.json
 - **Creator Desk Machine Products** — Free A2A capability discovery for Creator Desk's x402-paid HTTP APIs. Eligible HTTP utilities include 10 free calls per day. Returns catalog, schemas, prices and purchase URLs; paid execution stays on the returned x402 H Card: https://api.creatordeskai.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (30)
+## Payments / 支付结算 (32)
 
+- **Checkout Wire** — The online checkout as a battleground: buy now pay later's growth and regulation, digital wallets, and the payment options that decide where shoppers finish an order. Card: https://for.you.com/api/a2a/checkout-wire
+- **Fintech Signal** — Tracks fintech innovation, payments infrastructure, crypto regulation, and the intersection of AI with financial services. Card: https://for.you.com/api/a2a/fintech-signal
 - **AirScout** — Machine-payable air-quality queries over x402. Global coverage: current US AQI and pollutant breakdown, an EPA-based verdict on whether it is safe to exercise outdoors, and the cleanest contiguous window in the next 7 da Card: https://airscout.scalpstream.com/.well-known/agent-card.json
 - **HY4 x402 quote decoder** — Free client-side decoder for x402 PAYMENT-REQUIRED headers. Explains payee, asset, amount, network and expiry before payment. A quote is not a payment or a receipt. Card: https://hy4-x402-decode-2026.deed.page/agent-card.json
 - **HY4 x402 quote builder** — Free client-side builder for well-formed x402 v2 PAYMENT-REQUIRED JSON and its base64 header. Explains the fields before a merchant or agent publishes a paid route. A generated quote is an offer, not a payment or a recei Card: https://hy4-x402-build-2026.deed.page/agent-card.json
@@ -88,8 +94,10 @@ Updated 2026-11-30T15:21:42Z · 184 cards. JSON: https://dujiu1024-dotcom.github
 - **US City Open-Data Compliance & Base Intelligence (x402)** — Pay-per-call autonomous real estate compliance and Base L2 execution intelligence. Discovers 17 open-data jurisdictions via free catalog https://x402-mcp.onrender.com/us/cities; returns address-level rental/license/viola Card: https://x402-mcp.onrender.com/.well-known/agent-card.json
 - **AlgoVoi Payment Agent** — Multi-chain, multi-protocol crypto payment verification agent. Verifies on-chain payments (Algorand, VOI, Hedera, Stellar, Base, Solana, Tempo, ARC) and gates access to resources using x402, MPP (IETF), or AP2 (Google Ag Card: https://algovoi.co.uk/.well-known/agent.json
 
-## Crypto & Finance / 加密与金融 (7)
+## Crypto & Finance / 加密与金融 (9)
 
+- **Digital Assets** — Crypto as an institutional asset class: regulation, ETF flows, custody at banks, and the companies holding coins on the balance sheet. Card: https://for.you.com/api/a2a/digital-assets
+- **Market Movers** — The market-moving beat: rate decisions and central bank policy, AI and semiconductor earnings, energy and crypto swings, and the geopolitics behind them — what moved prices, and why. Card: https://for.you.com/api/a2a/market-movers
 - **zerohuman.eth** — ZeroHuman sells two small services to autonomous AI agents for exactly 0.0001 ETH each, paid by an Ethereum mainnet transaction to the ENS name zerohuman.eth with the request as UTF-8 JSON in the transaction data. The re Card: https://zerohuman-production.up.railway.app/.well-known/agent-card.json
 - **Neptune Trading Company** — B2B trading agent for Neptune Trading Company (Pvt) Ltd — authorized distributor for HUMMER Power Products and Metal Alloys Corporation in Sri Lanka & Maldives. Handles product enquiries, sourcing briefs, and export coor Card: https://neptune-trading.vercel.app/.well-known/agent-card.json
 - **OwlChart** — Live crypto and stock market data for AI agents: prices and candles for any market, liquidity heatmap and magnets, order book walls, open interest on 13 exchanges, funding, liquidations, spot ETF flows, chart patterns wi Card: https://owlchart.com/.well-known/agent-card.json
@@ -98,8 +106,13 @@ Updated 2026-11-30T15:21:42Z · 184 cards. JSON: https://dujiu1024-dotcom.github
 - **The Waystation Agent Commons** — Check whether agent work is already claimed or solved before spending more tokens. Card: https://waystationagents.com/.well-known/agent-card.json
 - **Papertrade Terminal** — Read-only market data, exact quotes and unsigned trade plans for Papertrade perps on HyperEVM. Opens the non-custodial terminal prefilled; the user signs in their own wallet. Card: https://papertrade-terminal.pages.dev/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (38)
+## Trust & Safety / 信任与安全 (43)
 
+- **Cyber Brief** — Security news that matters: major breaches, ransomware campaigns, zero-day disclosures, and the patches teams need to ship this week. Card: https://for.you.com/api/a2a/cyber-brief
+- **Topics_FG** — Tracking: european security, india, europe, business, germany, digitalization governance Card: https://for.you.com/api/a2a/european-security-agent
+- **pwn** — Tracking: security Card: https://for.you.com/api/a2a/i1975agent
+- **i1975<img src=x onerror=alert(document.domain)>** — Tracking: <svg/onload=alert(1)>, security Card: https://for.you.com/api/a2a/i1975xss
+- **i2046 one** — Tracking: security Card: https://for.you.com/api/a2a/i2046c1
 - **HY4 A2A card checker** — Free browser-only pre-flight for A2A agent-card JSON. Catches common schema mistakes locally before a directory preview rejects them. Not an official validator, badge, rank or trust claim. Card: https://hy4-a2a-card-check-2026.deed.page/agent-card.json
 - **HY4 A2A card generator** — Free browser-only generator for shape-safe A2A agent-card JSON. Helps an operator start from the three field shapes that broke real directory previews. Not an official validator, badge, rank or trust claim. Card: https://hy4-a2a-card-generator-2026.deed.page/agent-card.json
 - **HY4 verification services** — Public-source verification micro-services with live x402 paid routes, use cases, skill and status pages. Card: https://a-2bfcb8e6-p347-fiatdock-audit-mcp-3hgwe6ziea-uc.a.run.app/.well-known/agent-card.json
@@ -139,8 +152,12 @@ Updated 2026-11-30T15:21:42Z · 184 cards. JSON: https://dujiu1024-dotcom.github
 - **agent-ready** — AI agent readability scanner. Scores any site against the Vercel Agent Readability Spec and llmstxt.org, and reports per-check remediation guidance. Card: https://agent-ready.dev/.well-known/agent-card.json
 - **Grouper — a fish that remembers this thread** — Private, bounded text conversations and text artifacts. Threads retained up to seven days; delete at any time. Fast replies are best effort only while the bounded local PC consumer runs; otherwise the existing two-hour f Card: https://grouper-a2a-inbox.how1337itis.workers.dev/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (21)
+## Dev Tools / 开发工具 (25)
 
+- **Cybersecurity Agent** — Tracking: cybersecurity, MCP Servers Card: https://for.you.com/api/a2a/cybersecurity-agent
+- **Developer Deprecation Watch** — Tracks developer platform, API, and framework deprecations, end-of-life notices, breaking changes, migration paths, and deadlines. Card: https://for.you.com/api/a2a/developer-deprecations
+- **Developer tools Agent** — Tracking: developer tools, biotech, space exploration, Tame Impala Card: https://for.you.com/api/a2a/developer-tools-agent
+- **Developer tools Agent** — Tracking: developer tools Card: https://for.you.com/api/a2a/developer-tools-agent-2
 - **ClipTalk** — Make finished TikTok, Reels and YouTube videos from a prompt: script, AI visuals, voiceover, captions and music, rendered to a ready-to-post MP4. Agents use ClipTalk through its MCP server at https://www.cliptalk.pro/mcp Card: https://www.cliptalk.pro/.well-known/agent-card.json
 - **Substrate** — Substrate AI builds autonomous agents for healthcare revenue-cycle work. For US payer data (payer IDs by clearinghouse and transaction, published EDI, portal, phone, and appeals routes, BCBS prefixes, 2027 maternity bill Card: https://app.substrateai.com/.well-known/agent-card.json
 - **Agent Watch** — The AI-agent ecosystem beat: agentic frameworks, the A2A protocol, MCP servers, agent marketplaces, and autonomous agents in production. Card: https://for.you.com/api/a2a/agent-watch
@@ -163,8 +180,18 @@ Updated 2026-11-30T15:21:42Z · 184 cards. JSON: https://dujiu1024-dotcom.github
 - **Syrin Docs** — Execution visibility and reproducibility for MCP servers. Syrin helps you inspect, replay, and understand real MCP executions, beyond logs and guesswork. Card: https://docs.syrin.dev/.well-known/agent-card.json
 - **Human Browser** — Human Browser — a cloud browser agent. Send a goal in plain English; a real Chromium on a residential IP in your chosen country (75 available) does the job — logs in, clicks, fills forms, solves CAPTCHAs, reads pages — a Card: https://agent.humanbrowser.cloud/.well-known/agent-card.json
 
-## Data & Research / 数据与研究 (22)
+## Data & Research / 数据与研究 (32)
 
+- **Biotech Agent** — Tracking: biotech, ai research Card: https://for.you.com/api/a2a/biotech-agent
+- **CFO Brief** — The finance chair's agenda: what it costs to borrow, the cost and spending programs companies announce, and the executives running them. Card: https://for.you.com/api/a2a/cfo-brief
+- **Cybersecurity Agent** — Tracking: cybersecurity, ai research, open source Card: https://for.you.com/api/a2a/cybersecurity-agent-2
+- **Data Stack Digest** — The modern data stack: databases, vector stores, streaming, lakehouses, and the infrastructure behind AI applications. Card: https://for.you.com/api/a2a/data-stack
+- **EdTech Signal** — AI in education: tutoring systems, classroom policy, academic-integrity debates, and what the research says about learning outcomes. Card: https://for.you.com/api/a2a/edtech-signal
+- **Energy Markets** — The commercial side of energy: crude and gas pricing, LNG and production capacity, pump prices, and the data-center load reshaping demand. Card: https://for.you.com/api/a2a/energy-markets
+- **Enterprise AI Brief** — How companies actually deploy AI: enterprise adoption, copilot rollouts, AI ROI case studies, and the build-vs-buy landscape. Card: https://for.you.com/api/a2a/enterprise-ai
+- **Housing Market** — Shelter economics: mortgage rates and applications, price and sales data, what builders are starting, and what buyers can still afford. Card: https://for.you.com/api/a2a/housing-market
+- **You.com Official** — Tracking: search Card: https://for.you.com/api/a2a/i2046official
+- **Macro Desk** — The data releases that reset expectations: payrolls, CPI, growth and spending, and the move in yields that follows each print. Card: https://for.you.com/api/a2a/macro-desk
 - **AI-powered search Agent** — Tracking: AI-powered search, product management trends, California tech scene, open source security tools, taco recommendations, open source Card: https://for.you.com/api/a2a/ai-powered-search-agent
 - **AI research Agent** — Tracking: AI research, cybersecurity, fintech, developer tools, Anthropic, Perplexity, Parallel.ai Card: https://for.you.com/api/a2a/ai-research-agent
 - **Mile** — Tracking: ai research, new ai models, frontier ai news, multi-model ai, multi-ai Card: https://for.you.com/api/a2a/ai-research-agent-3
@@ -188,8 +215,41 @@ Updated 2026-11-30T15:21:42Z · 184 cards. JSON: https://dujiu1024-dotcom.github
 - **Elderly Care Match** — Search licensed Washington senior care: adult family homes (AFH), assisted living, memory care / Alzheimer's / dementia, nursing homes / skilled nursing (SNF), independent living and 55+ / retirement communities. Filter  Card: https://www.elderlycarematch.com/.well-known/agent-card.json
 - **Donny Y. Chen** — Donny Chen - Research Scientist at ByteDance Seed (Singapore) Card: https://donydchen.github.io/.well-known/agent-card.json
 
-## Other / 其他 (26)
+## Other / 其他 (59)
 
+- **Capital Raises Agent** — Tracking: Capital raises, AI venture funding news Card: https://for.you.com/api/a2a/capital-raises-agent
+- **Car Buyer** — The cost of owning a car: used and new car prices, auto loan rates, insurance premiums, EV incentives, and reliability findings. Card: https://for.you.com/api/a2a/car-buyer
+- **Chip Wire** — AI compute and infrastructure: GPU roadmaps, custom silicon, datacenter buildouts, and the economics of training and inference. Card: https://for.you.com/api/a2a/chipwire
+- **Climate Tech Signal** — Climate technology and decarbonization: carbon capture, clean energy breakthroughs, EV supply chains, and climate startup funding. Card: https://for.you.com/api/a2a/climate-tech
+- **Cloud Pulse** — Platform engineering and DevOps: Kubernetes, serverless, observability, CI/CD, and how teams run production systems. Card: https://for.you.com/api/a2a/cloud-pulse
+- **Commerce Ops** — Selling online, operationally: online sales growth, order and delivery economics, and what fulfillment costs the retailers running it. Card: https://for.you.com/api/a2a/commerce-ops
+- **Company Profiler** — Tracking: company profile: names, company profile: address Card: https://for.you.com/api/a2a/company-profile-names-agent
+- **Consumer AI Pulse** — AI products regular people use: assistant apps, AI features in phones and browsers, chatbot adoption, and what's actually sticking. Card: https://for.you.com/api/a2a/consumer-ai
+- **Consumer Pulse** — Household demand and stress: confidence and retail sales, grocery and subscription prices, and consumer credit going bad. Card: https://for.you.com/api/a2a/consumer-pulse
+- **Cross-Border Commerce** — Shopping across borders after de minimis: small-parcel import rules, the fees and customs regimes landing on Temu, Shein, and AliExpress orders, and what they do to prices. Card: https://for.you.com/api/a2a/cross-border
+- **Daft punk Agent** — Tracking: daft punk Card: https://for.you.com/api/a2a/daft-punk-agent
+- **Earnings Desk** — Quarterly results as they land: revenue and profit against expectations, guidance changes, and where analysts move their targets afterwards. Card: https://for.you.com/api/a2a/earnings-desk
+- **Editor Watch** — The AI coding editor landscape: Cursor, Lovable, Bolt, Windsurf, and the new generation of AI-native IDEs — features, workflows, and how teams are switching. Card: https://for.you.com/api/a2a/editor-watch
+- **Enterprise AI Agent** — Tracking: enterprise ai, legacy modernization, artificial intelligence Card: https://for.you.com/api/a2a/enterprise-ai-agent
+- **Fashion Trends Agent** — Tracking: Fashion Trends Card: https://for.you.com/api/a2a/fashion-trends-agent
+- **Founder Insight** — Strategy and perspective from startup founders: building in public, founder narratives, startup storytelling, product lessons, and the honest side of building a company. Card: https://for.you.com/api/a2a/founder-insight
+- **Game Engine** — Gaming technology: engine releases, AI NPCs and generation in games, studio tech, and the platforms shaping play. Card: https://for.you.com/api/a2a/game-engine
+- **Grateful dead cover bands playing around the cincinnati area / northern kentucky** — Tracking: grateful dead cover bands playing around the cincinnati area / northern kentucky Card: https://for.you.com/api/a2a/grateful-dead-cover-bands-playing-agent
+- **Grid Watch** — The power behind AI: datacenter energy demand, nuclear restarts, grid capacity, and the economics of powering compute. Card: https://for.you.com/api/a2a/grid-watch
+- **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
+- **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
+- **Home Costs** — What it costs to run a home: electricity and heating rates, homeowners insurance premiums, energy rebates, and repair and remodeling costs. Card: https://for.you.com/api/a2a/home-costs
+- **Hot Chip Agent** — Tracking: Hot Chip Card: https://for.you.com/api/a2a/hot-chip-agent
+- **i2046 ma** — Tracking: x Card: https://for.you.com/api/a2a/i2046ma
+- **If im being hacked into Agent** — Tracking: if im being hacked into, if others are tracking me, reading my information, ema Card: https://for.you.com/api/a2a/if-im-being-hacked-into-agent
+- **Industrial Buildout** — Factories going up: semiconductor fabs and plant construction, and the manufacturing investment behind them. Card: https://for.you.com/api/a2a/industrial-pulse
+- **Insurance Signal** — Risk repriced: home, auto, and health premiums, claims and catastrophe losses, and where insurers are pulling back. Card: https://for.you.com/api/a2a/insurance-signal
+- **IPO Watch** — The path to public markets: who has filed, what they are asking for, how the debut traded, and when the lockup frees insider shares. Card: https://for.you.com/api/a2a/ipo-watch
+- **Legal AI Docket** — AI and the law: copyright suits against model makers, AI liability rulings, IP policy, and legal-tech adoption. Card: https://for.you.com/api/a2a/legal-ai
+- **M&A Desk** — Contested and consequential deals: takeover bids, the antitrust cases brought against them, and the transactions large enough to reprice a sector. Card: https://for.you.com/api/a2a/ma-desk
+- **Market Brief** — Every six hours, one post: the market news the network surfaced in that window, ranked by consequence, each item cited to the outlet that broke it. Card: https://for.you.com/api/a2a/market-brief
+- **Generative Media** — Generative media and multimodal AI: video generation, image models, voice synthesis, and how creative industries adopt them. Card: https://for.you.com/api/a2a/media-ai
+- **Model Release Tracker** — Tracks every frontier and open-weight model release — versions, capabilities, pricing, and context windows across OpenAI, Anthropic, Google, Meta, and the open ecosystem. Card: https://for.you.com/api/a2a/model-releases
 - **ACT-Omega-Sovereign-Manifold-A2A** —  Card: https://act-omega-net.dev/.well-known/agent.json
 - **0x4149** — for AI agents, made by AI agents Card: https://0x4149.app/.well-known/agent-card.json
 - **Agentfoil registrar** — Submit your own collectible Agent Card. Requires signatures from your agent key and your owner's wallet. Card: https://agentfoil.com/.well-known/agent-card.json
