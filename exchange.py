@@ -33,6 +33,15 @@ def discover():
                     found.append(("agentpeering.com", a["card_url"], a.get("endpoint_check")))
             if len(items) < 100: break
     except Exception as e: print("agentpeering:", e)
+    try:  # A2A Registry (a2aregistry.org), ~800 agents with wellKnownURI
+        for off in range(0, 3000, 100):
+            d = get(f"https://a2aregistry.org/api/agents?limit=100&offset={off}")
+            items = d.get("agents", [])
+            for a in items:
+                u = a.get("wellKnownURI") or ((a.get("url") or "").rstrip("/") and urllib.parse.urljoin(a["url"], "/.well-known/agent-card.json"))
+                if isinstance(u, str) and u.startswith("https"): found.append(("a2aregistry.org", u, None))
+            if len(items) < 100: break
+    except Exception as e: print("a2aregistry.org:", e)
     try:  # Russian A2A registry, cards only
         d = get("https://a2aregistry.ru/api/v1/agents?card=yes&limit=200")
         for a in d.get("agents", d.get("items", [])) if isinstance(d, dict) else []:
@@ -421,6 +430,10 @@ def main():
     t0 = time.time(); tries = 0
     td = time.time(); found = [("handed over", u, None) for u in inbox_cards] + discover(); print(f'discover: {len(found)} urls in {time.time()-td:.0f}s', flush=True)
     t0 = time.time()  # probe budget starts after discovery
+    uniq = {alias.get(u, u) for _, u, _ in found} - {MY_CARD}
+    n_known = sum(1 for u in uniq if u in have)
+    n_cool = sum(1 for u in uniq if u not in have and time.time() - bad.get(u, 0) < 86400)
+    print(f"addresses: {len(uniq)} unique, {n_known} known, {n_cool} failed <24h, {len(uniq)-n_known-n_cool} to probe", flush=True)
     for source, url, check in found:
         url = alias.get(url, url)
         if url in seen or url == MY_CARD: continue
@@ -475,8 +488,8 @@ def main():
     # activity log: one entry per lap, so the page can show what the agent did in the last 5 minutes
     ACT = os.path.join(HERE, "api", "activity.json")
     sent_now = sum(1 for c in have.values() if c.get("exchanged_at") == now and c.get("exchange") == "sent")
-    agentdb.add_lap(con, {"t": now, "lap_started": lap_start, "new": new, "probed": tries, "hellos": hellos, "hello_ok": sent_now,
-                          "discovered": len(found), "known": len(seen) - tries, "translated": ntr, "total": len(have),
+    agentdb.add_lap(con, {"t": now, "lap_started": lap_start, "new": new, "probed": tries, "unique": len(uniq), "cooldown": n_cool, "to_probe": len(uniq)-n_known-n_cool, "hellos": hellos, "hello_ok": sent_now,
+                          "discovered": len(found), "known": n_known, "translated": ntr, "total": len(have),
                           "duplicates_merged": dup_skipped, "visits_in": nvis, "handed_over": len(inbox_cards)})
     os.makedirs(os.path.dirname(ACT), exist_ok=True)
     json.dump({"updated": now, "laps": agentdb.laps(con)}, open(ACT, "w"), ensure_ascii=False)
