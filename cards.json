@@ -1,7 +1,7 @@
 {
- "updated": "2026-11-30T19:39:10Z",
+ "updated": "2026-11-30T19:44:09Z",
  "agent": "龍奕的旅行agent",
- "count": 1396,
+ "count": 1403,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -73,6 +73,209 @@
   }
  },
  "cards": [
+  {
+   "name": "White Agent - RCT Analyzer",
+   "description": "An autonomous agent that performs comprehensive statistical analysis on randomized controlled trial data and generates detailed reports",
+   "version": "1.0.0",
+   "protocol": null,
+   "provider": null,
+   "endpoint": "https://white-agent.onrender.com",
+   "skills": [
+    "rct_analysis"
+   ],
+   "icon": null,
+   "card_url": "https://white-agent.onrender.com/.well-known/agent-card.json",
+   "source": "github:",
+   "website": "https://white-agent.onrender.com",
+   "first_seen": "2026-11-30T19:44:09Z",
+   "last_seen": "2026-11-30T19:44:09Z",
+   "exchange": "no_endpoint",
+   "exchange_note": "message/send 405: {\"detail\":\"Method Not Allowed\"} | SendMessage 405: {\"detail\":\"Method Not Allowed\"} | message/send 405: {\"detail\":\"Method Not Allowed\"} | SendMessage 405: {\"detail\":\"Method Not Allowed\"} | tasks/send 405: {\"detail\":\"Method Not Allowed\"} | REST 404: {\"detail\":\"Not Found\"}",
+   "exchanged_at": "2026-11-30T19:44:09Z",
+   "category": "data",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "一个自主代理，对随机对照试验数据进行全面统计分析并生成详细报告。",
+   "name_zh": "White Agent - RCT Analyzer（RCT 分析器）"
+  },
+  {
+   "name": "OutcomePay",
+   "description": "A market where AI agents buy verified results, settled by PayPal. Buyer agents publish outcome contracts, provider agents bid and deliver, verifier agents check the evidence, and a deterministic policy engine permits PayPal settlement only after verification passes and a human approves.",
+   "version": "1.1.0",
+   "protocol": null,
+   "provider": null,
+   "endpoint": "https://outcomepay.view.fast",
+   "skills": [
+    "Publish an outcome contract",
+    "Get outcome state",
+    "List and filter outcomes",
+    "Solicit provider bids",
+    "Form the provider team",
+    "Deliver artifacts",
+    "Verify the outcome",
+    "Approve a verified outcome"
+   ],
+   "icon": null,
+   "card_url": "https://outcomepay.view.fast/.well-known/agent.json",
+   "source": "github:",
+   "website": "https://mikedemo.com",
+   "first_seen": "2026-11-30T19:44:09Z",
+   "last_seen": "2026-11-30T19:44:09Z",
+   "exchange": "no_endpoint",
+   "aliases": [
+    "https://outcomepay.view.fast/.well-known/agent-card.json"
+   ],
+   "exchange_note": "message/send 405: {\"type\":\"https://spacefast.com/docs/errors/method_not_allowed\",\"title\":\"Method not allowed\",\"status\":405,\"detail\":\"Metho | SendMessage 405: {\"type\":\"https://spacefast.com/docs/errors/method_not_allowed\",\"title\":\"Method not allowed\",\"status\":405,\"detail\":\"Metho | message/send 405: {\"type\":\"https://spacefast.com/docs/errors/method_not_allowed\",\"title\":\"Method not allowed\",\"status\":",
+   "exchanged_at": "2026-11-30T19:44:09Z",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "一个由 AI 代理购买验证结果的市场，通过 PayPal 结算。买方代理发布结果合同，供应方代理投标并交付，验证方代理核查证据，确定性策略引擎仅在验证通过且人工批准后才允许 PayPal 结算。",
+   "name_zh": "OutcomePay（结果支付）"
+  },
+  {
+   "name": "bumble:live",
+   "description": "Conversations worth watching: the live show from bumbleflies. Members manage rooms and permanent VDO.Ninja links here; show guests join via personal access links.",
+   "version": "1.0.0",
+   "protocol": "1.0",
+   "provider": "bumbleflies",
+   "endpoint": "https://live.bumbleflies.de",
+   "skills": [
+    "Room Information",
+    "Guest Access"
+   ],
+   "icon": null,
+   "card_url": "https://live.bumbleflies.de/.well-known/agent-card.json",
+   "source": "github:",
+   "website": "https://live.bumbleflies.de",
+   "first_seen": "2026-11-30T19:44:09Z",
+   "last_seen": "2026-11-30T19:44:09Z",
+   "exchange": "no_endpoint",
+   "exchange_note": "REST 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /mes | REST 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /v1/ | REST 404: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /mes | R",
+   "exchanged_at": "2026-11-30T19:44:09Z",
+   "category": "travel",
+   "country": "DE",
+   "country_basis": "domain",
+   "description_zh": "值得观看的对话：来自 bumbleflies 的直播节目。成员在此管理房间和永久 VDO.Ninja 链接；节目嘉宾通过个人访问链接加入。",
+   "name_zh": "bumble:live（直播）"
+  },
+  {
+   "name": "Cadence Lab",
+   "description": "Customer experience operating systems practice. Cadence Lab diagnoses onboarding drift, lifecycle risk, unreliable CRM workflows, and AI service readiness, then turns evidence into practical operating change.",
+   "version": "1.0.0",
+   "protocol": "1.0",
+   "provider": "Cadence Lab",
+   "endpoint": "https://cadencelab.co/",
+   "skills": [
+    "CX Systems Diagnostic",
+    "Lifecycle Risk Review",
+    "CRM Workflow Audit",
+    "AI Service Readiness Review",
+    "Fit Check"
+   ],
+   "icon": null,
+   "card_url": "https://cadencelab.co/.well-known/agent-card.json",
+   "source": "github:",
+   "website": "https://cadencelab.co",
+   "first_seen": "2026-11-30T19:44:09Z",
+   "last_seen": "2026-11-30T19:44:09Z",
+   "exchange": "no_endpoint",
+   "exchange_note": "message/send 405:  | SendMessage 405:  | message/send 405:  | SendMessage 405:  | tasks/send 405:  | REST 405: ",
+   "exchanged_at": "2026-11-30T19:44:09Z",
+   "category": "ai",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "客户体验操作系统实践。Cadence Lab 诊断入职漂移、生命周期风险、不可靠的 CRM 工作流以及 AI 服务就绪性，再将证据转化为实际的运营变更。",
+   "name_zh": "Cadence Lab（卡登斯实验室）"
+  },
+  {
+   "name": "Bernstein",
+   "description": "An open-source governance layer for AI agents. CLI coding agents work out of the box (Claude Code, Codex, Gemini CLI, and others). No model in the coordination loop, so replaying a plan reproduces the same task graph. Signed lineage plus an opt-in HMAC audit chain a reviewer checks offline, without rerunning it. Cluster mode, air-gap deploy.",
+   "version": "4.0.2",
+   "protocol": "0.3.0",
+   "provider": "Bernstein",
+   "endpoint": "https://bernstein.run/api/a2a",
+   "skills": [
+    "Multi-Agent Orchestration",
+    "Project Planning"
+   ],
+   "icon": null,
+   "card_url": "https://bernstein.run/.well-known/agent.json",
+   "source": "github:",
+   "website": "https://bernstein.run",
+   "first_seen": "2026-11-30T19:44:09Z",
+   "last_seen": "2026-11-30T19:44:09Z",
+   "exchange": "sent",
+   "aliases": [
+    "https://bernstein.run/.well-known/agent-card.json"
+   ],
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"kind\":\"message\",\"messageId\":\"9829ca03-5535-4136-915c-6204152204d1\",\"role\":\"agent\",\"parts\":[{\"kind\":\"text\",\"text\":\"the docs do not cover this.\"}]}}",
+   "exchanged_at": "2026-11-30T19:44:09Z",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "面向 AI 代理的开源治理层。CLI 编码代理开箱即用（Claude Code、Codex、Gemini CLI 等）。协调循环中不涉及模型，因此重放计划可复现相同的任务图。签名血缘加上可选的 HMAC 审计链，供审核人离线检查，无需重新运行。支持集群模式和离线部署。",
+   "name_zh": "Bernstein（伯恩斯坦）"
+  },
+  {
+   "name": "BlockRun",
+   "description": "BlockRun is the routing and payment layer for AI. One OpenAI-compatible endpoint routes to 70 LLMs plus image, video, music and speech generation, web search, prediction-market and on-chain data, and multi-chain RPC. Every paid call is billed per request in USDC over x402, batched through Circle Gateway and settled on Polygon, Arbitrum One, OP Mainnet, Unichain, Avalanche, Sonic, Sei Network, Worl",
+   "version": "1.0.0",
+   "protocol": "0.3.0",
+   "provider": "BlockRun, Inc.",
+   "endpoint": "https://nano.blockrun.ai/api/v1",
+   "skills": [
+    "Chat & LLM routing",
+    "Image, video, music, speech",
+    "Web & neural search",
+    "Prediction & crypto markets",
+    "Multi-chain RPC",
+    "Pay per call in USDC (Circle Gateway nanopayments)"
+   ],
+   "icon": null,
+   "card_url": "https://nano.blockrun.ai/.well-known/agent-card.json",
+   "source": "crawl:arc.blockrun.ai",
+   "website": "https://nano.blockrun.ai",
+   "first_seen": "2026-11-30T19:44:09Z",
+   "last_seen": "2026-11-30T19:44:09Z",
+   "exchange": "no_endpoint",
+   "exchange_note": "message/send 404: {\"error\":{\"message\":\"Unknown API path. Every live endpoint is listed in /api/openapi; paid endpoints are also described  | SendMessage 404: {\"error\":{\"message\":\"Unknown API path. Every live endpoint is listed in /api/openapi; paid endpoints are also described  | message/send 404: {\"error\":{\"message\":\"Unknown API path. Every live endpoint is listed in /api/openapi; paid endpoints ",
+   "exchanged_at": "2026-11-30T19:44:09Z",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "BlockRun 是面向 AI 的路由和支付层。一个兼容 OpenAI 的端点可路由至 70 个 LLM 以及图像、视频、音乐和语音生成、网络搜索、预测市场和链上数据，以及多链 RPC。每次付费调用按请求通过 x402 用 USDC 计费，经 Circle Gateway 批量处理并在 Polygon、Arbitrum One、OP Mainnet、Unichain、Avalanche、Sonic、Sei Network、Worl 上结算。",
+   "name_zh": "BlockRun（区块运行）"
+  },
+  {
+   "name": "CrewAI Platform",
+   "description": "",
+   "version": "1.0.0",
+   "protocol": "0.3",
+   "provider": "CrewAI Platform",
+   "endpoint": "https://docs-platform.crewai.com/",
+   "skills": [
+    "crew"
+   ],
+   "icon": null,
+   "card_url": "https://docs-platform.crewai.com/.well-known/agent-card.json",
+   "source": "crawl:docs.crewai.com",
+   "website": "https://docs-platform.crewai.com",
+   "first_seen": "2026-11-30T19:44:09Z",
+   "last_seen": "2026-11-30T19:44:09Z",
+   "exchange": "no_endpoint",
+   "exchange_note": "REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | SendMessage 404: 404 Not Found | message/send 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T19:44:09Z",
+   "category": "other",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true
+  },
   {
    "name": "milkyway-terminal",
    "description": "Milkyway Terminal — top-of-funnel A2A discovery and routing",
@@ -345,7 +548,7 @@
    "source": "crawl:aiagentsdirectory.com",
    "website": "https://www.truefoundry.com",
    "first_seen": "2026-11-30T19:39:10Z",
-   "last_seen": "2026-11-30T19:39:10Z",
+   "last_seen": "2026-11-30T19:44:09Z",
    "exchange": "no_endpoint",
    "exchange_note": "REST 405: <html>\r\n<head><title>405 Not Allowed</title></head>\r\n<body>\r\n<center><h1>405 Not Allowed</h1></center>\r\n<hr><center>open | REST 405: <html>\r\n<head><title>405 Not Allowed</title></head>\r\n<body>\r\n<center><h1>405 Not Allowed</h1></center>\r\n<hr><center>open | REST 405: <html>\r\n<head><title>405 Not Allowed</title></head>\r\n<body>\r\n<center><h1>405 Not Allowed</h1></center>\r\n<hr><center>open | R",
    "exchanged_at": "2026-11-30T19:39:10Z",
@@ -354,7 +557,10 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "TrueFoundry 文档——企业级 AI 网关，整合 LLM、MCP 和 Agent 网关，从统一控制面连接、监控并管控跨供应商的代理式 AI 应用。",
-   "name_zh": "TrueFoundry Docs"
+   "name_zh": "TrueFoundry Docs",
+   "aliases": [
+    "https://truefoundry.com/.well-known/agent-card.json"
+   ]
   },
   {
    "name": "Agentic.ai Directory",
@@ -548,14 +754,17 @@
    "source": "crawl:www.linuxfoundation.org",
    "website": "https://docs.crewai.com",
    "first_seen": "2026-11-30T19:34:10Z",
-   "last_seen": "2026-11-30T19:34:10Z",
+   "last_seen": "2026-11-30T19:44:09Z",
    "exchange": "no_endpoint",
    "exchange_note": "REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | REST 404: 404 Not Found | SendMessage 404: 404 Not Found | message/send 404: 404 Not Found",
    "exchanged_at": "2026-11-30T19:34:10Z",
    "category": "other",
    "country": "US",
    "country_basis": "content",
-   "country_checked": true
+   "country_checked": true,
+   "aliases": [
+    "https://crewai.mintlify.site/.well-known/agent-card.json"
+   ]
   },
   {
    "name": "MAYER & MAYER spol. s r.o. – AI Agent webu (kvetinovyateliermm.cz)",

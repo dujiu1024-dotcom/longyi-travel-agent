@@ -4,8 +4,58 @@
   "zh": "信任与安全",
   "en": "Trust & Safety"
  },
- "count": 205,
+ "count": 207,
  "cards": [
+  {
+   "name": "OutcomePay",
+   "name_zh": "OutcomePay（结果支付）",
+   "description": "A market where AI agents buy verified results, settled by PayPal. Buyer agents publish outcome contracts, provider agents bid and deliver, verifier agents check the evidence, and a deterministic policy engine permits PayPal settlement only after verification passes and a human approves.",
+   "description_zh": "一个由 AI 代理购买验证结果的市场，通过 PayPal 结算。买方代理发布结果合同，供应方代理投标并交付，验证方代理核查证据，确定性策略引擎仅在验证通过且人工批准后才允许 PayPal 结算。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": "https://outcomepay.view.fast",
+   "website": "https://mikedemo.com",
+   "skills": [
+    "Publish an outcome contract",
+    "Get outcome state",
+    "List and filter outcomes",
+    "Solicit provider bids",
+    "Form the provider team",
+    "Deliver artifacts",
+    "Verify the outcome",
+    "Approve a verified outcome"
+   ],
+   "card_url": "https://outcomepay.view.fast/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T19:44:09Z",
+   "last_seen": "2026-11-30T19:44:09Z",
+   "source": "github:"
+  },
+  {
+   "name": "Bernstein",
+   "name_zh": "Bernstein（伯恩斯坦）",
+   "description": "An open-source governance layer for AI agents. CLI coding agents work out of the box (Claude Code, Codex, Gemini CLI, and others). No model in the coordination loop, so replaying a plan reproduces the same task graph. Signed lineage plus an opt-in HMAC audit chain a reviewer checks offline, without rerunning it. Cluster mode, air-gap deploy.",
+   "description_zh": "面向 AI 代理的开源治理层。CLI 编码代理开箱即用（Claude Code、Codex、Gemini CLI 等）。协调循环中不涉及模型，因此重放计划可复现相同的任务图。签名血缘加上可选的 HMAC 审计链，供审核人离线检查，无需重新运行。支持集群模式和离线部署。",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "provider": "Bernstein",
+   "endpoint": "https://bernstein.run/api/a2a",
+   "website": "https://bernstein.run",
+   "skills": [
+    "Multi-Agent Orchestration",
+    "Project Planning"
+   ],
+   "card_url": "https://bernstein.run/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T19:44:09Z",
+   "last_seen": "2026-11-30T19:44:09Z",
+   "source": "github:"
+  },
   {
    "name": "J&L Security",
    "name_zh": "J&L Security",

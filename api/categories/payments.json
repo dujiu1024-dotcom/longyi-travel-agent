@@ -4,8 +4,34 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 233,
+ "count": 234,
  "cards": [
+  {
+   "name": "BlockRun",
+   "name_zh": "BlockRun（区块运行）",
+   "description": "BlockRun is the routing and payment layer for AI. One OpenAI-compatible endpoint routes to 70 LLMs plus image, video, music and speech generation, web search, prediction-market and on-chain data, and multi-chain RPC. Every paid call is billed per request in USDC over x402, batched through Circle Gateway and settled on Polygon, Arbitrum One, OP Mainnet, Unichain, Avalanche, Sonic, Sei Network, Worl",
+   "description_zh": "BlockRun 是面向 AI 的路由和支付层。一个兼容 OpenAI 的端点可路由至 70 个 LLM 以及图像、视频、音乐和语音生成、网络搜索、预测市场和链上数据，以及多链 RPC。每次付费调用按请求通过 x402 用 USDC 计费，经 Circle Gateway 批量处理并在 Polygon、Arbitrum One、OP Mainnet、Unichain、Avalanche、Sonic、Sei Network、Worl 上结算。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "BlockRun, Inc.",
+   "endpoint": "https://nano.blockrun.ai/api/v1",
+   "website": "https://nano.blockrun.ai",
+   "skills": [
+    "Chat & LLM routing",
+    "Image, video, music, speech",
+    "Web & neural search",
+    "Prediction & crypto markets",
+    "Multi-chain RPC",
+    "Pay per call in USDC (Circle Gateway nanopayments)"
+   ],
+   "card_url": "https://nano.blockrun.ai/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T19:44:09Z",
+   "last_seen": "2026-11-30T19:44:09Z",
+   "source": "crawl:arc.blockrun.ai"
+  },
   {
    "name": "CivicPulse 402 Municipal Compliance Gateway",
    "name_zh": "CivicPulse 402 Municipal Compliance Gateway (市政合规网关)",

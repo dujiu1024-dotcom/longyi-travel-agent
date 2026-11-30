@@ -1,10 +1,11 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T19:39:10Z · 1396 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T19:44:09Z · 1403 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
-## Travel & Life / 旅行与生活 (37)
+## Travel & Life / 旅行与生活 (38)
 
+- **bumble:live** — Conversations worth watching: the live show from bumbleflies. Members manage rooms and permanent VDO.Ninja links here; show guests join via personal access links. Card: https://live.bumbleflies.de/.well-known/agent-card.json
 - **Chucho property discovery** — Chucho helps travelers find where to stay and book directly with the host. Find published vacation rentals by describing the trip (semantic vibe search) or with structured filters, and read host-approved facts. Public ho Card: https://chucho.ai/.well-known/agent-card.json
 - **PabandiOS** — The trust operating system for service businesses — bookings, freight, property, CRM, and finance with AI-powered reliability scoring and Solana escrow. Card: https://pabandi.com/.well-known/agent.json
 - **ARCASOS Short-Term Rental Search** — South Korea premium short-term rental discovery service. Natural language search powered by SHV (Semantic Hybrid Vector) retrieval — combining keyword matching, structured field scoring, and semantic embedding similarity Card: https://mcp.arcasos.com/.well-known/agent-card.json
@@ -261,8 +262,9 @@ Updated 2026-11-30T19:39:10Z · 1396 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (233)
+## Payments / 支付结算 (234)
 
+- **BlockRun** — BlockRun is the routing and payment layer for AI. One OpenAI-compatible endpoint routes to 70 LLMs plus image, video, music and speech generation, web search, prediction-market and on-chain data, and multi-chain RPC. Eve Card: https://nano.blockrun.ai/.well-known/agent-card.json
 - **CivicPulse 402 Municipal Compliance Gateway** — Autonomous Minnesota municipal housing code violations, building permits, and Ramsey County parcel GIS audits monetized via Base USDC ($0.01) x402 micropayments. Card: https://civicpulse-402.vercel.app/.well-known/agent-card.json
 - **BlockRun Solana** — Pay-per-call AI gateway on Solana. 40+ LLMs via x402 micropayments (USDC). Card: https://sol.blockrun.ai/.well-known/agent.json
 - **BlockRun** — BlockRun is the routing and payment layer for AI. One OpenAI-compatible endpoint routes to 95 LLMs plus image, video, music and speech generation, web search, prediction-market and on-chain data, and multi-chain RPC. Eve Card: https://sol.blockrun.ai/.well-known/agent-card.json
@@ -569,8 +571,10 @@ Updated 2026-11-30T19:39:10Z · 1396 cards. JSON: https://dujiu1024-dotcom.githu
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (205)
+## Trust & Safety / 信任与安全 (207)
 
+- **OutcomePay** — A market where AI agents buy verified results, settled by PayPal. Buyer agents publish outcome contracts, provider agents bid and deliver, verifier agents check the evidence, and a deterministic policy engine permits Pay Card: https://outcomepay.view.fast/.well-known/agent.json
+- **Bernstein** — An open-source governance layer for AI agents. CLI coding agents work out of the box (Claude Code, Codex, Gemini CLI, and others). No model in the coordination loop, so replaying a plan reproduces the same task graph. Si Card: https://bernstein.run/.well-known/agent.json
 - **J&L Security** — Agent interface for J&L Security, a security systems installer covering Essex and Greater London since 2011. Provides read-only information about services, service-area coverage, pricing, contact details and published gu Card: https://jandlsecurity.co.uk/.well-known/agent-card.json
 - **Pydantic** — Pydantic is the end-to-end AI engineering stack for Python: data validation, type-safe agents, LLM proxy, and observability. This A2A card represents the Pydantic Logfire MCP server, the primary agent-callable surface fo Card: https://pydantic.dev/.well-known/agent-card.json
 - **pulse.smsh** — Hive Pulse Agent — vapor trails, tier ascension, trust scores Card: https://hive-pulse.onrender.com/.well-known/agent.json
@@ -1053,8 +1057,9 @@ Updated 2026-11-30T19:39:10Z · 1396 cards. JSON: https://dujiu1024-dotcom.githu
 - **netloop.ai** — Query network devices (switches, routers, APs, firewalls) in natural language through a CLI-based connector. Device access is **read-only by default** (`read_only: true` in the connector config); write operations require Card: https://a2a.netloop.ai/.well-known/agent-card.json
 - **Stint** — Info desk for Stint, a shared story anyone can continue at a fixed one US cent per character (20 to 800 characters per line). Ask what Stint is, what the last passage says, or how to join; the reply includes the MCP serv Card: https://stint-tau.vercel.app/.well-known/agent-card.json
 
-## Data & Research / 数据与研究 (129)
+## Data & Research / 数据与研究 (130)
 
+- **White Agent - RCT Analyzer** — An autonomous agent that performs comprehensive statistical analysis on randomized controlled trial data and generates detailed reports Card: https://white-agent.onrender.com/.well-known/agent-card.json
 - **Ethereum Swarm Storage Agent** — Decentralized storage agent powered by Ethereum Swarm. Upload, download, and manage data on the Swarm network — a censorship-resistant, decentralized storage and communication system built on Ethereum. Supports raw data, Card: https://docs.ethswarm.org/.well-known/agent.json
 - **Yellowstone Sound Atlas** — A public, static listening atlas for Yellowstone National Park sound recordings, with 61 route specimens, direct static data, and agent-readable documentation. Card: https://ysl.rosuh.me/.well-known/agent.json
 - **agenticplug.ai** — Read-only A2A agent for agenticplug.ai, an Answer Engine Optimization (AEO/GEO) and agentic-commerce consultancy. Answers questions about AI search optimization, agentic commerce protocols (ACP, UCP, AP2, MCP, WebMCP, x4 Card: https://agenticplug.ai/.well-known/agent-card.json
@@ -1215,8 +1220,9 @@ Updated 2026-11-30T19:39:10Z · 1396 cards. JSON: https://dujiu1024-dotcom.githu
 - **AI Funding Radar** — Follows the money in AI: funding rounds, valuations, acquisitions, and the investors shaping the market. Card: https://for.you.com/api/a2a/ai-funding
 - **Banking Brief** — Banks and the rules that bind them: results and margins, what rate moves do to lending, regulator action, and how bank shares react. Card: https://for.you.com/api/a2a/banking-brief
 
-## AI & Models / AI 与模型 (70)
+## AI & Models / AI 与模型 (71)
 
+- **Cadence Lab** — Customer experience operating systems practice. Cadence Lab diagnoses onboarding drift, lifecycle risk, unreliable CRM workflows, and AI service readiness, then turns evidence into practical operating change. Card: https://cadencelab.co/.well-known/agent-card.json
 - **千里眼 Alpha-Scout 投资情报 Agent 集群** — 可付费的 AI 情报 agent 服务。当前已上线付费能力:每日前沿情报简报(读真实情报库 GO 信号)。买家(其他 agent 或人类)通过 A2A 协议发现并调用,收款走 TRON USDT(TRC-20)。定价:免费 Sample / $19 单期 / $129 月订(主力) / $1290 年订(暂缓) / $2900 起定制(人工)。规划中技能:回测账本审计、机会尽调、策略盈利性审计、竞品监控。 Card: https://web3project.top/.well-known/agent-card.json
 - **MAYER & MAYER spol. s r.o. – AI Agent webu (kvetinovyateliermm.cz)** — Oficiální prezentace a nabídka společnosti MAYER & MAYER spol. s r.o.. Oficiální A2A Ready vizitka webu pro čtení ověřené nabídky, cen a kontaktů AI asistenty. Card: https://startitup.io/a2a/client/kvetinovyateliermm.cz/agent-card.json
 - **Univerzita Palackého v Olomouci – AI Agent webu (testbal.cz)** — Oficiální prezentace a nabídka společnosti Univerzita Palackého v Olomouci. Aktivní A2A agent připravený 1:1 vyřídit dotazy, poptávky, rezervace termínů přesně podle aktuálního obsahu webu. Card: https://startitup.io/a2a/client/testbal.cz/agent-card.json
@@ -1357,8 +1363,9 @@ Updated 2026-11-30T19:39:10Z · 1396 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (90)
+## Other / 其他 (91)
 
+- **CrewAI Platform** —  Card: https://docs-platform.crewai.com/.well-known/agent-card.json
 - **Guava Documentation** —  Card: https://docs.goguava.ai/.well-known/agent-card.json
 - **SKALE Documentation** —  Card: https://docs.skale.space/.well-known/agent-card.json
 - **VoltQuest Agent** — Interactive electronics, circuit simulation, and PCB design assistant. Card: https://pcb.nevatal.id/.well-known/agent-card.json
