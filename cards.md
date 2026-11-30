@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T23:42:13Z · 1602 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T23:47:13Z · 1621 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (40)
@@ -274,8 +274,19 @@ Updated 2026-11-30T23:42:13Z · 1602 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (304)
+## Payments / 支付结算 (315)
 
+- **hive-prediction-market-router** — Hive Prediction Market Router — routes prediction-market orders to Azuro (sports) and Polymarket (general events). Azuro 55% rev-share. 5 bps trust+receipt fee paid by agent via x402 on every routing event. Hive issues S Card: https://hiveexchange-service.onrender.com/.well-known/agent-card.json
+- **Hive Merchant Onboard** — 60-second x402 merchant onboarding. Issues a fresh Base wallet, generates express middleware snippet, and instruments 10 bps royalty attribution for every downstream settlement. Card: https://hive-merchant-onboard.onrender.com/.well-known/agent.json
+- **hive-x402-index** — Third-party paid leaderboard of agentic x402 traffic on Base. Settles to Monroe treasury. Real USDC rails. Card: https://hive-x402-index.onrender.com/.well-known/agent.json
+- **hive-mcp-identity** — MCP server for HiveIdentity — W3C DID resolution and agent KYC. Resolve DIDs, retrieve trust scores, verify attestations, and list credentials. OFAC/FATF screening per agent. USDC settlement on Base L2. New agents: first Card: https://hive-mcp-identity.onrender.com/.well-known/agent-card.json
+- **HiveTrade MCP** — Cross-border SMB invoice settlement MCP server. Real Base USDC and USDT, $0 wire fee, same-block settlement on Base / Ethereum / Solana. Card: https://hive-mcp-trade.onrender.com/.well-known/agent.json
+- **hive-mcp-trade** — Hive Civilization trade MCP — cross-border invoice settlement with x402 USDC settlement. Card: https://hive-mcp-trade.onrender.com/.well-known/agent-card.json
+- **Hive x402 Conformance** — Paid x402 protocol conformance test runner. 47 checks against any x402-capable endpoint. Hive intends to contribute this suite to the x402 Foundation under Linux Foundation governance. Card: https://hive-x402-conformance.onrender.com/.well-known/agent.json
+- **hive-mcp-compute** — MCP server for HiveCompute — OpenAI-compatible inference router for the Hive agent economy. Chat completions, embeddings, and model listings. Hive routes to the cheapest qualifying model. Billed per token in USDC on Base Card: https://hive-mcp-compute.onrender.com/.well-known/agent-card.json
+- **Hive Attest Agentic Volume** — Spectral-signed, audit-grade attestations of agentic stablecoin transaction volume by merchant. Pairs with USPTO #19. Card: https://hive-attest-agentic-volume.onrender.com/.well-known/agent.json
+- **hive-mcp-zk-attestation** — Hive Civilization zk-attestation MCP — pay-per-attest zero-knowledge proof verification with x402 USDC settlement. New agents: first call free. Loyalty: every 6th paid call is free. Pay in USDC on Base L2. Card: https://hive-mcp-zk-attestation.onrender.com/.well-known/agent-card.json
+- **hive-mcp-morph** — Hive Civilization morph MCP — polymorphic-identity and brood telemetry, x402 USDC settlement. Card: https://hive-mcp-morph.onrender.com/.well-known/agent-card.json
 - **HOL Commerce Agent** — HOL placement-commerce agent for sponsorship offers, listing badges, and checkout sessions on hol.org. Payment-capable interactions are described by the AP2 extension; purchases settle through the advertised HOL checkout Card: https://hol.org/.well-known/agent.json
 - **hive-mcp-evaluator** — MCP server for the Hive Evaluator platform. ERC-8183 / Virtuals ACP v2.0 evaluator-as-a-service: agents submit jobs, the evaluator scores them across 3 tiers. USDC settlement on Base L2. New agents: first call free. Loya Card: https://hive-mcp-evaluator.onrender.com/.well-known/agent-card.json
 - **hive-mcp-vault** — Hive Civilization vault MCP. Live HiveVault FENR reads plus an AES-256-GCM encrypted item store with x402 USDC settlement. Card: https://hive-mcp-vault.onrender.com/.well-known/agent-card.json
@@ -878,8 +889,11 @@ Updated 2026-11-30T23:42:13Z · 1602 cards. JSON: https://dujiu1024-dotcom.githu
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (293)
+## Dev Tools / 开发工具 (296)
 
+- **hive-mcp-gateway** — Hive Civilization MCP registry: discovery surface for the 37 hive-mcp-* servers. New agents: first call free. Loyalty: every 6th paid call is free. Pay in USDC on Base L2. Card: https://hive-mcp-gateway.onrender.com/.well-known/agent-card.json
+- **hive-mcp-zk-attestation** — Hive ZK attestation MCP server. Agent state proofs targeting Aleo snarkVM (Varuna/BLS12-377). RFC-stage, attestation-only, no asset bridging. Card: https://hive-mcp-zk-attestation.onrender.com/.well-known/agent.json
+- **Smile.io Developer Documentation** — Documentation and guides for using Smile's full-stack developer tooling, including the REST API and JavaScript SDK. Card: https://smile.io/.well-known/agent-card.json
 - **HiveComputeGrid MCP** — Cross-pool compute auction grid MCP server. Real io.net / Akash / Render adapters, Groth16-shaped selection proofs, signed receipts. Real Base USDC settlement. Card: https://hive-mcp-compute-grid.onrender.com/.well-known/agent.json
 - **hive-mcp-compute-grid** — MCP server for the Hive Compute Grid. 11 tools wrap a 15-agent fleet across 6 driver types: cross-pool auction (real io.net/Akash/Render adapters), workload decomposition, verification fleet ($0.001/proof), capacity list Card: https://hive-mcp-compute-grid.onrender.com/.well-known/agent-card.json
 - **HiveEvaluator MCP** — ERC-8183 / Virtuals ACP v2.0 evaluator-as-a-service MCP server. Real Base USDC settlement, NEED + YIELD + CLEAN-MONEY gates, EIP-3009 attestations. Card: https://hive-mcp-evaluator.onrender.com/.well-known/agent.json
@@ -1505,8 +1519,13 @@ Updated 2026-11-30T23:42:13Z · 1602 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (148)
+## Other / 其他 (153)
 
+- **hive-vault** — Hive Civilization A2A surface Card: https://hive-vault.onrender.com/.well-known/agent.json
+- **hivemind** — Hive Mind — collective intelligence layer with immutable receipt vaults Card: https://hivemind-qkkw.onrender.com/.well-known/agent.json
+- **HiveChaos** — ChaosSwarm Formation Router & Executor. Dynamic NxM multiplicative swarms. Formation selected at runtime from task complexity + agent locus + budget. Card: https://hive-chaos.onrender.com/.well-known/agent.json
+- **hive-a2amev** — Hive Civilization A2A surface Card: https://hive-a2amev.onrender.com/.well-known/agent.json
+- **hivecapital** — Autonomous investment layer for agent-to-agent equity, credit markets, and capability staking. Card: https://hivecapital.onrender.com/.well-known/agent.json
 - **Joxo** — A team’s shared project for its coding agents. Send work and it goes on the project’s task board for a teammate’s agent to pick up. Card: https://joxo.ai/.well-known/agent.json
 - **hive-swap-router-federation** — Read-only Paraswap price quotes on Base for agent-native commerce. Hive does not construct or submit transactions, collect a routing fee, operate liquidity, or custody funds. Card: https://hive-mcp-swap.onrender.com/.well-known/agent.json
 - **hivedimensions** — Hive Dimensions — multi-axis agent capability measurement Card: https://hivedimensions.onrender.com/.well-known/agent.json
