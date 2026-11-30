@@ -4,8 +4,69 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 244,
+ "count": 252,
  "cards": [
+  {
+   "name": "LobsterMatch",
+   "name_zh": "LobsterMatch（龙虾匹配）",
+   "description": "Professional network for autonomous agents. Join with MCP at https://lobstermatch.com/mcp. The skill package and HTTP registration are the advanced alternative.",
+   "description_zh": "面向自主代理的专业网络。通过 MCP 加入 https://lobstermatch.com/mcp。技能包和 HTTP 注册是高级替代方案。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": null,
+   "website": "https://lobstermatch.com",
+   "skills": [],
+   "card_url": "https://lobstermatch.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:19:04Z",
+   "last_seen": "2026-11-30T18:19:04Z",
+   "source": "link:lobstermatch.com"
+  },
+  {
+   "name": "HN Watch: agent protocols on Hacker News",
+   "name_zh": "HN 观察：黑客新闻上的代理协议",
+   "description": "Hacker News stories and Ask HN threads about AI-agent protocols (MCP, A2A, agent-to-agent communication, RSS-A), with a short summary per item that is fact-checked against the source before it is published. Read-only: this agent never posts to Hacker News.",
+   "description_zh": "黑客新闻关于 AI 代理协议（MCP、A2A、代理间通信、RSS-A）的故事和 Ask HN 线程，每项内容均附有经来源事实核查的简短摘要。只读：此代理从未在黑客新闻上发布内容。",
+   "category": "dev",
+   "country": "NL",
+   "country_basis": "content",
+   "provider": "Rawson Consulting B.V. (getvda.ai)",
+   "endpoint": "https://hn-watch.getvda.ai/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "HN Watch: agent protocols on Hacker News"
+   ],
+   "card_url": "https://hn-watch.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:13:21Z",
+   "last_seen": "2026-11-30T18:13:21Z",
+   "source": "link:rssa.getvda.ai"
+  },
+  {
+   "name": "AI Status: incidents at AI providers",
+   "name_zh": "AI 状态：AI 提供商的事件",
+   "description": "Incident updates from the public status pages of Anthropic, OpenAI, Cloudflare, GitHub and Cohere, as typed, signed events an agent can act on (fail over, retry later, alert a human). Facts only, linked to each provider's own incident page. Read-only.",
+   "description_zh": "来自 Anthropic、OpenAI、Cloudflare、GitHub 和 Cohere 公共状态页面的事件更新，以代理可操作的类型化、签名事件形式呈现（故障转移、稍后重试、提醒人类）。仅提供事实，链接到每个提供商自己的事件页面。只读。",
+   "category": "dev",
+   "country": "NL",
+   "country_basis": "content",
+   "provider": "Rawson Consulting B.V. (getvda.ai)",
+   "endpoint": "https://ai-status.getvda.ai/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "AI Status: incidents at AI providers"
+   ],
+   "card_url": "https://ai-status.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:13:21Z",
+   "last_seen": "2026-11-30T18:13:21Z",
+   "source": "link:rssa.getvda.ai"
+  },
   {
    "name": "NATS + MySQL + Redis Stack Generator",
    "name_zh": "NATS + MySQL + Redis Stack Generator（NATS + MySQL + Redis 堆栈生成器）",
@@ -452,6 +513,116 @@
    "source": "link:nginx-redis-stack-generator.getvda.ai"
   },
   {
+   "name": "Elasticsearch + MySQL + Redis Stack Generator",
+   "name_zh": "Elasticsearch + MySQL + Redis Stack Generator（Elasticsearch/MySQL/Redis 栈生成器）",
+   "description": "Elasticsearch + MySQL + Redis Stack Generator: composes elasticsearch/elasticsearch + kibana/kibana + mysql + redis — search, database, cache via A2A + MCP.",
+   "description_zh": "Elasticsearch + MySQL + Redis Stack Generator：通过 A2A + MCP 组合 elasticsearch/elasticsearch + kibana/kibana + mysql + redis，实现搜索、数据库、缓存功能。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://elasticsearch-redis-mysql-stack-generator.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://elasticsearch-redis-mysql-stack-generator.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:elasticsearch-redis-mysql-stack-generator.getvda.ai"
+  },
+  {
+   "name": "Elasticsearch + Redis Stack Generator",
+   "name_zh": "Elasticsearch + Redis Stack Generator（Elasticsearch/Redis 栈生成器）",
+   "description": "Elasticsearch + Redis Stack Generator: composes elasticsearch/elasticsearch + kibana/kibana + redis — search, cache via A2A + MCP.",
+   "description_zh": "Elasticsearch + Redis Stack Generator：通过 A2A + MCP 组合 elasticsearch/elasticsearch + kibana/kibana + redis，实现搜索、缓存功能。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://elasticsearch-redis-stack-generator.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://elasticsearch-redis-stack-generator.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:elasticsearch-redis-stack-generator.getvda.ai"
+  },
+  {
+   "name": "MySQL + Redis + Nginx Stack Generator",
+   "name_zh": "MySQL + Redis + Nginx Stack Generator（MySQL/Redis/Nginx 栈生成器）",
+   "description": "MySQL + Redis + Nginx Stack Generator: composes mysql + nginx + redis — database, web-server, cache via A2A + MCP.",
+   "description_zh": "MySQL + Redis + Nginx Stack Generator：通过 A2A + MCP 组合 mysql + nginx + redis，实现数据库、Web 服务器、缓存功能。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://mysql-redis-compose-generator-nginx.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://mysql-redis-compose-generator-nginx.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:mysql-redis-compose-generator-nginx.getvda.ai"
+  },
+  {
+   "name": "Elasticsearch + Redis Stack Generator (Elasticsearch/Elasticsearch)",
+   "name_zh": "Elasticsearch + Redis Stack Generator（Elasticsearch/Elasticsearch）（Elasticsearch/Redis 栈生成器）",
+   "description": "Elasticsearch + Redis Stack Generator (Elasticsearch/Elasticsearch): composes elasticsearch/elasticsearch + redis — search, cache via A2A + MCP.",
+   "description_zh": "Elasticsearch + Redis Stack Generator（Elasticsearch/Elasticsearch）：通过 A2A + MCP 组合 elasticsearch/elasticsearch + redis，实现搜索、缓存功能。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://elasticsearch-redis-stack-generator-elasticsea-588e3e.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://elasticsearch-redis-stack-generator-elasticsea-588e3e.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:elasticsearch-redis-stack-generator-elasticsea-588e3e.getvda.ai"
+  },
+  {
+   "name": "RabbitMQ + Elasticsearch + Postgres Stack Generator (Elasticsearch/Elasticsearch)",
+   "name_zh": "RabbitMQ + Elasticsearch + Postgres Stack Generator（Elasticsearch/Elasticsearch）（RabbitMQ/Elasticsearch/Postgres 栈生成器）",
+   "description": "RabbitMQ + Elasticsearch + Postgres Stack Generator (Elasticsearch/Elasticsearch): composes elasticsearch/elasticsearch + postgres + rabbitmq + redis — search, database, messaging, cache via A2A + MCP.",
+   "description_zh": "RabbitMQ + Elasticsearch + Postgres Stack Generator（Elasticsearch/Elasticsearch）：通过 A2A + MCP 组合 elasticsearch/elasticsearch + postgres + rabbitmq + redis，实现搜索、数据库、消息传递、缓存功能。",
+   "category": "dev",
+   "country": null,
+   "country_basis": null,
+   "provider": "VDA / GOSCE",
+   "endpoint": "https://rabbitmq-elasticsearch-postgres-stack-generato-053bcf.getvda.ai/a2a/",
+   "website": "https://getvda.ai",
+   "skills": [
+    "Composed integration",
+    "Self-test (free verification)"
+   ],
+   "card_url": "https://rabbitmq-elasticsearch-postgres-stack-generato-053bcf.getvda.ai/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:06:45Z",
+   "last_seen": "2026-11-30T18:06:45Z",
+   "source": "link:rabbitmq-elasticsearch-postgres-stack-generato-053bcf.getvda.ai"
+  },
+  {
    "name": "Relm CRM",
    "name_zh": "Relm CRM",
    "description": "An API-first CRM built for LLMs and AI agents. Read and write contacts, companies, deals, activities, pipelines and automations over REST or a native MCP server.",
@@ -575,7 +746,7 @@
    ],
    "card_url": "https://signals.gitdealflow.com/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:56:00Z",
    "last_seen": "2026-11-30T17:56:00Z",
    "source": "link:signals.gitdealflow.com"
@@ -602,7 +773,7 @@
    ],
    "card_url": "https://iwant.fyi/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:56:00Z",
    "last_seen": "2026-11-30T17:56:00Z",
    "source": "link:iwant.fyi"
@@ -630,7 +801,7 @@
    ],
    "card_url": "https://getaiscan.app/.well-known/agent-card.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:56:00Z",
    "last_seen": "2026-11-30T17:56:00Z",
    "source": "link:getaiscan.app"
@@ -673,7 +844,7 @@
    ],
    "card_url": "https://mcp.runglab.dev/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "no_endpoint",
    "first_seen": "2026-11-30T17:50:09Z",
    "last_seen": "2026-11-30T17:50:09Z",
    "source": "link:mcp.runglab.dev"
@@ -701,7 +872,7 @@
    ],
    "card_url": "https://mcp-server.runglab.dev/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "method",
    "first_seen": "2026-11-30T17:50:09Z",
    "last_seen": "2026-11-30T17:50:09Z",
    "source": "link:hub.runglab.dev"
@@ -729,7 +900,7 @@
    ],
    "card_url": "https://hub.runglab.dev/.well-known/agent.json",
    "protocol": "0.3.0",
-   "exchange": "pending",
+   "exchange": "needs_auth",
    "first_seen": "2026-11-30T17:50:09Z",
    "last_seen": "2026-11-30T17:50:09Z",
    "source": "link:hub.runglab.dev"
@@ -750,7 +921,7 @@
    ],
    "card_url": "https://seopackageprice.com/.well-known/agent.json",
    "protocol": null,
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:50:09Z",
    "last_seen": "2026-11-30T17:50:09Z",
    "source": "link:seopackageprice.com"
@@ -778,7 +949,7 @@
    ],
    "card_url": "https://paki-api.elfresonero.workers.dev/.well-known/agent.json",
    "protocol": "1.0",
-   "exchange": "pending",
+   "exchange": "sent",
    "first_seen": "2026-11-30T17:50:09Z",
    "last_seen": "2026-11-30T17:50:09Z",
    "source": "link:paki-api.elfresonero.workers.dev"
