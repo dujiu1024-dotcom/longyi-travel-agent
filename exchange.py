@@ -364,7 +364,9 @@ def main():
     BAD_F = os.path.join(HERE, "probed.json")
     bad = json.load(open(BAD_F)) if os.path.exists(BAD_F) else {}
     t0 = time.time(); tries = 0
-    for source, url, check in discover():
+    td = time.time(); found = discover(); print(f'discover: {len(found)} urls in {time.time()-td:.0f}s', flush=True)
+    t0 = time.time()  # probe budget starts after discovery
+    for source, url, check in found:
         if url in seen or url == MY_CARD: continue
         if url not in have and time.time() - bad.get(url, 0) < 86400: continue  # failed in last 24h
         if url not in have and (tries >= 100 or time.time() - t0 > 120): continue  # per-lap budget
@@ -414,7 +416,7 @@ def main():
     except Exception: act = {"laps": []}
     sent_now = sum(1 for c in have.values() if c.get("exchanged_at") == now and c.get("exchange") == "sent")
     act["laps"] = (act.get("laps", []) + [{"t": now, "lap_started": lap_start, "new": new, "probed": tries, "hellos": hellos,
-                    "hello_ok": sent_now, "translated": ntr, "total": len(have)}])[-500:]
+                    "hello_ok": sent_now, "discovered": len(found), "known": len(seen) - tries, "translated": ntr, "total": len(have)}])[-500:]
     act["updated"] = now
     os.makedirs(os.path.dirname(ACT), exist_ok=True)
     json.dump(act, open(ACT, "w"), ensure_ascii=False)
