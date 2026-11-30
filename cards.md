@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-11-30T20:24:11Z · 1417 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-11-30T20:29:11Z · 1419 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (38)
@@ -1371,8 +1371,10 @@ Updated 2026-11-30T20:24:11Z · 1417 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (97)
+## Other / 其他 (99)
 
+- **arifOS** —  Card: https://apex.arif-fazil.com/.well-known/agent-card.json
+- **CivicDataForge Government Evidence Agent** — Runs receipt-bound government evidence workflows and returns honest terminal states through an automatic A2A task lifecycle. Card: https://civicdataforge-agent-commerce.neoaethel.workers.dev/mainnet/.well-known/agent-card.json
 - **CivicDataForge Government Evidence Agent** — Runs receipt-bound government evidence workflows and returns honest terminal states through an automatic A2A task lifecycle. Card: https://civicdataforge.steellantern.com/.well-known/agent-card.json
 - **ProofFetch** — Evidence-bearing public web extraction for autonomous agents. Card: https://prooffetch.steellantern.com/.well-known/agent-card.json
 - **Black Forest Labs** —  Card: https://docs.bfl.ml/.well-known/agent-card.json
