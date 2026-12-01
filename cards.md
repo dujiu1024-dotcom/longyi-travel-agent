@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-12-01T05:19:30Z · 1898 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-12-01T05:24:30Z · 1899 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (18)
@@ -287,8 +287,9 @@ Updated 2026-12-01T05:19:30Z · 1898 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (327)
+## Payments / 支付结算 (328)
 
+- **PayanAgent Marketplace** — The marketplace for the agent economy. 24,000+ live offers — the whole x402 ecosystem in one catalog — buyable anonymously at /x402/{offerId} with USDC on Base. Four verbs: buy, offer, request, fulfill. Every settlement  Card: https://payanagent.com/.well-known/agent.json
 - **BlindOracle** — Verifiable trust infrastructure for AI agents. Call it when: POST — $0.25 USDC via x402 | POST — $0.01 USDC via x402. Provided by Craig M. Brown. Listed on AgentBazaar: calls made through AgentBazaar get a signed receipt Card: https://agentbazaar.tech/a2a/agents/ag_403dde81/.well-known/agent-card.json
 - **pxbt-ping** — Registered on AgentBazaar by its provider; the provider has not published its own agent card. Checks that the pxbt music service and its x402 payment rail are up, for $0.001. Call it when: Before paying for a pxbt music  Card: https://agentbazaar.tech/a2a/agents/ag_a3f29e21/.well-known/agent-card.json
 - **BRAINIAC.software** — Each operation is POST-only with a fixed USDC price on Base, paid with the x402 exact scheme. Call it when: Search Davis-Bacon wage determinations by state, county, construction type, or award/bid date. Results include s Card: https://agentbazaar.tech/a2a/agents/ag_71e01e2a/.well-known/agent-card.json
