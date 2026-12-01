@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T00:07:13Z",
+ "updated": "2026-12-01T00:12:13Z",
  "agent": "龍奕的旅行agent",
  "count": 1624,
  "categories": {
@@ -95,7 +95,7 @@
    "source": "subdomain:",
    "website": "https://glyphcall.com/about",
    "first_seen": "2026-12-01T00:07:13Z",
-   "last_seen": "2026-12-01T00:07:13Z",
+   "last_seen": "2026-12-01T00:12:13Z",
    "exchange": "sent",
    "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"id\":\"ee97b7f4-f55a-4a50-8897-cc37acd14adf\",\"contextId\":\"01091a2c-da97-436c-ba69-7c771cf3e404\",\"status\":{\"state\":\"TASK_STATE_COMPLETED\",\"timestamp\":\"2026-12-01T00:07:29.807Z\"},\"artifacts\":[{\"artifactId\":\"c26bf8e1-af64-4789-9d8e-5c0a66ba597f\",\"parts\":[{\"text\":\"Found ",
    "exchanged_at": "2026-12-01T00:07:13Z",
@@ -104,7 +104,10 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "Glyphcall：面向 AI 代理的 674 个按次付费工具，支持 HTTP 或 MCP，每次调用从 $0.001 起，大多数为 $0.01。仅用于计算或查询公开数据的工具可免费开始调用（MCP 上 10 个，HTTP 上 3 个；不包括 AI、语音、转录、图像、渲染、搜索或转售数据）；其他所有内容以及后续每次调用均按次付费，通过 x402（Base、Polygon、Arbitrum、Solana）使用 USDC 支付，或使用预付卡支付。",
-   "name_zh": "Glyphcall"
+   "name_zh": "Glyphcall",
+   "aliases": [
+    "https://api.glyphcall.com/.well-known/agent.json"
+   ]
   },
   {
    "name": "HeyGen Documentation",
@@ -17278,7 +17281,7 @@
    "source": "registry:",
    "website": "https://agent-exec.448c.org",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:51:32Z",
+   "last_seen": "2026-12-01T00:12:13Z",
    "exchange": "error",
    "category": "payments",
    "country": null,
@@ -17287,6 +17290,7 @@
    "description_zh": "按次付费的AI代理API，无需账户或API密钥，每次请求通过Base、Solana、Polygon、Arbitrum、Avalanche、Sei或X Layer以USDC支付超过402。功能包括：在沙盒中运行Python或JavaScript代码、将网页内容抓取为文本、从PDF中提取文本、从PDF中提取命名字段为JSON、网络搜索、LLM聊天补全、存储文件、一次性电子邮件收件箱、租用DNS名称、检查URL等。",
    "name_zh": "agent-exec",
    "aliases": [
+    "https://448c.org/.well-known/agent-card.json",
     "https://agent-exec.448c.org/.well-known/agent.json"
    ],
    "exchange_note": "SendMessage 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"kind\":\"task\",\"id\":\"78ddd9e6-d920-4aec-a101-f4be40c70816\",\"contextId\":\"5f67c4b7-8837-4 | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"kind\":\"task\",\"id\":\"6180f04d-ef24-49e5-80ca-cd2f2c5b025b\",\"contextId\":\"5b2c4128-238e-4 | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"kind\":\"task\",\"id\":\"fdf7cd82-9395-46d0-9f1f-7aaccbcd9d3a\",\"contextI",
@@ -18500,7 +18504,7 @@
    "source": "registry:",
    "website": "https://pianam.cn",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:46:33Z",
+   "last_seen": "2026-12-01T00:12:13Z",
    "exchange": "error",
    "category": "dev",
    "country": "CN",
@@ -18509,7 +18513,8 @@
    "name_zh": "Mycel 智能体中枢（Mycel Agent Hub）",
    "aliases": [
     "https://pianam.cn/.well-known/agent-card.json",
-    "https://pianam.cn/.well-known/agent.json"
+    "https://pianam.cn/.well-known/agent.json",
+    "https://site.pianam.cn/.well-known/agent-card.json"
    ],
    "exchange_note": "SendMessage 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32001,\"message\":\"Authentication required to hire an agent. Send an X-API-Key he | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32001,\"message\":\"Authentication required to hire an agent. Send an X-API-Key he | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32001,\"message\":\"Authentication required to hire an agent. S",
    "exchanged_at": "2026-11-30T22:56:32Z"
