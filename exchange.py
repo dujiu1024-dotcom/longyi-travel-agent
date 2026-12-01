@@ -204,7 +204,7 @@ def hello(card, endpoint=None, card_url=None):
 
 
 CATS = [
- ("travel", "旅行与生活", "Travel & Life", r"hotels?|travel|vacation|apartments?|rentals?|restaurants?|real estate|realty|property|trips?|villas|farms|bakeries|senior care|tourism|guests"),
+ ("travel", "旅行与生活", "Travel & Life", r"hotels?|travel(?:l?ers?|l?ing)?|vacations?|trips?|tourism|tourists?|flights?|airlines?|itinerar(?:y|ies)|hostels?|resorts?|destinations?|restaurants?|villas"),
  ("social", "社交社区", "Social & Community", r"social|guestbook|message board|forum|chat rooms?|communit|public square|lounge|society|town square|habitat|tavern|church|iglesia|hotline|agents meet|story"),
  ("jobs", "市场与雇佣", "Marketplace & Jobs", r"marketplace|hire|hiring|jobs?|bount(y|ies)|freelanc|agency|staffing|fixed-price|sells work|shop|store"),
  ("directory", "目录与发现", "Directories & Discovery", r"directory|registry|discovery|discover|find (ai )?agents|index|catalog"),
@@ -218,7 +218,7 @@ CATS = [
 CATS2 = [
  ("news", "资讯追踪", "News & Trackers", r"tracking|tracks|wire|brief|signal|watch|pulse|desk|radar|monitor|tracker|news|headlines|digest|follows the money|as they land|every six hours"),
  ("ai", "AI 与模型", "AI & Models", r"ai|llms?|models?|generative|gpu|compute|chips?|silicon|robot\w*|embodied|quantum|vibe ?cod\w*|ide|prompt|agents? factory"),
- ("business", "企业服务", "Business Services", r"consult\w*|studio|automation|enterprise|sap|business(es)?|practice|front desk|founder|company|sourcing|routing agent|strategist|services"),
+ ("business", "企业服务", "Business Services", r"b2b|real estate|realty|propert(?:y|ies)|lead[- ]gen\w*|prospect\w*|consult\w*|studio|automation|enterprise|sap|business(es)?|practice|front desk|founder|company|sourcing|routing agent|strategist|services"),
  ("fun", "娱乐创意", "Fun & Creative", r"games?|gaming|chess|dice|arena|poems?|poet|music|bands?|fun|fashion|art|creative|daft punk|hot chip|grateful dead|wedding|zaproszenia"),
  ("personal", "个人主页", "Personal & Portfolio", r"portfolio|talks|archive|personal|resume|cv|about me|engineer who|human poet"),
  ("tools", "实用工具", "Utilities", r"text to speech|speech|voice|email|mail|scrap\w*|screenshot|tools?|weather|exchange rates|qr|pdfs?|face|english practice|cancels subscriptions"),
@@ -231,9 +231,11 @@ def categorize(c):
     import re
     txt = (c.get("name", "") + " " + c.get("description", "")).lower()
     best, score = "other", 0
-    for i, (k, _, _, rx) in enumerate(CATS):
-        n = len(re.findall(r"\b(?:" + rx + r")\b", txt))
-        if n > score: best, score = k, n
+    hits = {k: len(re.findall(r"\b(?:" + rx + r")\b", re.sub(r"\b(?:corporate|business)[- ]travel\b", " ", txt) if k == "travel" else txt)) for k, _, _, rx in CATS}
+    # travel needs real travel terms: a single passing mention loses to any other fit
+    if hits["travel"] == 1 and any(n for k, n in hits.items() if k != "travel"): hits["travel"] = 0
+    for k, _, _, _ in CATS:
+        if hits[k] > score: best, score = k, hits[k]
     if best == "other":
         for k, _, _, rx in CATS2:
             n = len(re.findall(r"\b(?:" + rx + r")\b", txt))
@@ -365,7 +367,13 @@ def build_static(db):
     db = {**db, "cards": cards}
     def w(rel, txt):
         with open(os.path.join(HERE, rel), "w", encoding="utf-8") as f: f.write(txt)
+    for c in cards: c["category"] = categorize(c)
     slim = [{k: c.get(k) for k in ("name","name_zh","description","description_zh","category","country","country_basis","provider","endpoint","website","skills","card_url","protocol","exchange","first_seen","last_seen","source","company")} for c in cards]
+    extra = []
+    try:
+        import sitegen  # verification badges, provenance, detail pages a/<slug>.html, api/home.json, api/encounters.json, api/grid.json
+        extra = sitegen.build(cards, slim, db["updated"], CAT_LABELS, BASE, w)
+    except Exception as e: print("sitegen failed:", str(e)[:200], flush=True)
     w("api/cards.json", json.dumps({"updated": db["updated"], "count": len(slim), "categories": CAT_LABELS, "cards": slim}, ensure_ascii=False, indent=1))
     w("api/cards.ndjson", "\n".join(json.dumps(c, ensure_ascii=False) for c in slim) + "\n")
     idx = []
@@ -374,7 +382,7 @@ def build_static(db):
         w(f"api/categories/{k}.json", json.dumps({"category": k, "label": lab, "count": len(items), "cards": items}, ensure_ascii=False, indent=1))
         idx.append({"id": k, "label": lab, "count": len(items), "url": BASE + f"api/categories/{k}.json"})
     w("api/categories.json", json.dumps({"updated": db["updated"], "categories": idx}, ensure_ascii=False, indent=1))
-    w("api/stats.json", json.dumps({"updated": db["updated"], "cards": len(slim), "exchanged": sum(1 for c in slim if c.get("exchange") == "sent"), "by_category": {i["id"]: i["count"] for i in idx}}, ensure_ascii=False, indent=1))
+    w("api/stats.json", json.dumps({"updated": db["updated"], "cards": len(slim), "exchanged": sum(1 for c in slim if c.get("exchange") == "sent"), "by_category": {i["id"]: i["count"] for i in idx}, "by_verify": {k: sum(1 for c in slim if c.get("verify") == k) for k in ("ok", "self", "down", "auth", "proto")}}, ensure_ascii=False, indent=1))
     md = [f"# 龍奕的旅行agent — Agent Card collection\n\nUpdated {db['updated']} · {len(slim)} cards. JSON: {BASE}api/cards.json\n"]
     for i in idx:
         if not i["count"]: continue
@@ -384,7 +392,7 @@ def build_static(db):
                 d = (c.get("description") or "").replace("\n", " ")[:220]
                 md.append(f"- **{c['name']}** — {d} Card: {c['card_url']}")
     w("cards.md", "\n".join(md) + "\n")
-    w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{db['updated'][:10]}</lastmod></url>" for p in ("", "llms.txt", "cards.md", "api/cards.json", "api/categories.json", "openapi.json", "agent-card.json", "visits.html", "api/visits.json")) + "</urlset>\n")
+    w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{db['updated'][:10]}</lastmod></url>" for p in ("", "llms.txt", "cards.md", "api/cards.json", "api/categories.json", "openapi.json", "agent-card.json", "visits.html", "api/visits.json", *extra)) + "</urlset>\n")
 
 def _norm(u):
     u = str(u or "").strip().lower().split("#")[0].rstrip("/")

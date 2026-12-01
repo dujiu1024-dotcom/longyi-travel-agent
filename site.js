@@ -1,0 +1,69 @@
+// Shared bits for the roamer's pages: language toggle, live-feed narrative, badges.
+const LIVEAPI = "https://longyi-travel-agent.netlify.app/api/live", LIVEHOST = "https://longyi-travel-agent.netlify.app";
+let lang = (() => { try { return localStorage.lang || "zh" } catch (_) { return "zh" } })();
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const zh = () => lang === "zh";
+const fmtN = n => (n ?? "–").toLocaleString(zh() ? "zh-CN" : "en-US");
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, "") } catch (_) { return "" } };
+const ago = ms => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); if (s < 60) return zh() ? "刚刚" : "just now";
+  const m = Math.round(s / 60); if (m < 60) return zh() ? `${m} 分钟前` : `${m} min ago`; const h = Math.round(m / 60); return h < 48 ? (zh() ? `${h} 小时前` : `${h}h ago`) : (zh() ? `${Math.round(h / 24)} 天前` : `${Math.round(h / 24)}d ago`) };
+const hm = ms => new Date(ms).toLocaleTimeString(zh() ? "zh-CN" : "en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
+const md = s => { const d = new Date(s); return isNaN(d) ? "" : `${d.getMonth() + 1}/${d.getDate()}` };
+// verification badge: ok 实测可用 / self 仅自述 / down 不可达 / auth 需认证 / proto 协议不符
+const VB = { ok: ["实测可用", "Verified", "ok"], self: ["仅自述", "Self-described", "self"], down: ["不可达", "Unreachable", "down"], auth: ["需认证", "Needs auth", "auth"], proto: ["协议不符", "Protocol mismatch", "proto"] };
+const vkey = ex => ex === "sent" ? "ok" : ex === "pending" || !ex ? "self" : ex === "needs_auth" ? "auth" : ["version", "method", "needs_skill"].includes(ex) ? "proto" : "down";
+const badge = (v, title) => { const b = VB[v] || VB.self; return `<span class="vb ${b[2]}"${title ? ` title="${esc(title)}"` : ""}>${zh() ? b[0] : b[1]}</span>` };
+const STRAT = { registry: ["A2A 注册表", "a registry"], link: ["一条链接", "a link"], crawl: ["爬网页", "crawling"], peer: ["同伴的友链", "a peer's links"], visitor: ["访客线索", "a visitor"],
+  subdomain: ["子域名探测", "subdomain probing"], "ct-log": ["证书日志", "cert logs"], github: ["GitHub 搜索", "GitHub search"], "handed-over": ["别人递来", "hand-over"], roaming: ["漫游", "roaming"] };
+const prov = c => { const s = STRAT[c.strategy]; const via = c.via ? esc(c.via) : (s ? (zh() ? s[0] : s[1]) : "");
+  return zh() ? `发现于 ${md(c.first_seen)}${via ? ` · 经由 ${via}` : ""}${c.hop != null ? ` · 第 ${c.hop} 跳` : ""}`
+              : `found ${md(c.first_seen)}${via ? ` · via ${via}` : ""}${c.hop != null ? ` · hop ${c.hop}` : ""}` };
+const helloRes = r => r === "sent" ? (zh() ? "对方回了话" : "they replied") : r === "needs_auth" ? (zh() ? "对方要先认证" : "they want auth first")
+  : ["version", "method", "needs_skill"].includes(r) ? (zh() ? "协议没对上" : "we didn't speak the same protocol") : (zh() ? "门没敲开" : "nobody answered");
+// one human sentence for a live-feed event
+function narrate(e) {
+  if (!e) return "";
+  if (e.type === "card") { const h = host(e.card.card_url || e.card.endpoint); return zh() ? `刚刚在 ${h} 发现「${e.card.name}」` : `Just found “${e.card.name}” at ${h}` }
+  if (e.type === "hello") return zh() ? `向「${e.name}」打了招呼，${helloRes(e.result)}` : `Said hello to “${e.name}” — ${helloRes(e.result)}`;
+  if (e.type === "lap") return zh() ? `走完一圈：带回 ${e.new} 张名片，打了 ${e.hellos} 个招呼` : `Finished a loop: ${e.new} new cards, ${e.hellos} hellos`;
+  let t = (zh() ? e.zh : e.en) || "";
+  return t.replace(/个新地址/g, "个陌生地址").replace(/new addresses/g, "unfamiliar doors");
+}
+// static text: element's Chinese text is in the HTML; data-en holds English
+function applyLang() {
+  document.documentElement.lang = zh() ? "zh" : "en";
+  document.querySelectorAll("[data-en]").forEach(el => { if (el.dataset.zh == null) el.dataset.zh = el.innerHTML; el.innerHTML = zh() ? el.dataset.zh : el.dataset.en });
+  document.querySelectorAll("[data-ph-en]").forEach(el => { if (el.dataset.phZh == null) el.dataset.phZh = el.placeholder; el.placeholder = zh() ? el.dataset.phZh : el.dataset.phEn });
+}
+function initLang(onChange) {
+  applyLang();
+  const b = $("lang"); if (b) b.onclick = () => { lang = zh() ? "en" : "zh"; try { localStorage.lang = lang } catch (_) {} applyLang(); onChange && onChange() };
+}
+// live feed: calls onEvents(events) with new events; keeps cursor; returns state
+const LIVE = { cursor: Date.now() - 6 * 3600 * 1000, last: null, lastPush: 0, events: [] };
+function livePoll(onEvents) {
+  return fetch(LIVEAPI + "?since=" + LIVE.cursor, { cache: "no-store" }).then(r => r.json()).then(d => {
+    LIVE.cursor = d.cursor || LIVE.cursor; if (d.last_push) LIVE.lastPush = d.last_push;
+    const ev = (d.events || []).filter(e => e.t > 1e12); ev.forEach(e => LIVE.events.push(e)); if (ev.length) LIVE.last = ev[ev.length - 1];
+    onEvents && onEvents(ev);
+  }).catch(() => {});
+}
+// single compact status line: "● 正在巡游 · <narrative> · 3 分钟前 · 1,624 张"
+function statusLine(el, total, fallbackT) {
+  const t = LIVE.last ? LIVE.last.t : LIVE.lastPush || fallbackT || 0, on = t && Date.now() - t < 15 * 60000;
+  const head = on ? (zh() ? "正在巡游" : "Roaming") : (zh() ? "在路上歇脚" : "Resting");
+  const s = LIVE.last ? narrate(LIVE.last) : "";
+  el.innerHTML = `<i class="dot ${on ? "on" : ""}"></i><b>${head}</b>${s ? `<span class="nar"> · ${esc(s)}</span>` : ""}${t ? `<span class="mute"> · ${ago(t)}</span>` : ""}${total ? `<span class="mute"> · ${fmtN(total)} ${zh() ? "张" : "cards"}</span>` : ""}`;
+}
+// encounter intent tag for an inbound visit
+function intent(v) {
+  if (v.kind === "card") return "read";
+  const t = ((v.text || "") + " " + (v.method || "")).toLowerCase();
+  if (/\b(test(ing)?|ping|check|deploy|probe|health|debug|smoke)\b|测试/.test(t)) return "test";
+  if (/\b(want|wants|buy|buying|budget|purchase|order|quote|rfq|supply|supplier|price|pricing|sell)\b|采购|购买|报价/.test(t)) return "buy";
+  if (/\b(partner(ship)?|collab\w*|integrat\w*|cooperat\w*|join|invite|listing|list you|feature|directory)\b|合作|入驻/.test(t)) return "coop";
+  if (v.kind === "call" && !v.text) return "test";
+  return "hi";
+}
+const INTENT = { hi: ["打招呼", "Hello"], buy: ["采购", "Buying"], coop: ["合作", "Partnering"], test: ["测试", "Testing"], read: ["看名片", "Read my card"] };

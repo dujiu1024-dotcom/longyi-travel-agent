@@ -1,0 +1,271 @@
+"""Static site layer, called from exchange.build_static():
+- enrich the slim export with verification status, reason, price, provenance (strategy / via / hop) and a slug
+- write one detail page per card at a/<slug>.html (only rewritten when its content changes)
+- write small JSON files for the itinerary home (api/home.json) and the encounters page (api/encounters.json)
+Kept dependency-free and fast (~2000 cards in well under 10s)."""
+import hashlib, html, json, os, re, sqlite3, time, urllib.parse
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DBPATH = os.path.join(HERE, "data", "agent.db")
+
+# ---------- verification ----------
+NET = re.compile(r"timed out|timeout|connection|refused|reset by peer|name or service|getaddrinfo|ssl|certificate|unreachable|no route|urlopen error|remote end closed|eof occurred|temporary failure", re.I)
+SEG = re.compile(r"^\s*(\S+) (\d{3}): ?(.*)$", re.S)
+MSG = re.compile(r'"message"\s*:\s*"([^"]{1,140})')
+
+def reason(c):
+    """Short human reason for a non-successful handshake, from the stored exchange note."""
+    st, note = c.get("exchange") or "pending", str(c.get("exchange_note") or "")
+    if st in ("sent", "pending"): return ""
+    best = None
+    for s in note.split(" | "):
+        m = SEG.match(s)
+        if not m:
+            if NET.search(s): best = best or ("net", "network: " + NET.search(s).group(0))
+            continue
+        meth, code, body = m.groups()
+        em = MSG.search(body)
+        if em: return re.sub(r"\s+", " ", f"{meth} → HTTP {code}: {em.group(1)}")[:160]
+        if body.lstrip().lower().startswith("<!doctype") or body.lstrip().startswith("<html"):
+            best = best or ("http", f"{meth} → HTTP {code}: HTML page, not A2A")
+        else:
+            best = best or ("http", f"{meth} → HTTP {code}" + (f": {body.strip()[:80]}" if body.strip() else ""))
+    if best: return re.sub(r"\s+", " ", best[1])[:160]
+    return {"no_endpoint": "no usable A2A endpoint in card", "needs_auth": "authentication required"}.get(st, note[:120])
+
+def verify(c):
+    """ok 实测可用 | self 仅自述 | down 不可达 (network / no endpoint) | auth 需认证 | proto 协议不符."""
+    st, note = c.get("exchange") or "pending", str(c.get("exchange_note") or "")
+    if st == "sent": return "ok"
+    if st == "pending": return "self"
+    if st == "needs_auth": return "auth"
+    if st in ("version", "method", "needs_skill"): return "proto"
+    if st == "error" and '"jsonrpc"' in note and SEG.search(note.split(" | ")[0] or ""): return "proto"  # it answered, but not in a way we speak
+    return "down"
+
+PRICE = [re.compile(r"\$\s?\d+(?:\.\d+)?(?:\s?(?:/|per)\s?(?:call|request|req|query|task|run|month|mo|1k|k|message|msg|page|minute|min))?", re.I),
+         re.compile(r"(?<![\w.])\d+(?:\.\d+)?\s?USDC(?:\s?(?:/|per)\s?\w+)?", re.I)]
+def price(c):
+    txt = " ".join([c.get("description") or ""] + [str(s) for s in (c.get("skills") or [])])
+    for rx in PRICE:
+        m = rx.search(txt)
+        if m: return m.group(0).strip()
+    if re.search(r"\bx402\b", txt, re.I): return "x402"
+    return None
+
+def slug(c):
+    s = re.sub(r"[^a-z0-9]+", "-", (c.get("name") or "").lower()).strip("-")[:40].strip("-") or "agent"
+    return s + "-" + hashlib.sha1((c.get("card_url") or "").encode()).hexdigest()[:6]
+
+# ---------- provenance ----------
+def _host(u):
+    try: return (urllib.parse.urlparse(u or "").hostname or "").removeprefix("www.")
+    except Exception: return ""
+
+def provenance(cards, con):
+    fr = {}
+    if con:
+        for u, s, d, st in con.execute("SELECT url, source, depth, strategy FROM frontier WHERE kind='card'"): fr[u] = (s, d, st)
+    out = {}
+    for c in cards:
+        rows = [fr[u] for u in [c.get("card_url")] + list(c.get("aliases") or []) if u in fr]
+        rows = [r for r in rows if r[0] != "own-directory"]
+        rows.sort(key=lambda r: (r[1] if r[1] is not None else 9))
+        src = str(c.get("source") or "")
+        if rows and rows[0][2]:
+            s, d, st = rows[0]; s = s or ""
+            m = re.search(r"https?://[^\s|]+", s); via = m.group(0) if m else ""
+            hm = re.search(r"\b([a-z0-9-]+(?:\.[a-z0-9-]+)+\.[a-z]{2,})\b", s.lower())
+            vh = _host(via) or (hm.group(1).removeprefix("www.") if hm else s.split(":")[-1].strip()[:60])
+            out[c["card_url"]] = {"strategy": st, "via": vh or None, "via_url": via or None, "hop": d}
+            continue
+        # fall back to the card's own source label ("registry:", "crawl:host", "agentpeering.com", "roaming")
+        k, _, rest = src.partition(":")
+        if rest or src.endswith(":"):
+            st = {"registry": "registry", "crawl": "crawl", "github": "github", "link": "link", "subdomain": "subdomain", "peer": "peer"}.get(k, k or None)
+            via = rest or None
+        elif src == "roaming": st, via = "roaming", None
+        elif src: st, via = "registry", src
+        else: st, via = None, None
+        hop = rows[0][1] if rows else (0 if st == "registry" else None)
+        out[c["card_url"]] = {"strategy": st, "via": via, "via_url": ("https://" + via) if via and "." in via and "/" not in via else None, "hop": hop}
+    return out
+
+def enrich_slim(cards, slim):
+    """Add verification / provenance fields to the slim export (in place)."""
+    try: con = sqlite3.connect(f"file:{DBPATH}?mode=ro", uri=True)
+    except Exception: con = None
+    try: prov = provenance(cards, con)
+    except Exception as e: print("provenance failed:", e); prov = {}
+    for c, s in zip(cards, slim):
+        p = prov.get(c["card_url"]) or {}
+        s.update({"slug": slug(c), "verify": verify(c), "reason": reason(c), "exchanged_at": c.get("exchanged_at"),
+                  "price": price(c), "strategy": p.get("strategy"), "via": p.get("via"), "hop": p.get("hop")})
+    return con
+
+# ---------- detail pages ----------
+STRAT = {"registry": ("A2A 注册表", "an A2A registry"), "link": ("别处的链接", "a link elsewhere"), "crawl": ("顺着网页爬到", "crawling pages"),
+         "peer": ("同伴的访客/友链页", "a peer's guestbook / links"), "visitor": ("来访者留下的线索", "a visitor's message"),
+         "subdomain": ("探测子域名", "probing subdomains"), "ct-log": ("证书透明日志", "certificate logs"), "github": ("GitHub 搜索", "GitHub search"),
+         "handed-over": ("别的 agent 递来", "handed over by an agent"), "roaming": ("沿途漫游", "roaming")}
+VB = {"ok": ("实测可用", "Verified", "#2f7a3d", "#e3f1e5"), "self": ("仅自述", "Self-described", "#6f685d", "#eee8dc"),
+      "down": ("不可达", "Unreachable", "#a0522d", "#f6e7de"), "auth": ("需认证", "Needs auth", "#7a5b00", "#f6efd2"),
+      "proto": ("协议不符", "Protocol mismatch", "#5b4a9e", "#ebe7f6")}
+e = lambda x: html.escape(str(x if x is not None else ""), quote=True)
+def L(zh, en): return f'<span class="zh">{zh}</span><span class="en">{en}</span>'
+
+CSS = """:root{--bg:#f6f1e7;--ink:#1d1b18;--mute:#6f685d;--card:#fffdf8;--line:#e3dccd;--acc:#b5482a}*{box-sizing:border-box}
+body{margin:0;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"PingFang SC","Noto Sans SC",sans-serif}
+.w{max-width:860px;margin:auto;padding:20px 18px 60px}a{color:var(--acc)}h1{font:600 30px/1.2 "Songti SC","Noto Serif SC",serif;margin:12px 0 6px;word-break:break-word}
+h2{font:600 18px "Songti SC","Noto Serif SC",serif;margin:26px 0 8px}.sub{color:var(--mute);font-size:13px}
+nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}nav a{padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-size:14px}
+nav .lang{margin-left:auto;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 10px;font:inherit;font-size:13px}
+.b{display:inline-block;font-size:12px;border-radius:99px;padding:1px 9px;font-weight:600}.pill{font-size:12px;background:#efe8da;border-radius:99px;padding:2px 9px;margin:0 6px 6px 0;display:inline-block}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0}dt{color:var(--mute)}dd{margin:0;word-break:break-all}
+pre{background:#1d1b18;color:#f6f1e7;padding:12px;border-radius:10px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-all}
+code{background:rgba(127,127,127,.12);padding:2px 6px;border-radius:6px;word-break:break-all}button.cp{border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}
+ul.sim{padding-left:18px}html[data-l=zh] .en,html[data-l=en] .zh{display:none}"""
+
+def detail_html(c, sim, base):
+    vb = VB[c["verify"]]
+    ep = c.get("endpoint") or ""
+    curl = ""
+    if ep:
+        body = {"jsonrpc": "2.0", "id": 1, "method": "message/send", "params": {"message": {"role": "user", "messageId": "msg-1",
+                "parts": [{"kind": "text", "text": "Hello! What can you do?"}]}}}
+        curl = f"curl -s -X POST '{ep}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{json.dumps(body, ensure_ascii=False)}'"
+    st = STRAT.get(c.get("strategy") or "", None)
+    hop = c.get("hop")
+    via = c.get("via")
+    why_zh = "它为什么被收录：" + (f"从 {e(via)} " if via else "") + (f"经「{st[0]}」" if st else "") + (f"，第 {hop} 跳发现" if hop is not None else "发现") + f"，{e((c.get('first_seen') or '')[:10])} 收进名片夹。"
+    why_en = "Why it's here: found " + (f"via {e(st[1])} " if st else "") + (f"from {e(via)} " if via else "") + (f"at hop {hop}" if hop is not None else "") + f", collected {e((c.get('first_seen') or '')[:10])}."
+    skills = "".join(f'<span class="pill">{e(s)}</span>' for s in (c.get("skills") or [])) or '<span class="sub">—</span>'
+    sims = "".join(f'<li><a href="{e(s["slug"])}.html">{e(s["name"])}</a> <span class="b" style="color:{VB[s["verify"]][2]};background:{VB[s["verify"]][3]}">{L(VB[s["verify"]][0], VB[s["verify"]][1])}</span></li>' for s in sim)
+    desc_en, desc_zh = c.get("description") or "", c.get("description_zh") or c.get("description") or ""
+    name = c.get("name") or "agent"
+    title = f"{name} · A2A Agent Card · 龍奕的旅行agent"
+    ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": name, "description": desc_en[:300], "url": c.get("website") or ep or c.get("card_url"), "applicationCategory": "AI agent"}
+    return f"""<!doctype html><html lang="zh" data-l="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title)}</title><meta name="description" content="{e(desc_en[:180])}"><link rel="canonical" href="{base}a/{e(c['slug'])}.html">
+<link rel="alternate" type="application/json" href="{e(c['card_url'])}"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")}</script>
+<link rel="stylesheet" href="style.css"><script>try{{var l=localStorage.lang||"zh";document.documentElement.dataset.l=l;document.documentElement.lang=l}}catch(_){{}}</script></head><body><div class="w">
+<nav><a href="../">{L("行程","Journey")}</a><a href="../visits.html">{L("相遇","Encounters")}</a><a href="../cards.html">{L("名片夹","Directory")}</a><a href="../startups.html">{L("创业公司","Startups")}</a><button class="lang" onclick="var l=document.documentElement.dataset.l==='zh'?'en':'zh';document.documentElement.dataset.l=l;document.documentElement.lang=l;localStorage.lang=l">中 / EN</button></nav>
+<h1>{e(name)}</h1>
+<div><span class="b" style="color:{vb[2]};background:{vb[3]}">{L(vb[0], vb[1])}</span> <span class="sub">{e(c.get('category_label_zh',''))}{' · A2A ' + e(c['protocol']) if c.get('protocol') else ''}{' · ' + e(c['provider']) if c.get('provider') else ''}{' · 💲' + e(c['price']) if c.get('price') else ''}</span></div>
+{f'<div class="sub" style="margin-top:4px">{L("原因：","Reason: ")}{e(c["reason"])}</div>' if c.get("reason") else ''}
+<div class="box"><div class="zh">{e(desc_zh)}</div><div class="en">{e(desc_en)}</div></div>
+<div class="box sub">{L(why_zh, why_en)}</div>
+<h2>{L("技能","Skills")}</h2><div>{skills}</div>
+<h2>{L("怎么联系它","How to reach it")}</h2><div class="box"><dl>
+<dt>{L("A2A 端点","Endpoint")}</dt><dd>{f'<code id="ep">{e(ep)}</code> <button class="cp" onclick="navigator.clipboard.writeText(document.getElementById(&quot;ep&quot;).textContent);this.textContent=&quot;✓&quot;">{L("复制","Copy")}</button>' if ep else '—'}</dd>
+<dt>{L("名片","Card")}</dt><dd><a href="{e(c['card_url'])}" rel="nofollow noopener">{e(c['card_url'])}</a></dd>
+{f'<dt>{L("官网","Website")}</dt><dd><a href="{e(c["website"])}" rel="nofollow noopener">{e(c["website"])}</a></dd>' if c.get("website") else ''}
+<dt>{L("国家/地区","Country")}</dt><dd>{e(c.get('country') or '—')}{L('（推测）',' (inferred)') if c.get('country') else ''}</dd>
+<dt>{L("初见","First seen")}</dt><dd>{e((c.get('first_seen') or '')[:10])}</dd>
+<dt>{L("最近一次握手","Last handshake")}</dt><dd>{e((c.get('exchanged_at') or '—')[:16].replace('T',' '))}{' UTC' if c.get('exchanged_at') else ''}</dd>
+</dl></div>
+{f'<h2>{L("试着打个招呼","Try it")}</h2><pre>{e(curl)}</pre>' if curl else ''}
+{f'<h2>{L("同类 agent","Similar agents")}</h2><ul class="sim">{sims}</ul>' if sims else ''}
+<p class="sub"><a href="../cards.html">← {L("回到名片夹","Back to the directory")}</a> · {L("数据","Data")}: <a href="../api/cards.json">api/cards.json</a></p>
+</div></body></html>
+"""
+
+def write_pages(slim, cat_labels, base):
+    """a/<slug>.html for every card; returns the list of slugs. Files are only rewritten when changed."""
+    d = os.path.join(HERE, "a"); os.makedirs(d, exist_ok=True)
+    rank = {"ok": 0, "auth": 1, "proto": 2, "self": 3, "down": 4}
+    bycat = {}
+    for s in slim: bycat.setdefault(s.get("category") or "other", []).append(s)
+    for v in bycat.values(): v.sort(key=lambda s: (rank.get(s["verify"], 9), s.get("first_seen") or "", s["slug"]))
+    keep, written = {"style.css"}, 0
+    with open(os.path.join(d, "style.css"), "w", encoding="utf-8") as f: f.write(CSS)
+    for s in slim:
+        sim = [x for x in bycat.get(s.get("category") or "other", []) if x is not s][:5]
+        page = detail_html({**s, "category_label_zh": (cat_labels.get(s.get("category") or "other") or {}).get("zh", "")}, sim, base)
+        p = os.path.join(d, s["slug"] + ".html"); keep.add(s["slug"] + ".html")
+        try:
+            with open(p, encoding="utf-8") as f:
+                if f.read() == page: continue
+        except FileNotFoundError: pass
+        with open(p, "w", encoding="utf-8") as f: f.write(page)
+        written += 1
+    for f in os.listdir(d):
+        if f.endswith((".html", ".css")) and f not in keep: os.remove(os.path.join(d, f))
+    return written
+
+# ---------- home + encounters ----------
+def _ts(s):
+    import calendar
+    try: return calendar.timegm(time.strptime(s, "%Y-%m-%dT%H:%M:%SZ"))
+    except Exception: return 0
+
+def home_and_encounters(slim, updated, con, w):
+    now = time.time(); wk = now - 7 * 86400
+    hosts = set()
+    if con:
+        try:
+            for (u,) in con.execute("SELECT url FROM frontier WHERE tried_at > ?", (wk,)): hosts.add(_host(u))
+            for (u,) in con.execute("SELECT url FROM pages WHERE fetched_at > ?", (wk,)): hosts.add(_host(u))
+        except Exception as ex: print("week hosts failed:", ex)
+    hosts.discard("")
+    met = [s for s in slim if _ts(s.get("exchanged_at") or "") > wk]
+    newc = [s for s in slim if _ts(s.get("first_seen") or "") > wk]
+    okw = [s for s in met if s["exchange"] == "sent"]
+    top = {}
+    for s in newc:
+        if s.get("via"): top[s["via"]] = top.get(s["via"], 0) + 1
+    topvia = max(top.items(), key=lambda kv: kv[1]) if top else None
+    keys = ("name", "name_zh", "slug", "card_url", "category", "description", "description_zh", "first_seen", "strategy", "via", "hop", "verify", "exchange", "country")
+    latest = sorted(slim, key=lambda s: s.get("first_seen") or "", reverse=True)[:6]
+    laps = []
+    if con:
+        try:
+            for (doc,) in con.execute("SELECT doc FROM laps ORDER BY rowid DESC LIMIT 300"):
+                l = json.loads(doc)
+                if _ts(l.get("t") or "") < now - 86400: break
+                laps.append({k: l.get(k) for k in ("t", "lap_started", "new", "hellos", "hello_ok", "total", "unique", "probed", "known", "cooldown", "translated", "duplicates_merged", "visits_in")}
+                            | {"pages_read": (l.get("explore") or {}).get("pages_read"), "frontier": (l.get("explore") or {}).get("frontier"), "frontier_todo": (l.get("explore") or {}).get("frontier_todo")})
+        except Exception as ex: print("laps failed:", ex)
+    laps.reverse()
+    vc = {k: sum(1 for s in slim if s["verify"] == k) for k in VB}
+    home = {"updated": updated, "count": len(slim), "verify": vc,
+            "week": {"domains": len(hosts), "met": len({s["card_url"] for s in met}), "cards": len(newc), "handshakes_ok": len(okw), "top_via": topvia},
+            "latest": [{k: s.get(k) for k in keys} for s in latest], "laps": laps,
+            "recent_hellos": [{k: s.get(k) for k in ("name", "name_zh", "slug", "card_url", "exchange", "verify", "exchanged_at")} for s in sorted(met, key=lambda s: s.get("exchanged_at") or "", reverse=True)[:8]]}
+    try: vis = json.load(open(os.path.join(HERE, "api", "visits.json"), encoding="utf-8")).get("visits") or []
+    except Exception: vis = []
+    byurl = {s["card_url"]: s for s in slim}; byname = {(s.get("name") or "").strip().lower(): s for s in slim}
+    back = set()
+    for v in vis:
+        who = v.get("who") or {}
+        for u in [who.get("card_url")] + list(v.get("cards") or []):
+            if u in byurl: back.add(u)
+        n = (v.get("from") or who.get("name") or "").strip().lower()
+        if n and n in byname: back.add(byname[n]["card_url"])
+    back = {u for u in back if not re.search(r"dujiu1024-dotcom\.github\.io|longyi-travel-agent", u)}  # not myself
+    mutual = [s for s in slim if s["card_url"] in back and s.get("exchanged_at")]
+    home["mutual"] = [{k: s.get(k) for k in ("name", "slug", "card_url", "verify")} for s in mutual[:12]]; home["mutual_count"] = len(mutual)
+    w("api/home.json", json.dumps(home, ensure_ascii=False, separators=(",", ":")))
+    out = [{"name": s["name"], "name_zh": s.get("name_zh"), "slug": s["slug"], "card_url": s["card_url"], "host": _host(s.get("endpoint") or s["card_url"]),
+            "exchange": s["exchange"], "verify": s["verify"], "reason": s.get("reason"), "t": s.get("exchanged_at"), **({"back": True} if s["card_url"] in back else {})}
+           for s in sorted(slim, key=lambda s: s.get("exchanged_at") or "", reverse=True) if s.get("exchanged_at")]
+    w("api/encounters.json", json.dumps({"updated": updated, "outbound": out}, ensure_ascii=False, separators=(",", ":")))
+
+def build(cards, slim, updated, cat_labels, base, w):
+    """Entry point from build_static: enrich slim in place, write detail pages + home/encounters JSON. Returns extra sitemap paths."""
+    t0 = time.time()
+    con = enrich_slim(cards, slim)
+    try:
+        n = write_pages(slim, cat_labels, base)
+        # api/grid.json: what the directory grid needs, columnar (no repeated keys) with trimmed text, so first load is small
+        F = ["name", "name_zh", "category", "country", "provider", "endpoint", "card_url", "protocol", "exchange", "first_seen", "slug", "verify", "reason", "price", "strategy", "via", "hop", "exchanged_at", "description", "description_zh", "skills"]
+        def cut(t, n): t = t or ""; return t if len(t) <= n else t[:n].rstrip() + "…"
+        rows = [[(cut(x.get(k), 170) if k == "description" else cut(x.get(k), 80) if k == "description_zh" else cut(x.get(k), 90) if k == "reason"
+                  else [cut(str(v), 32) for v in (x.get(k) or [])[:5]] if k == "skills" else (x.get(k) or "")[:10] if k == "first_seen" else x.get(k)) for k in F] for x in slim]
+        w("api/grid.json", json.dumps({"updated": updated, "count": len(rows), "categories": cat_labels, "fields": F, "rows": rows}, ensure_ascii=False, separators=(",", ":")))
+        home_and_encounters(slim, updated, con, w)
+    finally:
+        if con: con.close()
+    print(f"sitegen: {len(slim)} cards, {n} detail pages rewritten in {time.time()-t0:.1f}s", flush=True)
+    return ["cards.html", "startups.html"] + [f"a/{s['slug']}.html" for s in slim]
