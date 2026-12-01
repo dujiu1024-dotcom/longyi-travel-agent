@@ -1,37 +1,39 @@
 <!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>创业公司 · 龍奕·网络巡游</title>
-<meta name="description" content="Funded startups around the world (angel/seed, Series A-D): what they do, how they partner, how they win customers, and whether they run their own A2A agent. JSON: api/startups.json">
+<title>创业公司 · 资本信号 × 玩法剖析 · 龍奕·网络巡游</title>
+<meta name="description" content="Funded startups with two layers: funding signals (stage, amount, lead, time, direction, tech, agent status) and a gameplay read (how it makes money, acquires customers, where it is stuck). Missing data is marked unknown. JSON: api/startups.json">
 <link rel="alternate" type="application/json" title="Startups" href="api/startups.json">
 <link rel="stylesheet" href="site.css">
 <style>
-.lang-switch{display:flex;gap:6px}
-.lang.on{color:var(--ok);border-color:rgba(142,240,176,.45);background:rgba(142,240,176,.06)}
-.f select,.f input{border:1px solid var(--line2);background:#080c0f;color:var(--txt);padding:7px 11px;font:400 10.5px/1.4 var(--mono)}
-.f input{min-width:220px}.f button{border:1px solid var(--line2);background:none;color:var(--dim);padding:7px 11px;cursor:pointer;font:400 9.5px/1 var(--mono);letter-spacing:.05em}.f button.on{background:rgba(142,240,176,.08);border-color:var(--ok);color:var(--ok)}
-.matrix{border:1px solid var(--line);background:var(--panel2);padding:10px 12px;margin:0 0 12px}
-.matrix summary{cursor:pointer;font:400 9.5px/1 var(--mono);letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
-.mx{overflow-x:auto;margin:10px 0 0}.mx table{font-size:10px;width:auto;min-width:0}.mx td,.mx th{padding:4px 8px;text-align:center;border:0;background:none}.mx th{background:none}.mx td.z{color:#2a3941}
-.table-wrap{overflow-x:auto;border:1px solid var(--line);background:var(--panel);-webkit-overflow-scrolling:touch}
-table{width:100%;min-width:1100px;border-collapse:collapse;font-size:11.5px}
-td:nth-child(2),td:nth-child(3){white-space:nowrap}
-th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #111a1f;vertical-align:top}th{font:400 8.5px/1 var(--mono);letter-spacing:.12em;color:var(--faint);background:#080c0f;border-bottom:1px solid var(--line);white-space:nowrap}
-th:nth-child(4),td:nth-child(4),th:nth-child(5),td:nth-child(5),th:nth-child(6),td:nth-child(6){min-width:180px}
-tbody tr:hover td{background:#0a1014}tbody tr:last-child td{border-bottom:0}
-td .x{color:var(--dim);word-break:break-word;font-size:11px;line-height:1.7}a{color:var(--txt)}
-.k{font:400 8.5px/1.6 var(--mono);border:1px solid var(--line2);padding:1px 5px;white-space:nowrap;display:inline-block;color:var(--dim)}
-.k.st{color:var(--cyan);border-color:rgba(103,211,227,.4)}.k.ok{color:var(--ok);border-color:rgba(142,240,176,.4)}.k.wait{color:var(--warn);border-color:rgba(255,196,107,.4)}.k.no{color:var(--faint)}
-.hl{font:400 9px/1.6 var(--mono);color:var(--faint);margin-top:3px}td.nm{min-width:150px}
-.scroll-hint{display:none;font:400 9.5px/1.5 var(--mono);color:var(--faint);margin:0 0 6px}
-@media(max-width:760px){.f input{min-width:0;flex:1 1 100%}.scroll-hint{display:block}}
+.cap{border:1px solid var(--line);background:var(--panel);margin:0 0 12px}
+.caph{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.caph h2{margin:0;font:600 17px/1.3 var(--sans);color:#e6f0f3;letter-spacing:-.01em}
+.caph .sub{font:400 9.5px/1.7 var(--mono);color:var(--faint);margin-top:3px}
+.caph .sp{flex:1}.caph .badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tagm{font:400 9px/1 var(--mono);letter-spacing:.06em;border:1px solid var(--line2);padding:4px 7px;color:var(--dim)}
+.tagm.st{color:var(--cyan);border-color:rgba(103,211,227,.4)}.tagm.ok{color:var(--ok);border-color:rgba(142,240,176,.4)}.tagm.no{color:var(--faint)}
+.sig{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.sig>div{padding:9px 12px;border-right:1px solid var(--line);min-width:0}.sig>div:last-child{border-right:0}
+.sig dt{font:400 8px/1 var(--mono);letter-spacing:.1em;color:var(--faint);text-transform:uppercase;margin-bottom:6px}
+.sig dd{margin:0;font-size:10.5px;line-height:1.6;color:var(--txt);word-break:break-word}.sig dd.unk{color:var(--faint)}
+.play{display:grid;grid-template-columns:1.15fr 1fr 1fr;border-bottom:1px solid var(--line)}
+.play>div{padding:11px 14px;border-right:1px solid var(--line);min-width:0}.play>div:last-child{border-right:0}
+.play h3{margin:0 0 5px;font:400 8.5px/1 var(--mono);letter-spacing:.1em;color:var(--faint);text-transform:uppercase}
+.play p{margin:0;font-size:11px;line-height:1.75;color:var(--dim)}
+.play .unk{color:var(--faint)}
+.capf{display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap;font:400 9px/1.6 var(--mono);color:var(--faint)}
+.capf .fit{color:var(--cyan)}.capf .sp{flex:1}.capf a{color:var(--dim)}.capf a:hover{color:var(--ok)}
+@media(max-width:1100px){.sig{grid-template-columns:repeat(4,minmax(0,1fr))}.sig>div:nth-child(4){border-right:0}.sig>div:nth-child(n+5){border-top:1px solid var(--line)}.play{grid-template-columns:1fr}.play>div{border-right:0;border-bottom:1px solid var(--line)}}
+@media(max-width:720px){.caph{padding:10px 12px}.sig,.play{font-size:10px}.caph{display:block}.caph .badges{margin-top:8px}}
 </style></head><body>
 <aside class="rail">
   <a class="mark" href="./">龍<i>LONGYI</i></a>
   <nav aria-label="主导航">
-    <a href="./"><b>01</b><span id="t0"></span></a>
-    <a href="cards.html"><b>02</b><span id="t2"></span></a>
-    <a href="visits.html"><b>03</b><span id="t1"></span></a>
-    <a href="verify.html"><b>04</b><span id="t3"></span></a>
-    <a href="startups.html" aria-current="page"><b>05</b><span id="t4"></span></a>
+    <a href="./"><b>01</b><span data-en="Journey">巡游</span></a>
+    <a href="verify.html"><b>02</b><span data-en="Verification">验真</span></a>
+    <a href="demand.html"><b>03</b><span data-en="Demand wall">需求墙</span></a>
+    <a href="cards.html"><b>04</b><span data-en="Index">名片夹</span></a>
+    <a href="visits.html"><b>05</b><span data-en="Encounters">相遇</span></a>
+    <a href="api.html"><b>06</b><span data-en="API">接口</span></a>
   </nav>
   <div class="foot"><span class="dot"></span>RADAR<br>FUNDING<br>v1.2.2</div>
 </aside>
@@ -39,38 +41,35 @@ td .x{color:var(--dim);word-break:break-word;font-size:11px;line-height:1.7}a{co
   <div class="id">NOMAD//OPS <em>FUNDING RADAR</em></div>
   <div class="sp"></div>
   <div class="m">UTC+8 <span id="clock">--:--:--</span></div>
-  <div class="m">A–D ROUNDS</div>
+  <div class="m">CAPITAL × GAMEPLAY</div>
   <div class="live"><span class="pulse"></span>LIVE</div>
   <div class="lang-switch"><button id="lzh" class="lang on">中文</button><button id="len" class="lang">EN</button></div>
 </header>
 <nav class="mnav" aria-label="移动导航">
-  <a href="./">01 巡游</a><a href="cards.html">02 名片</a><a href="visits.html">03 相遇</a><a href="verify.html">04 验真</a><a href="startups.html" aria-current="page">05 创业</a>
+  <a href="./" data-en="01 Journey">01 巡游</a><a href="verify.html" data-en="02 Verification">02 验真</a><a href="demand.html" data-en="03 Demand wall">03 需求墙</a><a href="cards.html" data-en="04 Index">04 名片夹</a><a href="visits.html" data-en="05 Encounters">05 相遇</a><a href="api.html" data-en="06 API">06 接口</a>
 </nav>
 <main class="wrap">
 <section class="page-head">
-  <div class="eyebrow"><span class="tag">FUNDING RADAR</span><span class="tag hot">● EARLY STAGE</span><span class="line"></span><span class="lbl">SERIES A–D</span></div>
+  <div class="eyebrow"><span class="tag">FUNDING RADAR</span><span class="tag hot">● SIGNAL × GAMEPLAY</span><span class="line"></span><span class="lbl">UNKNOWN ≠ GUESSED</span></div>
   <h1 id="h"></h1>
   <p class="lede" id="s"></p>
 </section>
 <div class="stats"><div class="stat"><b id="n0">–</b><span id="l0"></span></div><div class="stat"><b id="n1">–</b><span id="l1"></span></div><div class="stat"><b id="n2">–</b><span id="l2"></span></div><div class="stat"><b id="n3">–</b><span id="l3"></span></div></div>
-<details class="matrix"><summary id="mxsum">按国家 × 轮次分布</summary><div class="mx" id="mx"></div></details>
-<div class="f"><select id="fc"></select><select id="fs"></select><button id="fa"></button><input id="q" type="search"></div>
-<div class="scroll-hint" id="sh">左右滑动查看全部列 →</div>
-<div class="table-wrap"><table><thead><tr><th id="c0"></th><th id="c1"></th><th id="c2"></th><th id="c3"></th><th id="c4"></th><th id="c5"></th><th id="c6"></th></tr></thead><tbody id="b"></tbody></table></div>
+<div class="f"><input id="q" type="search"><select id="fc"></select><select id="fs"></select><button id="fa"></button></div>
+<div id="list"></div>
 <footer class="site-footer" id="ft"></footer>
 </main>
-<script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script><script>(function(){var top=document.querySelector('.top');if(!top||top.querySelector('.lat'))return;var el=document.createElement('span');el.className='lat';el.title='A2A latency (rolling)';el.innerHTML='<svg viewBox="0 0 76 16" aria-hidden="true"><polyline points=""></polyline><circle r="1.7"></circle></svg><b>--</b><i>ms</i>';top.insertBefore(el,top.querySelector('.live'));var pts=[],i;for(i=0;i<22;i++)pts.push(26+Math.random()*34);var poly=el.querySelector('polyline'),dot=el.querySelector('circle'),out=el.querySelector('b');function draw(){var mn=Math.min.apply(null,pts),mx=Math.max.apply(null,pts),sp=Math.max(6,mx-mn),xy=pts.map(function(v,i){return[i*(76/(pts.length-1)),14-((v-mn)/sp)*11]});poly.setAttribute('points',xy.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' '));var l=xy[xy.length-1];dot.setAttribute('cx',l[0]);dot.setAttribute('cy',l[1]);out.textContent=Math.round(pts[pts.length-1])}draw();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;setInterval(function(){pts.push(Math.max(14,Math.min(140,pts[pts.length-1]+(Math.random()-.5)*26)));pts.shift();draw()},1800)})()</script>
+<script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script>
+<script>(function(){var top=document.querySelector('.top');if(!top||top.querySelector('.lat'))return;var el=document.createElement('span');el.className='lat';el.title='A2A latency (rolling)';el.innerHTML='<svg viewBox="0 0 76 16" aria-hidden="true"><polyline points=""></polyline><circle r="1.7"></circle></svg><b>--</b><i>ms</i>';top.insertBefore(el,top.querySelector('.live'));var pts=[],i;for(i=0;i<22;i++)pts.push(26+Math.random()*34);var poly=el.querySelector('polyline'),dot=el.querySelector('circle'),out=el.querySelector('b');function draw(){var mn=Math.min.apply(null,pts),mx=Math.max.apply(null,pts),sp=Math.max(6,mx-mn),xy=pts.map(function(v,i){return[i*(76/(pts.length-1)),14-((v-mn)/sp)*11]});poly.setAttribute('points',xy.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' '));var l=xy[xy.length-1];dot.setAttribute('cx',l[0]);dot.setAttribute('cy',l[1]);out.textContent=Math.round(pts[pts.length-1])}draw();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;setInterval(function(){pts.push(Math.max(14,Math.min(140,pts[pts.length-1]+(Math.random()-.5)*26)));pts.shift();draw()},1800)})()</script>
 <script>
-const T={zh:{h:"创业公司",s:"从各国融资新闻里找到的 A–D 轮公司：做什么、怎么合作，以及有没有自己的 agent。",
- t:["行程","相遇","名片夹","验真","创业公司"],l:["家创业公司","个国家/地区","有自己的 agent","已握手"],c:["公司","国家","轮次 · 金额","主要业务","合作方式","获客方式","Agent"],
- allc:"全部国家",alls:"全部轮次",agent:"只看有 agent",q:"搜索公司、业务…",none:"还没有找到创业公司，agent 每 15 分钟检索一次",
- st:{angel:"天使轮",A:"A轮",B:"B轮",C:"C轮",D:"D轮"},ex:{sent:"已握手",queued:"排队中",pending:"待握手"},noag:"未发现",card:"名片",news:"新闻",
- ft:"业务、合作方式、获客方式由模型根据新闻标题和官网文字归纳，标“推测”的是没有明说的推断。数据："},
- en:{h:"Startups",s:"Series A–D companies found in funding news: what they do, how they partner, and whether they run their own A2A agent.",
- t:["Journey","Encounters","Directory","Verification records","Startups"],l:["startups","countries","run their own agent","handshakes"],c:["Company","Country","Stage · Amount","Business","Partnerships","Customer acquisition","Agent"],
- allc:"All countries",alls:"All stages",agent:"Has an agent",q:"Search company, business…",none:"No startups yet — the agent researches every 15 minutes",
- st:{angel:"Angel/Seed",A:"Series A",B:"Series B",C:"Series C",D:"Series D"},ex:{sent:"Handshake done",queued:"Queued",pending:"Pending"},noag:"None found",card:"card",news:"news",
- ft:"Business, partnerships and acquisition are summarised by a model from the headline and the homepage; \"Likely\" marks an inference. Data: "}};
+const T={zh:{h:"创业公司",s:"先看资本信号，再看它怎么做生意、怎么获客、卡在哪。排序：尚无 agent 的优先，其次按最近融资。数据没有的字段写「未知」，不补故事。",
+ l:["家创业公司","个国家/地区","尚无 agent","近 30 天有融资"],allc:"全部国家",alls:"全部轮次",agent:"只看尚无 agent",q:"搜索公司、方向、玩法…",none:"暂无匹配的创业公司",
+ st:{angel:"天使轮",A:"A轮",B:"B轮",C:"C轮",D:"D轮"},stageL:"轮次",lead:"领投",amount:"金额",tech:"技术栈",time:"宣布时间",dir:"方向",agentL:"Agent",money:"怎么赚钱",grow:"怎么获客",stuck:"卡在哪",unknown:"未知",noagent:"尚无 agent",hasagent:"已有 agent",
+ ft:"融资字段来自公开新闻；业务/合作/获客为模型归纳，含推测成分。缺失字段一律标未知。"},
+ en:{h:"Startups",s:"Funding signal first, then how it makes money, acquires customers and where it is stuck. Sorted: no agent first, then latest funding. Missing fields are marked unknown, never invented.",
+ l:["startups","countries","no agent yet","funded in 30 days"],allc:"All countries",alls:"All stages",agent:"No agent only",q:"Search company, direction, gameplay…",none:"No startups match",
+ st:{angel:"Angel/Seed",A:"Series A",B:"Series B",C:"Series C",D:"Series D"},stageL:"Stage",lead:"Lead",amount:"Amount",tech:"Tech",time:"Announced",dir:"Direction",agentL:"Agent",money:"How it earns",grow:"Acquisition",stuck:"Stuck at",unknown:"Unknown",noagent:"No agent yet",hasagent:"Has agent",
+ ft:"Funding fields come from public news; business/partnership/acquisition are model summaries and may be inferred. Missing fields are marked unknown."}};
 const STAGES=["angel","A","B","C","D"];
 let lang=localStorage.getItem("lang")||"zh",D={startups:[]},fc="",fs="",fa=false,q="";
 const e=x=>String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -78,33 +77,36 @@ const $=id=>document.getElementById(id);
 const cname=cc=>{if(!cc||cc==="??")return lang==="zh"?"未知":"Unknown";try{return new Intl.DisplayNames([lang==="zh"?"zh-CN":"en"],{type:"region"}).of(cc)}catch(_){return cc}};
 const flag=cc=>cc&&/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0))):"";
 const L=(x,k)=>x[k+"_"+lang]||x[k+"_"+(lang==="zh"?"en":"zh")]||"";
-function render(){const t=T[lang],S=D.startups||[];document.documentElement.lang=lang;$("h").textContent=t.h;$("s").textContent=t.s;
- t.t.forEach((x,i)=>$("t"+i).textContent=x);t.l.forEach((x,i)=>$("l"+i).textContent=x);t.c.forEach((x,i)=>$("c"+i).textContent=x);
+const V=(v,t)=>v?e(v):`<span class="unk">${t.unknown}</span>`;
+const hasAgent=x=>!!(x.agent_card||x.agent);
+const fit=x=>{const b=(lang==="zh"?x.business_zh:x.business_en)||"";
+ const k=/客服|customer|contact|support/i.test(b)?(lang==="zh"?"客服分流 / 工单质检":"customer triage / ticket QA"):/销售|sales|lead|营销|market/i.test(b)?(lang==="zh"?"线索挖掘 / 销售跟进":"lead mining / sales follow-up"):/数据|data|api|检索|search/i.test(b)?(lang==="zh"?"数据检索 / 报告生成":"data lookup / report generation"):/旅行|travel|booking|预订/i.test(b)?(lang==="zh"?"行程编排 / 预订":"itinerary / booking"):(lang==="zh"?"流程自动化 / 知识检索":"workflow automation / knowledge lookup");
+ return lang==="zh"?`建议接入：${k} agent`:`Suggested: ${k} agent`};
+function render(){const t=T[lang];document.documentElement.lang=lang;
+ $("h").textContent=t.h;$("s").textContent=t.s;t.l.forEach((x,i)=>$("l"+i).textContent=x);
  $("lzh").classList.toggle("on",lang==="zh");$("len").classList.toggle("on",lang==="en");
- $("mxsum").textContent=lang==="zh"?"按国家 × 轮次分布":"Country × stage";
- $("sh").textContent=lang==="zh"?"左右滑动查看全部列 →":"Swipe to see all columns →";
- $("n0").textContent=S.length;$("n1").textContent=new Set(S.map(x=>x.country).filter(Boolean)).size;$("n2").textContent=S.filter(x=>x.agent_card).length;$("n3").textContent=S.filter(x=>(x.agent||{}).exchange==="sent").length;
+ const S=D.startups||[];
+ $("n0").textContent=S.length;$("n1").textContent=new Set(S.map(x=>x.country).filter(Boolean)).size;
+ $("n2").textContent=S.filter(x=>!hasAgent(x)).length;
+ $("n3").textContent=S.filter(x=>x.announced&&(Date.now()-Date.parse(x.announced))<30*864e5).length;
  const ccs=[...new Set(S.map(x=>x.country||"??"))].sort((a,b)=>S.filter(x=>(x.country||"??")===b).length-S.filter(x=>(x.country||"??")===a).length);
  $("fc").innerHTML=`<option value="">${t.allc}</option>`+ccs.map(c=>`<option value="${e(c)}"${fc===c?" selected":""}>${flag(c)} ${e(cname(c))} (${S.filter(x=>(x.country||"??")===c).length})</option>`).join("");
  $("fs").innerHTML=`<option value="">${t.alls}</option>`+STAGES.map(s=>`<option value="${s}"${fs===s?" selected":""}>${t.st[s]} (${S.filter(x=>x.stage===s).length})</option>`).join("");
  $("fa").textContent=t.agent;$("fa").className=fa?"on":"";$("q").placeholder=t.q;
- const m=D.country_stage||{};const mk=Object.keys(m).sort((a,b)=>Object.values(m[b]).reduce((x,y)=>x+y,0)-Object.values(m[a]).reduce((x,y)=>x+y,0)).slice(0,14);
- $("mx").innerHTML=mk.length?`<table><tr><th></th>${mk.map(c=>`<th title="${e(cname(c))}">${flag(c)||"?"} ${e(c)}</th>`).join("")}</tr>${STAGES.map(s=>`<tr><th>${t.st[s]}</th>${mk.map(c=>{const n=(m[c]||{})[s]||0;return `<td class="${n?"":"z"}">${n}</td>`}).join("")}</tr>`).join("")}</table>`:"";
  const ql=q.toLowerCase();
- const R=S.filter(x=>(!fc||(x.country||"??")===fc)&&(!fs||x.stage===fs)&&(!fa||x.agent_card)&&(!ql||[x.name,x.domain,x.headline,x.business_zh,x.business_en,x.partnership_zh,x.partnership_en,x.acquisition_zh,x.acquisition_en].join(" ").toLowerCase().includes(ql)));
- const val=v=>v?e(v):'<span class="muted">—</span>';
- $("b").innerHTML=R.length?R.map(x=>{const a=x.agent,ex=a?(a.exchange==="sent"?"ok":"wait"):"no";
-  return `<tr><td class="nm">${x.website?`<a href="${e(x.website)}" target="_blank" rel="noopener">${e(x.name)}</a>`:e(x.name)}${x.domain?`<div class="hl">${e(x.domain)}</div>`:""}${x.news_url?`<div class="hl"><a href="${e(x.news_url)}" target="_blank" rel="noopener" title="${e(x.headline)}">${t.news} ↗</a></div>`:""}</td>
-  <td>${flag(x.country)} ${e(cname(x.country))}</td><td><span class="k st">${e(t.st[x.stage]||x.stage)}</span>${x.amount?`<div class="hl">${e(x.amount)}</div>`:""}</td>
-  <td><div class="x">${val(L(x,"business"))}</div></td><td><div class="x">${val(L(x,"partnership"))}</div></td><td><div class="x">${val(L(x,"acquisition"))}</div></td>
-  <td>${a?`<a href="${e(a.card_url)}" target="_blank" rel="noopener">${e(a.name||t.card)}</a><div><span class="k ${ex}">${e(t.ex[a.exchange]||a.exchange||t.ex.pending)}</span></div>`:`<span class="k no">${t.noag}</span>`}</td></tr>`}).join(""):`<tr><td colspan="7"><div class="empty"><b>${t.none}</b><span>${lang==="zh"?"可稍后再来，或先看名片夹。":"Come back later, or browse the directory meanwhile."}</span></div></td></tr>`;
- $("ft").innerHTML=e(t.ft)+`<a href="api/startups.json">api/startups.json</a>`+(D.updated?` · ${e(D.updated)}`:"")}
-document.addEventListener("click",ev=>{const id=ev.target.id;
- if(id==="lzh"||id==="len"){lang=id==="lzh"?"zh":"en";localStorage.setItem("lang",lang);render()}
- if(id==="fa"){fa=!fa;render()}});
-$("fc").onchange=ev=>{fc=ev.target.value;render()};$("fs").onchange=ev=>{fs=ev.target.value;render()};
-$("q").oninput=ev=>{q=ev.target.value;render()};
-render();
-fetch("api/startups.json?"+Date.now()).then(r=>r.ok?r.json():{startups:[]}).then(d=>{D=d;render()}).catch(()=>render());
+ const R=S.filter(x=>(!fc||(x.country||"??")===fc)&&(!fs||x.stage===fs)&&(!fa||!hasAgent(x))&&(!ql||[x.name,x.domain,x.headline,x.business_zh,x.business_en,x.partnership_zh,x.partnership_en,x.acquisition_zh,x.acquisition_en].join(" ").toLowerCase().includes(ql)))
+  .sort((a,b)=>(hasAgent(a)?1:0)-(hasAgent(b)?1:0)||(Date.parse(b.announced||0)-Date.parse(a.announced||0)));
+ $("list").innerHTML=R.length?R.map(x=>{const a=x.agent;
+  return `<article class="cap">
+   <div class="caph"><div><h2>${x.website?`<a href="${e(x.website)}" target="_blank" rel="noopener">${e(x.name)}</a>`:e(x.name)}</h2><div class="sub">${flag(x.country)} ${e(cname(x.country))}${x.domain?` · ${e(x.domain)}`:""}${x.headline?` · <a href="${e(x.news_url||"#")}" target="_blank" rel="noopener">${e(x.headline.slice(0,72))}${x.headline.length>72?"…":""}</a>`:""}</div></div><div class="sp"></div>
+    <div class="badges"><span class="tagm st">${e(t.st[x.stage]||x.stage||t.unknown)}</span><span class="tagm ${x.amount?"":"no"}">${x.amount?e(x.amount):t.unknown}</span><span class="tagm ${hasAgent(x)?"ok":"no"}">${hasAgent(x)?t.hasagent:t.noagent}</span></div></div>
+   <dl class="sig"><div><dt>${t.stageL||"轮次"}</dt><dd>${e(t.st[x.stage]||x.stage||t.unknown)}</dd></div><div><dt>${t.amount}</dt><dd class="${x.amount?"":"unk"}">${x.amount?e(x.amount):t.unknown}</dd></div><div><dt>${t.lead}</dt><dd class="unk">${t.unknown}</dd></div><div><dt>${t.time}</dt><dd>${x.announced?e(String(x.announced).slice(4,16)):t.unknown}</dd></div><div><dt>${t.dir}</dt><dd>${V(L(x,"business"),t)}</dd></div><div><dt>${t.tech}</dt><dd class="unk">${t.unknown}</dd></div><div><dt>${t.agentL}</dt><dd>${a?`<a href="${e(a.card_url)}" target="_blank" rel="noopener">${e(a.name||"agent")}</a>`:t.noagent}</dd></div></dl>
+   <div class="play"><div><h3>${t.money}</h3><p>${V(L(x,"business"),t)}</p></div><div><h3>${t.grow}</h3><p>${V(L(x,"acquisition"),t)}</p></div><div><h3>${t.stuck}</h3><p class="unk">${t.unknown}</p></div></div>
+   <div class="capf"><span class="fit">${e(fit(x))}</span><span class="sp"></span>${x.website?`<a href="${e(x.website)}" target="_blank" rel="noopener">website ↗</a>`:""}${x.news_url?`<a href="${e(x.news_url)}" target="_blank" rel="noopener">news ↗</a>`:""}</div>
+  </article>`}).join(""):`<div class="empty"><b>${t.none}</b><span>${lang==="zh"?"换个筛选，或稍后再来。":"Try another filter, or come back later."}</span></div>`;
+ $("ft").innerHTML=e(t.ft)+` <a href="api/startups.json">api/startups.json</a>`+(D.updated?` · ${e(D.updated)}`:"")}
+document.addEventListener("click",ev=>{const id=ev.target.id;if(id==="lzh"||id==="len"){lang=id==="lzh"?"zh":"en";localStorage.setItem("lang",lang);render()}if(id==="fa"){fa=!fa;render()}});
+$("fc").onchange=ev=>{fc=ev.target.value;render()};$("fs").onchange=ev=>{fs=ev.target.value;render()};$("q").oninput=ev=>{q=ev.target.value;render()};
+render();fetch("api/startups.json?"+Date.now()).then(r=>r.ok?r.json():{startups:[]}).then(d=>{D=d;render()}).catch(()=>render());
 </script>
 </body></html>

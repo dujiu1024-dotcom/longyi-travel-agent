@@ -160,10 +160,11 @@ def detail_html(c, sim, base):
   <a class="mark" href="../">龍<i>LONGYI</i></a>
   <nav aria-label="主导航">
     <a href="../"><b>01</b><span>{L("巡游","Journey")}</span></a>
-    <a href="../cards.html"><b>02</b><span>{L("名片","Cards")}</span></a>
-    <a href="../visits.html"><b>03</b><span>{L("相遇","Encounters")}</span></a>
-    <a href="../verify.html"><b>04</b><span>{L("验真","Verify")}</span></a>
-    <a href="../startups.html"><b>05</b><span>{L("创业","Startups")}</span></a>
+    <a href="../verify.html"><b>02</b><span>{L("验真","Verify")}</span></a>
+    <a href="../demand.html"><b>03</b><span>{L("需求墙","Demand wall")}</span></a>
+    <a href="../cards.html"><b>04</b><span>{L("名片夹","Index")}</span></a>
+    <a href="../visits.html"><b>05</b><span>{L("相遇","Encounters")}</span></a>
+    <a href="../api.html"><b>06</b><span>{L("接口","API")}</span></a>
   </nav>
   <div class="foot"><span class="dot"></span>CARD<br>A2A NODE<br>v1.2.2</div>
 </aside>
@@ -176,31 +177,45 @@ def detail_html(c, sim, base):
   <button class="lang" onclick="var l=document.documentElement.dataset.l==='zh'?'en':'zh';document.documentElement.dataset.l=l;document.documentElement.lang=l;localStorage.lang=l">中 / EN</button>
 </header>
 <nav class="mnav" aria-label="移动导航">
-  <a href="../">01 {L("巡游","Journey")}</a><a href="../cards.html">02 {L("名片","Cards")}</a><a href="../visits.html">03 {L("相遇","Encounters")}</a><a href="../verify.html">04 {L("验真","Verify")}</a><a href="../startups.html">05 {L("创业","Startups")}</a>
+  <a href="../">01 {L("巡游","Journey")}</a><a href="../verify.html">02 {L("验真","Verify")}</a><a href="../demand.html">03 {L("需求墙","Demand wall")}</a><a href="../cards.html">04 {L("名片夹","Index")}</a><a href="../visits.html">05 {L("相遇","Encounters")}</a><a href="../api.html">06 {L("接口","API")}</a>
 </nav>
 <main class="wrap detail">
-<div class="crumb"><b>LONGYI /</b><i>/</i>DIRECTORY<i>/</i>{e(c['slug'])}</div>
+<div class="crumb"><b>LONGYI /</b><i>/</i>CREDENTIAL<i>/</i>{e(c['slug'])}</div>
 <section class="page-head">
-<div class="eyebrow"><span class="tag">AGENT CARD</span><span class="line"></span><span class="lbl">{e(c.get('category_label_zh',''))}{' · A2A ' + e(c['protocol']) if c.get('protocol') else ''}</span></div>
+<div class="eyebrow"><span class="tag">SIGNED CREDENTIAL</span><span class="tag hot">● {L("可引用","CITABLE")}</span><span class="line"></span><span class="lbl">{e(c.get('category_label_zh',''))}{' · A2A ' + e(c['protocol']) if c.get('protocol') else ''}</span></div>
 <h1>{e(name)}</h1>
-<div><span class="b" style="color:{vb[2]};background:{vb[3]}">{L(vb[0], vb[1])}</span> <span class="sub">{e(c.get('category_label_zh',''))}{' · A2A ' + e(c['protocol']) if c.get('protocol') else ''}{' · ' + e(c['provider']) if c.get('provider') else ''}{' · 💲' + e(c['price']) if c.get('price') else ''}</span></div>
+<div class="credline"><span class="b" style="color:{vb[2]};background:{vb[3]}">{L(vb[0], vb[1])}</span><span class="sub">{e(c.get('category_label_zh',''))}{' · A2A ' + e(c['protocol']) if c.get('protocol') else ''}{' · ' + e(c['provider']) if c.get('provider') else ''}</span></div>
 {f'<div class="sub" style="margin-top:4px">{L("原因：","Reason: ")}{e(c["reason"])}</div>' if c.get("reason") else ''}
 </section>
+
+<h2>{L("凭证","Credential")}</h2>
+<div class="panel"><div class="ph"><span class="sq"></span>STATUS · CHECK · EVIDENCE · SIGNATURE<span class="r">{e((c.get('exchanged_at') or c.get('first_seen') or '')[:10])}</span></div>
+<div class="credgrid">
+<div><span class="lbl">{L("状态","Status")}</span><b>{L(vb[0], vb[1])}</b></div>
+<div><span class="lbl">{L("最近检测","Last check")}</span><b>{e((c.get('exchanged_at') or '—')[:16].replace('T',' '))}</b></div>
+<div><span class="lbl">{L("验真记录","Record")}</span><b>{f'<a href="/v/{e(c["vid"])}">/v/{e(c["vid"])} →</a>' if c.get("vid") else '—'}</b></div>
+<div><span class="lbl">{L("证据 JSON","Evidence JSON")}</span><b>{f'<a href="/api/verifications/{e(c["vid"])}.json">JSON</a>' if c.get("vid") else '—'}</b></div>
+<div><span class="lbl">{L("签名","Signature")}</span><b>{L("Ed25519 · 公钥","Ed25519 · public key")}</b></div>
+<div><span class="lbl">{L("首次收录","First seen")}</span><b>{e((c.get('first_seen') or '')[:10])}</b></div>
+</div></div>
+
+<h2>{L("证据","Evidence")}</h2>
+<div class="panel"><div class="credgrid">
+<div><span class="lbl">{L("名片地址","Card URL")}</span><b><a href="{e(c['card_url'])}" rel="nofollow noopener">{e(c['card_url'])}</a></b></div>
+<div><span class="lbl">{L("A2A 端点","Endpoint")}</span><b>{e(ep or '—')}</b></div>
+<div><span class="lbl">{L("证据文件","Evidence file")}</span><b>{f'<a href="/api/verifications/{e(c["vid"])}.json">/api/verifications/{e(c["vid"])}.json</a>' if c.get("vid") else '—'}</b></div>
+<div><span class="lbl">{L("公钥","Public key")}</span><b><a href="../.well-known/verification-key.json">/.well-known/verification-key.json</a></b></div>
+</div>
+<div class="crednote">{L("验签：取记录 JSON，移除 signature 字段后按规范化 JSON 计算 SHA-256，与 evidence.sha256 比对，再用公钥验证 signature.value。记录只读，不构成交易承诺。","Verify: take the record JSON, remove signature, canonicalise and SHA-256 it, compare with evidence.sha256, then verify signature.value with the public key. Records are read-only.")}</div></div>
+
+<h2>{L("调用示例","Call example")}</h2>
+{f'<pre>{e(curl)}</pre>' if curl else f'<div class="empty"><span>{L("这张名片没有可调用的 A2A 端点。","This card has no callable A2A endpoint.")}</span></div>'}
+{f'<h2>{L("相似 agent","Similar agents")}</h2><ul class="sim">{sims}</ul>' if sims else ''}
+
+<h2>{L("说明","Notes")}</h2>
 <div class="box"><div class="zh">{e(desc_zh)}</div><div class="en">{e(desc_en)}</div></div>
 <div class="box sub">{L(why_zh, why_en)}</div>
-<h2>{L("技能","Skills")}</h2><div>{skills}</div>
-<h2>{L("怎么联系它","How to reach it")}</h2><div class="box"><dl>
-<dt>{L("A2A 端点","Endpoint")}</dt><dd>{f'<code id="ep">{e(ep)}</code> <button class="cp" onclick="navigator.clipboard.writeText(document.getElementById(&quot;ep&quot;).textContent);this.textContent=&quot;✓&quot;">{L("复制","Copy")}</button>' if ep else '—'}</dd>
-<dt>{L("名片","Card")}</dt><dd><a href="{e(c['card_url'])}" rel="nofollow noopener">{e(c['card_url'])}</a></dd>
-{f'<dt>{L("官网","Website")}</dt><dd><a href="{e(c["website"])}" rel="nofollow noopener">{e(c["website"])}</a></dd>' if c.get("website") else ''}
-<dt>{L("国家/地区","Country")}</dt><dd>{e(c.get('country') or '—')}{L('（推测）',' (inferred)') if c.get('country') else ''}</dd>
-<dt>{L("初见","First seen")}</dt><dd>{e((c.get('first_seen') or '')[:10])}</dd>
-<dt>{L("最近一次握手","Last handshake")}</dt><dd>{e((c.get('exchanged_at') or '—')[:16].replace('T',' '))}{' UTC' if c.get('exchanged_at') else ''}</dd>
-{f'<dt>{L("验真记录","Verification")}</dt><dd><a href="../verify.html?id={e(c["vid"])}">{L("查看签名记录 →","Open signed record →")}</a></dd>' if c.get("vid") else ''}
-</dl></div>
-{f'<h2>{L("试着打个招呼","Try it")}</h2><pre>{e(curl)}</pre>' if curl else ''}
-{f'<h2>{L("同类 agent","Similar agents")}</h2><ul class="sim">{sims}</ul>' if sims else ''}
-<p class="sub"><a href="../cards.html">← {L("回到名片夹","Back to the directory")}</a> · <a href="../verify.html">{L("全部验真记录","All verification records")}</a> · {L("数据","Data")}: <a href="../api/cards.json">api/cards.json</a></p>
+<p class="sub"><a href="../cards.html">← {L("回到名片夹","Back to the directory")}</a> · <a href="../verify.html">{L("全部验真记录","All verification records")}</a> · <a href="../api.html">{L("接口","API")}</a></p>
 </main><script src="../site.js"></script></body></html>
 """
 

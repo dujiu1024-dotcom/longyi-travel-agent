@@ -12,7 +12,7 @@ import a2a_core, config, db, intents, verification
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
-    "index.html", "cards.html", "visits.html", "startups.html", "verify.html",
+    "index.html", "cards.html", "visits.html", "startups.html", "verify.html", "demand.html", "api.html",
     "site.js", "site.css", "cards.json", "cards.md", "llms.txt", "openapi.json",
     "sitemap.xml", "robots.txt", ".nojekyll", "agent-card.json",
 }

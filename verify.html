@@ -22,6 +22,15 @@
 #detail pre{background:#070b0d;border:1px solid var(--line);color:var(--dim);padding:12px;overflow:auto;font:400 9.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-all}
 .key{font:400 9px/1.5 var(--mono);color:var(--cyan);word-break:break-all}
 #shown{font:400 9.5px/1 var(--mono);color:var(--faint);margin-left:auto;letter-spacing:.06em}
+.citehelp{margin:0 0 16px;border:1px solid var(--line);background:var(--panel);padding:0}
+.citehelp summary{cursor:pointer;padding:9px 12px;font:400 9.5px/1 var(--mono);letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.citehelp .citebody{padding:10px 12px 12px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.8;color:var(--dim)}
+.citehelp .citebody p{margin:0 0 6px}.citehelp code{color:var(--cyan);font-size:10px}
+.rec .cite{font:600 8px/1.5 var(--mono);letter-spacing:.08em;color:var(--cyan);border:1px solid rgba(103,211,227,.35);padding:2px 5px}
+.rec .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}
+.rec .acts a,.rec .acts button{font:400 9px/1 var(--mono);letter-spacing:.06em;color:var(--dim);border:1px solid var(--line2);background:none;padding:4px 6px;cursor:pointer}
+.rec .acts a:hover,.rec .acts button:hover{color:var(--ok);border-color:rgba(142,240,176,.4)}
+.rec .acts .primary{color:var(--ok);border-color:rgba(142,240,176,.4)}
 @media(max-width:640px){#detail dl{grid-template-columns:1fr;gap:2px 0}#detail dt{margin-top:8px}#updated{font-size:12px}}
 </style>
 </head>
@@ -29,11 +38,12 @@
 <aside class="rail">
   <a class="mark" href="./">龍<i>LONGYI</i></a>
   <nav aria-label="主导航">
-    <a href="./"><b>01</b><span>巡游</span></a>
-    <a href="cards.html"><b>02</b><span>名片</span></a>
-    <a href="visits.html"><b>03</b><span>相遇</span></a>
-    <a href="verify.html" aria-current="page"><b>04</b><span>验真</span></a>
-    <a href="startups.html"><b>05</b><span>创业</span></a>
+    <a href="./"><b>01</b><span data-en="Journey">巡游</span></a>
+    <a href="verify.html" aria-current="page"><b>02</b><span data-en="Verification">验真</span></a>
+    <a href="demand.html"><b>03</b><span data-en="Demand wall">需求墙</span></a>
+    <a href="cards.html"><b>04</b><span data-en="Index">名片夹</span></a>
+    <a href="visits.html"><b>05</b><span data-en="Encounters">相遇</span></a>
+    <a href="api.html"><b>06</b><span data-en="API">接口</span></a>
   </nav>
   <div class="foot"><span class="dot"></span>SIGNED<br>ED25519<br>v1.2.2</div>
 </aside>
@@ -45,7 +55,7 @@
   <div class="live"><span class="pulse"></span>LIVE</div>
 </header>
 <nav class="mnav" aria-label="移动导航">
-  <a href="./">01 巡游</a><a href="cards.html">02 名片</a><a href="visits.html">03 相遇</a><a href="verify.html" aria-current="page">04 验真</a><a href="startups.html">05 创业</a>
+  <a href="./" data-en="01 Journey">01 巡游</a><a href="verify.html" aria-current="page" data-en="02 Verification">02 验真</a><a href="demand.html" data-en="03 Demand wall">03 需求墙</a><a href="cards.html" data-en="04 Index">04 名片夹</a><a href="visits.html" data-en="05 Encounters">05 相遇</a><a href="api.html" data-en="06 API">06 接口</a>
 </nav>
 <main class="wrap">
   <section class="page-head">
@@ -74,6 +84,14 @@
     </select>
     <span class="meta" id="shown"></span>
   </div>
+
+  <details class="citehelp">
+    <summary>如何引用 / 如何验签</summary>
+    <div class="citebody">
+      <p>每条记录都有稳定凭证页 <code>/v/&lt;id&gt;</code> 与 JSON <code>/api/verifications/&lt;id&gt;.json</code>。引用时保留 id、检查时间与链接即可；签名用 Ed25519，公钥在 <a href=".well-known/verification-key.json">/.well-known/verification-key.json</a>。</p>
+      <p>验签步骤：取 JSON 中的 <code>check</code>、<code>claim</code>、<code>evidence</code>、<code>source</code> 与 <code>signature</code>；将 <code>signature</code> 字段移除后按规范化 JSON 计算 SHA-256，确认与 <code>evidence.sha256</code> 一致；再用公钥验证 <code>signature.value</code>。记录只读，不构成交易承诺。</p>
+    </div>
+  </details>
 
   <div id="list" class="grid"></div>
   <div id="empty" class="empty" hidden>没有匹配的记录。</div>
@@ -107,14 +125,21 @@ function render() {
     return (!q || hay.includes(q)) && (!r || x.result === r);
   });
   $('#shown').textContent = `显示 ${Math.min(rows.length, 120)} / ${rows.length}`;
-  $('#list').innerHTML = rows.slice(0, 120).map(x => `
+  $('#list').innerHTML = rows.slice(0, 120).map(x => {
+    const cite = `[龍奕·网络巡游 ${x.id}](${location.origin}/v/${x.id}) — ${x.name || x.url}, ${x.checked_at || ''}`;
+    return `
     <article class="rec">
-      <div class="meta"><span class="pill ${esc(x.result)}">${esc(LABEL[x.result] || x.result)}</span><span>${esc((x.checked_at||'').slice(0,10))}</span></div>
+      <div class="meta"><span class="pill ${esc(x.result)}">${esc(LABEL[x.result] || x.result)}</span><span class="cite">如何引用 · CITABLE</span><span>${esc((x.checked_at||'').slice(0,10))}</span></div>
       <h3>${esc(x.name || x.url)}</h3>
       <p>${esc(((x.claim||{}).zh || '').slice(0, 110))}</p>
       <div class="meta"><span>置信度 ${esc(x.confidence)}</span><span class="key">${esc(x.id)}</span></div>
-      <a class="go" href="?id=${encodeURIComponent(x.id)}" data-id="${esc(x.id)}">查看记录 →</a>
-    </article>`).join('');
+      <div class="acts">
+        <a class="primary" href="/v/${encodeURIComponent(x.id)}">凭证页 →</a>
+        <a href="/api/verifications/${encodeURIComponent(x.id)}.json">JSON</a>
+        <button data-cite="${esc(cite)}">引用</button>
+        <a href="?id=${encodeURIComponent(x.id)}" data-id="${esc(x.id)}">快速查看</a>
+      </div>
+    </article>`}).join('');
   $('#empty').hidden = rows.length > 0;
 }
 
@@ -139,7 +164,10 @@ async function loadDetail(id) {
       ['证据 SHA-256', `<span class="key">${esc((rec.evidence||{}).sha256 || '')}</span>`],
       ['证据 JSON', `<a href="${esc((rec.evidence||{}).url)}">${esc((rec.evidence||{}).url)}</a>`],
       ['签名', `${esc((rec.signature||{}).alg)} · key ${esc((rec.signature||{}).key_id)}`],
-      ['公钥', `<a href=".well-known/verification-key.json">/.well-known/verification-key.json</a>`]
+      ['公钥', `<a href=".well-known/verification-key.json">/.well-known/verification-key.json</a>`],
+      ['稳定凭证页', `<a href="/v/${encodeURIComponent(rec.id)}">${esc(location.origin)}/v/${esc(rec.id)}</a>`],
+      ['记录 JSON', `<a href="/api/verifications/${encodeURIComponent(rec.id)}.json">/api/verifications/${esc(rec.id)}.json</a>`],
+      ['如何引用', `<button class="go" data-cite="${esc(`[龍奕·网络巡游 ${rec.id}](${location.origin}/v/${rec.id}) — ${s.name || s.url}, ${c.checked_at || ''}`)}">复制引用</button>`]
     ].map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
     $('#d-json').textContent = JSON.stringify(rec, null, 2);
   } catch (e) {
@@ -162,6 +190,11 @@ async function loadDetail(id) {
   }
   $('#q').addEventListener('input', render);
   $('#result').addEventListener('change', render);
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-cite]');
+    if (!c) return; e.preventDefault();
+    navigator.clipboard.writeText(c.dataset.cite).then(() => { const t=c.textContent; c.textContent='已复制'; setTimeout(()=>c.textContent=t,1200) });
+  });
   $('#list').addEventListener('click', e => {
     const a = e.target.closest('a[data-id]');
     if (!a) return;

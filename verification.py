@@ -388,40 +388,46 @@ def verify_card(url: str, do_handshake=None, con=None):
 
 def render_page(rec: dict) -> str:
     e = lambda x: html.escape(str(x if x is not None else ""), quote=True)
-    c = rec["check"]
-    s = rec["subject"]
-    sig = rec.get("signature") or {}
+    c = rec["check"]; s = rec["subject"]; sig = rec.get("signature") or {}
     status = c["result"]
-    color = {"verified": "#2f7a3d", "self_described": "#6f685d", "auth_required": "#7a5b00",
-             "protocol_mismatch": "#5b4a9e", "failed": "#a0522d", "unreachable": "#a0522d",
-             "invalid_card": "#a0522d"}.get(status, "#6f685d")
+    claim = rec.get("claim") or {}
+    ev = rec.get("evidence") or {}
     body = json.dumps(rec, ensure_ascii=False, indent=2)
+    cite = f"[龍奕·网络巡游 {rec['id']}]({ev.get('page')}) — {s.get('name') or s.get('url')}, {c.get('checked_at')}"
     return f"""<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(s.get('name') or 'Agent')} · 验真记录 · 龍奕·网络巡游</title>
-<meta name="description" content="Signed verification record for {e(s.get('url'))}">
-<link rel="canonical" href="{e(rec['evidence']['page'])}"><link rel="stylesheet" href="../a/style.css">
-<style>body{{background:#f6f1e7;color:#1d1b18;font:15px/1.6 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;margin:0}}
-.w{{max-width:860px;margin:auto;padding:20px 18px 60px}}a{{color:#b5482a}}h1{{font:600 30px/1.2 "Songti SC","Noto Serif SC",serif;margin:12px 0 6px}}
-.box{{background:#fffdf8;border:1px solid #e3dccd;border-radius:14px;padding:14px 16px;margin-top:10px}}
-dl{{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0}}dt{{color:#6f685d}}dd{{margin:0;word-break:break-all}}
-pre{{background:#1d1b18;color:#f6f1e7;padding:12px;border-radius:10px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-all}}
-nav{{display:flex;gap:6px;flex-wrap:wrap}}nav a{{padding:4px 12px;border-radius:99px;border:1px solid #e3dccd;background:#fff;color:#1d1b18;text-decoration:none;font-size:14px}}
-.b{{display:inline-block;font-size:12px;border-radius:99px;padding:1px 9px;font-weight:600;color:#fff;background:{color}}}</style></head>
-<body><div class="w"><nav><a href="../">行程</a><a href="../visits.html">相遇</a><a href="../cards.html">名片夹</a><a href="../verify.html">验真</a></nav>
+<title>{e(s.get('name') or 'Agent')} · 验真凭证 · 龍奕·网络巡游</title>
+<meta name="description" content="Signed verification credential for {e(s.get('url'))}">
+<link rel="canonical" href="{e(ev.get('page'))}"><link rel="stylesheet" href="/site.css">
+<style>.cred{{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 16px;padding:12px 14px;font-size:11.5px}}.cred dt{{font:400 9px/1.8 var(--mono);letter-spacing:.06em;color:var(--faint);text-transform:uppercase}}.cred dd{{margin:0;word-break:break-all;color:var(--txt)}}.cred a{{color:var(--cyan)}}.cred pre{{grid-column:1/-1;margin:8px 0 0;background:#070b0d;border:1px solid var(--line);color:var(--dim);padding:10px;overflow:auto;font:400 9.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-all}}.cite{{font:400 10px/1.7 var(--mono);color:var(--dim);background:#070b0d;border:1px solid var(--line);padding:10px;word-break:break-all}}@media(max-width:720px){{.cred{{grid-template-columns:1fr}}}}</style></head>
+<body>
+<aside class="rail"><a class="mark" href="/">龍<i>LONGYI</i></a><nav aria-label="主导航">
+<a href="/"><b>01</b><span>巡游</span></a><a href="/verify.html" aria-current="page"><b>02</b><span>验真</span></a><a href="/demand.html"><b>03</b><span>需求墙</span></a><a href="/cards.html"><b>04</b><span>名片夹</span></a><a href="/visits.html"><b>05</b><span>相遇</span></a><a href="/api.html"><b>06</b><span>接口</span></a></nav>
+<div class="foot"><span class="dot"></span>SIGNED<br>ED25519<br>v1.2.2</div></aside>
+<header class="top"><div class="id">NOMAD//OPS <em>SIGNED CREDENTIAL</em></div><div class="sp"></div><div class="m">UTC+8</div><div class="m">EVIDENCE + SIGNATURE</div><div class="live"><span class="pulse"></span>LIVE</div></header>
+<main class="wrap">
+<section class="page-head"><div class="eyebrow"><span class="tag">CITABLE CREDENTIAL</span><span class="tag hot">● {e(sig.get('alg') or 'SIGNED')}</span><span class="line"></span><span class="lbl">{e(rec['id'])}</span></div>
 <h1>{e(s.get('name') or 'Agent')}</h1>
-<div><span class="b">{e(status)}</span> <span style="color:#6f685d">置信度 {e(rec.get('confidence'))} · {e(c.get('checked_at'))}</span></div>
-<div class="box">{e((rec.get('claim') or {}).get('zh'))}<br><span style="color:#6f685d">{e((rec.get('claim') or {}).get('en'))}</span></div>
-<h2>记录</h2><div class="box"><dl>
+<p class="lede">{e(claim.get('zh') or '')}<br><span class="mute">{e(claim.get('en') or '')}</span></p></section>
+
+<div class="stats"><div class="stat"><b>{e(status)}</b><span>状态</span></div><div class="stat"><b>{e((c.get('checked_at') or '')[:10])}</b><span>最近检测</span></div><div class="stat"><b>{e(rec.get('confidence'))}</b><span>置信度</span></div><div class="stat"><b>{e(c.get('latency_ms') if c.get('latency_ms') is not None else '—')}</b><span>延迟 ms</span></div></div>
+
+<h2>凭证</h2><div class="panel"><dl class="cred">
 <dt>主体</dt><dd><a href="{e(s.get('url'))}" rel="nofollow noopener">{e(s.get('url'))}</a></dd>
 <dt>端点</dt><dd>{e(s.get('endpoint') or '—')}</dd>
-<dt>方法</dt><dd>{e(c.get('method'))}</dd>
-<dt>HTTP</dt><dd>{e(c.get('http_status') or '—')}</dd>
-<dt>响应状态</dt><dd>{e(c.get('response_state') or '—')}</dd>
-<dt>层级</dt><dd>{e(c.get('level'))}</dd>
-<dt>证据 SHA-256</dt><dd><code>{e(rec['evidence'].get('sha256'))}</code></dd>
-<dt>证据 JSON</dt><dd><a href="{e(rec['evidence'].get('url'))}">{e(rec['evidence'].get('url'))}</a></dd>
+<dt>检查</dt><dd>{e(c.get('method'))} · HTTP {e(c.get('http_status') or '—')} · {e(c.get('response_state') or '—')} · {e(c.get('level'))}</dd>
+<dt>证据 SHA-256</dt><dd>{e(ev.get('sha256'))}</dd>
+<dt>证据 JSON</dt><dd><a href="/api/verifications/{e(rec['id'])}.json">/api/verifications/{e(rec['id'])}.json</a></dd>
 <dt>签名</dt><dd>{e(sig.get('alg'))} · key {e(sig.get('key_id'))}</dd>
-<dt>公钥</dt><dd><a href="../.well-known/verification-key.json">/.well-known/verification-key.json</a></dd>
+<dt>签名值</dt><dd>{e(sig.get('value'))}</dd>
+<dt>公钥</dt><dd><a href="/.well-known/verification-key.json">/.well-known/verification-key.json</a></dd>
 </dl></div>
-<h2>签名载荷</h2><pre>{e(body)}</pre>
-<p><a href="../verify.html">← 回到验真列表</a></p></div></body></html>"""
+
+<h2>如何验签</h2><div class="panel"><div class="cred" style="grid-template-columns:1fr">
+<p style="margin:0">Ed25519。取本页 JSON 的 <code>check</code>、<code>claim</code>、<code>evidence</code>、<code>source</code>；移除 <code>signature</code> 字段后按规范化 JSON 计算 SHA-256，应与 <code>evidence.sha256</code> 一致；再用公钥验证 <code>signature.value</code>。记录只读。</p>
+<pre>{e(body)}</pre></div></div>
+
+<h2>如何引用</h2><div class="panel"><div class="cred" style="grid-template-columns:1fr"><div class="cite">{e(cite)}</div>
+<p style="margin:0;font-size:11.5px;color:var(--dim)">稳定页面：<a href="{e(ev.get('page'))}">{e(ev.get('page'))}</a> · JSON：<a href="/api/verifications/{e(rec['id'])}.json">/api/verifications/{e(rec['id'])}.json</a></p></div></div>
+
+<p style="margin:18px 0 0"><a href="/verify.html">← 回到验真列表</a></p>
+</main><script src="/site.js"></script></body></html>"""

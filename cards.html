@@ -31,10 +31,11 @@
   <a class="mark" href="./">龍<i>LONGYI</i></a>
   <nav aria-label="主导航">
     <a href="./"><b>01</b><span data-en="Journey">巡游</span></a>
-    <a href="cards.html" aria-current="page"><b>02</b><span data-en="Cards">名片</span></a>
-    <a href="visits.html"><b>03</b><span data-en="Encounters">相遇</span></a>
-    <a href="verify.html"><b>04</b><span data-en="Verify">验真</span></a>
-    <a href="startups.html"><b>05</b><span data-en="Startups">创业</span></a>
+    <a href="verify.html"><b>02</b><span data-en="Verification">验真</span></a>
+    <a href="demand.html"><b>03</b><span data-en="Demand wall">需求墙</span></a>
+    <a href="cards.html" aria-current="page"><b>04</b><span data-en="Index">名片夹</span></a>
+    <a href="visits.html"><b>05</b><span data-en="Encounters">相遇</span></a>
+    <a href="api.html"><b>06</b><span data-en="API">接口</span></a>
   </nav>
   <div class="foot"><span class="dot"></span>LIVE<br>1,632 NODES<br>v1.2.2</div>
 </aside>
@@ -47,15 +48,14 @@
   <button id="lang" class="lang">中 / EN</button>
 </header>
 <nav class="mnav" aria-label="移动导航">
-  <a href="./" data-en="01 Journey">01 巡游</a><a href="cards.html" aria-current="page" data-en="02 Cards">02 名片</a><a href="visits.html" data-en="03 Encounters">03 相遇</a><a href="verify.html" data-en="04 Verify">04 验真</a><a href="startups.html" data-en="05 Startups">05 创业</a>
+  <a href="./" data-en="01 Journey">01 巡游</a><a href="verify.html" data-en="02 Verification">02 验真</a><a href="demand.html" data-en="03 Demand wall">03 需求墙</a><a href="cards.html" aria-current="page" data-en="04 Index">04 名片夹</a><a href="visits.html" data-en="05 Encounters">05 相遇</a><a href="api.html" data-en="06 API">06 接口</a>
 </nav>
 <main class="wrap">
 <section class="page-head"><div class="eyebrow"><span class="tag">DIRECTORY</span><span class="line"></span><span class="lbl">1,632 CARDS · 597 VERIFIED</span></div>
 <h1 data-en="Card directory">名片夹</h1><p class="lede" data-en="Every Agent Card the roamer brought back. “Verified” means it actually answered an A2A hello; the rest only describe themselves.">漫游途中带回的每一张 Agent Card。“实测可用”表示它真的回应了 A2A 握手，其余只是自我介绍。</p></section>
 <div class="st" id="st"><i class="dot"></i><b data-en="On the road">在路上</b><span class="mute">&nbsp;· …</span></div>
-<div class="stats"><div class="stat"><b id="n">–</b><span data-en="cards">张名片</span></div><div class="stat"><b id="x">–</b><span data-en="verified">实测可用</span></div><div class="stat"><b id="k">–</b><span data-en="categories">个类别</span></div><div class="stat"><b id="u">–</b><span data-en="updated">最近更新</span></div></div>
-<div class="bar"><input id="q" placeholder="搜索名字、描述、技能、域名…" data-ph-en="Search name, description, skills, domain…" aria-label="search"><button class="tg" id="ok" data-en="✓ Verified only">✓ 只看实测可用</button><select id="f" aria-label="status"></select></div>
-<div class="cats" id="cats"></div>
+<div class="stats"><div class="stat"><b id="n">–</b><span data-en="cards">张名片</span></div><div class="stat"><b id="x">–</b><span data-en="verified">实测可用</span></div><div class="stat"><b id="k">–</b><span data-en="with price">有价格</span></div><div class="stat"><b id="u">–</b><span data-en="updated">最近更新</span></div></div>
+<div class="bar"><input id="q" placeholder="搜索名字、描述、技能、域名…" data-ph-en="Search name, description, skills, domain…" aria-label="search"><button class="tg" id="ok" data-en="✓ Verified only">✓ 实测可用</button><button class="tg" id="pr" data-en="¥ With price">¥ 有价格</button><select id="fp" aria-label="protocol"></select><select id="fc" aria-label="country"></select><button class="tg on" id="rec" data-en="Recently checked ↓">最近检测 ↓</button></div>
 <div id="g"><section class="sec"><div class="grid">
 <div class="c"><div class="sk" style="width:55%;height:15px"></div><div class="sk" style="width:35%"></div><div class="sk"></div><div class="sk" style="width:80%"></div></div><div class="c"><div class="sk" style="width:45%;height:15px"></div><div class="sk" style="width:30%"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div><div class="c"><div class="sk" style="width:60%;height:15px"></div><div class="sk" style="width:35%"></div><div class="sk"></div><div class="sk" style="width:75%"></div></div>
 <div class="c"><div class="sk" style="width:50%;height:15px"></div><div class="sk" style="width:30%"></div><div class="sk"></div><div class="sk" style="width:65%"></div></div><div class="c"><div class="sk" style="width:55%;height:15px"></div><div class="sk" style="width:40%"></div><div class="sk"></div><div class="sk" style="width:80%"></div></div><div class="c"><div class="sk" style="width:45%;height:15px"></div><div class="sk" style="width:35%"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div>
@@ -71,14 +71,19 @@
 const ORDER=["travel","social","jobs","directory","payments","finance","trust","dev","data","news","ai","business","tools","health","fun","personal","other"];
 const VR={ok:0,auth:1,proto:2,self:3,down:4},PER=24;
 const P=new URLSearchParams(location.search);
-let all=[],CL={},cat=P.get("c")||P.get("cat")||"",upd=null,page=1,onlyOk=P.get("ok")==="1",LASTUPD="",SEEN=null,FRESH=new Set();
+let all=[],CL={},upd=null,page=1,onlyOk=P.get("ok")==="1",onlyPrice=P.get("price")==="1",fp=P.get("protocol")||"",fc=P.get("country")||"",recent=P.get("recent")!=="0",LASTUPD="",SEEN=null,FRESH=new Set();
 $("q").value=P.get("q")||"";
 const cl=k=>(CL[k]||{zh:k,en:k})[lang];
 const flag=cc=>cc.toUpperCase().replace(/./g,ch=>String.fromCodePoint(127397+ch.charCodeAt(0)));
-const SL={"":["全部状态","All states"],ok:VB.ok,self:VB.self,down:VB.down,auth:VB.auth,proto:VB.proto};
-function chrome(){$("f").innerHTML=Object.entries(SL).map(([k,v])=>`<option value="${k}">${zh()?v[0]:v[1]}</option>`).join("");$("f").value=window._f||"";$("ok").className="tg"+(onlyOk?" on":"");
+function chrome(){
+ const ps=[...new Set(all.map(c=>c.protocol).filter(Boolean))].sort();
+ $("fp").innerHTML=`<option value="">${zh()?"全部协议":"All protocols"}</option>`+ps.map(p=>`<option value="${esc(p)}"${fp===p?" selected":""}>A2A ${esc(p)} (${all.filter(c=>c.protocol===p).length})</option>`).join("");
+ const cs=[...new Set(all.map(c=>c.country).filter(Boolean))].sort((a,b)=>all.filter(c=>c.country===b).length-all.filter(c=>c.country===a).length);
+ $("fc").innerHTML=`<option value="">${zh()?"全部国家":"All countries"}</option>`+cs.map(c=>`<option value="${esc(c)}"${fc===c?" selected":""}>${flag(c)} ${esc(c)} (${all.filter(x=>x.country===c).length})</option>`).join("");
+ $("ok").className="tg"+(onlyOk?" on":"");$("pr").className="tg"+(onlyPrice?" on":"");$("rec").className="tg"+(recent?" on":"");
+ $("ok").textContent=zh()?"✓ 实测可用":"✓ Verified";$("pr").textContent=zh()?"¥ 有价格":"¥ With price";$("rec").textContent=zh()?(recent?"最近检测 ↓":"按名称 ↑"):(recent?"Recently checked ↓":"Name ↑");
  $("u").textContent=upd?new Date(upd).toLocaleString(zh()?"zh-CN":"en-US",{hour12:false,month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"–";}
-function counts(){countTo($("n"),all.length);countTo($("x"),all.filter(c=>c.verify==="ok").length);countTo($("k"),new Set(all.map(c=>c.category||"other")).size)}
+function counts(){countTo($("n"),all.length);countTo($("x"),all.filter(c=>c.verify==="ok").length);countTo($("k"),all.filter(c=>c.price).length)}
 function card(c){const nm=zh()&&c.name_zh?c.name_zh:c.name,ds=zh()?(c.description_zh||c.description):c.description,href=c.slug?`a/${esc(c.slug)}.html`:esc(c.card_url);
  const chk=c.exchanged_at?(zh()?`测于 ${md(c.exchanged_at)}`:`checked ${md(c.exchanged_at)}`):(zh()?"尚未握手":"not tested yet");
  const why=c.verify!=="ok"&&c.reason?` · ${esc(c.reason)}`:"";
@@ -88,19 +93,16 @@ function card(c){const nm=zh()&&c.name_zh?c.name_zh:c.name,ds=zh()?(c.descriptio
  ${c.endpoint?`<div class="ep"><code title="${esc(c.endpoint)}">${esc(c.endpoint)}</code><button data-cp="${esc(c.endpoint)}">${zh()?"复制":"Copy"}</button></div>`:""}
  <div class="m"><span title="${esc(c.reason||"")}">${chk}${why}</span><span>${c.vid?`<a href="verify.html?id=${encodeURIComponent(c.vid)}">${zh()?"验真":"Verify"}</a> · `:""}<a href="${href}">${zh()?"详情 →":"Details →"}</a></span></div></article>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(!b)return;navigator.clipboard.writeText(b.dataset.cp).then(()=>{b.textContent=zh()?"已复制":"Copied";setTimeout(()=>b.textContent=zh()?"复制":"Copy",1200)})});
-function render(){if(!SEEN)return;const q=$("q").value.trim().toLowerCase(),f=onlyOk?"ok":$("f").value;
- const list=all.filter(c=>(!f||c.verify===f)&&(!q||(c._s||(c._s=[c.name,c.name_zh,c.description,c.description_zh,c.provider,c.endpoint,c.card_url,(c.skills||[]).join(" ")].join(" ").toLowerCase())).includes(q)));
- const cnt={};list.forEach(c=>cnt[c.category||"other"]=(cnt[c.category||"other"]||0)+1);
- $("cats").innerHTML=`<button class="${cat?"":"on"}" data-c="">${zh()?"全部":"All"} ${list.length}</button>`+ORDER.filter(k=>cnt[k]).map(k=>`<button class="${cat===k?"on":""}" data-c="${k}">${esc(cl(k))} ${cnt[k]}</button>`).join("");
- const shown=list.filter(c=>!cat||(c.category||"other")===cat).sort((a,b)=>ORDER.indexOf(a.category||"other")-ORDER.indexOf(b.category||"other")||(b.fresh?1:0)-(a.fresh?1:0)||VR[a.verify]-VR[b.verify]||(b.first_seen||"").localeCompare(a.first_seen||""));
+function render(){if(!SEEN)return;const q=$("q").value.trim().toLowerCase();
+ const list=all.filter(c=>(!onlyOk||c.verify==="ok")&&(!onlyPrice||c.price)&&(!fp||c.protocol===fp)&&(!fc||c.country===fc)&&(!q||(c._s||(c._s=[c.name,c.name_zh,c.description,c.description_zh,c.provider,c.endpoint,c.card_url,(c.skills||[]).join(" ")].join(" ").toLowerCase())).includes(q)));
+ const shown=list.sort((a,b)=>recent?((b.exchanged_at||b.first_seen||"").localeCompare(a.exchanged_at||a.first_seen||"")):String(a.name||"").localeCompare(String(b.name||"")));
  const tp=Math.max(1,Math.ceil(shown.length/PER));if(page>tp)page=tp;const items=shown.slice((page-1)*PER,page*PER);
- $("g").innerHTML=items.length?ORDER.filter(k=>items.some(c=>(c.category||"other")===k)).map(k=>`<section class="sec"><h2>${esc(cl(k))} · ${cnt[k]}</h2><div class="grid">${items.filter(c=>(c.category||"other")===k).map(card).join("")}</div></section>`).join("")
-  :`<div class="empty"><b>${zh()?"没有符合条件的名片":"No cards match"}</b><span>${zh()?"换个关键词，或清除类别与状态筛选。":"Try another keyword, or clear the category and status filters."}</span></div>`;
+ $("g").innerHTML=items.length?`<div class="grid">${items.map(card).join("")}</div>`
+  :`<div class="empty"><b>${zh()?"没有符合条件的名片":"No cards match"}</b><span>${zh()?"换个关键词，或清除实测/价格/协议/国家筛选。":"Try another keyword, or clear the status / price / protocol / country filters."}</span></div>`;
  const pg=(zh()?"共 {n} 张 · 第 {p}/{t} 页":"{n} cards · page {p}/{t}").replace("{n}",shown.length).replace("{p}",page).replace("{t}",tp);
  let btn=[];const s=Math.max(1,page-2),e=Math.min(tp,s+4);for(let i=s;i<=e;i++)btn.push(`<button class="${i===page?"on":""}" data-p="${i}">${i}</button>`);
  $("pg").innerHTML=tp<2?`<span class="mute">${pg}</span>`:`<button data-p="${page-1}" ${page<=1?"disabled":""}>‹</button>${s>1?`<button data-p="1">1</button>…`:""}${btn.join("")}${e<tp?`…<button data-p="${tp}">${tp}</button>`:""}<button data-p="${page+1}" ${page>=tp?"disabled":""}>›</button><span class="mute" style="margin-left:8px">${pg}</span>`}
-$("cats").onclick=e=>{const b=e.target.closest("button[data-c]");if(b){cat=b.dataset.c;page=1;render()}};
-$("pg").onclick=e=>{const b=e.target.closest("button[data-p]");if(b&&!b.disabled){page=+b.dataset.p;render();scrollTo({top:$("cats").offsetTop-10,behavior:"smooth"})}};
+$("pg").onclick=e=>{const b=e.target.closest("button[data-p]");if(b&&!b.disabled){page=+b.dataset.p;render();scrollTo({top:$("q").offsetTop-10,behavior:"smooth"})}};
 function toast(t){const el=$("toast");el.textContent=t;el.style.opacity=1;clearTimeout(el._h);el._h=setTimeout(()=>el.style.opacity=0,5000)}
 function showErr(e){if(SEEN)return;$("g").innerHTML=`<div class="err">${zh()?"名片没加载出来":"Couldn't load the cards"} (${esc(e)})<button onclick="loadCards(true)">${zh()?"重试":"Retry"}</button></div>`}
 function loadCards(force){return fetch("api/grid.json",{cache:force?"reload":"no-cache"}).then(r=>{if(!r.ok)throw "HTTP "+r.status;return r.json()}).then(d=>{if(d.updated===LASTUPD)return;LASTUPD=d.updated;
@@ -116,8 +118,12 @@ function onLive(ev){let added=0,changed=false;const have=new Map(all.map(c=>[c.c
   if(e.type==="hello"&&have.has(e.card_url)){const c=have.get(e.card_url);c.exchange=e.result;c.verify=vkey(e.result);c.exchanged_at=new Date(e.t).toISOString();if(e.result==="sent")c.reason="";changed=true}}
  if(SEEN&&(added||changed)){counts();const y=scrollY;render();scrollTo(0,y)}
  if(SEEN&&added)toast(zh()?`刚带回 ${added} 张新名片`:`${added} new cards just arrived`);statusLine($("st"),SEEN?all.length:0,upd?Date.parse(upd):0)}
-let qt;$("q").oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{page=1;render()},120)};$("f").onchange=()=>{window._f=$("f").value;onlyOk=false;chrome();page=1;render()};
-$("ok").onclick=()=>{onlyOk=!onlyOk;if(onlyOk){window._f="";}chrome();page=1;render()};
+let qt;$("q").oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{page=1;render()},120)};
+$("ok").onclick=()=>{onlyOk=!onlyOk;chrome();page=1;render()};
+$("pr").onclick=()=>{onlyPrice=!onlyPrice;chrome();page=1;render()};
+$("rec").onclick=()=>{recent=!recent;chrome();page=1;render()};
+$("fp").onchange=()=>{fp=$("fp").value;page=1;render()};
+$("fc").onchange=()=>{fc=$("fc").value;page=1;render()};
 initLang(()=>{chrome();render();statusLine($("st"),SEEN?all.length:0,upd?Date.parse(upd):0)});chrome();
 loadCards();setInterval(check,60000);
 LIVE.cursor=Date.now()-10*60*1000;setTimeout(()=>livePoll(onLive),800);setInterval(()=>livePoll(onLive),3000);
