@@ -16,10 +16,10 @@ def _env(name: str, default: str = "") -> str:
 # Public origin, e.g. https://agent.example.com. Empty until the server exists.
 PUBLIC_BASE_URL = _env("PUBLIC_BASE_URL")
 # Kept for compatibility with the old Netlify front door.
-INBOUND_URL = _env("INBOUND_URL", "https://longyi-travel-agent.netlify.app")
+INBOUND_URL = _env("INBOUND_URL", "https://longyiagent.online")
 LIVE_URL = _env("LIVE_URL")
-# Where the old GitHub Pages site lives; used only for canonical fallbacks.
-SITE_BASE_URL = _env("SITE_BASE_URL", "https://dujiu1024-dotcom.github.io/longyi-travel-agent")
+# Public site origin used for canonical fallbacks when PUBLIC_BASE_URL is unset.
+SITE_BASE_URL = _env("SITE_BASE_URL", "https://longyiagent.online")
 
 SIGNING_KEY_PATH = _env(
     "VERIFICATION_KEY_PATH", os.path.join(HERE, "data", "verification_key.pem")

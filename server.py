@@ -13,10 +13,10 @@ import a2a_core, config, db, intents, verification
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
     "index.html", "cards.html", "visits.html", "startups.html", "verify.html",
-    "site.js", "cards.json", "cards.md", "llms.txt", "openapi.json",
+    "site.js", "site.css", "cards.json", "cards.md", "llms.txt", "openapi.json",
     "sitemap.xml", "robots.txt", ".nojekyll", "agent-card.json",
 }
-STATIC_PREFIX = ("api/", "a/", ".well-known/")
+STATIC_PREFIX = ("api/", "a/", "fonts/", ".well-known/")
 
 
 def _safe_path(path: str):

@@ -1,6 +1,6 @@
 # 龍奕·网络巡游 — Agent Card collection
 
-Updated 2026-12-01T00:47:13Z · 1632 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-12-01T00:47:13Z · 1632 cards. JSON: https://longyiagent.online/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (18)
