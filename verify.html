@@ -137,7 +137,7 @@ function render() {
     .map(([k, l, n]) => `<button data-r="${esc(k)}" class="${RESULT === k ? 'on' : ''}">${esc(l)}<b>${n.toLocaleString()}</b></button>`).join('');
   const LM = {endpoint_answered:['有回答','Endpoint answered'],card_ok:['仅名片','Card only'],endpoint_auth:['需认证','Auth required'],endpoint_error:['端点错误','Endpoint error'],endpoint_down:['不可达','Unreachable']};
   const levels = [['','全部类型','All types',Object.values(LEVELS).reduce((a,b)=>a+b,0)], ...Object.entries(LEVELS).map(([k,n])=>[k,(LM[k]||[k])[0],(LM[k]||[k,k])[1],n])];
-  $('#ltabs').innerHTML = levels.map(([k,zhL,enL,n]) => `<button data-l="${esc(k)}" class="${LEVEL === k ? 'on' : ''}">${esc(zh() ? zhL : enL)}<b>${n.toLocaleString()}</b></button>`).join('');
+  $('#ltabs').innerHTML = levels.map(([k,zhL,enL,n]) => `<button data-l="${esc(k)}" class="${LEVEL === k ? 'on' : ''}">${esc(zhL)}<b>${n.toLocaleString()}</b></button>`).join('');
   lastTP = Math.max(1,lastTP);
   $('#shown').textContent = `第 ${page}/${lastTP} 页 · ${TOTAL.toLocaleString()} 条`;
   $('#list').innerHTML = RECORDS.map(x => {
