@@ -14,20 +14,19 @@ longyiagent.online {
 	file_server
 }
 
-# Atlas 公网入口：反代国内 Atlas 站点 152.136.139.147:9443
-# 该块由 deploy.sh 从仓库安装，重建服务器时不会丢失。
+www.longyiagent.online {
+	redir https://longyiagent.online{uri} permanent
+}
+
 atlas.longyiagent.online {
+	encode zstd gzip
+
 	handle /BingSiteAuth.xml {
 		header Content-Type "text/xml; charset=utf-8"
 		respond `<?xml version="1.0" encoding="UTF-8"?><users><user>07C7E67A3DB76642F8A1A4F2F87221CC</user></users>` 200
 	}
-	encode zstd gzip
-	reverse_proxy http://152.136.139.147:9443 {
+
+	reverse_proxy http://10.88.88.1:9443 {
 		header_up Host {host}
 	}
-}
-
-# www 跳转
-www.longyiagent.online {
-	redir https://longyiagent.online{uri} permanent
 }
