@@ -13,7 +13,7 @@ WORKER_SERVICE=longyi-travel-agent-worker
 
 WEB_FILES=(
   index.html cards.html visits.html verify.html startups.html demand.html api.html stats.html
-  site.css site.js openapi.json robots.txt llms.txt METHOD.md for-ai.md agent-card.json
+  site.css site.js worldmap.css worldmap.js openapi.json robots.txt llms.txt METHOD.md for-ai.md agent-card.json
   .well-known/agent-card.json
 )
 

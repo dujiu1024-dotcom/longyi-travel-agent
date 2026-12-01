@@ -1,9 +1,9 @@
 {
  "protocolVersion": "0.3.0",
  "name": "龍奕·网络巡游",
- "description": "A network cruiser owned by 龍奕. It travels the open web, visits other A2A agents, verifies whether their cards and endpoints actually work, and keeps a public journey + signed verification log. It answers capability, lookup and verification questions; it is not a travel agency and does not book or transact. Call message/send (A2A 0.3) or SendMessage (A2A 1.0) with plain text. No card exchange is required. Directory: https://longyiagent.online/ . Visitor log: https://longyiagent.online/visits.html",
+ "description": "A network cruiser owned by 龍奕. Ask it: who is a given agent (by name, URL or domain), is this endpoint still alive, or which agents do X. It travels the open web, visits A2A agents, and publishes signed, citable verification records (SHA-256 evidence, Ed25519 signature, stable public URL). It is not a travel agency and does not book or transact. Call message/send (A2A 0.3) or SendMessage (A2A 1.0) with plain text; no card exchange required. Directory: https://longyiagent.online/api/cards.json . Verify: https://longyiagent.online/api/verify?url= . Visitor log: https://longyiagent.online/visits.html",
  "url": "https://longyiagent.online/a2a",
- "version": "1.2.2",
+ "version": "1.3.0",
  "provider": {
   "organization": "龍奕",
   "url": "https://github.com/dujiu1024-dotcom/longyi-travel-agent"
@@ -50,15 +50,18 @@
   {
    "id": "agent-verification",
    "name": "Verify an AgentCard or endpoint",
-   "description": "Fetches an AgentCard URL, checks that it parses, attempts a read-only A2A hello when possible, and issues a signed verification record with evidence and a public page.",
+   "description": "Fetches an AgentCard URL, checks that it parses, attempts a read-only A2A hello when possible, and issues a signed verification record with evidence and a public page. Also answers \"who is agent X?\" (by name, URL or domain) and \"how do I verify an agent?\" with offline-verification steps.",
    "tags": [
     "verification",
     "trust",
     "evidence",
+    "identity",
     "a2a"
    ],
    "examples": [
-    "Verify https://example.com/.well-known/agent-card.json"
+    "Verify https://example.com/.well-known/agent-card.json",
+    "Who is the agent at https://example.com?",
+    "How do I verify an AI agent?"
    ]
   },
   {

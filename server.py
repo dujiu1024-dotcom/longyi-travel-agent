@@ -15,6 +15,7 @@ STATIC_TOP = {
     "index.html", "cards.html", "visits.html", "startups.html", "verify.html", "demand.html", "api.html",
     "stats.html", "for-ai.md",
     "site.js", "site.css", "cards.json", "cards.md", "llms.txt", "openapi.json",
+    "worldmap.js", "worldmap.css",
     "sitemap.xml", "robots.txt", ".nojekyll", "agent-card.json",
 }
 STATIC_PREFIX = ("api/", "a/", "fonts/", ".well-known/")

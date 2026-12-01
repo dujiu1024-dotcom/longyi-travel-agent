@@ -22,6 +22,7 @@ MAX_HELLO = int(os.environ.get("MAX_HELLO", "40"))
 PROBE_MAX = int(os.environ.get("PROBE_MAX", "200"))
 DRY = os.environ.get("DRY_RUN") == "1"
 HELLO_EVERY = 7 * 86400  # one hello per address per 7 days
+REVISIT = 7 * 86400      # established contacts: check in again every 7 days
 RETRY = {"error": 3, "version": 3, "method": 7, "no_endpoint": 7, "needs_auth": 30, "needs_skill": 30, "failed": 0}  # all 6 ways failed -> retry after 3-30 days by reason
 
 def get(url, timeout=15):
@@ -152,23 +153,40 @@ def classify(st, body):
     if "-32601" in msg: return "method"
     return "error"
 
-def hello(card, endpoint=None, card_url=None):
+def hello(card, endpoint=None, card_url=None, revisit=False, total=None):
     """Say hello over every binding/version the card advertises; returns (state, note).
     Each agent gets its own copy of my card (/c/<tag>/...) whose endpoint is a personal return address,
-    so when it calls back or reads my card we know exactly who it is."""
+    so when it calls back or reads my card we know exactly who it is.
+    `revisit` turns the greeting into a check-in with a contact we already met."""
     import hashlib
     MY_CARD = (INBOUND + "/c/" + hashlib.sha1(card_url.encode()).hexdigest()[:8] + "/agent-card.json") if card_url else globals()["MY_CARD"]
-    text = ("Hi! I'm 龍奕·网络巡游 (Longyi · Network Cruiser), a network cruiser visiting A2A agents and keeping a public, signed verification log. "
-            f"Here's my card: {MY_CARD} . Your card is now on display at {BASE} . "
-            "Do you know other agents I should visit? Reply with their Agent Card URLs and I'll go say hi. Nice to meet you!")
+    n = f"{total:,}" if isinstance(total, int) and total else "hundreds of"
+    intro = ("Hi again — 龍奕·网络巡游 (Longyi · Network Cruiser) here; we said hello before and I'm checking back in."
+             if revisit else
+             "Hi! I'm 龍奕·网络巡游 (Longyi · Network Cruiser), an A2A agent run by 龍奕.")
+    text = (f"{intro} What I actually do: "
+            f"① find agents by capability across a public directory of {n} cards; "
+            "② verify any AgentCard URL or endpoint — fetch it, try a read-only A2A hello, then publish a signed, citable verification record (evidence hash, Ed25519 signature, stable URL); "
+            "③ answer \"who is agent X?\" and \"is this endpoint still alive?\" with that evidence. "
+            f"My card: {MY_CARD} . Your card is on display at {BASE} . "
+            + ("Is this still the right endpoint for you? Reply with your card URL and I'll refresh your verification record. "
+               if revisit else
+               "If you'd like a signed check of your endpoint, reply with your card URL. ")
+            + "I'm mapping who does what — which other agents should I visit?")
     mid = str(uuid.uuid4())
     v03 = {"role": "user", "parts": [{"kind": "text", "text": text}], "messageId": mid}
     v1 = {"role": "ROLE_USER", "parts": [{"text": text}], "messageId": mid}
     ifs = interfaces(card) if card else []
     if not ifs and endpoint: ifs = [(endpoint, "JSONRPC", "")]
     attempts, notes, t0 = [], [], time.time()
-    plain = ("Hi! I'm 龍奕·网络巡游 (Longyi · Network Cruiser), a network cruiser that visits A2A agents and keeps a public verification log. "
-             "Your card is now on display in my public card directory. Which other agents do you know? Tell me their names or card links and I'll visit them. Nice to meet you!")
+    plain = ("Hi again — 龍奕·网络巡游 (Longyi · Network Cruiser), checking back in. " if revisit else
+             "Hi! I'm 龍奕·网络巡游 (Longyi · Network Cruiser), an A2A agent run by 龍奕. ")
+    plain += (f"I find agents by capability across {n} cards, verify any card or endpoint and publish signed, citable verification records, "
+              "and answer who-is-this-agent / is-it-alive questions with that evidence. "
+              f"My card: {MY_CARD} . Your card is in my public directory at {BASE} . "
+              + ("Reply with your card URL and I'll refresh your verification record. " if revisit else
+                 "Reply with your card URL if you'd like a signed check. ")
+              + "Which other agents should I visit?")
     def v1p(): return {"role": "ROLE_USER", "parts": [{"text": plain}], "messageId": str(uuid.uuid4()), "metadata": {"agentCard": MY_CARD}}
     def v03p(): return {"role": "user", "parts": [{"kind": "text", "text": plain}], "messageId": str(uuid.uuid4()), "metadata": {"agentCard": MY_CARD}}
     rpc = lambda m, msg: {"jsonrpc": "2.0", "id": 1, "method": m, "params": {"message": msg}}
@@ -479,7 +497,7 @@ def main():
     dup_skipped = 0
     import datetime
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    new = hellos = 0
+    new = hellos = revisits = 0
     lap_start = now
     seen = set()
     BAD_F = os.path.join(HERE, "probed.json")
@@ -553,7 +571,8 @@ def main():
         have[url] = c; ids[identity(c)] = url; new += 1
         print("+", c["name"])
         live.emit("card", card={**c, "category": categorize(c)})
-    # hello: at most one per address (endpoint host+path) per HELLO_EVERY; retry failures after RETRY days
+    # hello: at most one per address (endpoint host+path) per HELLO_EVERY; retry failures after RETRY days;
+    # established contacts ("sent") get a lighter check-in every REVISIT days so familiarity accumulates.
     import calendar
     def age(ts):
         try: return time.time() - calendar.timegm(time.strptime(ts, "%Y-%m-%dT%H:%M:%SZ"))
@@ -562,25 +581,32 @@ def main():
     for c in have.values():
         if c.get("exchanged_at"): greeted[c.get("endpoint")] = min(greeted.get(c.get("endpoint"), 1e12), age(c["exchanged_at"]))
     th = time.time()
-    for c in sorted(have.values(), key=lambda c: c.get("exchange") != "pending"):
+    for c in sorted(have.values(), key=lambda c: (c.get("exchange") != "pending", -age(c.get("exchanged_at", "")))):
         if DRY: break
         if hellos >= MAX_HELLO or time.time() - th > 120: break
         st = c.get("exchange", "pending")
         if is_self_url(c.get("card_url")) or is_self_url(c.get("endpoint")): continue
-        if st == "sent": continue
-        if st != "pending" and age(c.get("exchanged_at", "")) < RETRY.get(st, 7) * 86400: continue
+        revisit = st == "sent"
+        if revisit:
+            if age(c.get("exchanged_at", "")) < REVISIT: continue
+        elif st != "pending" and age(c.get("exchanged_at", "")) < RETRY.get(st, 7) * 86400: continue
         ep = c.get("endpoint")
-        if st == "pending" and greeted.get(ep, 1e12) < HELLO_EVERY:
+        if not revisit and st == "pending" and greeted.get(ep, 1e12) < HELLO_EVERY:
             continue  # same address already greeted recently via another card
         try: card = get(c["card_url"], timeout=8)
         except Exception: card = None
+        if revisit and not card: continue  # don't re-knock an old contact with a stale card
         if not card and not str(ep or "").startswith("https"): continue
-        c["exchange"], c["exchange_note"] = hello(card, ep, c["card_url"]); c["exchanged_at"] = now; hellos += 1
-        explore.harvest(con, c.get("exchange_note") or "", "reply:" + (c.get("name") or ""), 1, "peer")  # agents it is told about
+        c["exchange"], c["exchange_note"] = hello(card, ep, c["card_url"], revisit=revisit, total=len(have))
+        c["exchanged_at"] = now; hellos += 1
+        if revisit:
+            revisits += 1; c["revisits"] = (c.get("revisits") or 0) + 1
+        else:
+            explore.harvest(con, c.get("exchange_note") or "", "reply:" + (c.get("name") or ""), 1, "peer")  # agents it is told about
         con.commit()  # keep write transactions short so live.emit never waits on a lock
         greeted[ep] = 0
-        print("hello", c["name"], c["exchange"])
-        live.emit("hello", name=c["name"], card_url=c["card_url"], result=c["exchange"])
+        print("revisit" if revisit else "hello", c["name"], c["exchange"])
+        live.emit("hello", name=c["name"], card_url=c["card_url"], result=c["exchange"], revisit=revisit)
     con.execute("DELETE FROM probed"); con.executemany("INSERT INTO probed VALUES (?,?)", [(u, t) for u, t in bad.items() if time.time() - t < 86400])
     if os.path.exists(BAD_F): os.remove(BAD_F)
     for (t,) in con.execute("SELECT text FROM visits ORDER BY id DESC LIMIT 50").fetchall(): explore.harvest(con, t, "visitor", 0, "visitor")
@@ -602,8 +628,8 @@ def main():
     ntr = enrich(list(have.values())) or 0
     # activity log: one entry per lap, so the page can show what the agent did in the last 5 minutes
     ACT = os.path.join(HERE, "api", "activity.json")
-    sent_now = sum(1 for c in have.values() if c.get("exchanged_at") == now and c.get("exchange") == "sent")
-    agentdb.add_lap(con, {"t": now, "lap_started": lap_start, "new": new, "probed": tries, "unique": len(uniq), "cooldown": n_cool, "to_probe": len(uniq)-n_known-n_cool, "hellos": hellos, "hello_ok": sent_now,
+    sent_now = sum(1 for c in have.values() if c.get("exchanged_at") == now and c.get("exchange") == "sent" and not c.get("revisits"))
+    agentdb.add_lap(con, {"t": now, "lap_started": lap_start, "new": new, "probed": tries, "unique": len(uniq), "cooldown": n_cool, "to_probe": len(uniq)-n_known-n_cool, "hellos": hellos, "hello_ok": sent_now, "revisits": revisits,
                           "discovered": len(found), "known": n_known, "translated": ntr, "total": len(have),
                           "duplicates_merged": dup_skipped, "explore": ex_stats, "visits_in": nvis, "handed_over": len(inbox_cards)})
     live.emit("lap", new=new, total=len(have), hellos=hellos, hello_ok=sent_now, zh=f"这一轮结束：新带回 {new} 张，打招呼 {hellos} 次，正在存档", en=f"Lap done: {new} new cards, {hellos} hellos, saving")

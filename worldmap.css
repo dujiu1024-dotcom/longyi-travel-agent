@@ -1,0 +1,15 @@
+/* worldmap.css — visitor world map (stats.html). Kept separate from site.css. */
+#worldmap{position:relative;padding:10px;overflow:hidden;background:radial-gradient(130% 120% at 50% 0%,#0b141a 0%,#070c10 70%)}
+.wm-svg{display:block;width:100%;height:auto;max-height:420px}
+.wm-land path{fill:#101c23;stroke:#1f303a;stroke-width:.25;vector-effect:non-scaling-stroke}
+.wm-grid line{stroke:#16232b;stroke-width:.2;opacity:.65;vector-effect:non-scaling-stroke}
+.wm-halo{fill:#7f97a5;opacity:.14;animation:wm-pulse 3s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.wm-dot{fill:#7f97a5;stroke:#04090c;stroke-width:.35;vector-effect:non-scaling-stroke;cursor:help}
+.wm-dot.k-ai,.wm-halo.k-ai{fill:#a795ff}
+.wm-dot.k-search,.wm-halo.k-search{fill:#67d3e3}
+.wm-dot.k-agent,.wm-halo.k-agent{fill:#8ef0b0}
+.wm-dot.k-human,.wm-halo.k-human{fill:#ffc46b}
+.wm-labels text{font:3.4px var(--mono);fill:#93aab7;letter-spacing:.02em;paint-order:stroke;stroke:#070c10;stroke-width:.9;pointer-events:none}
+.wm-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 10px var(--mono);color:var(--faint);letter-spacing:.08em;pointer-events:none}
+@keyframes wm-pulse{0%{opacity:.22}70%{opacity:.05}100%{opacity:.03}}
+@media(max-width:640px){.wm-svg{max-height:260px}.wm-labels text{font-size:5.2px}.wm-empty{font-size:9px}}
