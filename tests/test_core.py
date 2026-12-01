@@ -1,0 +1,169 @@
+"""Minimal, dependency-free tests for the parts that must not regress:
+intent routing, verification records/signatures, and the A2A reply loop.
+
+Run: python3 -m unittest discover -s tests -v
+"""
+import base64
+import copy
+import json
+import os
+import sqlite3
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, ROOT)
+
+# Keep tests away from the real data dir: signing key + a memory DB.
+os.environ.setdefault("VERIFICATION_KEY_PATH", os.path.join(tempfile.mkdtemp(), "test_key.pem"))
+os.environ.setdefault("PUBLIC_BASE_URL", "https://agent.test")
+
+import a2a_core  # noqa: E402
+import intents  # noqa: E402
+import verification  # noqa: E402
+
+
+class IntentTests(unittest.TestCase):
+    def test_verification_phrases(self):
+        for text in (
+            "验一下 https://example.com/agent-card.json",
+            "帮我验下这个地址",
+            "查一下这个 agent 靠不靠谱",
+            "verify https://example.com/.well-known/agent-card.json",
+        ):
+            self.assertEqual(intents.classify(text)[0], "verification_request", text)
+
+    def test_negated_card_exchange_does_not_win(self):
+        text = "你能做什么？这次不交换名片。"
+        self.assertEqual(intents.classify(text)[0], "capability_inquiry")
+
+    def test_lookup(self):
+        self.assertEqual(intents.classify("帮我找旅行类 agent")[0], "agent_lookup")
+
+    def test_url_extraction(self):
+        self.assertEqual(
+            intents.extract_urls("see https://a.test/card.json."),
+            ["https://a.test/card.json"],
+        )
+
+
+def _card(**kw):
+    card = {
+        "name": "Peer Agent",
+        "card_url": "https://peer.test/agent-card.json",
+        "endpoint": "https://peer.test/a2a",
+        "description": "travel helper",
+        "category": "travel",
+        "exchange": "sent",
+        "exchanged_at": "2026-01-01T00:00:00Z",
+    }
+    card.update(kw)
+    return card
+
+
+class VerificationTests(unittest.TestCase):
+    def test_record_ids_are_stable_and_distinct(self):
+        self.assertEqual(verification.record_id("https://a.test/x"), verification.record_id("https://a.test/x"))
+        self.assertNotEqual(verification.record_id("https://a.test/x"), verification.record_id("https://a.test/y"))
+
+    def test_evidence_hash_and_signature(self):
+        rec = verification.build_record(_card(), http_status=200, latency_ms=12, evidence_note="HTTP 200")
+        self.assertEqual(rec["schema"], "longyi.verification/v1")
+        self.assertEqual(rec["check"]["result"], "verified")
+
+        base = copy.deepcopy(rec)
+        base.pop("signature", None)
+        base["evidence"].pop("sha256", None)
+        self.assertEqual(rec["evidence"]["sha256"], verification.sha256_hex(verification.canonical(base)))
+
+        unsigned = {k: v for k, v in rec.items() if k != "signature"}
+        self.assertTrue(rec["signature"]["value"])
+        self.assertIn(rec["signature"]["alg"], ("Ed25519", "HMAC-SHA256"))
+        if rec["signature"]["alg"] == "Ed25519":
+            from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+            public_raw = verification._load_key()[1]
+            Ed25519PublicKey.from_public_bytes(public_raw).verify(
+                base64.b64decode(rec["signature"]["value"]), verification.canonical(unsigned)
+            )
+
+    def test_private_targets_are_rejected(self):
+        os.environ.pop("VERIFY_ALLOW_LOCAL", None)
+        for url in ("http://127.0.0.1:8080/x", "http://localhost/x", "http://10.0.0.5/x"):
+            self.assertFalse(verification.is_public_url(url), url)
+
+
+def _memory_db():
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE cards(doc TEXT)")
+    con.execute("CREATE TABLE laps(doc TEXT)")
+    con.execute(
+        "CREATE TABLE messages(t TEXT, visitor TEXT, text TEXT, lang TEXT, intent TEXT,"
+        " confidence REAL, reply TEXT, sources TEXT, PRIMARY KEY(t, visitor, text))"
+    )
+    return con
+
+
+class A2AReplyTests(unittest.TestCase):
+    def setUp(self):
+        self.con = _memory_db()
+        for card in (
+            _card(name="Travel One", category="travel"),
+            _card(name="Travel Two", card_url="https://peer2.test/agent-card.json", exchange="pending"),
+            _card(name="Pay One", category="payments", card_url="https://pay.test/agent-card.json",
+                  description="payments rails"),
+        ):
+            self.con.execute("INSERT INTO cards(doc) VALUES (?)", (json.dumps(card),))
+        self.con.commit()
+
+    def tearDown(self):
+        self.con.close()
+
+    def test_capability_answer_is_not_a_card_exchange_cta(self):
+        out = a2a_core.reply(self.con, "你能做什么？")
+        self.assertEqual(out["intent"], "capability_inquiry")
+        self.assertIn("龍奕·网络巡游", out["text"])
+        self.assertIn("找 agent", out["text"])
+        self.assertIn("验真", out["text"])
+
+    def test_lookup_excludes_self_and_returns_verification_links(self):
+        self.con.execute("INSERT INTO cards(doc) VALUES (?)", (json.dumps(
+            _card(name="龍奕·网络巡游", card_url="https://dujiu1024-dotcom.github.io/longyi-travel-agent/agent-card.json")
+        ),))
+        self.con.commit()
+        out = a2a_core.reply(self.con, "帮我找旅行类 agent")
+        self.assertEqual(out["intent"], "agent_lookup")
+        self.assertNotIn("龍奕·网络巡游", out["text"])
+        self.assertIn("/v/v_", out["text"])
+        self.assertTrue(all(s.get("verification_id") for s in out["sources"]))
+
+    def test_digest_reports_net_growth_not_sum_of_new(self):
+        from datetime import datetime, timedelta, timezone
+
+        base = datetime.now(timezone.utc) - timedelta(hours=2)
+        for offset, total in ((0, 100), (5, 130)):
+            t = (base + timedelta(minutes=offset)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            self.con.execute("INSERT INTO laps(doc) VALUES (?)", (json.dumps(
+                {"t": t, "total": total, "new": 999, "hellos": 1, "hello_ok": 1}
+            ),))
+        self.con.commit()
+        out = a2a_core.reply(self.con, "最近发现了什么")
+        self.assertEqual(out["intent"], "journey_digest")
+        self.assertIn("+30", out["text"])
+        self.assertNotIn("999", out["text"])
+
+    def test_rpc_message_send_shape(self):
+        payload = {
+            "jsonrpc": "2.0", "id": "1", "method": "message/send",
+            "params": {"message": {"role": "user", "parts": [{"kind": "text", "text": "你能做什么"}]}},
+        }
+        res = a2a_core.rpc(payload, self.con)
+        self.assertEqual(res["result"]["kind"], "message")
+        self.assertEqual(res["result"]["role"], "agent")
+        self.assertTrue(res["result"]["parts"][0]["text"])
+
+
+if __name__ == "__main__":
+    unittest.main()

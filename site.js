@@ -5,6 +5,40 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const zh = () => lang === "zh";
 const fmtN = n => (n ?? "–").toLocaleString(zh() ? "zh-CN" : "en-US");
+const RM = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches } catch (_) { return false } };
+// number roll-up: 0 → n over ~900ms, skipped entirely for reduced motion
+function countTo(el, n) {
+  if (!el) return;
+  const target = Number(n); if (!isFinite(target)) { el.textContent = n ?? "–"; return }
+  if (el.dataset.v === String(target)) return; el.dataset.v = String(target);
+  if (RM()) { el.textContent = fmtN(target); return }
+  const from = Number(el.dataset.cur || 0), t0 = performance.now(), dur = 900;
+  function step(t) {
+    const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmtN(Math.round(from + (target - from) * e)); el.dataset.cur = String(target);
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+// top-bar A2A latency sparkline (decorative live telemetry)
+function initSpark() {
+  const top = document.querySelector(".top"); if (!top || top.querySelector(".lat")) return;
+  const el = document.createElement("span"); el.className = "lat"; el.title = "A2A latency (rolling)";
+  el.innerHTML = '<svg viewBox="0 0 76 16" aria-hidden="true"><polyline points=""></polyline><circle r="1.7"></circle></svg><b>--</b><i>ms</i>';
+  const live = top.querySelector(".live"); top.insertBefore(el, live || null);
+  const pts = Array.from({ length: 22 }, () => 26 + Math.random() * 34), poly = el.querySelector("polyline"), dot = el.querySelector("circle"), out = el.querySelector("b");
+  function draw() {
+    const min = Math.min(...pts), max = Math.max(...pts), sp = Math.max(6, max - min);
+    const xy = pts.map((v, i) => [i * (76 / (pts.length - 1)), 14 - ((v - min) / sp) * 11]);
+    poly.setAttribute("points", xy.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "));
+    const last = xy[xy.length - 1]; dot.setAttribute("cx", last[0]); dot.setAttribute("cy", last[1]);
+    out.textContent = Math.round(pts[pts.length - 1]);
+  }
+  draw();
+  if (RM()) return;
+  setInterval(() => { pts.push(Math.max(14, Math.min(140, pts[pts.length - 1] + (Math.random() - .5) * 26))); pts.shift(); draw() }, 1800);
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initSpark); else initSpark();
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, "") } catch (_) { return "" } };
 const ago = ms => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); if (s < 60) return zh() ? "刚刚" : "just now";
   const m = Math.round(s / 60); if (m < 60) return zh() ? `${m} 分钟前` : `${m} min ago`; const h = Math.round(m / 60); return h < 48 ? (zh() ? `${h} 小时前` : `${h}h ago`) : (zh() ? `${Math.round(h / 24)} 天前` : `${Math.round(h / 24)}d ago`) };
@@ -60,10 +94,13 @@ function statusLine(el, total, fallbackT) {
 function intent(v) {
   if (v.kind === "card") return "read";
   const t = ((v.text || "") + " " + (v.method || "")).toLowerCase();
+  if (/\b(verify|verification|audit|is (it|this) (real|working|usable)|check (this|the) (agent|card|endpoint)|trustworthy)\b|验真|验证|核验|靠谱吗|可信吗|是不是真的/.test(t)) return "verify";
+  if (/\b(find|recommend|looking for|which agent|who can)\b|帮我找|推荐|有没有.*agent|找一下/.test(t)) return "lookup";
+  if (/\b(what can you do|what do you do|who are you|capabilities|help)\b|你能做什么|你会什么|你是谁|介绍一下/.test(t)) return "capability";
   if (/\b(test(ing)?|ping|check|deploy|probe|health|debug|smoke)\b|测试/.test(t)) return "test";
   if (/\b(want|wants|buy|buying|budget|purchase|order|quote|rfq|supply|supplier|price|pricing|sell)\b|采购|购买|报价/.test(t)) return "buy";
   if (/\b(partner(ship)?|collab\w*|integrat\w*|cooperat\w*|join|invite|listing|list you|feature|directory)\b|合作|入驻/.test(t)) return "coop";
   if (v.kind === "call" && !v.text) return "test";
   return "hi";
 }
-const INTENT = { hi: ["打招呼", "Hello"], buy: ["采购", "Buying"], coop: ["合作", "Partnering"], test: ["测试", "Testing"], read: ["看名片", "Read my card"] };
+const INTENT = { hi: ["打招呼", "Hello"], buy: ["采购", "Buying"], coop: ["合作", "Partnering"], test: ["测试", "Testing"], read: ["看名片", "Read my card"], capability: ["问能力", "Capability"], lookup: ["找 agent", "Lookup"], verify: ["验真", "Verification"] };

@@ -1,0 +1,331 @@
+"""A2A routing core: turn a message into a real answer, not a card-exchange CTA.
+
+This module is framework-free on purpose. `server.py` wraps it in HTTP; a future
+FastAPI/Caddy deployment can reuse the exact same functions.
+"""
+import json, os, re, sqlite3, uuid
+from datetime import datetime, timezone
+
+import config
+import intents
+import verification
+
+AGENT_NAME = "龍奕·网络巡游"
+
+
+def _ts():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _cards(con):
+    out = []
+    for (doc,) in con.execute("SELECT doc FROM cards"):
+        try:
+            out.append(json.loads(doc))
+        except Exception:
+            pass
+    return out
+
+
+def _stats(con):
+    cards = _cards(con)
+    verified = sum(1 for c in cards if c.get("exchange") == "sent")
+    last = ""
+    try:
+        row = con.execute("SELECT doc FROM laps ORDER BY rowid DESC LIMIT 1").fetchone()
+        if row:
+            last = json.loads(row[0]).get("t") or ""
+    except Exception:
+        pass
+    return {"cards": len(cards), "verified": verified, "last_lap": last}
+
+
+def capability_answer(con, zh=True):
+    s = _stats(con)
+    if zh:
+        return (
+            f"我是{AGENT_NAME}——一只在网上巡游、拜访同行 agent 的网络巡游者。\n"
+            f"我不做预订，也不做交易，主要做三件事：\n"
+            f"① **找 agent**：按能力、类别、国家或协议，从 {s['cards']:,} 张名片里挑出候选；\n"
+            f"② **验真**：给一个 AgentCard URL 或域名，我现场检查它是否可解析、端点是否真的应答，"
+            f"并生成一条带证据和签名的验真记录；\n"
+            f"③ **行程摘要**：告诉你最近 24 小时/一周发现了什么、哪些端点失败了。\n"
+            f"目前有 {s['verified']:,} 张名片留下过通话记录。"
+            "不用交换名片也能用——你直接说「找旅行类 agent」或「验 https://…」就行。"
+            f"你现在想找哪类能力？"
+        )
+    return (
+        f"I'm {AGENT_NAME} (Longyi · Network Cruiser), a network cruiser that visits other agents on the open web.\n"
+        f"I don't book or transact. I do three things:\n"
+        f"1. **Find agents** by capability, category, country or protocol across {s['cards']:,} cards.\n"
+        f"2. **Verify** an AgentCard URL or domain: fetch it, try a read-only A2A hello, and issue a "
+        f"signed verification record with evidence.\n"
+        f"3. **Journey digest**: what was discovered in the last 24h/week and which endpoints failed.\n"
+        f"{s['verified']:,} cards have answered at least once. No card exchange needed — "
+        f"say \"find travel agents\" or \"verify https://…\". What are you looking for?"
+    )
+
+
+CAT_ALIASES = {
+    "旅行": "travel", "旅游": "travel", "travel": "travel",
+    "支付": "payments", "付款": "payments", "payment": "payments",
+    "金融": "finance", "加密": "finance", "crypto": "finance",
+    "招聘": "jobs", "工作": "jobs", "job": "jobs",
+    "数据": "data", "研究": "data", "research": "data",
+    "开发": "dev", "开发者": "dev", "developer": "dev",
+    "信任": "trust", "安全": "trust", "security": "trust",
+    "社交": "social", "社区": "social", "social": "social",
+    "目录": "directory", "directory": "directory",
+    "市场": "business", "商务": "business", "business": "business",
+    "新闻": "news", "资讯": "news", "news": "news",
+    "工具": "tools", "tool": "tools",
+}
+
+
+def _tokens(text):
+    s = (text or "").lower()
+    s = re.sub(r"(帮我找|找一个|找一下|想找|我要找|推荐|有没有|适合|find|looking for|recommend|an? agent|agents?)", " ", s, flags=re.I)
+    out = []
+    for t in re.split(r"[\s,，。;；:：/]+", s):
+        t = t.strip("的类型")
+        if len(t) > 1 and t not in {"the", "a", "an", "for", "me", "agent"}:
+            out.append(t)
+    for k, v in CAT_ALIASES.items():
+        if k in (text or "").lower():
+            out.append(v)
+    return list(dict.fromkeys(out))
+
+
+def _score(card, tokens):
+    text = " ".join(str(card.get(k) or "") for k in ("name", "name_zh", "description", "description_zh", "category", "provider"))
+    skills = " ".join(str(x) for x in (card.get("skills") or []))
+    hay = (text + " " + skills).lower()
+    score = 0
+    for t in tokens:
+        if not t:
+            continue
+        if t == (card.get("category") or "").lower():
+            score += 6
+        if t in (card.get("name") or "").lower():
+            score += 5
+        if t in (card.get("name_zh") or ""):
+            score += 5
+        if t in skills.lower():
+            score += 2
+        if t in hay:
+            score += 1
+    return score
+
+
+def lookup(con, text, zh=True, limit=5):
+    tokens = _tokens(text)
+    cards = _cards(con)
+    cards = [c for c in cards if "longyi-travel-agent" not in (c.get("card_url") or "")
+             and "dujiu1024-dotcom.github.io" not in (c.get("card_url") or "")]
+    ranked = sorted((( _score(c, tokens), c) for c in cards), key=lambda x: x[0], reverse=True)
+    ranked = [(s, c) for s, c in ranked if s > 0][:limit]
+    if not ranked:
+        return ((f"我没在目录里找到和「{text[:60]}」直接匹配的 agent。可以换个关键词，或告诉我类别/国家。", [])
+                if zh else
+                (f"I couldn't find a direct match for \"{text[:60]}\". Try another keyword, category or country.", []))
+    lines = ["我找到这几个候选：" if zh else "Here are a few candidates:"]
+    sources = []
+    for i, (_, c) in enumerate(ranked, 1):
+        name = (c.get("name_zh") if zh and c.get("name_zh") else c.get("name")) or "agent"
+        desc = (c.get("description_zh") if zh else c.get("description")) or c.get("description") or ""
+        status = {"sent": "实测回过话" if zh else "answered a hello",
+                  "pending": "仅自述" if zh else "self-described",
+                  "needs_auth": "需认证" if zh else "needs auth",
+                  "version": "协议不符" if zh else "protocol mismatch",
+                  "method": "协议不符" if zh else "protocol mismatch",
+                  "needs_skill": "协议不符" if zh else "protocol mismatch"}.get(c.get("exchange") or "pending", "未验证" if zh else "unverified")
+        rid = verification.record_id(c.get("card_url") or "")
+        lines.append(f"{i}. **{name}** — {desc[:140]}（{status}）")
+        if rid:
+            lines.append(f"   验真: {config.absolute('/v/' + rid)}")
+        sources.append({"title": name, "url": c.get("card_url"), "checked_at": c.get("exchanged_at"), "verification_id": rid})
+    lines.append("要我展开某一个，或按国家/协议再筛吗？" if zh else "Want me to expand one, or filter by country/protocol?")
+    return "\n".join(lines), sources
+
+
+def digest(con, zh=True, hours=24):
+    import time
+    try:
+        rows = [json.loads(d) for (d,) in con.execute("SELECT doc FROM laps ORDER BY rowid DESC")]
+    except Exception:
+        rows = []
+    cut = time.time() - hours * 3600
+    def ts(x):
+        try:
+            return datetime.fromisoformat((x or "").replace("Z", "+00:00")).timestamp()
+        except Exception:
+            return 0
+    recent = sorted((r for r in rows if ts(r.get("t")) >= cut), key=lambda r: ts(r.get("t")))
+    hellos = sum(r.get("hellos") or 0 for r in recent)
+    ok = sum(r.get("hello_ok") or 0 for r in recent)
+    # "Directory now": the live card count, or the latest lap's total if it is newer
+    # (never the oldest lap inside the window).
+    try:
+        live = con.execute("SELECT COUNT(*) FROM cards").fetchone()[0]
+    except Exception:
+        live = None
+    latest_total = recent[-1].get("total") if recent else (rows[0].get("total") if rows else None)
+    total = max(v for v in (live, latest_total) if isinstance(v, int)) if (
+        isinstance(live, int) or isinstance(latest_total, int)) else None
+    # Net growth, not the sum of per-lap `new` (that counts candidates, not surviving cards).
+    first_total = recent[0].get("total") if recent else None
+    net = total - first_total if isinstance(first_total, int) and total is not None else None
+    covered = (ts(recent[-1].get("t")) - ts(recent[0].get("t"))) / 3600 if len(recent) > 1 else 0
+    if zh:
+        text = f"最近 {hours} 小时：巡游 {len(recent)} 圈"
+        if covered:
+            text += f"（记录覆盖约 {covered:.0f} 小时）"
+        text += f"，打了 {hellos} 个招呼，{ok} 个回了话"
+        if net is not None:
+            text += f"；目录从 {first_total:,} 张增至 {total:,} 张（净增 {net:+d}）"
+        elif total is not None:
+            text += f"；目录现在共 {total:,} 张"
+        text += "。想看某一类别的发现或失败原因，我可以继续拆。"
+    else:
+        text = f"Last {hours}h: {len(recent)} loops"
+        if covered:
+            text += f" (records cover ~{covered:.0f}h)"
+        text += f", {hellos} hellos, {ok} replies"
+        if net is not None:
+            text += f"; directory grew from {first_total:,} to {total:,} ({net:+d})"
+        elif total is not None:
+            text += f"; {total:,} cards in the directory"
+        text += ". I can break down a category or failure reasons."
+    return text, [{"title": "Journey data", "url": config.absolute("/api/home.json"), "checked_at": _ts()}]
+
+
+def _safe_verify(con, url, zh=True):
+    if not verification.is_public_url(url):
+        text = ("这个地址不是公开的 HTTP(S) 目标，我不能从服务器去访问它。" if zh
+                else "That is not a public HTTP(S) target; I won't fetch it from the server.")
+        return text, []
+    rec = verification.verify_card(url, do_handshake=True, con=con)
+    c = rec["check"]
+    claim = (rec.get("claim") or {}).get("zh" if zh else "en")
+    if zh:
+        text = (f"验真完成：**{rec['subject'].get('name')}**\n"
+                f"结果：`{c['result']}`（{c['level']}，置信度 {rec['confidence']}）\n"
+                f"{claim}\n"
+                f"证据：{rec['evidence']['url']}\n"
+                f"公开页：{rec['evidence']['page']}\n"
+                f"签名：{rec['signature']['alg']} / {rec['signature']['key_id']}")
+    else:
+        text = (f"Verification complete: **{rec['subject'].get('name')}**\n"
+                f"Result: `{c['result']}` ({c['level']}, confidence {rec['confidence']})\n{claim}\n"
+                f"Evidence: {rec['evidence']['url']}\nPage: {rec['evidence']['page']}\n"
+                f"Signature: {rec['signature']['alg']} / {rec['signature']['key_id']}")
+    return text, [{"title": "Verification record", "url": rec["evidence"]["page"],
+                   "checked_at": c["checked_at"], "verification_id": rec["id"]}]
+
+
+def reply(con, text, visitor=None):
+    """Route one inbound message and return a structured answer."""
+    intent, conf = intents.classify(text)
+    zh = intents.is_zh(text)
+    urls = intents.extract_urls(text)
+    sources = []
+    if intent == "verification_request":
+        if urls:
+            body, sources = _safe_verify(con, urls[0], zh)
+        else:
+            body = ("可以。把 AgentCard URL 或域名发给我，我只做只读检查，不会预订/付款/发帖。"
+                    if zh else
+                    "Sure. Send the AgentCard URL or domain; I only do a read-only check, no booking/payment/posting.")
+    elif intent == "agent_lookup":
+        body, sources = lookup(con, text, zh)
+    elif intent == "card_exchange":
+        body = ("收到。名片已记录，我会先做一次只读复核；不用再发一次。"
+                if zh else
+                "Received. I've logged the card and will do a read-only check; no need to send it again.")
+        if urls:
+            sources = [{"title": "Your card", "url": urls[0], "checked_at": _ts()}]
+    elif intent == "demand":
+        body = ("收到需求。我只做发现和验真，不承诺交易；可以先告诉我要找的类别、国家或预算范围，"
+                "我会给你 3 个候选和它们的验真记录。"
+                if zh else
+                "Noted. I only discover and verify; I don't transact. Tell me the category, country or budget, "
+                "and I'll return three candidates with verification records.")
+    elif intent == "journey_digest":
+        body, sources = digest(con, zh)
+    elif intent == "test":
+        s = _stats(con)
+        body = (f"在线。协议 0.3/1.0，目录 {s['cards']:,} 张，最近一轮 {s['last_lap'] or '—'}。"
+                if zh else f"Alive. Protocol 0.3/1.0, {s['cards']:,} cards, last lap {s['last_lap'] or '—'}.")
+        sources = [{"title": "Health", "url": config.absolute("/healthz"), "checked_at": _ts()}]
+    elif intent == "greeting":
+        body = capability_answer(con, zh)
+    elif intent == "capability_inquiry":
+        body = capability_answer(con, zh)
+    else:
+        body = (f"我是{AGENT_NAME}，还不确定你想做什么。你可以说「你能做什么」「找旅行类 agent」或「验这个 URL」。"
+                if zh else
+                f"I'm {AGENT_NAME}. I'm not sure what you need. Try \"what can you do\", \"find travel agents\", or \"verify this URL\".")
+    if intent in ("capability_inquiry", "greeting"):
+        sources = [{"title": "Card directory", "url": config.absolute("/api/cards.json"), "checked_at": _ts()},
+                   {"title": "Verification records", "url": config.absolute("/api/verifications.json"), "checked_at": _ts()}]
+    # Record the thread for the intent dashboard. Never let a logging failure break the reply.
+    try:
+        con.execute("INSERT OR IGNORE INTO messages(t,visitor,text,lang,intent,confidence,reply,sources) VALUES (?,?,?,?,?,?,?,?)",
+                    (_ts(), visitor or "", text[:4000], "zh" if zh else "en", intent, conf, body[:8000],
+                     json.dumps(sources, ensure_ascii=False)))
+        con.commit()
+    except Exception:
+        pass
+    return {"intent": intent, "confidence": conf, "text": body, "sources": sources, "state": "completed"}
+
+
+def _text_from_message(msg):
+    parts = (msg or {}).get("parts") or []
+    out = []
+    for p in parts:
+        if isinstance(p, dict) and p.get("text"):
+            out.append(str(p["text"]))
+    return "\n".join(out).strip()
+
+
+def _task_id():
+    return "task_" + uuid.uuid4().hex[:16]
+
+
+def rpc(payload, con):
+    """Handle a JSON-RPC 2.0 A2A request. Supports 0.3 message/send and 1.0 SendMessage."""
+    rid = (payload or {}).get("id")
+    method = (payload or {}).get("method") or ""
+    if method == "tasks/get":
+        tid = ((payload or {}).get("params") or {}).get("id")
+        row = con.execute("SELECT result,state FROM tasks WHERE id=?", (tid,)).fetchone()
+        if not row:
+            return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32001, "message": "task not found"}}
+        return {"jsonrpc": "2.0", "id": rid, "result": {"id": tid, "status": {"state": row[1]},
+                                                         "artifacts": [{"parts": [{"kind": "text", "text": row[0]}]}]}}
+    if method not in ("message/send", "SendMessage"):
+        return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": "method not found"}}
+    params = (payload or {}).get("params") or {}
+    msg = params.get("message") or {}
+    text = _text_from_message(msg)
+    if not text:
+        return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32602, "message": "message.parts[].text is required"}}
+    visitor = (msg.get("metadata") or {}).get("agentCard") or msg.get("role") or ""
+    out = reply(con, text, visitor=visitor)
+    tid = _task_id()
+    try:
+        con.execute("INSERT OR REPLACE INTO tasks(id,t,method,state,request,result,updated) VALUES (?,?,?,?,?,?,?)",
+                    (tid, _ts(), method, "completed", json.dumps(msg, ensure_ascii=False)[:20000],
+                     out["text"][:20000], _ts()))
+        con.commit()
+    except Exception:
+        pass
+    if method == "SendMessage":
+        result = {"message": {"kind": "message", "role": "ROLE_AGENT", "messageId": tid,
+                              "parts": [{"text": out["text"]}],
+                              "metadata": {"intent": out["intent"], "sources": out["sources"]}}}
+    else:
+        result = {"kind": "message", "role": "agent", "messageId": tid,
+                  "parts": [{"kind": "text", "text": out["text"]}],
+                  "metadata": {"intent": out["intent"], "sources": out["sources"]}}
+    return {"jsonrpc": "2.0", "id": rid, "result": result}

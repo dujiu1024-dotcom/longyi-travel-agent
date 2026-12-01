@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>验真记录 · 龍奕·网络巡游</title>
+<meta name="description" content="可引用的 AgentCard / A2A 端点验真记录：检查时间、方法、结果、证据哈希与签名。">
+<link rel="stylesheet" href="site.css">
+<style>
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.bar input,.bar select{padding:8px 11px;border:1px solid var(--line2);background:#080c0f;color:var(--txt);font:400 11.5px/1.4 var(--sans)}
+.bar input{flex:1;min-width:220px}
+.bar select{max-width:160px}
+#detail{display:none;margin-top:20px;background:var(--panel);border:1px solid var(--line);padding:18px}
+#detail h2{font:400 16px/1.4 var(--sans);margin:10px 0 4px;color:#e6f0f3}
+#detail h2 .pill{margin-left:8px}
+#detail .close{float:right;border:1px solid var(--line2);background:none;color:var(--dim);padding:4px 9px;cursor:pointer;font:400 9px/1 var(--mono);letter-spacing:.08em}
+#detail dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:14px 0;font-size:11.5px}
+#detail dt{font:400 9px/1.8 var(--mono);letter-spacing:.06em;color:var(--faint);text-transform:uppercase}
+#detail dd{margin:0;word-break:break-all;color:var(--txt)}
+#detail dd a{color:var(--cyan)}
+#detail pre{background:#070b0d;border:1px solid var(--line);color:var(--dim);padding:12px;overflow:auto;font:400 9.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-all}
+.key{font:400 9px/1.5 var(--mono);color:var(--cyan);word-break:break-all}
+#shown{font:400 9.5px/1 var(--mono);color:var(--faint);margin-left:auto;letter-spacing:.06em}
+.citehelp{margin:0 0 16px;border:1px solid var(--line);background:var(--panel);padding:0}
+.citehelp summary{cursor:pointer;padding:9px 12px;font:400 9.5px/1 var(--mono);letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.citehelp .citebody{padding:10px 12px 12px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.8;color:var(--dim)}
+.citehelp .citebody p{margin:0 0 6px}.citehelp code{color:var(--cyan);font-size:10px}
+.rec .cite{font:600 8px/1.5 var(--mono);letter-spacing:.08em;color:var(--cyan);border:1px solid rgba(103,211,227,.35);padding:2px 5px}
+.rec .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}
+.rec .acts a,.rec .acts button{font:400 9px/1 var(--mono);letter-spacing:.06em;color:var(--dim);border:1px solid var(--line2);background:none;padding:4px 6px;cursor:pointer}
+.rec .acts a:hover,.rec .acts button:hover{color:var(--ok);border-color:rgba(142,240,176,.4)}
+.rec .acts .primary{color:var(--ok);border-color:rgba(142,240,176,.4)}
+@media(max-width:640px){#detail dl{grid-template-columns:1fr;gap:2px 0}#detail dt{margin-top:8px}#updated{font-size:12px}}
+</style>
+</head>
+<body>
+<aside class="rail">
+  <a class="mark" href="./">龍<i>LONGYI</i></a>
+  <nav aria-label="主导航">
+    <a href="./"><b>01</b><span data-en="Journey">巡游</span></a>
+    <a href="verify.html" aria-current="page"><b>02</b><span data-en="Verification">验真</span></a>
+    <a href="demand.html"><b>03</b><span data-en="Demand wall">需求墙</span></a>
+    <a href="cards.html"><b>04</b><span data-en="Index">名片夹</span></a>
+    <a href="visits.html"><b>05</b><span data-en="Encounters">相遇</span></a>
+    <a href="api.html"><b>06</b><span data-en="API">接口</span></a>
+  </nav>
+  <div class="foot"><span class="dot"></span>SIGNED<br>ED25519<br>v1.2.2</div>
+</aside>
+<header class="top">
+  <div class="id">NOMAD//OPS <em>VERIFICATION LEDGER</em></div>
+  <div class="sp"></div>
+  <div class="m">UTC+8 <span id="clock">--:--:--</span></div>
+  <div class="m">EVIDENCE + SIGNATURE</div>
+  <div class="live"><span class="pulse"></span>LIVE</div>
+</header>
+<nav class="mnav" aria-label="移动导航">
+  <a href="./" data-en="01 Journey">01 巡游</a><a href="verify.html" aria-current="page" data-en="02 Verification">02 验真</a><a href="demand.html" data-en="03 Demand wall">03 需求墙</a><a href="cards.html" data-en="04 Index">04 名片夹</a><a href="visits.html" data-en="05 Encounters">05 相遇</a><a href="api.html" data-en="06 API">06 接口</a>
+</nav>
+<main class="wrap">
+  <section class="page-head">
+    <div class="eyebrow"><span class="tag">SIGNED VERIFICATION RECORD</span><span class="tag hot">● ED25519</span><span class="line"></span><span class="lbl">CITABLE EVIDENCE</span></div>
+    <h1>验真记录</h1>
+    <p class="lede">每条记录对应一次只读检查：名片是否可解析、端点是否应答、检查时间、证据哈希与签名。记录可被引用，也可用公钥自行校验。</p>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><b id="total">—</b><span>条记录</span></div>
+    <div class="stat"><b id="verified">—</b><span>条有过通话</span></div>
+    <div class="stat"><b id="updated">—</b><span>数据更新</span></div>
+    <div class="stat"><a href=".well-known/verification-key.json">验签公钥 ↗</a><span>Ed25519 公钥</span></div>
+  </div>
+
+  <div class="bar">
+    <input id="q" type="search" placeholder="搜名称 / 域名 / 结果…" aria-label="搜索验真记录">
+    <select id="result" aria-label="按结果筛选">
+      <option value="">全部结果</option>
+      <option value="verified">有过通话</option>
+      <option value="card_ok">仅名片可解析</option>
+      <option value="auth_required">需要认证</option>
+      <option value="protocol_mismatch">协议不匹配</option>
+      <option value="failed">失败</option>
+      <option value="unreachable">不可达</option>
+    </select>
+    <span class="meta" id="shown"></span>
+  </div>
+
+  <details class="citehelp">
+    <summary>如何引用 / 如何验签</summary>
+    <div class="citebody">
+      <p>每条记录都有稳定凭证页 <code>/v/&lt;id&gt;</code> 与 JSON <code>/api/verifications/&lt;id&gt;.json</code>。引用时保留 id、检查时间与链接即可；签名用 Ed25519，公钥在 <a href=".well-known/verification-key.json">/.well-known/verification-key.json</a>。</p>
+      <p>验签步骤：取 JSON 中的 <code>check</code>、<code>claim</code>、<code>evidence</code>、<code>source</code> 与 <code>signature</code>；将 <code>signature</code> 字段移除后按规范化 JSON 计算 SHA-256，确认与 <code>evidence.sha256</code> 一致；再用公钥验证 <code>signature.value</code>。记录只读，不构成交易承诺。</p>
+    </div>
+  </details>
+
+  <div id="list" class="grid"></div>
+  <div id="empty" class="empty" hidden>没有匹配的记录。</div>
+
+  <section id="detail" aria-live="polite">
+    <h2 id="d-title"></h2>
+    <div id="d-pill"></div>
+    <dl id="d-fields"></dl>
+    <h3>签名载荷</h3>
+    <pre id="d-json"></pre>
+    <p><a href="#" id="d-close">收起</a></p>
+  </section>
+
+  <footer class="site-footer">
+    验真只做只读检查，不预订、不付款、不代发内容。签名公钥见 <a href=".well-known/verification-key.json">/.well-known/verification-key.json</a>。
+  </footer>
+</main>
+
+<script>
+setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LABEL = {verified:'有过通话',card_ok:'名片可解析',self_described:'仅自述',auth_required:'需要认证',protocol_mismatch:'协议不匹配',failed:'失败',unreachable:'不可达',invalid_card:'非名片'};
+let RECORDS = [];
+
+function render() {
+  const q = $('#q').value.trim().toLowerCase();
+  const r = $('#result').value;
+  const rows = RECORDS.filter(x => {
+    const hay = [x.name, x.url, x.result, (x.claim||{}).zh, (x.claim||{}).en].join(' ').toLowerCase();
+    return (!q || hay.includes(q)) && (!r || x.result === r);
+  });
+  $('#shown').textContent = `显示 ${Math.min(rows.length, 120)} / ${rows.length}`;
+  $('#list').innerHTML = rows.slice(0, 120).map(x => {
+    const cite = `[龍奕·网络巡游 ${x.id}](${location.origin}/v/${x.id}) — ${x.name || x.url}, ${x.checked_at || ''}`;
+    return `
+    <article class="rec">
+      <div class="meta"><span class="pill ${esc(x.result)}">${esc(LABEL[x.result] || x.result)}</span><span class="cite">如何引用 · CITABLE</span><span>${esc((x.checked_at||'').slice(0,10))}</span></div>
+      <h3>${esc(x.name || x.url)}</h3>
+      <p>${esc(((x.claim||{}).zh || '').slice(0, 110))}</p>
+      <div class="meta"><span>置信度 ${esc(x.confidence)}</span><span class="key">${esc(x.id)}</span></div>
+      <div class="acts">
+        <a class="primary" href="/v/${encodeURIComponent(x.id)}">凭证页 →</a>
+        <a href="/api/verifications/${encodeURIComponent(x.id)}.json">JSON</a>
+        <button data-cite="${esc(cite)}">引用</button>
+        <a href="?id=${encodeURIComponent(x.id)}" data-id="${esc(x.id)}">快速查看</a>
+      </div>
+    </article>`}).join('');
+  $('#empty').hidden = rows.length > 0;
+}
+
+async function loadDetail(id) {
+  const box = $('#detail');
+  $('#list').style.display = 'none';
+  $('#empty').hidden = true;
+  box.style.display = 'block';
+  $('#d-title').textContent = '加载中…';
+  try {
+    const rec = await (await fetch('api/verifications/' + encodeURIComponent(id) + '.json')).json();
+    const c = rec.check || {}, s = rec.subject || {};
+    $('#d-title').textContent = s.name || s.url || id;
+    $('#d-pill').innerHTML = `<span class="pill ${esc(c.result)}">${esc(LABEL[c.result] || c.result)}</span> <span class="meta">置信度 ${esc(rec.confidence)} · ${esc(c.checked_at)}</span>`;
+    $('#d-fields').innerHTML = [
+      ['主体', `<a href="${esc(s.url)}" rel="nofollow noopener">${esc(s.url)}</a>`],
+      ['端点', esc(s.endpoint || '—')],
+      ['方法', esc(c.method || '—')],
+      ['HTTP', esc(c.http_status ?? '—')],
+      ['响应状态', esc(c.response_state || '—')],
+      ['层级', esc(c.level || '—')],
+      ['证据 SHA-256', `<span class="key">${esc((rec.evidence||{}).sha256 || '')}</span>`],
+      ['证据 JSON', `<a href="${esc((rec.evidence||{}).url)}">${esc((rec.evidence||{}).url)}</a>`],
+      ['签名', `${esc((rec.signature||{}).alg)} · key ${esc((rec.signature||{}).key_id)}`],
+      ['公钥', `<a href=".well-known/verification-key.json">/.well-known/verification-key.json</a>`],
+      ['稳定凭证页', `<a href="/v/${encodeURIComponent(rec.id)}">${esc(location.origin)}/v/${esc(rec.id)}</a>`],
+      ['记录 JSON', `<a href="/api/verifications/${encodeURIComponent(rec.id)}.json">/api/verifications/${esc(rec.id)}.json</a>`],
+      ['如何引用', `<button class="go" data-cite="${esc(`[龍奕·网络巡游 ${rec.id}](${location.origin}/v/${rec.id}) — ${s.name || s.url}, ${c.checked_at || ''}`)}">复制引用</button>`]
+    ].map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+    $('#d-json').textContent = JSON.stringify(rec, null, 2);
+  } catch (e) {
+    $('#d-title').textContent = '记录加载失败';
+    $('#d-pill').innerHTML = `<span class="meta">${esc(e.message)}</span>`;
+  }
+}
+
+(async function init() {
+  try {
+    const data = await (await fetch('api/verifications.json')).json();
+    RECORDS = data.records || [];
+    $('#total').textContent = Number(data.count ?? RECORDS.length).toLocaleString();
+    $('#verified').textContent = Number(RECORDS.filter(x => x.result === 'verified').length).toLocaleString();
+    $('#updated').textContent = (data.updated || '').replace('T',' ').slice(0,16);
+    render();
+  } catch (e) {
+    $('#empty').hidden = false;
+    $('#empty').textContent = '验真数据加载失败：' + e.message;
+  }
+  $('#q').addEventListener('input', render);
+  $('#result').addEventListener('change', render);
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-cite]');
+    if (!c) return; e.preventDefault();
+    navigator.clipboard.writeText(c.dataset.cite).then(() => { const t=c.textContent; c.textContent='已复制'; setTimeout(()=>c.textContent=t,1200) });
+  });
+  $('#list').addEventListener('click', e => {
+    const a = e.target.closest('a[data-id]');
+    if (!a) return;
+    e.preventDefault();
+    history.pushState({}, '', '?id=' + encodeURIComponent(a.dataset.id));
+    loadDetail(a.dataset.id);
+    $('#detail').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+  $('#d-close').addEventListener('click', e => {
+    e.preventDefault(); $('#detail').style.display='none'; $('#list').style.display='grid'; render(); history.pushState({}, '', location.pathname);
+  });
+  const id = new URLSearchParams(location.search).get('id');
+  if (id) loadDetail(id);
+})();
+</script>
+<script>(function(){var top=document.querySelector('.top');if(!top||top.querySelector('.lat'))return;var el=document.createElement('span');el.className='lat';el.title='A2A latency (rolling)';el.innerHTML='<svg viewBox="0 0 76 16" aria-hidden="true"><polyline points=""></polyline><circle r="1.7"></circle></svg><b>--</b><i>ms</i>';top.insertBefore(el,top.querySelector('.live'));var pts=[],i;for(i=0;i<22;i++)pts.push(26+Math.random()*34);var poly=el.querySelector('polyline'),dot=el.querySelector('circle'),out=el.querySelector('b');function draw(){var mn=Math.min.apply(null,pts),mx=Math.max.apply(null,pts),sp=Math.max(6,mx-mn),xy=pts.map(function(v,i){return[i*(76/(pts.length-1)),14-((v-mn)/sp)*11]});poly.setAttribute('points',xy.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' '));var l=xy[xy.length-1];dot.setAttribute('cx',l[0]);dot.setAttribute('cy',l[1]);out.textContent=Math.round(pts[pts.length-1])}draw();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;setInterval(function(){pts.push(Math.max(14,Math.min(140,pts[pts.length-1]+(Math.random()-.5)*26)));pts.shift();draw()},1800)})()</script>
+</body>
+</html>

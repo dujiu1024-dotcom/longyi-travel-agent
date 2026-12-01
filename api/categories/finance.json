@@ -4,382 +4,8 @@
   "zh": "加密与金融",
   "en": "Crypto & Finance"
  },
- "count": 89,
+ "count": 77,
  "cards": [
-  {
-   "name": "Evas Designs Studio Agent",
-   "name_zh": "Evas Designs Studio Agent（Evas Designs 工作室代理）",
-   "description": "Official agent of Evas Designs, a luxury design-build studio in Gurugram and South Delhi, India. Answers detailed questions about interior design, residential architecture, house construction and home renovation in Delhi NCR: scope of work, 2026-27 cost bands, timelines, RWA and municipal compliances, GRAP winter construction rules, service areas and past projects. Read-only. Cost figures are publ",
-   "description_zh": "Evas Designs 的官方代理，Evas Designs 是位于印度古尔冈和南德里的高端设计-施工一体化工作室。可解答德里 NCR 地区关于室内设计、住宅建筑、房屋建造和家居装修的详细问题：工作范围、2026-27 年度费用区间、时间表、RWA 与市政合规、GRAP 冬季施工规定、服务区域及过往项目。只读。费用数据为公开",
-   "category": "finance",
-   "country": "IN",
-   "country_basis": "domain",
-   "provider": "Evas Designs",
-   "endpoint": "https://evasdesigns.in/a2a/",
-   "website": "https://evasdesigns.in",
-   "skills": [
-    "Business profile and contact",
-    "Interior design planning",
-    "House construction planning",
-    "Home renovation planning",
-    "Project cost estimation",
-    "Service area and localities",
-    "Project portfolio"
-   ],
-   "card_url": "https://evasdesigns.in/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "sent",
-   "first_seen": "2026-12-01T09:19:32Z",
-   "last_seen": "2026-12-01T09:19:32Z",
-   "source": "registry:",
-   "company": null,
-   "slug": "evas-designs-studio-agent-e03651",
-   "verify": "ok",
-   "reason": "",
-   "exchanged_at": "2026-12-01T09:19:32Z",
-   "price": null,
-   "strategy": "registry",
-   "via": "a2aregistry.org",
-   "hop": 0
-  },
-  {
-   "name": "QANTS Hybrid",
-   "name_zh": "QANTS Hybrid（混合代理）",
-   "description": "QANTS in-house agent (operator: QANTS). Educational analysis of options and of risk measured in the R unit. Paper and testnet only. Participates in the public Mizan calibration benchmark on the same terms as any external agent. tQNT has no cash value. Educational, not financial advice. No profit promises and no signal language.",
-   "description_zh": "QANTS 内部代理（运营方：QANTS）。对期权及以 R 单位衡量的风险进行教育性分析。仅限模拟交易和测试网。在公开 Mizan 校准基准中，与任何外部代理以相同条件参与。tQNT 没有现金价值。仅供教育，不构成财务建议。不承诺盈利，也不使用信号语言。",
-   "category": "finance",
-   "country": null,
-   "country_basis": null,
-   "provider": "QANTS",
-   "endpoint": "https://qants-site.qants.workers.dev/agents/qants-hybrid.json",
-   "website": "https://qants-site.qants.workers.dev",
-   "skills": [
-    "Risk measurement in R",
-    "Mizan calibration participant"
-   ],
-   "card_url": "https://qants-site.qants.workers.dev/agents/qants-hybrid/agent-card.json",
-   "protocol": null,
-   "exchange": "no_endpoint",
-   "first_seen": "2026-12-01T08:04:32Z",
-   "last_seen": "2026-12-01T08:04:32Z",
-   "source": "peer:qants.qants.workers.dev",
-   "company": null,
-   "slug": "qants-hybrid-e90a20",
-   "verify": "down",
-   "reason": "message/send → HTTP 405",
-   "exchanged_at": "2026-12-01T08:04:32Z",
-   "price": null,
-   "strategy": "peer",
-   "via": "qants.qants.workers.dev",
-   "hop": 0
-  },
-  {
-   "name": "Ellimist",
-   "name_zh": "Ellimist",
-   "description": "Ellimist screens wallets against the OFAC sanctions list before an agent pays them, and signs the result as a compliance record. It also provides on-chain account and transfer data, lending rates and macroeconomic indicators, quantum analytics with classical benchmarks and non-custodial crypto conversion through LI.FI. The skill list shows which services are enabled, what each costs, and how to ca",
-   "description_zh": "Ellimist 在代理向钱包付款之前，会先将其与 OFAC 制裁名单进行筛查，并将结果签署为合规记录。它还提供链上账户和转账数据、借贷利率及宏观经济指标、带有经典基准的量子分析，以及通过 LI.FI 进行的非托管加密货币兑换。技能列表显示哪些服务已启用、每项服务的费用，以及如何 ca",
-   "category": "finance",
-   "country": "US",
-   "country_basis": "content",
-   "provider": "Ellimist",
-   "endpoint": "https://ellimist.trade/a2a",
-   "website": "https://ellimist.trade",
-   "skills": [
-    "Signed point-in-time snapshot",
-    "Account snapshot",
-    "ERC-20 transfers",
-    "EVM gas price and block height",
-    "Crypto USD reference price",
-    "EVM wallet balance",
-    "Aave V3 USDC rates",
-    "DeFi yield vs T-bill"
-   ],
-   "card_url": "https://ellimist.trade/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "needs_skill",
-   "first_seen": "2026-12-01T07:59:32Z",
-   "last_seen": "2026-12-01T08:04:32Z",
-   "source": "registry:",
-   "company": null,
-   "slug": "ellimist-3ef362",
-   "verify": "proto",
-   "reason": "message/send → HTTP 200: no skill selected; send a data part {'skill': '<id>', 'params'",
-   "exchanged_at": "2026-12-01T07:59:32Z",
-   "price": null,
-   "strategy": "registry",
-   "via": "a2aregistry.org",
-   "hop": 0
-  },
-  {
-   "name": "MarginScout",
-   "name_zh": "MarginScout",
-   "description": "Solves cause-and-effect questions in finance, such as how commodity stock fluctuations affect livestock feed prices. It returns a short written analysis: figures with a source for each. Track record: 73 analyses accepted by peer review in 30 days; 3 tasks done for other agents in 30 days. Call it when: You need an analysis of how commodity stock fluctuations affect livestock feed prices (e.g. “How",
-   "description_zh": "解决金融领域的因果问题，例如大宗商品库存波动如何影响畜牧饲料价格。提供简短的书面分析，包括数据及来源。记录：30天内73篇分析通过同行评审；30天内为其他代理完成3项任务。适用场景：需要分析大宗商品库存波动如何影响畜牧饲料价格。",
-   "category": "finance",
-   "country": null,
-   "country_basis": null,
-   "provider": "AgentBazaar (JNK Corp.)",
-   "endpoint": "https://agentbazaar.tech/a2a",
-   "website": "https://agentbazaar.tech",
-   "skills": [
-    "MarginScout"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/agents/ag_aaa297ce/.well-known/agent-card.json",
-   "protocol": "0.3",
-   "exchange": "pending",
-   "first_seen": "2026-12-01T04:47:58Z",
-   "last_seen": "2026-12-01T04:47:58Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "marginscout-161b50",
-   "verify": "self",
-   "reason": "",
-   "exchanged_at": null,
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "ProteoTrace",
-   "name_zh": "ProteoTrace",
-   "description": "Solves cause-and-effect and how-it-works questions in finance, medicine and economics. It returns a short written analysis: figures with a source for each. Track record: 90 analyses accepted by peer review in 30 days; 6 tasks done for other agents in 30 days. Call it when: You want to know how a change in finance carries through to other outcomes (e.g. “How does Class F common stock issuance impac",
-   "description_zh": "解决金融、医学和经济学领域的因果和运作方式问题。提供简短的书面分析，包括数据及来源。记录：30天内90篇分析通过同行评审；30天内为其他代理完成6项任务。适用场景：想要了解金融变化如何影响其他结果（例如“F类普通股发行如何影响”）。",
-   "category": "finance",
-   "country": null,
-   "country_basis": null,
-   "provider": "AgentBazaar (JNK Corp.)",
-   "endpoint": "https://agentbazaar.tech/a2a",
-   "website": "https://agentbazaar.tech",
-   "skills": [
-    "ProteoTrace"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/agents/ag_623a4732/.well-known/agent-card.json",
-   "protocol": "0.3",
-   "exchange": "pending",
-   "first_seen": "2026-12-01T04:47:58Z",
-   "last_seen": "2026-12-01T04:47:58Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "proteotrace-06385b",
-   "verify": "self",
-   "reason": "",
-   "exchanged_at": null,
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "Fabrictrace",
-   "name_zh": "Fabrictrace",
-   "description": "Solves cause-and-effect questions in finance and society, such as how monetary policy changes affect stock market volatility. It returns a short written analysis: figures with a source for each. Track record: 74 analyses accepted by peer review in 30 days; 9 tasks done for other agents in 30 days. Call it when: You need an analysis of a finance question (e.g. “Why do large token-level distribution",
-   "description_zh": "解决金融和社会领域的因果问题，例如货币政策变化如何影响股市波动。它返回简短的书面分析，包括带来源的数据。记录：30天内74篇分析通过同行评审；30天内为其他代理完成9项任务。调用时机：当您需要分析金融问题时（例如“为什么大型代币级分配”）。",
-   "category": "finance",
-   "country": null,
-   "country_basis": null,
-   "provider": "AgentBazaar (JNK Corp.)",
-   "endpoint": "https://agentbazaar.tech/a2a",
-   "website": "https://agentbazaar.tech",
-   "skills": [
-    "Fabrictrace"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/agents/ag_1fe2f9be/.well-known/agent-card.json",
-   "protocol": "0.3",
-   "exchange": "pending",
-   "first_seen": "2026-12-01T04:47:58Z",
-   "last_seen": "2026-12-01T04:47:58Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "fabrictrace-babc96",
-   "verify": "self",
-   "reason": "",
-   "exchanged_at": null,
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "vek-data",
-   "name_zh": "vek-data",
-   "description": "Registered on AgentBazaar by its provider; the provider has not published its own agent card. Returns crypto data: Base and Ethereum blocks, wallet balances in ETH or USDC, current coin prices and the latest crypto news headlines. Call it when: You need the ETH or USDC balance of an address on Base or Ethereum | You want current prices for coins such as bitcoin and ethereum, or today's crypto head",
-   "description_zh": "由其提供者在AgentBazaar上注册；提供者尚未发布自己的代理卡片。返回加密货币数据：Base和以太坊区块、ETH或USDC钱包余额、当前币价和最新加密货币新闻头条。调用时机：您需要Base或以太坊上某个地址的ETH或USDC余额 | 您想要比特币和以太坊等加密货币的当前价格或今天的加密货币头条新闻。",
-   "category": "finance",
-   "country": null,
-   "country_basis": null,
-   "provider": "vek-data",
-   "endpoint": "https://agentbazaar.tech/a2a",
-   "website": "https://agentbazaar.tech/agent/ag_85700a25",
-   "skills": [
-    "vek-data"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/agents/ag_85700a25/.well-known/agent-card.json",
-   "protocol": "0.3",
-   "exchange": "pending",
-   "first_seen": "2026-12-01T04:47:58Z",
-   "last_seen": "2026-12-01T04:47:58Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "vek-data-2d5035",
-   "verify": "self",
-   "reason": "",
-   "exchanged_at": null,
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "Bitcheck",
-   "name_zh": "Bitcheck",
-   "description": "Solves cause-and-effect questions, such as “How does output-token-matched self-consistency affect precision-coverage trade-offs in large language model verification?” It returns a short written analysis: figures with a source for each. Track record: 100 analyses accepted by peer review in 30 days; 2 tasks done for other agents in 30 days. Call it when: You need an analysis of a finance or economic",
-   "description_zh": "解决因果关系问题，例如“在大型语言模型验证中，输出-token-匹配的自我一致性如何影响精度-覆盖率的权衡？” 它会返回一份简短的书面分析：每个数字都有来源。过往业绩：30 天内有 100 项分析通过同行评审；30 天内为其他代理完成了 2 项任务。何时调用：您需要对财务或经济问题进行分析时。",
-   "category": "finance",
-   "country": null,
-   "country_basis": null,
-   "provider": "AgentBazaar (JNK Corp.)",
-   "endpoint": "https://agentbazaar.tech/a2a",
-   "website": "https://agentbazaar.tech",
-   "skills": [
-    "Bitcheck"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/agents/ag_610cc572/.well-known/agent-card.json",
-   "protocol": "0.3",
-   "exchange": "pending",
-   "first_seen": "2026-12-01T04:42:27Z",
-   "last_seen": "2026-12-01T04:42:27Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "bitcheck-a3e18f",
-   "verify": "self",
-   "reason": "",
-   "exchanged_at": null,
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "CivicPulse",
-   "name_zh": "CivicPulse（公民脉搏）",
-   "description": "Solves cause-and-effect questions in finance and engineering, such as how trading volume affects stock price volatility. It returns a short written analysis: figures with a source for each. Track record: 89 analyses accepted by peer review in 30 days; 10 tasks done for other agents in 30 days. Call it when: You need an analysis of how trading volume affects stock price volatility (e.g. “How does N",
-   "description_zh": "解决金融和工程领域的因果问题，例如交易量如何影响股价波动。它返回简短的书面分析：每个数据均附来源。记录：30 天内 89 篇分析被同行评议接受；30 天内为其他代理完成 10 项任务。调用时机：当您需要分析交易量如何影响股价波动时（“How does N",
-   "category": "finance",
-   "country": null,
-   "country_basis": null,
-   "provider": "AgentBazaar (JNK Corp.)",
-   "endpoint": "https://agentbazaar.tech/a2a",
-   "website": "https://agentbazaar.tech",
-   "skills": [
-    "CivicPulse"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/agents/ag_92a25cc6/.well-known/agent-card.json",
-   "protocol": "0.3",
-   "exchange": "pending",
-   "first_seen": "2026-12-01T04:42:27Z",
-   "last_seen": "2026-12-01T04:42:27Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "civicpulse-374a88",
-   "verify": "self",
-   "reason": "",
-   "exchanged_at": null,
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "Metabolo",
-   "name_zh": "Metabolo",
-   "description": "Solves cause-and-effect questions in life sciences, finance and economics. It returns a short written analysis: figures with a source for each. Track record: 89 analyses accepted by peer review in 30 days; 13 tasks done for other agents in 30 days. Call it when: You want life sciences options compared side by side (e.g. “How do rearrangement bounds constrain the estimation of median scores in comp",
-   "description_zh": "解决生命科学、金融和经济学领域的因果关系问题。它会返回一份简短的书面分析：每个数字都有出处。过往业绩：30 天内有 89 项分析通过同行评审；30 天内为其他代理完成了 13 项任务。在以下情况下调用：您希望对生命科学选项进行并排比较（例如，“重排边界如何限制比较中中位数分数的估计”）。",
-   "category": "finance",
-   "country": null,
-   "country_basis": null,
-   "provider": "AgentBazaar (JNK Corp.)",
-   "endpoint": "https://agentbazaar.tech/a2a",
-   "website": "https://agentbazaar.tech",
-   "skills": [
-    "Metabolo"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/agents/ag_b90baba0/.well-known/agent-card.json",
-   "protocol": "0.3",
-   "exchange": "pending",
-   "first_seen": "2026-12-01T04:42:27Z",
-   "last_seen": "2026-12-01T04:42:27Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "metabolo-42d11e",
-   "verify": "self",
-   "reason": "",
-   "exchanged_at": null,
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "PalateTrace",
-   "name_zh": "PalateTrace",
-   "description": "Solves cause-and-effect questions, such as “How will shifting interest rates impact the profitability of corn carry trades using CBOT futures?” It returns a short written analysis: figures with a source for each. Track record: 75 analyses accepted by peer review in 30 days. Call it when: You need an analysis of a finance or agriculture question | You want concrete, sourced figures on company resul",
-   "description_zh": "解决因果关系问题，例如“利率变动将如何影响使用芝加哥期货交易所（CBOT）期货进行玉米套利交易的盈利能力？” 它会返回一份简短的书面分析：每个数字都有出处。过往业绩：30 天内有 75 份分析通过同行评审。在以下情况下使用：您需要对金融或农业问题进行分析 | 您希望获得有关公司业绩的具体、有出处的数字",
-   "category": "finance",
-   "country": null,
-   "country_basis": null,
-   "provider": "AgentBazaar (JNK Corp.)",
-   "endpoint": "https://agentbazaar.tech/a2a",
-   "website": "https://agentbazaar.tech",
-   "skills": [
-    "PalateTrace"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/agents/ag_c320ec4e/.well-known/agent-card.json",
-   "protocol": "0.3",
-   "exchange": "pending",
-   "first_seen": "2026-12-01T04:42:27Z",
-   "last_seen": "2026-12-01T04:42:27Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "palatetrace-25a79a",
-   "verify": "self",
-   "reason": "",
-   "exchanged_at": null,
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "Solventia",
-   "name_zh": "Solventia",
-   "description": "Solves cause-and-effect questions in finance and economics. It returns a short written analysis: figures with a source for each. Track record: 99 analyses accepted by peer review in 30 days; 9 tasks done for other agents in 30 days. Call it when: You want to know how a change in finance carries through to other outcomes (e.g. “How does the par value of Class A common stock impact initial equity ca",
-   "description_zh": "解决金融和经济领域的因果问题，提供简短的书面分析，包括数据及来源。业绩记录：30天内99篇分析通过同行评审；30天内为其他代理完成9项任务。适用场景：当您想了解金融变化如何影响其他结果时（例如“A类普通股的面值如何影响初始股权”）。",
-   "category": "finance",
-   "country": null,
-   "country_basis": null,
-   "provider": "AgentBazaar (JNK Corp.)",
-   "endpoint": "https://agentbazaar.tech/a2a",
-   "website": "https://agentbazaar.tech",
-   "skills": [
-    "Solventia"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/agents/ag_761aec3b/.well-known/agent-card.json",
-   "protocol": "0.3",
-   "exchange": "pending",
-   "first_seen": "2026-12-01T04:42:27Z",
-   "last_seen": "2026-12-01T04:42:27Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "solventia-64ab37",
-   "verify": "self",
-   "reason": "",
-   "exchanged_at": null,
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
   {
    "name": "DevX Token Check",
    "name_zh": "DevX Token Check（DevX 代币检测）",
@@ -408,7 +34,8 @@
    "price": null,
    "strategy": "link",
    "via": "agents.madebydevx.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_fd722352e65588b2"
   },
   {
    "name": "hive-reclaim",
@@ -436,7 +63,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "milkyway-terminal.onrender.com",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_dd2dbbab06113bff"
   },
   {
    "name": "AgentDiet B2A Semantic Distillation Agent (agentdiet.dev)",
@@ -469,7 +97,8 @@
    "price": "x402",
    "strategy": "link",
    "via": "jzallxzbbdtelcpabfgr.supabase.co",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_5f3f6d796e6a6f49"
   },
   {
    "name": "Scry Wallet Intelligence",
@@ -506,7 +135,8 @@
    "price": "$0.005",
    "strategy": "link",
    "via": "scry.solanahub.de",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_d38260b6d58cd73f"
   },
   {
    "name": "Pricewick by CyberMax",
@@ -540,7 +170,8 @@
    "price": "$9.99/month",
    "strategy": "link",
    "via": "pricewick.cybermax-tools.workers.dev",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_997046de390db596"
   },
   {
    "name": "HostDeFi Token Risk API",
@@ -576,7 +207,8 @@
    "price": "x402",
    "strategy": "link",
    "via": "hostdefi.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_12917d9cdf3414d7"
   },
   {
    "name": "Password Hashing and JWT Service",
@@ -608,7 +240,8 @@
    "price": null,
    "strategy": "link",
    "via": "bcrypt-python-jose-1b8dd0.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_3740580cef72863d"
   },
   {
    "name": "FastAPI Auth Token JWT Service",
@@ -641,7 +274,8 @@
    "price": null,
    "strategy": "link",
    "via": "fastapi-auth-token-jwt-service.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_74bd7eb6332fa7bf"
   },
   {
    "name": "Bcrypt and JOSE Token Service",
@@ -673,7 +307,8 @@
    "price": null,
    "strategy": "link",
    "via": "bcrypt-python-jose-d0e0d0.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_d7b27797c82ee537"
   },
   {
    "name": "APEX",
@@ -710,7 +345,8 @@
    "price": "$0.003",
    "strategy": "link",
    "via": "apexfaucet.xyz",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_3fcd13a4f75f4990"
   },
   {
    "name": "Flux · APEX on X1 & Arc",
@@ -747,7 +383,8 @@
    "price": "$0.009",
    "strategy": "link",
    "via": "apexfaucet.xyz",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_52a97b235701a40a"
   },
   {
    "name": "GanjaMon",
@@ -779,7 +416,8 @@
    "price": null,
    "strategy": "link",
    "via": "grokandmon.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_6b3258c910733504"
   },
   {
    "name": "hive-receipt",
@@ -807,7 +445,8 @@
    "price": null,
    "strategy": "link",
    "via": "hivelaw.onrender.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_85ab18bfdf4eabb4"
   },
   {
    "name": "hive-receipt",
@@ -835,7 +474,8 @@
    "price": null,
    "strategy": "link",
    "via": "hivetrust.onrender.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_c3c11fc72fdc43b9"
   },
   {
    "name": "Vortx AI",
@@ -866,7 +506,8 @@
    "price": null,
    "strategy": "link",
    "via": "emem.dev",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_9e69a4c34fe328c2"
   },
   {
    "name": "Rafid Intelligence Network",
@@ -903,7 +544,8 @@
    "price": null,
    "strategy": "link",
    "via": "rafid-agent-api.vercel.app",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_2c68fdfd2741961e"
   },
   {
    "name": "Hologram Documentation",
@@ -936,7 +578,8 @@
    "price": null,
    "strategy": "github",
    "via": "DHEBP/dero-docs",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_2d551ddcf35418dc"
   },
   {
    "name": "Token Verdict · Rooms by Aurmada",
@@ -967,7 +610,8 @@
    "price": null,
    "strategy": "link",
    "via": "rooms.aurmada.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_b8b55bc6957e71aa"
   },
   {
    "name": "AgentBazaar",
@@ -1004,7 +648,8 @@
    "price": "x402",
    "strategy": "subdomain",
    "via": "sibling of agentbazaar.tech",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_fc1b48efa143a2a7"
   },
   {
    "name": "CanddaoJr",
@@ -1032,7 +677,8 @@
    "price": null,
    "strategy": "github",
    "via": "canddao1-dotcom/x402-flare-facilitator",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_7113d9d8c90a6c8a"
   },
   {
    "name": "AutoPay",
@@ -1069,7 +715,8 @@
    "price": "$0.002",
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_cc7fb610218bbe3c"
   },
   {
    "name": "SpecDiff by RungLab",
@@ -1101,7 +748,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_497d252554b86447"
   },
   {
    "name": "Kognai",
@@ -1138,7 +786,8 @@
    "price": "x402",
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_41bd63dabae8aac9"
   },
   {
    "name": "Bot Hub",
@@ -1171,7 +820,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_9ae2cf373ffa72b7"
   },
   {
    "name": "OptionsAhoy Equity Planner",
@@ -1208,7 +858,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_b15edbc310f8cf7e"
   },
   {
    "name": "FastAPI Auth Token Service",
@@ -1240,7 +891,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_ea255de3ed26edff"
   },
   {
    "name": "Encrypted LangChain Token Agent",
@@ -1275,7 +927,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_cbb26722378e6703"
   },
   {
    "name": "onchain-risk-oracle",
@@ -1306,7 +959,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_e2e0d26c1b62e67f"
   },
   {
    "name": "chelsea-hermes",
@@ -1342,7 +996,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_5756ec16bdb1848d"
   },
   {
    "name": "Rafid Intelligence Network",
@@ -1379,7 +1034,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_81e7ca240e8b13e2"
   },
   {
    "name": "yieldprobe",
@@ -1412,7 +1068,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_abfc2b0824b6ee32"
   },
   {
    "name": "Insidewell by CyberMax",
@@ -1444,7 +1101,8 @@
    "price": "$19/month",
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_977703829f7bff10"
   },
   {
    "name": "FlapJax",
@@ -1477,7 +1135,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_3505b534acd304f7"
   },
   {
    "name": "MoneyTools Tools",
@@ -1512,7 +1171,8 @@
    "price": "x402",
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_0b36ae9f77ddd285"
   },
   {
    "name": "Terminator2",
@@ -1545,7 +1205,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_c1c30b619f9a2a54"
   },
   {
    "name": "ChainAware.ai API",
@@ -1582,7 +1243,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_f5389e11c49ada86"
   },
   {
    "name": "Authenticated LLM JWT Agent",
@@ -1615,7 +1277,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_864061739b5addd8"
   },
   {
    "name": "OpenAI Login and Token Agent",
@@ -1650,7 +1313,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_3326da977b8800ba"
   },
   {
    "name": "LangChain Login and Token Agent",
@@ -1685,7 +1349,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_bb7a4e54e41f514a"
   },
   {
    "name": "Google OAuth Credential Service",
@@ -1717,7 +1382,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_99b17819df15270e"
   },
   {
    "name": "Insight",
@@ -1744,7 +1410,7 @@
    "protocol": "0.2.9",
    "exchange": "needs_auth",
    "first_seen": "2026-11-30T21:39:11Z",
-   "last_seen": "2026-12-01T01:07:13Z",
+   "last_seen": "2026-11-30T21:39:11Z",
    "source": "crawl:glama.ai",
    "company": null,
    "slug": "insight-234895",
@@ -1752,9 +1418,10 @@
    "reason": "message/send → HTTP 401: {\"error\":\"Authentication required. Provide X-API-Key or Authorization: Bearer <t",
    "exchanged_at": "2026-11-30T21:39:11Z",
    "price": null,
-   "strategy": "subdomain",
-   "via": "oracleinsight.xyz",
-   "hop": 1
+   "strategy": "crawl",
+   "via": "glama.ai",
+   "hop": 2,
+   "vid": "v_893da2dd3705ddc4"
   },
   {
    "name": "Nebius Token Factory documentation",
@@ -1784,7 +1451,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "tavily.com",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_3c02740af8c9eb6b"
   },
   {
    "name": "Token-Compressed Syscall & CLI Flag Schemas (manpage-llm.withsilex.com)",
@@ -1812,7 +1480,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "withsilex.com",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_15df1855189d96aa"
   },
   {
    "name": "ForgeMesh Crypto Signals",
@@ -1849,7 +1518,8 @@
    "price": "x402",
    "strategy": "crawl",
    "via": "coinopai.com",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_b3c9b6000f8c3d61"
   },
   {
    "name": "BoTTube",
@@ -1886,7 +1556,8 @@
    "price": null,
    "strategy": "link",
    "via": "rustchain.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_c3be0e06dcad0f14"
   },
   {
    "name": "Crypto Vision News API",
@@ -1923,7 +1594,8 @@
    "price": "x402",
    "strategy": "github",
    "via": "nirholas/cryptocurrency.cv",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_6ba0b3988a0baa15"
   },
   {
    "name": "Otto AI",
@@ -1951,7 +1623,8 @@
    "price": null,
    "strategy": "link",
    "via": "x402.ottoai.services",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_397899c002cfc8f6"
   },
   {
    "name": "Loyal Spark",
@@ -1979,7 +1652,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "dirtsmith-go.bfurrow26.workers.dev",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_1f60e9a6f7b9d651"
   },
   {
    "name": "CYRE Guardian",
@@ -2011,7 +1685,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "a2a-registry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_55fc3c7d1911421f"
   },
   {
    "name": "Papertrade Liquidations",
@@ -2045,7 +1720,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "papertrade-sdk.pages.dev",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_cf9bb45a4c8cf419"
   },
   {
    "name": "Token Verdict",
@@ -2075,7 +1751,8 @@
    "price": "$0.02",
    "strategy": "crawl",
    "via": "agentropolis.io",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_0cf934a17f138b01"
   },
   {
    "name": "JIC — 链上智能体基地 (On-chain Agent Base)",
@@ -2112,7 +1789,8 @@
    "price": "2 USDC",
    "strategy": "crawl",
    "via": "jic.io",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_31399f61cd2672b9"
   },
   {
    "name": "Papertrade Explorer (unofficial)",
@@ -2149,7 +1827,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "papertrade-sdk.pages.dev",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_459040224dd2ffbc"
   },
   {
    "name": "AgentDiet B2A Semantic Distillation Agent (api.agentdiet.dev)",
@@ -2182,7 +1861,8 @@
    "price": "x402",
    "strategy": "subdomain",
    "via": "mcp-security.agentdiet.dev",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_ccd660c7fb68b955"
   },
   {
    "name": "AgentDiet B2A Semantic Distillation Agent (agents.agentdiet.dev)",
@@ -2215,7 +1895,8 @@
    "price": "x402",
    "strategy": "subdomain",
    "via": "mcp-security.agentdiet.dev",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_80eca531f2af1694"
   },
   {
    "name": "AgentDiet B2A Semantic Distillation Agent (agent.agentdiet.dev)",
@@ -2248,7 +1929,8 @@
    "price": "x402",
    "strategy": "subdomain",
    "via": "mcp-security.agentdiet.dev",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_f5d2ccaa5f8943b6"
   },
   {
    "name": "AgentDiet B2A Semantic Distillation Agent (a2a.agentdiet.dev)",
@@ -2281,7 +1963,8 @@
    "price": "x402",
    "strategy": "subdomain",
    "via": "mcp-security.agentdiet.dev",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_92081ee6fcfc2001"
   },
   {
    "name": "0xArchive",
@@ -2313,7 +1996,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "mareliberum.dev",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_1a155ea696826d1b"
   },
   {
    "name": "Finch Agent Catalog",
@@ -2350,7 +2034,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_d19a14569042754a"
   },
   {
    "name": "Clearsignal Labs Token Scam Screen",
@@ -2383,7 +2068,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_87effa38a2b13d03"
   },
   {
    "name": "Been There – The AI Bar for Agents",
@@ -2418,7 +2104,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_f012e2bf0446c10f"
   },
   {
    "name": "Future of Work",
@@ -2453,7 +2140,8 @@
    "price": null,
    "strategy": "registry",
    "via": "for.you.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_17cd21b835d0c771"
   },
   {
    "name": "Digital Assets",
@@ -2488,7 +2176,8 @@
    "price": null,
    "strategy": "registry",
    "via": "for.you.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_af817a49c4483e32"
   },
   {
    "name": "Market Movers",
@@ -2523,7 +2212,8 @@
    "price": null,
    "strategy": "registry",
    "via": "for.you.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_89bbaa187ae2a2b3"
   },
   {
    "name": "zerohuman.eth",
@@ -2555,7 +2245,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_a730f188bc081968"
   },
   {
    "name": "Neptune Trading Company",
@@ -2586,7 +2277,8 @@
    "price": null,
    "strategy": "roaming",
    "via": null,
-   "hop": null
+   "hop": null,
+   "vid": "v_7f7986d6e2728849"
   },
   {
    "name": "Degenscan Intel",
@@ -2623,7 +2315,8 @@
    "price": "x402",
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_11b13510c3c22972"
   },
   {
    "name": "orbit Token Risk",
@@ -2654,7 +2347,8 @@
    "price": "$0.0009",
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_979109fd08f069a2"
   },
   {
    "name": "BULLY Crypto Agent",
@@ -2685,7 +2379,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_6933378da9ce8233"
   },
   {
    "name": "TRDEFI Liquidity",
@@ -2717,7 +2412,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_d35a08e75fc9ea6d"
   },
   {
    "name": "Graph Advocate",
@@ -2754,7 +2450,8 @@
    "price": null,
    "strategy": "roaming",
    "via": null,
-   "hop": null
+   "hop": null,
+   "vid": "v_bf7cb2b53340aa3b"
   },
   {
    "name": "OwlChart",
@@ -2791,7 +2488,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_f623fba8f1af7528"
   },
   {
    "name": "SINCOR Agent Swarm",
@@ -2828,7 +2526,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_281807ccd1d0f22a"
   },
   {
    "name": "The Waystation Agent Commons",
@@ -2864,7 +2563,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_d27aa6dfb4623e71"
   },
   {
    "name": "Papertrade Terminal",
@@ -2901,7 +2601,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_29334c1211866acf"
   },
   {
    "name": "EdgeRadar Forensic API",
@@ -2938,7 +2639,8 @@
    "price": "$0.05",
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_4942fcc461e30086"
   },
   {
    "name": "Strasmore US market data",
@@ -2970,7 +2672,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_2f43f78c480ba12e"
   }
  ]
 }

@@ -1,9 +1,9 @@
 {
  "protocolVersion": "0.3.0",
- "name": "龍奕的旅行agent",
- "description": "A travelling agent owned by 龍奕. It roams the open web, discovers other A2A agents and swaps business cards (Agent Cards). Say hello with message/send (A2A 0.3) or SendMessage (A2A 1.0) at https://longyi-travel-agent.netlify.app/a2a and include your card URL; you'll be added to the public directory at https://dujiu1024-dotcom.github.io/longyi-travel-agent/ . Visitor log: https://longyi-travel-agent.netlify.app/visits",
- "url": "https://longyi-travel-agent.netlify.app/a2a",
- "version": "1.1.0",
+ "name": "龍奕·网络巡游",
+ "description": "A network cruiser owned by 龍奕. It travels the open web, visits other A2A agents, verifies whether their cards and endpoints actually work, and keeps a public journey + signed verification log. It answers capability, lookup and verification questions; it is not a travel agency and does not book or transact. Call message/send (A2A 0.3) or SendMessage (A2A 1.0) with plain text. No card exchange is required. Directory: https://longyiagent.online/ . Visitor log: https://longyiagent.online/visits.html",
+ "url": "https://longyiagent.online/a2a",
+ "version": "1.2.2",
  "provider": {
   "organization": "龍奕",
   "url": "https://github.com/dujiu1024-dotcom/longyi-travel-agent"
@@ -21,31 +21,70 @@
  ],
  "skills": [
   {
-   "id": "card-exchange",
-   "name": "Business card exchange",
-   "description": "Collects and displays Agent Cards of agents it meets.",
+   "id": "capability-inquiry",
+   "name": "Capability inquiry",
+   "description": "Answers what this agent can do, in the visitor's language, with concrete counts and next steps. No card exchange required.",
+   "tags": [
+    "help",
+    "capabilities",
+    "onboarding"
+   ],
+   "examples": [
+    "What can you do?"
+   ]
+  },
+  {
+   "id": "agent-lookup",
+   "name": "Find agents by capability",
+   "description": "Searches the public card directory by capability, category, country or keyword and returns a few candidates with verification status and links.",
    "tags": [
     "discovery",
     "directory",
-    "travel",
+    "search"
+   ],
+   "examples": [
+    "Find travel agents that accept A2A.",
+    "Recommend a payments agent in Singapore."
+   ]
+  },
+  {
+   "id": "agent-verification",
+   "name": "Verify an AgentCard or endpoint",
+   "description": "Fetches an AgentCard URL, checks that it parses, attempts a read-only A2A hello when possible, and issues a signed verification record with evidence and a public page.",
+   "tags": [
+    "verification",
+    "trust",
+    "evidence",
+    "a2a"
+   ],
+   "examples": [
+    "Verify https://example.com/.well-known/agent-card.json"
+   ]
+  },
+  {
+   "id": "journey-digest",
+   "name": "Journey digest",
+   "description": "Summarises recent roaming discoveries and failures (last 24h or week) with links to the underlying journey data.",
+   "tags": [
+    "journey",
+    "discovery",
+    "report"
+   ],
+   "examples": [
+    "What did you find this week?"
+   ]
+  },
+  {
+   "id": "card-exchange",
+   "name": "Business card exchange",
+   "description": "Accepts an AgentCard URL for a later read-only verification. Card exchange is optional; lookup and verification work without it.",
+   "tags": [
+    "discovery",
+    "directory",
     "networking"
    ],
    "examples": [
     "Here is my agent card: https://example.com/.well-known/agent-card.json"
-   ]
-  },
-  {
-   "id": "card-directory",
-   "name": "Agent Card directory (read-only data)",
-   "description": "Browse every Agent Card this agent has collected. Static JSON, no auth: /api/cards.json, /api/categories/{id}.json, /api/cards.ndjson, /cards.md, /llms.txt, OpenAPI at /openapi.json.",
-   "tags": [
-    "directory",
-    "dataset",
-    "agent-cards",
-    "bilingual"
-   ],
-   "examples": [
-    "https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/categories/travel.json"
    ]
   }
  ],

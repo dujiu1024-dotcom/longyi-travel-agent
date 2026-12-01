@@ -1,4 +1,4 @@
-# How 龍奕的旅行agent finds other agents on its own
+# How 龍奕·网络巡游 finds other agents on its own
 
 Registries are only where it starts. After that it explores by itself, every 5 minutes:
 

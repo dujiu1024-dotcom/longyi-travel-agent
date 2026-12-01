@@ -1,8 +1,8 @@
-"""The travelling agent's own database: a SQLite file (data/agent.db) kept in its own repo.
+"""The network cruiser's own database: a SQLite file (data/agent.db) kept in its own repo.
 It is the source of truth; every JSON file the site serves is exported from it."""
 import json, os, sqlite3
 HERE = os.path.dirname(os.path.abspath(__file__))
-PATH = os.path.join(HERE, "data", "agent.db")
+PATH = os.environ.get("AGENT_DB_PATH") or os.path.join(HERE, "data", "agent.db")
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS cards  (identity TEXT PRIMARY KEY, card_url TEXT UNIQUE, name TEXT, endpoint TEXT,
                                    exchange TEXT, first_seen TEXT, last_seen TEXT, doc TEXT NOT NULL);
@@ -11,10 +11,29 @@ CREATE TABLE IF NOT EXISTS visits (id INTEGER PRIMARY KEY AUTOINCREMENT, t TEXT,
                                    text TEXT, cards TEXT, ip_country TEXT, city TEXT, UNIQUE(t, kind, text));
 CREATE TABLE IF NOT EXISTS laps   (t TEXT PRIMARY KEY, doc TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS probed (url TEXT PRIMARY KEY, failed_at REAL);
+CREATE TABLE IF NOT EXISTS verifications (
+    id TEXT PRIMARY KEY, subject_url TEXT UNIQUE, subject_name TEXT,
+    result TEXT, level TEXT, confidence REAL, checked_at TEXT,
+    record TEXT NOT NULL, signature TEXT, signature_alg TEXT, key_id TEXT,
+    created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, t TEXT NOT NULL, visitor TEXT,
+    text TEXT NOT NULL, lang TEXT, intent TEXT, confidence REAL,
+    reply TEXT, sources TEXT, UNIQUE(t, text));
+CREATE TABLE IF NOT EXISTS tasks (
+    id TEXT PRIMARY KEY, t TEXT NOT NULL, method TEXT, state TEXT,
+    request TEXT, result TEXT, updated TEXT);
+CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, t REAL NOT NULL, type TEXT NOT NULL, doc TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_verifications_checked ON verifications(checked_at DESC);
+CREATE INDEX IF NOT EXISTS idx_messages_t ON messages(t DESC);
+CREATE INDEX IF NOT EXISTS idx_events_t ON events(t DESC);
 """
 def connect():
     os.makedirs(os.path.dirname(PATH), exist_ok=True)
-    c = sqlite3.connect(PATH); c.executescript(SCHEMA); return c
+    c = sqlite3.connect(PATH, timeout=15)
+    c.execute("PRAGMA journal_mode=WAL"); c.execute("PRAGMA busy_timeout=5000")
+    c.executescript(SCHEMA); return c
 
 def save_cards(con, have, identity):
     con.execute("DELETE FROM cards"); con.execute("DELETE FROM aliases")

@@ -1,0 +1,28 @@
+[Unit]
+Description=Longyi Network Cruiser - A2A endpoint and verification API
+Documentation=file:///srv/longyi-travel-agent-app/DEPLOY.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=longyi
+Group=longyi
+WorkingDirectory=/srv/longyi-travel-agent-app
+EnvironmentFile=/etc/longyi-travel-agent.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/srv/longyi-travel-agent-app/.venv/bin/python server.py
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/longyi-travel-agent-app/data
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

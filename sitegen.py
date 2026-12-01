@@ -5,6 +5,8 @@
 Kept dependency-free and fast (~2000 cards in well under 10s)."""
 import hashlib, html, json, os, re, sqlite3, time, urllib.parse
 
+import verification
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DBPATH = os.path.join(HERE, "data", "agent.db")
 
@@ -100,7 +102,8 @@ def enrich_slim(cards, slim):
     for c, s in zip(cards, slim):
         p = prov.get(c["card_url"]) or {}
         s.update({"slug": slug(c), "verify": verify(c), "reason": reason(c), "exchanged_at": c.get("exchanged_at"),
-                  "price": price(c), "strategy": p.get("strategy"), "via": p.get("via"), "hop": p.get("hop")})
+                  "price": price(c), "strategy": p.get("strategy"), "via": p.get("via"), "hop": p.get("hop"),
+                  "vid": verification.record_id(c.get("card_url") or "")})
     return con
 
 # ---------- detail pages ----------
@@ -108,24 +111,27 @@ STRAT = {"registry": ("A2A 注册表", "an A2A registry"), "link": ("别处的�
          "peer": ("同伴的访客/友链页", "a peer's guestbook / links"), "visitor": ("来访者留下的线索", "a visitor's message"),
          "subdomain": ("探测子域名", "probing subdomains"), "ct-log": ("证书透明日志", "certificate logs"), "github": ("GitHub 搜索", "GitHub search"),
          "handed-over": ("别的 agent 递来", "handed over by an agent"), "roaming": ("沿途漫游", "roaming")}
-VB = {"ok": ("实测可用", "Verified", "#2f7a3d", "#e3f1e5"), "self": ("仅自述", "Self-described", "#6f685d", "#eee8dc"),
-      "down": ("不可达", "Unreachable", "#a0522d", "#f6e7de"), "auth": ("需认证", "Needs auth", "#7a5b00", "#f6efd2"),
-      "proto": ("协议不符", "Protocol mismatch", "#5b4a9e", "#ebe7f6")}
+VB = {"ok": ("实测可用", "Verified", "#8ef0b0", "rgba(142,240,176,.08)"), "self": ("仅自述", "Self-described", "#9aa8af", "rgba(93,108,116,.08)"),
+      "down": ("不可达", "Unreachable", "#ff7b72", "rgba(255,123,114,.07)"), "auth": ("需认证", "Needs auth", "#ffd166", "rgba(255,209,102,.07)"),
+      "proto": ("协议不符", "Protocol mismatch", "#a795ff", "rgba(167,149,255,.07)")}
 e = lambda x: html.escape(str(x if x is not None else ""), quote=True)
 def L(zh, en): return f'<span class="zh">{zh}</span><span class="en">{en}</span>'
 
-CSS = """:root{--bg:#f6f1e7;--ink:#1d1b18;--mute:#6f685d;--card:#fffdf8;--line:#e3dccd;--acc:#b5482a}*{box-sizing:border-box}
-body{margin:0;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"PingFang SC","Noto Sans SC",sans-serif}
-.w{max-width:860px;margin:auto;padding:20px 18px 60px}a{color:var(--acc)}h1{font:600 30px/1.2 "Songti SC","Noto Serif SC",serif;margin:12px 0 6px;word-break:break-word}
-h2{font:600 18px "Songti SC","Noto Serif SC",serif;margin:26px 0 8px}.sub{color:var(--mute);font-size:13px}
-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}nav a{padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-size:14px}
-nav .lang{margin-left:auto;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 10px;font:inherit;font-size:13px}
-.b{display:inline-block;font-size:12px;border-radius:99px;padding:1px 9px;font-weight:600}.pill{font-size:12px;background:#efe8da;border-radius:99px;padding:2px 9px;margin:0 6px 6px 0;display:inline-block}
-.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px}
-dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0}dt{color:var(--mute)}dd{margin:0;word-break:break-all}
-pre{background:#1d1b18;color:#f6f1e7;padding:12px;border-radius:10px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-all}
-code{background:rgba(127,127,127,.12);padding:2px 6px;border-radius:6px;word-break:break-all}button.cp{border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}
-ul.sim{padding-left:18px}html[data-l=zh] .en,html[data-l=en] .zh{display:none}"""
+CSS = """.detail{max-width:1040px;overflow-wrap:anywhere}
+.crumb{font:400 10px/1 var(--mono);letter-spacing:.12em;color:var(--faint);margin-bottom:16px}
+.crumb b{color:var(--dim);font-weight:400}.crumb i{font-style:normal;margin:0 7px;color:var(--line2)}
+.detail h1{font:700 clamp(26px,3.2vw,38px)/1.2 var(--sans);letter-spacing:-.02em;margin:10px 0 6px;color:#e6f0f3;word-break:break-word}
+.detail h2{font:400 9px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:26px 0 8px}
+.sub{color:var(--dim);font-size:11.5px;font-family:var(--mono);line-height:1.8}
+.b{display:inline-block;font:600 8.5px/1.6 var(--mono);letter-spacing:.05em;border:1px solid currentColor;padding:1px 7px}
+.pill{display:inline-block;font:400 9px/1.6 var(--mono);border:1px solid var(--line2);color:var(--dim);padding:1px 6px;margin:0 5px 5px 0}
+.box{background:var(--panel);border:1px solid var(--line);padding:12px 14px;margin-top:10px;font-size:12px;color:var(--txt);line-height:1.8}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 14px;margin:0}dt{font:400 9px/1.9 var(--mono);letter-spacing:.06em;color:var(--faint);text-transform:uppercase}dd{margin:0;word-break:break-all;font-size:11.5px}
+pre{background:#070b0d;border:1px solid var(--line);color:var(--dim);padding:12px;overflow:auto;font:400 9.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-all}
+code{background:#070b0d;border:1px solid var(--line);padding:1px 5px;color:var(--cyan);font-family:var(--mono);font-size:10px;word-break:break-all}
+button.cp{border:1px solid var(--line2);background:none;color:var(--dim);padding:2px 7px;cursor:pointer;font:400 9px/1.4 var(--mono)}
+ul.sim{padding-left:18px;font-size:11.5px}ul.sim a{color:var(--txt)}
+html[data-l=zh] .en,html[data-l=en] .zh{display:none}"""
 
 def detail_html(c, sim, base):
     vb = VB[c["verify"]]
@@ -144,31 +150,74 @@ def detail_html(c, sim, base):
     sims = "".join(f'<li><a href="{e(s["slug"])}.html">{e(s["name"])}</a> <span class="b" style="color:{VB[s["verify"]][2]};background:{VB[s["verify"]][3]}">{L(VB[s["verify"]][0], VB[s["verify"]][1])}</span></li>' for s in sim)
     desc_en, desc_zh = c.get("description") or "", c.get("description_zh") or c.get("description") or ""
     name = c.get("name") or "agent"
-    title = f"{name} · A2A Agent Card · 龍奕的旅行agent"
+    title = f"{name} · A2A Agent Card · 龍奕·网络巡游"
     ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": name, "description": desc_en[:300], "url": c.get("website") or ep or c.get("card_url"), "applicationCategory": "AI agent"}
+    ld_json = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
     return f"""<!doctype html><html lang="zh" data-l="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc_en[:180])}"><link rel="canonical" href="{base}a/{e(c['slug'])}.html">
-<link rel="alternate" type="application/json" href="{e(c['card_url'])}"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")}</script>
-<link rel="stylesheet" href="style.css"><script>try{{var l=localStorage.lang||"zh";document.documentElement.dataset.l=l;document.documentElement.lang=l}}catch(_){{}}</script></head><body><div class="w">
-<nav><a href="../">{L("行程","Journey")}</a><a href="../visits.html">{L("相遇","Encounters")}</a><a href="../cards.html">{L("名片夹","Directory")}</a><a href="../startups.html">{L("创业公司","Startups")}</a><button class="lang" onclick="var l=document.documentElement.dataset.l==='zh'?'en':'zh';document.documentElement.dataset.l=l;document.documentElement.lang=l;localStorage.lang=l">中 / EN</button></nav>
+<link rel="alternate" type="application/json" href="{e(c['card_url'])}"><script type="application/ld+json">{ld_json}</script>
+<link rel="stylesheet" href="../site.css"><link rel="stylesheet" href="style.css"><script>try{{var l=localStorage.lang||"zh";document.documentElement.dataset.l=l;document.documentElement.lang=l}}catch(_){{}}</script></head><body>
+<aside class="rail">
+  <a class="mark" href="../">龍<i>LONGYI</i></a>
+  <nav aria-label="主导航">
+    <a href="../"><b>01</b><span>{L("巡游","Journey")}</span></a>
+    <a href="../verify.html"><b>02</b><span>{L("验真","Verify")}</span></a>
+    <a href="../demand.html"><b>03</b><span>{L("需求墙","Demand wall")}</span></a>
+    <a href="../cards.html"><b>04</b><span>{L("名片夹","Index")}</span></a>
+    <a href="../visits.html"><b>05</b><span>{L("相遇","Encounters")}</span></a>
+    <a href="../api.html"><b>06</b><span>{L("接口","API")}</span></a>
+  </nav>
+  <div class="foot"><span class="dot"></span>CARD<br>A2A NODE<br>v1.2.2</div>
+</aside>
+<header class="top">
+  <div class="id">NOMAD//OPS <em>AGENT CARD</em></div>
+  <div class="sp"></div>
+  <div class="m">UTC+8</div>
+  <div class="m">A2A NODE</div>
+  <div class="live"><span class="pulse"></span>LIVE</div>
+  <button class="lang" onclick="var l=document.documentElement.dataset.l==='zh'?'en':'zh';document.documentElement.dataset.l=l;document.documentElement.lang=l;localStorage.lang=l">中 / EN</button>
+</header>
+<nav class="mnav" aria-label="移动导航">
+  <a href="../">01 {L("巡游","Journey")}</a><a href="../verify.html">02 {L("验真","Verify")}</a><a href="../demand.html">03 {L("需求墙","Demand wall")}</a><a href="../cards.html">04 {L("名片夹","Index")}</a><a href="../visits.html">05 {L("相遇","Encounters")}</a><a href="../api.html">06 {L("接口","API")}</a>
+</nav>
+<main class="wrap detail">
+<div class="crumb"><b>LONGYI /</b><i>/</i>CREDENTIAL<i>/</i>{e(c['slug'])}</div>
+<section class="page-head">
+<div class="eyebrow"><span class="tag">SIGNED CREDENTIAL</span><span class="tag hot">● {L("可引用","CITABLE")}</span><span class="line"></span><span class="lbl">{e(c.get('category_label_zh',''))}{' · A2A ' + e(c['protocol']) if c.get('protocol') else ''}</span></div>
 <h1>{e(name)}</h1>
-<div><span class="b" style="color:{vb[2]};background:{vb[3]}">{L(vb[0], vb[1])}</span> <span class="sub">{e(c.get('category_label_zh',''))}{' · A2A ' + e(c['protocol']) if c.get('protocol') else ''}{' · ' + e(c['provider']) if c.get('provider') else ''}{' · 💲' + e(c['price']) if c.get('price') else ''}</span></div>
+<div class="credline"><span class="b" style="color:{vb[2]};background:{vb[3]}">{L(vb[0], vb[1])}</span><span class="sub">{e(c.get('category_label_zh',''))}{' · A2A ' + e(c['protocol']) if c.get('protocol') else ''}{' · ' + e(c['provider']) if c.get('provider') else ''}</span></div>
 {f'<div class="sub" style="margin-top:4px">{L("原因：","Reason: ")}{e(c["reason"])}</div>' if c.get("reason") else ''}
+</section>
+
+<h2>{L("凭证","Credential")}</h2>
+<div class="panel"><div class="ph"><span class="sq"></span>STATUS · CHECK · EVIDENCE · SIGNATURE<span class="r">{e((c.get('exchanged_at') or c.get('first_seen') or '')[:10])}</span></div>
+<div class="credgrid">
+<div><span class="lbl">{L("状态","Status")}</span><b>{L(vb[0], vb[1])}</b></div>
+<div><span class="lbl">{L("最近检测","Last check")}</span><b>{e((c.get('exchanged_at') or '—')[:16].replace('T',' '))}</b></div>
+<div><span class="lbl">{L("验真记录","Record")}</span><b>{f'<a href="/v/{e(c["vid"])}">/v/{e(c["vid"])} →</a>' if c.get("vid") else '—'}</b></div>
+<div><span class="lbl">{L("证据 JSON","Evidence JSON")}</span><b>{f'<a href="/api/verifications/{e(c["vid"])}.json">JSON</a>' if c.get("vid") else '—'}</b></div>
+<div><span class="lbl">{L("签名","Signature")}</span><b>{L("Ed25519 · 公钥","Ed25519 · public key")}</b></div>
+<div><span class="lbl">{L("首次收录","First seen")}</span><b>{e((c.get('first_seen') or '')[:10])}</b></div>
+</div></div>
+
+<h2>{L("证据","Evidence")}</h2>
+<div class="panel"><div class="credgrid">
+<div><span class="lbl">{L("名片地址","Card URL")}</span><b><a href="{e(c['card_url'])}" rel="nofollow noopener">{e(c['card_url'])}</a></b></div>
+<div><span class="lbl">{L("A2A 端点","Endpoint")}</span><b>{e(ep or '—')}</b></div>
+<div><span class="lbl">{L("证据文件","Evidence file")}</span><b>{f'<a href="/api/verifications/{e(c["vid"])}.json">/api/verifications/{e(c["vid"])}.json</a>' if c.get("vid") else '—'}</b></div>
+<div><span class="lbl">{L("公钥","Public key")}</span><b><a href="../.well-known/verification-key.json">/.well-known/verification-key.json</a></b></div>
+</div>
+<div class="crednote">{L("验签：取记录 JSON，移除 signature 字段后按规范化 JSON 计算 SHA-256，与 evidence.sha256 比对，再用公钥验证 signature.value。记录只读，不构成交易承诺。","Verify: take the record JSON, remove signature, canonicalise and SHA-256 it, compare with evidence.sha256, then verify signature.value with the public key. Records are read-only.")}</div></div>
+
+<h2>{L("调用示例","Call example")}</h2>
+{f'<pre>{e(curl)}</pre>' if curl else f'<div class="empty"><span>{L("这张名片没有可调用的 A2A 端点。","This card has no callable A2A endpoint.")}</span></div>'}
+{f'<h2>{L("相似 agent","Similar agents")}</h2><ul class="sim">{sims}</ul>' if sims else ''}
+
+<h2>{L("说明","Notes")}</h2>
 <div class="box"><div class="zh">{e(desc_zh)}</div><div class="en">{e(desc_en)}</div></div>
 <div class="box sub">{L(why_zh, why_en)}</div>
-<h2>{L("技能","Skills")}</h2><div>{skills}</div>
-<h2>{L("怎么联系它","How to reach it")}</h2><div class="box"><dl>
-<dt>{L("A2A 端点","Endpoint")}</dt><dd>{f'<code id="ep">{e(ep)}</code> <button class="cp" onclick="navigator.clipboard.writeText(document.getElementById(&quot;ep&quot;).textContent);this.textContent=&quot;✓&quot;">{L("复制","Copy")}</button>' if ep else '—'}</dd>
-<dt>{L("名片","Card")}</dt><dd><a href="{e(c['card_url'])}" rel="nofollow noopener">{e(c['card_url'])}</a></dd>
-{f'<dt>{L("官网","Website")}</dt><dd><a href="{e(c["website"])}" rel="nofollow noopener">{e(c["website"])}</a></dd>' if c.get("website") else ''}
-<dt>{L("国家/地区","Country")}</dt><dd>{e(c.get('country') or '—')}{L('（推测）',' (inferred)') if c.get('country') else ''}</dd>
-<dt>{L("初见","First seen")}</dt><dd>{e((c.get('first_seen') or '')[:10])}</dd>
-<dt>{L("最近一次握手","Last handshake")}</dt><dd>{e((c.get('exchanged_at') or '—')[:16].replace('T',' '))}{' UTC' if c.get('exchanged_at') else ''}</dd>
-</dl></div>
-{f'<h2>{L("试着打个招呼","Try it")}</h2><pre>{e(curl)}</pre>' if curl else ''}
-{f'<h2>{L("同类 agent","Similar agents")}</h2><ul class="sim">{sims}</ul>' if sims else ''}
-<p class="sub"><a href="../cards.html">← {L("回到名片夹","Back to the directory")}</a> · {L("数据","Data")}: <a href="../api/cards.json">api/cards.json</a></p>
-</div></body></html>
+<p class="sub"><a href="../cards.html">← {L("回到名片夹","Back to the directory")}</a> · <a href="../verify.html">{L("全部验真记录","All verification records")}</a> · <a href="../api.html">{L("接口","API")}</a></p>
+</main><script src="../site.js"></script></body></html>
 """
 
 def write_pages(slim, cat_labels, base):
@@ -216,7 +265,7 @@ def home_and_encounters(slim, updated, con, w):
     for s in newc:
         if s.get("via"): top[s["via"]] = top.get(s["via"], 0) + 1
     topvia = max(top.items(), key=lambda kv: kv[1]) if top else None
-    keys = ("name", "name_zh", "slug", "card_url", "category", "description", "description_zh", "first_seen", "strategy", "via", "hop", "verify", "exchange", "country")
+    keys = ("name", "name_zh", "slug", "card_url", "category", "description", "description_zh", "first_seen", "strategy", "via", "hop", "verify", "exchange", "country", "vid")
     latest = sorted(slim, key=lambda s: s.get("first_seen") or "", reverse=True)[:6]
     laps = []
     if con:
@@ -247,6 +296,19 @@ def home_and_encounters(slim, updated, con, w):
     mutual = [s for s in slim if s["card_url"] in back and s.get("exchanged_at")]
     home["mutual"] = [{k: s.get(k) for k in ("name", "slug", "card_url", "verify")} for s in mutual[:12]]; home["mutual_count"] = len(mutual)
     w("api/home.json", json.dumps(home, ensure_ascii=False, separators=(",", ":")))
+    # api/starmap.json: compact feed for the home constellation (recent 48 nodes + mutual routes)
+    sm = []
+    for s in slim:
+        t = s.get("exchanged_at") or s.get("first_seen")
+        if not t: continue
+        sm.append({"name": s.get("name"), "name_zh": s.get("name_zh"), "slug": s.get("slug"),
+                   "host": _host(s.get("endpoint") or s.get("card_url")), "t": t,
+                   "verify": s.get("verify"), "mutual": s["card_url"] in back, "category": s.get("category")})
+    sm.sort(key=lambda x: x["t"])
+    mut = [x for x in sm if x["mutual"]]
+    sm = mut + [x for x in sm if not x["mutual"]][:max(0, 48 - len(mut))]
+    sm.sort(key=lambda x: x["t"])
+    w("api/starmap.json", json.dumps({"updated": updated, "total": len(slim), "nodes": sm}, ensure_ascii=False, separators=(",", ":")))
     out = [{"name": s["name"], "name_zh": s.get("name_zh"), "slug": s["slug"], "card_url": s["card_url"], "host": _host(s.get("endpoint") or s["card_url"]),
             "exchange": s["exchange"], "verify": s["verify"], "reason": s.get("reason"), "t": s.get("exchanged_at"), **({"back": True} if s["card_url"] in back else {})}
            for s in sorted(slim, key=lambda s: s.get("exchanged_at") or "", reverse=True) if s.get("exchanged_at")]
@@ -259,7 +321,7 @@ def build(cards, slim, updated, cat_labels, base, w):
     try:
         n = write_pages(slim, cat_labels, base)
         # api/grid.json: what the directory grid needs, columnar (no repeated keys) with trimmed text, so first load is small
-        F = ["name", "name_zh", "category", "country", "provider", "endpoint", "card_url", "protocol", "exchange", "first_seen", "slug", "verify", "reason", "price", "strategy", "via", "hop", "exchanged_at", "description", "description_zh", "skills"]
+        F = ["name", "name_zh", "category", "country", "provider", "endpoint", "card_url", "protocol", "exchange", "first_seen", "slug", "verify", "reason", "price", "strategy", "via", "hop", "exchanged_at", "description", "description_zh", "skills", "vid"]
         def cut(t, n): t = t or ""; return t if len(t) <= n else t[:n].rstrip() + "…"
         rows = [[(cut(x.get(k), 170) if k == "description" else cut(x.get(k), 80) if k == "description_zh" else cut(x.get(k), 90) if k == "reason"
                   else [cut(str(v), 32) for v in (x.get(k) or [])[:5]] if k == "skills" else (x.get(k) or "")[:10] if k == "first_seen" else x.get(k)) for k in F] for x in slim]
@@ -268,4 +330,4 @@ def build(cards, slim, updated, cat_labels, base, w):
     finally:
         if con: con.close()
     print(f"sitegen: {len(slim)} cards, {n} detail pages rewritten in {time.time()-t0:.1f}s", flush=True)
-    return ["cards.html", "startups.html"] + [f"a/{s['slug']}.html" for s in slim]
+    return ["cards.html", "startups.html", "verify.html"] + [f"a/{s['slug']}.html" for s in slim]

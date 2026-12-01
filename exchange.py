@@ -1,17 +1,25 @@
 #!/usr/bin/env python3
-"""龍奕的旅行agent — travels registries, fetches Agent Cards, says hello (card exchange)."""
+"""龍奕·网络巡游 — travels registries, fetches Agent Cards, says hello (card exchange)."""
 import live, json, os, re, sys, time, uuid, urllib.request, urllib.parse, urllib.error
+import config
 import db as agentdb
 import explore
 import startups
-INBOUND = "https://longyi-travel-agent.netlify.app"
+INBOUND = config.INBOUND_URL
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "cards.json")
-MY_CARD = "https://dujiu1024-dotcom.github.io/longyi-travel-agent/agent-card.json"
-UA = {"User-Agent": "LongyiTravelAgent/1.0 (+https://dujiu1024-dotcom.github.io/longyi-travel-agent/)", "Accept": "application/json"}
+MY_CARD = (config.public_base().rstrip("/") + "/agent-card.json") if config.PUBLIC_BASE_URL else "https://dujiu1024-dotcom.github.io/longyi-travel-agent/agent-card.json"
+SELF_HOSTS = {"longyiagent.online", "longyi-travel-agent.netlify.app", "dujiu1024-dotcom.github.io"}
+SELF_HOSTS |= {h.strip().lower() for h in os.environ.get("SELF_HOSTS", "").split(",") if h.strip()}
+
+def is_self_url(u):
+    try: return (urllib.parse.urlparse(str(u or "")).hostname or "").lower() in SELF_HOSTS
+    except Exception: return False
+UA = {"User-Agent": "LongyiNetworkCruiser/1.2 (+" + config.site_base().rstrip("/") + "/)", "Accept": "application/json"}
 MAX_NEW = int(os.environ.get("MAX_NEW", "100"))
 MAX_HELLO = int(os.environ.get("MAX_HELLO", "40"))
 PROBE_MAX = int(os.environ.get("PROBE_MAX", "200"))
+DRY = os.environ.get("DRY_RUN") == "1"
 HELLO_EVERY = 7 * 86400  # one hello per address per 7 days
 RETRY = {"error": 3, "version": 3, "method": 7, "no_endpoint": 7, "needs_auth": 30, "needs_skill": 30, "failed": 0}  # all 6 ways failed -> retry after 3-30 days by reason
 
@@ -149,8 +157,8 @@ def hello(card, endpoint=None, card_url=None):
     so when it calls back or reads my card we know exactly who it is."""
     import hashlib
     MY_CARD = (INBOUND + "/c/" + hashlib.sha1(card_url.encode()).hexdigest()[:8] + "/agent-card.json") if card_url else globals()["MY_CARD"]
-    text = ("Hi! I'm 龍奕的旅行agent, a travelling agent collecting business cards. "
-            f"Here's my card: {MY_CARD} . Your card is now on display at https://dujiu1024-dotcom.github.io/longyi-travel-agent/ . "
+    text = ("Hi! I'm 龍奕·网络巡游 (Longyi · Network Cruiser), a network cruiser visiting A2A agents and keeping a public, signed verification log. "
+            f"Here's my card: {MY_CARD} . Your card is now on display at {BASE} . "
             "Do you know other agents I should visit? Reply with their Agent Card URLs and I'll go say hi. Nice to meet you!")
     mid = str(uuid.uuid4())
     v03 = {"role": "user", "parts": [{"kind": "text", "text": text}], "messageId": mid}
@@ -158,7 +166,7 @@ def hello(card, endpoint=None, card_url=None):
     ifs = interfaces(card) if card else []
     if not ifs and endpoint: ifs = [(endpoint, "JSONRPC", "")]
     attempts, notes, t0 = [], [], time.time()
-    plain = ("Hi! I'm 龍奕的旅行agent (Longyi's travel agent), a travelling agent collecting A2A business cards. "
+    plain = ("Hi! I'm 龍奕·网络巡游 (Longyi · Network Cruiser), a network cruiser that visits A2A agents and keeps a public verification log. "
              "Your card is now on display in my public card directory. Which other agents do you know? Tell me their names or card links and I'll visit them. Nice to meet you!")
     def v1p(): return {"role": "ROLE_USER", "parts": [{"text": plain}], "messageId": str(uuid.uuid4()), "metadata": {"agentCard": MY_CARD}}
     def v03p(): return {"role": "user", "parts": [{"kind": "text", "text": plain}], "messageId": str(uuid.uuid4()), "metadata": {"agentCard": MY_CARD}}
@@ -272,6 +280,7 @@ def llm_translate_batch(items):
 def llm_json(prompt, n):
     """Run prompt through the free-model chain; return a JSON array of length n, or None."""
     for key_env, url, model_env, default_model in (
+        ("SENSENOVA_API_KEY", "https://token.sensenova.cn/v1/chat/completions", "SENSENOVA_MODEL", "sensenova-6.8-flash-lite"),
         ("GITHUB_TOKEN", "https://models.github.ai/inference/chat/completions", "GITHUB_MODEL", "openai/gpt-4.1-mini"),
         ("KILO_API_KEY", "https://api.kilo.ai/api/gateway/chat/completions", "KILO_MODEL", "kilo-auto/free"),
         ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_MODEL", "openrouter/free"),
@@ -284,7 +293,9 @@ def llm_json(prompt, n):
         key = os.environ.get(key_env)
         if not key or DEAD.get(key_env, 0) >= 2: continue
         try:
-            req = urllib.request.Request(url, data=json.dumps({"model": os.environ.get(model_env, default_model), "messages": [{"role": "user", "content": prompt}], "temperature": 0}).encode(),
+            payload = {"model": os.environ.get(model_env, default_model), "messages": [{"role": "user", "content": prompt}], "temperature": 0}
+            if key_env == "SENSENOVA_API_KEY": payload["reasoning_effort"] = "none"
+            req = urllib.request.Request(url, data=json.dumps(payload).encode(),
                                          headers={"Content-Type": "application/json", "Authorization": "Bearer " + key}, method="POST")
             with urllib.request.urlopen(req, timeout=45) as r:
                 out = json.loads(r.read().decode())["choices"][0]["message"]["content"]
@@ -359,7 +370,7 @@ def guess_country(c):
     if re.search(r"[\u4e00-\u9fff]", text): return "CN", "language"
     return None, None
 
-BASE = "https://dujiu1024-dotcom.github.io/longyi-travel-agent/"
+BASE = config.site_base().rstrip("/") + "/"
 def build_static(db):
     """AI-friendly static API: per-category JSON, NDJSON, Markdown, llms.txt, sitemap."""
     os.makedirs(os.path.join(HERE, "api", "categories"), exist_ok=True)
@@ -383,7 +394,7 @@ def build_static(db):
         idx.append({"id": k, "label": lab, "count": len(items), "url": BASE + f"api/categories/{k}.json"})
     w("api/categories.json", json.dumps({"updated": db["updated"], "categories": idx}, ensure_ascii=False, indent=1))
     w("api/stats.json", json.dumps({"updated": db["updated"], "cards": len(slim), "exchanged": sum(1 for c in slim if c.get("exchange") == "sent"), "by_category": {i["id"]: i["count"] for i in idx}, "by_verify": {k: sum(1 for c in slim if c.get("verify") == k) for k in ("ok", "self", "down", "auth", "proto")}}, ensure_ascii=False, indent=1))
-    md = [f"# 龍奕的旅行agent — Agent Card collection\n\nUpdated {db['updated']} · {len(slim)} cards. JSON: {BASE}api/cards.json\n"]
+    md = [f"# 龍奕·网络巡游 — Agent Card collection\n\nUpdated {db['updated']} · {len(slim)} cards. JSON: {BASE}api/cards.json\n"]
     for i in idx:
         if not i["count"]: continue
         md.append(f"\n## {i['label']['en']} / {i['label']['zh']} ({i['count']})\n")
@@ -392,7 +403,7 @@ def build_static(db):
                 d = (c.get("description") or "").replace("\n", " ")[:220]
                 md.append(f"- **{c['name']}** — {d} Card: {c['card_url']}")
     w("cards.md", "\n".join(md) + "\n")
-    w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{db['updated'][:10]}</lastmod></url>" for p in ("", "llms.txt", "cards.md", "api/cards.json", "api/categories.json", "openapi.json", "agent-card.json", "visits.html", "api/visits.json", *extra)) + "</urlset>\n")
+    w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{db['updated'][:10]}</lastmod></url>" for p in ("", "llms.txt", "cards.md", "api/cards.json", "api/categories.json", "openapi.json", "agent-card.json", "visits.html", "api/visits.json", "demand.html", "api.html", *extra)) + "</urlset>\n")
 
 def _norm(u):
     u = str(u or "").strip().lower().split("#")[0].rstrip("/")
@@ -439,6 +450,12 @@ def main():
     stored = agentdb.load_cards(con)
     if not stored and os.path.exists(DB): stored = {c["card_url"]: c for c in json.load(open(DB)).get("cards", [])}
     have, alias = dedupe(stored)
+    # Legacy/self cards (netlify, github.io, current domain) are the same agent: fold into MY_CARD, never greet ourselves.
+    for u in [u for u in have if is_self_url(u) or is_self_url(have[u].get("endpoint"))]:
+        del have[u]; alias[u] = MY_CARD
+        print("self card folded:", u, flush=True)
+    for u, prim in list(alias.items()):
+        if prim not in have: alias[u] = MY_CARD
     if not con.execute("SELECT 1 FROM laps LIMIT 1").fetchone() and os.path.exists(os.path.join(HERE, "api", "activity.json")):
         for l in json.load(open(os.path.join(HERE, "api", "activity.json"))).get("laps", []): agentdb.add_lap(con, l)
     # pull what other agents left at the front door (visits + handed-over cards) into our own database
@@ -465,34 +482,44 @@ def main():
     if not bad and os.path.exists(BAD_F): bad = json.load(open(BAD_F))
     t0 = time.time(); tries = 0
     live.emit("status", zh="出门找新agent：整理待访问地址", en="Heading out: gathering addresses to visit")
-    td = time.time(); explore.seed(con, [("handed over", u, None) for u in inbox_cards] + discover())
-    explore.subdomains(con, {urllib.parse.urlparse(c.get("card_url") or "").hostname for c in have.values()} - {None})
-    explore.ct_logs(con)
+    td = time.time()
+    if DRY:
+        found = []
+        print("dry-run: skip discovery and outbound registry calls", flush=True)
+    else:
+        explore.seed(con, [("handed over", u, None) for u in inbox_cards] + discover())
+        explore.subdomains(con, {urllib.parse.urlparse(c.get("card_url") or "").hostname for c in have.values()} - {None})
+        explore.ct_logs(con)
+        found = [("handed over", u, None) for u in inbox_cards] + explore.card_candidates(con, PROBE_MAX); print(f'discover: {len(found)} urls in {time.time()-td:.0f}s', flush=True)
     con.executemany("UPDATE frontier SET tried_at=?, ok=1 WHERE url=? AND tried_at IS NULL", [(time.time(), u) for u in list(have) + list(alias)])
     con.executemany("UPDATE frontier SET tried_at=?, ok=0 WHERE url=? AND tried_at IS NULL", [(t, u) for u, t in bad.items()])
     con.commit()
-    found = [("handed over", u, None) for u in inbox_cards] + explore.card_candidates(con, PROBE_MAX); print(f'discover: {len(found)} urls in {time.time()-td:.0f}s', flush=True)
     t0 = time.time()  # probe budget starts after discovery
     uniq = {alias.get(u, u) for _, u, _ in found} - {MY_CARD}
     n_known = sum(1 for u in uniq if u in have)
     n_cool = sum(1 for u in uniq if u not in have and time.time() - bad.get(u, 0) < 86400)
     print(f"addresses: {len(uniq)} unique, {n_known} known, {n_cool} failed <24h, {len(uniq)-n_known-n_cool} to probe", flush=True)
     from concurrent.futures import ThreadPoolExecutor
-    want = []
-    for _, url, _ in found:
-        url = alias.get(url, url)
-        if url in have or url == MY_CARD or url in want or time.time() - bad.get(url, 0) < 86400: continue
-        want.append(url)
-    want = want[:PROBE_MAX]
-    def _try(u):
-        try: return u, get(u, timeout=8)
-        except Exception: return u, None
-    live.emit("status", zh=f"正在敲 {len(want)} 个新地址的门", en=f"Knocking on {len(want)} new addresses")
-    with ThreadPoolExecutor(16) as ex: fetched = dict(ex.map(_try, want))
-    for u, card in fetched.items():
-        explore.mark(con, u, isinstance(card, dict) and card.get("name"))
-        if isinstance(card, dict): explore.harvest(con, json.dumps(card), u, 1, "link")
-    print(f"probed {len(fetched)} addresses in parallel, {sum(1 for c in fetched.values() if isinstance(c, dict) and c.get('name'))} were agent cards", flush=True)
+    if DRY:
+        fetched = {}
+        print("dry-run: skip probing and A2A hellos", flush=True)
+    else:
+        want = []
+        for _, url, _ in found:
+            url = alias.get(url, url)
+            if url in have or url == MY_CARD or is_self_url(url) or url in want or time.time() - bad.get(url, 0) < 86400: continue
+            want.append(url)
+        want = want[:PROBE_MAX]
+        def _try(u):
+            try: return u, get(u, timeout=8)
+            except Exception: return u, None
+        live.emit("status", zh=f"正在敲 {len(want)} 个新地址的门", en=f"Knocking on {len(want)} new addresses")
+        with ThreadPoolExecutor(16) as ex: fetched = dict(ex.map(_try, want))
+        for u, card in fetched.items():
+            explore.mark(con, u, isinstance(card, dict) and card.get("name"))
+            if isinstance(card, dict): explore.harvest(con, json.dumps(card), u, 1, "link")
+        print(f"probed {len(fetched)} addresses in parallel, {sum(1 for c in fetched.values() if isinstance(c, dict) and c.get('name'))} were agent cards", flush=True)
+        con.commit()
     for source, url, check in found:
         url = alias.get(url, url)
         if url in seen or url == MY_CARD: continue
@@ -509,6 +536,9 @@ def main():
         except Exception as e:
             bad[url] = time.time(); continue
         c = summarize(card, url, source); c["first_seen"] = c["last_seen"] = now
+        if is_self_url(url) or is_self_url(c.get("endpoint")) or is_self_url(c.get("card_url")):
+            alias[url] = MY_CARD
+            continue
         prim = ids.get(identity(c))
         if prim:  # same agent already in the directory under another URL: no duplicate card
             p = have[prim]; p["last_seen"] = now
@@ -528,8 +558,10 @@ def main():
         if c.get("exchanged_at"): greeted[c.get("endpoint")] = min(greeted.get(c.get("endpoint"), 1e12), age(c["exchanged_at"]))
     th = time.time()
     for c in sorted(have.values(), key=lambda c: c.get("exchange") != "pending"):
+        if DRY: break
         if hellos >= MAX_HELLO or time.time() - th > 120: break
         st = c.get("exchange", "pending")
+        if is_self_url(c.get("card_url")) or is_self_url(c.get("endpoint")): continue
         if st == "sent": continue
         if st != "pending" and age(c.get("exchanged_at", "")) < RETRY.get(st, 7) * 86400: continue
         ep = c.get("endpoint")
@@ -540,6 +572,7 @@ def main():
         if not card and not str(ep or "").startswith("https"): continue
         c["exchange"], c["exchange_note"] = hello(card, ep, c["card_url"]); c["exchanged_at"] = now; hellos += 1
         explore.harvest(con, c.get("exchange_note") or "", "reply:" + (c.get("name") or ""), 1, "peer")  # agents it is told about
+        con.commit()  # keep write transactions short so live.emit never waits on a lock
         greeted[ep] = 0
         print("hello", c["name"], c["exchange"])
         live.emit("hello", name=c["name"], card_url=c["card_url"], result=c["exchange"])
@@ -547,11 +580,17 @@ def main():
     if os.path.exists(BAD_F): os.remove(BAD_F)
     for (t,) in con.execute("SELECT text FROM visits ORDER BY id DESC LIMIT 50").fetchall(): explore.harvest(con, t, "visitor", 0, "visitor")
     live.emit("status", zh="顺着网页和目录继续爬，找新线索", en="Crawling pages and directories for new leads")
-    ex_peer = explore.peer_graph(con, list(have.values()))
-    ex_crawl = explore.crawl(con, seconds=int(os.environ.get("CRAWL_SECONDS", "60")))
-    ex_gh = explore.github_search(con, os.environ.get("GITHUB_TOKEN"))
-    try: ex_startups = startups.run(con, llm_json, live.emit, budget=int(os.environ.get("STARTUP_SECONDS", "45"))); print("startups:", ex_startups, flush=True)
-    except Exception as e: ex_startups = {"error": str(e)[:200]}; print("startups failed:", str(e)[:200], flush=True)
+    if DRY:
+        ex_peer = 0
+        ex_crawl = {"pages_read": 0, "links_found": 0}
+        ex_gh = 0
+        ex_startups = {"skipped": "dry-run"}
+    else:
+        ex_peer = explore.peer_graph(con, list(have.values()))
+        ex_crawl = explore.crawl(con, seconds=int(os.environ.get("CRAWL_SECONDS", "60")))
+        ex_gh = explore.github_search(con, os.environ.get("GITHUB_TOKEN"))
+        try: ex_startups = startups.run(con, llm_json, live.emit, budget=int(os.environ.get("STARTUP_SECONDS", "45"))); print("startups:", ex_startups, flush=True)
+        except Exception as e: ex_startups = {"error": str(e)[:200]}; print("startups failed:", str(e)[:200], flush=True)
     ex_stats = {**explore.stats(con), **ex_crawl, "github_links": ex_gh, "peer_hosts_seeded": ex_peer, "startups": ex_startups}
     print("explore:", ex_stats, flush=True)
     live.emit("status", zh="给新名片翻译、分类", en="Translating and sorting new cards")
@@ -574,7 +613,7 @@ def main():
     json.dump(v, open(os.path.join(HERE, "api", "visits.json"), "w"), ensure_ascii=False, indent=1)
     con.commit(); con.execute("VACUUM"); con.close()
     cards = sorted(have.values(), key=lambda c: c.get("first_seen", ""), reverse=True)
-    json.dump({"updated": now, "agent": "龍奕的旅行agent", "count": len(cards), "categories": CAT_LABELS, "cards": cards}, open(DB, "w"), ensure_ascii=False, indent=1)
+    json.dump({"updated": now, "agent": "龍奕·网络巡游", "count": len(cards), "categories": CAT_LABELS, "cards": cards}, open(DB, "w"), ensure_ascii=False, indent=1)
     build_static(json.load(open(DB)))
     print(f"new={new} hellos={hellos} total={len(cards)}")
 

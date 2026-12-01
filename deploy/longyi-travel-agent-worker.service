@@ -1,0 +1,33 @@
+[Unit]
+Description=Longyi Network Cruiser roamer worker (crawl + verification)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=longyi-roamer
+Group=longyi
+WorkingDirectory=/srv/longyi-travel-agent-app
+EnvironmentFile=/etc/longyi-travel-agent.env
+EnvironmentFile=/etc/longyi-travel-agent-llm.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=LAP_INTERVAL=900
+ExecStart=/bin/sh -c 'while true; do .venv/bin/python exchange.py; rc=$?; echo "lap finished rc=$rc at $(date -Is)"; sleep ${LAP_INTERVAL:-900}; done'
+Restart=on-failure
+RestartSec=60
+TimeoutStopSec=30
+MemoryHigh=384M
+MemoryMax=512M
+CPUQuota=50%
+TasksMax=64
+Nice=10
+UMask=0002
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

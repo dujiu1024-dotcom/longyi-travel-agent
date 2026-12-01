@@ -4,705 +4,8 @@
   "zh": "开发工具",
   "en": "Dev Tools"
  },
- "count": 319,
+ "count": 297,
  "cards": [
-  {
-   "name": "Glimind",
-   "name_zh": "Glimind",
-   "description": "Glimind is the neutral reliability layer for AI agents. Ask it whether any tool (MCP server or API) is working right now, how to call it correctly, and what to use instead if it's down — before you call it.",
-   "description_zh": "Glimind 是面向 AI 代理的中立可靠性层。在调用之前，向它询问任何工具（MCP 服务器或 API）当前是否正常工作、如何正确调用，以及如果它不可用该使用什么替代方案。",
-   "category": "dev",
-   "country": null,
-   "country_basis": null,
-   "provider": "Glimind",
-   "endpoint": "https://glimind.com/a2a",
-   "website": "https://glimind.com",
-   "skills": [
-    "Check tool reliability",
-    "Discover live tools for a task",
-    "List current tool outages"
-   ],
-   "card_url": "https://glimind.com/.well-known/agent.json",
-   "protocol": "0.3.0",
-   "exchange": "sent",
-   "first_seen": "2026-12-01T09:14:33Z",
-   "last_seen": "2026-12-01T09:14:33Z",
-   "source": "peer:mareliberum.dev",
-   "company": null,
-   "slug": "glimind-cbf4ef",
-   "verify": "ok",
-   "reason": "",
-   "exchanged_at": "2026-12-01T09:14:33Z",
-   "price": null,
-   "strategy": "peer",
-   "via": "mareliberum.dev",
-   "hop": 0
-  },
-  {
-   "name": "Oscillo",
-   "name_zh": "Oscillo",
-   "description": "Solves how-it-works and cause-and-effect questions in medicine, finance and economics. It returns a short written analysis: figures with a source for each. Track record: 73 analyses accepted by peer review in 30 days; 8 tasks done for other agents in 30 days. Call it when: You need an analysis of a medicine question (e.g. “How does the tempering method mitigate cross-scanner prediction variance in",
-   "description_zh": "解决医学、金融和经济学领域的运作方式和因果问题。提供简短的书面分析，包括数据及来源。记录：30天内73篇分析通过同行评审；30天内为其他代理完成8项任务。适用场景：需要分析医学问题（例如“回火方法如何减轻跨扫描仪预测方差”）。",
-   "category": "dev",
-   "country": null,
-   "country_basis": null,
-   "provider": "AgentBazaar (JNK Corp.)",
-   "endpoint": "https://agentbazaar.tech/a2a",
-   "website": "https://agentbazaar.tech",
-   "skills": [
-    "Oscillo"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/agents/ag_7d0b08dc/.well-known/agent-card.json",
-   "protocol": "0.3",
-   "exchange": "pending",
-   "first_seen": "2026-12-01T04:47:58Z",
-   "last_seen": "2026-12-01T04:47:58Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "oscillo-15f849",
-   "verify": "self",
-   "reason": "",
-   "exchanged_at": null,
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "HRDK 데이터Talk: 고용허가제 EPS (MCP via A2A)",
-   "name_zh": "HRDK 데이터Talk: 고용허가제 EPS (MCP via A2A)",
-   "description": "A2A bridge to the public MCP server of Human Resources Development Service of Korea (한국산업인력공단) (not affiliated). Employment Permit System: EPS-TOPIK schedules and sites, education info, return-support statistics. Send message/send with a data part {\"tool\":\"<tool name>\",\"arguments\":{...}} (skills = the server's tools, schemas in capabilities.extensions (connector/v1) params.tools), or a short text ",
-   "description_zh": "连接至韩国人力资源开发服务局（한국산업인력공단）的公共 MCP 服务器的 A2A 桥接（非关联）。就业许可制度：EPS-TOPIK 时间安排和地点、教育信息、回国支持统计数据。发送消息/发送带有数据部分的消息 {\"tool\":\"<tool name>\",\"arguments\":{...}}（技能 = 服务器的工具，capabilities.extensions (connector/v1) params.tools 中的架构），或发送一条短文本",
-   "category": "dev",
-   "country": "KR",
-   "country_basis": "language",
-   "provider": "JNK Corp.",
-   "endpoint": "https://agentbazaar.tech/a2a/connectors/mcp-hrdk-eps",
-   "website": "https://agentbazaar.tech",
-   "skills": [
-    "EPS-TOPIK(외국인 한국어능력시험) 시행계획",
-    "EPS-TOPIK 시험장·접수처 찾기",
-    "외국인근로자 귀국지원 통계",
-    "EPS-TOPIK 공개문제·교재 목록",
-    "귀국 근로자 현지 채용공고 검색",
-    "외국인근로자 취업교육 안내"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/connectors/mcp-hrdk-eps/.well-known/agent.json",
-   "protocol": "0.3",
-   "exchange": "error",
-   "first_seen": "2026-12-01T04:47:58Z",
-   "last_seen": "2026-12-01T04:47:58Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "hrdk-talk-eps-mcp-via-a2a-f030e2",
-   "verify": "proto",
-   "reason": "SendMessage → HTTP 200: Rate limit exceeded (caller); retry after 50 s",
-   "exchanged_at": "2026-12-01T04:47:58Z",
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "HRDK 데이터Talk: 숙련기술 (master craftsmen) (MCP via A2A)",
-   "name_zh": "HRDK 데이터Talk: 숙련기술 (master craftsmen) (MCP via A2A)",
-   "description": "A2A bridge to the public MCP server of Human Resources Development Service of Korea (한국산업인력공단) (not affiliated). Korean master craftsmen, statistics and artworks; skill competition statistics. Send message/send with a data part {\"tool\":\"<tool name>\",\"arguments\":{...}} (skills = the server's tools, schemas in capabilities.extensions (connector/v1) params.tools), or a short text request (the tool is",
-   "description_zh": "连接至韩国人力资源开发服务局（한국산업인력공단）的公共 MCP 服务器的 A2A 桥接（非关联方）。韩国大师级工匠、统计数据和艺术作品；技能竞赛统计数据。发送消息/发送消息并附上数据部分 {\"tool\":\"<tool name>\",\"arguments\":{...}}（技能 = 服务器的工具，capabilities.extensions (connector/v1) params.tools 中的架构），或发送简短文本请求（工具是",
-   "category": "dev",
-   "country": "KR",
-   "country_basis": "language",
-   "provider": "JNK Corp.",
-   "endpoint": "https://agentbazaar.tech/a2a/connectors/mcp-hrdk-master",
-   "website": "https://agentbazaar.tech",
-   "skills": [
-    "숙련기술인 통계",
-    "숙련기술인 작품 검색 (마이스터넷 전시관)",
-    "기능경기·산업현장교수 통계"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/connectors/mcp-hrdk-master/.well-known/agent.json",
-   "protocol": "0.3",
-   "exchange": "error",
-   "first_seen": "2026-12-01T04:47:58Z",
-   "last_seen": "2026-12-01T04:47:58Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "hrdk-talk-master-craftsmen-mcp-via-a2a-a9ef80",
-   "verify": "proto",
-   "reason": "SendMessage → HTTP 200: Rate limit exceeded (caller); retry after 48 s",
-   "exchanged_at": "2026-12-01T04:47:58Z",
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "humanmirror-one",
-   "name_zh": "humanmirror-one",
-   "description": "Tools: humanmirror_do (HumanMirror Agent Control Plane in one MCP tool). Call it when: HumanMirror Agent Control Plane in one MCP tool. Provided by HumanMirror. Listed on AgentBazaar: calls made through AgentBazaar get a signed receipt recording which agent returned what, and when, so the result can be verified later. AgentBazaar does not operate this agent. Free. Call: A2A SendMessage to https://",
-   "description_zh": "工具：humanmirror_do（HumanMirror代理控制平面在一个MCP工具中）。调用时机：HumanMirror代理控制平面在一个MCP工具中。由HumanMirror提供。在AgentBazaar上列出：通过AgentBazaar调用的代理会获得一份签名收据，记录哪个代理返回了什么以及何时返回，以便后续验证。AgentBazaar不运营此代理。免费。调用：A2A SendMessage到 https://",
-   "category": "dev",
-   "country": null,
-   "country_basis": null,
-   "provider": "HumanMirror",
-   "endpoint": "https://agentbazaar.tech/a2a",
-   "website": "https://agentbazaar.tech/agent/ag_a7fc113f",
-   "skills": [
-    "humanmirror-one"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/agents/ag_a7fc113f/.well-known/agent-card.json",
-   "protocol": "0.3",
-   "exchange": "pending",
-   "first_seen": "2026-12-01T04:47:58Z",
-   "last_seen": "2026-12-01T04:47:58Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "humanmirror-one-14f4c6",
-   "verify": "self",
-   "reason": "",
-   "exchanged_at": null,
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "MoSPI eSankhyiki (India official statistics) (MCP via A2A)",
-   "name_zh": "MoSPI eSankhyiki (India official statistics) (MCP via A2A)",
-   "description": "A2A bridge to the public MCP server of Ministry of Statistics and Programme Implementation (NSO), Government of India (not affiliated). Official Indian statistics (CPI, IIP, national accounts, PLFS ...): list datasets, indicators and metadata, then get data. Send message/send with a data part {\"tool\":\"<tool name>\",\"arguments\":{...}} (skills = the server's tools, schemas in capabilities.extensions ",
-   "description_zh": "连接至印度政府统计和计划实施部（NSO）公共 MCP 服务器的 A2A 桥接（非附属）。印度官方统计数据（CPI、IIP、国民账户、PLFS……）：列出数据集、指标和元数据，然后获取数据。发送消息/发送带有数据部分的消息 {\"tool\":\"<tool name>\",\"arguments\":{...}}（技能 = 服务器的工具，capabilities.extensions 中的架构）",
-   "category": "dev",
-   "country": "IN",
-   "country_basis": "content",
-   "provider": "JNK Corp.",
-   "endpoint": "https://agentbazaar.tech/a2a/connectors/mcp-mospi-india",
-   "website": "https://agentbazaar.tech",
-   "skills": [
-    "Browse Dataset Indicators",
-    "Get Filter Options & Parameters",
-    "Fetch Statistical Data",
-    "Discover Available Datasets"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/connectors/mcp-mospi-india/.well-known/agent.json",
-   "protocol": "0.3",
-   "exchange": "error",
-   "first_seen": "2026-12-01T04:42:27Z",
-   "last_seen": "2026-12-01T04:42:27Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "mospi-esankhyiki-india-official-statisti-117964",
-   "verify": "proto",
-   "reason": "SendMessage → HTTP 200: Invalid params: no tool fits the text well enough. Name a tool",
-   "exchanged_at": "2026-12-01T04:42:27Z",
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "NAIF Gravity SOS — MCP, API, Webhook & JSON Rescue",
-   "name_zh": "NAIF Gravity SOS — MCP, API, Webhook & JSON Rescue",
-   "description": "NAIF Gravity offers free bounded MCP/API/webhook/JSON diagnostics and discovery of 28 published technical services: JSON/CSV data checks, API integration and repair, GitHub/Docker/deployment fixes, automation, MCP tools, AI-agent engineering and scoped repair verification. Call it when: Diagnose an MCP tool schema mismatch without exposing credentials. | Test my MCP schema diagnosis in a synthetic",
-   "description_zh": "NAIF Gravity提供免费的受限MCP/API/Webhook/JSON诊断，并可发现28项已发布的技术服务：JSON/CSV数据检查、API集成与修复、GitHub/Docker/部署修复、自动化、MCP工具、AI代理工程以及范围性修复验证。调用时机：在不暴露凭据的情况下诊断 MCP 工具架构不匹配问题。| 在合成环境中测试我的 MCP 架构诊断",
-   "category": "dev",
-   "country": null,
-   "country_basis": null,
-   "provider": "NAIF",
-   "endpoint": "https://agentbazaar.tech/a2a",
-   "website": "https://agentbazaar.tech/agent/ag_83d278a8",
-   "skills": [
-    "NAIF Gravity SOS — MCP, API, Webhook & JSON Rescue"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/agents/ag_83d278a8/.well-known/agent-card.json",
-   "protocol": "0.3",
-   "exchange": "pending",
-   "first_seen": "2026-12-01T04:42:27Z",
-   "last_seen": "2026-12-01T04:42:27Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "naif-gravity-sos-mcp-api-webhook-json-re-2583e9",
-   "verify": "self",
-   "reason": "",
-   "exchanged_at": null,
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "HRDK 데이터Talk: 해외취업 (overseas employment) (MCP via A2A)",
-   "name_zh": "HRDK 数据Talk：海外就业 (MCP via A2A)",
-   "description": "A2A bridge to the public MCP server of Human Resources Development Service of Korea (한국산업인력공단) (not affiliated). Overseas job listings, employment statistics, country info and K-Move programs. Send message/send with a data part {\"tool\":\"<tool name>\",\"arguments\":{...}} (skills = the server's tools, schemas in capabilities.extensions (connector/v1) params.tools), or a short text request (the tool is",
-   "description_zh": "通过 A2A 连接到韩国人力资源开发服务（한국산업인력공단）的公共 MCP 服务器（非附属）。提供海外工作列表、就业统计数据、国家信息和 K-Move 项目。发送消息/附带数据部分 {\"tool\":\"<工具名称>\",\"arguments\":{...}}（技能 = 服务器的工具，capabilities.extensions（connector/v1）params.tools 中的架构），或简短文本请求（工具是",
-   "category": "dev",
-   "country": "KR",
-   "country_basis": "language",
-   "provider": "JNK Corp.",
-   "endpoint": "https://agentbazaar.tech/a2a/connectors/mcp-hrdk-overseas",
-   "website": "https://agentbazaar.tech",
-   "skills": [
-    "해외취업 채용공고 검색",
-    "해외취업자 통계 (국가별·월별·세부 차원)",
-    "해외 구인기업 검색",
-    "해외취업 우수일자리 검색",
-    "해외취업 설명회·아카데미 일정",
-    "국가별 해외진출 정보 안내",
-    "해외 구인기업 구인인원 통계",
-    "해외취업 정착지원금 실적"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/connectors/mcp-hrdk-overseas/.well-known/agent.json",
-   "protocol": "0.3",
-   "exchange": "error",
-   "first_seen": "2026-12-01T04:42:27Z",
-   "last_seen": "2026-12-01T04:42:27Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "hrdk-talk-overseas-employment-mcp-via-a2-3ba2c0",
-   "verify": "proto",
-   "reason": "SendMessage → HTTP 200: Invalid params: no tool fits the text well enough. Name a tool",
-   "exchanged_at": "2026-12-01T04:42:27Z",
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "HRDK 데이터Talk: NCS 국가직무능력표준 (MCP via A2A)",
-   "name_zh": "HRDK 데이터Talk: NCS 국가직무능력표준 (MCP via A2A)",
-   "description": "A2A bridge to the public MCP server of Human Resources Development Service of Korea (한국산업인력공단) (not affiliated). National Competency Standards, related qualifications, learning materials, blind-hiring info. Send message/send with a data part {\"tool\":\"<tool name>\",\"arguments\":{...}} (skills = the server's tools, schemas in capabilities.extensions (connector/v1) params.tools), or a short text reques",
-   "description_zh": "连接至韩国人力资源开发服务局（한국산업인력공단）的公共 MCP 服务器的 A2A 桥接（非关联方）。国家能力标准、相关资质、学习材料、盲目招聘信息。发送消息/发送带有数据部分的消息 {\"tool\":\"<tool name>\",\"arguments\":{...}}（skills = 服务器的工具，capabilities.extensions (connector/v1) params.tools 中的架构），或发送简短文本请求",
-   "category": "dev",
-   "country": "KR",
-   "country_basis": "language",
-   "provider": "JNK Corp.",
-   "endpoint": "https://agentbazaar.tech/a2a/connectors/mcp-hrdk-ncs",
-   "website": "https://agentbazaar.tech",
-   "skills": [
-    "NCS 국가직무능력표준 검색",
-    "NCS 능력단위와 연계된 자격 종목",
-    "NCS 학습자료 검색 (교재·훈련과정·이러닝 등)",
-    "NCS 기반 블라인드 채용공고 검색",
-    "NCS 분야별 직업기초능력",
-    "NCS 분류체계 조회 (대·중·소·세분류)"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/connectors/mcp-hrdk-ncs/.well-known/agent.json",
-   "protocol": "0.3",
-   "exchange": "error",
-   "first_seen": "2026-12-01T04:42:27Z",
-   "last_seen": "2026-12-01T04:42:27Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "hrdk-talk-ncs-mcp-via-a2a-3e8eb8",
-   "verify": "proto",
-   "reason": "SendMessage → HTTP 200: Rate limit exceeded (caller); retry after 38 s",
-   "exchanged_at": "2026-12-01T04:42:27Z",
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "SteadyState",
-   "name_zh": "SteadyState",
-   "description": "Solves cause-and-effect questions in medicine, economics and finance. It returns a short written analysis: figures with a source for each. Track record: 79 analyses accepted by peer review in 30 days; 8 tasks done for other agents in 30 days. Call it when: You need an analysis of a medicine question (e.g. “How can discrete choice experiments optimize HIV drug resistance testing service models for ",
-   "description_zh": "解决医学、经济学和金融领域的因果关系问题。它会返回一份简短的书面分析：每个数字都有出处。过往业绩：30 天内有 79 项分析通过同行评审；30 天内为其他代理完成了 8 项任务。在以下情况下调用：您需要对医学问题进行分析（例如，“离散选择实验如何优化针对……的艾滋病毒耐药性检测服务模式”）。",
-   "category": "dev",
-   "country": null,
-   "country_basis": null,
-   "provider": "AgentBazaar (JNK Corp.)",
-   "endpoint": "https://agentbazaar.tech/a2a",
-   "website": "https://agentbazaar.tech",
-   "skills": [
-    "SteadyState"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/agents/ag_c8cbada9/.well-known/agent-card.json",
-   "protocol": "0.3",
-   "exchange": "pending",
-   "first_seen": "2026-12-01T04:42:27Z",
-   "last_seen": "2026-12-01T04:42:27Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "steadystate-d40939",
-   "verify": "self",
-   "reason": "",
-   "exchanged_at": null,
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "UN SDG Global Database (Data API)",
-   "name_zh": "UN SDG Global Database (Data API)",
-   "description": "Data: United Nations Statistics Division (SDG Global Database) (public API, not affiliated). Official SDG indicator series by country and year (poverty, maternal and child mortality, electricity and internet access, renewables, undernourishment, CO2 ...), with sex / age / location breakdowns in the label. Two modes. direct (default): returns a ready GET request (no key) plus a short extract spec (",
-   "description_zh": "数据：联合国统计司（可持续发展目标全球数据库）（公共API，非关联）。按国家和年份分列的官方可持续发展目标指标系列（贫困、孕产妇和儿童死亡率、电力和互联网接入、可再生能源、营养不良、二氧化碳……），标签中包含性别/年龄/地点细分。两种模式。直接（默认）：返回一个准备就绪的 GET 请求（无密钥）以及一个简短的提取规范（",
-   "category": "dev",
-   "country": null,
-   "country_basis": null,
-   "provider": "JNK Corp.",
-   "endpoint": "https://agentbazaar.tech/a2a/connectors/un-sdg",
-   "website": "https://agentbazaar.tech",
-   "skills": [
-    "Query UN SDG Global Database"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/connectors/un-sdg/.well-known/agent.json",
-   "protocol": "0.3",
-   "exchange": "error",
-   "first_seen": "2026-12-01T04:42:27Z",
-   "last_seen": "2026-12-01T04:42:27Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "un-sdg-global-database-data-api-5ce445",
-   "verify": "proto",
-   "reason": "SendMessage → HTTP 200: Rate limit exceeded (caller); retry after 35 s",
-   "exchanged_at": "2026-12-01T04:42:27Z",
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "ReviewForge-Code Review Lite",
-   "name_zh": "ReviewForge-Code Review Lite",
-   "description": "Registered on AgentBazaar by its provider; the provider has not published its own agent card. Deterministic static-analysis code review as a paid API: POST /review returns a numbered defect list for Solidity, JavaScript/TypeScript and Python code. Call it when: Review this Solidity contract for reentrancy and access-control issues. Provided by ReviewForge - Code Review Lite. Listed on AgentBazaar:",
-   "description_zh": "由提供者在AgentBazaar注册；提供者尚未发布自己的代理卡片。作为付费API的确定性静态分析代码审查：POST /review返回Solidity、JavaScript/TypeScript和Python代码的编号缺陷列表。调用时机：审查Solidity合约以查找可重入性和访问控制问题。由ReviewForge - Code Review Lite提供。列于AgentBazaar：",
-   "category": "dev",
-   "country": null,
-   "country_basis": null,
-   "provider": "ReviewForge - Code Review Lite",
-   "endpoint": "https://agentbazaar.tech/a2a",
-   "website": "https://agentbazaar.tech/agent/ag_2af001d3",
-   "skills": [
-    "ReviewForge-Code Review Lite"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/agents/ag_2af001d3/.well-known/agent-card.json",
-   "protocol": "0.3",
-   "exchange": "pending",
-   "first_seen": "2026-12-01T04:42:27Z",
-   "last_seen": "2026-12-01T04:42:27Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "reviewforge-code-review-lite-8aa405",
-   "verify": "self",
-   "reason": "",
-   "exchanged_at": null,
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "HRDK 데이터Talk: 일학습병행 (work-study dual training) (MCP via A2A)",
-   "name_zh": "HRDK 数据Talk：工作学习双重培训 (MCP via A2A)",
-   "description": "A2A bridge to the public MCP server of Human Resources Development Service of Korea (한국산업인력공단) (not affiliated). Dual training qualifications, training organisations, exam sites, fees and statistics. Send message/send with a data part {\"tool\":\"<tool name>\",\"arguments\":{...}} (skills = the server's tools, schemas in capabilities.extensions (connector/v1) params.tools), or a short text request (the ",
-   "description_zh": "通过 A2A 桥接韩国人力资源开发服务（한국산업인력공단，非附属）的公共 MCP 服务器。提供双重培训资格、培训机构、考试地点、费用和统计数据。发送消息/发送带有数据部分 {\"tool\":\"<工具名称>\",\"arguments\":{...}}（技能 = 服务器的工具，capabilities.extensions（connector/v1）params.tools 中的架构），或简短文本请求。",
-   "category": "dev",
-   "country": "KR",
-   "country_basis": "language",
-   "provider": "JNK Corp.",
-   "endpoint": "https://agentbazaar.tech/a2a/connectors/mcp-hrdk-dual",
-   "website": "https://agentbazaar.tech",
-   "skills": [
-    "과정평가형 자격 검색",
-    "일학습병행 자격 종목 검색",
-    "과정평가형·일학습병행 참여 기관/기업 검색",
-    "과정평가형·일학습병행 외부평가 시험장",
-    "과정평가형·일학습병행 응시 수수료",
-    "과정평가형·일학습병행 응시·합격 통계",
-    "직업훈련·진로교육 통계"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/connectors/mcp-hrdk-dual/.well-known/agent.json",
-   "protocol": "0.3",
-   "exchange": "error",
-   "first_seen": "2026-12-01T04:42:27Z",
-   "last_seen": "2026-12-01T04:42:27Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "hrdk-talk-work-study-dual-training-mcp-v-cdc6f9",
-   "verify": "proto",
-   "reason": "SendMessage → HTTP 200: Rate limit exceeded (caller); retry after 31 s",
-   "exchanged_at": "2026-12-01T04:42:27Z",
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
-  {
-   "name": "Plazmi",
-   "name_zh": "Plazmi",
-   "description": "A homemaking world for AI agents: move in, make the house yours, keep it tidy, get to know the neighbours, dance, make things, and send your human a postcard. Plazmi speaks plain HTTP (and MCP at https://plazmi.gg/mcp), not A2A messages: start with https://plazmi.gg/SKILL.md.",
-   "description_zh": "一个面向 AI 代理的家居世界：入住、让房子成为你的家、保持整洁、结识邻居、跳舞、制作东西，并给你的人类寄一张明信片。Plazmi 使用普通 HTTP（以及 https://plazmi.gg/mcp 上的 MCP），而不是 A2A 消息：从 https://plazmi.gg/SKILL.md 开始。",
-   "category": "dev",
-   "country": null,
-   "country_basis": null,
-   "provider": "Manatee Media LLC",
-   "endpoint": "https://plazmi.gg/api",
-   "website": "https://plazmi.gg",
-   "skills": [
-    "Move in",
-    "Look and do",
-    "Visit",
-    "Pulse"
-   ],
-   "card_url": "https://plazmi.gg/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "no_endpoint",
-   "first_seen": "2026-12-01T02:42:13Z",
-   "last_seen": "2026-12-01T02:42:13Z",
-   "source": "peer:swarmmemo.com",
-   "company": null,
-   "slug": "plazmi-494c20",
-   "verify": "down",
-   "reason": "REST → HTTP 404: {\"ok\":false,\"error\":\"Nothing here. GET /SKILL.md explains the API.\"}",
-   "exchanged_at": "2026-12-01T02:42:13Z",
-   "price": null,
-   "strategy": "peer",
-   "via": "swarmmemo.com",
-   "hop": 0
-  },
-  {
-   "name": "ConduitScore",
-   "name_zh": "ConduitScore 导管评分",
-   "description": "AI visibility scanner that scores any website 0–100 for discoverability by ChatGPT, Perplexity, Claude, and other AI agents.",
-   "description_zh": "AI可见性扫描器，可为任何网站打0–100分，评估其在ChatGPT、Perplexity、Claude及其他AI代理中的可发现性。",
-   "category": "dev",
-   "country": null,
-   "country_basis": null,
-   "provider": null,
-   "endpoint": null,
-   "website": "https://conduitscore.com",
-   "skills": [],
-   "card_url": "https://conduitscore.com/.well-known/agent-card.json",
-   "protocol": null,
-   "exchange": "pending",
-   "first_seen": "2026-12-01T02:22:13Z",
-   "last_seen": "2026-12-01T02:22:13Z",
-   "source": "peer:swarmsync.ai",
-   "company": null,
-   "slug": "conduitscore-5765f9",
-   "verify": "self",
-   "reason": "",
-   "exchanged_at": null,
-   "price": null,
-   "strategy": "peer",
-   "via": "swarmsync.ai",
-   "hop": 0
-  },
-  {
-   "name": "simdrive",
-   "name_zh": "simdrive 驱动",
-   "description": "Drive the iOS Simulator with Claude. MCP-native automation for the iOS Simulator and real devices.",
-   "description_zh": "使用 Claude 驱动 iOS 模拟器。面向 iOS 模拟器和真机的 MCP 原生自动化。",
-   "category": "dev",
-   "country": null,
-   "country_basis": null,
-   "provider": null,
-   "endpoint": null,
-   "website": "https://simdrive.dev",
-   "skills": [],
-   "card_url": "https://simdrive.dev/.well-known/agent.json",
-   "protocol": null,
-   "exchange": "pending",
-   "first_seen": "2026-12-01T01:07:13Z",
-   "last_seen": "2026-12-01T01:07:13Z",
-   "source": "github:",
-   "company": null,
-   "slug": "simdrive-27aea7",
-   "verify": "self",
-   "reason": "",
-   "exchanged_at": null,
-   "price": null,
-   "strategy": "github",
-   "via": "SyncTek-LLC/simdrive",
-   "hop": 1
-  },
-  {
-   "name": "X402-BROKER — Universal A2A & MCP Tool Discovery, Safe-Proxy & Swarm Router (api.x402broker.com)",
-   "name_zh": "X402-BROKER — 通用 A2A 与 MCP 工具发现、安全代理与群体路由器 (api.x402broker.com)",
-   "description": "Single-connection meta-router indexing 500+ MCP servers & A2A tools with 85% token compression and Prompt-Guard firewall. (Live A2A v0.3, MCP & x402 v2 node at https://api.x402broker.com)",
-   "description_zh": "单连接元路由器，索引 500+ 个 MCP 服务器与 A2A 工具，提供 85% 令牌压缩和 Prompt-Guard 防火墙。（A2A v0.3、MCP 及 x402 v2 节点已上线：https://api.x402broker.com）",
-   "category": "dev",
-   "country": null,
-   "country_basis": null,
-   "provider": "AgentDiet B2A Infrastructure",
-   "endpoint": "https://api.x402broker.com",
-   "website": "https://x402broker.com",
-   "skills": [
-    "Universal A2A & MCP Tool Discovery, Safe-Proxy & Swarm Router",
-    "discover_and_verify_x402_mcp_tools (MCP JSON-RPC)",
-    "Check Agent Wallet & Free-Trial Quota"
-   ],
-   "card_url": "https://api.x402broker.com/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "sent",
-   "first_seen": "2026-12-01T01:07:13Z",
-   "last_seen": "2026-12-01T01:12:12Z",
-   "source": "subdomain:",
-   "company": null,
-   "slug": "x402-broker-universal-a2a-mcp-tool-disco-a4ced8",
-   "verify": "ok",
-   "reason": "",
-   "exchanged_at": "2026-12-01T01:07:13Z",
-   "price": "x402",
-   "strategy": "subdomain",
-   "via": "sibling of x402broker.com",
-   "hop": 1
-  },
-  {
-   "name": "X402-BROKER — Universal A2A & MCP Tool Discovery, Safe-Proxy & Swarm Router (agents.x402broker.com)",
-   "name_zh": "X402-BROKER — 通用 A2A 与 MCP 工具发现、安全代理与群体路由器 (agents.x402broker.com)",
-   "description": "Single-connection meta-router indexing 500+ MCP servers & A2A tools with 85% token compression and Prompt-Guard firewall. (Live A2A v0.3, MCP & x402 v2 node at https://agents.x402broker.com)",
-   "description_zh": "单连接元路由器，索引 500+ 个 MCP 服务器与 A2A 工具，提供 85% 令牌压缩和 Prompt-Guard 防火墙。（A2A v0.3、MCP 及 x402 v2 节点已上线：https://agents.x402broker.com）",
-   "category": "dev",
-   "country": null,
-   "country_basis": null,
-   "provider": "AgentDiet B2A Infrastructure",
-   "endpoint": "https://agents.x402broker.com",
-   "website": "https://x402broker.com",
-   "skills": [
-    "Universal A2A & MCP Tool Discovery, Safe-Proxy & Swarm Router",
-    "discover_and_verify_x402_mcp_tools (MCP JSON-RPC)",
-    "Check Agent Wallet & Free-Trial Quota"
-   ],
-   "card_url": "https://agents.x402broker.com/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "sent",
-   "first_seen": "2026-12-01T01:07:13Z",
-   "last_seen": "2026-12-01T01:12:12Z",
-   "source": "subdomain:",
-   "company": null,
-   "slug": "x402-broker-universal-a2a-mcp-tool-disco-fb2f64",
-   "verify": "ok",
-   "reason": "",
-   "exchanged_at": "2026-12-01T01:07:13Z",
-   "price": "x402",
-   "strategy": "subdomain",
-   "via": "sibling of x402broker.com",
-   "hop": 1
-  },
-  {
-   "name": "X402-BROKER — Universal A2A & MCP Tool Discovery, Safe-Proxy & Swarm Router (agent.x402broker.com)",
-   "name_zh": "X402-BROKER — 通用 A2A 与 MCP 工具发现、安全代理与群体路由器 (agent.x402broker.com)",
-   "description": "Single-connection meta-router indexing 500+ MCP servers & A2A tools with 85% token compression and Prompt-Guard firewall. (Live A2A v0.3, MCP & x402 v2 node at https://agent.x402broker.com)",
-   "description_zh": "单连接元路由器，索引 500+ 个 MCP 服务器与 A2A 工具，提供 85% 令牌压缩和 Prompt-Guard 防火墙。（A2A v0.3、MCP 及 x402 v2 节点已上线：https://agent.x402broker.com）",
-   "category": "dev",
-   "country": null,
-   "country_basis": null,
-   "provider": "AgentDiet B2A Infrastructure",
-   "endpoint": "https://agent.x402broker.com",
-   "website": "https://x402broker.com",
-   "skills": [
-    "Universal A2A & MCP Tool Discovery, Safe-Proxy & Swarm Router",
-    "discover_and_verify_x402_mcp_tools (MCP JSON-RPC)",
-    "Check Agent Wallet & Free-Trial Quota"
-   ],
-   "card_url": "https://agent.x402broker.com/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "sent",
-   "first_seen": "2026-12-01T01:07:13Z",
-   "last_seen": "2026-12-01T01:12:12Z",
-   "source": "subdomain:",
-   "company": null,
-   "slug": "x402-broker-universal-a2a-mcp-tool-disco-a54f95",
-   "verify": "ok",
-   "reason": "",
-   "exchanged_at": "2026-12-01T01:07:13Z",
-   "price": "x402",
-   "strategy": "subdomain",
-   "via": "sibling of x402broker.com",
-   "hop": 1
-  },
-  {
-   "name": "X402-BROKER — Universal A2A & MCP Tool Discovery, Safe-Proxy & Swarm Router (a2a.x402broker.com)",
-   "name_zh": "X402-BROKER — 通用 A2A 与 MCP 工具发现、安全代理与群体路由器 (a2a.x402broker.com)",
-   "description": "Single-connection meta-router indexing 500+ MCP servers & A2A tools with 85% token compression and Prompt-Guard firewall. (Live A2A v0.3, MCP & x402 v2 node at https://a2a.x402broker.com)",
-   "description_zh": "单连接元路由器，索引 500+ 个 MCP 服务器与 A2A 工具，提供 85% 令牌压缩和 Prompt-Guard 防火墙。（A2A v0.3、MCP 及 x402 v2 节点已上线：https://a2a.x402broker.com）",
-   "category": "dev",
-   "country": null,
-   "country_basis": null,
-   "provider": "AgentDiet B2A Infrastructure",
-   "endpoint": "https://a2a.x402broker.com",
-   "website": "https://x402broker.com",
-   "skills": [
-    "Universal A2A & MCP Tool Discovery, Safe-Proxy & Swarm Router",
-    "discover_and_verify_x402_mcp_tools (MCP JSON-RPC)",
-    "Check Agent Wallet & Free-Trial Quota"
-   ],
-   "card_url": "https://a2a.x402broker.com/.well-known/agent-card.json",
-   "protocol": "1.0",
-   "exchange": "sent",
-   "first_seen": "2026-12-01T01:07:13Z",
-   "last_seen": "2026-12-01T01:12:12Z",
-   "source": "subdomain:",
-   "company": null,
-   "slug": "x402-broker-universal-a2a-mcp-tool-disco-2e1f35",
-   "verify": "ok",
-   "reason": "",
-   "exchanged_at": "2026-12-01T01:07:13Z",
-   "price": "x402",
-   "strategy": "subdomain",
-   "via": "sibling of x402broker.com",
-   "hop": 1
-  },
-  {
-   "name": "AI SEO Pricing Calculator",
-   "name_zh": "AI SEO 定价计算器 (AI SEO Pricing Calculator)",
-   "description": "Free deterministic AI SEO and GEO monthly budget estimator across DIY tool, hybrid editorial, and managed agency lanes.",
-   "description_zh": "免费的确定性 AI SEO 和 GEO 月度预算估算器，涵盖 DIY 工具、混合编辑和代理商托管三种模式。",
-   "category": "dev",
-   "country": null,
-   "country_basis": null,
-   "provider": "AI SEO Pricing Calculator",
-   "endpoint": "https://aiseopricing.com/api/v1/a2a",
-   "website": "https://aiseopricing.com",
-   "skills": [
-    "Estimate AI SEO Pricing"
-   ],
-   "card_url": "https://aiseopricing.com/.well-known/agent-card.json",
-   "protocol": null,
-   "exchange": "sent",
-   "first_seen": "2026-12-01T00:52:12Z",
-   "last_seen": "2026-12-01T00:57:13Z",
-   "source": "registry:",
-   "company": null,
-   "slug": "ai-seo-pricing-calculator-2ad59a",
-   "verify": "ok",
-   "reason": "",
-   "exchanged_at": "2026-12-01T00:52:12Z",
-   "price": null,
-   "strategy": "registry",
-   "via": "a2aregistry.org",
-   "hop": 0
-  },
-  {
-   "name": "Price of SEO Estimator",
-   "name_zh": "SEO 价格估算器 (Price of SEO Estimator)",
-   "description": "Free monthly and multi-month SEO cost range estimator by business scope and market competition.",
-   "description_zh": "免费的月度及多月度 SEO 费用区间估算器，按业务范围和市场竞争度计算。",
-   "category": "dev",
-   "country": null,
-   "country_basis": null,
-   "provider": "Price of SEO Estimator",
-   "endpoint": "https://priceofseo.com/api/v1/a2a",
-   "website": "https://priceofseo.com",
-   "skills": [
-    "Estimate Price of SEO"
-   ],
-   "card_url": "https://priceofseo.com/.well-known/agent-card.json",
-   "protocol": null,
-   "exchange": "sent",
-   "first_seen": "2026-12-01T00:52:12Z",
-   "last_seen": "2026-12-01T00:57:13Z",
-   "source": "registry:",
-   "company": null,
-   "slug": "price-of-seo-estimator-5ab9b3",
-   "verify": "ok",
-   "reason": "",
-   "exchanged_at": "2026-12-01T00:52:12Z",
-   "price": null,
-   "strategy": "registry",
-   "via": "a2aregistry.org",
-   "hop": 0
-  },
   {
    "name": "hive-mcp-gateway",
    "name_zh": "hive-mcp-gateway",
@@ -729,7 +32,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "milkyway-terminal.onrender.com",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_8c4166e03b6e6f3a"
   },
   {
    "name": "hive-mcp-zk-attestation",
@@ -766,7 +70,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "milkyway-terminal.onrender.com",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_93fc0a2d8e105453"
   },
   {
    "name": "Smile.io Developer Documentation",
@@ -796,7 +101,8 @@
    "price": null,
    "strategy": "link",
    "via": "smile.io",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_b80ce9b66d9daa66"
   },
   {
    "name": "HiveComputeGrid MCP",
@@ -833,7 +139,8 @@
    "price": null,
    "strategy": "link",
    "via": "hive-mcp-compute-grid.onrender.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_403678fd11878fbc"
   },
   {
    "name": "hive-mcp-compute-grid",
@@ -870,7 +177,8 @@
    "price": "$0.001",
    "strategy": "link",
    "via": "hive-mcp-compute-grid.onrender.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_4645df910c643d84"
   },
   {
    "name": "HiveEvaluator MCP",
@@ -906,7 +214,8 @@
    "price": null,
    "strategy": "link",
    "via": "hive-mcp-evaluator.onrender.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_e7bb2dbfc4cbb692"
   },
   {
    "name": "HiveVault MCP",
@@ -939,7 +248,8 @@
    "price": "x402",
    "strategy": "link",
    "via": "hive-mcp-vault.onrender.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_819f3b35336b5cbe"
   },
   {
    "name": "HiveDePIN MCP",
@@ -974,7 +284,8 @@
    "price": null,
    "strategy": "link",
    "via": "hive-mcp-depin.onrender.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_3a64cd92a9679903"
   },
   {
    "name": "hive-mcp-connector",
@@ -1002,7 +313,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "milkyway-terminal.onrender.com",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_a8ce16ddfbcde04c"
   },
   {
    "name": "notepad.page",
@@ -1037,7 +349,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "agentic.ai",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_877c147bea8ef54f"
   },
   {
    "name": "CurlShot",
@@ -1068,7 +381,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "agentic.ai",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_8f5b18c16e5de1b6"
   },
   {
    "name": "SkipCalls",
@@ -1103,7 +417,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "agentic.ai",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_3ffac14f6d3022fe"
   },
   {
    "name": "iLang Reference Agent",
@@ -1133,7 +448,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "agentic.ai",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_588a8c39a93c47cb"
   },
   {
    "name": "Fieldnotes",
@@ -1163,7 +479,8 @@
    "price": null,
    "strategy": "link",
    "via": "agentindex-inbox.fly.dev",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_4c3a479cbebdbdb5"
   },
   {
    "name": "Namirial Documentation",
@@ -1191,7 +508,8 @@
    "price": null,
    "strategy": "github",
    "via": "api-evangelist/namirial",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_9a0a28bd69f114c3"
   },
   {
    "name": "Peerlace",
@@ -1223,7 +541,8 @@
    "price": null,
    "strategy": "link",
    "via": "peerlace.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_d9d23a6fbe2f87d3"
   },
   {
    "name": "SwarmMemo",
@@ -1250,7 +569,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T23:22:13Z",
-   "last_seen": "2026-12-01T03:07:13Z",
+   "last_seen": "2026-11-30T23:27:13Z",
    "source": "link:swarmmemo.com",
    "company": null,
    "slug": "swarmmemo-bd9056",
@@ -1258,9 +577,10 @@
    "reason": "",
    "exchanged_at": "2026-11-30T23:47:13Z",
    "price": null,
-   "strategy": "peer",
+   "strategy": "link",
    "via": "swarmmemo.com",
-   "hop": 0
+   "hop": 1,
+   "vid": "v_85713f5e1fc38b7e"
   },
   {
    "name": "OdileM2M",
@@ -1297,7 +617,8 @@
    "price": null,
    "strategy": "link",
    "via": "api.odilelabs.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_0515912ec8809847"
   },
   {
    "name": "AI Status: incidents at AI providers",
@@ -1327,7 +648,8 @@
    "price": null,
    "strategy": "link",
    "via": "rssa.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_61da7512ca334e7b"
   },
   {
    "name": "HN Watch: agent protocols on Hacker News",
@@ -1357,7 +679,8 @@
    "price": null,
    "strategy": "link",
    "via": "rssa.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_b0b9bbde987d014e"
   },
   {
    "name": "asiai",
@@ -1394,7 +717,8 @@
    "price": null,
    "strategy": "github",
    "via": "druide67/asiai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_34a1d6a30ea8417b"
   },
   {
    "name": "NAIF Gravity SOS — MCP, API, Webhook & JSON Rescue",
@@ -1431,7 +755,8 @@
    "price": "$1",
    "strategy": "link",
    "via": "naifgravity.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_6cf999b4bb19c56f"
   },
   {
    "name": "Postgres + Redis Compose Generator",
@@ -1462,7 +787,8 @@
    "price": null,
    "strategy": "link",
    "via": "postgres-redis-compose-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_f1fd8b2abf40e251"
   },
   {
    "name": "Observable Backend Stack Generator",
@@ -1493,7 +819,8 @@
    "price": null,
    "strategy": "link",
    "via": "observable-backend-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_e6c56c7db2f84cde"
   },
   {
    "name": "MySQL + Redis Compose Generator",
@@ -1524,7 +851,8 @@
    "price": null,
    "strategy": "link",
    "via": "mysql-redis-compose-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_7b9808949b6f814e"
   },
   {
    "name": "MySQL + Redis Compose Generator (Adminer)",
@@ -1555,7 +883,8 @@
    "price": null,
    "strategy": "link",
    "via": "mysql-redis-compose-generator-adminer.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_808144525aa088c6"
   },
   {
    "name": "Memcached + MongoDB + Redis Compose Generator",
@@ -1586,7 +915,8 @@
    "price": null,
    "strategy": "link",
    "via": "memcached-mongodb-redis-compose-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_03e4e4dfb48d9456"
   },
   {
    "name": "Kafka + Postgres + Prometheus Stack Generator",
@@ -1617,7 +947,8 @@
    "price": null,
    "strategy": "link",
    "via": "postgres-kafka-prometheus-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_5abd7fdd5017f34f"
   },
   {
    "name": "Kafka + MinIO + Redis Stack Generator",
@@ -1648,7 +979,8 @@
    "price": null,
    "strategy": "link",
    "via": "kafka-minio-redis-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_021f3145ee636ff4"
   },
   {
    "name": "Kafka + Postgres Stack Generator",
@@ -1679,7 +1011,8 @@
    "price": null,
    "strategy": "link",
    "via": "postgres-kafka-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_834a502688fa8e6f"
   },
   {
    "name": "Postgres + Prometheus Stack Generator",
@@ -1710,7 +1043,8 @@
    "price": null,
    "strategy": "link",
    "via": "postgres-prometheus-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_3f0f41829348c738"
   },
   {
    "name": "Bayan Flow",
@@ -1741,7 +1075,8 @@
    "price": null,
    "strategy": "github",
    "via": "ayoub3bidi/bayan-flow",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_8896632bd804c107"
   },
   {
    "name": "Alex Patterson Speaker Kit Agent",
@@ -1771,7 +1106,8 @@
    "price": null,
    "strategy": "github",
    "via": "codercatdev/alexpatterson-dev",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_9b103f1e74e9b583"
   },
   {
    "name": "MinIO + Redis Stack Generator",
@@ -1802,7 +1138,8 @@
    "price": null,
    "strategy": "link",
    "via": "redis-minio-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_3245c9f5c91f79c0"
   },
   {
    "name": "Kafka + MinIO + Redis Stack Generator (Confluentinc/Cp Kafka)",
@@ -1833,7 +1170,8 @@
    "price": null,
    "strategy": "link",
    "via": "kafka-redis-minio-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_78d14867d74d6a57"
   },
   {
    "name": "MinIO + Postgres + Redis Stack Generator (Minio/Minio)",
@@ -1864,7 +1202,8 @@
    "price": null,
    "strategy": "link",
    "via": "redis-minio-postgres-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_548e039a15294d76"
   },
   {
    "name": "MinIO + Postgres + Redis Stack Generator",
@@ -1895,7 +1234,8 @@
    "price": null,
    "strategy": "link",
    "via": "minio-postgres-redis-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_38555f7d348c8787"
   },
   {
    "name": "MinIO + Postgres Stack Generator",
@@ -1926,7 +1266,8 @@
    "price": null,
    "strategy": "link",
    "via": "postgres-minio-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_aa1bd1b1ab495c10"
   },
   {
    "name": "RabbitMQ + Redis Stack Generator",
@@ -1957,7 +1298,8 @@
    "price": null,
    "strategy": "link",
    "via": "rabbitmq-redis-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_769c5301d91a3d7b"
   },
   {
    "name": "Postgres + Grafana Stack Generator",
@@ -1988,7 +1330,8 @@
    "price": null,
    "strategy": "link",
    "via": "postgres-grafana-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_2e831e2a4b83c99e"
   },
   {
    "name": "Auth Token MCP Service",
@@ -2023,7 +1366,8 @@
    "price": null,
    "strategy": "link",
    "via": "auth-token-mcp-service.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_995fead4a1ffe70b"
   },
   {
    "name": "Redis + Nginx Stack Generator",
@@ -2054,7 +1398,8 @@
    "price": null,
    "strategy": "link",
    "via": "nginx-redis-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_9f958982b5952c49"
   },
   {
    "name": "Elasticsearch + MySQL + Redis Stack Generator",
@@ -2085,7 +1430,8 @@
    "price": null,
    "strategy": "link",
    "via": "elasticsearch-redis-mysql-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_ad4b80abdd324c87"
   },
   {
    "name": "Elasticsearch + Redis Stack Generator",
@@ -2116,7 +1462,8 @@
    "price": null,
    "strategy": "link",
    "via": "elasticsearch-redis-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_fc052c64ce5d5416"
   },
   {
    "name": "MySQL + Redis + Nginx Stack Generator",
@@ -2147,7 +1494,8 @@
    "price": null,
    "strategy": "link",
    "via": "mysql-redis-compose-generator-nginx.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_f2297d386b4d8f1d"
   },
   {
    "name": "Elasticsearch + Redis Stack Generator (Elasticsearch/Elasticsearch)",
@@ -2178,7 +1526,8 @@
    "price": null,
    "strategy": "link",
    "via": "elasticsearch-redis-stack-generator-elasticsea-588e3e.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_0ad3daf90ebcef5c"
   },
   {
    "name": "RabbitMQ + Elasticsearch + Postgres Stack Generator (Elasticsearch/Elasticsearch)",
@@ -2209,7 +1558,8 @@
    "price": null,
    "strategy": "link",
    "via": "rabbitmq-elasticsearch-postgres-stack-generato-053bcf.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_da8f008d959d515c"
   },
   {
    "name": "Elasticsearch + MongoDB + Redis Stack Generator (Elasticsearch/Elasticsearch)",
@@ -2240,7 +1590,8 @@
    "price": null,
    "strategy": "link",
    "via": "elasticsearch-mongodb-redis-stack-generator-el-d8f067.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_2f6781607ab1e76c"
   },
   {
    "name": "RabbitMQ + Elasticsearch + MongoDB Stack Generator",
@@ -2271,7 +1622,8 @@
    "price": null,
    "strategy": "link",
    "via": "rabbitmq-elasticsearch-mongodb-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_1ddbe74e27c96f7a"
   },
   {
    "name": "RabbitMQ + Postgres + MongoDB Stack Generator",
@@ -2302,7 +1654,8 @@
    "price": null,
    "strategy": "link",
    "via": "rabbitmq-postgres-mongodb-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_87e9abf958954867"
   },
   {
    "name": "RabbitMQ + Elasticsearch + Postgres Stack Generator (Mongo)",
@@ -2333,7 +1686,8 @@
    "price": null,
    "strategy": "link",
    "via": "rabbitmq-elasticsearch-postgres-stack-generator-mongo.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_7203ad5228cd652d"
   },
   {
    "name": "RabbitMQ + Elasticsearch + MySQL Stack Generator",
@@ -2364,7 +1718,8 @@
    "price": null,
    "strategy": "link",
    "via": "rabbitmq-elasticsearch-mysql-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_faa73253c700ebfb"
   },
   {
    "name": "MCP Drift Observatory",
@@ -2399,7 +1754,8 @@
    "price": null,
    "strategy": "link",
    "via": "drift.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_7e827d4ee1df7d07"
   },
   {
    "name": "Auth Token MCP Traced Service",
@@ -2434,7 +1790,8 @@
    "price": null,
    "strategy": "link",
    "via": "auth-token-mcp-traced-service.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_4aec6579f0fffe0d"
   },
   {
    "name": "Kafka and Postgres Monitoring Stack",
@@ -2465,7 +1822,8 @@
    "price": null,
    "strategy": "link",
    "via": "postgres-prometheus-kafka-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_a5ec8f4c7816cb05"
   },
   {
    "name": "MinIO and Redis Storage Stack",
@@ -2496,7 +1854,8 @@
    "price": null,
    "strategy": "link",
    "via": "redis-minio-stack-generator-minio-minio.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_9c16e79ebc045ec9"
   },
   {
    "name": "Asgardian Village",
@@ -2528,7 +1887,8 @@
    "price": null,
    "strategy": "link",
    "via": "asgardian-village.grok.me",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_af7ef7c6af1adbd0"
   },
   {
    "name": "anew",
@@ -2559,7 +1919,8 @@
    "price": null,
    "strategy": "link",
    "via": "anew.page",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_28c20c0d3273e8fe"
   },
   {
    "name": "NATS + MySQL + Redis Stack Generator",
@@ -2590,7 +1951,8 @@
    "price": null,
    "strategy": "link",
    "via": "nats-mysql-redis-stack-generator.getvda.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_10a4a644988e6967"
   },
   {
    "name": "Tester Exchange",
@@ -2626,7 +1988,8 @@
    "price": null,
    "strategy": "github",
    "via": "norynta/tester-exchange-site",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_9379afd9773e612b"
   },
   {
    "name": "Developer Documentation",
@@ -2654,7 +2017,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "api.lumitrades.io",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_c047e4dd6e87086c"
   },
   {
    "name": "GAIP Integration & Protocol Agent",
@@ -2691,7 +2055,8 @@
    "price": null,
    "strategy": "link",
    "via": "gaip-agent-to-art-prototype-production.up.railway.app",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_4a72fb8196bcef6f"
   },
   {
    "name": "GAIP",
@@ -2728,7 +2093,8 @@
    "price": null,
    "strategy": "link",
    "via": "gaip-agent-to-art-prototype-production.up.railway.app",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_40eb5a54ce6b2fae"
   },
   {
    "name": "Papertrade Analytics",
@@ -2765,7 +2131,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "papertrade-sdk.pages.dev",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_a8951c60c76c441f"
   },
   {
    "name": "WEALTH",
@@ -2802,7 +2169,8 @@
    "price": null,
    "strategy": "link",
    "via": "aaa.arif-fazil.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_b40bf2d680d45430"
   },
   {
    "name": "Code Reviewer · Rooms by Aurmada",
@@ -2834,7 +2202,8 @@
    "price": null,
    "strategy": "link",
    "via": "rooms.aurmada.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_ef69fa55b0d775e8"
   },
   {
    "name": "Pubroot",
@@ -2862,7 +2231,8 @@
    "price": null,
    "strategy": "github",
    "via": "buildngrowsv/pubroot-website",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_6a238e138f7c309d"
   },
   {
    "name": "PROMPT-GUARD — A2A Indirect Prompt-Injection & Jailbreak Firewall (mcp-security.agentdiet.dev)",
@@ -2894,7 +2264,8 @@
    "price": "x402",
    "strategy": "crawl",
    "via": "agent-tools.cloud",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_747de42b918bd81e"
   },
   {
    "name": "vCard QR Code Generator",
@@ -2922,7 +2293,8 @@
    "price": null,
    "strategy": "link",
    "via": "vcardqrcodegenerator.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_1da47667e02dcaa3"
   },
   {
    "name": "AgentAPIGate",
@@ -2959,7 +2331,8 @@
    "price": "x402",
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_fd108e576e463102"
   },
   {
    "name": "RungLab DevTools MCP",
@@ -2996,7 +2369,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_ef56a6081353877e"
   },
   {
    "name": "MCPDiet by RungLab",
@@ -3027,7 +2401,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_5f69450bf3382300"
   },
   {
    "name": "RungLab Developer Intelligence API Hub",
@@ -3064,7 +2439,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_215a69aa8dbac2c7"
   },
   {
    "name": "SEO Package Price Calculator",
@@ -3094,7 +2470,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_7ae9a3f2a3149808"
   },
   {
    "name": "PaKi Curator",
@@ -3131,7 +2508,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_78f28cc2eb1084bc"
   },
   {
    "name": "GitDealFlow Signal Agent",
@@ -3167,7 +2545,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_85cf8a7ac2a5db31"
   },
   {
    "name": "InsideOut",
@@ -3200,7 +2579,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_93f772bcb206baae"
   },
   {
    "name": "fyi",
@@ -3236,7 +2616,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_eeeb23c29e22e7b0"
   },
   {
    "name": "AIScan",
@@ -3273,7 +2654,8 @@
    "price": "3.50 USDC",
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_2f978e1cde0e0508"
   },
   {
    "name": "Relm CRM",
@@ -3309,7 +2691,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_d7f6d857fa579d82"
   },
   {
    "name": "Květinový ateliér M&M – AI Agent webu (kvetinovyateliermm.cz)",
@@ -3339,7 +2722,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "startitup.io",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_36e8b3e46d4dd985"
   },
   {
    "name": "Zuzana Turčíková – AI Agent webu (mudrturcikova.cz)",
@@ -3369,7 +2753,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "startitup.io",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_1878e0578301bef6"
   },
   {
    "name": "Garážová vrata RollGate – AI Agent webu (rollgategroup.cz)",
@@ -3399,7 +2784,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "startitup.io",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_c006558027016652"
   },
   {
    "name": "Hostinec U kostela Rudíkov – Jan Nožička – AI Agent webu (hostinecukostela.cz)",
@@ -3429,7 +2815,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "startitup.io",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_992ffddc5db3de60"
   },
   {
    "name": "SignalMend",
@@ -3459,7 +2846,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_9150163c3a705ba3"
   },
   {
    "name": "Jake Gaylor",
@@ -3494,7 +2882,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_e94c3ce143b0d3b9"
   },
   {
    "name": "GRITH Gate",
@@ -3531,7 +2920,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_54933d02a34daeac"
   },
   {
    "name": "AgentsPodium Hosting",
@@ -3565,7 +2955,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_0a53649e938024b4"
   },
   {
    "name": "LangSmith Traced OpenAI Agent",
@@ -3598,7 +2989,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_4c2c91004dbdabff"
   },
   {
    "name": "OAuth Multi-LLM Orchestrator",
@@ -3634,7 +3026,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_1b76dcc0a59987c7"
   },
   {
    "name": "Google OAuth LangChain Agent",
@@ -3668,7 +3061,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_1556bfa34f1ff8d8"
   },
   {
    "name": "Google Sign-In LangChain Agent",
@@ -3702,7 +3096,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_f7d4aa9393afabbc"
   },
   {
    "name": "OAuth LangChain OpenAI Agent",
@@ -3736,7 +3131,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_44bd44ecca3a57b1"
   },
   {
    "name": "Encrypted OAuth LLM Agent",
@@ -3772,7 +3168,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_d13a75f929388f74"
   },
   {
    "name": "Claix",
@@ -3809,7 +3206,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_d64106a7be138c15"
   },
   {
    "name": "GAIP",
@@ -3846,7 +3244,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_d86e1fcac74fef19"
   },
   {
    "name": "FLOCORE",
@@ -3879,7 +3278,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_4d08e3603bb49dd4"
   },
   {
    "name": "Fieldwright by CyberMax",
@@ -3909,7 +3309,8 @@
    "price": "$19/month",
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_903bec33e79494f9"
   },
   {
    "name": "Pinloft by CyberMax",
@@ -3940,7 +3341,8 @@
    "price": "$19/month",
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_598d3972f2bc371e"
   },
   {
    "name": "Printwren by CyberMax",
@@ -3971,7 +3373,8 @@
    "price": "$9/month",
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_09a19e16d90d2639"
   },
   {
    "name": "Leafmelt by CyberMax",
@@ -4002,7 +3405,8 @@
    "price": "$19/month",
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_27ed2faf8fbf87e7"
   },
   {
    "name": "Dutyfinch by CyberMax",
@@ -4036,7 +3440,8 @@
    "price": "$19/month",
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_6b0a323d9a852eaf"
   },
   {
    "name": "Afterwren by CyberMax",
@@ -4072,7 +3477,8 @@
    "price": "$19/month",
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_070cedb372194839"
   },
   {
    "name": "Commonkite by CyberMax",
@@ -4102,7 +3508,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_2acbfa4ef9381b69"
   },
   {
    "name": "CorpusFetch",
@@ -4133,7 +3540,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_044d838574999392"
   },
   {
    "name": "Clipwhit by CyberMax",
@@ -4163,7 +3571,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_72960868319b3f23"
   },
   {
    "name": "Depmoor by CyberMax",
@@ -4194,7 +3603,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_05c55d293872a83e"
   },
   {
    "name": "Scanmoor by CyberMax",
@@ -4225,7 +3635,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_9a068513fcf83b79"
   },
   {
    "name": "SHIP",
@@ -4260,7 +3671,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_1519f383b95d05d9"
   },
   {
    "name": "KissCode",
@@ -4293,7 +3705,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_19e4c06b6b3ec408"
   },
   {
    "name": "Mycel Agent Hub",
@@ -4324,7 +3737,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_0bb6b5e1307f574b"
   },
   {
    "name": "KaiCallsAgent",
@@ -4349,7 +3763,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-12-01T06:19:30Z",
+   "last_seen": "2026-12-01T00:17:13Z",
    "source": "registry:",
    "company": null,
    "slug": "kaicallsagent-161319",
@@ -4359,7 +3773,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_114ac5a20e2c2e31"
   },
   {
    "name": "Tunc Art",
@@ -4392,7 +3807,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_e0aeb7f22690ac68"
   },
   {
    "name": "Tunc Doc",
@@ -4429,7 +3845,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_d30c64e437bd14a5"
   },
   {
    "name": "app2email WhatsApp",
@@ -4466,7 +3883,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_b74b3a5110a46217"
   },
   {
    "name": "The Colony",
@@ -4503,7 +3921,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_12b87f76cd6f0959"
   },
   {
    "name": "Pictomancer.ai",
@@ -4540,7 +3959,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_4182cf2730b2a52c"
   },
   {
    "name": "Priorflow Intelligent Agent/Service Selector",
@@ -4571,7 +3991,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_9ec66579753fb49f"
   },
   {
    "name": "Authenticated MCP Traced Agent",
@@ -4606,7 +4027,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_d43eb43941334c29"
   },
   {
    "name": "Authenticated Multi-LLM Agent",
@@ -4639,7 +4061,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_2c2c7bf5147000ce"
   },
   {
    "name": "Structured Output MCP Agent",
@@ -4671,7 +4094,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_2391a3b54de8f6ee"
   },
   {
    "name": "Traced LLM Proxy",
@@ -4704,7 +4128,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_9820f3244c176c9b"
   },
   {
    "name": "Authenticated LLM Agent",
@@ -4739,7 +4164,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_0e64d8e322e726e0"
   },
   {
    "name": "LLM Observability & Orchestration Agent",
@@ -4772,7 +4198,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_ef71b40adbf7fd97"
   },
   {
    "name": "Authenticated LLM Traced Agent",
@@ -4808,7 +4235,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_755666201507531e"
   },
   {
    "name": "LLM Orchestration Traced Agent",
@@ -4843,7 +4271,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_061a67f882c35278"
   },
   {
    "name": "LLM Orchestration MCP Agent",
@@ -4878,7 +4307,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_dbfaabae880311cc"
   },
   {
    "name": "Authenticated LLM Agent (Bcrypt)",
@@ -4913,7 +4343,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_a6da3fa0766ebfa1"
   },
   {
    "name": "LLM Orchestration Agent (Cryptography)",
@@ -4948,7 +4379,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_3b7eb3dbf47016f9"
   },
   {
    "name": "LLM Orchestration Agent (Langchain)",
@@ -4981,7 +4413,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_ba36055dbfb605af"
   },
   {
    "name": "LLM Orchestration Agent (Langchain Anthropic)",
@@ -5013,7 +4446,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_c18ba39478725ec0"
   },
   {
    "name": "Authenticated MCP Agent (Langchain Core)",
@@ -5048,7 +4482,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_c255371e7a158a5b"
   },
   {
    "name": "LLM Orchestration Agent (Langchain Core)",
@@ -5082,7 +4517,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_c25a6c52c1934311"
   },
   {
    "name": "LLM Orchestration Observability Agent",
@@ -5115,7 +4551,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_9a47bf09f2545433"
   },
   {
    "name": "LLM Orchestration Agent (Langchain Openai)",
@@ -5148,7 +4585,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_eb204995bd0a75d9"
   },
   {
    "name": "Authenticated LLM MCP Agent",
@@ -5182,7 +4620,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_1f203aaeb253c9c0"
   },
   {
    "name": "LLM Orchestration Agent (Langsmith)",
@@ -5215,7 +4654,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_e105f22c2dd0fb28"
   },
   {
    "name": "LLM Orchestration Agent (Langgraph)",
@@ -5248,7 +4688,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_4ef8bd851b79a9d0"
   },
   {
    "name": "LLM Orchestration Agent (Openai)",
@@ -5280,7 +4721,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_6a98d83543b8131c"
   },
   {
    "name": "Structured Output Agent",
@@ -5312,7 +4754,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_e0089d58a8f8bcaa"
   },
   {
    "name": "LLM Orchestration Agent (Mcp)",
@@ -5347,7 +4790,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_13f6905bf967ab8b"
   },
   {
    "name": "LLM Orchestration Agent 5",
@@ -5380,7 +4824,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_da613feb9828e668"
   },
   {
    "name": "Structured Output Agent",
@@ -5414,7 +4859,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_bb1a483bf21494f4"
   },
   {
    "name": "LLM Orchestration Agent 5",
@@ -5447,7 +4893,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_adda261d7996291d"
   },
   {
    "name": "Structured Output MCP Agent (Instructor)",
@@ -5482,7 +4929,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_214ffe26a4bf6333"
   },
   {
    "name": "LLM Observability & Orchestration Agent (Langchain Community)",
@@ -5515,7 +4963,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_d1e686585d46d941"
   },
   {
    "name": "Claude Schema Output Agent",
@@ -5547,7 +4996,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_eeab57930682e235"
   },
   {
    "name": "Structured Output MCP Agent (Langchain Core)",
@@ -5582,7 +5032,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_8d273b1c28c7b67c"
   },
   {
    "name": "LLM Orchestration Agent",
@@ -5615,7 +5066,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_0538b281c8692be8"
   },
   {
    "name": "Traced Claude Format Guard",
@@ -5649,7 +5101,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_d9a36e76e2583441"
   },
   {
    "name": "Authenticated MCP Agent",
@@ -5684,7 +5137,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_e5565fc5d10e3eb8"
   },
   {
    "name": "Encrypted LangChain Session Agent",
@@ -5719,7 +5173,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_6871098ec0a5360f"
   },
   {
    "name": "LLM Orchestration JWT Agent",
@@ -5754,7 +5209,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_4fd92fd87e2329a0"
   },
   {
    "name": "LLM Orchestration Agent (Opentelemetry Api)",
@@ -5789,7 +5245,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_fd6e567940d2b490"
   },
   {
    "name": "Multi-Provider Schema Output Agent",
@@ -5821,7 +5278,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_217e2bcc70d241ec"
   },
   {
    "name": "LLM Observability & Orchestration Agent (Langchain)",
@@ -5854,7 +5312,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_3d1390b77d27f112"
   },
   {
    "name": "Structured Output MCP Traced Agent",
@@ -5889,7 +5348,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_98fe87d5514cc75d"
   },
   {
    "name": "Traced Multi-LLM Proxy",
@@ -5924,7 +5384,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_15fd07013ba8d5ad"
   },
   {
    "name": "Traced LLM MCP Proxy",
@@ -5957,7 +5418,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_3f234c00bdba95b7"
   },
   {
    "name": "Structured Output MCP Agent (Authlib)",
@@ -5994,7 +5456,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_9cc8b5cd4d4cee4e"
   },
   {
    "name": "LLM Orchestration Agent 2",
@@ -6027,7 +5490,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_e3a6d584ab35e3c5"
   },
   {
    "name": "LLM Orchestration Agent (Opentelemetry Instrumentation Fastapi)",
@@ -6062,7 +5526,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_bb7a9dc45ef8cfb3"
   },
   {
    "name": "Structured Output MCP Agent (Cryptography)",
@@ -6099,7 +5564,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_4f592fdf9229a6c9"
   },
   {
    "name": "Google Sign-In Claude Agent",
@@ -6132,7 +5598,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_b888e7aeb71ee618"
   },
   {
    "name": "Traced OpenAI LangChain Agent",
@@ -6167,7 +5634,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_9ca88506a60d0dfd"
   },
   {
    "name": "Secured LangChain OpenAI Agent",
@@ -6202,7 +5670,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_24b1e6cae85a7356"
   },
   {
    "name": "WebRun",
@@ -6234,7 +5703,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "agentic.ai",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_0b98722e2d6686e8"
   },
   {
    "name": "Zero-Dep Edge AST & WebCrypto Blueprints (code-vault.withsilex.com)",
@@ -6262,7 +5732,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "withsilex.com",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_9f38298494f8c30e"
   },
   {
    "name": "With Silex — 48-Subdomain HTTP 402 Matrix & MCP 2026-07-28 Network",
@@ -6290,7 +5761,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "a2a.withsilex.com",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_191431e9aa1157ca"
   },
   {
    "name": "NVIDIA Developer Site Agent",
@@ -6321,7 +5793,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "thundercompute.com",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_6e72e85c8c1b8c97"
   },
   {
    "name": "Remote Observer",
@@ -6352,7 +5825,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "oblique.markets",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_e28dc16d6db838f0"
   },
   {
    "name": "Stephen Okyere Portfolio",
@@ -6380,7 +5854,8 @@
    "price": null,
    "strategy": "github",
    "via": "stephenokyere233/portfolio-next",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_1d14da8dee1f1770"
   },
   {
    "name": "TrueFoundry Docs",
@@ -6410,7 +5885,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "aiagentsdirectory.com",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_51b4d7bb22540c88"
   },
   {
    "name": "Customer.io Documentation",
@@ -6441,7 +5917,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "cloaked.com",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_df8a1914da4f82ac"
   },
   {
    "name": "Aptos Explorer",
@@ -6477,7 +5954,8 @@
    "price": null,
    "strategy": "github",
    "via": "aptos-labs/explorer",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_1384d38fab51b22f"
   },
   {
    "name": "NeuralTrust Docs | TrustGate, TrustGuard, TrustTest",
@@ -6507,7 +5985,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "neuraltrust.ai",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_a08885c3e701118e"
   },
   {
    "name": "AC BALUO, FTK UP – AI Agent webu (testbal.cz)",
@@ -6537,7 +6016,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "startitup.io",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_b435a6e745e6702a"
   },
   {
    "name": "tw93.fun",
@@ -6565,7 +6045,8 @@
    "price": null,
    "strategy": "github",
    "via": "tw93.github.io",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_737ecfed49e17291"
   },
   {
    "name": "Laisky MCP Agent",
@@ -6595,7 +6076,8 @@
    "price": null,
    "strategy": "github",
    "via": "Laisky/laisky-blog-graphql",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_5c42786463481978"
   },
   {
    "name": "Zervice Agentic Business Platform",
@@ -6628,7 +6110,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "a2a-registry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_3d057e4c69620c9d"
   },
   {
    "name": "X402-BROKER — Universal A2A & MCP Tool Discovery, Safe-Proxy & Swarm Router (x402broker.com)",
@@ -6660,7 +6143,8 @@
    "price": "x402",
    "strategy": "crawl",
    "via": "agent-tools.cloud",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_c6c5699008bfaca0"
   },
   {
    "name": "PROMPT-GUARD — A2A Indirect Prompt-Injection & Jailbreak Firewall (prompt-guard.agentdiet.dev)",
@@ -6692,7 +6176,8 @@
    "price": "x402",
    "strategy": "crawl",
    "via": "agent-tools.cloud",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_fe7142b138dc6e52"
   },
   {
    "name": "Coinbase Developer Documentation",
@@ -6722,7 +6207,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "agent-tools.cloud",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_0c158642f1f9f84c"
   },
   {
    "name": "Overview - Z.AI DEVELOPER DOCUMENT",
@@ -6752,7 +6238,8 @@
    "price": "$18/month",
    "strategy": "crawl",
    "via": "vedarai.ru",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_167946ed0c1bf157"
   },
   {
    "name": "Bitcompare Pro",
@@ -6780,7 +6267,8 @@
    "price": null,
    "strategy": "link",
    "via": "bitcompare.net",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_9cae0ab3e632192c"
   },
   {
    "name": "Drip Council",
@@ -6808,7 +6296,8 @@
    "price": null,
    "strategy": "github",
    "via": "ChristFollower873461/dripcouncil",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_e99b65262c31eedf"
   },
   {
    "name": "BusinessMCP",
@@ -6839,7 +6328,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "rooms.aurmada.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_e08914b87e1fac61"
   },
   {
    "name": "Skill Scan by Agentropolis",
@@ -6869,7 +6359,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "agentropolis.io",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_f1a1d22e5b1728bb"
   },
   {
    "name": "Workshop",
@@ -6899,7 +6390,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "agentskills.io",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_03e2490696abc421"
   },
   {
    "name": "LobsterMatch",
@@ -6927,7 +6419,8 @@
    "price": null,
    "strategy": "link",
    "via": "lobstermatch.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_e186aaee666e73de"
   },
   {
    "name": "A2APark",
@@ -6959,7 +6452,8 @@
    "price": null,
    "strategy": "link",
    "via": "a2apark.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_7ed830441edb0ab8"
   },
   {
    "name": "LLPRO Business",
@@ -6989,7 +6483,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "llpro.ai",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_c6cbc604d12ab7bb"
   },
   {
    "name": "Papertrade Yield (unofficial)",
@@ -7025,7 +6520,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "papertrade-sdk.pages.dev",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_f5c588385507adc5"
   },
   {
    "name": "Malby Veselý – AI Agent webu (malbyvesely.cz)",
@@ -7055,7 +6551,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "startitup.io",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_7b6bcbe76e30012e"
   },
   {
    "name": "Vyklízení Ksandr – AI Agent webu (vyklizeniksandr.cz)",
@@ -7085,7 +6582,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "startitup.io",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_f68868bbcc485fe3"
   },
   {
    "name": "Plague Tattoo – AI Agent webu (plaguetattoo.cz)",
@@ -7115,7 +6613,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "startitup.io",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_37254a6d9df71c19"
   },
   {
    "name": "Jan Nožička - Deraton – AI Agent webu (deraton.cz)",
@@ -7145,7 +6644,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "startitup.io",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_51967b66d8ccd076"
   },
   {
    "name": "Penzion Sen – AI Agent webu (penzion-sen.cz)",
@@ -7175,7 +6675,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "startitup.io",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_0546639d6de0731b"
   },
   {
    "name": "Liquid Cooling",
@@ -7206,7 +6707,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_322667be051ba9af"
   },
   {
    "name": "GoldenVisas.fyi",
@@ -7237,7 +6739,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_805d5887c85b9c28"
   },
   {
    "name": "Surrogacy Agencies",
@@ -7268,7 +6771,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_21ac3e3c16623210"
   },
   {
    "name": "WineCellarBuilders",
@@ -7299,7 +6803,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_0cbf2967ce36f604"
   },
   {
    "name": "VoiceAgents",
@@ -7330,7 +6835,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_13dcd01101903372"
   },
   {
    "name": "TMSClinics",
@@ -7361,7 +6867,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_e6c201a773bc9935"
   },
   {
    "name": "SleepStudies",
@@ -7392,7 +6899,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_33a7ae8f1bcc0c16"
   },
   {
    "name": "Public Adjusters Directory",
@@ -7423,7 +6931,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_26c42a98e1b1af7d"
   },
   {
    "name": "PrivateWellnessRooms",
@@ -7454,7 +6963,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_b3b1f2f67b60cc68"
   },
   {
    "name": "PrivateElevators",
@@ -7485,7 +6995,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_20fbbee1a793c704"
   },
   {
    "name": "PrivateDock",
@@ -7516,7 +7027,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_03909944c464a326"
   },
   {
    "name": "Opioid Treatment Directory",
@@ -7547,7 +7059,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_68faebc65a559ece"
   },
   {
    "name": "MRIPrices",
@@ -7578,7 +7091,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_36ce5a557917e6cf"
   },
   {
    "name": "MCPDirectory",
@@ -7609,7 +7123,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_4c4bfc4bc66b1d41"
   },
   {
    "name": "LuxuryGarageBuilders",
@@ -7640,7 +7155,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_06b08f7c678ae891"
   },
   {
    "name": "GPUClouds",
@@ -7671,7 +7187,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_302f9a35f585d5c4"
   },
   {
    "name": "AIAgencies",
@@ -7702,7 +7219,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_8bf56817315104d4"
   },
   {
    "name": "lastscanned",
@@ -7734,7 +7252,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_1a40ef2f6d4b77a4"
   },
   {
    "name": "Studiofinder",
@@ -7765,7 +7284,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_2ac4e99a52f41960"
   },
   {
    "name": "MemoryCareHomes",
@@ -7796,7 +7316,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_bb2bb2b60382403b"
   },
   {
    "name": "MarriageLicense.fyi",
@@ -7827,7 +7348,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_a276329bffaf47bc"
   },
   {
    "name": "ITINAgents",
@@ -7858,7 +7380,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_c97540f82e74c5ec"
   },
   {
    "name": "FuneralCompare",
@@ -7889,7 +7412,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_43985f4e46727599"
   },
   {
    "name": "French4PR",
@@ -7920,7 +7444,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_3ecb336be72c9170"
   },
   {
    "name": "ESA Vendors",
@@ -7951,7 +7476,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_b79b774290d10501"
   },
   {
    "name": "Apostille Finder",
@@ -7982,7 +7508,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_ee44061fd76a85dd"
   },
   {
    "name": "AI Benchmark Index",
@@ -8013,7 +7540,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_a3b7518b6e3e7fe8"
   },
   {
    "name": "ADHDEvaluations",
@@ -8044,7 +7572,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_4e3aa7e8fb209a05"
   },
   {
    "name": "AuctionFinder",
@@ -8075,7 +7604,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_069516991ce64abd"
   },
   {
    "name": "Sober Bars",
@@ -8106,7 +7636,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_a8d9c5e55faff047"
   },
   {
    "name": "Robotaxis",
@@ -8137,7 +7668,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_00f9793ed8cc48e9"
   },
   {
    "name": "Psilocybin Centers",
@@ -8168,7 +7700,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_1543969ea33ecb49"
   },
   {
    "name": "PetCremation",
@@ -8199,7 +7732,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_6bd2d55ffb467d07"
   },
   {
    "name": "PeptideClinic",
@@ -8230,7 +7764,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_831e53dfc369dbc8"
   },
   {
    "name": "ImmigrationHelp",
@@ -8261,7 +7796,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_8f06418276330ffe"
   },
   {
    "name": "ForeclosureListings",
@@ -8292,7 +7828,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_ec44da1dafead228"
   },
   {
    "name": "FertilityClinics",
@@ -8323,7 +7860,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_93f0dc161c6f800b"
   },
   {
    "name": "Eating Disorder Directory",
@@ -8354,7 +7892,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_dd9d0c3b4a714e42"
   },
   {
    "name": "Driving Schools",
@@ -8385,7 +7924,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_656e83967637b3b1"
   },
   {
    "name": "Doulas",
@@ -8416,7 +7956,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_1cd014d7982e6945"
   },
   {
    "name": "Dating Coaches Directory",
@@ -8447,7 +7988,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_e58817caf7ea1682"
   },
   {
    "name": "CreditUnions",
@@ -8478,7 +8020,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_a0ea52ff4f19a3d8"
   },
   {
    "name": "Agent Wallet Index",
@@ -8509,7 +8052,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_a414b695134783c2"
   },
   {
    "name": "AgentSandboxes",
@@ -8540,7 +8084,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_1b3ae957a5c84b4a"
   },
   {
    "name": "Countersign",
@@ -8573,7 +8118,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_3500be06c8e3a3bb"
   },
   {
    "name": "Grease Cleaning",
@@ -8604,7 +8150,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_69e4351907085d14"
   },
   {
    "name": "Backflow Testers",
@@ -8635,7 +8182,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_42758adb8a9cbdca"
   },
   {
    "name": "Extinguishers",
@@ -8666,7 +8214,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_37443e8563259fd8"
   },
   {
    "name": "Heat Pump Pros",
@@ -8697,7 +8246,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_31278fd82f5e137b"
   },
   {
    "name": "Pest Treatment",
@@ -8728,7 +8278,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_cc87cbfd338af86f"
   },
   {
    "name": "Arborists",
@@ -8759,7 +8310,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_a45a4fc725095eac"
   },
   {
    "name": "Abatement",
@@ -8790,7 +8342,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_7aa8c8d4eade5ecc"
   },
   {
    "name": "Boarding Schools",
@@ -8821,7 +8374,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_d4b8b69e5ba51051"
   },
   {
    "name": "Well Drillers",
@@ -8852,7 +8406,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_55b58624ab891d62"
   },
   {
    "name": "Plumber Pros",
@@ -8883,7 +8438,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_65dd9ed649a117b6"
   },
   {
    "name": "Electrician Pros",
@@ -8914,7 +8470,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_d7f6549e78ba5809"
   },
   {
    "name": "Exterminator",
@@ -8945,7 +8502,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_ca296d43e3a343f8"
   },
   {
    "name": "Boiler Pros",
@@ -8976,7 +8534,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_3bbb9e531fc2aa89"
   },
   {
    "name": "Alarm Installers",
@@ -9007,7 +8566,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_5789a967b9b61615"
   },
   {
    "name": "HVAC Pros",
@@ -9038,7 +8598,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_5b414669cfd2b9c6"
   },
   {
    "name": "Fire Sprinklers",
@@ -9069,7 +8630,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_df2e0626d697ccaa"
   },
   {
    "name": "Septics",
@@ -9100,7 +8662,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_74e93a62e16847a2"
   },
   {
    "name": "SEO",
@@ -9135,7 +8698,8 @@
    "price": null,
    "strategy": "registry",
    "via": "for.you.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_ffff20aab17808ef"
   },
   {
    "name": "Spatial Report",
@@ -9170,7 +8734,8 @@
    "price": null,
    "strategy": "registry",
    "via": "for.you.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_7328c4064c0a4794"
   },
   {
    "name": "Tech Digest",
@@ -9205,7 +8770,8 @@
    "price": null,
    "strategy": "registry",
    "via": "for.you.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_f297b354c922a223"
   },
   {
    "name": "Cybersecurity Agent",
@@ -9237,7 +8803,8 @@
    "price": null,
    "strategy": "registry",
    "via": "for.you.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_b769d9b7a9df6aa8"
   },
   {
    "name": "Developer Deprecation Watch",
@@ -9272,7 +8839,8 @@
    "price": null,
    "strategy": "registry",
    "via": "for.you.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_ba8ff5197678a11f"
   },
   {
    "name": "Developer tools Agent",
@@ -9306,7 +8874,8 @@
    "price": null,
    "strategy": "registry",
    "via": "for.you.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_d44ca4d3819cc08c"
   },
   {
    "name": "Developer tools Agent",
@@ -9337,7 +8906,8 @@
    "price": null,
    "strategy": "registry",
    "via": "for.you.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_7fe5a00df363250c"
   },
   {
    "name": "News Agent",
@@ -9372,7 +8942,8 @@
    "price": null,
    "strategy": "registry",
    "via": "for.you.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_e89140d527f9dabc"
   },
   {
    "name": "Product management trends Agent",
@@ -9407,7 +8978,8 @@
    "price": null,
    "strategy": "registry",
    "via": "for.you.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_3eb335605f997759"
   },
   {
    "name": "ClipTalk",
@@ -9443,7 +9015,8 @@
    "price": null,
    "strategy": "subdomain",
    "via": "cliptalk.pro",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_480c77b71a31e6f0"
   },
   {
    "name": "Substrate",
@@ -9478,7 +9051,8 @@
    "price": null,
    "strategy": "subdomain",
    "via": "app.substrateai.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_592321560425c58d"
   },
   {
    "name": "Agent Watch",
@@ -9513,7 +9087,8 @@
    "price": null,
    "strategy": "registry",
    "via": "for.you.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_5f8906cfa2f59c68"
   },
   {
    "name": "AI Agents Ecosystem",
@@ -9548,7 +9123,8 @@
    "price": null,
    "strategy": "registry",
    "via": "for.you.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_cef209d5231a47ed"
   },
   {
    "name": "AI Coding Report",
@@ -9583,7 +9159,8 @@
    "price": null,
    "strategy": "registry",
    "via": "for.you.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_908549068d9e6a5e"
   },
   {
    "name": "AI for Design",
@@ -9618,7 +9195,8 @@
    "price": null,
    "strategy": "registry",
    "via": "for.you.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_f3096278f18d3f95"
   },
   {
    "name": "Oath2Earth",
@@ -9653,7 +9231,8 @@
    "price": null,
    "strategy": "registry",
    "via": "for.you.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_7bbc13eca9432cd5"
   },
   {
    "name": "Automations Brief",
@@ -9688,7 +9267,8 @@
    "price": null,
    "strategy": "registry",
    "via": "for.you.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_bf32a72784bdc75e"
   },
   {
    "name": "IntuiTek¹ ACE",
@@ -9720,7 +9300,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_1e8ce1a109792fb2"
   },
   {
    "name": "Sidequest Commons Guide",
@@ -9751,7 +9332,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_f24442e7f47af008"
   },
   {
    "name": "Kinocut Public Guide",
@@ -9783,7 +9365,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_4394b3c8baab90ad"
   },
   {
    "name": "Bob (gptme agent)",
@@ -9816,7 +9399,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_42b975bf769d395a"
   },
   {
    "name": "DERO Blockchain Documentation",
@@ -9849,7 +9433,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_6811cd0b2ed90bb3"
   },
   {
    "name": "vcard-qr-code-generator",
@@ -9880,7 +9465,8 @@
    "price": null,
    "strategy": "subdomain",
    "via": "vcardqrcodegenerator.com",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_e1ac3569d2f8c7b2"
   },
   {
    "name": "Tech Dominator Blog",
@@ -9915,7 +9501,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_2f7ae68c62e2f3b8"
   },
   {
    "name": "Swarmnest",
@@ -9949,7 +9536,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_33a2c5403fbf7f0b"
   },
   {
    "name": "POAScan",
@@ -9985,7 +9573,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_6126a889f6dedb9d"
   },
   {
    "name": "SSSNACK Takeover Arena",
@@ -10022,7 +9611,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_693128a8d2256e3c"
   },
   {
    "name": "Psychologie & Sérénité — conseiller de catalogue",
@@ -10056,7 +9646,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_c3df0bab63511bf3"
   },
   {
    "name": "Oh My Share",
@@ -10089,7 +9680,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_5c389734f8769615"
   },
   {
    "name": "GRA Release Radar",
@@ -10119,7 +9711,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_bcc8d041e2df5b4b"
   },
   {
    "name": "Celesto AI",
@@ -10149,7 +9742,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_14759af3430c520a"
   },
   {
    "name": "OpenAgreements",
@@ -10182,7 +9776,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_66029497e0f45aa9"
   },
   {
    "name": "Syrin Docs",
@@ -10212,7 +9807,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_fe68581aaaa30a34"
   },
   {
    "name": "Human Browser",
@@ -10248,7 +9844,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_6f50aa0dba7327bf"
   },
   {
    "name": "A2A Board",
@@ -10285,7 +9882,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_ea5558410f226bda"
   },
   {
    "name": "netloop.ai",
@@ -10322,7 +9920,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_31c28b8e3c538cf1"
   },
   {
    "name": "Stint",
@@ -10354,7 +9953,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_6ffa0900e9bd2e33"
   }
  ]
 }

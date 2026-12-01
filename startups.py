@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EVERY = int(os.environ.get("STARTUP_EVERY", str(15 * 60)))
 BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
            "Accept-Language": "en-US,en;q=0.8,zh-CN;q=0.6"}
-AGENT_UA = {"User-Agent": "LongyiTravelAgent/1.0 (+https://longyi-travel-agent.netlify.app/api)", "Accept": "application/json"}
+AGENT_UA = {"User-Agent": "LongyiNetworkCruiser/1.2 (+https://longyiagent.online/api.html)", "Accept": "application/json"}
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS startups (domain TEXT PRIMARY KEY, name TEXT, country TEXT, stage TEXT, amount TEXT, announced TEXT,
    headline TEXT, news_url TEXT, website TEXT, business_zh TEXT, business_en TEXT, partnership_zh TEXT, partnership_en TEXT,

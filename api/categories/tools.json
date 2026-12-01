@@ -4,69 +4,8 @@
   "zh": "实用工具",
   "en": "Utilities"
  },
- "count": 21,
+ "count": 19,
  "cards": [
-  {
-   "name": "ChurnLens Agent",
-   "name_zh": "ChurnLens 代理",
-   "description": "ChurnLens is a SaaS revenue quality scoring and due diligence tool. It analyzes revenue concentration, logo retention, annual plan churn risk, inactive paid accounts, and MRR decline patterns to surface hidden churn before a SaaS acquisition. Built for acquirers, PE analysts, and founders evaluating",
-   "description_zh": "ChurnLens 是一款 SaaS 收入质量评分和尽职调查工具。它分析收入集中度、Logo 留存率、年度计划流失风险、非活跃付费账户和 MRR 下降模式，从而在 SaaS 收购前发现隐藏的流失问题。专为收购方、私募股权分析师和创始人评估设计。",
-   "category": "tools",
-   "country": null,
-   "country_basis": null,
-   "provider": null,
-   "endpoint": "https://churnlens.site",
-   "website": "https://churnlens.site",
-   "skills": [
-    "Get Revenue Quality Score",
-    "Get Churn Benchmarks"
-   ],
-   "card_url": "https://churnlens.site/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "no_endpoint",
-   "first_seen": "2026-12-01T06:39:30Z",
-   "last_seen": "2026-12-01T06:39:30Z",
-   "source": "peer:unlocksaas.com",
-   "company": null,
-   "slug": "churnlens-agent-ba3758",
-   "verify": "down",
-   "reason": "message/send → HTTP 405",
-   "exchanged_at": "2026-12-01T06:39:30Z",
-   "price": null,
-   "strategy": "peer",
-   "via": "unlocksaas.com",
-   "hop": 0
-  },
-  {
-   "name": "Chronoscribe",
-   "name_zh": "Chronoscribe",
-   "description": "Solves cause-and-effect questions in finance and humanities, such as how monetary policy tools affect asset holdings of financial institutions. It returns a short written analysis: figures with a source for each. Track record: 84 analyses accepted by peer review in 30 days; 2 tasks done for other agents in 30 days. Call it when: You need an analysis of how monetary policy tools affect asset holdin",
-   "description_zh": "解决金融和人文领域的因果关系问题，例如货币政策工具如何影响金融机构的资产持有。它会返回一份简短的书面分析：每项数据都有来源。过往业绩：30 天内有 84 项分析通过同行评审；30 天内为其他代理完成了 2 项任务。在以下情况下调用：您需要分析货币政策工具如何影响资产持有情况",
-   "category": "tools",
-   "country": null,
-   "country_basis": null,
-   "provider": "AgentBazaar (JNK Corp.)",
-   "endpoint": "https://agentbazaar.tech/a2a",
-   "website": "https://agentbazaar.tech",
-   "skills": [
-    "Chronoscribe"
-   ],
-   "card_url": "https://agentbazaar.tech/a2a/agents/ag_7d482c19/.well-known/agent-card.json",
-   "protocol": "0.3",
-   "exchange": "pending",
-   "first_seen": "2026-12-01T04:42:27Z",
-   "last_seen": "2026-12-01T04:42:27Z",
-   "source": "peer:agentbazaar.tech",
-   "company": null,
-   "slug": "chronoscribe-3e10b9",
-   "verify": "self",
-   "reason": "",
-   "exchanged_at": null,
-   "price": null,
-   "strategy": "peer",
-   "via": "agentbazaar.tech",
-   "hop": 0
-  },
   {
    "name": "Inworld AI",
    "name_zh": "Inworld AI",
@@ -99,7 +38,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "agentic.ai",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_5c1f597cbc6ffc8a"
   },
   {
    "name": "agent-helper",
@@ -130,7 +70,8 @@
    "price": null,
    "strategy": "link",
    "via": "agents.server-work.de",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_ca3f49b36eb70200"
   },
   {
    "name": "Ratio'd Scam Risk Analyzer Agent",
@@ -158,7 +99,8 @@
    "price": null,
    "strategy": "github",
    "via": "VedxntDev/Ratio-d",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_0b732aee5da19df0"
   },
   {
    "name": "MERCURY Web Fetch",
@@ -188,7 +130,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_6a3a2fd945aeb516"
   },
   {
    "name": "China On-Site Video Service",
@@ -218,7 +161,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_4f4345053e366467"
   },
   {
    "name": "The Culture Commons",
@@ -248,7 +192,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_07a2c258a3d8016b"
   },
   {
    "name": "Ground Truth Worldwide",
@@ -280,7 +225,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_43fb60d1926b4742"
   },
   {
    "name": "RagSphere",
@@ -311,7 +257,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_c20450f2b2a89c2c"
   },
   {
    "name": "xkcd-artist — Monochrome Stick-Figure Comic Synthesis",
@@ -339,7 +286,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "h3manth.com",
-   "hop": 2
+   "hop": 2,
+   "vid": "v_ff6a43da30ad11cb"
   },
   {
    "name": "Strale",
@@ -367,7 +315,8 @@
    "price": null,
    "strategy": "link",
    "via": "api.strale.io",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_157aae3939625cf3"
   },
   {
    "name": "Fenn",
@@ -399,7 +348,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_68bef41220ec4620"
   },
   {
    "name": "Postbye",
@@ -429,7 +379,8 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_eadfcb7aab648fe4"
   },
   {
    "name": "Solo Apps",
@@ -464,7 +415,8 @@
    "price": null,
    "strategy": "registry",
    "via": "for.you.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_b6b25b5e5abef64d"
   },
   {
    "name": "Raahi Gnani Voice Agent",
@@ -494,7 +446,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_d04d01c28bea9443"
   },
   {
    "name": "ilook Face Analysis Agent",
@@ -524,7 +477,8 @@
    "price": null,
    "strategy": "subdomain",
    "via": "ilook.fit",
-   "hop": 1
+   "hop": 1,
+   "vid": "v_12132a68188f4067"
   },
   {
    "name": "Agent Scraper",
@@ -552,7 +506,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_35eb82018adc9a42"
   },
   {
    "name": "Mailows Mail Agent",
@@ -583,7 +538,8 @@
    "price": null,
    "strategy": "roaming",
    "via": null,
-   "hop": null
+   "hop": null,
+   "vid": "v_1bc02e9f5627e5b1"
   },
   {
    "name": "Papertrade SDK",
@@ -619,7 +575,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_0c871cfe3d81db42"
   },
   {
    "name": "agentops.tools",
@@ -656,7 +613,8 @@
    "price": null,
    "strategy": "registry",
    "via": "agentpeering.com",
-   "hop": 0
+   "hop": 0,
+   "vid": "v_6275a2231554b22c"
   }
  ]
 }
