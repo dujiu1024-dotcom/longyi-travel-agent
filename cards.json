@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-01T06:34:31Z",
+ "updated": "2026-12-01T06:39:30Z",
  "agent": "龍奕的旅行agent",
- "count": 1903,
+ "count": 1905,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -73,6 +73,62 @@
   }
  },
  "cards": [
+  {
+   "name": "SanctionsAI Sanctions Agent",
+   "description": "OFAC sanctions screening for AI agents. Screen names, wallets, countries, and entities against the OFAC SDN list. Free tier: 5 checks/day by IP. API, hosted demo, self-host pip package.",
+   "version": "1.0.0",
+   "protocol": "0.3.0",
+   "provider": null,
+   "endpoint": "https://sanctionsai.dev/api/a2a",
+   "skills": [
+    "Screen Against Sanctions",
+    "Risk Assessment",
+    "Know Your Agent",
+    "Open a Dispute"
+   ],
+   "icon": null,
+   "card_url": "https://sanctionsai.dev/.well-known/agent-card.json",
+   "source": "peer:voicelogpro.com",
+   "website": "https://sanctionsai.dev",
+   "first_seen": "2026-12-01T06:39:30Z",
+   "last_seen": "2026-12-01T06:39:30Z",
+   "exchange": "sent",
+   "exchange_note": "{\"jsonrpc\": \"2.0\", \"result\": {\"agent\": \"SanctionsAI Sanctions Agent\", \"description\": \"OFAC sanctions screening for AI agents. Screen names, wallets, countries, and entities against the OFAC SDN list. Free tier: 5 checks/day by IP.\", \"skills\": [{\"id\": \"sanctions_check\", \"name\": \"Screen Against Sancti",
+   "exchanged_at": "2026-12-01T06:39:30Z",
+   "category": "trust",
+   "country": "US",
+   "country_basis": "content",
+   "country_checked": true,
+   "description_zh": "OFAC 制裁筛查工具，专为 AI 代理设计。对照 OFAC SDN 名单，筛查名称、钱包、国家和实体。免费层级：每个 IP 每天 5 次检查。提供 API、托管演示和自托管 pip 包。",
+   "name_zh": "SanctionsAI 制裁代理"
+  },
+  {
+   "name": "ChurnLens Agent",
+   "description": "ChurnLens is a SaaS revenue quality scoring and due diligence tool. It analyzes revenue concentration, logo retention, annual plan churn risk, inactive paid accounts, and MRR decline patterns to surface hidden churn before a SaaS acquisition. Built for acquirers, PE analysts, and founders evaluating",
+   "version": "1.0.0",
+   "protocol": "0.3.0",
+   "provider": null,
+   "endpoint": "https://churnlens.site",
+   "skills": [
+    "Get Revenue Quality Score",
+    "Get Churn Benchmarks"
+   ],
+   "icon": "https://churnlens.site/icon.png",
+   "card_url": "https://churnlens.site/.well-known/agent-card.json",
+   "source": "peer:unlocksaas.com",
+   "website": "https://churnlens.site",
+   "first_seen": "2026-12-01T06:39:30Z",
+   "last_seen": "2026-12-01T06:39:30Z",
+   "exchange": "no_endpoint",
+   "exchange_note": "message/send 405:  | SendMessage 405:  | message/send 405:  | SendMessage 405:  | tasks/send 405:  | REST 404: <!DOCTYPE html>\n<html lang=\"en\" style=\"--cl-page-bg:rgb(15, 23, 42);--cl-page-fg:rgb(241, 245, 249)\" data-cl-theme=\"dark",
+   "exchanged_at": "2026-12-01T06:39:30Z",
+   "category": "tools",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "ChurnLens 是一款 SaaS 收入质量评分和尽职调查工具。它分析收入集中度、Logo 留存率、年度计划流失风险、非活跃付费账户和 MRR 下降模式，从而在 SaaS 收购前发现隐藏的流失问题。专为收购方、私募股权分析师和创始人评估设计。",
+   "name_zh": "ChurnLens 代理"
+  },
   {
    "name": "VoiceLogPro Agent",
    "description": "Voice-powered construction daily log app. Dictate your daily report hands-free; our team returns compliant, professional logs the same or next business day.",

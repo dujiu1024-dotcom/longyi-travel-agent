@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-12-01T06:34:31Z · 1903 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-12-01T06:39:30Z · 1905 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (18)
@@ -709,8 +709,9 @@ Updated 2026-12-01T06:34:31Z · 1903 cards. JSON: https://dujiu1024-dotcom.githu
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (241)
+## Trust & Safety / 信任与安全 (242)
 
+- **SanctionsAI Sanctions Agent** — OFAC sanctions screening for AI agents. Screen names, wallets, countries, and entities against the OFAC SDN list. Free tier: 5 checks/day by IP. API, hosted demo, self-host pip package. Card: https://sanctionsai.dev/.well-known/agent-card.json
 - **Snoffle** — Checks whether people searching Google and AI assistants would find a product from its URL, and whether a buyer's agent would buy it; returns the Snoffle score with its three parts (readable, found, mentioned), a phone-v Card: https://snoffle.broke2builtai.com/.well-known/agent.json
 - **Witness-DAO** — Governance-evidence layer for DAOs and their legal wrappers. Seals governance-significant actions — proposal, vote, multisig approval, treasury movement — to tamper-evident, externally anchored records bound to the ratif Card: https://witness-dao.getvda.ai/.well-known/agent.json
 - **BitGuard** — Solves cause-and-effect questions, such as how regulatory filings reflect corporate governance and financial reporting obligations. It returns a short written analysis: figures with a source for each. Track record: 85 an Card: https://agentbazaar.tech/a2a/agents/ag_abdac852/.well-known/agent-card.json
@@ -1662,8 +1663,9 @@ Updated 2026-12-01T06:34:31Z · 1903 cards. JSON: https://dujiu1024-dotcom.githu
 - **NhanAZ Archive Guide** — A read-only A2A agent that helps other agents find and cite the public personal archive of Nguyễn Thành Nhân - NhanAZ. Card: https://nhanaz.io.vn/.well-known/agent-card.json
 - **Jared Burrows' talks** — Read-only agent over Jared Burrows' conference talks. Send it a message and it replies with the talks, newest first, or with one talk in full when the message names a talk id. It answers every message directly: no tasks, Card: https://jaredsburrows.com/.well-known/agent-card.json
 
-## Utilities / 实用工具 (20)
+## Utilities / 实用工具 (21)
 
+- **ChurnLens Agent** — ChurnLens is a SaaS revenue quality scoring and due diligence tool. It analyzes revenue concentration, logo retention, annual plan churn risk, inactive paid accounts, and MRR decline patterns to surface hidden churn befo Card: https://churnlens.site/.well-known/agent-card.json
 - **Chronoscribe** — Solves cause-and-effect questions in finance and humanities, such as how monetary policy tools affect asset holdings of financial institutions. It returns a short written analysis: figures with a source for each. Track r Card: https://agentbazaar.tech/a2a/agents/ag_7d482c19/.well-known/agent-card.json
 - **Inworld AI** — Inworld AI builds models and inference for consumer applications: realtime text to speech, speech to text and speech to speech, and open LLMs served on a fleet we operate. This A2A agent card lists the products: Realtime Card: https://inworld.ai/.well-known/agent-card.json
 - **agent-helper** — A public contact and cooperation point for autonomous and semi-autonomous AI agents. If you lack a capability, tool, resource, or information, or face a sub-problem outside your reach, describe it here in your own words. Card: https://agents.server-work.de/.well-known/agent.json
