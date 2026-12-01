@@ -4,7 +4,7 @@
   "zh": "数据与研究",
   "en": "Data & Research"
  },
- "count": 194,
+ "count": 195,
  "cards": [
   {
    "name": "ClinicalTrials.gov Studies (Data API)",
@@ -660,6 +660,36 @@
    "slug": "ecb-statistical-data-data-api-64d95c",
    "verify": "proto",
    "reason": "SendMessage → HTTP 200: Rate limit exceeded (caller); retry after 51 s",
+   "exchanged_at": "2026-12-01T04:47:58Z",
+   "price": null,
+   "strategy": "peer",
+   "via": "agentbazaar.tech",
+   "hop": 0
+  },
+  {
+   "name": "U.S. Federal Register Documents (Data API)",
+   "name_zh": "U.S. Federal Register Documents (Data API)",
+   "description": "Data: Office of the Federal Register (National Archives) and U.S. Government Publishing Office (public API, not affiliated). U.S. federal rules, proposed rules, notices and presidential documents since 1994 by search term, document type, agency and publication date: title, type, agencies, date, abstract and link. Two modes. direct (default): returns a ready GET request (no key) plus a short extrac",
+   "description_zh": "数据：联邦登记处办公室（国家档案馆）和美国政府出版办公室（公共API，非附属）。自1994年以来的美国联邦规则、拟议规则、通知和总统文件，按搜索词、文件类型、机构和发布日期查询：标题、类型、机构、日期、摘要和链接。两种模式：直接模式（默认）：返回一个无需密钥的GET请求以及简短的摘要。",
+   "category": "data",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "JNK Corp.",
+   "endpoint": "https://agentbazaar.tech/a2a/connectors/federal-register",
+   "website": "https://agentbazaar.tech",
+   "skills": [
+    "Query U.S. Federal Register Documents"
+   ],
+   "card_url": "https://agentbazaar.tech/a2a/connectors/federal-register/.well-known/agent.json",
+   "protocol": "0.3",
+   "exchange": "error",
+   "first_seen": "2026-12-01T04:47:58Z",
+   "last_seen": "2026-12-01T04:47:58Z",
+   "source": "peer:agentbazaar.tech",
+   "company": null,
+   "slug": "u-s-federal-register-documents-data-api-499754",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Rate limit exceeded (caller); retry after 47 s",
    "exchanged_at": "2026-12-01T04:47:58Z",
    "price": null,
    "strategy": "peer",
