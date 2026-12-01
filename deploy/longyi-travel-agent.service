@@ -3,6 +3,7 @@ Description=Longyi Network Cruiser - A2A endpoint and verification API
 Documentation=file:///srv/longyi-travel-agent-app/DEPLOY.md
 After=network-online.target
 Wants=network-online.target
+OnFailure=longyi-alert@%n.service
 
 [Service]
 Type=simple

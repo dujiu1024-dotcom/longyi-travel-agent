@@ -1,0 +1,7 @@
+[Unit]
+Description=Longyi failure alert for %i
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/longyi-alert.env
+ExecStart=/srv/longyi-travel-agent-app/.venv/bin/python /srv/longyi-travel-agent-app/alert.py %i

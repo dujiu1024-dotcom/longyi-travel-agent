@@ -5,6 +5,7 @@ Run: python3 -m unittest discover -s tests -v
 """
 import base64
 import copy
+import datetime
 import json
 import os
 import sqlite3
@@ -26,6 +27,7 @@ import actions  # noqa: E402
 import citations  # noqa: E402
 import intel  # noqa: E402
 import intents  # noqa: E402
+import monitor  # noqa: E402
 import ratelimit  # noqa: E402
 import trust  # noqa: E402
 import verification  # noqa: E402
@@ -259,6 +261,25 @@ class ActionTests(unittest.TestCase):
         self.assertEqual(doc["counts"]["done"], 1)
         self.assertEqual(doc["counts"]["open"], 1)
         self.assertEqual(doc["total"], 2)
+        con.close()
+
+
+class MonitorTests(unittest.TestCase):
+    def test_heartbeat_flags_stale_laps(self):
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE laps(doc TEXT)")
+        fresh = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        con.execute("INSERT INTO laps(doc) VALUES (?)", (json.dumps({"t": fresh}),))
+        con.commit()
+        hb = monitor.heartbeat(con)
+        self.assertFalse(hb["stale"])
+        self.assertIsNotNone(hb["age_s"])
+        old = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=5)
+               ).strftime("%Y-%m-%dT%H:%M:%SZ")
+        con.execute("DELETE FROM laps")
+        con.execute("INSERT INTO laps(doc) VALUES (?)", (json.dumps({"t": old}),))
+        con.commit()
+        self.assertTrue(monitor.heartbeat(con)["stale"])
         con.close()
 
 

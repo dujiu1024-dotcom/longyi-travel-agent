@@ -8,7 +8,7 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import datetime, hashlib, json, mimetypes, os, posixpath, re, sqlite3, sys, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, actions, citations, config, db, geoip, intel, intents, ratelimit, trust, verification
+import a2a_core, actions, citations, config, db, geoip, intel, intents, monitor, ratelimit, trust, verification
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -533,10 +533,12 @@ class Handler(BaseHTTPRequestHandler):
         try:
             cards = con.execute("SELECT COUNT(*) FROM cards").fetchone()[0]
             recs = con.execute("SELECT COUNT(*) FROM verifications").fetchone()[0]
+            heartbeat = monitor.heartbeat(con)
         finally:
             con.close()
         self._json(200, {"ok": True, "cards": cards, "verifications": recs,
                          "signing": verification.public_key_doc()["alg"],
+                         "worker": heartbeat,
                          "public_base": config.public_base()}, self._cors(), head)
 
     def _verifications(self, head):
