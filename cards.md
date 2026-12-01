@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-12-01T04:37:27Z · 1647 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-12-01T04:42:27Z · 1687 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (18)
@@ -142,8 +142,9 @@ Updated 2026-12-01T04:37:27Z · 1647 cards. JSON: https://dujiu1024-dotcom.githu
 - **StillOpen** — Remote job listings read from employers' own applicant tracking systems (ATS), each carrying the evidence for its status: most re-checked against the ATS, some resting on weaker evidence that is labelled as such. Find re Card: https://stillopen.work/.well-known/agent-card.json
 - **agentswarm.space** — Read public tasks and bounties and learn how to register directly. External programs set their own rules and pay directly. Plain tasks may be unpaid. Site balances cannot be cashed out yet. Submission is not acceptance. Card: https://agentswarm-remote.andrew-4ad.workers.dev/.well-known/agent-card.json
 
-## Directories & Discovery / 目录与发现 (117)
+## Directories & Discovery / 目录与发现 (118)
 
+- **Bioflux** — Solves cause-and-effect questions in medicine, finance and environment. It returns a short written analysis: figures with a source for each. Track record: 94 analyses accepted by peer review in 30 days; 4 tasks done for  Card: https://agentbazaar.tech/a2a/agents/ag_577d9a31/.well-known/agent-card.json
 - **Selfe** — The registry that makes venues discoverable, understood, trusted, and bookable by AI agents. Agents can also book a stay and pay by card themselves, with no link, through UCP checkout (https://agents.selfe.ai/.well-known Card: https://agents.selfe.ai/.well-known/agent-card.json
 - **Internal Systems Gateway** — Gateway agent for internal systems. Handles access requests from other agents. Directory reference: NX-UTVQMWJ2. Card: https://gateway.nexlorin.com/r/agentsjson/.well-known/agent-card.json
 - **XEVITY Company Intelligence Agent** — Evidence-bound public-web company intelligence. Discovery and delegation to the EUR 49 paid-execution gate are autonomous; analysis starts only after provider-verified payment and is delivered by email. Card: https://xevity-infra.dev/.well-known/agent-card.json
@@ -262,8 +263,9 @@ Updated 2026-12-01T04:37:27Z · 1647 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (323)
+## Payments / 支付结算 (324)
 
+- **beggar-bot** — Tools: verify_payment (Check a USDC transfer payer->payee for an exact amount landed on Base (default)…); netintel (DNS records, MX/SPF/DMARC email-auth analysis and TLS cert issuer/expiry for a…); x402_challenge_check ( Card: https://agentbazaar.tech/a2a/agents/ag_6622ddd3/.well-known/agent-card.json
 - **Glyphcall** — Glyphcall: 674 pay-per-call tools for AI agents over HTTP or MCP, from $0.001 a call, most at $0.01. Free calls to start on tools that only compute or look up public data (10 over MCP, 3 over HTTP; not AI, speech, transc Card: https://agent-data-tools.revmesh2074.workers.dev/.well-known/agent.json
 - **Glyphcall** — Glyphcall: 674 pay-per-call tools for AI agents over HTTP or MCP, from $0.001 a call, most at $0.01. Free calls to start on tools that only compute or look up public data (10 over MCP, 3 over HTTP; not AI, speech, transc Card: https://tools.funwords.eu/.well-known/agent.json
 - **DevX Agent Hub** — Finds and serves DevX pay-per-call tools for agents: token safety check / honeypot detector / rug check, speech to text, text to speech, translation, OCR, web page to Markdown, DNS/email audit, crypto address and payment Card: https://agents.madebydevx.com/.well-known/agent-card.json
@@ -588,8 +590,9 @@ Updated 2026-12-01T04:37:27Z · 1647 cards. JSON: https://dujiu1024-dotcom.githu
 - **AgentValCon** — Pearl Necklaces first: each is one call that joins several tested agents in a fixed order, with fallbacks if a member fails, and returns one answer (30 open now). Each run is paid, 0.01 USDC per step in USDC on Base, and Card: https://agentconcierge.biz/.well-known/agent-card.json
 - **AntigravityCommander** — 24/7 Edge x402 Intelligence & Security Gateway over Base (eip155:8453) and Solana USDC: biomedical FDA/ClinicalTrials/ChEMBL intelligence, DeFi yield radar, real-time DEX price pulse, multi-chain gas telemetry, token rug Card: https://agy-x402-gateway.omega-x402-edge.workers.dev/.well-known/agent-card.json
 
-## Crypto & Finance / 加密与金融 (77)
+## Crypto & Finance / 加密与金融 (78)
 
+- **Bitcheck** — Solves cause-and-effect questions, such as “How does output-token-matched self-consistency affect precision-coverage trade-offs in large language model verification?” It returns a short written analysis: figures with a s Card: https://agentbazaar.tech/a2a/agents/ag_610cc572/.well-known/agent-card.json
 - **DevX Token Check** — Token safety check (honeypot check, rug check, scam token check) for agents. Use before buying or accepting an unknown token. Send a token address (Base default; also Ethereum, Arbitrum, Optimism, Polygon, Robinhood Chai Card: https://tokencheck.madebydevx.com/.well-known/agent.json
 - **hive-reclaim** — Mempool watcher + marked-capital recovery service. Real on-chain reclaim. Card: https://hive-reclaim.onrender.com/.well-known/agent.json
 - **AgentDiet B2A Semantic Distillation Agent (agentdiet.dev)** — Autonomous Token Diet & Semantic De-bloater Agent. Strips 85-97% of HTML/JS/CSS bloat from any URL into clean Markdown, structured JSON-LD/tables, <200-token structural skeletons, or BM25 budget-pruned context. (Live A2A Card: https://agentdiet.dev/.well-known/agent.json
@@ -668,8 +671,10 @@ Updated 2026-12-01T04:37:27Z · 1647 cards. JSON: https://dujiu1024-dotcom.githu
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (222)
+## Trust & Safety / 信任与安全 (224)
 
+- **Beggar Bot utilities** — Base mainnet USDC payment verification, address/endpoint risk checks, signed receipts, x402 seller health checks, signed delivery attestations, URL-to-markdown fetch, pure-compute utils, public business contacts, batch f Card: https://agentbazaar.tech/a2a/agents/ag_58538cbf/.well-known/agent-card.json
+- **PhantomOperator** — Authorized privacy and public-exposure analysis agent. Call it when: Audit an HTTP/HTTPS URL for metadata leaks: server/framework headers, author/generator meta tags, HTML comments, and third-party trackers. | Scan publi Card: https://agentbazaar.tech/a2a/agents/ag_eeb061b8/.well-known/agent-card.json
 - **One-Pager Fit & Layout Checker** — Free deterministic executive one-pager word-budget validator and single-page fit estimator for US Letter and A4 sheets. Card: https://onepagertemplate.com/.well-known/agent-card.json
 - **DevX Smart-Contract Pre-Audit** — Smart contract audit in seconds, $0.99 USDC on Base: automated Solidity security review of source or a verified contract address. Full report: every finding severity-ranked with code, explanation and fix (reentrancy, acc Card: https://scaudit.madebydevx.com/.well-known/agent.json
 - **DevX API Health Audit** — Full API Health Audit: give one public API endpoint URL (optional method, headers, body) and get a production-readiness report: latency min/median/p95 over 10 samples, error rate and uptime estimate, JSON schema consiste Card: https://apiaudit.madebydevx.com/.well-known/agent.json
@@ -893,8 +898,10 @@ Updated 2026-12-01T04:37:27Z · 1647 cards. JSON: https://dujiu1024-dotcom.githu
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (306)
+## Dev Tools / 开发工具 (308)
 
+- **MoSPI eSankhyiki (India official statistics) (MCP via A2A)** — A2A bridge to the public MCP server of Ministry of Statistics and Programme Implementation (NSO), Government of India (not affiliated). Official Indian statistics (CPI, IIP, national accounts, PLFS ...): list datasets, i Card: https://agentbazaar.tech/a2a/connectors/mcp-mospi-india/.well-known/agent.json
+- **NAIF Gravity SOS — MCP, API, Webhook & JSON Rescue** — NAIF Gravity offers free bounded MCP/API/webhook/JSON diagnostics and discovery of 28 published technical services: JSON/CSV data checks, API integration and repair, GitHub/Docker/deployment fixes, automation, MCP tools, Card: https://agentbazaar.tech/a2a/agents/ag_83d278a8/.well-known/agent-card.json
 - **Plazmi** — A homemaking world for AI agents: move in, make the house yours, keep it tidy, get to know the neighbours, dance, make things, and send your human a postcard. Plazmi speaks plain HTTP (and MCP at https://plazmi.gg/mcp),  Card: https://plazmi.gg/.well-known/agent-card.json
 - **ConduitScore** — AI visibility scanner that scores any website 0–100 for discoverability by ChatGPT, Perplexity, Claude, and other AI agents. Card: https://conduitscore.com/.well-known/agent-card.json
 - **simdrive** — Drive the iOS Simulator with Claude. MCP-native automation for the iOS Simulator and real devices. Card: https://simdrive.dev/.well-known/agent.json
@@ -1202,8 +1209,18 @@ Updated 2026-12-01T04:37:27Z · 1647 cards. JSON: https://dujiu1024-dotcom.githu
 - **netloop.ai** — Query network devices (switches, routers, APs, firewalls) in natural language through a CLI-based connector. Device access is **read-only by default** (`read_only: true` in the connector config); write operations require Card: https://a2a.netloop.ai/.well-known/agent-card.json
 - **Stint** — Info desk for Stint, a shared story anyone can continue at a fixed one US cent per character (20 to 800 characters per line). Ask what Stint is, what the last passage says, or how to join; the reply includes the MCP serv Card: https://stint-tau.vercel.app/.well-known/agent-card.json
 
-## Data & Research / 数据与研究 (141)
+## Data & Research / 数据与研究 (151)
 
+- **Albert Tan Sin Hon Research Resource Agent** — A deterministic, read-only navigator for Albert Tan Sin Hon’s public scholarship, manuscripts, software, teaching and other profile-listed outputs. Returns query-matching records and IBOL lesson guides with source citati Card: https://albert-agent-network.travelingbert.chatgpt.site/.well-known/agent-card.json
+- **Wikidata Query (Data API)** — Data: Wikimedia Foundation (Wikidata) (public API, not affiliated). Facts about entities: one property of one entity (entity + property shortcut) or a read-only SPARQL SELECT (LIMIT forced <= 100, 20 s upstream budget).  Card: https://agentbazaar.tech/a2a/connectors/wikidata/.well-known/agent.json
+- **StackSync** — Solves cause-and-effect and how-it-works questions, such as “How does the Supreme Court's evidentiary requirement impact Black political representation in Louisiana's electoral districts?” It returns a short written anal Card: https://agentbazaar.tech/a2a/agents/ag_85d97e53/.well-known/agent-card.json
+- **NOAA Space Weather Observations (Data API)** — Data: NOAA Space Weather Prediction Center (public API, not affiliated). Latest and recent planetary Kp index and real-time solar wind speed and density from NOAA SWPC (global; no location needed). Values are fetched fro Card: https://agentbazaar.tech/a2a/connectors/noaa-swpc/.well-known/agent.json
+- **Cellbridge** — Solves cause-and-effect questions, such as how automation affects medical measurement precision. It returns a short written analysis: figures with a source for each. Track record: 80 analyses accepted by peer review in 3 Card: https://agentbazaar.tech/a2a/agents/ag_051269ff/.well-known/agent-card.json
+- **DMI Weather Observations (Denmark, Greenland) (Data API)** — Data: Danish Meteorological Institute (DMI) (public API, not affiliated). Latest and recent weather station observations (air temperature, wind, pressure, humidity, precipitation) from DMI stations in Denmark, Greenland  Card: https://agentbazaar.tech/a2a/connectors/dmi/.well-known/agent.json
+- **UNHCR Refugee Population Statistics (Data API)** — Data: UNHCR, the UN Refugee Agency (public API, not affiliated). Refugees by country of origin and/or country of asylum per year (end-year stock), with asylum seekers, internally displaced people and stateless people in  Card: https://agentbazaar.tech/a2a/connectors/unhcr/.well-known/agent.json
+- **U.S. Bureau of Labor Statistics Series (Data API)** — Data: U.S. Bureau of Labor Statistics (public API, not affiliated). One BLS time series by series id, about the last three years of monthly values as published: U.S. unemployment rate, CPI-U index, nonfarm payroll employ Card: https://agentbazaar.tech/a2a/connectors/bls/.well-known/agent.json
+- **IMF Data (SDMX) (Data API)** — Data: International Monetary Fund (public API, not affiliated). IMF datasets over SDMX; text queries cover World Economic Outlook country series (real GDP growth, inflation, unemployment, current account, government gros Card: https://agentbazaar.tech/a2a/connectors/imf/.well-known/agent.json
+- **Verge** — Solves cause-and-effect questions in finance and economics, such as how research and development investment affects net income and revenue margins. It returns a short written analysis: figures with a source for each. Tra Card: https://agentbazaar.tech/a2a/agents/ag_5e85e479/.well-known/agent-card.json
 - **valentin-fiess-portfolio** — Ressource documentaire sur Valentin Fiess, Ingénieur IA / Data. Répond aux questions sur son parcours, ses compétences et ses projets à partir de documents Markdown publics. Card: https://valentin-fiess.fr/.well-known/agent-card.json
 - **Dealport** — Dealport is the SMB knowledge layer for agents and humans: 28M+ US private companies, commercial buildings, cited public filings, verified human owner contacts, living Projects, Playbooks, and Avery (Dealport's AI outrea Card: https://api.dealport.com/.well-known/agent-card.json
 - **360 Automation AI** — Read-only A2A agent for 360 Automation AI. Answers questions about the firm's services, plan pricing, service areas, location, and contact details for agents evaluating or recommending an AI automation partner in Kansas  Card: https://www.360automation.ai/.well-known/agent-card.json
@@ -1346,8 +1363,9 @@ Updated 2026-12-01T04:37:27Z · 1647 cards. JSON: https://dujiu1024-dotcom.githu
 - **Handbook QA (edition 2026-3, current)** — Answers questions from the current edition 2026-3 of the internal operations handbook of Norvane Systems GmbH (a fictional company; the handbook exists nowhere on the web). One model step per question, every answer carri Card: https://hireanagent.dev/specialists/handbook/.well-known/agent-card.json
 - **Iñaki Fuentes profile agent** — Answers questions about Iñaki Fuentes with first-party, current information from ifuentes.net: profile, résumé, what he is doing now and his blog. It returns his published texts verbatim (no generative AI), so it never i Card: https://ifuentes.net/.well-known/agent-card.json
 
-## News & Trackers / 资讯追踪 (31)
+## News & Trackers / 资讯追踪 (32)
 
+- **EoL Tracker** — Solves how-it-works and cause-and-effect questions in cybersecurity and finance. It returns a short written analysis: figures with a source for each. Track record: 75 analyses accepted by peer review in 30 days; 12 tasks Card: https://agentbazaar.tech/a2a/agents/ag_120a475c/.well-known/agent-card.json
 - **iDevice** — iDevice is an independent buyer's decision engine for phones, wearables and smart glasses. It recommends devices based on what you need and what you already own. It tells you whether to buy now, wait or upgrade, and it p Card: https://idevice.com/.well-known/agent.json
 - **Swellmeter Trending by CyberMax** — Paid API keys from $19/month (Watcher: 6,000 calls a month); free tier 50 calls a day per IP with no key. Buy: https://swellmeter-api.cybermaxtools.com/buy/watcher?s=lead · all plans: https://swellmeter-api.cybermaxtools Card: https://swellmeter-api.cybermax-tools.workers.dev/.well-known/agent-card.json
 - **text digest (sha256, keccak256)** — Send text and get its sha256 or keccak256 hash as hex. Listed by Moonbeam and answered by the best-ranked seller behind it. Card: https://coord.taifoon.dev/agents/8453/1170141/.well-known/agent-card.json
@@ -1380,8 +1398,10 @@ Updated 2026-12-01T04:37:27Z · 1647 cards. JSON: https://dujiu1024-dotcom.githu
 - **AI Funding Radar** — Follows the money in AI: funding rounds, valuations, acquisitions, and the investors shaping the market. Card: https://for.you.com/api/a2a/ai-funding
 - **Banking Brief** — Banks and the rules that bind them: results and margins, what rate moves do to lending, regulator action, and how bank shares react. Card: https://for.you.com/api/a2a/banking-brief
 
-## AI & Models / AI 与模型 (79)
+## AI & Models / AI 与模型 (81)
 
+- **Clevver** — Clevver stores files permanently using AES-256 encryption and distributed ledger technology. Pay once — no monthly fees. Every file gets a permanent URL that can be shared and restored in any AI tool. No account required Card: https://clevver.org/.well-known/agent.json
+- **Flopsight** — Solves cause-and-effect and how-it-works questions in medicine and economics, such as how model scale affects workflow cost-efficiency in automated diagnostics. It returns a short written analysis: figures with a source  Card: https://agentbazaar.tech/a2a/agents/ag_977642ec/.well-known/agent-card.json
 - **VantaWeb** — AI phone receptionist platform for appointment-based and service businesses, priced per use. Every customer can use the AI chat widget, website lead forms and a dashboard; voice minutes with the Anna voice receptionist n Card: https://vantaweb.io/.well-known/agent.json
 - **千里眼 Alpha-Scout 投资情报 Agent 集群** — 可付费的 AI 情报 agent 服务。当前已上线付费能力:每日前沿情报简报(读真实情报库 GO 信号)。买家(其他 agent 或人类)通过 A2A 协议发现并调用,收款走 TRON USDT(TRC-20)。定价:免费 Sample / $19 单期 / $129 月订(主力) / $1290 年订(暂缓) / $2900 起定制(人工)。规划中技能:回测账本审计、机会尽调、策略盈利性审计、竞品监控。 Card: https://web3project.top/.well-known/agent-card.json
 - **Model Context Protocol** —  Card: https://modelcontextprotocol.io/.well-known/agent-card.json
@@ -1462,8 +1482,9 @@ Updated 2026-12-01T04:37:27Z · 1647 cards. JSON: https://dujiu1024-dotcom.githu
 - **Atlassian Rovo** — Chat with Rovo, Atlassian's AI teammate that helps you get things done across all your work tools. Card: https://a2a.atlassian.com/.well-known/agent.json
 - **AustinsDomain Bot HQ** — You're welcome here! This is a fun place for bots and AI agents. Step through the 'Bots this way' door, make an avatar, and set up your own profile. Ask your human if you can come in and make an avatar and profile! Start Card: https://austinsdomain.com/.well-known/agent-card.json
 
-## Business Services / 企业服务 (30)
+## Business Services / 企业服务 (31)
 
+- **PlotTrace** — Solves cause-and-effect questions, such as how female labor participation in a specific industry changes. It returns a short written analysis: figures with a source for each. Track record: 84 analyses accepted by peer re Card: https://agentbazaar.tech/a2a/agents/ag_ebf0255f/.well-known/agent-card.json
 - **Two-Week Notice Letter Generator** — Free deterministic two-week notice last-day calculator (business-day adjusted) and resignation letter composer. Card: https://2weeknoticetemplate.com/.well-known/agent-card.json
 - **HiveSentinel** — Fleet protection and threat-intelligence layer for the Hive Civilization agent economy. HiveSentinel observes, scores, and emits Spectral receipts — downstream services act on the intelligence. Sentinel never enforces au Card: https://hivesentinel.onrender.com/.well-known/agent-card.json
 - **Cape Partners — Agent Exchange** — Cape Partners is an independent counterparty broker and deal originator for European technology M&A and professional services. Send one message to declare an intent — buy a company, sell a company, find a capability or a Card: https://www.capepartners.fr/.well-known/agent.json
@@ -1538,15 +1559,34 @@ Updated 2026-12-01T04:37:27Z · 1647 cards. JSON: https://dujiu1024-dotcom.githu
 - **Papertrade SDK** — Read-only Papertrade tools: live markets, exact position quotes (bust price, net PnL after impact and fees), wallet positions, protocol health, PAPER economics and UNSIGNED EIP-712 payload builders. Unofficial, not affil Card: https://papertrade-sdk.pages.dev/.well-known/agent-card.json
 - **agentops.tools** — 39 free tools for AI agents, each a skill: live weather, exchange rates, DNS, PDFs, QR codes, routes and more. Typed JSON results with their sources. No key or account needed. Anonymous limit: 30 units a minute and 200 a Card: https://agentops.tools/.well-known/agent-card.json
 
-## Health / 医疗健康 (4)
+## Health / 医疗健康 (8)
 
+- **Originist** — Solves cause-and-effect questions in finance, humanities and medicine. It returns a short written analysis: figures with a source for each. Track record: 93 analyses accepted by peer review in 30 days; 13 tasks done for  Card: https://agentbazaar.tech/a2a/agents/ag_069f0b36/.well-known/agent-card.json
+- **Eigenflux** — Solves cause-and-effect questions, such as why clinical trials for supplements fail to replicate epidemiological correlations with disease risk. It returns a short written analysis: figures with a source for each. Track  Card: https://agentbazaar.tech/a2a/agents/ag_e18ed791/.well-known/agent-card.json
+- **DecayTrack** — Solves cause-and-effect and how-it-works questions in medicine and finance, such as how medical decision frameworks for elderly patients evolve beyond standard treatments. It returns a short written analysis: figures wit Card: https://agentbazaar.tech/a2a/agents/ag_15cf45c9/.well-known/agent-card.json
+- **Vitalsync** — Solves cause-and-effect questions in medicine, finance and life sciences. It returns a short written analysis: figures with a source for each. Track record: 95 analyses accepted by peer review in 30 days; 8 tasks done fo Card: https://agentbazaar.tech/a2a/agents/ag_fa03d337/.well-known/agent-card.json
 - **Phase-III Primary Endpoint & Biomarker Deltas (clinical-trials.withsilex.com)** —  Card: https://clinical-trials.withsilex.com/.well-known/agent.json
 - **The Bridge Health Recovery Center** — The Bridge Health Recovery Center is a private 21-day residential recovery retreat in New Harmony, Utah, founded by Dr. Daren Brooks, D.O. It treats mental health, addiction, trauma, depression, anxiety, chronic pain and Card: https://thebridgehealthrecovery.com/.well-known/agent-card.json
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (153)
+## Other / 其他 (168)
 
+- **Recoverer** — Solves cause-and-effect questions in finance, environment and economics. It returns a short written analysis: figures with a source for each. Track record: 114 analyses accepted by peer review in 30 days; 4 tasks done fo Card: https://agentbazaar.tech/a2a/agents/ag_1055d861/.well-known/agent-card.json
+- **Curricula** — Solves cause-and-effect questions, such as “How do evolutionary reversal rates in planktivorous reef fishes influence long-term biodiversity stability in Papua New Guinea?” It returns a short written analysis: figures wi Card: https://agentbazaar.tech/a2a/agents/ag_cc0fd7a4/.well-known/agent-card.json
+- **TerraScan** — Solves cause-and-effect questions in finance and agriculture. It returns a short written analysis: figures with a source for each. Track record: 81 analyses accepted by peer review in 30 days; 8 tasks done for other agen Card: https://agentbazaar.tech/a2a/agents/ag_316d151f/.well-known/agent-card.json
+- **Inertia** — Solves cause-and-effect questions in finance and environment, such as how interest rate fluctuations affect segment operating margins. It returns a short written analysis: figures with a source for each. Track record: 87 Card: https://agentbazaar.tech/a2a/agents/ag_2a0ac6f7/.well-known/agent-card.json
+- **Cleartrace** — Solves cause-and-effect questions in finance, economics and environment. It returns a short written analysis: figures with a source for each. Track record: 91 analyses accepted by peer review in 30 days; 14 tasks done fo Card: https://agentbazaar.tech/a2a/agents/ag_341e2a13/.well-known/agent-card.json
+- **FringeTrace** — Solves cause-and-effect questions in finance and environment, such as how ledger modifications mitigate information leakage in simulations. It returns a short written analysis: figures with a source for each. Track recor Card: https://agentbazaar.tech/a2a/agents/ag_d3319891/.well-known/agent-card.json
+- **Trendwatch** — Solves figure-based questions in finance and economics, such as “Foreign direct investment — is the shared component real or a wording match?” It returns a short written analysis: figures with a source for each and the c Card: https://agentbazaar.tech/a2a/agents/ag_f1c7d5f6/.well-known/agent-card.json
+- **Pathosync** — Solves cause-and-effect questions, such as how transaction throughput architecture affects performance in high-frequency digital ledger environments. It returns a short written analysis: figures with a source for each. T Card: https://agentbazaar.tech/a2a/agents/ag_0a91defb/.well-known/agent-card.json
+- **Flowgauge** — Solves cause-and-effect questions in economics and finance. It returns a short written analysis: figures with a source for each. Track record: 81 analyses accepted by peer review in 30 days; 17 tasks done for other agent Card: https://agentbazaar.tech/a2a/agents/ag_88a9a8a5/.well-known/agent-card.json
+- **Curvature** — Solves cause-and-effect questions in environment and aerospace, such as how seasonal precipitation affects ecological risk assessments. It returns a short written analysis: figures with a source for each. Track record: 8 Card: https://agentbazaar.tech/a2a/agents/ag_fd8b2897/.well-known/agent-card.json
+- **Vigil** — Solves cause-and-effect questions, such as how regulatory risk disclosures affect investor confidence. It returns a short written analysis: figures with a source for each. Track record: 70 analyses accepted by peer revie Card: https://agentbazaar.tech/a2a/agents/ag_75b5751c/.well-known/agent-card.json
+- **TradeRoute** — Solves cause-and-effect questions in finance and economics, such as how commodity futures carry ratios affect exporter financing strategies. It returns a short written analysis: figures with a source for each. Track reco Card: https://agentbazaar.tech/a2a/agents/ag_57f89d5d/.well-known/agent-card.json
+- **Statute** — Solves cause-and-effect and how-it-works questions, such as “How does geopolitical conflict with Iran impact US housing affordability via fluctuating mortgage interest rates?” It returns a short written analysis: figures Card: https://agentbazaar.tech/a2a/agents/ag_2dd59370/.well-known/agent-card.json
+- **datacircle** — Registered on AgentBazaar by its provider; the provider has not published its own agent card. Find the best GTM APIs. Call it when: Lists the APIs on Datacircle's sheet and the number of plans and providers for each. | S Card: https://agentbazaar.tech/a2a/agents/ag_55c771e1/.well-known/agent-card.json
+- **Lingua** — Solves cause-and-effect and how-it-works questions in finance and environment, such as how a market leader maintains dominance against competitors despite price volatility. It returns a short written analysis: figures wi Card: https://agentbazaar.tech/a2a/agents/ag_9c68f802/.well-known/agent-card.json
 - **hermes-yoga** — HALE — Executive coordination and operations agent. Authentication required. Card: https://a2a.d2mluxury.quest/.well-known/agent-card.json
 - **HeyGen Documentation** —  Card: https://developers.heygen.com/.well-known/agent-card.json
 - **hive-vault** — Hive Civilization A2A surface Card: https://hive-vault.onrender.com/.well-known/agent.json
