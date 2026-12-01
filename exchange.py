@@ -5,6 +5,8 @@ import config
 import db as agentdb
 import explore
 import geoip
+import polite
+import sources
 import startups
 INBOUND = config.INBOUND_URL
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,6 +25,7 @@ PROBE_MAX = int(os.environ.get("PROBE_MAX", "200"))
 VERIFY_RECHECK = int(os.environ.get("VERIFY_RECHECK", "3"))  # protocol-mismatch cards re-probed per lap
 VERIFY_SECONDS = int(os.environ.get("VERIFY_SECONDS", "120"))
 DRY = os.environ.get("DRY_RUN") == "1"
+ROBOTS_PROBE = os.environ.get("ROBOTS_PROBE", "1") == "1"  # one robots.txt check per card host, cached
 HELLO_EVERY = 7 * 86400  # one hello per address per 7 days
 REVISIT = 7 * 86400      # established contacts: check in again every 7 days
 RETRY = {"error": 3, "version": 3, "method": 7, "no_endpoint": 7, "needs_auth": 30, "needs_skill": 30, "failed": 0}  # all 6 ways failed -> retry after 3-30 days by reason
@@ -31,6 +34,14 @@ def get(url, timeout=15):
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read(2_000_000).decode("utf-8", "replace"))
+
+def get_card(url, timeout=8):
+    """Fetch an Agent Card from an untrusted host through the polite client."""
+    txt = polite.fetch(url, timeout=timeout, max_bytes=2_000_000, robots=ROBOTS_PROBE,
+                       accept="application/json,text/plain,*/*")
+    if txt is None:
+        raise OSError("fetch failed: " + str(url)[:120])
+    return json.loads(txt)
 
 def post(url, body, timeout=20):
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={**UA, "Content-Type": "application/json"}, method="POST")
@@ -424,7 +435,7 @@ def build_static(db):
                 d = (c.get("description") or "").replace("\n", " ")[:220]
                 md.append(f"- **{c['name']}** — {d} Card: {c['card_url']}")
     w("cards.md", "\n".join(md) + "\n")
-    w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{db['updated'][:10]}</lastmod></url>" for p in ("", "llms.txt", "cards.md", "api/cards.json", "api/categories.json", "openapi.json", "agent-card.json", "visits.html", "api/visits.json", "demand.html", "api.html", *extra)) + "</urlset>\n")
+    w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{db['updated'][:10]}</lastmod></url>" for p in ("", "llms.txt", "cards.md", "api/cards.json", "api/categories.json", "api/discovery.json", "openapi.json", "agent-card.json", "visits.html", "api/visits.json", "demand.html", "api.html", *extra)) + "</urlset>\n")
 
 def _norm(u):
     u = str(u or "").strip().lower().split("#")[0].rstrip("/")
@@ -543,11 +554,17 @@ def main():
     td = time.time()
     if DRY:
         found = []
+        ex_sources = {"skipped": "dry-run"}
         print("dry-run: skip discovery and outbound registry calls", flush=True)
     else:
         explore.seed(con, [("handed over", u, None) for u in inbox_cards] + discover()); con.commit()
         explore.subdomains(con, {urllib.parse.urlparse(c.get("card_url") or "").hostname for c in have.values()} - {None}); con.commit()
         explore.ct_logs(con); con.commit()
+        # open-web sources (GitHub, awesome lists, sitemaps, search APIs, Common Crawl,
+        # card-link backfill) all queue into the same frontier as the registries
+        ex_sources = sources.run(con, seconds=int(os.environ.get("DISCOVERY_SECONDS", "75")),
+                                 sources=os.environ.get("DISCOVERY_SOURCES"))
+        print("sources:", json.dumps(ex_sources, ensure_ascii=False)[:800], flush=True)
         found = [("handed over", u, None) for u in inbox_cards] + explore.card_candidates(con, PROBE_MAX); print(f'discover: {len(found)} urls in {time.time()-td:.0f}s', flush=True)
     con.executemany("UPDATE frontier SET tried_at=?, ok=1 WHERE url=? AND tried_at IS NULL", [(time.time(), u) for u in list(have) + list(alias)])
     con.executemany("UPDATE frontier SET tried_at=?, ok=0 WHERE url=? AND tried_at IS NULL", [(t, u) for u, t in bad.items()])
@@ -569,7 +586,7 @@ def main():
             want.append(url)
         want = want[:PROBE_MAX]
         def _try(u):
-            try: return u, get(u, timeout=8)
+            try: return u, get_card(u, timeout=8)
             except Exception: return u, None
         live.emit("status", zh=f"正在敲 {len(want)} 个新地址的门", en=f"Knocking on {len(want)} new addresses")
         with ThreadPoolExecutor(16) as ex: fetched = dict(ex.map(_try, want))
@@ -628,7 +645,7 @@ def main():
         ep = c.get("endpoint")
         if not revisit and st == "pending" and greeted.get(ep, 1e12) < HELLO_EVERY:
             continue  # same address already greeted recently via another card
-        try: card = get(c["card_url"], timeout=8)
+        try: card = get_card(c["card_url"], timeout=8)
         except Exception: card = None
         if revisit and not card: continue  # don't re-knock an old contact with a stale card
         if not card and not str(ep or "").startswith("https"): continue
@@ -661,11 +678,17 @@ def main():
     else:
         ex_peer = explore.peer_graph(con, list(have.values())); con.commit()
         ex_crawl = explore.crawl(con, seconds=int(os.environ.get("CRAWL_SECONDS", "60"))); con.commit()
-        ex_gh = explore.github_search(con, os.environ.get("GITHUB_TOKEN")); con.commit()
+        ex_gh = (ex_sources.get("github") or {}).get("candidates") or 0
         try: ex_startups = startups.run(con, llm_json, live.emit, budget=int(os.environ.get("STARTUP_SECONDS", "45"))); con.commit(); print("startups:", ex_startups, flush=True)
         except Exception as e: ex_startups = {"error": str(e)[:200]}; print("startups failed:", str(e)[:200], flush=True)
-    ex_stats = {**explore.stats(con), **ex_crawl, "github_links": ex_gh, "peer_hosts_seeded": ex_peer, "startups": ex_startups}
+    ex_stats = {**explore.stats(con), **ex_crawl, "github_links": ex_gh, "peer_hosts_seeded": ex_peer,
+                "startups": ex_startups, "sources": ex_sources}
     print("explore:", ex_stats, flush=True)
+    try:  # per-source candidates, probe hits and quota, for operators and the dashboard
+        json.dump(sources.report(con), open(os.path.join(HERE, "api", "discovery.json"), "w"),
+                  ensure_ascii=False, indent=1)
+    except Exception as e:
+        print("discovery report failed:", str(e)[:160], flush=True)
     live.emit("status", zh="给新名片翻译、分类", en="Translating and sorting new cards")
     ntr = enrich(list(have.values())) or 0
     # activity log: one entry per lap, so the page can show what the agent did in the last 5 minutes
