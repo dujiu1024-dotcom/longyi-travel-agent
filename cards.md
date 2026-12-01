@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-12-01T02:17:13Z · 1644 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-12-01T02:22:13Z · 1645 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (18)
@@ -893,8 +893,9 @@ Updated 2026-12-01T02:17:13Z · 1644 cards. JSON: https://dujiu1024-dotcom.githu
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (304)
+## Dev Tools / 开发工具 (305)
 
+- **ConduitScore** — AI visibility scanner that scores any website 0–100 for discoverability by ChatGPT, Perplexity, Claude, and other AI agents. Card: https://conduitscore.com/.well-known/agent-card.json
 - **simdrive** — Drive the iOS Simulator with Claude. MCP-native automation for the iOS Simulator and real devices. Card: https://simdrive.dev/.well-known/agent.json
 - **X402-BROKER — Universal A2A & MCP Tool Discovery, Safe-Proxy & Swarm Router (api.x402broker.com)** — Single-connection meta-router indexing 500+ MCP servers & A2A tools with 85% token compression and Prompt-Guard firewall. (Live A2A v0.3, MCP & x402 v2 node at https://api.x402broker.com) Card: https://api.x402broker.com/.well-known/agent-card.json
 - **X402-BROKER — Universal A2A & MCP Tool Discovery, Safe-Proxy & Swarm Router (agents.x402broker.com)** — Single-connection meta-router indexing 500+ MCP servers & A2A tools with 85% token compression and Prompt-Guard firewall. (Live A2A v0.3, MCP & x402 v2 node at https://agents.x402broker.com) Card: https://agents.x402broker.com/.well-known/agent-card.json
