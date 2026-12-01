@@ -188,8 +188,10 @@ def build(con, limit=30, min_score=35):
             score -= 5
         warm = url in inbound
         # Only act where a human can change the outcome: warm contacts, blocked
-        # endpoints, and accepted+verified partners. The rest is the worker's job.
-        actionable = warm or status in ("needs_auth", "needs_skill") or (status == "sent" and rec.get("result") == "verified")
+        # endpoints, and accepted+verified partners in categories with real demand.
+        actionable = (warm or status in ("needs_auth", "needs_skill")
+                      or (status == "sent" and rec.get("result") == "verified"
+                          and cat in ("payments", "finance", "business", "directory", "travel", "trust")))
         if score < min_score or not actionable:
             continue
         vpage = ("/v/" + rec["id"]) if rec.get("id") else ""
