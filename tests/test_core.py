@@ -23,6 +23,7 @@ os.environ.setdefault("PUBLIC_BASE_URL", "https://agent.test")
 
 import a2a_core  # noqa: E402
 import citations  # noqa: E402
+import intel  # noqa: E402
 import intents  # noqa: E402
 import ratelimit  # noqa: E402
 import trust  # noqa: E402
@@ -201,6 +202,33 @@ class TrustTests(unittest.TestCase):
         self.assertEqual(m["needs_skill"]["ratio"], 0.5)
         self.assertEqual(m["mutual"]["ratio"], 0.25)
         self.assertEqual(m["score"], 60)  # coverage, freshness, mutual pass; reply and needs_skill fail
+        con.close()
+
+
+class IntelTests(unittest.TestCase):
+    def test_scores_inbound_verified_payments_card(self):
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE cards(doc TEXT)")
+        con.execute("CREATE TABLE verifications(subject_url TEXT, id TEXT, result TEXT)")
+        con.execute("CREATE TABLE visits(who TEXT, text TEXT, t TEXT)")
+        con.execute("CREATE TABLE messages(t TEXT, text TEXT, intent TEXT)")
+        now = verification.now_iso()
+        con.execute("INSERT INTO cards(doc) VALUES (?)", (json.dumps({
+            "card_url": "https://pay.test/card.json", "name": "Pay", "category": "payments",
+            "exchange": "sent", "endpoint": "https://pay.test/a2a", "last_seen": now}),))
+        con.execute("INSERT INTO visits VALUES (?,?,?)",
+                    (json.dumps({"card_url": "https://pay.test/card.json"}), "hi, want payments", now))
+        con.execute("INSERT INTO verifications VALUES (?,?,?)",
+                    ("https://pay.test/card.json", "v_pay", "verified"))
+        con.execute("INSERT INTO messages VALUES (?,?,?)", (now, "need a payments rail", "demand"))
+        con.commit()
+        doc = intel.build(con)
+        self.assertEqual(doc["count"], 1)
+        c = doc["candidates"][0]
+        self.assertIn("said hello back", c["why"])
+        self.assertEqual(c["verification_page"], "/v/v_pay")
+        self.assertTrue(c["say"]["zh"] and c["terms"]["en"])
+        self.assertIn("payments", doc["demand"]["terms"] + ["payments"])
         con.close()
 
 
