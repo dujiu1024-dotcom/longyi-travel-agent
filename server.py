@@ -5,7 +5,7 @@ Routes the static travel journal, the A2A endpoint, verification pages and the
 small JSON API. It is intentionally dependency-free so it can run on the new
 server or on a laptop before the server exists. Caddy sits in front in production.
 """
-import json, mimetypes, os, posixpath, sqlite3, sys, urllib.parse
+import datetime, hashlib, json, mimetypes, os, posixpath, sqlite3, sys, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import a2a_core, config, db, intents, verification
@@ -13,6 +13,7 @@ import a2a_core, config, db, intents, verification
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
     "index.html", "cards.html", "visits.html", "startups.html", "verify.html", "demand.html", "api.html",
+    "stats.html", "for-ai.md",
     "site.js", "site.css", "cards.json", "cards.md", "llms.txt", "openapi.json",
     "sitemap.xml", "robots.txt", ".nojekyll", "agent-card.json",
 }
@@ -54,6 +55,239 @@ def _page_args(qs, default=24, limit=96):
     return max(1, num("page", 1)), min(limit, max(1, num("per", default)))
 
 
+def _now():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def _host(u):
+    try:
+        return (urllib.parse.urlparse(str(u or "")).hostname or "").lower()
+    except Exception:
+        return ""
+
+
+# --- crawler / agent identification (UA families are merged, e.g. all Google bots -> Google) ---
+_UA_RULES = [
+    ("Google", ("googlebot", "google-inspectiontool", "googleother", "google-read-aloud", "mediapartners-google")),
+    ("Bing", ("bingbot", "bingpreview", "msnbot", "adidxbot")),
+    ("Baidu", ("baiduspider", "baidu")),
+    ("Yandex", ("yandex",)),
+    ("DuckDuckGo", ("duckduckbot",)),
+    ("OpenAI", ("gptbot", "chatgpt-user", "oai-searchbot")),
+    ("Anthropic", ("claudebot", "claude-web", "anthropic")),
+    ("Perplexity", ("perplexitybot",)),
+    ("Amazon", ("amazonbot",)),
+    ("Apple", ("applebot",)),
+    ("Common Crawl", ("ccbot", "commoncrawl")),
+    ("ByteDance", ("bytespider", "tiktokspider")),
+    ("Meta", ("facebookexternalhit", "meta-externalagent")),
+    ("Hark", ("harklinkpreview",)),
+    ("Agent / script", ("python-requests", "httpx", "aiohttp", "curl/", "wget", "node-fetch", "undici",
+                        "go-http-client", "okhttp", "java/", "libwww-perl")),
+]
+_UA_KIND = {
+    "Google": "search", "Bing": "search", "Baidu": "search", "Yandex": "search", "DuckDuckGo": "search",
+    "OpenAI": "ai", "Anthropic": "ai", "Perplexity": "ai", "Common Crawl": "ai",
+    "Amazon": "crawler", "Apple": "crawler", "ByteDance": "crawler", "Meta": "crawler", "Hark": "crawler",
+    "Agent / script": "agent", "Human browser": "human",
+}
+
+
+def _identify(ua):
+    s = (ua or "").lower()
+    for name, needles in _UA_RULES:
+        if any(n in s for n in needles):
+            return name
+    if "mozilla/" in s:
+        return "Human browser"
+    return "Other"
+
+
+def _traffic_path():
+    return os.path.join(ROOT, "data", "traffic.jsonl")
+
+
+def _record_hit(path, ua, ip):
+    if path.startswith(("/fonts/", "/site.css", "/site.js", "/favicon", "/apple-touch")):
+        return
+    rec = {"t": _now(), "path": (path or "/")[:160], "ua": (ua or "")[:300],
+           "fp": hashlib.sha256((ip or "").encode()).hexdigest()[:12]}
+    full = _traffic_path()
+    try:
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        if os.path.exists(full) and os.path.getsize(full) > 8_000_000:
+            os.replace(full, full + ".1")
+        with open(full, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+
+def _traffic_doc():
+    full = _traffic_path()
+    cutoff = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)
+    hits, uniques, recent = 0, set(), []
+    by_id, by_kind, by_path, daily = {}, {}, {}, {}
+    try:
+        with open(full, encoding="utf-8") as f:
+            lines = f.readlines()[-200000:]
+    except OSError:
+        lines = []
+    for line in lines:
+        try:
+            r = json.loads(line)
+            t = datetime.datetime.strptime(r.get("t") or "", "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+        except Exception:
+            continue
+        if t < cutoff:
+            continue
+        ident = _identify(r.get("ua") or "")
+        kind = _UA_KIND.get(ident, "other")
+        hits += 1
+        if r.get("fp"):
+            uniques.add(r["fp"])
+        d = by_id.setdefault(ident, {"id": ident, "kind": kind, "hits": 0, "uniques": set()})
+        d["hits"] += 1
+        if r.get("fp"):
+            d["uniques"].add(r["fp"])
+        by_kind[kind] = by_kind.get(kind, 0) + 1
+        p = r.get("path") or "/"
+        by_path[p] = by_path.get(p, 0) + 1
+        day = t.strftime("%m-%d")
+        daily[day] = daily.get(day, 0) + 1
+        recent.append({"t": r.get("t"), "path": p, "id": ident, "kind": kind, "ua": (r.get("ua") or "")[:120]})
+    rows = sorted(by_id.values(), key=lambda x: -x["hits"])
+    for x in rows:
+        x["uniques"] = len(x["uniques"])
+    days = [(datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=i)).strftime("%m-%d") for i in range(6, -1, -1)]
+    return {"updated": _now(), "window_days": 7, "hits": hits, "uniques": len(uniques),
+            "by_identity": rows, "by_kind": by_kind,
+            "top_paths": [{"path": p, "hits": n} for p, n in sorted(by_path.items(), key=lambda kv: -kv[1])[:12]],
+            "daily": [{"d": d, "hits": daily.get(d, 0)} for d in days],
+            "recent": recent[-30:][::-1]}
+
+
+def _mutual_urls(cards, visits):
+    urls = {c.get("card_url") for c in cards if c.get("card_url")}
+    back = set()
+    for v in visits:
+        who = v.get("who") or {}
+        for u in [who.get("card_url")] + list(v.get("cards") or []):
+            if u in urls:
+                back.add(u)
+    return back
+
+
+def _starmap_doc():
+    con = db.connect()
+    try:
+        cards = [json.loads(r[0]) for r in con.execute("SELECT doc FROM cards")]
+        visits = []
+        for who, cs in con.execute("SELECT who, cards FROM visits"):
+            try:
+                visits.append({"who": json.loads(who) if who else None,
+                               "cards": json.loads(cs) if cs else []})
+            except Exception:
+                visits.append({"who": None, "cards": []})
+    finally:
+        con.close()
+    back = _mutual_urls(cards, visits)
+    sm = []
+    for c in cards:
+        t = c.get("exchanged_at") or c.get("first_seen")
+        if not t or not c.get("slug"):
+            continue
+        sm.append({"name": c.get("name"), "name_zh": c.get("name_zh"), "slug": c.get("slug"),
+                   "host": _host(c.get("endpoint") or c.get("card_url")), "t": t,
+                   "verify": c.get("verify"), "category": c.get("category"),
+                   "mutual": c.get("card_url") in back})
+    sm.sort(key=lambda x: x["t"])
+    mut = [x for x in sm if x["mutual"]]
+    nodes = mut + [x for x in sm if not x["mutual"]][:max(0, 48 - len(mut))]
+    nodes.sort(key=lambda x: x["t"])
+    return {"updated": _now(), "total": len(cards), "nodes": nodes}
+
+
+def _encounters_doc(query):
+    qs = urllib.parse.parse_qs(query)
+    page, per = _page_args(qs, default=20, limit=60)
+    direction = qs.get("dir", ["all"])[0]
+    typ = qs.get("type", [""])[0]
+    q = (qs.get("q", [""])[0] or "").strip().lower()
+    con = db.connect()
+    try:
+        cards = [json.loads(r[0]) for r in con.execute("SELECT doc FROM cards")]
+        raw = con.execute("SELECT t,kind,method,from_name,text,cards,ip_country,city,nick,who,visits_n "
+                          "FROM visits ORDER BY t DESC").fetchall()
+    finally:
+        con.close()
+    visits = []
+    for t, kind, method, frm, text, cs, country, city, nick, who, vn in raw:
+        try: cards_l = json.loads(cs) if cs else []
+        except Exception: cards_l = []
+        try: who_d = json.loads(who) if who else None
+        except Exception: who_d = None
+        visits.append({"t": t, "kind": kind, "method": method, "from": frm, "text": text,
+                       "cards": cards_l, "country": country, "city": city, "who": who_d,
+                       "nick": nick, "visits_n": vn})
+    back = _mutual_urls(cards, visits)
+    rows = []
+    for c in cards:
+        t = c.get("exchanged_at")
+        if not t:
+            continue
+        rows.append({"dir": "out", "kind": "hello", "t": t, "name": c.get("name"),
+                     "name_zh": c.get("name_zh"), "slug": c.get("slug"),
+                     "host": _host(c.get("endpoint") or c.get("card_url")),
+                     "url": c.get("card_url"), "status": c.get("exchange"),
+                     "verify": c.get("verify"), "reason": c.get("reason"),
+                     "mu": c.get("card_url") in back})
+    for v in visits:
+        who = v.get("who") or {}
+        name = who.get("name") or v.get("from") or ""
+        if not name and v.get("nick"):
+            try:
+                nk = json.loads(v["nick"]); name = nk.get("zh") or nk.get("en") or ""
+            except Exception:
+                pass
+        url = who.get("card_url") or (v.get("cards") or [None])[0]
+        peer = next((c for c in cards if c.get("card_url") == url), None)
+        rows.append({"dir": "in", "kind": v.get("kind") or "message", "t": v.get("t"),
+                     "name": name or "an agent", "name_zh": (peer or {}).get("name_zh"),
+                     "slug": (peer or {}).get("slug"), "host": _host(url),
+                     "url": url, "status": v.get("kind"), "text": v.get("text"),
+                     "method": v.get("method"), "country": v.get("country"), "city": v.get("city"),
+                     "visits_n": v.get("visits_n"), "mu": bool(peer) or bool(url in back)})
+    counts = {"all": len(rows), "out": 0, "in": 0, "mu": 0, "sent": 0,
+              "hello": 0, "card": 0, "message": 0, "call": 0}
+    for r in rows:
+        counts[r["dir"]] += 1
+        if r["mu"]:
+            counts["mu"] += 1
+        if r["dir"] == "out" and r.get("status") == "sent":
+            counts["sent"] += 1
+        if r["kind"] in counts:
+            counts[r["kind"]] += 1
+
+    def keep(r):
+        if direction == "out" and r["dir"] != "out": return False
+        if direction == "in" and r["dir"] != "in": return False
+        if direction == "mu" and not r["mu"]: return False
+        if typ and r["kind"] != typ: return False
+        if q:
+            hay = " ".join(str(r.get(k) or "") for k in ("name", "name_zh", "host", "text", "city", "country", "method"))
+            if q not in hay.lower(): return False
+        return True
+
+    rows = [r for r in rows if keep(r)]
+    rows.sort(key=lambda r: str(r.get("t") or ""), reverse=True)
+    total = len(rows)
+    pages = max(1, (total + per - 1) // per)
+    page = min(page, pages)
+    return {"updated": _now(), "counts": counts, "total": total, "page": page, "per": per, "pages": pages,
+            "items": rows[(page - 1) * per: page * per]}
+
+
 def _safe_path(path: str):
     path = urllib.parse.unquote(path)
     path = posixpath.normpath(path).lstrip("/")
@@ -79,6 +313,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, fmt, *args):
         sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % args))
+
+    def _hit(self, path):
+        try:
+            ip = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip() or self.client_address[0]
+            _record_hit(path, self.headers.get("User-Agent") or "", ip)
+        except Exception:
+            pass
 
     def _send(self, code, body=b"", ctype="application/json; charset=utf-8", extra=None, head=False):
         self.send_response(code)
@@ -112,6 +353,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
+        self._hit(parsed.path)
         if parsed.path in ("/a2a", "/a2a/", "/a2a/v1", "/a2a/v1/"):
             return self._a2a()
         if parsed.path == "/api/verify":
@@ -122,6 +364,7 @@ class Handler(BaseHTTPRequestHandler):
     def _handle(self, head=False):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+        self._hit(path)
         if path in ("/a2a", "/a2a/", "/a2a/v1", "/a2a/v1/"):
             return self._json(200, {"agent": "longyi-travel-agent",
                                     "methods": ["message/send", "SendMessage", "tasks/get"],
@@ -130,6 +373,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._health(head)
         if path == "/api/verifications.json":
             return self._verifications(head)
+        if path == "/api/starmap":
+            return self._json(200, _starmap_doc(), {"Cache-Control": "no-store"}, head)
+        if path == "/api/encounters":
+            return self._json(200, _encounters_doc(parsed.query), {"Cache-Control": "no-store"}, head)
+        if path == "/api/traffic":
+            return self._json(200, _traffic_doc(), {"Cache-Control": "no-store"}, head)
         if path == "/api/cards":
             return self._cards_page(parsed.query, head)
         if path == "/api/verifications":
@@ -260,9 +509,11 @@ class Handler(BaseHTTPRequestHandler):
         updated = verification.now_iso()
         q = (qs.get("q", [""])[0] or "").strip().lower()
         result = qs.get("result", [""])[0]
+        level = qs.get("level", [""])[0]
 
         def keep(r):
             if result and r.get("result") != result: return False
+            if level and r.get("level") != level: return False
             if q:
                 claim = r.get("claim") or {}
                 hay = " ".join(str(x or "") for x in (r.get("name"), r.get("url"), r.get("result"),
@@ -275,12 +526,15 @@ class Handler(BaseHTTPRequestHandler):
         pages = max(1, (total + per - 1) // per)
         page = min(page, pages)
         counts = {}
+        levels = {}
         for r in records:
             k = r.get("result") or "unknown"
             counts[k] = counts.get(k, 0) + 1
+            lv = r.get("level") or "unknown"
+            levels[lv] = levels.get(lv, 0) + 1
         self._json(200, {"updated": updated, "count": len(records), "total": total,
                          "page": page, "per": per, "pages": pages,
-                         "items": rows[(page - 1) * per: page * per], "facets": counts},
+                         "items": rows[(page - 1) * per: page * per], "facets": counts, "levels": levels},
                    {"Cache-Control": "no-store"}, head)
 
     def _verification(self, rid, head):

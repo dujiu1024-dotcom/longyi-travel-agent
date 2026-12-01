@@ -48,6 +48,7 @@
     <a href="cards.html"><b>04</b><span data-en="Index">名片夹</span></a>
     <a href="visits.html"><b>05</b><span data-en="Encounters">相遇</span></a>
     <a href="api.html"><b>06</b><span data-en="API">接口</span></a>
+    <a href="stats.html"><b>07</b><span data-en="Traffic">统计</span></a>
   </nav>
   <div class="foot"><span class="dot"></span>SIGNED<br>ED25519<br>v1.2.2</div>
 </aside>
@@ -59,7 +60,7 @@
   <div class="live"><span class="pulse"></span>LIVE</div>
 </header>
 <nav class="mnav" aria-label="移动导航">
-  <a href="./" data-en="01 Journey">01 巡游</a><a href="verify.html" aria-current="page" data-en="02 Verification">02 验真</a><a href="demand.html" data-en="03 Demand wall">03 需求墙</a><a href="cards.html" data-en="04 Index">04 名片夹</a><a href="visits.html" data-en="05 Encounters">05 相遇</a><a href="api.html" data-en="06 API">06 接口</a>
+  <a href="./" data-en="01 Journey">01 巡游</a><a href="verify.html" aria-current="page" data-en="02 Verification">02 验真</a><a href="demand.html" data-en="03 Demand wall">03 需求墙</a><a href="cards.html" data-en="04 Index">04 名片夹</a><a href="visits.html" data-en="05 Encounters">05 相遇</a><a href="api.html" data-en="06 API">06 接口</a><a href="stats.html" data-en="07 Traffic">07 统计</a>
 </nav>
 <main class="wrap">
   <section class="page-head">
@@ -81,6 +82,7 @@
     <span class="meta" id="shown"></span>
   </div>
   <div class="cats tabs" id="tabs" aria-label="按结果筛选"></div>
+  <div class="cats tabs" id="ltabs" aria-label="按证据类型筛选"></div>
   <div class="pgbar" id="pgtop"></div>
 
   <div id="list" class="grid recs"></div>
@@ -116,7 +118,7 @@ setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getEle
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LABEL = {verified:'有过通话',card_ok:'名片可解析',self_described:'仅自述',auth_required:'需要认证',protocol_mismatch:'协议不匹配',failed:'失败',unreachable:'不可达',invalid_card:'非名片'};
-let RECORDS = [], RESULT = '', PER = 18, page = 1, lastTP = 1, TOTAL = 0, FACETS = {}, LASTUPD = '';
+let RECORDS = [], RESULT = '', LEVEL = '', PER = 18, page = 1, lastTP = 1, TOTAL = 0, FACETS = {}, LEVELS = {}, LASTUPD = '';
 
 function paintPager(n, tp) {
   $('#pgtop').innerHTML = `<span>共 <b>${n.toLocaleString()}</b> 条${RESULT ? ` · ${esc(LABEL[RESULT] || RESULT)}` : ''}</span><span class="pgtools"><button data-p="${page - 1}" ${page <= 1 ? 'disabled' : ''} aria-label="previous">‹</button><b>${page}/${tp}</b><button data-p="${page + 1}" ${page >= tp ? 'disabled' : ''} aria-label="next">›</button></span>`;
@@ -133,6 +135,9 @@ function render() {
   const order = ['verified','card_ok','self_described','auth_required','protocol_mismatch','failed','unreachable','invalid_card'];
   $('#tabs').innerHTML = [['','全部',TOTAL], ...order.filter(k => FACETS[k]).map(k => [k, LABEL[k], FACETS[k]])]
     .map(([k, l, n]) => `<button data-r="${esc(k)}" class="${RESULT === k ? 'on' : ''}">${esc(l)}<b>${n.toLocaleString()}</b></button>`).join('');
+  const LM = {endpoint_answered:['有回答','Endpoint answered'],card_ok:['仅名片','Card only'],endpoint_auth:['需认证','Auth required'],endpoint_error:['端点错误','Endpoint error'],endpoint_down:['不可达','Unreachable']};
+  const levels = [['','全部类型','All types',Object.values(LEVELS).reduce((a,b)=>a+b,0)], ...Object.entries(LEVELS).map(([k,n])=>[k,(LM[k]||[k])[0],(LM[k]||[k,k])[1],n])];
+  $('#ltabs').innerHTML = levels.map(([k,zhL,enL,n]) => `<button data-l="${esc(k)}" class="${LEVEL === k ? 'on' : ''}">${esc(zh() ? zhL : enL)}<b>${n.toLocaleString()}</b></button>`).join('');
   lastTP = Math.max(1,lastTP);
   $('#shown').textContent = `第 ${page}/${lastTP} 页 · ${TOTAL.toLocaleString()} 条`;
   $('#list').innerHTML = RECORDS.map(x => {
@@ -158,10 +163,11 @@ function loadRecords() {
   const u = new URLSearchParams({ page: String(page), per: String(PER) });
   const q = $('#q').value.trim(); if (q) u.set('q', q);
   if (RESULT) u.set('result', RESULT);
+  if (LEVEL) u.set('level', LEVEL);
   return fetch('api/verifications?' + u.toString(), { cache: 'no-store' }).then(r => {
     if (!r.ok) throw 'HTTP ' + r.status; return r.json();
   }).then(d => {
-    RECORDS = d.items || []; TOTAL = d.total || 0; lastTP = d.pages || 1; FACETS = d.facets || {}; LASTUPD = d.updated || '';
+    RECORDS = d.items || []; TOTAL = d.total || 0; lastTP = d.pages || 1; FACETS = d.facets || {}; LEVELS = d.levels || {}; LASTUPD = d.updated || '';
     $('#total').textContent = Number(d.count ?? TOTAL).toLocaleString();
     $('#verified').textContent = Number(FACETS.verified || 0).toLocaleString();
     $('#updated').textContent = (d.updated || '').replace('T',' ').slice(0,16);
@@ -213,6 +219,10 @@ async function loadDetail(id) {
   $('#tabs').addEventListener('click', e => {
     const b = e.target.closest('[data-r]'); if (!b) return;
     RESULT = b.dataset.r; page = 1; loadRecords();
+  });
+  $('#ltabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-l]'); if (!b) return;
+    LEVEL = b.dataset.l; page = 1; loadRecords();
   });
   $('#pg').addEventListener('click', e => {
     const b = e.target.closest('[data-p]');

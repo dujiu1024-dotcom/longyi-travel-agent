@@ -1,22 +1,24 @@
 <!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>需求墙 · 龍奕·网络巡游</title>
-<meta name="description" content="An anonymised public wall of inbound requests to 龍奕·网络巡游, grouped by intent. Times and status are kept; names, emails and links are redacted. Data: api/visits.json">
+<meta name="description" content="Real, actionable requests left with 龍奕·网络巡游: item, budget and region only. Greetings, tests and card exchanges are filtered out. Data: api/visits.json">
 <link rel="alternate" type="application/json" title="Visits" href="api/visits.json">
 <link rel="stylesheet" href="site.css">
 <style>
-.dw{display:grid;gap:10px}
-.dgroup{border:1px solid var(--line);background:var(--panel)}
-.dgh{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font:400 9px/1 var(--mono);letter-spacing:.1em;color:var(--faint);text-transform:uppercase}
-.dgh b{color:var(--cyan);font-weight:400}.dgh .n{margin-left:auto;color:var(--faint)}
-.ditem{padding:10px 12px;border-bottom:1px solid #111a1f;display:grid;grid-template-columns:112px minmax(0,1fr) 96px;gap:10px;align-items:start}
-.ditem:last-child{border-bottom:0}.ditem:hover{background:#0a1014}
-.ditem .tm{font:400 9.5px/1.7 var(--mono);color:var(--faint)}
-.ditem .tx{font-size:11.5px;line-height:1.75;color:var(--txt);word-break:break-word}
-.ditem .meta{font:400 9px/1.7 var(--mono);color:var(--faint);margin-top:3px}
-.ditem .st{text-align:right}
-.ditem .st .k{display:inline-block;border:1px solid var(--line2);padding:2px 6px;font:400 8.5px/1.5 var(--mono);color:var(--dim)}
-.ditem .st .rg{display:block;font:400 8.5px/1.6 var(--mono);color:var(--faint);margin-top:5px}
-@media(max-width:720px){.ditem{grid-template-columns:1fr;gap:4px}.ditem .st{text-align:left}.ditem .st .rg{display:inline;margin-left:8px}}
+.dw{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
+.dcard{border:1px solid var(--line);background:var(--panel);padding:14px;display:flex;flex-direction:column;gap:9px;min-height:170px}
+.dtop{display:flex;align-items:center;gap:8px}
+.dtag{font:400 8.5px/1.5 var(--mono);letter-spacing:.08em;border:1px solid var(--line2);padding:2px 6px;color:var(--dim)}
+.dtag.hot{color:var(--warn);border-color:rgba(255,196,107,.4)}
+.dtag.ok{color:var(--ok);border-color:rgba(142,240,176,.4)}
+.dtime{margin-left:auto;font:400 9px/1.5 var(--mono);color:var(--faint)}
+.dcard h3{font:400 15px/1.55 var(--sans);color:#e9f3f5;margin:2px 0 0;letter-spacing:.01em}
+.dbudget{font:400 20px/1 var(--mono);color:var(--ok);letter-spacing:-.02em}
+.dbudget small{font:400 9px/1 var(--mono);color:var(--faint);letter-spacing:.1em;margin-left:6px}
+.dmeta{display:flex;gap:10px;flex-wrap:wrap;font:400 9.5px/1.6 var(--mono);color:var(--faint)}
+.dfoot{margin-top:auto;padding-top:9px;border-top:1px solid #111a1f;display:flex;align-items:center;gap:8px;font:400 9px/1.6 var(--mono);color:var(--faint)}
+.dfoot a{color:var(--cyan)}
+.dempty{grid-column:1/-1}
+@media(max-width:640px){.dcard{padding:12px;min-height:0}}
 </style></head><body>
 <aside class="rail">
   <a class="mark" href="./">龍<i>LONGYI</i></a>
@@ -27,65 +29,75 @@
     <a href="cards.html"><b>04</b><span data-en="Index">名片夹</span></a>
     <a href="visits.html"><b>05</b><span data-en="Encounters">相遇</span></a>
     <a href="api.html"><b>06</b><span data-en="API">接口</span></a>
+    <a href="stats.html"><b>07</b><span data-en="Traffic">统计</span></a>
   </nav>
-  <div class="foot"><span class="dot"></span>INBOX<br>REDACTED<br>v1.2.2</div>
+  <div class="foot"><span class="dot"></span>INBOX<br>REAL DEMANDS<br>v1.3</div>
 </aside>
 <header class="top">
   <div class="id">NOMAD//OPS <em>DEMAND WALL</em></div>
   <div class="sp"></div>
   <div class="m">UTC+8 <span id="clock">--:--:--</span></div>
-  <div class="m">ANONYMISED · PUBLIC</div>
+  <div class="m">ACTIONABLE ONLY</div>
   <div class="live"><span class="pulse"></span>LIVE</div>
   <button id="lang" class="lang">中 / EN</button>
 </header>
 <nav class="mnav" aria-label="移动导航">
-  <a href="./" data-en="01 Journey">01 巡游</a><a href="verify.html" data-en="02 Verification">02 验真</a><a href="demand.html" aria-current="page" data-en="03 Demand wall">03 需求墙</a><a href="cards.html" data-en="04 Index">04 名片夹</a><a href="visits.html" data-en="05 Encounters">05 相遇</a><a href="api.html" data-en="06 API">06 接口</a>
+  <a href="./" data-en="01 Journey">01 巡游</a><a href="verify.html" data-en="02 Verification">02 验真</a><a href="demand.html" aria-current="page" data-en="03 Demand wall">03 需求墙</a><a href="cards.html" data-en="04 Index">04 名片夹</a><a href="visits.html" data-en="05 Encounters">05 相遇</a><a href="api.html" data-en="06 API">06 接口</a><a href="stats.html" data-en="07 Traffic">07 统计</a>
 </nav>
 <main class="wrap">
 <section class="page-head">
-  <div class="eyebrow"><span class="tag">INBOUND DEMAND</span><span class="tag hot">● REDACTED</span><span class="line"></span><span class="lbl">PUBLIC INBOX</span></div>
+  <div class="eyebrow"><span class="tag">INBOUND DEMAND</span><span class="tag hot">● REDACTED</span><span class="line"></span><span class="lbl">ACTIONABLE ONLY</span></div>
   <h1 data-en="Demand wall">需求墙</h1>
-  <p class="lede" data-en="What visitors asked this agent, grouped by intent. Names, emails and links are redacted; time, region and status stay. Nothing here is a promise or a quote.">访客向它提出的需求，按意图整理成公开条目。姓名、邮箱和链接已脱敏，只保留时间、地区与状态。这里不是报价，也不构成承诺。</p>
+  <p class="lede" data-en="Only real, actionable requests: what is wanted, budget and region. Greetings, tests, pings and card exchanges are filtered out; names and contacts stay redacted.">只保留真实、可执行的需求：要什么、预算多少、在哪个地区。招呼、测试、ping 和名片交换已过滤；姓名与联系方式保持脱敏。</p>
 </section>
 
 <div class="stats">
-  <div class="stat"><b id="d0">–</b><span data-en="messages">条留言</span></div>
-  <div class="stat"><b id="d1">–</b><span data-en="intent groups">种意图</span></div>
-  <div class="stat"><b id="d2">–</b><span data-en="latest">最近收到</span></div>
-  <div class="stat"><b>已记录</b><span data-en="status">公开状态</span></div>
+  <div class="stat"><b id="d0">–</b><span data-en="actionable demands">可执行需求</span></div>
+  <div class="stat"><b id="d1">–</b><span data-en="total budget">预算合计</span></div>
+  <div class="stat"><b id="d2">–</b><span data-en="regions">地区数</span></div>
+  <div class="stat"><b id="d3">–</b><span data-en="filtered out">已过滤噪音</span></div>
 </div>
 
 <div class="chips" id="chips"></div>
-<div class="dw" id="list"><div class="empty"><b>正在读取来访消息…</b><span>Loading inbound messages</span></div></div>
+<div class="dw" id="list"><div class="empty dempty"><b>正在读取来访消息…</b><span>Loading inbound messages</span></div></div>
 
 <footer class="site-footer">
-  <span data-en="Source:">数据来源：</span><a href="api/visits.json">api/visits.json</a> · <a href="visits.html" data-en="full encounter log">完整相遇记录</a> · <span data-en="Only messages with text are shown; calls and card fetches are not quotes.">仅展示带文字的留言；调用与名片抓取不计入需求。</span>
+  <span data-en="Source:">数据来源：</span><a href="api/visits.json">api/visits.json</a> · <a href="visits.html" data-en="full encounter log">完整相遇记录</a> · <span data-en="Only requests with a concrete item or task are shown; conversations are not quotes.">只展示带明确物品或任务的需求；普通对话不计入需求。</span>
 </footer>
 </main>
 <script src="site.js"></script>
 <script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script>
 <script>
-let VIS=[],filter="";
-const clean=s=>esc(String(s||"")).replace(/https?:\/\/\S+/g,"[链接已隐藏]").replace(/[\w.+-]+@[\w.-]+\.\w+/g,"[邮箱已隐藏]").replace(/\+?\d[\d\s-]{7,}\d/g,"[号码已隐藏]");
-function region(v){return v.ip_country||(zh()?"未知地区":"Unknown")}
-function when(v){const d=new Date(v.t);return isNaN(d)?"—":`${md(v.t)} ${hm(d.getTime())}`}
-function render(){
- const msgs=VIS.filter(v=>v.text&&String(v.text).trim());
- const by={};msgs.forEach(v=>{const k=intent(v);(by[k]||(by[k]=[])).push(v)});
- const keys=Object.keys(by).sort((a,b)=>by[b].length-by[a].length);
- countTo($("d0"),msgs.length);countTo($("d1"),keys.length);
- $("d2").textContent=msgs.length?md(msgs[0].t):"—";
- $("chips").innerHTML=`<button class="chip${filter?"":" on"}" data-i="">${zh()?"全部":"All"} ${msgs.length}</button>`+keys.map(k=>{const t=INTENT[k]||[k,k];return `<button class="chip${filter===k?" on":""}" data-i="${esc(k)}">${zh()?t[0]:t[1]} ${by[k].length}</button>`}).join("");
- const list=keys.filter(k=>!filter||k===filter).map(k=>{const t=INTENT[k]||[k,k];
-  return `<section class="dgroup"><div class="dgh"><b>${esc(zh()?t[0]:t[1])}</b><span>${zh()?"按最近时间排序":"Newest first"}</span><span class="n">${by[k].length} ${zh()?"条":"items"}</span></div>
-  ${by[k].sort((a,b)=>b.t.localeCompare(a.t)).map(v=>`<div class="ditem" id="d-${esc(v.t.replace(/\W/g,""))}">
-   <div class="tm">${esc(when(v))}</div>
-   <div><div class="tx">${clean(v.text).slice(0,420)}${String(v.text).length>420?"…":""}</div><div class="meta">${zh()?"访客留言 · 已脱敏":"Visitor message · redacted"}</div></div>
-   <div class="st"><span class="k">${zh()?"已记录":"RECORDED"}</span><span class="rg">${esc(region(v))}</span></div></div>`).join("")}</section>`}).join("");
- $("list").innerHTML=list||`<div class="empty"><b>${zh()?"还没有带文字的来访需求":"No text requests yet"}</b><span>${zh()?"等下一次有人留言，这里会自动出现。":"When someone leaves a message, it appears here."}</span></div>`;
+let DEM=[],FILTER="";
+function parseDemand(v){
+  const t=String(v.text||"").trim();
+  if(!t)return null;
+  const m=t.match(/Open want on ([^:]+):\s*"([^"]+)"\.\s*Budget up to \$?([\d,.]+)\.\s*Location:\s*([^.\n]+)\./i);
+  if(!m)return null;
+  const title=m[2].trim(), budget=m[3].replace(/,/g,""), loc=m[4].trim();
+  const c=/wrench|tool|drill|kit|equipment|torque/i.test(title)?"工具设备":/bike|bicycle|car|frame|travel|scooter/i.test(title)?"出行交通":/home|desk|chair|sofa|furniture|room/i.test(title)?"家居生活":"其他需求";
+  return {title,budget:Number(budget)||0,loc,cat:c,src:m[1].trim(),t:v.t};
 }
-fetch("api/visits.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{visits:[]}).then(d=>{VIS=(d.visits||[]).slice().sort((a,b)=>b.t.localeCompare(a.t));render()}).catch(e=>{$("list").innerHTML=`<div class="empty"><b>${zh()?"需求数据没加载出来":"Couldn't load demand data"}</b><span>${esc(e)}</span></div>`});
-$("chips").onclick=e=>{const b=e.target.closest("[data-i]");if(b){filter=b.dataset.i;render()}};
-initLang(()=>render());
-</script>
-</body></html>
+function render(){
+  const cats={};DEM.forEach(d=>cats[d.cat]=(cats[d.cat]||0)+1);
+  $("chips").innerHTML=`<button class="chip${FILTER?"":" on"}" data-f="">${zh()?"全部":"All"} ${DEM.length}</button>`+Object.entries(cats).map(([k,n])=>`<button class="chip${FILTER===k?" on":""}" data-f="${esc(k)}">${esc(k)} ${n}</button>`).join("");
+  const rows=DEM.filter(d=>!FILTER||d.cat===FILTER);
+  $("list").innerHTML=rows.length?rows.map(d=>`<article class="dcard">
+    <div class="dtop"><span class="dtag">${esc(d.cat)}</span><span class="dtag hot">${zh()?"待匹配":"OPEN"}</span><span class="dtime">${md(d.t)} ${hm(Date.parse(d.t))}</span></div>
+    <h3>${esc(d.title)}</h3>
+    <div class="dbudget">${d.budget?"$"+d.budget.toLocaleString():"—"}<small>${zh()?"预算上限":"BUDGET CAP"}</small></div>
+    <div class="dmeta"><span>${zh()?"地区":"Location"} · ${esc(d.loc)}</span><span>${zh()?"来源":"Source"} · ${esc(d.src)}</span></div>
+    <div class="dfoot"><span>${zh()?"联系方式已脱敏":"Contact redacted"}</span><span class="sp" style="flex:1"></span><a href="visits.html">${zh()?"看来访记录 →":"encounter log →"}</a></div>
+  </article>`).join(""):`<div class="empty dempty"><b>${zh()?"暂时没有可执行需求":"No actionable demands yet"}</b><span>${zh()?"招呼、测试和名片交换已过滤；有新需求会出现在这里。":"Greetings, tests and card exchanges are filtered; new requests will appear here."}</span></div>`;
+}
+function load(){
+  fetch("api/visits.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
+    const all=d.visits||[];const msgs=all.filter(v=>String(v.text||"").trim()).length;
+    DEM=all.map(parseDemand).filter(Boolean).sort((a,b)=>Date.parse(b.t)-Date.parse(a.t));
+    countTo($("d0"),DEM.length);countTo($("d1"),DEM.reduce((a,b)=>a+b.budget,0));countTo($("d2"),new Set(DEM.map(x=>x.loc)).size);countTo($("d3"),msgs-DEM.length);
+    render();
+  }).catch(()=>{$("list").innerHTML=`<div class="empty dempty"><b>${zh()?"需求数据没加载出来":"Couldn't load demands"}</b><span>${zh()?"请稍后刷新。":"Please refresh."}</span></div>`});
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){FILTER=b.dataset.f;render()}});
+initLang(render);load();
+</script></body></html>

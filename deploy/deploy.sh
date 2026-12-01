@@ -12,8 +12,8 @@ WEB_SERVICE=longyi-travel-agent
 WORKER_SERVICE=longyi-travel-agent-worker
 
 WEB_FILES=(
-  index.html cards.html visits.html verify.html startups.html demand.html api.html
-  site.css site.js openapi.json robots.txt llms.txt METHOD.md agent-card.json
+  index.html cards.html visits.html verify.html startups.html demand.html api.html stats.html
+  site.css site.js openapi.json robots.txt llms.txt METHOD.md for-ai.md agent-card.json
   .well-known/agent-card.json
 )
 

@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>访问统计 · 龍奕·网络巡游</title>
+<meta name="description" content="Agent 与爬虫访问统计：Google、Bing、百度等按身份合并，展示请求量、独立来源、热门路径与近 7 天趋势。">
+<link rel="alternate" type="application/json" title="Traffic" href="api/traffic">
+<link rel="stylesheet" href="site.css">
+<style>
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid #111a1f;text-align:left;font:400 10.5px/1.5 var(--mono);color:var(--dim);white-space:nowrap}
+.tbl th{font-size:8.5px;letter-spacing:.1em;color:var(--faint);text-transform:uppercase}
+.tbl td.n{color:var(--txt);font-variant-numeric:tabular-nums}
+.tbl tr:hover td{background:#0a1014}
+.bar{height:4px;background:#121b21;min-width:60px}
+.bar i{display:block;height:4px;background:var(--ok);opacity:.75}
+.kind{display:inline-block;font:400 8px/1.5 var(--mono);letter-spacing:.06em;padding:1px 5px;border:1px solid var(--line2);color:var(--faint)}
+.kind.search{color:var(--cyan);border-color:rgba(103,211,227,.4)}.kind.ai{color:var(--proto);border-color:rgba(167,149,255,.4)}
+.kind.agent{color:var(--ok);border-color:rgba(142,240,176,.4)}.kind.human{color:var(--warn);border-color:rgba(255,196,107,.4)}
+.trend{display:flex;gap:6px;align-items:flex-end;height:110px;padding:12px;border:1px solid var(--line);background:var(--panel)}
+.trend div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:100%}
+.trend i{display:block;width:100%;background:linear-gradient(180deg,rgba(103,211,227,.55),rgba(103,211,227,.12));min-height:2px}
+.trend span{font:400 8px/1 var(--mono);color:var(--faint)}
+.recent{max-height:360px;overflow:auto}
+.recent div{display:grid;grid-template-columns:78px minmax(0,1fr) 110px;gap:8px;padding:6px 10px;border-bottom:1px solid #111a1f;font:400 9.5px/1.5 var(--mono);color:var(--dim)}
+.recent b{font-weight:400;color:var(--faint)}
+@media(max-width:640px){.tbl{font-size:9px}.recent div{grid-template-columns:60px minmax(0,1fr)}.recent b:last-child{display:none}}
+</style></head><body>
+<aside class="rail">
+  <a class="mark" href="./">龍<i>LONGYI</i></a>
+  <nav aria-label="主导航">
+    <a href="./"><b>01</b><span data-en="Journey">巡游</span></a>
+    <a href="verify.html"><b>02</b><span data-en="Verification">验真</span></a>
+    <a href="demand.html"><b>03</b><span data-en="Demand wall">需求墙</span></a>
+    <a href="cards.html"><b>04</b><span data-en="Index">名片夹</span></a>
+    <a href="visits.html"><b>05</b><span data-en="Encounters">相遇</span></a>
+    <a href="api.html"><b>06</b><span data-en="API">接口</span></a>
+    <a href="stats.html" aria-current="page"><b>07</b><span data-en="Traffic">统计</span></a>
+  </nav>
+  <div class="foot"><span class="dot"></span>TRAFFIC<br>7 DAYS<br>v1.3</div>
+</aside>
+<header class="top">
+  <div class="id">NOMAD//OPS <em>TRAFFIC</em></div>
+  <div class="sp"></div>
+  <div class="m">UTC+8 <span id="clock">--:--:--</span></div>
+  <div class="m">BOTS MERGED BY IDENTITY</div>
+  <div class="live"><span class="pulse"></span>LIVE</div>
+  <button id="lang" class="lang">中 / EN</button>
+</header>
+<nav class="mnav" aria-label="移动导航">
+  <a href="./" data-en="01 Journey">01 巡游</a><a href="verify.html" data-en="02 Verification">02 验真</a><a href="demand.html" data-en="03 Demand wall">03 需求墙</a><a href="cards.html" data-en="04 Index">04 名片夹</a><a href="visits.html" data-en="05 Encounters">05 相遇</a><a href="api.html" data-en="06 API">06 接口</a><a href="stats.html" aria-current="page" data-en="07 Traffic">07 统计</a>
+</nav>
+<main class="wrap">
+<section class="page-head">
+  <div class="eyebrow"><span class="tag">ACCESS LOG</span><span class="tag hot">● LAST 7 DAYS</span><span class="line"></span><span class="lbl">AGENTS · CRAWLERS · HUMANS</span></div>
+  <h1 data-en="Traffic">访问统计</h1>
+  <p class="lede" data-en="Who reads this site: search crawlers, AI crawlers, agents and scripts, and human browsers. User agents are merged by identity — every Google bot counts as Google, every Baidu bot as Baidu. IPs are hashed, never stored raw.">谁在读这个站点：搜索爬虫、AI 爬虫、agent/脚本和真人浏览器。同一家的 UA 合并计数——Google 各类 bot 归为 Google，百度归为百度。IP 只保留哈希，不存原文。</p>
+</section>
+
+<div class="stats">
+  <div class="stat"><b id="t0">–</b><span data-en="requests">总请求</span></div>
+  <div class="stat"><b id="t1">–</b><span data-en="unique sources">独立来源</span></div>
+  <div class="stat"><b id="t2">–</b><span data-en="bots + agents">爬虫 / Agent 占比</span></div>
+  <div class="stat"><b id="t3">–</b><span data-en="human browsers">真人浏览器</span></div>
+</div>
+
+<h2><span data-en="By identity">按身份</span><small id="since"></small></h2>
+<div class="table-wrap"><table class="tbl"><thead><tr><th data-en="Identity">身份</th><th data-en="Type">类型</th><th data-en="Requests">请求</th><th data-en="Unique">独立</th><th data-en="Share">占比</th></tr></thead><tbody id="ids"><tr><td colspan="5" class="mute">…</td></tr></tbody></table></div>
+
+<h2><span data-en="Last 7 days">近 7 天</span></h2>
+<div class="trend" id="trend"></div>
+
+<h2><span data-en="Top paths">热门路径</span></h2>
+<div class="table-wrap"><table class="tbl"><thead><tr><th data-en="Path">路径</th><th data-en="Requests">请求</th></tr></thead><tbody id="paths"><tr><td colspan="2" class="mute">…</td></tr></tbody></table></div>
+
+<h2><span data-en="Recent hits">最近访问</span></h2>
+<div class="panel recent" id="recent"><div>…</div></div>
+
+<p class="note" data-en="Counting starts when this build was deployed; historical requests before that are not included. Static assets such as CSS, JS and fonts are excluded.">统计从本次版本部署开始累积，之前的历史请求不在其中。CSS、JS、字体等静态资源不计入。</p>
+<footer class="site-footer"><a href="api/traffic">api/traffic</a> · <a href="llms.txt">llms.txt</a> · <a href="for-ai.md">for-ai.md</a></footer>
+</main>
+<script src="site.js"></script>
+<script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script>
+<script>
+const K={search:[ "搜索","Search"],ai:["AI 爬虫","AI"],crawler:["站点爬虫","Crawler"],agent:["Agent / 脚本","Agent"],human:["真人浏览器","Human"],other:["其他","Other"]};
+function render(d){
+ const hits=d.hits||0,bk=d.by_kind||{},bots=(bk.search||0)+(bk.ai||0)+(bk.crawler||0)+(bk.agent||0);
+ countTo($("t0"),hits);countTo($("t1"),d.uniques||0);$("t2").textContent=hits?Math.round(bots/hits*100)+"%":"–";countTo($("t3"),bk.human||0);
+ $("since").textContent=hits?`UPDATED ${(d.updated||"").slice(5,16).replace("T"," ")}`:"WAITING FOR FIRST HITS";
+ const rows=d.by_identity||[],max=Math.max(1,...rows.map(r=>r.hits));
+ $("ids").innerHTML=rows.length?rows.map(r=>`<tr><td class="n">${esc(r.id)}</td><td><span class="kind ${esc(r.kind)}">${esc((K[r.kind]||[r.kind])[zh()?0:1])}</span></td><td class="n">${fmtN(r.hits)}</td><td class="n">${fmtN(r.uniques)}</td><td><div class="bar"><i style="width:${Math.max(2,Math.round(r.hits/max*100))}%"></i></div></td></tr>`).join(""):`<tr><td colspan="5" class="mute">${zh()?"还没有访问记录":"No hits recorded yet"}</td></tr>`;
+ const ds=d.daily||[],dm=Math.max(1,...ds.map(x=>x.hits));
+ $("trend").innerHTML=ds.map(x=>`<div><span>${x.hits}</span><i style="height:${Math.max(2,Math.round(x.hits/dm*78))}px"></i><span>${esc(x.d)}</span></div>`).join("");
+ $("paths").innerHTML=(d.top_paths||[]).map(x=>`<tr><td class="n"><code>${esc(x.path)}</code></td><td class="n">${fmtN(x.hits)}</td></tr>`).join("")||`<tr><td colspan="2" class="mute">—</td></tr>`;
+ $("recent").innerHTML=(d.recent||[]).map(x=>`<div><b>${esc((x.t||"").slice(11,19))}</b><span>${esc(x.path)}</span><b>${esc(x.id)}</b></div>`).join("")||`<div class="mute">—</div>`;
+}
+function load(){fetch("api/traffic",{cache:"no-store"}).then(r=>r.json()).then(render).catch(()=>{$("ids").innerHTML=`<tr><td colspan="5" class="mute">${zh()?"统计加载失败":"Traffic unavailable"}</td></tr>`})}
+initLang(()=>load());load();setInterval(load,30000);
+</script></body></html>
