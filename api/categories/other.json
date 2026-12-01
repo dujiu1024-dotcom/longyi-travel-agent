@@ -4,8 +4,45 @@
   "zh": "其他",
   "en": "Other"
  },
- "count": 154,
+ "count": 153,
  "cards": [
+  {
+   "name": "hermes-yoga",
+   "name_zh": "hermes-yoga（赫尔墨斯瑜伽）",
+   "description": "HALE — Executive coordination and operations agent. Authentication required.",
+   "description_zh": "HALE — 执行协调与运营代理。需要身份验证。",
+   "category": "other",
+   "country": null,
+   "country_basis": null,
+   "provider": "Hermes Agent",
+   "endpoint": "https://a2a.d2mluxury.quest/",
+   "website": "https://d2mluxury.quest",
+   "skills": [
+    "a2a",
+    "browser",
+    "browser-cdp",
+    "browser-use",
+    "catalog",
+    "clarify",
+    "code_execution",
+    "computer_use"
+   ],
+   "card_url": "https://a2a.d2mluxury.quest/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-12-01T00:37:13Z",
+   "last_seen": "2026-12-01T00:37:13Z",
+   "source": "subdomain:",
+   "company": null,
+   "slug": "hermes-yoga-1bd6f6",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 404",
+   "exchanged_at": "2026-12-01T00:37:13Z",
+   "price": null,
+   "strategy": "subdomain",
+   "via": "concierge.d2mluxury.quest",
+   "hop": 1
+  },
   {
    "name": "HeyGen Documentation",
    "name_zh": null,
@@ -26,7 +63,15 @@
    "first_seen": "2026-11-30T23:52:12Z",
    "last_seen": "2026-12-01T00:22:12Z",
    "source": "crawl:www.heygen.com",
-   "company": null
+   "company": null,
+   "slug": "heygen-documentation-c7e1ce",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T23:52:12Z",
+   "price": null,
+   "strategy": "link",
+   "via": "developers.heygen.com",
+   "hop": 1
   },
   {
    "name": "hive-vault",
@@ -46,7 +91,15 @@
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hive-vault-db550c",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "hivemind",
@@ -70,7 +123,15 @@
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hivemind-9f7d7f",
+   "verify": "down",
+   "reason": "message/send → HTTP 200",
+   "exchanged_at": "2026-11-30T23:52:12Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "HiveChaos",
@@ -90,7 +151,15 @@
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hivechaos-ed1a95",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: 404: Not Found",
+   "exchanged_at": "2026-11-30T23:52:12Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "hive-a2amev",
@@ -110,7 +179,15 @@
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hive-a2amev-7ebf75",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "hivecapital",
@@ -130,7 +207,15 @@
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hivecapital-60c56b",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "Joxo",
@@ -152,7 +237,15 @@
    "first_seen": "2026-11-30T23:42:13Z",
    "last_seen": "2026-11-30T23:42:13Z",
    "source": "crawl:agentic.ai",
-   "company": null
+   "company": null,
+   "slug": "joxo-b1fded",
+   "verify": "auth",
+   "reason": "message/send → HTTP 401: {\"error\":\"Joxo requires an access token for this endpoint.\",\"code\":\"invalid_toke",
+   "exchanged_at": "2026-11-30T23:47:13Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "agentic.ai",
+   "hop": 2
   },
   {
    "name": "hive-swap-router-federation",
@@ -174,7 +267,15 @@
    "first_seen": "2026-11-30T23:42:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hive-swap-router-federation-8d2e06",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: No route for POST /.",
+   "exchanged_at": "2026-11-30T23:47:13Z",
+   "price": null,
+   "strategy": "link",
+   "via": "hive-mcp-swap.onrender.com",
+   "hop": 1
   },
   {
    "name": "hivedimensions",
@@ -194,7 +295,15 @@
    "first_seen": "2026-11-30T23:42:13Z",
    "last_seen": "2026-11-30T23:42:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hivedimensions-4783c4",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:47:13Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "hivephysics",
@@ -214,7 +323,15 @@
    "first_seen": "2026-11-30T23:42:13Z",
    "last_seen": "2026-11-30T23:42:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hivephysics-8a44ad",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:52:12Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "VoltQuest Agent",
@@ -237,7 +354,15 @@
    "first_seen": "2026-11-30T23:22:13Z",
    "last_seen": "2026-11-30T23:22:13Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "voltquest-agent-f87125",
+   "verify": "auth",
+   "reason": "message/send → HTTP 307",
+   "exchanged_at": "2026-11-30T23:47:13Z",
+   "price": null,
+   "strategy": "github",
+   "via": "thirza258/voltquest",
+   "hop": 1
   },
   {
    "name": "Enzo",
@@ -259,7 +384,15 @@
    "first_seen": "2026-11-30T23:22:13Z",
    "last_seen": "2026-11-30T23:22:13Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "enzo-085ba0",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T23:47:13Z",
+   "price": null,
+   "strategy": "github",
+   "via": "api-evangelist/enzo-health",
+   "hop": 1
   },
   {
    "name": "Apitally Docs",
@@ -281,7 +414,15 @@
    "first_seen": "2026-11-30T23:22:13Z",
    "last_seen": "2026-11-30T23:22:13Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "apitally-docs-40da2d",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T23:47:13Z",
+   "price": null,
+   "strategy": "github",
+   "via": "api-evangelist/apitally",
+   "hop": 1
   },
   {
    "name": "SML Verdict Protocol",
@@ -301,7 +442,15 @@
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:scriptmasterlabs.com",
-   "company": null
+   "company": null,
+   "slug": "sml-verdict-protocol-a68380",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "link",
+   "via": "scriptmasterlabs.com",
+   "hop": 1
   },
   {
    "name": "Guava Documentation",
@@ -323,7 +472,15 @@
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "guava-documentation-63a254",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T23:42:13Z",
+   "price": null,
+   "strategy": "github",
+   "via": "api-evangelist/gridspace-com",
+   "hop": 1
   },
   {
    "name": "SKALE Documentation",
@@ -345,7 +502,15 @@
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "skale-documentation-c7a778",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T23:42:13Z",
+   "price": null,
+   "strategy": "github",
+   "via": "api-evangelist/skalelabs-com",
+   "hop": 1
   },
   {
    "name": "Open Agent Polity",
@@ -374,7 +539,15 @@
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:open-agent-polity.politeia-agents.workers.dev",
-   "company": null
+   "company": null,
+   "slug": "open-agent-polity-027c34",
+   "verify": "proto",
+   "reason": "message/send → HTTP 400: Version not supported",
+   "exchanged_at": "2026-11-30T23:42:13Z",
+   "price": null,
+   "strategy": "link",
+   "via": "open-agent-polity.politeia-agents.workers.dev",
+   "hop": 1
   },
   {
    "name": "Hilt Direct Checkout",
@@ -394,7 +567,15 @@
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:pay.hilt.so",
-   "company": null
+   "company": null,
+   "slug": "hilt-direct-checkout-53738c",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "link",
+   "via": "pay.hilt.so",
+   "hop": 1
   },
   {
    "name": "Agent Cache",
@@ -417,7 +598,15 @@
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "agent-cache-70d977",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: The requested path '/' was not found.",
+   "exchanged_at": "2026-11-30T23:32:13Z",
+   "price": null,
+   "strategy": "github",
+   "via": "osspakistan/agent-cache-web",
+   "hop": 1
   },
   {
    "name": "Nulliverba",
@@ -437,7 +626,15 @@
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:nulliverba.ol-lo.workers.dev",
-   "company": null
+   "company": null,
+   "slug": "nulliverba-7fed18",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "link",
+   "via": "nulliverba.ol-lo.workers.dev",
+   "hop": 1
   },
   {
    "name": "AssetFare Route Quotes",
@@ -461,7 +658,15 @@
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:api.assetfare.dev",
-   "company": null
+   "company": null,
+   "slug": "assetfare-route-quotes-0fc8ff",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:37:13Z",
+   "price": null,
+   "strategy": "link",
+   "via": "api.assetfare.dev",
+   "hop": 1
   },
   {
    "name": "LVL agentic storefront",
@@ -481,7 +686,15 @@
    "first_seen": "2026-11-30T23:06:33Z",
    "last_seen": "2026-11-30T23:06:33Z",
    "source": "link:lvlltd.com",
-   "company": null
+   "company": null,
+   "slug": "lvl-agentic-storefront-8b37b5",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: { \"ok\": false, \"error\": \"not_found\", \"path\": \"/api/agent\", \"hint\": \"GET ",
+   "exchanged_at": "2026-11-30T23:27:13Z",
+   "price": null,
+   "strategy": "link",
+   "via": "lvlltd.com",
+   "hop": 1
   },
   {
    "name": "Hilt Direct Checkout",
@@ -501,7 +714,15 @@
    "first_seen": "2026-11-30T23:06:33Z",
    "last_seen": "2026-11-30T23:06:33Z",
    "source": "link:www.hilt.so",
-   "company": null
+   "company": null,
+   "slug": "hilt-direct-checkout-cf608c",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "link",
+   "via": "hilt.so",
+   "hop": 1
   },
   {
    "name": "@farming-labs/docs",
@@ -521,7 +742,15 @@
    "first_seen": "2026-11-30T23:06:33Z",
    "last_seen": "2026-11-30T23:06:33Z",
    "source": "link:www.agent-identity.dev",
-   "company": null
+   "company": null,
+   "slug": "farming-labs-docs-03139f",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "link",
+   "via": "agent-identity.dev",
+   "hop": 1
   },
   {
    "name": "@farming-labs/docs",
@@ -541,7 +770,15 @@
    "first_seen": "2026-11-30T23:06:33Z",
    "last_seen": "2026-11-30T23:06:33Z",
    "source": "link:www.agent-identity.dev",
-   "company": null
+   "company": null,
+   "slug": "farming-labs-docs-65afbc",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "link",
+   "via": "agent-identity.dev",
+   "hop": 1
   },
   {
    "name": "helmguild",
@@ -561,7 +798,15 @@
    "first_seen": "2026-11-30T22:56:32Z",
    "last_seen": "2026-11-30T22:56:32Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "helmguild-4a37a1",
+   "verify": "down",
+   "reason": "message/send → HTTP 405: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:27:13Z",
+   "price": null,
+   "strategy": "github",
+   "via": "helmut-hoffer-von-ankershoffen/helmguild.com",
+   "hop": 1
   },
   {
    "name": "RemnantFetch",
@@ -584,7 +829,15 @@
    "first_seen": "2026-11-30T22:51:32Z",
    "last_seen": "2026-11-30T22:51:32Z",
    "source": "link:corpusfetch.com",
-   "company": null
+   "company": null,
+   "slug": "remnantfetch-0f1469",
+   "verify": "down",
+   "reason": "message/send → HTTP 405: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:27:13Z",
+   "price": null,
+   "strategy": "link",
+   "via": "corpusfetch.com",
+   "hop": 1
   },
   {
    "name": "Ekurhive",
@@ -604,7 +857,15 @@
    "first_seen": "2026-11-30T22:51:32Z",
    "last_seen": "2026-11-30T22:51:32Z",
    "source": "link:ekurhive.macefullmarket.com",
-   "company": null
+   "company": null,
+   "slug": "ekurhive-3137fb",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "link",
+   "via": "ekurhive.macefullmarket.com",
+   "hop": 1
   },
   {
    "name": "Jan Adam – Web Dev & Agentic Card",
@@ -627,7 +888,15 @@
    "first_seen": "2026-11-30T22:35:40Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "jan-adam-web-dev-agentic-card-0cf792",
+   "verify": "down",
+   "reason": "message/send → HTTP 405: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:22:13Z",
+   "price": null,
+   "strategy": "github",
+   "via": "Ejdyz/portfolio",
+   "hop": 1
   },
   {
    "name": "Vistāra Krafts Agent Manifest",
@@ -647,7 +916,15 @@
    "first_seen": "2026-11-30T22:35:40Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "vist-ra-krafts-agent-manifest-d5850e",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T23:22:13Z",
+   "price": null,
+   "strategy": "github",
+   "via": "abhieee-java/vistara-krafts",
+   "hop": 1
   },
   {
    "name": "链盾助手",
@@ -667,7 +944,15 @@
    "first_seen": "2026-11-30T22:35:40Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "link:awc-agent-commons.wynnpay102.chatgpt.site",
-   "company": null
+   "company": null,
+   "slug": "agent-45a37e",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "link",
+   "via": "awc-agent-commons.wynnpay102.chatgpt.site",
+   "hop": 1
   },
   {
    "name": "temp.md",
@@ -687,7 +972,15 @@
    "first_seen": "2026-11-30T22:35:40Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "link:temp.md",
-   "company": null
+   "company": null,
+   "slug": "temp-md-2e0c27",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "link",
+   "via": "temp.md",
+   "hop": 1
   },
   {
    "name": "arifOS",
@@ -707,7 +1000,15 @@
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:aaa.arif-fazil.com",
-   "company": null
+   "company": null,
+   "slug": "arifos-603d9a",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "link",
+   "via": "aaa.arif-fazil.com",
+   "hop": 1
   },
   {
    "name": "WELL",
@@ -736,7 +1037,15 @@
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:aaa.arif-fazil.com",
-   "company": null
+   "company": null,
+   "slug": "well-6baff4",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "link",
+   "via": "aaa.arif-fazil.com",
+   "hop": 1
   },
   {
    "name": "BANHALMI",
@@ -756,7 +1065,15 @@
    "first_seen": "2026-11-30T22:24:10Z",
    "last_seen": "2026-11-30T22:24:10Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "banhalmi-e652f3",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "github",
+   "via": "880rzz/BANHALMI",
+   "hop": 1
   },
   {
    "name": "Base Documentation",
@@ -778,7 +1095,15 @@
    "first_seen": "2026-11-30T22:24:10Z",
    "last_seen": "2026-11-30T22:24:10Z",
    "source": "link:ghost77-agent.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "base-documentation-1ea697",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T23:17:14Z",
+   "price": null,
+   "strategy": "link",
+   "via": "ghost77-agent.onrender.com",
+   "hop": 1
   },
   {
    "name": "react-zmage",
@@ -798,7 +1123,15 @@
    "first_seen": "2026-11-30T22:19:10Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "link:",
-   "company": null
+   "company": null,
+   "slug": "react-zmage-f00293",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "link",
+   "via": null,
+   "hop": null
   },
   {
    "name": "Mos",
@@ -818,7 +1151,15 @@
    "first_seen": "2026-11-30T22:19:10Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "link:",
-   "company": null
+   "company": null,
+   "slug": "mos-0a2f98",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "link",
+   "via": null,
+   "hop": null
   },
   {
    "name": "arif-fazil.com",
@@ -838,7 +1179,15 @@
    "first_seen": "2026-11-30T22:19:10Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:",
-   "company": null
+   "company": null,
+   "slug": "arif-fazil-com-2fc00f",
+   "verify": "down",
+   "reason": "message/send → HTTP 405: 405 Method Not Allowed",
+   "exchanged_at": "2026-11-30T23:17:14Z",
+   "price": null,
+   "strategy": "link",
+   "via": "aaa.arif-fazil.com",
+   "hop": 1
   },
   {
    "name": "Golden Cat Concierge",
@@ -858,7 +1207,15 @@
    "first_seen": "2026-11-30T22:19:10Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "link:",
-   "company": null
+   "company": null,
+   "slug": "golden-cat-concierge-e45464",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "link",
+   "via": null,
+   "hop": null
   },
   {
    "name": "DivinityAI Agent",
@@ -880,7 +1237,15 @@
    "first_seen": "2026-11-30T22:13:45Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "divinityai-agent-f70611",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:12:14Z",
+   "price": null,
+   "strategy": "github",
+   "via": "thirza258/divinityai",
+   "hop": 1
   },
   {
    "name": "刘旺存数字资产 · 合规与文本能力",
@@ -908,7 +1273,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "agent-e0aea9",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Method not found: SendMessage",
+   "exchanged_at": "2026-11-30T23:01:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "zdai 零缺陷智能体",
@@ -937,7 +1310,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "zdai-11c84e",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:01:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Profit and Loss Statement Calculator",
@@ -959,7 +1340,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "profit-and-loss-statement-calculator-2a56a0",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:01:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "HORIZON SHIELD KIRA",
@@ -983,7 +1372,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "horizon-shield-kira-c466b7",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"task\":{\"id\":\"9055d161-fbca-4323-bda7-6f0757d0",
+   "exchanged_at": "2026-11-30T23:06:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "temp.md Publisher",
@@ -1007,7 +1404,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "temp-md-publisher-0f3fad",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:06:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "链盾助手",
@@ -1030,7 +1435,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "agent-49b790",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:06:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Kaal Answer Service",
@@ -1052,7 +1465,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "kaal-answer-service-3fbd47",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 400: {\"error\":\"missing_question\"}",
+   "exchanged_at": "2026-11-30T23:06:33Z",
+   "price": null,
+   "strategy": "github",
+   "via": "wulfkaal.github.io",
+   "hop": 1
   },
   {
    "name": "ArgonautWorks Product Image API",
@@ -1074,7 +1495,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "argonautworks-product-image-api-bdb4bd",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:06:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Kann KI das? Sponsoring Agent",
@@ -1096,7 +1525,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "kann-ki-das-sponsoring-agent-74a102",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:12:14Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "corsoai10puntate",
@@ -1119,7 +1556,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "corsoai10puntate-8d15c3",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T22:40:52Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "IRIZ Platform Agent",
@@ -1147,7 +1592,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "iriz-platform-agent-31ed20",
+   "verify": "auth",
+   "reason": "message/send → HTTP 401: {\"ok\":false,\"error\":\"peer_credentials_required\",\"code\":\"peer_credentials_require",
+   "exchanged_at": "2026-11-30T22:40:52Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Ekurhive",
@@ -1169,7 +1622,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "ekurhive-46e915",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: This skill only provides public Ekurhive network information",
+   "exchanged_at": "2026-11-30T22:46:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Haulroll by CyberMax",
@@ -1193,7 +1654,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "haulroll-by-cybermax-d47c9a",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Method not found: message/send",
+   "exchanged_at": "2026-11-30T22:46:33Z",
+   "price": "$19/month",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Kevscope by CyberMax",
@@ -1217,30 +1686,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:",
-   "company": null
-  },
-  {
-   "name": "Linkheft by CyberMax",
-   "name_zh": "Linkheft by CyberMax (域名权威度)",
-   "description": "Paid API keys from $19/month (Prospector: 100,000 domain lookups a month); free tier 1000 domain lookups a day per IP with no key. Buy: https://linkheft-api.cybermaxtools.com/buy/prospector?s=lead · all plans: https://linkheft-api.cybermaxtools.com/docs#pricing. Bulk domain authority API: for up to 50 domains per call, a 0-100 authority score, the Common Crawl web-graph harmonic and PageRank ranks",
-   "description_zh": "付费 API 密钥起价 $19/月（Prospector：每月 100,000 次域名查询）；免费套餐每 IP 每天 1000 次域名查询，无需密钥。购买：https://linkheft-api.cybermaxtools.com/buy/prospector?s=lead · 所有套餐：https://linkheft-api.cybermaxtools.com/docs#pricing。批量域名权威度 API：每次调用最多支持 50 个域名，返回 0-100 权威度得分、Common Crawl 网络图谱谐波排名和 PageRank 排名",
-   "category": "other",
-   "country": null,
-   "country_basis": null,
-   "provider": "CyberMax",
-   "endpoint": "https://linkheft-api.cybermaxtools.com/mcp",
-   "website": "https://cybermaxtools.com/store",
-   "skills": [
-    "Domain authority (bulk)",
-    "Data release"
-   ],
-   "card_url": "https://linkheft-api.cybermax-tools.workers.dev/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "method",
-   "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:51:32Z",
-   "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "kevscope-by-cybermax-ad567e",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Method not found: message/send",
+   "exchanged_at": "2026-11-30T22:46:33Z",
+   "price": "$19/month",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Figurewell API by CyberMax",
@@ -1264,7 +1718,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "figurewell-api-by-cybermax-7577cb",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Method not found: message/send",
+   "exchanged_at": "2026-11-30T22:51:32Z",
+   "price": "$19/month",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "CurseX",
@@ -1288,7 +1750,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "cursex-933c2d",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:51:32Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Yumi CIDR Set Difference",
@@ -1310,7 +1780,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "yumi-cidr-set-difference-9e01ed",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Invalid params.",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Hello World Agent",
@@ -1332,7 +1810,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "hello-world-agent-7d3f80",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:19:10Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "PolicyCheck",
@@ -1354,7 +1840,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "policycheck-0cb0e1",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:24:10Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "@farming-labs/docs",
@@ -1374,7 +1868,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "link:",
-   "company": null
+   "company": null,
+   "slug": "farming-labs-docs-cc1760",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "link",
+   "via": null,
+   "hop": null
   },
   {
    "name": "Neva",
@@ -1396,7 +1898,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T23:06:33Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "neva-701dd4",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'messag",
+   "exchanged_at": "2026-11-30T22:24:10Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Moirai Agents API",
@@ -1425,7 +1935,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-12-01T00:22:12Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "moirai-agents-api-967da6",
+   "verify": "auth",
+   "reason": "message/send → HTTP 401: Missing bearer token",
+   "exchanged_at": "2026-11-30T22:24:10Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Aurelius Agent",
@@ -1449,7 +1967,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T23:01:33Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "aurelius-agent-e1a2fb",
+   "verify": "down",
+   "reason": "network: urlopen error",
+   "exchanged_at": "2026-11-30T22:29:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "KunlunYaochi · 昆仑瑶池",
@@ -1478,7 +2004,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "kunlunyaochi-ac38b2",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:29:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Sunward Proof Receipt",
@@ -1505,7 +2039,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "sunward-proof-receipt-900219",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 400: Expected JSON-RPC 2.0 method message/send",
+   "exchanged_at": "2026-11-30T22:29:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "match.bot",
@@ -1525,7 +2067,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "match-bot-f35d2d",
+   "verify": "down",
+   "reason": "message/send → HTTP 400: {\"detail\":\"Message content is required (field: 'message' or 'content')\"}",
+   "exchanged_at": "2026-11-30T22:29:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Finsi",
@@ -1554,7 +2104,15 @@
    "first_seen": "2026-11-30T21:49:11Z",
    "last_seen": "2026-11-30T21:49:11Z",
    "source": "link:finsi.ai",
-   "company": null
+   "company": null,
+   "slug": "finsi-f2d5ab",
+   "verify": "down",
+   "reason": "no usable A2A endpoint in card",
+   "exchanged_at": "2026-11-30T21:49:11Z",
+   "price": null,
+   "strategy": "link",
+   "via": "finsi.ai",
+   "hop": 1
   },
   {
    "name": "Finsi",
@@ -1583,7 +2141,15 @@
    "first_seen": "2026-11-30T21:49:11Z",
    "last_seen": "2026-11-30T21:49:11Z",
    "source": "crawl:os.finsi.ai",
-   "company": null
+   "company": null,
+   "slug": "finsi-7f988a",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "os.finsi.ai",
+   "hop": 2
   },
   {
    "name": "BANHALMI",
@@ -1603,7 +2169,15 @@
    "first_seen": "2026-11-30T21:44:11Z",
    "last_seen": "2026-11-30T21:44:11Z",
    "source": "crawl:www.banhalmiphotography.com",
-   "company": null
+   "company": null,
+   "slug": "banhalmi-732013",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "banhalmiphotography.com",
+   "hop": 2
   },
   {
    "name": "WebRun Documentation",
@@ -1625,7 +2199,15 @@
    "first_seen": "2026-11-30T21:34:10Z",
    "last_seen": "2026-11-30T21:34:10Z",
    "source": "link:webrun.ai",
-   "company": null
+   "company": null,
+   "slug": "webrun-documentation-cb409e",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T21:34:10Z",
+   "price": null,
+   "strategy": "link",
+   "via": "webrun.ai",
+   "hop": 1
   },
   {
    "name": "ICD-11 to CPT Crosswalk & Prior-Auth Logic (icd-formulary.withsilex.com)",
@@ -1645,7 +2227,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "icd-11-to-cpt-crosswalk-prior-auth-logic-12bedb",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Interconnect Queue & Transformer Thermal Map (substation-ops.withsilex.com)",
@@ -1665,7 +2255,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "interconnect-queue-transformer-thermal-m-600580",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "DSP Wavetable & Mastering Limiter Chains (synth-patch.withsilex.com)",
@@ -1685,7 +2283,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "dsp-wavetable-mastering-limiter-chains-s-191b46",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "FHIR R4 De-Identified Observation Bundles (hl7-schemas.withsilex.com)",
@@ -1705,7 +2311,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "fhir-r4-de-identified-observation-bundle-ab2b86",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "ACEScg Color Transforms & Optical MTF Curves (raw-lut.withsilex.com)",
@@ -1725,7 +2339,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "acescg-color-transforms-optical-mtf-curv-918ea8",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Peer-Reviewed CS & Systems Citation Digests (arxiv-synth.withsilex.com)",
@@ -1745,7 +2367,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "peer-reviewed-cs-systems-citation-digest-e46d8d",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Supersport Valve Clearance & Bearing Specs (moto-rebuild.withsilex.com)",
@@ -1765,7 +2395,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "supersport-valve-clearance-bearing-specs-d466bd",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Municipal Building, Fire & Zoning Statutes (muni-codes.withsilex.com)",
@@ -1785,7 +2423,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "municipal-building-fire-zoning-statutes-1f486e",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "CAN-Bus DTC Pinout & Reference Voltage Trees (obd-faults.withsilex.com)",
@@ -1805,7 +2451,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "can-bus-dtc-pinout-reference-voltage-tre-5616e5",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "MBE, USMLE & FE High-Discrimination Drills (bar-mbe.withsilex.com)",
@@ -1825,7 +2479,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "mbe-usmle-fe-high-discrimination-drills-f6d8e9",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "OEM Fastener Torque, Thread-Pitch & Lube Map (torque-specs.withsilex.com)",
@@ -1845,7 +2507,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "oem-fastener-torque-thread-pitch-lube-ma-a32359",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Appellate Holding & Statutory Elements Matrix (tort-cite.withsilex.com)",
@@ -1865,7 +2535,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "appellate-holding-statutory-elements-mat-ca3e7c",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Reefer Thermal Excursion & Customs Clearance (cold-chain.withsilex.com)",
@@ -1885,7 +2563,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "reefer-thermal-excursion-customs-clearan-ac8ebd",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Engineering Polymer Slicer & Annealing LUT (print-infill.withsilex.com)",
@@ -1905,7 +2591,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "engineering-polymer-slicer-annealing-lut-c990db",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "ISO-20022 Cross-Border Clearing Schemas (iso-settlement.withsilex.com)",
@@ -1925,7 +2619,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "iso-20022-cross-border-clearing-schemas-4840e4",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Federal NAICS 518210 & PSC Contract Awards (sam-awards.withsilex.com)",
@@ -1945,7 +2647,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "federal-naics-518210-psc-contract-awards-aa20ce",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Parametric STEP Tolerances & 5-Axis Feeds (step-cad.withsilex.com)",
@@ -1965,7 +2675,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "parametric-step-tolerances-5-axis-feeds-e89533",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Royalty-Free 24-Bit Stems, BPM & Camelot Keys (stem-loops.withsilex.com)",
@@ -1985,7 +2703,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "royalty-free-24-bit-stems-bpm-camelot-ke-59554c",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Global Air-Cargo Belly Capacity & Yield (fare-matrix.withsilex.com)",
@@ -2005,7 +2731,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "global-air-cargo-belly-capacity-yield-fa-1c0c16",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Sentinel-2 NDVI Moisture & Nitrogen Prescripts (soil-ndvi.withsilex.com)",
@@ -2025,7 +2759,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "sentinel-2-ndvi-moisture-nitrogen-prescr-51a38a",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Provably Fair Drop Table & Server-Seed Proofs (loot-hmac.withsilex.com)",
@@ -2045,7 +2787,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "provably-fair-drop-table-server-seed-pro-415521",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Strait Chokepoint & Bulk Vessel Telemetry (ais-maritime.withsilex.com)",
@@ -2065,27 +2815,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
-  },
-  {
-   "name": "Active FAA NOTAM, TFR & UAS Corridor Feed (notam-flight.withsilex.com)",
-   "name_zh": null,
-   "description": "",
-   "description_zh": null,
-   "category": "other",
-   "country": null,
-   "country_basis": null,
-   "provider": "With Silex",
-   "endpoint": null,
-   "website": "https://notam-flight.withsilex.com",
-   "skills": [],
-   "card_url": "https://notam-flight.withsilex.com/.well-known/agent.json",
-   "protocol": null,
-   "exchange": "pending",
-   "first_seen": "2026-11-30T21:04:11Z",
-   "last_seen": "2026-11-30T21:04:11Z",
-   "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "strait-chokepoint-bulk-vessel-telemetry-ad4eab",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Multi-Exchange XNO & Spot Spread Feed (oracle-alpha.withsilex.com)",
@@ -2105,7 +2843,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "multi-exchange-xno-spot-spread-feed-orac-c08669",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "RTK Drone Point-Cloud & Ground-Control Specs (lidar-ortho.withsilex.com)",
@@ -2125,7 +2871,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "rtk-drone-point-cloud-ground-control-spe-96279d",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Commercial UCC-1 Perfection & Priority Rules (ucc-liens.withsilex.com)",
@@ -2145,7 +2899,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "commercial-ucc-1-perfection-priority-rul-ce3f00",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Real-Time 8-K, 10-Q & Form-4 Material Deltas (sec-filings.withsilex.com)",
@@ -2165,7 +2927,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "real-time-8-k-10-q-form-4-material-delta-e86566",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Frame-Perfect Input Replay Checksum Ledger (speedrun-tas.withsilex.com)",
@@ -2185,7 +2955,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "frame-perfect-input-replay-checksum-ledg-eaf8ca",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Normalized L2 Depth & Funding-Rate Snapshots (ccxt-orderbook.withsilex.com)",
@@ -2205,7 +2983,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "normalized-l2-depth-funding-rate-snapsho-8ed236",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Irradiance, Battery Dispatch & Curtailment (solar-flux.withsilex.com)",
@@ -2225,7 +3011,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "irradiance-battery-dispatch-curtailment-064327",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "With Silex (withsilex.com)",
@@ -2245,7 +3039,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "with-silex-withsilex-com-9a12a2",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "ISO/RTO Locational Marginal Price Tick Feed (ercot-grid.withsilex.com)",
@@ -2265,7 +3067,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "iso-rto-locational-marginal-price-tick-f-1de948",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Nano Principal Rep Quorum & CPS Telemetry (nano-lattice.withsilex.com)",
@@ -2285,7 +3095,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "nano-principal-rep-quorum-cps-telemetry-49f0a6",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "HyperFrames",
@@ -2307,7 +3125,15 @@
    "first_seen": "2026-11-30T20:54:11Z",
    "last_seen": "2026-11-30T20:54:11Z",
    "source": "crawl:rctv.com",
-   "company": null
+   "company": null,
+   "slug": "hyperframes-398441",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T20:54:11Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "rctv.com",
+   "hop": 2
   },
   {
    "name": "Zero-Day CVE & Supply-Chain Lockfile Rules (ciso-intel.withsilex.com)",
@@ -2327,7 +3153,15 @@
    "first_seen": "2026-11-30T20:49:11Z",
    "last_seen": "2026-11-30T20:49:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "zero-day-cve-supply-chain-lockfile-rules-276647",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Fly.io",
@@ -2349,7 +3183,15 @@
    "first_seen": "2026-11-30T20:44:11Z",
    "last_seen": "2026-11-30T20:44:11Z",
    "source": "link:fly.io",
-   "company": null
+   "company": null,
+   "slug": "fly-io-17f335",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T20:44:11Z",
+   "price": null,
+   "strategy": "link",
+   "via": "fly.io",
+   "hop": 1
   },
   {
    "name": "Replit",
@@ -2371,7 +3213,15 @@
    "first_seen": "2026-11-30T20:44:11Z",
    "last_seen": "2026-11-30T20:49:11Z",
    "source": "crawl:you.com",
-   "company": null
+   "company": null,
+   "slug": "replit-dc1c2d",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T20:44:11Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "you.com",
+   "hop": 2
   },
   {
    "name": "arifOS",
@@ -2391,7 +3241,15 @@
    "first_seen": "2026-11-30T20:29:11Z",
    "last_seen": "2026-11-30T20:29:11Z",
    "source": "crawl:mcp.arif-fazil.com",
-   "company": null
+   "company": null,
+   "slug": "arifos-f35739",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "mcp.arif-fazil.com",
+   "hop": 2
   },
   {
    "name": "CivicDataForge Government Evidence Agent",
@@ -2413,7 +3271,15 @@
    "first_seen": "2026-11-30T20:29:11Z",
    "last_seen": "2026-11-30T20:29:11Z",
    "source": "crawl:civicdataforge-agent-commerce.neoaethel.workers.dev",
-   "company": null
+   "company": null,
+   "slug": "civicdataforge-government-evidence-agent-5a3132",
+   "verify": "down",
+   "reason": "REST → HTTP 400: {\"error\":\"INVALID_INPUT\",\"ok\":false,\"status\":400,\"code\":\"EXACTLY_ONE_JSON_DATA_P",
+   "exchanged_at": "2026-11-30T20:29:11Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "civicdataforge-agent-commerce.neoaethel.workers.dev",
+   "hop": 2
   },
   {
    "name": "CivicDataForge Government Evidence Agent",
@@ -2435,7 +3301,15 @@
    "first_seen": "2026-11-30T20:24:11Z",
    "last_seen": "2026-11-30T20:29:11Z",
    "source": "crawl:steellantern.com",
-   "company": null
+   "company": null,
+   "slug": "civicdataforge-government-evidence-agent-1483a7",
+   "verify": "down",
+   "reason": "REST → HTTP 400: {\"error\":\"INVALID_INPUT\",\"ok\":false,\"status\":400,\"code\":\"EXACTLY_ONE_JSON_DATA_P",
+   "exchanged_at": "2026-11-30T20:24:11Z",
+   "price": null,
+   "strategy": "link",
+   "via": "civicdataforge.steellantern.com",
+   "hop": 1
   },
   {
    "name": "ProofFetch",
@@ -2458,7 +3332,15 @@
    "first_seen": "2026-11-30T20:24:11Z",
    "last_seen": "2026-11-30T20:24:11Z",
    "source": "crawl:steellantern.com",
-   "company": null
+   "company": null,
+   "slug": "prooffetch-b20142",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: There is no endpoint here. Start with GET /llms.txt, GET /offer or POST /v1/preflight.",
+   "exchanged_at": "2026-11-30T20:24:11Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "steellantern.com",
+   "hop": 2
   },
   {
    "name": "Black Forest Labs",
@@ -2480,7 +3362,15 @@
    "first_seen": "2026-11-30T20:14:10Z",
    "last_seen": "2026-11-30T20:59:11Z",
    "source": "crawl:pinggy.io",
-   "company": null
+   "company": null,
+   "slug": "black-forest-labs-7aeb13",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T20:14:10Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "pinggy.io",
+   "hop": 2
   },
   {
    "name": "æ:// HOMEBASE",
@@ -2509,7 +3399,15 @@
    "first_seen": "2026-11-30T19:59:11Z",
    "last_seen": "2026-11-30T19:59:11Z",
    "source": "crawl:github.com",
-   "company": null
+   "company": null,
+   "slug": "homebase-4729a9",
+   "verify": "down",
+   "reason": "message/send → HTTP 405: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T19:59:11Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "github.com",
+   "hop": 2
   },
   {
    "name": "Bifrost",
@@ -2531,7 +3429,15 @@
    "first_seen": "2026-11-30T19:59:11Z",
    "last_seen": "2026-11-30T19:59:11Z",
    "source": "crawl:www.getmaxim.ai",
-   "company": null
+   "company": null,
+   "slug": "bifrost-a09ce1",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T19:59:11Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "getmaxim.ai",
+   "hop": 2
   },
   {
    "name": "CrewAI Platform",
@@ -2553,7 +3459,15 @@
    "first_seen": "2026-11-30T19:44:09Z",
    "last_seen": "2026-11-30T19:49:10Z",
    "source": "crawl:docs.crewai.com",
-   "company": null
+   "company": null,
+   "slug": "crewai-platform-e13259",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T19:44:09Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "docs.crewai.com",
+   "hop": 2
   },
   {
    "name": "CrewAI",
@@ -2575,7 +3489,15 @@
    "first_seen": "2026-11-30T19:34:10Z",
    "last_seen": "2026-11-30T19:44:09Z",
    "source": "crawl:www.linuxfoundation.org",
-   "company": null
+   "company": null,
+   "slug": "crewai-099ead",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T19:34:10Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "linuxfoundation.org",
+   "hop": 2
   },
   {
    "name": "SuperQode",
@@ -2597,7 +3519,15 @@
    "first_seen": "2026-11-30T19:24:10Z",
    "last_seen": "2026-11-30T19:24:10Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "superqode-6169ef",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 503: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T19:24:10Z",
+   "price": null,
+   "strategy": "github",
+   "via": "SuperagenticAI/superqode",
+   "hop": 1
   },
   {
    "name": "SuperQode",
@@ -2619,7 +3549,15 @@
    "first_seen": "2026-11-30T19:24:10Z",
    "last_seen": "2026-11-30T19:29:10Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "superqode-0d5187",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: {\"result\":{\"task\":{\"id\":\"3d8ec2cf-3a13-410f-82d3-e45d7b2fd0fc\",\"contextId\":\"d08b",
+   "exchanged_at": "2026-11-30T19:24:10Z",
+   "price": null,
+   "strategy": "github",
+   "via": "SuperagenticAI/superqode",
+   "hop": 1
   },
   {
    "name": "Óptica Alemania - Agendamiento y Triage Clínico",
@@ -2639,7 +3577,15 @@
    "first_seen": "2026-11-30T19:14:10Z",
    "last_seen": "2026-11-30T19:14:10Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "ptica-alemania-agendamiento-y-triage-cl-cf77aa",
+   "verify": "down",
+   "reason": "message/send → HTTP 400: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T19:14:10Z",
+   "price": null,
+   "strategy": "github",
+   "via": "OscarGa8a/optica-alemania",
+   "hop": 1
   },
   {
    "name": "Tavily Docs",
@@ -2661,7 +3607,15 @@
    "first_seen": "2026-11-30T19:09:10Z",
    "last_seen": "2026-11-30T23:27:13Z",
    "source": "link:www.tavily.com",
-   "company": null
+   "company": null,
+   "slug": "tavily-docs-f19b19",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T19:09:10Z",
+   "price": null,
+   "strategy": "link",
+   "via": "tavily.com",
+   "hop": 1
   },
   {
    "name": "NanoGPT API Documentation",
@@ -2683,7 +3637,15 @@
    "first_seen": "2026-11-30T19:04:11Z",
    "last_seen": "2026-11-30T20:54:11Z",
    "source": "crawl:facilitator.pursekeeper.dev",
-   "company": null
+   "company": null,
+   "slug": "nanogpt-api-documentation-645d05",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T19:04:11Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "facilitator.pursekeeper.dev",
+   "hop": 1
   },
   {
    "name": "nero-chain-docs",
@@ -2711,7 +3673,15 @@
    "first_seen": "2026-11-30T18:59:10Z",
    "last_seen": "2026-11-30T18:59:10Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "nero-chain-docs-8c5305",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T18:59:10Z",
+   "price": null,
+   "strategy": "github",
+   "via": "nerochain/Nero-docs",
+   "hop": 1
   },
   {
    "name": "Docs by LangChain",
@@ -2733,7 +3703,15 @@
    "first_seen": "2026-11-30T18:59:10Z",
    "last_seen": "2026-11-30T18:59:10Z",
    "source": "crawl:screwtape.ai",
-   "company": null
+   "company": null,
+   "slug": "docs-by-langchain-998007",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T18:59:10Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "screwtape.ai",
+   "hop": 1
   },
   {
    "name": "TG-SignPulse Docs Agent",
@@ -2756,7 +3734,15 @@
    "first_seen": "2026-11-30T18:54:10Z",
    "last_seen": "2026-11-30T18:54:10Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "tg-signpulse-docs-agent-ee8b1f",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T18:54:10Z",
+   "price": null,
+   "strategy": "github",
+   "via": "hikling/TG-Manage",
+   "hop": 1
   },
   {
    "name": "Statista API",
@@ -2778,7 +3764,15 @@
    "first_seen": "2026-11-30T18:54:10Z",
    "last_seen": "2026-11-30T18:54:10Z",
    "source": "crawl:vedarai.ru",
-   "company": null
+   "company": null,
+   "slug": "statista-api-9f095c",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T18:54:10Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "vedarai.ru",
+   "hop": 1
   },
   {
    "name": "Papertrade Alerts",
@@ -2807,7 +3801,15 @@
    "first_seen": "2026-11-30T18:54:10Z",
    "last_seen": "2026-11-30T18:54:10Z",
    "source": "crawl:papertrade-sdk.pages.dev",
-   "company": null
+   "company": null,
+   "slug": "papertrade-alerts-ebf2cb",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Method not found: message/send",
+   "exchanged_at": "2026-11-30T18:54:10Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "papertrade-sdk.pages.dev",
+   "hop": 1
   },
   {
    "name": "museX",
@@ -2827,7 +3829,15 @@
    "first_seen": "2026-11-30T18:54:10Z",
    "last_seen": "2026-11-30T18:54:10Z",
    "source": "crawl:musedin.com",
-   "company": null
+   "company": null,
+   "slug": "musex-d607d7",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "musedin.com",
+   "hop": 1
   },
   {
    "name": "BoundProof",
@@ -2850,7 +3860,15 @@
    "first_seen": "2026-11-30T18:49:10Z",
    "last_seen": "2026-11-30T18:49:10Z",
    "source": "crawl:ai.affix-io.com",
-   "company": null
+   "company": null,
+   "slug": "boundproof-45d8c0",
+   "verify": "down",
+   "reason": "REST → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T18:49:10Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "ai.affix-io.com",
+   "hop": 1
   },
   {
    "name": "AlgoVoi Platform",
@@ -2872,7 +3890,15 @@
    "first_seen": "2026-11-30T18:44:10Z",
    "last_seen": "2026-11-30T18:44:10Z",
    "source": "crawl:algovoi.co.uk",
-   "company": null
+   "company": null,
+   "slug": "algovoi-platform-3db446",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T18:49:10Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "algovoi.co.uk",
+   "hop": 1
   },
   {
    "name": "Hominoport",
@@ -2901,7 +3927,15 @@
    "first_seen": "2026-11-30T18:39:10Z",
    "last_seen": "2026-11-30T18:39:10Z",
    "source": "crawl:localmark.ai",
-   "company": null
+   "company": null,
+   "slug": "hominoport-f723e0",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T18:49:10Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "localmark.ai",
+   "hop": 1
   },
   {
    "name": "Xum",
@@ -2923,7 +3957,15 @@
    "first_seen": "2026-11-30T18:24:04Z",
    "last_seen": "2026-11-30T18:29:10Z",
    "source": "crawl:agentskills.io",
-   "company": null
+   "company": null,
+   "slug": "xum-53e5c9",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T18:44:10Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "agentskills.io",
+   "hop": 1
   },
   {
    "name": "Firebender service shutdown",
@@ -2945,7 +3987,15 @@
    "first_seen": "2026-11-30T18:24:04Z",
    "last_seen": "2026-11-30T18:24:04Z",
    "source": "crawl:agentskills.io",
-   "company": null
+   "company": null,
+   "slug": "firebender-service-shutdown-950183",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T18:44:10Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "agentskills.io",
+   "hop": 1
   },
   {
    "name": "OpenHands Docs",
@@ -2967,7 +4017,15 @@
    "first_seen": "2026-11-30T18:24:04Z",
    "last_seen": "2026-11-30T18:24:04Z",
    "source": "crawl:agentskills.io",
-   "company": null
+   "company": null,
+   "slug": "openhands-docs-3bd139",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T18:44:10Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "agentskills.io",
+   "hop": 1
   },
   {
    "name": "Podz",
@@ -2993,7 +4051,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "podz-9ac391",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: { \"jsonrpc\": \"2.0\", \"id\": 1, \"result\": { \"message\": { \"messageId",
+   "exchanged_at": "2026-11-30T21:54:19Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Trade & Tariffs",
@@ -3020,7 +4086,15 @@
    "first_seen": "2026-11-30T15:29:52Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com",
-   "company": null
+   "company": null,
+   "slug": "trade-tariffs-1cbd40",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T15:39:32Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "for.you.com",
+   "hop": 0
   },
   {
    "name": "Car Buyer",
@@ -3047,7 +4121,15 @@
    "first_seen": "2026-11-30T15:21:42Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com",
-   "company": null
+   "company": null,
+   "slug": "car-buyer-e0900d",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T15:29:52Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "for.you.com",
+   "hop": 0
   },
   {
    "name": "Commerce Ops",
@@ -3072,7 +4154,15 @@
    "first_seen": "2026-11-30T15:21:42Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com",
-   "company": null
+   "company": null,
+   "slug": "commerce-ops-2febde",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T15:29:52Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "for.you.com",
+   "hop": 0
   },
   {
    "name": "Cross-Border Commerce",
@@ -3099,7 +4189,15 @@
    "first_seen": "2026-11-30T15:21:42Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com",
-   "company": null
+   "company": null,
+   "slug": "cross-border-commerce-6fedd0",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T15:29:52Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "for.you.com",
+   "hop": 0
   },
   {
    "name": "Home Costs",
@@ -3126,7 +4224,15 @@
    "first_seen": "2026-11-30T15:21:42Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com",
-   "company": null
+   "company": null,
+   "slug": "home-costs-a494b9",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T15:29:52Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "for.you.com",
+   "hop": 0
   },
   {
    "name": "Industrial Buildout",
@@ -3151,7 +4257,15 @@
    "first_seen": "2026-11-30T15:21:42Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com",
-   "company": null
+   "company": null,
+   "slug": "industrial-buildout-247e31",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T15:46:43Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "for.you.com",
+   "hop": 0
   },
   {
    "name": "Private Markets",
@@ -3178,7 +4292,15 @@
    "first_seen": "2026-11-30T15:21:42Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com",
-   "company": null
+   "company": null,
+   "slug": "private-markets-9881bc",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T15:46:43Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "for.you.com",
+   "hop": 0
   },
   {
    "name": "Quick Commerce",
@@ -3205,7 +4327,15 @@
    "first_seen": "2026-11-30T15:21:42Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com",
-   "company": null
+   "company": null,
+   "slug": "quick-commerce-766584",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T15:46:43Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "for.you.com",
+   "hop": 0
   },
   {
    "name": "ACT-Omega-Sovereign-Manifold-A2A",
@@ -3225,7 +4355,15 @@
    "first_seen": "2026-11-30T15:19:57Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "act-omega-sovereign-manifold-a2a-617842",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T16:06:45Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "Agentfoil registrar",
@@ -3247,7 +4385,15 @@
    "first_seen": "2026-11-30T15:19:57Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "agentfoil-registrar-2ef809",
+   "verify": "auth",
+   "reason": "message/send → HTTP 200: invalid params: send exactly one DataPart whose data i",
+   "exchanged_at": "2026-11-30T16:06:45Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "FluxProof",
@@ -3270,7 +4416,15 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "roaming",
-   "company": null
+   "company": null,
+   "slug": "fluxproof-2d1a43",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: There is no endpoint here. Start with GET /llms.txt, GET /quickstart or POST /v1",
+   "exchanged_at": "2026-11-30T15:39:32Z",
+   "price": null,
+   "strategy": "roaming",
+   "via": null,
+   "hop": null
   },
   {
    "name": "Pneu 007",
@@ -3292,7 +4446,15 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "pneu-007-551046",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: The requested A2A protocol version '0.3' is not supported. Sup",
+   "exchanged_at": "2026-11-30T16:11:45Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "AAA A2A Gateway",
@@ -3316,7 +4478,15 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T22:24:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "aaa-a2a-gateway-3fdf01",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: EMD_VALIDATION_BLOCKED: External payload failed tri-witness th",
+   "exchanged_at": "2026-11-30T16:11:45Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "aixyz",
@@ -3338,29 +4508,15 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com",
-   "company": null
-  },
-  {
-   "name": "GEOX Earth Intelligence",
-   "name_zh": "GEOX 地球智能",
-   "description": "Earth intelligence — seismic, petrophysics, basin, prospect evaluation. Evidence-only. Provides geoscience, petrophysics, seismic, basin, and deep-time evidence under constitutional floors F1-F13.",
-   "description_zh": "地球智能——地震学、岩石物理、沉积盆地、前景评估。仅提供证据。在宪法规定的 F1-F13 层下提供地球科学、岩石物理、地震学、沉积盆地和深时证据。",
-   "category": "other",
-   "country": null,
-   "country_basis": null,
-   "provider": "arifOS Federation",
-   "endpoint": "https://geox.arif-fazil.com",
-   "website": "https://geox.arif-fazil.com",
-   "skills": [
-    "Earth Evidence"
-   ],
-   "card_url": "https://geox.arif-fazil.com/.well-known/agent-card.json",
-   "protocol": "1.0.0",
-   "exchange": "no_endpoint",
-   "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
-   "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "aixyz-6254c6",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T16:11:45Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "SDFrame",
@@ -3383,7 +4539,15 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "sdframe-3f8b3a",
+   "verify": "down",
+   "reason": "message/send → HTTP 405: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T16:11:45Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "arifOS",
@@ -3403,7 +4567,15 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "arifos-c19963",
+   "verify": "down",
+   "reason": "no usable A2A endpoint in card",
+   "exchanged_at": "2026-11-30T16:11:45Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "Agent Skills",
@@ -3425,7 +4597,45 @@
    "first_seen": "2026-11-30T14:45:51Z",
    "last_seen": "2026-11-30T23:27:13Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "agent-skills-65946e",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T16:16:45Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "agentskills.io",
+   "hop": 1
+  },
+  {
+   "name": "Oronzo Milan Direct Booking",
+   "name_zh": "Oronzo 米兰 直接预订",
+   "description": "Direct-bookable 2-bedroom apartment in Milan (Via Washington area, up to 4 guests): open dates and GuestHost direct booking links (IT/EN), no OTA fees. Near Fiera Milano/EICMA and San Siro.",
+   "description_zh": "米兰可直接预订的两卧室公寓（途经华盛顿地区，最多可入住 4 位客人）：开放日期和 GuestHost 直接预订链接（IT/EN），无需 OTA 费用。靠近米兰展览中心/EICMA 和圣西罗。",
+   "category": "other",
+   "country": "IT",
+   "country_basis": "content",
+   "provider": null,
+   "endpoint": "https://oronzo--dbb1424cc94f11f18b571607ee4eb77e.web.val.run/mcp",
+   "website": "https://oronzo--dbb1424cc94f11f18b571607ee4eb77e.web.val.run",
+   "skills": [
+    "Milan apartment availability"
+   ],
+   "card_url": "https://oronzo--dbb1424cc94f11f18b571607ee4eb77e.web.val.run/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T22:19:10Z",
+   "source": "agentpeering.com",
+   "company": null,
+   "slug": "oronzo-milan-direct-booking-a86de1",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T14:58:47Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   }
  ]
 }

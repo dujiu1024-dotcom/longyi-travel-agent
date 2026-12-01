@@ -4,7 +4,7 @@
   "zh": "企业服务",
   "en": "Business Services"
  },
- "count": 25,
+ "count": 29,
  "cards": [
   {
    "name": "HiveSentinel",
@@ -28,7 +28,15 @@
    "first_seen": "2026-11-30T23:42:13Z",
    "last_seen": "2026-11-30T23:42:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hivesentinel-d104f0",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:52:12Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "Cape Partners — Agent Exchange",
@@ -52,7 +60,15 @@
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:www.capepartners.fr",
-   "company": null
+   "company": null,
+   "slug": "cape-partners-agent-exchange-5441aa",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"task\": {\"id\": \"a2a-1796081879-a96dc25ec9",
+   "exchanged_at": "2026-11-30T23:37:13Z",
+   "price": null,
+   "strategy": "link",
+   "via": "www.capepartners.fr",
+   "hop": 1
   },
   {
    "name": "Midas Whale",
@@ -76,7 +92,15 @@
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:grouper-a2a-inbox.how1337itis.workers.dev",
-   "company": null
+   "company": null,
+   "slug": "midas-whale-728315",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T23:22:13Z",
+   "price": null,
+   "strategy": "link",
+   "via": "grouper-a2a-inbox.how1337itis.workers.dev",
+   "hop": 1
   },
   {
    "name": "Midas Whale Entity Card",
@@ -100,7 +124,15 @@
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:grouper-a2a-inbox.how1337itis.workers.dev",
-   "company": null
+   "company": null,
+   "slug": "midas-whale-entity-card-7ee662",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "link",
+   "via": "grouper-a2a-inbox.how1337itis.workers.dev",
+   "hop": 1
   },
   {
    "name": "9bot",
@@ -125,7 +157,15 @@
    "first_seen": "2026-11-30T22:19:10Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "link:",
-   "company": null
+   "company": null,
+   "slug": "9bot-910b3c",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:17:14Z",
+   "price": null,
+   "strategy": "link",
+   "via": null,
+   "hop": null
   },
   {
    "name": "VendorReady SBOM by RungLab",
@@ -148,7 +188,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "vendorready-sbom-by-runglab-1bcfed",
+   "verify": "down",
+   "reason": "REST → HTTP 405",
+   "exchanged_at": "2026-11-30T23:01:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Frontier Agent Marketing Company",
@@ -170,7 +218,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "frontier-agent-marketing-company-8a1e0c",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:06:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "ArgonautWorks Schedule Fit",
@@ -192,7 +248,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "argonautworks-schedule-fit-92e351",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:06:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "AGENTUM Business",
@@ -215,7 +279,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "agentum-business-36d2bd",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 402: Payment required",
+   "exchanged_at": "2026-11-30T22:40:52Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "AAA AI",
@@ -235,7 +307,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "aaa-ai-a06fd1",
+   "verify": "auth",
+   "reason": "message/send → HTTP 403: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T22:40:52Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Namewhere by CyberMax",
@@ -257,7 +337,46 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "namewhere-by-cybermax-de4a12",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Method not found: message/send",
+   "exchanged_at": "2026-11-30T22:46:33Z",
+   "price": "$19/month",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
+  },
+  {
+   "name": "Linkheft by CyberMax",
+   "name_zh": "Linkheft by CyberMax (域名权威度)",
+   "description": "Paid API keys from $19/month (Prospector: 100,000 domain lookups a month); free tier 1000 domain lookups a day per IP with no key. Buy: https://linkheft-api.cybermaxtools.com/buy/prospector?s=lead · all plans: https://linkheft-api.cybermaxtools.com/docs#pricing. Bulk domain authority API: for up to 50 domains per call, a 0-100 authority score, the Common Crawl web-graph harmonic and PageRank ranks",
+   "description_zh": "付费 API 密钥起价 $19/月（Prospector：每月 100,000 次域名查询）；免费套餐每 IP 每天 1000 次域名查询，无需密钥。购买：https://linkheft-api.cybermaxtools.com/buy/prospector?s=lead · 所有套餐：https://linkheft-api.cybermaxtools.com/docs#pricing。批量域名权威度 API：每次调用最多支持 50 个域名，返回 0-100 权威度得分、Common Crawl 网络图谱谐波排名和 PageRank 排名",
+   "category": "business",
+   "country": null,
+   "country_basis": null,
+   "provider": "CyberMax",
+   "endpoint": "https://linkheft-api.cybermaxtools.com/mcp",
+   "website": "https://cybermaxtools.com/store",
+   "skills": [
+    "Domain authority (bulk)",
+    "Data release"
+   ],
+   "card_url": "https://linkheft-api.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "method",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:51:32Z",
+   "source": "registry:",
+   "company": null,
+   "slug": "linkheft-by-cybermax-2defc1",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Method not found: message/send",
+   "exchanged_at": "2026-11-30T22:46:33Z",
+   "price": "$19/month",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Lockzone",
@@ -282,7 +401,46 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "lockzone-25f1c3",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Method not found: message/send",
+   "exchanged_at": "2026-11-30T22:46:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
+  },
+  {
+   "name": "Deed Atlas by CyberMax",
+   "name_zh": "CyberMax 地契地图",
+   "description": "Deed Atlas lists US government land, tax-sale and seller-posted property deals. The read API returns moderated seller listings, filterable by state, kind and deal type. Free, no key. Information only, not legal, tax or investment advice.",
+   "description_zh": "地契地图列出了美国政府土地、税收拍卖和卖家发布的房产交易。读取 API 返回审核后的卖家列表，可按州、类型和交易类型过滤。免费，无需密钥。仅供参考，不构成法律、税务或投资建议。",
+   "category": "business",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "CyberMax",
+   "endpoint": "https://deedatlas.cybermaxtools.com",
+   "website": "https://cybermaxtools.com",
+   "skills": [
+    "List property listings",
+    "Get one listing"
+   ],
+   "card_url": "https://deedatlas.cybermax-tools.workers.dev/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T22:01:18Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:",
+   "company": null,
+   "slug": "deed-atlas-by-cybermax-87f401",
+   "verify": "down",
+   "reason": "REST → HTTP 405",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Audited POSIX & PowerShell Automation Recipes (shell-fu.withsilex.com)",
@@ -302,7 +460,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "audited-posix-powershell-automation-reci-21bc48",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Good Health Geek Agent Connect",
@@ -331,7 +497,15 @@
    "first_seen": "2026-11-30T18:54:10Z",
    "last_seen": "2026-11-30T18:54:10Z",
    "source": "crawl:a2a-registry.org",
-   "company": null
+   "company": null,
+   "slug": "good-health-geek-agent-connect-b92958",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Invalid message",
+   "exchanged_at": "2026-11-30T18:54:10Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "a2a-registry.org",
+   "hop": 1
   },
   {
    "name": "KyaniteLabs Public Product Guide",
@@ -354,7 +528,15 @@
    "first_seen": "2026-11-30T18:39:10Z",
    "last_seen": "2026-11-30T18:39:10Z",
    "source": "crawl:kinocut.dev",
-   "company": null
+   "company": null,
+   "slug": "kyanitelabs-public-product-guide-e67e0a",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T18:49:10Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "kinocut.dev",
+   "hop": 1
   },
   {
    "name": "Jeroen Janssen · Housing strategy, resident experience and keynotes",
@@ -379,7 +561,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "jeroen-janssen-housing-strategy-resident-e94db9",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T21:54:19Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Novaeon Studio",
@@ -402,7 +592,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "novaeon-studio-1f5c8a",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"f1ee3579-c7d0-4731-aa8",
+   "exchanged_at": "2026-11-30T21:54:19Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "DataAutomation",
@@ -427,7 +625,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "dataautomation-a99a47",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T21:54:19Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Small Business Brief",
@@ -454,7 +660,15 @@
    "first_seen": "2026-11-30T15:29:52Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com",
-   "company": null
+   "company": null,
+   "slug": "small-business-brief-e8e552",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T15:39:32Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "for.you.com",
+   "hop": 0
   },
   {
    "name": "Company Profiler",
@@ -478,7 +692,15 @@
    "first_seen": "2026-11-30T15:21:42Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com",
-   "company": null
+   "company": null,
+   "slug": "company-profiler-81e077",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T15:29:52Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "for.you.com",
+   "hop": 0
   },
   {
    "name": "Founder Insight",
@@ -505,7 +727,15 @@
    "first_seen": "2026-11-30T15:21:42Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com",
-   "company": null
+   "company": null,
+   "slug": "founder-insight-08f856",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T15:29:52Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "for.you.com",
+   "hop": 0
   },
   {
    "name": "Pharma Business",
@@ -532,7 +762,15 @@
    "first_seen": "2026-11-30T15:21:42Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com",
-   "company": null
+   "company": null,
+   "slug": "pharma-business-785b88",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T15:46:43Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "for.you.com",
+   "hop": 0
   },
   {
    "name": "Software Economics",
@@ -557,7 +795,45 @@
    "first_seen": "2026-11-30T15:21:42Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com",
-   "company": null
+   "company": null,
+   "slug": "software-economics-f0e41f",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T16:06:45Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "for.you.com",
+   "hop": 0
+  },
+  {
+   "name": "GEOX Earth Intelligence",
+   "name_zh": "GEOX 地球智能",
+   "description": "Earth intelligence — seismic, petrophysics, basin, prospect evaluation. Evidence-only. Provides geoscience, petrophysics, seismic, basin, and deep-time evidence under constitutional floors F1-F13.",
+   "description_zh": "地球智能——地震学、岩石物理、沉积盆地、前景评估。仅提供证据。在宪法规定的 F1-F13 层下提供地球科学、岩石物理、地震学、沉积盆地和深时证据。",
+   "category": "business",
+   "country": null,
+   "country_basis": null,
+   "provider": "arifOS Federation",
+   "endpoint": "https://geox.arif-fazil.com",
+   "website": "https://geox.arif-fazil.com",
+   "skills": [
+    "Earth Evidence"
+   ],
+   "card_url": "https://geox.arif-fazil.com/.well-known/agent-card.json",
+   "protocol": "1.0.0",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T14:58:47Z",
+   "last_seen": "2026-11-30T16:33:15Z",
+   "source": "agentpeering.com",
+   "company": null,
+   "slug": "geox-earth-intelligence-1d794e",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 405",
+   "exchanged_at": "2026-11-30T16:11:45Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "Jurk Shenzhen Sourcing & Human Execution",
@@ -586,7 +862,51 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "jurk-shenzhen-sourcing-human-execution-75560b",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T16:16:45Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
+  },
+  {
+   "name": "Vanguard Agent",
+   "name_zh": "先锋代理",
+   "description": "Industrial commercial real estate advisor agent for Vanguard Northeast Realty Corp. (Toronto, Canada). Takes executive business problems and full assignments — lease renewal vs relocation, expansion, buy vs lease, site selection across Scarborough, Markham, Richmond Hill and the GTA, disposition, sale-leaseback — and returns a structured brief mapped to Vanguard's services, matching active listing",
+   "description_zh": "Vanguard Northeast Realty Corp.（加拿大多伦多）的工业商业房地产顾问代理。处理执行业务问题和完整任务——续租与搬迁、扩建、购买与租赁、士嘉堡、万锦、列治文山和大多伦多地区的选址、处置、售后回租——并返回与先锋集团服务相匹配的结构化简报，与活跃列表相匹配",
+   "category": "business",
+   "country": "CA",
+   "country_basis": "domain",
+   "provider": "Vanguard Northeast Realty Corp.",
+   "endpoint": "https://vanguardne.ca/agent/a2a",
+   "website": "https://vanguardne.ca",
+   "skills": [
+    "Describe Vanguard's services",
+    "Take an industrial real estate assignment",
+    "Check fit for Vanguard's services",
+    "Answer questions on active listings",
+    "Capture a space requirement",
+    "Request a showing",
+    "Request an introduction to the Broker of Record"
+   ],
+   "card_url": "https://vanguardne.ca/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T14:45:51Z",
+   "last_seen": "2026-11-30T23:27:13Z",
+   "source": "agentpeering.com",
+   "company": null,
+   "slug": "vanguard-agent-d4970e",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T16:21:44Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "vanguardne.ca",
+   "hop": 1
   },
   {
    "name": "Lin Says",
@@ -612,7 +932,15 @@
    "first_seen": "2026-11-30T14:43:34Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "roaming",
-   "company": null
+   "company": null,
+   "slug": "lin-says-86f778",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T15:39:32Z",
+   "price": null,
+   "strategy": "roaming",
+   "via": null,
+   "hop": null
   }
  ]
 }

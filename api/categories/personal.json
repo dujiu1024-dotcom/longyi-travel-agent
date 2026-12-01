@@ -4,7 +4,7 @@
   "zh": "个人主页",
   "en": "Personal & Portfolio"
  },
- "count": 4,
+ "count": 5,
  "cards": [
   {
    "name": "WEALTH",
@@ -33,7 +33,46 @@
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:aaa.arif-fazil.com",
-   "company": null
+   "company": null,
+   "slug": "wealth-e146ba",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 405",
+   "exchanged_at": "2026-11-30T23:17:14Z",
+   "price": null,
+   "strategy": "link",
+   "via": "aaa.arif-fazil.com",
+   "hop": 1
+  },
+  {
+   "name": "bumble:live",
+   "name_zh": "bumble:live（直播）",
+   "description": "Conversations worth watching: the live show from bumbleflies. Members manage rooms and permanent VDO.Ninja links here; show guests join via personal access links.",
+   "description_zh": "值得观看的对话：来自 bumbleflies 的直播节目。成员在此管理房间和永久 VDO.Ninja 链接；节目嘉宾通过个人访问链接加入。",
+   "category": "personal",
+   "country": "DE",
+   "country_basis": "domain",
+   "provider": "bumbleflies",
+   "endpoint": "https://live.bumbleflies.de",
+   "website": "https://live.bumbleflies.de",
+   "skills": [
+    "Room Information",
+    "Guest Access"
+   ],
+   "card_url": "https://live.bumbleflies.de/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T19:44:09Z",
+   "last_seen": "2026-11-30T19:44:09Z",
+   "source": "github:",
+   "company": null,
+   "slug": "bumble-live-27574f",
+   "verify": "down",
+   "reason": "REST → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T19:44:09Z",
+   "price": null,
+   "strategy": "github",
+   "via": "bumbleflies/live",
+   "hop": 1
   },
   {
    "name": "snowcake47-portfolio",
@@ -56,7 +95,15 @@
    "first_seen": "2026-11-30T18:54:10Z",
    "last_seen": "2026-11-30T18:54:10Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "snowcake47-portfolio-5ffb22",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T18:54:10Z",
+   "price": null,
+   "strategy": "github",
+   "via": "Jannchie/cake47.art",
+   "hop": 1
   },
   {
    "name": "NhanAZ Archive Guide",
@@ -78,7 +125,15 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "nhanaz-archive-guide-e0b7a8",
+   "verify": "down",
+   "reason": "message/send → HTTP 308: {\"redirect\": \"/a2a/\", \"status\": \"308\"}",
+   "exchanged_at": "2026-11-30T16:11:45Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "Jared Burrows' talks",
@@ -101,7 +156,15 @@
    "first_seen": "2026-11-30T14:43:34Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "jared-burrows-talks-fe76c7",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T16:26:45Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   }
  ]
 }

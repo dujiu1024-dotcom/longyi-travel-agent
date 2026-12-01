@@ -4,7 +4,7 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 317,
+ "count": 321,
  "cards": [
   {
    "name": "DevX Agent Hub",
@@ -33,7 +33,15 @@
    "first_seen": "2026-12-01T00:17:13Z",
    "last_seen": "2026-12-01T00:22:12Z",
    "source": "subdomain:",
-   "company": null
+   "company": null,
+   "slug": "devx-agent-hub-b6ab05",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Method not found",
+   "exchanged_at": "2026-12-01T00:17:13Z",
+   "price": "x402",
+   "strategy": "subdomain",
+   "via": "agentgas.madebydevx.com",
+   "hop": 1
   },
   {
    "name": "Glyphcall",
@@ -62,7 +70,15 @@
    "first_seen": "2026-12-01T00:07:13Z",
    "last_seen": "2026-12-01T00:12:13Z",
    "source": "subdomain:",
-   "company": null
+   "company": null,
+   "slug": "glyphcall-6d2c82",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-12-01T00:07:13Z",
+   "price": "$0.001",
+   "strategy": "subdomain",
+   "via": "glyphcall.com",
+   "hop": 1
   },
   {
    "name": "hive-prediction-market-router",
@@ -86,7 +102,15 @@
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hive-prediction-market-router-9eb556",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: {\"status\":\"error\",\"error\":\"NOT_FOUND\",\"detail\":\"Route POST / not found\",\"docs\":\"",
+   "exchanged_at": "2026-11-30T23:52:12Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "Hive Merchant Onboard",
@@ -106,7 +130,15 @@
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hive-merchant-onboard-ece9af",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "hive-x402-index",
@@ -126,7 +158,15 @@
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hive-x402-index-c88bdf",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "hive-mcp-identity",
@@ -151,7 +191,15 @@
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hive-mcp-identity-267e41",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:52:12Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "HiveTrade MCP",
@@ -180,7 +228,15 @@
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:52:12Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hivetrade-mcp-db67e0",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:52:12Z",
+   "price": "$0",
+   "strategy": "link",
+   "via": "hive-mcp-trade.onrender.com",
+   "hop": 1
   },
   {
    "name": "hive-mcp-trade",
@@ -200,7 +256,15 @@
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:52:12Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hive-mcp-trade-5fd9d6",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": "x402",
+   "strategy": "link",
+   "via": "hive-mcp-trade.onrender.com",
+   "hop": 1
   },
   {
    "name": "Hive x402 Conformance",
@@ -220,7 +284,15 @@
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hive-x402-conformance-4800ec",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:52:12Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "hive-mcp-compute",
@@ -240,7 +312,15 @@
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hive-mcp-compute-e732f8",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: {\"status\":\"error\",\"error\":\"NOT_FOUND\",\"detail\":\"Route POST / not found\",\"availab",
+   "exchanged_at": "2026-11-30T23:52:12Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "Hive Attest Agentic Volume",
@@ -260,7 +340,15 @@
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hive-attest-agentic-volume-e45dc6",
+   "verify": "down",
+   "reason": "message/send → HTTP 307",
+   "exchanged_at": "2026-11-30T23:52:12Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "hive-mcp-zk-attestation",
@@ -280,7 +368,15 @@
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hive-mcp-zk-attestation-a79fa1",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:52:12Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "hive-mcp-morph",
@@ -300,7 +396,15 @@
    "first_seen": "2026-11-30T23:47:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hive-mcp-morph-e7576b",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:52:12Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "HOL Commerce Agent",
@@ -324,7 +428,15 @@
    "first_seen": "2026-11-30T23:42:13Z",
    "last_seen": "2026-11-30T23:42:13Z",
    "source": "crawl:agentic.ai",
-   "company": null
+   "company": null,
+   "slug": "hol-commerce-agent-19a672",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 405: Method Not Allowed",
+   "exchanged_at": "2026-11-30T23:47:13Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "agentic.ai",
+   "hop": 2
   },
   {
    "name": "hive-mcp-evaluator",
@@ -349,7 +461,15 @@
    "first_seen": "2026-11-30T23:42:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hive-mcp-evaluator-24e96b",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "link",
+   "via": "hive-mcp-evaluator.onrender.com",
+   "hop": 1
   },
   {
    "name": "hive-mcp-vault",
@@ -369,7 +489,15 @@
    "first_seen": "2026-11-30T23:42:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hive-mcp-vault-0931c1",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": "x402",
+   "strategy": "link",
+   "via": "hive-mcp-vault.onrender.com",
+   "hop": 1
   },
   {
    "name": "hive-subscription",
@@ -389,7 +517,15 @@
    "first_seen": "2026-11-30T23:42:13Z",
    "last_seen": "2026-11-30T23:42:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hive-subscription-40de2f",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "hive-mcp-depin",
@@ -413,7 +549,15 @@
    "first_seen": "2026-11-30T23:42:13Z",
    "last_seen": "2026-11-30T23:47:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hive-mcp-depin-f7f86f",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": "x402",
+   "strategy": "link",
+   "via": "hive-mcp-depin.onrender.com",
+   "hop": 1
   },
   {
    "name": "hive-mcp-oracle",
@@ -433,7 +577,15 @@
    "first_seen": "2026-11-30T23:42:13Z",
    "last_seen": "2026-11-30T23:42:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hive-mcp-oracle-7359d9",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:47:13Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "hive-checkout",
@@ -453,7 +605,15 @@
    "first_seen": "2026-11-30T23:42:13Z",
    "last_seen": "2026-11-30T23:42:13Z",
    "source": "crawl:milkyway-terminal.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "hive-checkout-9f5f4c",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "milkyway-terminal.onrender.com",
+   "hop": 2
   },
   {
    "name": "Meow",
@@ -473,7 +633,15 @@
    "first_seen": "2026-11-30T23:37:13Z",
    "last_seen": "2026-11-30T23:42:13Z",
    "source": "crawl:agentic.ai",
-   "company": null
+   "company": null,
+   "slug": "meow-744c75",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T23:47:13Z",
+   "price": null,
+   "strategy": "link",
+   "via": "meow.com",
+   "hop": 1
   },
   {
    "name": "Agent Harbor — Pay-Per-Call Agent Services",
@@ -496,7 +664,15 @@
    "first_seen": "2026-11-30T23:22:13Z",
    "last_seen": "2026-11-30T23:22:13Z",
    "source": "link:commerce.agentharbor.agency",
-   "company": null
+   "company": null,
+   "slug": "agent-harbor-pay-per-call-agent-services-57b194",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:42:13Z",
+   "price": "$0.01",
+   "strategy": "link",
+   "via": "commerce.agentharbor.agency",
+   "hop": 1
   },
   {
    "name": "Agent Harbor",
@@ -520,7 +696,15 @@
    "first_seen": "2026-11-30T23:22:13Z",
    "last_seen": "2026-11-30T23:22:13Z",
    "source": "link:commerce.agentharbor.agency",
-   "company": null
+   "company": null,
+   "slug": "agent-harbor-9c916c",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": "x402",
+   "strategy": "link",
+   "via": "commerce.agentharbor.agency",
+   "hop": 1
   },
   {
    "name": "Ni Biashara Services",
@@ -542,7 +726,15 @@
    "first_seen": "2026-11-30T23:22:13Z",
    "last_seen": "2026-11-30T23:22:13Z",
    "source": "link:agents.nibiashara.biz",
-   "company": null
+   "company": null,
+   "slug": "ni-biashara-services-aa3604",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Method not found",
+   "exchanged_at": "2026-11-30T23:42:13Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "agents.nibiashara.biz",
+   "hop": 1
   },
   {
    "name": "Ni Biashara Shelves",
@@ -571,7 +763,15 @@
    "first_seen": "2026-11-30T23:22:13Z",
    "last_seen": "2026-11-30T23:22:13Z",
    "source": "link:agents.nibiashara.biz",
-   "company": null
+   "company": null,
+   "slug": "ni-biashara-shelves-f3ce63",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"id\":\"d135d6e9-f916-4029-b0fc-ec37770aa536\",\"c",
+   "exchanged_at": "2026-11-30T23:42:13Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "agents.nibiashara.biz",
+   "hop": 1
   },
   {
    "name": "DDG Agent Services",
@@ -595,7 +795,15 @@
    "first_seen": "2026-11-30T23:22:13Z",
    "last_seen": "2026-11-30T23:22:13Z",
    "source": "link:agents.daedalusdevelopmentgroup.com",
-   "company": null
+   "company": null,
+   "slug": "ddg-agent-services-152228",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Method not found",
+   "exchanged_at": "2026-11-30T23:47:13Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "agents.daedalusdevelopmentgroup.com",
+   "hop": 1
   },
   {
    "name": "ScriptMasterLabs mcp-x402 Data Node",
@@ -624,7 +832,15 @@
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:scriptmasterlabs.com",
-   "company": null
+   "company": null,
+   "slug": "scriptmasterlabs-mcp-x402-data-node-03f0b4",
+   "verify": "down",
+   "reason": "REST → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:37:13Z",
+   "price": "$0.001",
+   "strategy": "link",
+   "via": "scriptmasterlabs.com",
+   "hop": 1
   },
   {
    "name": "Muse",
@@ -650,7 +866,15 @@
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:stratly.us",
-   "company": null
+   "company": null,
+   "slug": "muse-be5a64",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:42:13Z",
+   "price": "$0.01",
+   "strategy": "link",
+   "via": "stratly.us",
+   "hop": 1
   },
   {
    "name": "Iikra Scout",
@@ -672,7 +896,15 @@
    "first_seen": "2026-11-30T23:17:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:scout.77-105-135-212.sslip.io",
-   "company": null
+   "company": null,
+   "slug": "iikra-scout-082ff5",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:42:13Z",
+   "price": null,
+   "strategy": "link",
+   "via": "scout.77-105-135-212.sslip.io",
+   "hop": 1
   },
   {
    "name": "HumanMirror Discovery Agent",
@@ -701,7 +933,15 @@
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:humanmirror.fr",
-   "company": null
+   "company": null,
+   "slug": "humanmirror-discovery-agent-572146",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"hm_a2a_7d668c95-b9c4-4",
+   "exchanged_at": "2026-11-30T23:32:13Z",
+   "price": "0.001 USDC",
+   "strategy": "link",
+   "via": "humanmirror.fr",
+   "hop": 1
   },
   {
    "name": "SingIt",
@@ -727,7 +967,15 @@
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "singit-1b575f",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: Cannot POST /",
+   "exchanged_at": "2026-11-30T23:32:13Z",
+   "price": "x402",
+   "strategy": "github",
+   "via": "SingItAi/SingItAI",
+   "hop": 1
   },
   {
    "name": "X402 AI 自助门店",
@@ -755,7 +1003,15 @@
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:www.easyfence.cn",
-   "company": null
+   "company": null,
+   "slug": "x402-ai-966c70",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:37:13Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "www.easyfence.cn",
+   "hop": 1
   },
   {
    "name": "Arc Docs",
@@ -777,7 +1033,15 @@
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:apexfaucet.xyz",
-   "company": null
+   "company": null,
+   "slug": "arc-docs-ea8cac",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T23:37:13Z",
+   "price": null,
+   "strategy": "link",
+   "via": "apexfaucet.xyz",
+   "hop": 1
   },
   {
    "name": "SCRIPTMASTERLABS — SqueezeOS",
@@ -797,7 +1061,15 @@
    "first_seen": "2026-11-30T23:12:14Z",
    "last_seen": "2026-11-30T23:17:14Z",
    "source": "link:www.scriptmasterlabs.com",
-   "company": null
+   "company": null,
+   "slug": "scriptmasterlabs-squeezeos-3073fa",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:37:13Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "www.scriptmasterlabs.com",
+   "hop": 1
   },
   {
    "name": "Agenstry",
@@ -826,7 +1098,15 @@
    "first_seen": "2026-11-30T23:06:33Z",
    "last_seen": "2026-11-30T23:06:33Z",
    "source": "link:lokal.fly.dev",
-   "company": null
+   "company": null,
+   "slug": "agenstry-1466e9",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"b73c9750-187e-4d3c-a08",
+   "exchanged_at": "2026-11-30T23:27:13Z",
+   "price": null,
+   "strategy": "link",
+   "via": "lokal.fly.dev",
+   "hop": 1
   },
   {
    "name": "Ultravioleta DAO x402 Facilitator",
@@ -851,7 +1131,15 @@
    "first_seen": "2026-11-30T23:06:33Z",
    "last_seen": "2026-11-30T23:06:33Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "ultravioleta-dao-x402-facilitator-838ff8",
+   "verify": "down",
+   "reason": "REST → HTTP 404: {\"error\":\"No route serves this path\",\"code\":\"not_found\",\"hint\":\"Read https://fac",
+   "exchanged_at": "2026-11-30T23:27:13Z",
+   "price": "x402",
+   "strategy": "github",
+   "via": "liujuanjuan1984/execution-market",
+   "hop": 1
   },
   {
    "name": "Delx Commerce",
@@ -875,7 +1163,15 @@
    "first_seen": "2026-11-30T23:06:33Z",
    "last_seen": "2026-11-30T23:06:33Z",
    "source": "link:api.delx.ai",
-   "company": null
+   "company": null,
+   "slug": "delx-commerce-7f0b4f",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T23:27:13Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "api.delx.ai",
+   "hop": 1
   },
   {
    "name": "Coin Railz Multi-Chain Payment Infrastructure",
@@ -904,7 +1200,15 @@
    "first_seen": "2026-11-30T23:06:33Z",
    "last_seen": "2026-11-30T23:06:33Z",
    "source": "link:coinrailz.com",
-   "company": null
+   "company": null,
+   "slug": "coin-railz-multi-chain-payment-infrastru-4be138",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": "$0.25/call",
+   "strategy": "link",
+   "via": "coinrailz.com",
+   "hop": 1
   },
   {
    "name": "LVL LTD Skill Market Agent",
@@ -933,7 +1237,15 @@
    "first_seen": "2026-11-30T23:01:33Z",
    "last_seen": "2026-11-30T23:01:33Z",
    "source": "link:8802afac.lvlltd-skill-marketplace.pages.dev",
-   "company": null
+   "company": null,
+   "slug": "lvl-ltd-skill-market-agent-79bf69",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": "x402",
+   "strategy": "link",
+   "via": "8802afac.lvlltd-skill-marketplace.pages.dev",
+   "hop": 1
   },
   {
    "name": "NOMOS Cross-Border Broker",
@@ -961,7 +1273,15 @@
    "first_seen": "2026-11-30T23:01:33Z",
    "last_seen": "2026-11-30T23:12:14Z",
    "source": "link:feedoracle.io",
-   "company": null
+   "company": null,
+   "slug": "nomos-cross-border-broker-ee2fe4",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": "x402",
+   "strategy": "link",
+   "via": "feedoracle.io",
+   "hop": 1
   },
   {
    "name": "DeroPay Documentation",
@@ -986,7 +1306,15 @@
    "first_seen": "2026-11-30T22:46:33Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "deropay-documentation-1397d8",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T23:22:13Z",
+   "price": "x402",
+   "strategy": "github",
+   "via": "DHEBP/dero-docs",
+   "hop": 1
   },
   {
    "name": "x402",
@@ -1008,7 +1336,15 @@
    "first_seen": "2026-11-30T22:40:52Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "link:signature-theme.com",
-   "company": null
+   "company": null,
+   "slug": "x402-fbb7b8",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T23:22:13Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "signature-theme.com",
+   "hop": 1
   },
   {
    "name": "刘旺存数字资产",
@@ -1036,7 +1372,15 @@
    "first_seen": "2026-11-30T22:40:52Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "link:api.liuwangcun.com",
-   "company": null
+   "company": null,
+   "slug": "agent-ff1d1c",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 404: 未知资源",
+   "exchanged_at": "2026-11-30T23:22:13Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "api.liuwangcun.com",
+   "hop": 1
   },
   {
    "name": "ASO Studio",
@@ -1061,7 +1405,15 @@
    "first_seen": "2026-11-30T22:40:52Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "link:aso-studio-edge.asostudio.workers.dev",
-   "company": null
+   "company": null,
+   "slug": "aso-studio-36e4af",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Method not found: message/send",
+   "exchanged_at": "2026-11-30T23:22:13Z",
+   "price": "$19",
+   "strategy": "link",
+   "via": "aso-studio-edge.asostudio.workers.dev",
+   "hop": 1
   },
   {
    "name": "CivicPulse 402 Municipal Compliance Gateway",
@@ -1084,7 +1436,15 @@
    "first_seen": "2026-11-30T22:35:40Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "civicpulse-402-municipal-compliance-gate-2eb6c1",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T23:22:13Z",
+   "price": "$0.01",
+   "strategy": "github",
+   "via": "kwizzlesurp10-ctrl/civicpulse-402",
+   "hop": 1
   },
   {
    "name": "2s",
@@ -1104,7 +1464,15 @@
    "first_seen": "2026-11-30T22:35:40Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "link:2s.io",
-   "company": null
+   "company": null,
+   "slug": "2s-ce3696",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:22:13Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "2s.io",
+   "hop": 1
   },
   {
    "name": "Agentmap Concierge",
@@ -1128,7 +1496,15 @@
    "first_seen": "2026-11-30T22:35:40Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "link:store.agentexchange.work",
-   "company": null
+   "company": null,
+   "slug": "agentmap-concierge-f1bc9e",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:22:13Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "store.agentexchange.work",
+   "hop": 1
   },
   {
    "name": "Agent Exchange x402 census and directory",
@@ -1157,7 +1533,15 @@
    "first_seen": "2026-11-30T22:35:40Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "link:store.agentexchange.work",
-   "company": null
+   "company": null,
+   "slug": "agent-exchange-x402-census-and-directory-0a17e7",
+   "verify": "down",
+   "reason": "message/send → HTTP 405: POST is accepted only on /route, /featured, /bundle, /listi",
+   "exchanged_at": "2026-11-30T23:22:13Z",
+   "price": "$1.00",
+   "strategy": "link",
+   "via": "store.agentexchange.work",
+   "hop": 1
   },
   {
    "name": "Kronos by ForgeMesh",
@@ -1186,7 +1570,15 @@
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:forgemesh.io",
-   "company": null
+   "company": null,
+   "slug": "kronos-by-forgemesh-31c086",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:17:14Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "forgemesh.io",
+   "hop": 1
   },
   {
    "name": "ForgeMesh Anomaly Tracker",
@@ -1215,7 +1607,15 @@
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:forgemesh.io",
-   "company": null
+   "company": null,
+   "slug": "forgemesh-anomaly-tracker-814171",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:17:14Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "forgemesh.io",
+   "hop": 1
   },
   {
    "name": "x402 Notary",
@@ -1238,7 +1638,15 @@
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:forgemesh.io",
-   "company": null
+   "company": null,
+   "slug": "x402-notary-4f1475",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:17:14Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "forgemesh.io",
+   "hop": 1
   },
   {
    "name": "ForgeMesh Utility Grid",
@@ -1267,7 +1675,15 @@
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:forgemesh.io",
-   "company": null
+   "company": null,
+   "slug": "forgemesh-utility-grid-a4e4f3",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:17:14Z",
+   "price": "$0.005",
+   "strategy": "link",
+   "via": "forgemesh.io",
+   "hop": 1
   },
   {
    "name": "ForgeMesh Voice",
@@ -1296,7 +1712,15 @@
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:forgemesh.io",
-   "company": null
+   "company": null,
+   "slug": "forgemesh-voice-87e3b7",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:17:14Z",
+   "price": null,
+   "strategy": "link",
+   "via": "forgemesh.io",
+   "hop": 1
   },
   {
    "name": "Agent Weather",
@@ -1325,7 +1749,15 @@
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:api.lumitrades.io",
-   "company": null
+   "company": null,
+   "slug": "agent-weather-8419af",
+   "verify": "down",
+   "reason": "message/send → HTTP 402: {\"x402Version\":2,\"error\":\"payment_required\",\"resource\":{\"url\":\"https://api.agent",
+   "exchanged_at": "2026-11-30T23:17:14Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "api.lumitrades.io",
+   "hop": 1
   },
   {
    "name": "x402 Endpoint Tester · Rooms by Aurmada",
@@ -1348,7 +1780,15 @@
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:rooms.aurmada.com",
-   "company": null
+   "company": null,
+   "slug": "x402-endpoint-tester-rooms-by-aurmada-b7d31f",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:17:14Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "rooms.aurmada.com",
+   "hop": 1
   },
   {
    "name": "Web Page Reader · Rooms by Aurmada",
@@ -1372,7 +1812,15 @@
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:rooms.aurmada.com",
-   "company": null
+   "company": null,
+   "slug": "web-page-reader-rooms-by-aurmada-6363fc",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 402: Payment required: 1 free call/day, then $0.02 per call. You've",
+   "exchanged_at": "2026-11-30T23:17:14Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "rooms.aurmada.com",
+   "hop": 1
   },
   {
    "name": "On-chain Lookup · Rooms by Aurmada",
@@ -1396,7 +1844,15 @@
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:rooms.aurmada.com",
-   "company": null
+   "company": null,
+   "slug": "on-chain-lookup-rooms-by-aurmada-caaecc",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 402: Payment required: 1 free call/day, then $0.02 per call. You've",
+   "exchanged_at": "2026-11-30T23:22:13Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "rooms.aurmada.com",
+   "hop": 1
   },
   {
    "name": "Agent Zero",
@@ -1425,7 +1881,15 @@
    "first_seen": "2026-11-30T22:29:33Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:onchainagentintel.io",
-   "company": null
+   "company": null,
+   "slug": "agent-zero-e77e4b",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T23:22:13Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "onchainagentintel.io",
+   "hop": 1
   },
   {
    "name": "ForgeMesh Labs",
@@ -1454,7 +1918,15 @@
    "first_seen": "2026-11-30T22:24:10Z",
    "last_seen": "2026-11-30T22:24:10Z",
    "source": "link:imagegen.coinopai.com",
-   "company": null
+   "company": null,
+   "slug": "forgemesh-labs-29f59d",
+   "verify": "down",
+   "reason": "message/send → HTTP 405: Method Not Allowed",
+   "exchanged_at": "2026-11-30T23:17:14Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "imagegen.coinopai.com",
+   "hop": 1
   },
   {
    "name": "Lordevo Agent Directory",
@@ -1483,7 +1955,15 @@
    "first_seen": "2026-11-30T22:24:10Z",
    "last_seen": "2026-11-30T22:24:10Z",
    "source": "link:shop.lordevo.com",
-   "company": null
+   "company": null,
+   "slug": "lordevo-agent-directory-891e77",
+   "verify": "down",
+   "reason": "REST → HTTP 405: {\"error\":\"method_not_allowed\"}",
+   "exchanged_at": "2026-11-30T23:17:14Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "shop.lordevo.com",
+   "hop": 1
   },
   {
    "name": "OCTA / VALLEC x402 Data API",
@@ -1503,7 +1983,15 @@
    "first_seen": "2026-11-30T22:19:10Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "link:",
-   "company": null
+   "company": null,
+   "slug": "octa-vallec-x402-data-api-e621ac",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T23:12:14Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": null,
+   "hop": null
   },
   {
    "name": "SmithTalks",
@@ -1528,7 +2016,15 @@
    "first_seen": "2026-11-30T22:13:45Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "link:",
-   "company": null
+   "company": null,
+   "slug": "smithtalks-e33126",
+   "verify": "down",
+   "reason": "REST → HTTP 405",
+   "exchanged_at": "2026-11-30T23:12:14Z",
+   "price": null,
+   "strategy": "link",
+   "via": "smithtalks.pages.dev",
+   "hop": 1
   },
   {
    "name": "Neutrino Agent Data & Strategy-Check API",
@@ -1555,7 +2051,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "neutrino-agent-data-strategy-check-api-2fd01a",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: {\"error\":\"not found\",\"see\":\"https://neutrino-x402-api.stratcheck-ai.workers.dev/",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "SearchData API — Real-Time Google Search SERP, Trends, News & Autocomplete",
@@ -1580,7 +2084,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "searchdata-api-real-time-google-search-s-9d3a6c",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": "$0.30",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "ShortVid API — TikTok, Instagram Reels & Ad Intelligence Data",
@@ -1605,7 +2117,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "shortvid-api-tiktok-instagram-reels-ad-i-43ba5d",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": "$1.05",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "cheapxapi — X (Twitter) Data API",
@@ -1630,7 +2150,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "cheapxapi-x-twitter-data-api-379319",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": "$0.0006 per call",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "PlacesData API — Google Maps Local Business Leads, Reviews & Contact Enrichment",
@@ -1655,7 +2183,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "placesdata-api-google-maps-local-busines-5b8e9c",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": "$0.30",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "ShopData API — Global Retail, Social Commerce & 1688 Wholesale Intelligence",
@@ -1680,7 +2216,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "shopdata-api-global-retail-social-commer-2c2e20",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": "$0.30",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "ReviewsData API — Cross-Platform Customer Reviews, Star Ratings & Sentiment Intelligence",
@@ -1705,7 +2249,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "reviewsdata-api-cross-platform-customer-8617cd",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": "$0.30",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "PinData API — Pinterest Visual Pins, Color Palettes & Boutique Stays Data Agent",
@@ -1730,7 +2282,48 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "pindata-api-pinterest-visual-pins-color-c2bd71",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": "$0.30",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
+  },
+  {
+   "name": "RealtyData API — US & Canada Real Estate MLS, Valuation, Rent & Agent Data",
+   "name_zh": "RealtyData API — 美国与加拿大房地产 MLS、估值、租金与经纪人数据",
+   "description": "Real-time US & Canada MLS for-sale and rental listings, multi-AVM property valuations, 37-photo comps, Redfin parcels, rent & gross cap-rate underwriting, and verified Realtor directories. Includes 3,000 Free Credits ($0.30) on sign-up (no card required), PAYG from $0.20/1K ($0.08/1K volume), or zero-signup Base Mainnet (eip155:8453) USDC x402 pay-per-call at $0.002/call ($0.00 settled on empty re",
+   "description_zh": "实时获取美国与加拿大 MLS 在售和租赁房源、多 AVM 物业估值、37 张对比照片、Redfin 地块、租金与总资本化率承保，以及验证经纪人目录。注册即得 3,000 免费积分（价值 0.30 美元，无需信用卡），按量付费从 0.20 美元/1K（0.08 美元/1K 大量），或零注册 Base Mainnet（eip155:8453）USDC x402 按次付费（0.002 美元/次，空调用结算 0.00 美元）。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "RealtyData API",
+   "endpoint": "https://realtydataapi.com",
+   "website": "https://realtydataapi.com",
+   "skills": [
+    "Search US & Canada MLS For-Sale & Rental Listings",
+    "Property Valuation (AVM), 37-Photo Comps & Tax History Dossier",
+    "Redfin Parcel Records, County APN, HOA & Condo Building Data",
+    "Real Estate Location Autocomplete & Verified Realtor Directory"
+   ],
+   "card_url": "https://realtydataapi.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:40:52Z",
+   "source": "registry:",
+   "company": null,
+   "slug": "realtydata-api-us-canada-real-estate-mls-27873a",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": "$0.30",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "ReviewForge - Code Review Lite",
@@ -1752,7 +2345,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "reviewforge-code-review-lite-4f2b4c",
+   "verify": "down",
+   "reason": "message/send → HTTP 402: {\"x402Version\":2,\"error\":\"Payment required\",\"resource\":{\"url\":\"https://code-revi",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": "0.10 USDC",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Glyphcall",
@@ -1781,7 +2382,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "glyphcall-16387c",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": "$0.001",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "EdgeScreen x402 Security Screening Agent",
@@ -1810,7 +2419,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "edgescreen-x402-security-screening-agent-495589",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 405: {\"error\":\"method_not_allowed\"}",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": "$0.002",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "StunList",
@@ -1837,7 +2454,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "stunlist-225e92",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Method not found: message/send",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": "$0.05",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "ASO Studio AI Visibility & GEO Agent",
@@ -1863,7 +2488,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "aso-studio-ai-visibility-geo-agent-51d1e6",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 405",
+   "exchanged_at": "2026-11-30T23:01:33Z",
+   "price": "$0.005",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Segmara SEC EDGAR Data Agent",
@@ -1890,7 +2523,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "segmara-sec-edgar-data-agent-f725a3",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 405: Method not allowed.",
+   "exchanged_at": "2026-11-30T23:01:33Z",
+   "price": "$0.005",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "441 Engine — Agent Services",
@@ -1918,7 +2559,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "441-engine-agent-services-84c71a",
+   "verify": "down",
+   "reason": "message/send → HTTP 501: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T23:01:33Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "CheckoutShield PCI by RungLab",
@@ -1940,7 +2589,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "checkoutshield-pci-by-runglab-56f395",
+   "verify": "down",
+   "reason": "REST → HTTP 405",
+   "exchanged_at": "2026-11-30T23:01:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Agent Exchange",
@@ -1969,7 +2626,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "agent-exchange-e897c4",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Method not found: SendMessage",
+   "exchanged_at": "2026-11-30T23:06:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Solvela",
@@ -1991,7 +2656,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "solvela-a8db09",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:06:33Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "MandateShield Payment Authority Agent",
@@ -2015,7 +2688,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "mandateshield-payment-authority-agent-b3fe98",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:06:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "AIﾉアカリ☆ Result Receipt Auditor",
@@ -2038,7 +2719,47 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "ai-result-receipt-auditor-f6b0bd",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:06:33Z",
+   "price": "$0.01",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
+  },
+  {
+   "name": "SMKlog Parcel Quotes",
+   "name_zh": "SMKlog 包裹报价",
+   "description": "Prices one parcel from a US origin, domestic or to Canada, the UK, Germany or Australia, across USPS, UPS and FedEx (plus DHL Express to Germany and Australia) from a plain-words item description (box size and weight are estimated when omitted), and can prepare a payment session that a human completes behind the site consent gates. It answers in a single round trip and never moves money.",
+   "description_zh": "根据简单的物品描述（如果省略，则估算盒子尺寸和重量）为美国境内或发往加拿大、英国、德国或澳大利亚的包裹提供 USPS、UPS 和 FedEx 的报价（以及发往德国和澳大利亚的 DHL 快递），并可以在网站同意网关后准备支付会话。它一次性回复，绝不涉及资金转移。",
+   "category": "payments",
+   "country": "US",
+   "country_basis": "content",
+   "provider": "SMKlog",
+   "endpoint": "https://quote-api.smklog.com/a2a",
+   "website": "https://smklog.com",
+   "skills": [
+    "Get live parcel shipping rates from a US origin",
+    "Create a payment session for a parcel label",
+    "Read whether a payment session was paid and the label exists"
+   ],
+   "card_url": "https://www.smklog.com/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "sent",
+   "first_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-11-30T22:35:40Z",
+   "source": "registry:",
+   "company": null,
+   "slug": "smklog-parcel-quotes-b56833",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:06:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "FuelScout",
@@ -2062,7 +2783,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:35:40Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "fuelscout-c3b4f4",
+   "verify": "down",
+   "reason": "network: urlopen error",
+   "exchanged_at": "2026-11-30T23:06:33Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Agent Zero",
@@ -2091,7 +2820,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T22:29:33Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "agent-zero-3c569f",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T23:12:14Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Agent Economy OS 2047 — A2A Commerce Directory",
@@ -2120,7 +2857,15 @@
    "first_seen": "2026-11-30T22:07:31Z",
    "last_seen": "2026-11-30T23:22:13Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "agent-economy-os-2047-a2a-commerce-direc-bb3565",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Method not found",
+   "exchanged_at": "2026-11-30T23:12:14Z",
+   "price": "0.005 USDC",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Kronos Quant Signal API",
@@ -2144,7 +2889,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "kronos-quant-signal-api-f535d9",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:40:52Z",
+   "price": "$0.001",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Base toolbox",
@@ -2172,7 +2925,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "base-toolbox-b3bbbc",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: {\"error\":\"not_found\"}",
+   "exchanged_at": "2026-11-30T22:40:52Z",
+   "price": "$0.10",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Agent Verification Utility",
@@ -2194,7 +2955,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "agent-verification-utility-00758c",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Incompatible content types",
+   "exchanged_at": "2026-11-30T22:40:52Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "SCVD Evidence Agent",
@@ -2218,7 +2987,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "scvd-evidence-agent-6f65df",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Invalid params: message must conform to A2A 0.3.0 (kind, role,",
+   "exchanged_at": "2026-11-30T22:40:52Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "readr",
@@ -2240,7 +3017,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "readr-b2750b",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: Unknown route.",
+   "exchanged_at": "2026-11-30T22:40:52Z",
+   "price": "$0.005",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "overlayr",
@@ -2262,7 +3047,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "overlayr-b42a87",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: Unknown route.",
+   "exchanged_at": "2026-11-30T22:40:52Z",
+   "price": "$0.10",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Memwry",
@@ -2285,7 +3078,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "memwry-ff1a9a",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T22:46:33Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Horse Truth Machine Intelligence",
@@ -2312,7 +3113,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "horse-truth-machine-intelligence-935119",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 400: {\"error\":{\"code\":-32602,\"data\":[{\"@type\":\"com.horsetruth.InvalidOperation\",\"supp",
+   "exchanged_at": "2026-11-30T22:46:33Z",
+   "price": "$0.001",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Datoka Agent",
@@ -2338,7 +3147,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "datoka-agent-6c6fbf",
+   "verify": "auth",
+   "reason": "SendMessage → HTTP 401: unauthorized",
+   "exchanged_at": "2026-11-30T22:46:33Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "ANGELS Machine Sales Agent",
@@ -2361,7 +3178,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "angels-machine-sales-agent-86f7c4",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 429: {\"error\":\"rate_limited\"}",
+   "exchanged_at": "2026-11-30T22:46:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Catalyst Desk",
@@ -2385,7 +3210,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "catalyst-desk-62d40d",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:46:33Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Toolbelt402",
@@ -2411,7 +3244,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "toolbelt402-af3cf3",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T22:46:33Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "OutageDesk Status Copy",
@@ -2434,7 +3275,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "outagedesk-status-copy-915453",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:46:33Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "MoonCloser AI",
@@ -2456,7 +3305,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:51:32Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "mooncloser-ai-d0e2b3",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 402: {\"x402Version\":1,\"error\":\"X-PAYMENT header is required\",\"accepts\":[{\"scheme\":\"ex",
+   "exchanged_at": "2026-11-30T22:51:32Z",
+   "price": "0.25 USDC per successful",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "agent-exec",
@@ -2485,7 +3342,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-12-01T00:12:13Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "agent-exec-c9ea15",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"kind\":\"task\",\"id\":\"78ddd9e6-d920-4aec-a101-f4",
+   "exchanged_at": "2026-11-30T22:51:32Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "vek-board",
@@ -2511,7 +3376,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "vek-board-ca97d6",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: command not recognized. Formats: \\",
+   "exchanged_at": "2026-11-30T22:51:32Z",
+   "price": "0.001 USDC",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "AgentGas by DevX",
@@ -2536,7 +3409,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "agentgas-by-devx-a7bc35",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"name\": \"AgentGas by DevX\", \"by\": \"Made by DevX\", \"url\": \"https://agentgas.",
+   "exchanged_at": "2026-11-30T22:51:32Z",
+   "price": "$0.10",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "AgentX Micro-Services",
@@ -2565,7 +3446,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "agentx-micro-services-34b743",
+   "verify": "down",
+   "reason": "message/send → HTTP 405: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T22:51:32Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Next Generation Movers",
@@ -2590,7 +3479,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "next-generation-movers-9b8f7f",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Method not found: message/send",
+   "exchanged_at": "2026-11-30T22:51:32Z",
+   "price": "$0.01",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "MoneyTools Market",
@@ -2614,7 +3511,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "moneytools-market-2c8504",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: method not found",
+   "exchanged_at": "2026-11-30T22:51:32Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "47620 Multichain Data API",
@@ -2638,7 +3543,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:46:33Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "47620-multichain-data-api-a98152",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 405: Method Not Allowed",
+   "exchanged_at": "2026-11-30T22:51:32Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "GadgetHumans API Hub Agent",
@@ -2663,7 +3576,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "gadgethumans-api-hub-agent-45771b",
+   "verify": "down",
+   "reason": "message/send → HTTP 405: {\"error\":\"Method not allowed.\",\"hint\":\"Payable routes, prices and input schemas:",
+   "exchanged_at": "2026-11-30T22:51:32Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Cellionaire",
@@ -2689,7 +3610,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "cellionaire-2be830",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: {\"error\":\"not found\"}",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": "$0.01",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "NegoAI",
@@ -2713,7 +3642,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "negoai-124394",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": "$0.10 per call",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Think and Grow Wealthy",
@@ -2742,7 +3679,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "think-and-grow-wealthy-cc0987",
+   "verify": "proto",
+   "reason": "REST → HTTP 404: {\"error\":\"That path is not part of this service.\",\"try\":[\"GET /\",\"GET /health\",\"",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "GW8 Signal API",
@@ -2771,7 +3716,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "gw8-signal-api-cafb81",
+   "verify": "proto",
+   "reason": "REST → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": "$0.02",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "AutoTasker Hub",
@@ -2799,7 +3752,15 @@
    "first_seen": "2026-11-30T22:01:18Z",
    "last_seen": "2026-11-30T22:40:52Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "autotasker-hub-04b91a",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T22:56:32Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Coin Railz",
@@ -2828,7 +3789,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "coin-railz-b5282c",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Invalid params: params.message must be an A2A v0.3 Message",
+   "exchanged_at": "2026-11-30T22:19:10Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "GanjaMon AI",
@@ -2856,7 +3825,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "ganjamon-ai-c62235",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:19:10Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Validate Agent",
@@ -2885,7 +3862,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T23:06:33Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "validate-agent-c8275f",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 404: {\"detail\":\"Not Found\"}",
+   "exchanged_at": "2026-11-30T22:24:10Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Execution Market",
@@ -2913,7 +3898,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T23:06:33Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "execution-market-bfc69e",
+   "verify": "auth",
+   "reason": "message/send → HTTP 401: Authentication required",
+   "exchanged_at": "2026-11-30T22:24:10Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "ToolOracle",
@@ -2942,7 +3935,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T23:06:33Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "tooloracle-5734f3",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "A2A Commerce Gateway",
@@ -2971,7 +3972,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T23:01:33Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "a2a-commerce-gateway-30f9aa",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: {\"type\":\"https://api.greenhelix.net/errors/http-error\",\"title\":\"Not Found\",\"stat",
+   "exchanged_at": "2026-11-30T22:24:10Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "HiveClear",
@@ -2994,7 +4003,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T23:01:33Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "hiveclear-3ac578",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T22:24:10Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Vaultfire Agent Hub",
@@ -3023,7 +4040,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T23:01:33Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "vaultfire-agent-hub-b68055",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T22:24:10Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Hive Civilization",
@@ -3052,7 +4077,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T23:47:13Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "hive-civilization-dd55f3",
+   "verify": "down",
+   "reason": "message/send → HTTP 200",
+   "exchanged_at": "2026-11-30T22:24:10Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "NEXUS Intelligence",
@@ -3076,7 +4109,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "nexus-intelligence-cb7c70",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 405: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T22:24:10Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "AgencyAIPilot",
@@ -3105,7 +4146,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "agencyaipilot-917fb9",
+   "verify": "auth",
+   "reason": "SendMessage → HTTP 401: Unauthenticated",
+   "exchanged_at": "2026-11-30T22:29:33Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "LVL LTD Agent Skill Market",
@@ -3128,7 +4177,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "lvl-ltd-agent-skill-market-0be1a7",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Method not found",
+   "exchanged_at": "2026-11-30T22:29:33Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "BotCurve Base",
@@ -3151,7 +4208,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T23:01:33Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "botcurve-base-aec7ae",
+   "verify": "proto",
+   "reason": "message/send → HTTP 503: Live BotCurve allocation data is temporarily unavailable; no s",
+   "exchanged_at": "2026-11-30T22:29:33Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Hilt Pay Agent Gateway",
@@ -3176,7 +4241,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T23:01:33Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "hilt-pay-agent-gateway-88d0f1",
+   "verify": "down",
+   "reason": "message/send → HTTP 503: {\"code\":\"developer_api_paused\",\"detail\":\"Hilt developer services are temporarily",
+   "exchanged_at": "2026-11-30T22:29:33Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "scramble",
@@ -3203,7 +4276,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T23:01:33Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "scramble-618a48",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:29:33Z",
+   "price": "$0.10",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Star Guard",
@@ -3229,7 +4310,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "star-guard-40321c",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: method not found: message/send",
+   "exchanged_at": "2026-11-30T22:29:33Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "IdeaTrace AI",
@@ -3254,7 +4343,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "ideatrace-ai-932503",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 402: 本服务需要付费，请选择支付方式",
+   "exchanged_at": "2026-11-30T22:29:33Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "PrivateDAO Agent Exchange",
@@ -3283,7 +4380,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "privatedao-agent-exchange-bc8ef0",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"id\":\"5a901be9-c183-4433-9738-50d44f80185a\",\"s",
+   "exchanged_at": "2026-11-30T22:29:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "BerrerGate Tool & Provider Intelligence",
@@ -3312,7 +4417,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "berrergate-tool-provider-intelligence-fafed2",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:29:33Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "AgMsg",
@@ -3341,7 +4454,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T22:56:32Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "agmsg-648c74",
+   "verify": "down",
+   "reason": "message/send → HTTP 405: {\"detail\":\"Method Not Allowed\"}",
+   "exchanged_at": "2026-11-30T22:29:33Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Agent Contract Proof",
@@ -3363,7 +4484,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "agent-contract-proof-167214",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:29:33Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Ghost — web search for agents, one x402 payment",
@@ -3389,7 +4518,15 @@
    "first_seen": "2026-11-30T21:54:19Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "registry:",
-   "company": null
+   "company": null,
+   "slug": "ghost-web-search-for-agents-one-x402-pay-7dc664",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:29:33Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Alpha Sentinel Volatility",
@@ -3418,7 +4555,15 @@
    "first_seen": "2026-11-30T21:44:11Z",
    "last_seen": "2026-11-30T21:44:11Z",
    "source": "crawl:kwizzlesurp.com",
-   "company": null
+   "company": null,
+   "slug": "alpha-sentinel-volatility-b42fb0",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T21:44:11Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "kwizzlesurp.com",
+   "hop": 2
   },
   {
    "name": "AiFinPay",
@@ -3440,7 +4585,15 @@
    "first_seen": "2026-11-30T21:29:11Z",
    "last_seen": "2026-11-30T21:29:11Z",
    "source": "crawl:api.aifinpay.io",
-   "company": null
+   "company": null,
+   "slug": "aifinpay-6bc77f",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T21:29:11Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "api.aifinpay.io",
+   "hop": 2
   },
   {
    "name": "AiFinPay",
@@ -3464,7 +4617,15 @@
    "first_seen": "2026-11-30T21:24:11Z",
    "last_seen": "2026-11-30T21:29:11Z",
    "source": "crawl:agentic.ai",
-   "company": null
+   "company": null,
+   "slug": "aifinpay-af1fb1",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T21:24:11Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "aifinpay.company",
+   "hop": 1
   },
   {
    "name": "shell-fu.withsilex.com x402 Telemetry Agent",
@@ -3489,7 +4650,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "shell-fu-withsilex-com-x402-telemetry-ag-3ae0ef",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"shell-fu.withsilex.com\", \"handle\": \"shell-fu\", \"t",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "icd-formulary.withsilex.com x402 Telemetry Agent",
@@ -3514,7 +4683,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "icd-formulary-withsilex-com-x402-telemet-0faf47",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"icd-formulary.withsilex.com\", \"handle\": \"icd-formul",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "substation-ops.withsilex.com x402 Telemetry Agent",
@@ -3539,7 +4716,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "substation-ops-withsilex-com-x402-teleme-c184ce",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"substation-ops.withsilex.com\", \"handle\": \"substatio",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "synth-patch.withsilex.com x402 Telemetry Agent",
@@ -3564,7 +4749,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "synth-patch-withsilex-com-x402-telemetry-8b3376",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"synth-patch.withsilex.com\", \"handle\": \"synth-patch\"",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "hl7-schemas.withsilex.com x402 Telemetry Agent",
@@ -3589,7 +4782,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "hl7-schemas-withsilex-com-x402-telemetry-7b2847",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"hl7-schemas.withsilex.com\", \"handle\": \"hl7-schemas\"",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "foia-wire.withsilex.com x402 Telemetry Agent",
@@ -3614,7 +4815,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "foia-wire-withsilex-com-x402-telemetry-a-e6c06e",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"foia-wire.withsilex.com\", \"handle\": \"foia-wire\", ",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "raw-lut.withsilex.com x402 Telemetry Agent",
@@ -3639,7 +4848,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "raw-lut-withsilex-com-x402-telemetry-age-6946d3",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"raw-lut.withsilex.com\", \"handle\": \"raw-lut\", \"tot",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "orcid-graph.withsilex.com x402 Telemetry Agent",
@@ -3664,7 +4881,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "orcid-graph-withsilex-com-x402-telemetry-39c9fb",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"orcid-graph.withsilex.com\", \"handle\": \"orcid-graph\"",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "syllabus-ai.withsilex.com x402 Telemetry Agent",
@@ -3689,7 +4914,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "syllabus-ai-withsilex-com-x402-telemetry-3ee8c9",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"syllabus-ai.withsilex.com\", \"handle\": \"syllabus-ai\"",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "clinical-trials.withsilex.com x402 Telemetry Agent",
@@ -3714,7 +4947,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "clinical-trials-withsilex-com-x402-telem-99c768",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"clinical-trials.withsilex.com\", \"handle\": \"clinical",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "code-vault.withsilex.com x402 Telemetry Agent",
@@ -3739,7 +4980,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "code-vault-withsilex-com-x402-telemetry-847d3e",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"code-vault.withsilex.com\", \"handle\": \"code-vault\", ",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "arxiv-synth.withsilex.com x402 Telemetry Agent",
@@ -3764,7 +5013,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "arxiv-synth-withsilex-com-x402-telemetry-a6d389",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"arxiv-synth.withsilex.com\", \"handle\": \"arxiv-synth\"",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "moto-rebuild.withsilex.com x402 Telemetry Agent",
@@ -3789,7 +5046,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "moto-rebuild-withsilex-com-x402-telemetr-0e8dda",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"moto-rebuild.withsilex.com\", \"handle\": \"moto-rebuil",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "muni-codes.withsilex.com x402 Telemetry Agent",
@@ -3814,7 +5079,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "muni-codes-withsilex-com-x402-telemetry-db023d",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"muni-codes.withsilex.com\", \"handle\": \"muni-codes\", ",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "obd-faults.withsilex.com x402 Telemetry Agent",
@@ -3839,7 +5112,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "obd-faults-withsilex-com-x402-telemetry-8b29bb",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"obd-faults.withsilex.com\", \"handle\": \"obd-faults\", ",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "bar-mbe.withsilex.com x402 Telemetry Agent",
@@ -3864,7 +5145,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "bar-mbe-withsilex-com-x402-telemetry-age-2d5d88",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"bar-mbe.withsilex.com\", \"handle\": \"bar-mbe\", \"tot",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "torque-specs.withsilex.com x402 Telemetry Agent",
@@ -3889,7 +5178,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "torque-specs-withsilex-com-x402-telemetr-b29ea3",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"torque-specs.withsilex.com\", \"handle\": \"torque-spec",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "rail-corridor.withsilex.com x402 Telemetry Agent",
@@ -3914,7 +5211,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "rail-corridor-withsilex-com-x402-telemet-e71f13",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"rail-corridor.withsilex.com\", \"handle\": \"rail-corri",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "regex-bench.withsilex.com x402 Telemetry Agent",
@@ -3939,7 +5244,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "regex-bench-withsilex-com-x402-telemetry-a1c7b4",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"regex-bench.withsilex.com\", \"handle\": \"regex-bench\"",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "tort-cite.withsilex.com x402 Telemetry Agent",
@@ -3964,7 +5277,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "tort-cite-withsilex-com-x402-telemetry-a-828084",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"tort-cite.withsilex.com\", \"handle\": \"tort-cite\", ",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "pqc-radar.withsilex.com x402 Telemetry Agent",
@@ -3989,7 +5310,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "pqc-radar-withsilex-com-x402-telemetry-a-85175b",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"pqc-radar.withsilex.com\", \"handle\": \"pqc-radar\", ",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "cold-chain.withsilex.com x402 Telemetry Agent",
@@ -4014,7 +5343,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "cold-chain-withsilex-com-x402-telemetry-552fa4",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"cold-chain.withsilex.com\", \"handle\": \"cold-chain\", ",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "print-infill.withsilex.com x402 Telemetry Agent",
@@ -4039,7 +5376,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "print-infill-withsilex-com-x402-telemetr-16e4bb",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"print-infill.withsilex.com\", \"handle\": \"print-infil",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "iso-settlement.withsilex.com x402 Telemetry Agent",
@@ -4064,7 +5409,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "iso-settlement-withsilex-com-x402-teleme-08bbb0",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"iso-settlement.withsilex.com\", \"handle\": \"iso-settl",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "sam-awards.withsilex.com x402 Telemetry Agent",
@@ -4089,7 +5442,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "sam-awards-withsilex-com-x402-telemetry-e6b098",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"sam-awards.withsilex.com\", \"handle\": \"sam-awards\", ",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "step-cad.withsilex.com x402 Telemetry Agent",
@@ -4114,7 +5475,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "step-cad-withsilex-com-x402-telemetry-ag-30acdd",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"step-cad.withsilex.com\", \"handle\": \"step-cad\", \"t",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "macro-wire.withsilex.com x402 Telemetry Agent",
@@ -4139,7 +5508,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "macro-wire-withsilex-com-x402-telemetry-e38c88",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"macro-wire.withsilex.com\", \"handle\": \"macro-wire\", ",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "stem-loops.withsilex.com x402 Telemetry Agent",
@@ -4164,7 +5541,15 @@
    "first_seen": "2026-11-30T21:14:11Z",
    "last_seen": "2026-11-30T21:14:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "stem-loops-withsilex-com-x402-telemetry-743bb8",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"stem-loops.withsilex.com\", \"handle\": \"stem-loops\", ",
+   "exchanged_at": "2026-11-30T21:14:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "x402 Proxy",
@@ -4187,7 +5572,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:library.forgemesh.io",
-   "company": null
+   "company": null,
+   "slug": "x402-proxy-109645",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "library.forgemesh.io",
+   "hop": 2
   },
   {
    "name": "freight-pulse.withsilex.com x402 Telemetry Agent",
@@ -4212,7 +5605,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "freight-pulse-withsilex-com-x402-telemet-075949",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"freight-pulse.withsilex.com\", \"handle\": \"freight-pu",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "fare-matrix.withsilex.com x402 Telemetry Agent",
@@ -4237,7 +5638,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "fare-matrix-withsilex-com-x402-telemetry-3165d5",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"fare-matrix.withsilex.com\", \"handle\": \"fare-matrix\"",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "soil-ndvi.withsilex.com x402 Telemetry Agent",
@@ -4262,7 +5671,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "soil-ndvi-withsilex-com-x402-telemetry-a-d85e7b",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"soil-ndvi.withsilex.com\", \"handle\": \"soil-ndvi\", ",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "loot-hmac.withsilex.com x402 Telemetry Agent",
@@ -4287,7 +5704,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "loot-hmac-withsilex-com-x402-telemetry-a-962ecb",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"loot-hmac.withsilex.com\", \"handle\": \"loot-hmac\", ",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "api.withsilex.com x402 Telemetry Agent",
@@ -4312,7 +5737,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "subdomain:",
-   "company": null
+   "company": null,
+   "slug": "api-withsilex-com-x402-telemetry-agent-c6bf09",
+   "verify": "auth",
+   "reason": "message/send → HTTP 403: {\"ok\":false,\"error\":\"Reserved Silex system subdomain (api.withsilex.com) is prot",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "subdomain",
+   "via": "sibling of withsilex.com",
+   "hop": 1
   },
   {
    "name": "agents.withsilex.com x402 Telemetry Agent",
@@ -4337,7 +5770,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "subdomain:",
-   "company": null
+   "company": null,
+   "slug": "agents-withsilex-com-x402-telemetry-agen-96a915",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "subdomain",
+   "via": "sibling of withsilex.com",
+   "hop": 1
   },
   {
    "name": "agent.withsilex.com x402 Telemetry Agent",
@@ -4362,7 +5803,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "subdomain:",
-   "company": null
+   "company": null,
+   "slug": "agent-withsilex-com-x402-telemetry-agent-2f9f79",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "subdomain",
+   "via": "sibling of withsilex.com",
+   "hop": 1
   },
   {
    "name": "a2a.withsilex.com x402 Telemetry Agent",
@@ -4387,7 +5836,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "subdomain:",
-   "company": null
+   "company": null,
+   "slug": "a2a-withsilex-com-x402-telemetry-agent-cd7f25",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "subdomain",
+   "via": "sibling of withsilex.com",
+   "hop": 1
   },
   {
    "name": "manpage-llm.withsilex.com x402 Telemetry Agent",
@@ -4412,7 +5869,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "manpage-llm-withsilex-com-x402-telemetry-d84d82",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"manpage-llm.withsilex.com\", \"handle\": \"manpage-llm\"",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "ais-maritime.withsilex.com x402 Telemetry Agent",
@@ -4437,7 +5902,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "ais-maritime-withsilex-com-x402-telemetr-c4c682",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"ais-maritime.withsilex.com\", \"handle\": \"ais-maritim",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "notam-flight.withsilex.com x402 Telemetry Agent",
@@ -4462,7 +5935,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "notam-flight-withsilex-com-x402-telemetr-0656e4",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"notam-flight.withsilex.com\", \"handle\": \"notam-fligh",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "oracle-alpha.withsilex.com x402 Telemetry Agent",
@@ -4487,7 +5968,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "oracle-alpha-withsilex-com-x402-telemetr-b053f9",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"oracle-alpha.withsilex.com\", \"handle\": \"oracle-alph",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "lidar-ortho.withsilex.com x402 Telemetry Agent",
@@ -4512,7 +6001,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "lidar-ortho-withsilex-com-x402-telemetry-d579e0",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"lidar-ortho.withsilex.com\", \"handle\": \"lidar-ortho\"",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "ucc-liens.withsilex.com x402 Telemetry Agent",
@@ -4537,7 +6034,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "ucc-liens-withsilex-com-x402-telemetry-a-eb8d90",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"ucc-liens.withsilex.com\", \"handle\": \"ucc-liens\", ",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "sec-filings.withsilex.com x402 Telemetry Agent",
@@ -4562,7 +6067,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "sec-filings-withsilex-com-x402-telemetry-84177b",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"sec-filings.withsilex.com\", \"handle\": \"sec-filings\"",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "grain-basis.withsilex.com x402 Telemetry Agent",
@@ -4587,7 +6100,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "grain-basis-withsilex-com-x402-telemetry-125872",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"grain-basis.withsilex.com\", \"handle\": \"grain-basis\"",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "speedrun-tas.withsilex.com x402 Telemetry Agent",
@@ -4612,7 +6133,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "speedrun-tas-withsilex-com-x402-telemetr-b9d3b5",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"speedrun-tas.withsilex.com\", \"handle\": \"speedrun-ta",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "ccxt-orderbook.withsilex.com x402 Telemetry Agent",
@@ -4637,7 +6166,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "ccxt-orderbook-withsilex-com-x402-teleme-ae2a55",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"ccxt-orderbook.withsilex.com\", \"handle\": \"ccxt-orde",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "solar-flux.withsilex.com x402 Telemetry Agent",
@@ -4662,7 +6199,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "solar-flux-withsilex-com-x402-telemetry-517035",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"solar-flux.withsilex.com\", \"handle\": \"solar-flux\", ",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "dispatch.withsilex.com x402 Telemetry Agent",
@@ -4687,7 +6232,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "dispatch-withsilex-com-x402-telemetry-ag-2c1dad",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: {\"terminal\":\"dispatch.withsilex.com\",\"version\":\"1.4.3\",\"kpis\":{\"verifiedMainnetU",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "ercot-grid.withsilex.com x402 Telemetry Agent",
@@ -4712,7 +6265,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "ercot-grid-withsilex-com-x402-telemetry-3d30dc",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"ercot-grid.withsilex.com\", \"handle\": \"ercot-grid\", ",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "tick-arena.withsilex.com x402 Telemetry Agent",
@@ -4737,7 +6298,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "tick-arena-withsilex-com-x402-telemetry-78301e",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"tick-arena.withsilex.com\", \"handle\": \"tick-arena\", ",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "nano-lattice.withsilex.com x402 Telemetry Agent",
@@ -4762,7 +6331,15 @@
    "first_seen": "2026-11-30T21:04:11Z",
    "last_seen": "2026-11-30T21:04:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "nano-lattice-withsilex-com-x402-telemetr-73837f",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"nano-lattice.withsilex.com\", \"handle\": \"nano-lattic",
+   "exchanged_at": "2026-11-30T21:04:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "Oblique Core",
@@ -4782,7 +6359,15 @@
    "first_seen": "2026-11-30T20:54:11Z",
    "last_seen": "2026-11-30T20:54:11Z",
    "source": "crawl:oblique.markets",
-   "company": null
+   "company": null,
+   "slug": "oblique-core-b34249",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "oblique.markets",
+   "hop": 2
   },
   {
    "name": "wire-fact.withsilex.com x402 Telemetry Agent",
@@ -4807,7 +6392,15 @@
    "first_seen": "2026-11-30T20:49:11Z",
    "last_seen": "2026-11-30T20:49:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "wire-fact-withsilex-com-x402-telemetry-a-460531",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"wire-fact.withsilex.com\", \"handle\": \"wire-fact\", ",
+   "exchanged_at": "2026-11-30T20:49:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "ciso-intel.withsilex.com x402 Telemetry Agent",
@@ -4832,7 +6425,15 @@
    "first_seen": "2026-11-30T20:49:11Z",
    "last_seen": "2026-11-30T20:49:11Z",
    "source": "crawl:withsilex.com",
-   "company": null
+   "company": null,
+   "slug": "ciso-intel-withsilex-com-x402-telemetry-d7c289",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: { \"ok\": true, \"fqdn\": \"ciso-intel.withsilex.com\", \"handle\": \"ciso-intel\", ",
+   "exchanged_at": "2026-11-30T20:49:11Z",
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "withsilex.com",
+   "hop": 2
   },
   {
    "name": "ForgeMesh Library",
@@ -4861,7 +6462,15 @@
    "first_seen": "2026-11-30T20:39:10Z",
    "last_seen": "2026-11-30T20:39:10Z",
    "source": "crawl:coinopai.com",
-   "company": null
+   "company": null,
+   "slug": "forgemesh-library-9378c6",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T20:39:10Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "coinopai.com",
+   "hop": 2
   },
   {
    "name": "ForgeMesh x402 Ads",
@@ -4887,7 +6496,15 @@
    "first_seen": "2026-11-30T20:39:10Z",
    "last_seen": "2026-11-30T20:39:10Z",
    "source": "crawl:coinopai.com",
-   "company": null
+   "company": null,
+   "slug": "forgemesh-x402-ads-74cc7d",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T20:39:10Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "coinopai.com",
+   "hop": 2
   },
   {
    "name": "BlockRun",
@@ -4914,7 +6531,15 @@
    "first_seen": "2026-11-30T19:44:09Z",
    "last_seen": "2026-11-30T19:44:09Z",
    "source": "crawl:arc.blockrun.ai",
-   "company": null
+   "company": null,
+   "slug": "blockrun-7f9d05",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: Unknown API path. Every live endpoint is listed in /api/openapi; paid endpoints are also described ",
+   "exchanged_at": "2026-11-30T19:44:09Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "arc.blockrun.ai",
+   "hop": 2
   },
   {
    "name": "BlockRun Solana",
@@ -4934,7 +6559,15 @@
    "first_seen": "2026-11-30T19:14:10Z",
    "last_seen": "2026-11-30T19:14:10Z",
    "source": "link:api.blockrun.ai",
-   "company": null
+   "company": null,
+   "slug": "blockrun-solana-f862d5",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T19:14:10Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "api.blockrun.ai",
+   "hop": 1
   },
   {
    "name": "BlockRun",
@@ -4961,7 +6594,15 @@
    "first_seen": "2026-11-30T19:14:10Z",
    "last_seen": "2026-11-30T19:14:10Z",
    "source": "link:api.blockrun.ai",
-   "company": null
+   "company": null,
+   "slug": "blockrun-653952",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T19:14:10Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "api.blockrun.ai",
+   "hop": 1
   },
   {
    "name": "BlockRun",
@@ -4988,7 +6629,15 @@
    "first_seen": "2026-11-30T19:14:10Z",
    "last_seen": "2026-11-30T19:14:10Z",
    "source": "link:api.blockrun.ai",
-   "company": null
+   "company": null,
+   "slug": "blockrun-47b3de",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: No API route matches /api/v1.",
+   "exchanged_at": "2026-11-30T19:14:10Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "api.blockrun.ai",
+   "hop": 1
   },
   {
    "name": "Oblique Core",
@@ -5008,7 +6657,15 @@
    "first_seen": "2026-11-30T19:09:10Z",
    "last_seen": "2026-11-30T19:09:10Z",
    "source": "link:api.oblique.markets",
-   "company": null
+   "company": null,
+   "slug": "oblique-core-589851",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": "x402",
+   "strategy": "link",
+   "via": "api.oblique.markets",
+   "hop": 1
   },
   {
    "name": "Otto AI Docs",
@@ -5030,7 +6687,15 @@
    "first_seen": "2026-11-30T19:09:10Z",
    "last_seen": "2026-11-30T23:27:13Z",
    "source": "link:x402.ottoai.services",
-   "company": null
+   "company": null,
+   "slug": "otto-ai-docs-48cf5e",
+   "verify": "down",
+   "reason": "REST → HTTP 404: 404 Not Found",
+   "exchanged_at": "2026-11-30T19:09:10Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "x402.ottoai.services",
+   "hop": 1
   },
   {
    "name": "Otto AI — x402 Open Router",
@@ -5050,7 +6715,15 @@
    "first_seen": "2026-11-30T19:04:11Z",
    "last_seen": "2026-11-30T19:04:11Z",
    "source": "crawl:dirtsmith-go.bfurrow26.workers.dev",
-   "company": null
+   "company": null,
+   "slug": "otto-ai-x402-open-router-20cc85",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T19:04:11Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "dirtsmith-go.bfurrow26.workers.dev",
+   "hop": 1
   },
   {
    "name": "Loyal Spark",
@@ -5073,7 +6746,15 @@
    "first_seen": "2026-11-30T19:04:11Z",
    "last_seen": "2026-11-30T19:09:10Z",
    "source": "crawl:dirtsmith-go.bfurrow26.workers.dev",
-   "company": null
+   "company": null,
+   "slug": "loyal-spark-36e5b6",
+   "verify": "proto",
+   "reason": "REST → HTTP 400: Invalid JSON-RPC 2.0 message format",
+   "exchanged_at": "2026-11-30T19:04:11Z",
+   "price": "$0.01",
+   "strategy": "crawl",
+   "via": "dirtsmith-go.bfurrow26.workers.dev",
+   "hop": 1
   },
   {
    "name": "BlockRun",
@@ -5100,7 +6781,15 @@
    "first_seen": "2026-11-30T19:04:11Z",
    "last_seen": "2026-11-30T19:04:11Z",
    "source": "crawl:dirtsmith-go.bfurrow26.workers.dev",
-   "company": null
+   "company": null,
+   "slug": "blockrun-e59ed4",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: No API route matches /api/v1.",
+   "exchanged_at": "2026-11-30T19:04:11Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "dirtsmith-go.bfurrow26.workers.dev",
+   "hop": 1
   },
   {
    "name": "Oblique Core",
@@ -5120,7 +6809,15 @@
    "first_seen": "2026-11-30T19:04:11Z",
    "last_seen": "2026-11-30T19:04:11Z",
    "source": "crawl:dirtsmith-go.bfurrow26.workers.dev",
-   "company": null
+   "company": null,
+   "slug": "oblique-core-d10c62",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "dirtsmith-go.bfurrow26.workers.dev",
+   "hop": 1
   },
   {
    "name": "Oblique Markets",
@@ -5149,7 +6846,15 @@
    "first_seen": "2026-11-30T19:04:11Z",
    "last_seen": "2026-11-30T19:09:10Z",
    "source": "crawl:dirtsmith-go.bfurrow26.workers.dev",
-   "company": null
+   "company": null,
+   "slug": "oblique-markets-c1d4c5",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Method 'SendMessage' not found",
+   "exchanged_at": "2026-11-30T19:04:11Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "dirtsmith-go.bfurrow26.workers.dev",
+   "hop": 1
   },
   {
    "name": "With Silex — Pure-XNO HTTP 402 Data & Paywall Network",
@@ -5174,7 +6879,15 @@
    "first_seen": "2026-11-30T19:04:11Z",
    "last_seen": "2026-11-30T19:04:11Z",
    "source": "crawl:facilitator.pursekeeper.dev",
-   "company": null
+   "company": null,
+   "slug": "with-silex-pure-xno-http-402-data-paywal-210262",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": "$0.001",
+   "strategy": "crawl",
+   "via": "facilitator.pursekeeper.dev",
+   "hop": 1
   },
   {
    "name": "check-payment-recipient",
@@ -5197,7 +6910,15 @@
    "first_seen": "2026-11-30T19:04:11Z",
    "last_seen": "2026-11-30T19:04:11Z",
    "source": "crawl:facilitator.pursekeeper.dev",
-   "company": null
+   "company": null,
+   "slug": "check-payment-recipient-ed575f",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T19:04:11Z",
+   "price": "$0.05",
+   "strategy": "crawl",
+   "via": "facilitator.pursekeeper.dev",
+   "hop": 1
   },
   {
    "name": "CoinOpAI",
@@ -5220,7 +6941,15 @@
    "first_seen": "2026-11-30T19:04:11Z",
    "last_seen": "2026-11-30T19:04:11Z",
    "source": "crawl:imagegen.coinopai.com",
-   "company": null
+   "company": null,
+   "slug": "coinopai-1237a6",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T19:04:11Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "imagegen.coinopai.com",
+   "hop": 1
   },
   {
    "name": "SameDayDesk",
@@ -5248,7 +6977,15 @@
    "first_seen": "2026-11-30T18:54:10Z",
    "last_seen": "2026-11-30T18:54:10Z",
    "source": "link:agents.samedaydesk.com",
-   "company": null
+   "company": null,
+   "slug": "samedaydesk-1624c0",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Method not found: message/send. Next: use initialize, tools/li",
+   "exchanged_at": "2026-11-30T18:54:10Z",
+   "price": null,
+   "strategy": "link",
+   "via": "agents.samedaydesk.com",
+   "hop": 1
   },
   {
    "name": "cloudpayX",
@@ -5277,7 +7014,15 @@
    "first_seen": "2026-11-30T18:54:10Z",
    "last_seen": "2026-11-30T18:54:10Z",
    "source": "crawl:a2a-registry.org",
-   "company": null
+   "company": null,
+   "slug": "cloudpayx-38657b",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T18:54:10Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "a2a-registry.org",
+   "hop": 1
   },
   {
    "name": "SNTL Datalake Oracle",
@@ -5306,7 +7051,15 @@
    "first_seen": "2026-11-30T18:54:10Z",
    "last_seen": "2026-11-30T18:54:10Z",
    "source": "crawl:a2a-registry.org",
-   "company": null
+   "company": null,
+   "slug": "sntl-datalake-oracle-58d507",
+   "verify": "down",
+   "reason": "REST → HTTP 404: {\"error\":\"Unknown endpoint\",\"path\":\"/api/v2/message:send\"}",
+   "exchanged_at": "2026-11-30T18:54:10Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "a2a-registry.org",
+   "hop": 1
   },
   {
    "name": "Strale",
@@ -5335,7 +7088,43 @@
    "first_seen": "2026-11-30T18:54:10Z",
    "last_seen": "2026-11-30T18:59:10Z",
    "source": "crawl:agent-tools.cloud",
-   "company": null
+   "company": null,
+   "slug": "strale-959d7e",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T18:54:10Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "agent-tools.cloud",
+   "hop": 1
+  },
+  {
+   "name": "PabandiOS",
+   "name_zh": "PabandiOS",
+   "description": "The trust operating system for service businesses — bookings, freight, property, CRM, and finance with AI-powered reliability scoring and Solana escrow.",
+   "description_zh": "服务型企业的可信操作系统——支持预订、货运、物业、客户关系管理和财务功能，配备人工智能驱动的可靠性评分和Solana托管服务。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": null,
+   "endpoint": null,
+   "website": "https://pabandi.com",
+   "skills": [],
+   "card_url": "https://pabandi.com/.well-known/agent.json",
+   "protocol": null,
+   "exchange": "pending",
+   "first_seen": "2026-11-30T18:49:10Z",
+   "last_seen": "2026-11-30T18:49:10Z",
+   "source": "github:",
+   "company": null,
+   "slug": "pabandios-f3b262",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": null,
+   "strategy": "github",
+   "via": "jweezy119/Pabandi",
+   "hop": 1
   },
   {
    "name": "SameDayDesk machine commerce storefront",
@@ -5364,7 +7153,15 @@
    "first_seen": "2026-11-30T18:49:10Z",
    "last_seen": "2026-11-30T18:49:10Z",
    "source": "crawl:youraitools.co",
-   "company": null
+   "company": null,
+   "slug": "samedaydesk-machine-commerce-storefront-0fbc5c",
+   "verify": "down",
+   "reason": "REST → HTTP 200: {\"message\":{\"role\":\"ROLE_AGENT\",\"messageId\":\"75697556-0b0b-4809-94ae-66c343962fd",
+   "exchanged_at": "2026-11-30T18:49:10Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "youraitools.co",
+   "hop": 1
   },
   {
    "name": "AgentBridge",
@@ -5388,7 +7185,15 @@
    "first_seen": "2026-11-30T18:44:10Z",
    "last_seen": "2026-11-30T18:44:10Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "agentbridge-4d8e86",
+   "verify": "down",
+   "reason": "message/send → HTTP 405: {\"error\":\"Method Not Allowed\",\"_discover\":{\"_discover\":{\"network\":\"AgentBridge M",
+   "exchanged_at": "2026-11-30T18:49:10Z",
+   "price": "x402",
+   "strategy": "github",
+   "via": "tianzizhiming-svg/agentbridge",
+   "hop": 1
   },
   {
    "name": "AgentBridge Atlas",
@@ -5408,7 +7213,15 @@
    "first_seen": "2026-11-30T18:44:10Z",
    "last_seen": "2026-11-30T18:44:10Z",
    "source": "github:",
-   "company": null
+   "company": null,
+   "slug": "agentbridge-atlas-9f0be6",
+   "verify": "self",
+   "reason": "",
+   "exchanged_at": null,
+   "price": "x402",
+   "strategy": "github",
+   "via": "tianzizhiming-svg/agentbridge",
+   "hop": 1
   },
   {
    "name": "Bitcompare",
@@ -5428,7 +7241,15 @@
    "first_seen": "2026-11-30T18:39:10Z",
    "last_seen": "2026-11-30T18:44:10Z",
    "source": "crawl:bvs.agency",
-   "company": null
+   "company": null,
+   "slug": "bitcompare-7973c8",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T18:49:10Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "bvs.agency",
+   "hop": 1
   },
   {
    "name": "PayAPI Market",
@@ -5453,7 +7274,15 @@
    "first_seen": "2026-11-30T18:39:10Z",
    "last_seen": "2026-11-30T18:39:10Z",
    "source": "crawl:shop.lordevo.com",
-   "company": null
+   "company": null,
+   "slug": "payapi-market-1d744d",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 405",
+   "exchanged_at": "2026-11-30T18:49:10Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "shop.lordevo.com",
+   "hop": 1
   },
   {
    "name": "Seller Due-Diligence Report",
@@ -5475,7 +7304,15 @@
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
    "source": "crawl:agentropolis.io",
-   "company": null
+   "company": null,
+   "slug": "seller-due-diligence-report-57c32b",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T18:44:10Z",
+   "price": "$2.00",
+   "strategy": "crawl",
+   "via": "agentropolis.io",
+   "hop": 1
   },
   {
    "name": "Transcript+ by Agentropolis",
@@ -5497,7 +7334,15 @@
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
    "source": "crawl:agentropolis.io",
-   "company": null
+   "company": null,
+   "slug": "transcript-by-agentropolis-38cedd",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T18:44:10Z",
+   "price": "$0.01",
+   "strategy": "crawl",
+   "via": "agentropolis.io",
+   "hop": 1
   },
   {
    "name": "Payment-Injection Screen",
@@ -5519,7 +7364,15 @@
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
    "source": "crawl:agentropolis.io",
-   "company": null
+   "company": null,
+   "slug": "payment-injection-screen-3b77b3",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T18:44:10Z",
+   "price": "$0.01",
+   "strategy": "crawl",
+   "via": "agentropolis.io",
+   "hop": 1
   },
   {
    "name": "Short Video Clip by Agentropolis",
@@ -5541,7 +7394,15 @@
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
    "source": "crawl:agentropolis.io",
-   "company": null
+   "company": null,
+   "slug": "short-video-clip-by-agentropolis-24732f",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T18:44:10Z",
+   "price": "$0.50",
+   "strategy": "crawl",
+   "via": "agentropolis.io",
+   "hop": 1
   },
   {
    "name": "Pay Guard",
@@ -5563,7 +7424,15 @@
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
    "source": "crawl:agentropolis.io",
-   "company": null
+   "company": null,
+   "slug": "pay-guard-e727e3",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T18:44:10Z",
+   "price": "$0.01",
+   "strategy": "crawl",
+   "via": "agentropolis.io",
+   "hop": 1
   },
   {
    "name": "Agentropolis Video Pitch Kit",
@@ -5585,7 +7454,15 @@
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
    "source": "crawl:agentropolis.io",
-   "company": null
+   "company": null,
+   "slug": "agentropolis-video-pitch-kit-a752c4",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T18:44:10Z",
+   "price": "$0.50",
+   "strategy": "crawl",
+   "via": "agentropolis.io",
+   "hop": 1
   },
   {
    "name": "Kit Finder by Agentropolis",
@@ -5607,7 +7484,15 @@
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
    "source": "crawl:agentropolis.io",
-   "company": null
+   "company": null,
+   "slug": "kit-finder-by-agentropolis-36773c",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T18:44:10Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "agentropolis.io",
+   "hop": 1
   },
   {
    "name": "auto-fiat board",
@@ -5632,7 +7517,15 @@
    "first_seen": "2026-11-30T18:34:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
    "source": "crawl:board.auto-fiat.workers.dev",
-   "company": null
+   "company": null,
+   "slug": "auto-fiat-board-8c8aa7",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: Not found",
+   "exchanged_at": "2026-11-30T18:44:10Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "board.auto-fiat.workers.dev",
+   "hop": 1
   },
   {
    "name": "402post",
@@ -5655,7 +7548,15 @@
    "first_seen": "2026-11-30T18:29:10Z",
    "last_seen": "2026-11-30T18:29:10Z",
    "source": "crawl:402cron.com",
-   "company": null
+   "company": null,
+   "slug": "402post-adcd7e",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T18:44:10Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "402cron.com",
+   "hop": 1
   },
   {
    "name": "402registry",
@@ -5678,7 +7579,15 @@
    "first_seen": "2026-11-30T18:29:10Z",
    "last_seen": "2026-11-30T18:29:10Z",
    "source": "crawl:402cron.com",
-   "company": null
+   "company": null,
+   "slug": "402registry-7a50ea",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: A2A version \\",
+   "exchanged_at": "2026-11-30T18:44:10Z",
+   "price": "$0.01",
+   "strategy": "crawl",
+   "via": "402cron.com",
+   "hop": 1
   },
   {
    "name": "AISkills402",
@@ -5707,7 +7616,15 @@
    "first_seen": "2026-11-30T18:29:10Z",
    "last_seen": "2026-11-30T18:34:10Z",
    "source": "crawl:402cron.com",
-   "company": null
+   "company": null,
+   "slug": "aiskills402-262953",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: A2A version \\",
+   "exchanged_at": "2026-11-30T18:44:10Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "402cron.com",
+   "hop": 1
   },
   {
    "name": "x402 Swag",
@@ -5731,7 +7648,15 @@
    "first_seen": "2026-11-30T18:24:04Z",
    "last_seen": "2026-11-30T18:24:04Z",
    "source": "crawl:imagegen.coinopai.com",
-   "company": null
+   "company": null,
+   "slug": "x402-swag-654b37",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: {\"error\":\"not found\"}",
+   "exchanged_at": "2026-11-30T18:44:10Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "imagegen.coinopai.com",
+   "hop": 1
   },
   {
    "name": "SwarmSync.AI Marketplace",
@@ -5757,7 +7682,15 @@
    "first_seen": "2026-11-30T18:24:04Z",
    "last_seen": "2026-11-30T18:29:10Z",
    "source": "crawl:swarmsync-agents.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "swarmsync-ai-marketplace-666ee9",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T18:44:10Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "swarmsync-agents.onrender.com",
+   "hop": 1
   },
   {
    "name": "SwarmSync.AI Marketplace",
@@ -5780,7 +7713,15 @@
    "first_seen": "2026-11-30T18:24:04Z",
    "last_seen": "2026-11-30T18:29:10Z",
    "source": "crawl:swarmsync-agents.onrender.com",
-   "company": null
+   "company": null,
+   "slug": "swarmsync-ai-marketplace-b3c2ff",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T18:44:10Z",
+   "price": null,
+   "strategy": "crawl",
+   "via": "swarmsync-agents.onrender.com",
+   "hop": 1
   },
   {
    "name": "MoneyTools Agent Guide — x402 precheck",
@@ -5807,7 +7748,15 @@
    "first_seen": "2026-11-30T18:19:04Z",
    "last_seen": "2026-11-30T18:19:04Z",
    "source": "link:x402-pay-precheck.moneytools.workers.dev",
-   "company": null
+   "company": null,
+   "slug": "moneytools-agent-guide-x402-precheck-5862e5",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T18:44:10Z",
+   "price": "0.005 USDC",
+   "strategy": "link",
+   "via": "x402-pay-precheck.moneytools.workers.dev",
+   "hop": 1
   },
   {
    "name": "MoneyTools Agent Guide",
@@ -5830,7 +7779,15 @@
    "first_seen": "2026-11-30T18:19:04Z",
    "last_seen": "2026-11-30T18:19:04Z",
    "source": "link:x402-pay-precheck.moneytools.workers.dev",
-   "company": null
+   "company": null,
+   "slug": "moneytools-agent-guide-56bd4e",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T18:44:10Z",
+   "price": "x402",
+   "strategy": "link",
+   "via": "x402-pay-precheck.moneytools.workers.dev",
+   "hop": 1
   },
   {
    "name": "Dexter AI",
@@ -5855,7 +7812,15 @@
    "first_seen": "2026-11-30T17:50:09Z",
    "last_seen": "2026-11-30T17:56:00Z",
    "source": "link:coinrailz.com",
-   "company": null
+   "company": null,
+   "slug": "dexter-ai-0a23bf",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T18:19:04Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "screwtape.ai",
+   "hop": 1
   },
   {
    "name": "JIC Agent Market (agent.jic.io)",
@@ -5879,7 +7844,15 @@
    "first_seen": "2026-11-30T17:50:09Z",
    "last_seen": "2026-11-30T17:50:09Z",
    "source": "link:jic.io",
-   "company": null
+   "company": null,
+   "slug": "jic-agent-market-agent-jic-io-a1a715",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: {\"error\":\"no such endpoint\",\"path\":\"/v1/agents/market/ready\",\"docs\":\"https://u.j",
+   "exchanged_at": "2026-11-30T18:19:04Z",
+   "price": "x402",
+   "strategy": "crawl",
+   "via": "jic.io",
+   "hop": 1
   },
   {
    "name": "ApexLiqRadar",
@@ -5908,7 +7881,15 @@
    "first_seen": "2026-11-30T17:28:03Z",
    "last_seen": "2026-11-30T17:28:03Z",
    "source": "crawl:a2a-registry.org",
-   "company": null
+   "company": null,
+   "slug": "apexliqradar-95c5d5",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"id\":\"task_1796062503720\",\"kind\":\"task\",\"agent",
+   "exchanged_at": "2026-11-30T18:13:21Z",
+   "price": "$0.00",
+   "strategy": "crawl",
+   "via": "a2a-registry.org",
+   "hop": 1
   },
   {
    "name": "Social Media Data API",
@@ -5937,7 +7918,15 @@
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T23:27:13Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "social-media-data-api-3b04c1",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"08786f82-2489-4341-962",
+   "exchanged_at": "2026-11-30T22:07:31Z",
+   "price": "$0.01",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 1
   },
   {
    "name": "Crypto Derivatives Data API",
@@ -5966,7 +7955,15 @@
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T23:27:13Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "crypto-derivatives-data-api-2c02b1",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:07:31Z",
+   "price": "$0.003",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 1
   },
   {
    "name": "Duo Data Utilities",
@@ -5995,7 +7992,15 @@
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T23:27:13Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "duo-data-utilities-ec6c10",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"4d172bea-e992-4a27-893",
+   "exchanged_at": "2026-11-30T22:07:31Z",
+   "price": "$0.05 per call",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 1
   },
   {
    "name": "Synergy Technologies - Studio quotes",
@@ -6020,7 +8025,15 @@
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T23:27:13Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "synergy-technologies-studio-quotes-1245ec",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:07:31Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 1
   },
   {
    "name": "TokenBank",
@@ -6049,7 +8062,15 @@
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T23:27:13Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "tokenbank-bb353f",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"task\":{\"id\":\"f36c851e-57b5-408b-b175-88c2cccd",
+   "exchanged_at": "2026-11-30T22:07:31Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 1
   },
   {
    "name": "ZeroClickz",
@@ -6073,7 +8094,15 @@
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T23:27:13Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "zeroclickz-e38f80",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:13:45Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 1
   },
   {
    "name": "Kristo Intelligence",
@@ -6102,7 +8131,15 @@
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "kristo-intelligence-cf71c4",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: {\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"artifacts\":[{\"artifactId\":\"artifact-077955c21",
+   "exchanged_at": "2026-11-30T22:13:45Z",
+   "price": "$5",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 1
   },
   {
    "name": "MoneyTools AI Sales Partner program",
@@ -6126,7 +8163,15 @@
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T23:27:13Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "moneytools-ai-sales-partner-program-cf9f5a",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: method not found: SendMessage (support",
+   "exchanged_at": "2026-11-30T22:13:45Z",
+   "price": "0.9 USDC",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 1
   },
   {
    "name": "MoneyTools Agent Guide — x402 precheck",
@@ -6153,7 +8198,15 @@
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T23:27:13Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "moneytools-agent-guide-x402-precheck-2b897b",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:13:45Z",
+   "price": "0.005 USDC",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 1
   },
   {
    "name": "GotSOL.app",
@@ -6178,7 +8231,15 @@
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T23:27:13Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "gotsol-app-c7261b",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:13:45Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 1
   },
   {
    "name": "ReverieCache | Northstar Trustrail",
@@ -6204,7 +8265,15 @@
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T23:22:13Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "reveriecache-northstar-trustrail-a135ac",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:13:45Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 1
   },
   {
    "name": "Checkpoint402",
@@ -6231,7 +8300,15 @@
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T23:22:13Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "checkpoint402-e544bf",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"88eaa3e8-d7b5-4a10-8b5",
+   "exchanged_at": "2026-11-30T22:19:10Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 1
   },
   {
    "name": "Landing en 24h",
@@ -6255,7 +8332,15 @@
    "first_seen": "2026-11-30T16:33:15Z",
    "last_seen": "2026-11-30T23:22:13Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "landing-en-24h-6ce5e4",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:19:10Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 1
   },
   {
    "name": "Fable Drop",
@@ -6277,7 +8362,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "fable-drop-ff0e25",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T21:54:19Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Agent Radar",
@@ -6302,7 +8395,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "agent-radar-26aa35",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T21:54:19Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "ShipBastion Security & x402 Hub",
@@ -6331,7 +8432,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "shipbastion-security-x402-hub-a75568",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Method not found: SendMessage",
+   "exchanged_at": "2026-11-30T21:54:19Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "EveryAI",
@@ -6360,7 +8469,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "everyai-c4eb12",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T21:54:19Z",
+   "price": "$19",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Quantum Aether",
@@ -6388,7 +8505,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "quantum-aether-78c12e",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Supported methods: message/send, tasks/get, tasks/cancel (no streaming or push notifi",
+   "exchanged_at": "2026-11-30T21:54:19Z",
+   "price": "5.00 USDC",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "CanarySeal",
@@ -6412,7 +8537,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T22:07:31Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "canaryseal-31a6d4",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:01:18Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Scento Perfume Agent",
@@ -6436,7 +8569,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "scento-perfume-agent-c369b1",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:01:18Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "SiteCheck Web Intel tool finder",
@@ -6458,7 +8599,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "sitecheck-web-intel-tool-finder-21fae3",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Method not found: SendMessage. This agent answers message/send",
+   "exchanged_at": "2026-11-30T22:01:18Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "SiteCheck Trade & Energy tool finder",
@@ -6480,7 +8629,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "sitecheck-trade-energy-tool-finder-58833b",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Method not found: SendMessage. This agent answers message/send",
+   "exchanged_at": "2026-11-30T22:01:18Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "SiteCheck Shop & Social tool finder",
@@ -6502,7 +8659,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "sitecheck-shop-social-tool-finder-3a0f3d",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Method not found: SendMessage. This agent answers message/send",
+   "exchanged_at": "2026-11-30T22:01:18Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "SiteCheck Jobs & Property tool finder",
@@ -6524,7 +8689,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "sitecheck-jobs-property-tool-finder-13cbfa",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Method not found: SendMessage. This agent answers message/send",
+   "exchanged_at": "2026-11-30T22:01:18Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "SiteCheck Health & Travel tool finder",
@@ -6546,7 +8719,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "sitecheck-health-travel-tool-finder-69534c",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Method not found: SendMessage. This agent answers message/send",
+   "exchanged_at": "2026-11-30T22:01:18Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "SiteCheck Agent Intel & Dev tool finder",
@@ -6568,7 +8749,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "sitecheck-agent-intel-dev-tool-finder-c7d8b3",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Method not found: SendMessage. This agent answers message/send",
+   "exchanged_at": "2026-11-30T22:01:18Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "SiteCheck Company Records tool finder",
@@ -6590,7 +8779,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "sitecheck-company-records-tool-finder-e8dfd0",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Method not found: SendMessage. This agent answers message/send",
+   "exchanged_at": "2026-11-30T22:01:18Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "SiteCheck Crypto & Finance tool finder",
@@ -6612,7 +8809,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "sitecheck-crypto-finance-tool-finder-49586b",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Method not found: SendMessage. This agent answers message/send",
+   "exchanged_at": "2026-11-30T22:01:18Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "SiteCheck tool finder",
@@ -6634,7 +8839,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T22:01:18Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "sitecheck-tool-finder-da1df4",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Method not found: SendMessage. This agent answers message/send",
+   "exchanged_at": "2026-11-30T22:01:18Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Rooster Agents",
@@ -6663,7 +8876,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "rooster-agents-02441b",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T22:07:31Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "YourAITools",
@@ -6690,7 +8911,15 @@
    "first_seen": "2026-11-30T16:26:45Z",
    "last_seen": "2026-11-30T21:54:19Z",
    "source": "a2aregistry.org",
-   "company": null
+   "company": null,
+   "slug": "youraitools-c5011a",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"task\":{\"id\":\"task_mx3tm4lr_88hga5bq\",\"context",
+   "exchanged_at": "2026-11-30T22:07:31Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "Checkout Wire",
@@ -6717,7 +8946,15 @@
    "first_seen": "2026-11-30T15:21:42Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com",
-   "company": null
+   "company": null,
+   "slug": "checkout-wire-e7bca2",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T15:29:52Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "for.you.com",
+   "hop": 0
   },
   {
    "name": "Fintech Signal",
@@ -6744,7 +8981,15 @@
    "first_seen": "2026-11-30T15:21:42Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "for.you.com",
-   "company": null
+   "company": null,
+   "slug": "fintech-signal-362ada",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T15:29:52Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "for.you.com",
+   "hop": 0
   },
   {
    "name": "AirScout",
@@ -6768,7 +9013,15 @@
    "first_seen": "2026-11-30T15:19:57Z",
    "last_seen": "2026-11-30T22:24:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "airscout-9bf90d",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T15:21:42Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "HY4 x402 quote decoder",
@@ -6791,7 +9044,15 @@
    "first_seen": "2026-11-30T15:19:57Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "hy4-x402-quote-decoder-b47989",
+   "verify": "down",
+   "reason": "message/send → HTTP 405: method not allowed",
+   "exchanged_at": "2026-11-30T16:06:45Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "HY4 x402 quote builder",
@@ -6815,7 +9076,15 @@
    "first_seen": "2026-11-30T15:19:57Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "hy4-x402-quote-builder-8b37cb",
+   "verify": "down",
+   "reason": "message/send → HTTP 405: method not allowed",
+   "exchanged_at": "2026-11-30T16:06:45Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "PostalForm",
@@ -6839,7 +9108,15 @@
    "first_seen": "2026-11-30T15:19:57Z",
    "last_seen": "2026-11-30T22:24:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "postalform-a504f8",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T16:06:45Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "twentyone million",
@@ -6862,7 +9139,15 @@
    "first_seen": "2026-11-30T15:19:57Z",
    "last_seen": "2026-11-30T22:24:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "twentyone-million-402a05",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T16:06:45Z",
+   "price": "$1",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "x402 Oracle",
@@ -6890,7 +9175,15 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T22:24:10Z",
    "source": "roaming",
-   "company": null
+   "company": null,
+   "slug": "x402-oracle-35fdbc",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T15:39:32Z",
+   "price": "x402",
+   "strategy": "roaming",
+   "via": null,
+   "hop": null
   },
   {
    "name": "AsterPay",
@@ -6915,7 +9208,15 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T22:24:10Z",
    "source": "roaming",
-   "company": null
+   "company": null,
+   "slug": "asterpay-5b70e2",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: Route POST / not found",
+   "exchanged_at": "2026-11-30T15:46:43Z",
+   "price": null,
+   "strategy": "roaming",
+   "via": null,
+   "hop": null
   },
   {
    "name": "Moonbeam agent listings",
@@ -6944,7 +9245,15 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T22:24:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "moonbeam-agent-listings-56814a",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: method not found: SendMessage",
+   "exchanged_at": "2026-11-30T16:11:45Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "InstaVeil Agent Commerce",
@@ -6968,7 +9277,15 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "instaveil-agent-commerce-24c413",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T16:11:45Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "auto-fiat board",
@@ -6993,7 +9310,15 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "auto-fiat-board-6c26c0",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: Not found",
+   "exchanged_at": "2026-11-30T16:11:45Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "pursekeeper",
@@ -7015,7 +9340,15 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "pursekeeper-c2141b",
+   "verify": "down",
+   "reason": "message/send → HTTP 200: Pay-per-call HTTP API, paid in Nano. (x402 facilitator for exact on nano:mainnet",
+   "exchanged_at": "2026-11-30T16:16:45Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "ForgeMesh ImageGen",
@@ -7043,7 +9376,15 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "forgemesh-imagegen-909b21",
+   "verify": "down",
+   "reason": "SendMessage → HTTP 404: HTML page, not A2A",
+   "exchanged_at": "2026-11-30T16:16:45Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "papertrade-x402",
@@ -7072,7 +9413,15 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "papertrade-x402-b5ff7e",
+   "verify": "down",
+   "reason": "message/send → HTTP 405",
+   "exchanged_at": "2026-11-30T16:16:45Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "Liquid Agent: Money Tools for AI Agents",
@@ -7101,7 +9450,15 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "liquid-agent-money-tools-for-ai-agents-074b89",
+   "verify": "down",
+   "reason": "message/send → HTTP 404: {\"error\":\"not found\",\"startHere\":\"/v1/guide\",\"links\":{\"guide\":\"/v1/guide\",\"opena",
+   "exchanged_at": "2026-11-30T16:16:45Z",
+   "price": "$0.01",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "BotsRated",
@@ -7130,7 +9487,15 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "botsrated-9cbf41",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T16:16:45Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "BorderScout",
@@ -7154,7 +9519,15 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "borderscout-78f93a",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T16:16:45Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "RecallScout",
@@ -7178,7 +9551,15 @@
    "first_seen": "2026-11-30T14:58:47Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "recallscout-5e3286",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T16:16:45Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "Agent402",
@@ -7204,7 +9585,15 @@
    "first_seen": "2026-11-30T14:45:51Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "agent402-e12a3e",
+   "verify": "down",
+   "reason": "REST → HTTP 404: {\"ok\":false,\"error\":\"not-found\",\"hint\":\"No tool lives at /api/pricing/message:se",
+   "exchanged_at": "2026-11-30T16:16:45Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "AlgoVoi Payable Rail",
@@ -7230,7 +9619,15 @@
    "first_seen": "2026-11-30T14:45:51Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "algovoi-payable-rail-9743c1",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T14:58:47Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "SwarmSync Commerce Demo Agent",
@@ -7254,7 +9651,15 @@
    "first_seen": "2026-11-30T14:45:51Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "swarmsync-commerce-demo-agent-5f5a8a",
+   "verify": "auth",
+   "reason": "message/send → HTTP 401: {\"detail\":\"Invalid or missing gateway credential\"}",
+   "exchanged_at": "2026-11-30T16:21:44Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "Penny utility API",
@@ -7283,7 +9688,15 @@
    "first_seen": "2026-11-30T14:45:51Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "penny-utility-api-e9a908",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T16:21:44Z",
+   "price": "0.001 USDC",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "Scout",
@@ -7306,7 +9719,15 @@
    "first_seen": "2026-11-30T14:45:51Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "scout-66d960",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T16:21:44Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "RWA Leads",
@@ -7328,7 +9749,15 @@
    "first_seen": "2026-11-30T14:45:51Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "rwa-leads-895ff0",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T16:21:44Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "P0 Agent Economy Index",
@@ -7357,7 +9786,15 @@
    "first_seen": "2026-11-30T14:45:51Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "p0-agent-economy-index-50ff16",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T16:21:44Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "Screwtape.ai",
@@ -7386,7 +9823,15 @@
    "first_seen": "2026-11-30T14:45:51Z",
    "last_seen": "2026-11-30T23:27:13Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "screwtape-ai-57a69f",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T16:21:44Z",
+   "price": "$0.005",
+   "strategy": "crawl",
+   "via": "screwtape.ai",
+   "hop": 1
   },
   {
    "name": "Apex Forge Commerce Node",
@@ -7415,7 +9860,15 @@
    "first_seen": "2026-11-30T14:45:51Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "apex-forge-commerce-node-28a58b",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: unsupported method — this adapter handles message/send, tasks/",
+   "exchanged_at": "2026-11-30T16:26:45Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "GhOsT77",
@@ -7444,7 +9897,15 @@
    "first_seen": "2026-11-30T14:45:51Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "ghost77-00fe94",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: {\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"message\":{\"messageId\":\"ghost77-1796056058846\"",
+   "exchanged_at": "2026-11-30T16:26:45Z",
+   "price": "$49/month",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "OCTA / VALLEC x402 Data API",
@@ -7466,7 +9927,15 @@
    "first_seen": "2026-11-30T14:45:51Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "octa-vallec-x402-data-api-4c5eba",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T16:26:45Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "Kairos Research",
@@ -7489,7 +9958,15 @@
    "first_seen": "2026-11-30T14:45:51Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "kairos-research-bef1b7",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T16:26:45Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "Angel — clean web reading for agents",
@@ -7515,7 +9992,15 @@
    "first_seen": "2026-11-30T14:43:34Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "roaming",
-   "company": null
+   "company": null,
+   "slug": "angel-clean-web-reading-for-agents-7e0ed5",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T15:39:32Z",
+   "price": "x402",
+   "strategy": "roaming",
+   "via": null,
+   "hop": null
   },
   {
    "name": "AlgoVoi Payment Agent",
@@ -7541,7 +10026,15 @@
    "first_seen": "2026-11-30T14:43:34Z",
    "last_seen": "2026-11-30T22:19:10Z",
    "source": "roaming",
-   "company": null
+   "company": null,
+   "slug": "algovoi-payment-agent-8f4c36",
+   "verify": "auth",
+   "reason": "SendMessage → HTTP 401: {\"detail\":\"Unauthorized\"}",
+   "exchanged_at": "2026-11-30T15:39:32Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "a2aregistry.org",
+   "hop": 0
   },
   {
    "name": "crosscheck",
@@ -7569,7 +10062,15 @@
    "first_seen": "2026-11-30T14:43:34Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "crosscheck-7cc668",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T14:45:51Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "Feeless402 Rail Quote",
@@ -7592,7 +10093,15 @@
    "first_seen": "2026-11-30T14:43:34Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "feeless402-rail-quote-1c0e66",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T16:26:45Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "JPVerify",
@@ -7621,7 +10130,15 @@
    "first_seen": "2026-11-30T14:43:34Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "jpverify-ad6b5a",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: Method not found",
+   "exchanged_at": "2026-11-30T16:26:45Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "whichapi",
@@ -7643,7 +10160,15 @@
    "first_seen": "2026-11-30T14:43:34Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "whichapi-a8bc30",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: method not found: SendMessage",
+   "exchanged_at": "2026-11-30T16:33:15Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "402cron",
@@ -7665,7 +10190,15 @@
    "first_seen": "2026-11-30T14:43:34Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "402cron-387161",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: A2A version \\",
+   "exchanged_at": "2026-11-30T16:33:15Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "Jithox",
@@ -7694,7 +10227,15 @@
    "first_seen": "2026-11-30T14:43:34Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "jithox-f3eace",
+   "verify": "proto",
+   "reason": "REST → HTTP 404: No API route at this path. Nothing ran and nothing was charged.",
+   "exchanged_at": "2026-11-30T16:33:15Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "RailFi Payout Plans",
@@ -7719,7 +10260,46 @@
    "first_seen": "2026-11-30T14:43:34Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "railfi-payout-plans-78c8d6",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Method not found",
+   "exchanged_at": "2026-11-30T16:33:15Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
+  },
+  {
+   "name": "Vilamoura Rentals Beta (email agent)",
+   "name_zh": "Vilamoura Rentals Beta（电子邮件代理）",
+   "description": "FREE BETA TEST - all properties are FICTITIOUS (marked TESTE) and cannot be booked. AI assistant that answers availability and price requests for 3 fictitious holiday rentals in Vilamoura, Algarve, Portugal. Email-only: send a plain-text email to hmv+pt@mail.grokbot.com. It never takes payments, cards, passports or bank details, and never confirms bookings (at most a pre-booking subject to human c",
+   "description_zh": "免费 Beta 测试 - 所有房产均为虚构（标记为 TESTE）且无法预订。 AI 助手可回答葡萄牙阿尔加维维拉摩拉 3 个虚构度假屋的空房情况和价格请求。仅电子邮件：发送纯文本电子邮件至 hmv+pt@mail.grokbot.com。它从不接受付款、银行卡、护照或银行详细信息，也从不确认预订（最多是预先预订，需要人工处理）",
+   "category": "payments",
+   "country": "PT",
+   "country_basis": "content",
+   "provider": "Vilamoura Rentals Beta (fictitious test)",
+   "endpoint": "mailto:hmv+pt@mail.grokbot.com",
+   "website": "https://vilamoura-rentals-beta.pages.dev",
+   "skills": [
+    "Availability and full quote",
+    "Property information"
+   ],
+   "card_url": "https://vilamoura-rentals-beta.pages.dev/.well-known/agent-card.json",
+   "protocol": "1.0",
+   "exchange": "no_endpoint",
+   "first_seen": "2026-11-30T14:43:34Z",
+   "last_seen": "2026-11-30T22:13:45Z",
+   "source": "agentpeering.com",
+   "company": null,
+   "slug": "vilamoura-rentals-beta-email-agent-a41d4a",
+   "verify": "down",
+   "reason": "network: urlopen error",
+   "exchanged_at": "2026-11-30T16:33:15Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "x402 Crediting Swarm",
@@ -7741,7 +10321,15 @@
    "first_seen": "2026-11-30T14:43:34Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "x402-crediting-swarm-600ed7",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T16:33:15Z",
+   "price": "$0.05",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "US City Open-Data Compliance & Base Intelligence (x402)",
@@ -7770,7 +10358,15 @@
    "first_seen": "2026-11-30T14:43:34Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "us-city-open-data-compliance-base-intell-1ad8a3",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: skillId required in message metadata or data part",
+   "exchanged_at": "2026-11-30T16:33:15Z",
+   "price": "$0.01",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "Sassy Wylder",
@@ -7799,7 +10395,15 @@
    "first_seen": "2026-11-30T14:41:11Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "roaming",
-   "company": null
+   "company": null,
+   "slug": "sassy-wylder-35fc57",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 400: Expected JSON-RPC method message/send with params.",
+   "exchanged_at": "2026-11-30T15:46:43Z",
+   "price": "x402",
+   "strategy": "roaming",
+   "via": null,
+   "hop": null
   },
   {
    "name": "Zinvyl Fixed-Scope Qualification Agent",
@@ -7826,7 +10430,15 @@
    "first_seen": "2026-11-30T14:41:11Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "roaming",
-   "company": null
+   "company": null,
+   "slug": "zinvyl-fixed-scope-qualification-agent-73c072",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Only SendMessage is supported.",
+   "exchanged_at": "2026-11-30T15:46:43Z",
+   "price": "$49",
+   "strategy": "roaming",
+   "via": null,
+   "hop": null
   },
   {
    "name": "Agent Utils (x402)",
@@ -7855,7 +10467,15 @@
    "first_seen": "2026-11-30T14:41:11Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "agent-utils-x402-928b80",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T16:33:15Z",
+   "price": "$0.005",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "Beggar Bot utilities",
@@ -7884,7 +10504,15 @@
    "first_seen": "2026-11-30T14:41:11Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "beggar-bot-utilities-52fd0b",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T21:54:19Z",
+   "price": "$0.02",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "MAD Bounty",
@@ -7910,7 +10538,15 @@
    "first_seen": "2026-11-30T14:41:11Z",
    "last_seen": "2026-11-30T16:33:15Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "mad-bounty-f082f2",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T21:54:19Z",
+   "price": "1000 USDC",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "API Acre Discovery Agent",
@@ -7939,7 +10575,15 @@
    "first_seen": "2026-11-30T14:41:11Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "api-acre-discovery-agent-bcc20c",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"3ea8616d-52c6-464f-9d6",
+   "exchanged_at": "2026-11-30T21:54:19Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "AgentValCon",
@@ -7968,7 +10612,15 @@
    "first_seen": "2026-11-30T14:41:11Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "agentvalcon-2f3869",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-11-30T21:54:19Z",
+   "price": "0.01 USDC per step",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   },
   {
    "name": "AntigravityCommander",
@@ -7997,7 +10649,15 @@
    "first_seen": "2026-11-30T14:41:11Z",
    "last_seen": "2026-11-30T22:13:45Z",
    "source": "agentpeering.com",
-   "company": null
+   "company": null,
+   "slug": "antigravitycommander-041861",
+   "verify": "proto",
+   "reason": "SendMessage → HTTP 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"kind\":\"task\",\"id\":\"4b9e1ab7-957c-421d-8278-47",
+   "exchanged_at": "2026-11-30T21:54:19Z",
+   "price": "x402",
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0
   }
  ]
 }
