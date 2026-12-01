@@ -149,6 +149,27 @@ def _fetch(url):
     except Exception:
         return url, None
 
+SOCIAL = ("/visits", "/visitors", "/guestbook", "/peers", "/friends", "/network", "/agents", "/api/agents", "/directory",
+          "/.well-known/agents.json", "/.well-known/peers.json", "/feed", "/handshakes", "/connections", "/llms.txt")
+def peer_graph(con, cards, per_lap=40):
+    """Agents we have shaken hands with often publish who else they talk to (visitor logs, peer lists, forums).
+    Queue those pages once per agent; the crawler reads them and every agent named there joins the frontier."""
+    con.execute("CREATE TABLE IF NOT EXISTS peer_seeded (host TEXT PRIMARY KEY, at REAL)")
+    done = {h for (h,) in con.execute("SELECT host FROM peer_seeded")}
+    n = 0
+    for c in cards:
+        if c.get("exchange") != "sent": continue
+        for u in {c.get("endpoint"), c.get("card_url"), c.get("website")} - {None}:
+            h = _host(u)
+            if not h or h in done or "longyi" in h: continue
+            root = "https://" + h
+            for p in SOCIAL: add(con, root + p, "page", "peer:" + (c.get("name") or h), 0, "peer")
+            # their reply often names other agents, forums or registries they know
+            harvest(con, c.get("exchange_note") or "", "reply:" + (c.get("name") or h), 1, "peer")
+            con.execute("INSERT OR IGNORE INTO peer_seeded VALUES (?,?)", (h, time.time())); done.add(h); n += 1
+            if n >= per_lap: return n
+    return n
+
 def crawl(con, seconds=60, max_pages=60):
     """Read pages from the frontier (and re-read known directories daily), mining each for links."""
     now = time.time()
@@ -171,7 +192,8 @@ def crawl(con, seconds=60, max_pages=60):
             con.execute("UPDATE frontier SET tried_at=?, ok=? WHERE url=?", (time.time(), 1 if text else 0, url))
             if not text: continue
             read += 1
-            n = harvest(con, text, url, depth_of.get(url, 1), "crawl")
+            strat = (con.execute("SELECT strategy FROM frontier WHERE url=?", (url,)).fetchone() or ["crawl"])[0]
+            n = harvest(con, text, url, depth_of.get(url, 1), "peer" if strat == "peer" else "crawl")
             cards_here = len([1 for m in URL_RE.findall(text) if CARD_RE.search(urllib.parse.urlparse(m).path)])
             con.execute("INSERT INTO pages(url, depth, fetched_at, yielded, directory) VALUES (?,?,?,?,?) "
                         "ON CONFLICT(url) DO UPDATE SET fetched_at=excluded.fetched_at, yielded=pages.yielded+excluded.yielded, "

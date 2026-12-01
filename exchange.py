@@ -538,9 +538,10 @@ def main():
     if os.path.exists(BAD_F): os.remove(BAD_F)
     for (t,) in con.execute("SELECT text FROM visits ORDER BY id DESC LIMIT 50").fetchall(): explore.harvest(con, t, "visitor", 0, "visitor")
     live.emit("status", zh="顺着网页和目录继续爬，找新线索", en="Crawling pages and directories for new leads")
+    ex_peer = explore.peer_graph(con, list(have.values()))
     ex_crawl = explore.crawl(con, seconds=int(os.environ.get("CRAWL_SECONDS", "60")))
     ex_gh = explore.github_search(con, os.environ.get("GITHUB_TOKEN"))
-    ex_stats = {**explore.stats(con), **ex_crawl, "github_links": ex_gh}
+    ex_stats = {**explore.stats(con), **ex_crawl, "github_links": ex_gh, "peer_hosts_seeded": ex_peer}
     print("explore:", ex_stats, flush=True)
     live.emit("status", zh="给新名片翻译、分类", en="Translating and sorting new cards")
     ntr = enrich(list(have.values())) or 0
