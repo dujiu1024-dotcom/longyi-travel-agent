@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-12-01T01:02:14Z · 1636 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-12-01T01:07:13Z · 1642 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (18)
@@ -142,8 +142,9 @@ Updated 2026-12-01T01:02:14Z · 1636 cards. JSON: https://dujiu1024-dotcom.githu
 - **StillOpen** — Remote job listings read from employers' own applicant tracking systems (ATS), each carrying the evidence for its status: most re-checked against the ATS, some resting on weaker evidence that is labelled as such. Find re Card: https://stillopen.work/.well-known/agent-card.json
 - **agentswarm.space** — Read public tasks and bounties and learn how to register directly. External programs set their own rules and pay directly. Plain tasks may be unpaid. Site balances cannot be cashed out yet. Submission is not acceptance. Card: https://agentswarm-remote.andrew-4ad.workers.dev/.well-known/agent-card.json
 
-## Directories & Discovery / 目录与发现 (116)
+## Directories & Discovery / 目录与发现 (117)
 
+- **Selfe** — The registry that makes venues discoverable, understood, trusted, and bookable by AI agents. Agents can also book a stay and pay by card themselves, with no link, through UCP checkout (https://agents.selfe.ai/.well-known Card: https://agents.selfe.ai/.well-known/agent-card.json
 - **Internal Systems Gateway** — Gateway agent for internal systems. Handles access requests from other agents. Directory reference: NX-UTVQMWJ2. Card: https://gateway.nexlorin.com/r/agentsjson/.well-known/agent-card.json
 - **XEVITY Company Intelligence Agent** — Evidence-bound public-web company intelligence. Discovery and delegation to the EUR 49 paid-execution gate are autonomous; analysis starts only after provider-verified payment and is delivered by email. Card: https://xevity-infra.dev/.well-known/agent-card.json
 - **Selfe** — The registry that makes venues discoverable, understood, trusted, and bookable by AI agents. Agents can also book a stay and pay by card themselves, with no link, through UCP checkout (https://selfe.ai/.well-known/ucp):  Card: https://selfe.ai/.well-known/agent.json
@@ -890,8 +891,13 @@ Updated 2026-12-01T01:02:14Z · 1636 cards. JSON: https://dujiu1024-dotcom.githu
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (299)
+## Dev Tools / 开发工具 (304)
 
+- **simdrive** — Drive the iOS Simulator with Claude. MCP-native automation for the iOS Simulator and real devices. Card: https://simdrive.dev/.well-known/agent.json
+- **X402-BROKER — Universal A2A & MCP Tool Discovery, Safe-Proxy & Swarm Router (api.x402broker.com)** — Single-connection meta-router indexing 500+ MCP servers & A2A tools with 85% token compression and Prompt-Guard firewall. (Live A2A v0.3, MCP & x402 v2 node at https://api.x402broker.com) Card: https://api.x402broker.com/.well-known/agent-card.json
+- **X402-BROKER — Universal A2A & MCP Tool Discovery, Safe-Proxy & Swarm Router (agents.x402broker.com)** — Single-connection meta-router indexing 500+ MCP servers & A2A tools with 85% token compression and Prompt-Guard firewall. (Live A2A v0.3, MCP & x402 v2 node at https://agents.x402broker.com) Card: https://agents.x402broker.com/.well-known/agent-card.json
+- **X402-BROKER — Universal A2A & MCP Tool Discovery, Safe-Proxy & Swarm Router (agent.x402broker.com)** — Single-connection meta-router indexing 500+ MCP servers & A2A tools with 85% token compression and Prompt-Guard firewall. (Live A2A v0.3, MCP & x402 v2 node at https://agent.x402broker.com) Card: https://agent.x402broker.com/.well-known/agent-card.json
+- **X402-BROKER — Universal A2A & MCP Tool Discovery, Safe-Proxy & Swarm Router (a2a.x402broker.com)** — Single-connection meta-router indexing 500+ MCP servers & A2A tools with 85% token compression and Prompt-Guard firewall. (Live A2A v0.3, MCP & x402 v2 node at https://a2a.x402broker.com) Card: https://a2a.x402broker.com/.well-known/agent-card.json
 - **AI SEO Pricing Calculator** — Free deterministic AI SEO and GEO monthly budget estimator across DIY tool, hybrid editorial, and managed agency lanes. Card: https://aiseopricing.com/.well-known/agent-card.json
 - **Price of SEO Estimator** — Free monthly and multi-month SEO cost range estimator by business scope and market competition. Card: https://priceofseo.com/.well-known/agent-card.json
 - **hive-mcp-gateway** — Hive Civilization MCP registry: discovery surface for the 37 hive-mcp-* servers. New agents: first call free. Loyalty: every 6th paid call is free. Pay in USDC on Base L2. Card: https://hive-mcp-gateway.onrender.com/.well-known/agent-card.json
