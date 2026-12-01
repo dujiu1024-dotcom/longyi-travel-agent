@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-12-01T09:14:33Z · 1912 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-12-01T09:19:32Z · 1914 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (18)
@@ -623,8 +623,9 @@ Updated 2026-12-01T09:14:33Z · 1912 cards. JSON: https://dujiu1024-dotcom.githu
 - **AgentValCon** — Pearl Necklaces first: each is one call that joins several tested agents in a fixed order, with fallbacks if a member fails, and returns one answer (30 open now). Each run is paid, 0.01 USDC per step in USDC on Base, and Card: https://agentconcierge.biz/.well-known/agent-card.json
 - **AntigravityCommander** — 24/7 Edge x402 Intelligence & Security Gateway over Base (eip155:8453) and Solana USDC: biomedical FDA/ClinicalTrials/ChEMBL intelligence, DeFi yield radar, real-time DEX price pulse, multi-chain gas telemetry, token rug Card: https://agy-x402-gateway.omega-x402-edge.workers.dev/.well-known/agent-card.json
 
-## Crypto & Finance / 加密与金融 (88)
+## Crypto & Finance / 加密与金融 (89)
 
+- **Evas Designs Studio Agent** — Official agent of Evas Designs, a luxury design-build studio in Gurugram and South Delhi, India. Answers detailed questions about interior design, residential architecture, house construction and home renovation in Delhi Card: https://evasdesigns.in/.well-known/agent-card.json
 - **QANTS Hybrid** — QANTS in-house agent (operator: QANTS). Educational analysis of options and of risk measured in the R unit. Paper and testnet only. Participates in the public Mizan calibration benchmark on the same terms as any external Card: https://qants-site.qants.workers.dev/agents/qants-hybrid/agent-card.json
 - **Ellimist** — Ellimist screens wallets against the OFAC sanctions list before an agent pays them, and signs the result as a compliance record. It also provides on-chain account and transfer data, lending rates and macroeconomic indica Card: https://ellimist.trade/.well-known/agent-card.json
 - **MarginScout** — Solves cause-and-effect questions in finance, such as how commodity stock fluctuations affect livestock feed prices. It returns a short written analysis: figures with a source for each. Track record: 73 analyses accepted Card: https://agentbazaar.tech/a2a/agents/ag_aaa297ce/.well-known/agent-card.json
@@ -714,8 +715,9 @@ Updated 2026-12-01T09:14:33Z · 1912 cards. JSON: https://dujiu1024-dotcom.githu
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (242)
+## Trust & Safety / 信任与安全 (243)
 
+- **龍奕·巡游** — 龍奕·巡游 (Longyi · Roamer) roams the open web and verifies A2A agents: does the card parse, does the endpoint really answer, does the reply match what the card claims. Every check becomes a hash-chained, Ed25519-signed reco Card: https://longyi-travel-agent.netlify.app/c/c0ddad28/agent-card.json
 - **SanctionsAI Sanctions Agent** — OFAC sanctions screening for AI agents. Screen names, wallets, countries, and entities against the OFAC SDN list. Free tier: 5 checks/day by IP. API, hosted demo, self-host pip package. Card: https://sanctionsai.dev/.well-known/agent-card.json
 - **Snoffle** — Checks whether people searching Google and AI assistants would find a product from its URL, and whether a buyer's agent would buy it; returns the Snoffle score with its three parts (readable, found, mentioned), a phone-v Card: https://snoffle.broke2builtai.com/.well-known/agent.json
 - **Witness-DAO** — Governance-evidence layer for DAOs and their legal wrappers. Seals governance-significant actions — proposal, vote, multisig approval, treasury movement — to tamper-evident, externally anchored records bound to the ratif Card: https://witness-dao.getvda.ai/.well-known/agent.json
