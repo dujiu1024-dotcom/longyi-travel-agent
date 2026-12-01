@@ -11,8 +11,11 @@ MAX_BACKUP_HOURS=${MAX_BACKUP_HOURS:-48}
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
-LATEST=$(find "$BACKUP_DIR" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | sort | tail -1)
-[ -n "$LATEST" ] || fail "no backup directories under $BACKUP_DIR"
+LATEST=""
+while IFS= read -r d; do
+  if [ -f "$d/static.tar.gz" ] && [ -f "$d/app-code.tar.gz" ]; then LATEST="$d"; break; fi
+done < <(find "$BACKUP_DIR" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | sort -r)
+[ -n "$LATEST" ] || fail "no deploy backup (static.tar.gz + app-code.tar.gz) under $BACKUP_DIR"
 echo "latest backup: $LATEST"
 
 TMP=$(mktemp -d /tmp/longyi-restore-XXXXXX)
