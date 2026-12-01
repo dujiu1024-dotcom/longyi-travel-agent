@@ -21,7 +21,6 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-import urllib.robotparser
 
 UA_TOKEN = "LongyiNetworkCruiser"
 UA = os.environ.get("DISCOVERY_UA") or (
@@ -83,15 +82,88 @@ def reset_cache():
     _gate = HostGate()
 
 
+class _Rules:
+    """robots.txt rules with longest-match precedence (Allow wins ties).
+
+    urllib.robotparser's can_fetch() follows first-match, which differs between
+    CPython versions and mishandles `Disallow: /private` + `Allow: /private/ok`.
+    """
+
+    def __init__(self, text):
+        self.groups = []  # [(agents, rules, delay)]
+        agents, rules, delay = [], [], None
+
+        def flush():
+            nonlocal agents, rules, delay
+            if agents:
+                self.groups.append((agents, rules, delay))
+            agents, rules, delay = [], [], None
+
+        for raw in (text or "").splitlines():
+            line = raw.split("#", 1)[0].strip()
+            if not line or ":" not in line:
+                continue
+            key, val = line.split(":", 1)
+            key, val = key.strip().lower(), val.strip()
+            if key == "user-agent":
+                if rules or delay is not None:  # a new group starts after rules
+                    flush()
+                agents.append(val.lower())
+            elif key in ("allow", "disallow"):
+                if not agents:
+                    continue
+                if val:
+                    rules.append((key == "allow", val))
+            elif key == "crawl-delay" and agents:
+                try:
+                    delay = float(val)
+                except ValueError:
+                    pass
+        flush()
+
+    def _group(self, ua):
+        ua = (ua or "").lower()
+        best, best_len = None, -1
+        for agents, rules, delay in self.groups:
+            for a in agents:
+                if a == "*":
+                    if best is None:
+                        best = (rules, delay)
+                elif a in ua and len(a) > best_len:
+                    best, best_len = (rules, delay), len(a)
+        return best
+
+    def can_fetch(self, ua, url):
+        g = self._group(ua)
+        if not g:
+            return True
+        path = urllib.parse.urlparse(url).path or "/"
+        q = urllib.parse.urlparse(url).query
+        if q:
+            path += "?" + q
+        best_len, verdict = -1, True
+        for allow, pattern in g[0]:
+            if _path_match(pattern, path):
+                if len(pattern) > best_len or (len(pattern) == best_len and allow):
+                    best_len, verdict = len(pattern), allow
+        return verdict
+
+    def crawl_delay(self, ua):
+        g = self._group(ua)
+        return g[1] if g else None
+
+
+def _path_match(pattern, path):
+    anchored = pattern.endswith("$")
+    p = pattern[:-1] if anchored else pattern
+    rx = re.escape(p).replace(r"\*", ".*")
+    return bool(re.match(rx + (r"\Z" if anchored else ""), path))
+
+
 def parse_robots(text):
-    """Return (RobotFileParser, sitemap URLs) for a robots.txt body."""
-    parser = urllib.robotparser.RobotFileParser()
-    try:
-        parser.parse((text or "").splitlines())
-    except Exception:
-        pass
+    """Return (rules parser, sitemap URLs) for a robots.txt body."""
     maps = [m.group(1).strip() for m in re.finditer(r"(?im)^\s*sitemap:\s*(\S+)", text or "")]
-    return parser, maps
+    return _Rules(text), maps
 
 
 def _robots_entry(url):
