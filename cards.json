@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-01T00:27:13Z",
+ "updated": "2026-12-01T00:32:13Z",
  "agent": "龍奕的旅行agent",
- "count": 1629,
+ "count": 1630,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -73,6 +73,37 @@
   }
  },
  "cards": [
+  {
+   "name": "Dealport",
+   "description": "Dealport is the SMB knowledge layer for agents and humans: 28M+ US private companies, commercial buildings, cited public filings, verified human owner contacts, living Projects, Playbooks, and Avery (Dealport's AI outreach specialist, who always discloses she is an AI) for double-opt-in Warm Yes owner introductions.",
+   "version": "0.1.3",
+   "protocol": "0.3.0",
+   "provider": "Dealport",
+   "endpoint": "https://api.dealport.com/api/a2a",
+   "skills": [
+    "Company Search & Free Market Sizing",
+    "Commercial & Multifamily Building & 50-State Parcel Search",
+    "Cited Company & Property Records",
+    "Verified Human Owner Contacts, LLC Unmasking & Warm Paths",
+    "Projects, Playbooks & Weekly Change Monitoring",
+    "Avery Double-Opt-In Owner Introductions"
+   ],
+   "icon": "https://api.dealport.com/icon.svg",
+   "card_url": "https://api.dealport.com/.well-known/agent-card.json",
+   "source": "subdomain:",
+   "website": "https://dealport.com",
+   "first_seen": "2026-12-01T00:32:13Z",
+   "last_seen": "2026-12-01T00:32:13Z",
+   "exchange": "sent",
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"kind\":\"task\",\"id\":\"82cf3393-8ed4-4fc6-aae6-6d80b4225305\",\"contextId\":\"d842bdaf-8514-434a-a800-7ce183b6d71a\",\"status\":{\"state\":\"completed\",\"timestamp\":\"2026-12-01T00:32:30.377Z\",\"message\":{\"kind\":\"message\",\"role\":\"agent\",\"messageId\":\"f369dd63-9620-45fa-bb67-f15c87ee",
+   "exchanged_at": "2026-12-01T00:32:13Z",
+   "category": "data",
+   "country": "US",
+   "country_basis": "content",
+   "country_checked": true,
+   "description_zh": "Dealport 是面向代理和人工的中小企业知识层：包含 2800 万+ 家美国私营公司、商业建筑、已引用的公开备案文件、经核实的真人业主联系人、动态 Projects、Playbooks，以及 Avery（Dealport 的 AI 外联专家，始终会披露自己是 AI），用于双重确认的“Warm Yes”业主引荐。",
+   "name_zh": "Dealport"
+  },
   {
    "name": "Worklittle",
    "description": "Free job search API and MCP server: search 7.5M+ jobs from company career pages and apply to them for the person, plus Worklittle Business hiring tools (ATS and HR). Over A2A, send message/send with what to search for. Applying, resumes and the other tools are on MCP (https://mcp.worklittle.com) and the REST API (https://api.worklittle.com).",
@@ -35240,7 +35271,7 @@
    "source": "a2aregistry.org",
    "website": "https://www.aitrainingpay.com/about",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-12-01T00:32:13Z",
    "exchange": "method",
    "category": "jobs",
    "country": null,
@@ -35251,6 +35282,7 @@
    "exchange_note": "message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"kind\":\"message\",\"role\":\"agent\",\"messageId\":\"035e9458-0ee1-4baf-81ab-3f2611dba3c3\",\"co | SendMessage 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32601,\"message\":\"Method not found: SendMessage\"}} | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"kind\":\"message\",\"role\":\"agent\",\"messageId\":\"765696ce-2eb7-4461-9529-775a4f5493aa\",\"co | SendMess",
    "exchanged_at": "2026-11-30T21:54:19Z",
    "aliases": [
+    "https://aitrainingpay.com/.well-known/agent-card.json",
     "https://www.aitrainingpay.com/.well-known/agent.json"
    ]
   },
@@ -43796,7 +43828,7 @@
    "card_url": "https://www.agentcard.net/.well-known/agent-card.json",
    "source": "agentpeering.com",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T22:19:10Z",
+   "last_seen": "2026-12-01T00:32:13Z",
    "exchange": "sent",
    "category": "trust",
    "country": null,
@@ -43808,6 +43840,7 @@
    "exchange_note": "{\"message\":{\"messageId\":\"b1199fc8-75d7-4cc0-9651-759e45052fa8\",\"role\":\"ROLE_AGENT\",\"parts\":[{\"text\":\"AgentCard.net Toolkit skills: generate-agent-card, validate-agent-card, check-well-known-discovery. Send a data part such as {\\\"skillId\\\":\\\"validate-agent-card\\\",\\\"input\\\":{\\\"card\\\":{...}}}, an Agent",
    "exchanged_at": "2026-11-30T16:16:45Z",
    "aliases": [
+    "https://agentcard.net/.well-known/agent-card.json",
     "https://www.agentcard.net/.well-known/agent.json"
    ]
   },
@@ -45516,7 +45549,7 @@
    "card_url": "https://app.dealport.com/.well-known/agent-card.json",
    "source": "agentpeering.com",
    "first_seen": "2026-11-30T14:45:51Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-12-01T00:32:13Z",
    "exchange": "sent",
    "category": "data",
    "description_zh": "Dealport 是面向代理商和人员的中小型企业知识层：超过 2800 万家美国私营公司、商业建筑、引用的公开文件、经过验证的业主联系人、生活项目、剧本和 Avery（Dealport 的人工智能外展专家，她总是透露自己是人工智能），用于双重选择加入 Warm Yes 业主介绍。",
@@ -45526,7 +45559,10 @@
    "website": "https://app.dealport.com",
    "country_checked": true,
    "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"kind\":\"task\",\"id\":\"ea5e9705-098d-44a5-b861-0c61b64f9fb8\",\"contextId\":\"089820db-aa07-4f47-acfc-21d497e5b1f4\",\"status\":{\"state\":\"completed\",\"timestamp\":\"2026-11-30T16:27:43.923Z\",\"message\":{\"kind\":\"message\",\"role\":\"agent\",\"messageId\":\"6816dcd0-9318-4e5a-811c-ffdd4808",
-   "exchanged_at": "2026-11-30T16:26:45Z"
+   "exchanged_at": "2026-11-30T16:26:45Z",
+   "aliases": [
+    "https://dealport.com/.well-known/agent-card.json"
+   ]
   },
   {
    "name": "OCTA / VALLEC x402 Data API",
