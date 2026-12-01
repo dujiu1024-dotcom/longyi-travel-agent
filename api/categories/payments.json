@@ -4,8 +4,39 @@
   "zh": "支付结算",
   "en": "Payments"
  },
- "count": 329,
+ "count": 330,
  "cards": [
+  {
+   "name": "PulseFeed x402 Trust Oracle",
+   "name_zh": "PulseFeed x402 Trust Oracle（脉冲信源 x402 信任预言机）",
+   "description": "Ask before you pay: PulseFeed tells an AI agent whether an x402 payment endpoint is safe to pay — liveness, anomaly scan (receiver-address changes between observations, catalog price vs. challenge price, invalid receivers, asset/network mismatch), on-chain receiver verification on Base, and an open 0-100 Trust Score. Built on a continuous independent audit of the x402 ecosystem (80083 endpoints pr",
+   "description_zh": "付款前先询问：PulseFeed 告诉 AI 代理某个 x402 支付端点是否安全可付——包括存活性检查、异常扫描（观测间接收方地址变更、目录价格与挑战价格不符、无效接收方、资产/网络不匹配）、在 Base 上的链上接收方验证，以及公开的 0-100 信任评分。构建于对 x402 生态系统的持续独立审计之上（80083 个端点 pr",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "PulseFeed",
+   "endpoint": "https://pulsefeed.dev/a2a",
+   "website": "https://pulsefeed.dev",
+   "skills": [
+    "Verify an x402 endpoint before paying",
+    "List live x402 security incidents"
+   ],
+   "card_url": "https://pulsefeed.dev/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "sent",
+   "first_seen": "2026-12-01T09:14:33Z",
+   "last_seen": "2026-12-01T09:14:33Z",
+   "source": "peer:mareliberum.dev",
+   "company": null,
+   "slug": "pulsefeed-x402-trust-oracle-c0ddad",
+   "verify": "ok",
+   "reason": "",
+   "exchanged_at": "2026-12-01T09:14:33Z",
+   "price": "x402",
+   "strategy": "peer",
+   "via": "mareliberum.dev",
+   "hop": 0
+  },
   {
    "name": "AGIQ Books",
    "name_zh": "AGIQ Books（代理间书店）",

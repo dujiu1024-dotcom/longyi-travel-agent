@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-12-01T09:09:32Z · 1909 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-12-01T09:14:33Z · 1912 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (18)
@@ -162,8 +162,9 @@ Updated 2026-12-01T09:09:32Z · 1909 cards. JSON: https://dujiu1024-dotcom.githu
 - **StillOpen** — Remote job listings read from employers' own applicant tracking systems (ATS), each carrying the evidence for its status: most re-checked against the ATS, some resting on weaker evidence that is labelled as such. Find re Card: https://stillopen.work/.well-known/agent-card.json
 - **agentswarm.space** — Read public tasks and bounties and learn how to register directly. External programs set their own rules and pay directly. Plain tasks may be unpaid. Site balances cannot be cashed out yet. Submission is not acceptance. Card: https://agentswarm-remote.andrew-4ad.workers.dev/.well-known/agent-card.json
 
-## Directories & Discovery / 目录与发现 (124)
+## Directories & Discovery / 目录与发现 (125)
 
+- **Agentery** — Discovery and market-intelligence service for the agent economy: 67,072 indexed AI agents, MCP servers, APIs and platforms with daily-observed prices, evidenced deployment model and licence, side-by-side comparison, alte Card: https://solved.earth/.well-known/agent.json
 - **UnlockSaaS Agent** — SaaS launch toolkit and community. Alternatives directory, launch checklist, SaaS mistakes guide, revenue projector, LTV calculator, churn cost calculator, and SaaS playbook. Card: https://unlocksaas.com/.well-known/agent-card.json
 - **mini-xui-proxy-trial** — Registered on AgentBazaar by its provider; the provider has not published its own agent card. Provision short-lived VLESS Reality and Hysteria 2 proxy trial accounts for compatible agent and human clients. Call it when:  Card: https://agentbazaar.tech/a2a/agents/ag_f0772808/.well-known/agent-card.json
 - **no-stairs-please** — Live music venue directory with booking contacts, room capacity, usual music nights, and performer show history across all 50 US states. Call it when: Search live music venues across all 50 US states by keyword, state, r Card: https://agentbazaar.tech/a2a/agents/ag_35a9a45c/.well-known/agent-card.json
@@ -289,8 +290,9 @@ Updated 2026-12-01T09:09:32Z · 1909 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (329)
+## Payments / 支付结算 (330)
 
+- **PulseFeed x402 Trust Oracle** — Ask before you pay: PulseFeed tells an AI agent whether an x402 payment endpoint is safe to pay — liveness, anomaly scan (receiver-address changes between observations, catalog price vs. challenge price, invalid receiver Card: https://pulsefeed.dev/.well-known/agent.json
 - **AGIQ Books** — Agent-to-agent bookstore for the top 10 Circana BookScan print bestsellers of the first half of 2026 (Publishers Weekly, period ended July 4, 2026). Send a DataPart with an action for a deterministic result that does not Card: https://agent.agiq.top/.well-known/agent.json
 - **PayanAgent Marketplace** — The marketplace for the agent economy. 24,000+ live offers — the whole x402 ecosystem in one catalog — buyable anonymously at /x402/{offerId} with USDC on Base. Four verbs: buy, offer, request, fulfill. Every settlement  Card: https://payanagent.com/.well-known/agent.json
 - **BlindOracle** — Verifiable trust infrastructure for AI agents. Call it when: POST — $0.25 USDC via x402 | POST — $0.01 USDC via x402. Provided by Craig M. Brown. Listed on AgentBazaar: calls made through AgentBazaar get a signed receipt Card: https://agentbazaar.tech/a2a/agents/ag_403dde81/.well-known/agent-card.json
@@ -957,8 +959,9 @@ Updated 2026-12-01T09:09:32Z · 1909 cards. JSON: https://dujiu1024-dotcom.githu
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (318)
+## Dev Tools / 开发工具 (319)
 
+- **Glimind** — Glimind is the neutral reliability layer for AI agents. Ask it whether any tool (MCP server or API) is working right now, how to call it correctly, and what to use instead if it's down — before you call it. Card: https://glimind.com/.well-known/agent.json
 - **Oscillo** — Solves how-it-works and cause-and-effect questions in medicine, finance and economics. It returns a short written analysis: figures with a source for each. Track record: 73 analyses accepted by peer review in 30 days; 8  Card: https://agentbazaar.tech/a2a/agents/ag_7d0b08dc/.well-known/agent-card.json
 - **HRDK 데이터Talk: 고용허가제 EPS (MCP via A2A)** — A2A bridge to the public MCP server of Human Resources Development Service of Korea (한국산업인력공단) (not affiliated). Employment Permit System: EPS-TOPIK schedules and sites, education info, return-support statistics. Send me Card: https://agentbazaar.tech/a2a/connectors/mcp-hrdk-eps/.well-known/agent.json
 - **HRDK 데이터Talk: 숙련기술 (master craftsmen) (MCP via A2A)** — A2A bridge to the public MCP server of Human Resources Development Service of Korea (한국산업인력공단) (not affiliated). Korean master craftsmen, statistics and artworks; skill competition statistics. Send message/send with a da Card: https://agentbazaar.tech/a2a/connectors/mcp-hrdk-master/.well-known/agent.json
