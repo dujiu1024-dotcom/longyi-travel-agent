@@ -113,7 +113,7 @@ function render(){const t=T[lang];document.documentElement.lang=lang;
  $("ft").innerHTML=e(t.ft)+` <a href="api/startups.json">api/startups.json</a>`+(D.updated?` · ${e(D.updated)}`:"");
  paintPager(R.length,tp)}
 function paintPager(n,tp){
- $("pgtop").innerHTML=`<span>${lang==="zh"?"共":"total"} <b>${n}</b> ${lang==="zh"?"家":"startups"}</span><span>${lang==="zh"?`第 ${PAGE}/${tp} 页`:`page ${PAGE}/${tp}`}</span>`;
+ $("pgtop").innerHTML=`<span>${lang==="zh"?"共":"total"} <b>${n}</b> ${lang==="zh"?"家":"startups"}</span><span class="pgtools"><button data-p="${PAGE-1}" ${PAGE<=1?"disabled":""} aria-label="previous">‹</button><b>${PAGE}/${tp}</b><button data-p="${PAGE+1}" ${PAGE>=tp?"disabled":""} aria-label="next">›</button></span>`;
  const info=lang==="zh"?`第 ${PAGE}/${tp} 页 · 共 ${n} 家`:`page ${PAGE}/${tp} · ${n}`;
  if(tp<2){$("pg").innerHTML=`<span class="pinfo">${info}</span>`;return}
  let btn=[];const s=Math.max(1,PAGE-2),e=Math.min(tp,s+4);for(let i=s;i<=e;i++)btn.push(`<button class="${i===PAGE?"on":""}" data-p="${i}">${i}</button>`);

@@ -119,7 +119,7 @@ const LABEL = {verified:'有过通话',card_ok:'名片可解析',self_described:
 let RECORDS = [], RESULT = '', PER = 18, page = 1, lastTP = 1, TOTAL = 0, FACETS = {}, LASTUPD = '';
 
 function paintPager(n, tp) {
-  $('#pgtop').innerHTML = `<span>共 <b>${n.toLocaleString()}</b> 条${RESULT ? ` · ${esc(LABEL[RESULT] || RESULT)}` : ''}</span><span>第 ${page}/${tp} 页</span>`;
+  $('#pgtop').innerHTML = `<span>共 <b>${n.toLocaleString()}</b> 条${RESULT ? ` · ${esc(LABEL[RESULT] || RESULT)}` : ''}</span><span class="pgtools"><button data-p="${page - 1}" ${page <= 1 ? 'disabled' : ''} aria-label="previous">‹</button><b>${page}/${tp}</b><button data-p="${page + 1}" ${page >= tp ? 'disabled' : ''} aria-label="next">›</button></span>`;
   const info = `第 ${page}/${tp} 页 · 共 ${n.toLocaleString()} 条`;
   if (tp < 2) { $('#pg').innerHTML = `<span class="pinfo">${info}</span>`; return; }
   let btn = []; const s = Math.max(1, page - 2), e = Math.min(tp, s + 4);
@@ -221,6 +221,10 @@ async function loadDetail(id) {
   });
   $('#pg').addEventListener('keydown', e => {
     if (e.key === 'Enter' && e.target.classList.contains('jp')) { const v = +e.target.value; if (v) gotoPage(v); }
+  });
+  $('#pgtop').addEventListener('click', e => {
+    const b = e.target.closest('[data-p]');
+    if (b && !b.disabled) gotoPage(+b.dataset.p);
   });
   document.addEventListener('click', e => {
     const c = e.target.closest('[data-cite]');

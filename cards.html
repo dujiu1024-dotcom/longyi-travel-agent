@@ -115,7 +115,7 @@ function pagerHTML(tp,n){
  return `<button data-p="${page-1}" ${page<=1?"disabled":""} aria-label="previous">‹</button>${s>1?`<button data-p="1">1</button>…`:""}${btn.join("")}${e<tp?`…<button data-p="${tp}">${tp}</button>`:""}<button data-p="${page+1}" ${page>=tp?"disabled":""} aria-label="next">›</button><span class="pinfo">${pg}</span><select class="per" aria-label="page size">${per}</select><input class="jp" type="number" min="1" max="${tp}" placeholder="${zh()?"页码":"page"}" aria-label="jump to page"><button class="jpgo" data-jump>${zh()?"跳":"Go"}</button>`;
 }
 function paintPager(n,tp){
- $("pgtop").innerHTML=`<span>${zh()?"共":"total"} <b>${fmtN(n)}</b> ${zh()?"张":"cards"}${cat?` · ${esc(cl(cat))}`:""}</span><span>${zh()?`第 ${page}/${tp} 页`:`page ${page}/${tp}`}</span>`;
+ $("pgtop").innerHTML=`<span>${zh()?"共":"total"} <b>${fmtN(n)}</b> ${zh()?"张":"cards"}${cat?` · ${esc(cl(cat))}`:""}</span><span class="pgtools"><button data-p="${page-1}" ${page<=1?"disabled":""} aria-label="previous">‹</button><b>${page}/${tp}</b><button data-p="${page+1}" ${page>=tp?"disabled":""} aria-label="next">›</button></span>`;
  $("pg").innerHTML=tp<2?`<span class="pinfo">${zh()?`共 ${fmtN(n)} 张`:`${fmtN(n)} cards`}</span>`:pagerHTML(tp,n);
 }
 function gotoPage(p){if(p>=1&&p<=lastTP){page=p;loadCards();scrollTo({top:$("cats").offsetTop-130,behavior:"smooth"})}}

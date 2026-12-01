@@ -99,7 +99,7 @@ function render(){
  paintPager(rows.length,tp);
 }
 function paintPager(n,tp){
- $("pgtop").innerHTML=`<span>${zh()?"共":"total"} <b>${n.toLocaleString()}</b> ${zh()?"条":"rows"}</span><span>${zh()?`第 ${page}/${tp} 页`:`page ${page}/${tp}`}</span>`;
+ $("pgtop").innerHTML=`<span>${zh()?"共":"total"} <b>${n.toLocaleString()}</b> ${zh()?"条":"rows"}</span><span class="pgtools"><button data-p="${page-1}" ${page<=1?"disabled":""} aria-label="previous">‹</button><b>${page}/${tp}</b><button data-p="${page+1}" ${page>=tp?"disabled":""} aria-label="next">›</button></span>`;
  const info=zh()?`第 ${page}/${tp} 页 · 共 ${n.toLocaleString()} 条`:`page ${page}/${tp} · ${n.toLocaleString()}`;
  if(tp<2){$("pg").innerHTML=`<span class="pinfo">${info}</span>`;return}
  let btn=[];const s=Math.max(1,page-2),e=Math.min(tp,s+4);for(let i=s;i<=e;i++)btn.push(`<button class="${i===page?"on":""}" data-p="${i}">${i}</button>`);
