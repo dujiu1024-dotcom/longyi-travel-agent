@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-01T00:12:13Z",
- "count": 1624,
+ "updated": "2026-12-01T00:17:13Z",
+ "count": 1625,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -72,6 +72,34 @@
   }
  },
  "cards": [
+  {
+   "name": "DevX Agent Hub",
+   "name_zh": "DevX Agent Hub（代理中枢）",
+   "description": "Finds and serves DevX pay-per-call tools for agents: token safety check / honeypot detector / rug check, speech to text, text to speech, translation, OCR, web page to Markdown, DNS/email audit, crypto address and payment tools. Send a message describing what you need; the agent replies with matching tools, prices and x402 endpoints. The tools themselves are called over HTTP (x402) or MCP at https:",
+   "description_zh": "为代理查找并提供 DevX 按次付费工具：代币安全检查 / 蜜罐检测器 / rug pull 检测、语音转文字、文字转语音、翻译、OCR、网页转 Markdown、DNS/邮箱审计、加密货币地址和支付工具。发送一条描述您需求的消息；代理会回复匹配的工具、价格和 x402 端点。这些工具本身通过 HTTP (x402) 或 MCP 在 https: 上调用。",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "provider": "DevX (Made by DevX)",
+   "endpoint": "https://agents.madebydevx.com/a2a",
+   "website": "https://madebydevx.com",
+   "skills": [
+    "Token safety check (honeypot detector, rug check)",
+    "Speech to text (transcribe audio, Whisper)",
+    "Text to speech (TTS voice clip)",
+    "Translate text (100 languages)",
+    "OCR: image to text",
+    "ERC-20 token quick scan (cheaper, no simulation)",
+    "Validate a crypto address",
+    "Verify an on-chain payment (tx confirmation)"
+   ],
+   "card_url": "https://agents.madebydevx.com/.well-known/agent-card.json",
+   "protocol": "0.3.0",
+   "exchange": "method",
+   "first_seen": "2026-12-01T00:17:13Z",
+   "last_seen": "2026-12-01T00:17:13Z",
+   "source": "subdomain:"
+  },
   {
    "name": "Glyphcall",
    "name_zh": "Glyphcall",
@@ -14513,7 +14541,7 @@
    "protocol": "0.3.0",
    "exchange": "sent",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:46:33Z",
+   "last_seen": "2026-12-01T00:17:13Z",
    "source": "registry:"
   },
   {
@@ -15251,7 +15279,7 @@
    "protocol": null,
    "exchange": "needs_skill",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T23:06:33Z",
+   "last_seen": "2026-12-01T00:17:13Z",
    "source": "registry:"
   },
   {

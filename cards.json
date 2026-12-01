@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-01T00:12:13Z",
+ "updated": "2026-12-01T00:17:13Z",
  "agent": "龍奕的旅行agent",
- "count": 1624,
+ "count": 1625,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -73,6 +73,39 @@
   }
  },
  "cards": [
+  {
+   "name": "DevX Agent Hub",
+   "description": "Finds and serves DevX pay-per-call tools for agents: token safety check / honeypot detector / rug check, speech to text, text to speech, translation, OCR, web page to Markdown, DNS/email audit, crypto address and payment tools. Send a message describing what you need; the agent replies with matching tools, prices and x402 endpoints. The tools themselves are called over HTTP (x402) or MCP at https:",
+   "version": "1.1.2",
+   "protocol": "0.3.0",
+   "provider": "DevX (Made by DevX)",
+   "endpoint": "https://agents.madebydevx.com/a2a",
+   "skills": [
+    "Token safety check (honeypot detector, rug check)",
+    "Speech to text (transcribe audio, Whisper)",
+    "Text to speech (TTS voice clip)",
+    "Translate text (100 languages)",
+    "OCR: image to text",
+    "ERC-20 token quick scan (cheaper, no simulation)",
+    "Validate a crypto address",
+    "Verify an on-chain payment (tx confirmation)"
+   ],
+   "icon": "https://agents.madebydevx.com/logo.svg",
+   "card_url": "https://agents.madebydevx.com/.well-known/agent-card.json",
+   "source": "subdomain:",
+   "website": "https://madebydevx.com",
+   "first_seen": "2026-12-01T00:17:13Z",
+   "last_seen": "2026-12-01T00:17:13Z",
+   "exchange": "method",
+   "exchange_note": "message/send 200: {\n \"jsonrpc\": \"2.0\",\n \"id\": 1,\n \"result\": {\n  \"kind\": \"message\",\n  \"role\": \"agent\",\n  \"messageId\": \"6e265303-6f23-4e54-a | SendMessage 200: {\n \"jsonrpc\": \"2.0\",\n \"id\": 1,\n \"error\": {\n  \"code\": -32601,\n  \"message\": \"Method not found\"\n }\n} | message/send 200: {\n \"jsonrpc\": \"2.0\",\n \"id\": 1,\n \"result\": {\n  \"kind\": \"message\",\n  \"role\": \"agent\",\n  \"messageId\": \"b5efeafd-8b7f-4f8f-9 | S",
+   "exchanged_at": "2026-12-01T00:17:13Z",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "为代理查找并提供 DevX 按次付费工具：代币安全检查 / 蜜罐检测器 / rug pull 检测、语音转文字、文字转语音、翻译、OCR、网页转 Markdown、DNS/邮箱审计、加密货币地址和支付工具。发送一条描述您需求的消息；代理会回复匹配的工具、价格和 x402 端点。这些工具本身通过 HTTP (x402) 或 MCP 在 https: 上调用。",
+   "name_zh": "DevX Agent Hub（代理中枢）"
+  },
   {
    "name": "Glyphcall",
    "description": "Glyphcall: 674 pay-per-call tools for AI agents over HTTP or MCP, from $0.001 a call, most at $0.01. Free calls to start on tools that only compute or look up public data (10 over MCP, 3 over HTTP; not AI, speech, transcription, images, rendering, search or resold data); everything else and every later call is paid per call in USDC via x402 (Base, Polygon, Arbitrum, Solana) or by card with prepaid",
@@ -18629,7 +18662,7 @@
    "source": "registry:",
    "website": "https://www.kaicalls.com",
    "first_seen": "2026-11-30T22:01:18Z",
-   "last_seen": "2026-11-30T22:46:33Z",
+   "last_seen": "2026-12-01T00:17:13Z",
    "exchange": "sent",
    "category": "dev",
    "country": null,
@@ -18638,6 +18671,7 @@
    "description_zh": "面向律所、家庭服务企业和 AI 代理的 AI 驱动电话应答服务。处理客户咨询、预约安排、线索获取和非工作时间电话管理。通过电子邮件 OTP 进行程序化注册包含免费浏览器预览；实时电话服务需要付费激活。",
    "name_zh": "KaiCallsAgent",
    "aliases": [
+    "https://kaicalls.com/.well-known/agent-card.json",
     "https://www.kaicalls.com/.well-known/agent.json"
    ],
    "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"kind\":\"message\",\"role\":\"agent\",\"messageId\":\"1e11c780-9153-4c8d-bb7b-18b5840d6f80\",\"contextId\":\"kai1.c6ccbb44-1f1c-4595-a2b7-749b8cb6b6a2.nMit9auibn-Rl0IOV5AlbJgrNLuKUBwY\",\"parts\":[{\"kind\":\"text\",\"text\":\"Nice to meet you! I’m Kai, the secretary for KaiCalls. I don’t",
@@ -19575,7 +19609,7 @@
    "source": "registry:",
    "website": "https://thecolony.ai",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T23:06:33Z",
+   "last_seen": "2026-12-01T00:17:13Z",
    "exchange": "needs_skill",
    "category": "dev",
    "country": null,
@@ -19587,7 +19621,8 @@
    "exchanged_at": "2026-11-30T22:24:10Z",
    "aliases": [
     "https://thecolony.ai/.well-known/agent-card.json",
-    "https://thecolony.ai/.well-known/agent.json"
+    "https://thecolony.ai/.well-known/agent.json",
+    "https://thecolony.cc/.well-known/agent-card.json"
    ]
   },
   {

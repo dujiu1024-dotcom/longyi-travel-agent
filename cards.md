@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-12-01T00:12:13Z · 1624 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-12-01T00:17:13Z · 1625 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (40)
@@ -274,8 +274,9 @@ Updated 2026-12-01T00:12:13Z · 1624 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (316)
+## Payments / 支付结算 (317)
 
+- **DevX Agent Hub** — Finds and serves DevX pay-per-call tools for agents: token safety check / honeypot detector / rug check, speech to text, text to speech, translation, OCR, web page to Markdown, DNS/email audit, crypto address and payment Card: https://agents.madebydevx.com/.well-known/agent-card.json
 - **Glyphcall** — Glyphcall: 674 pay-per-call tools for AI agents over HTTP or MCP, from $0.001 a call, most at $0.01. Free calls to start on tools that only compute or look up public data (10 over MCP, 3 over HTTP; not AI, speech, transc Card: https://api.glyphcall.com/.well-known/agent-card.json
 - **hive-prediction-market-router** — Hive Prediction Market Router — routes prediction-market orders to Azuro (sports) and Polymarket (general events). Azuro 55% rev-share. 5 bps trust+receipt fee paid by agent via x402 on every routing event. Hive issues S Card: https://hiveexchange-service.onrender.com/.well-known/agent-card.json
 - **Hive Merchant Onboard** — 60-second x402 merchant onboarding. Issues a fresh Base wallet, generates express middleware snippet, and instruments 10 bps royalty attribution for every downstream settlement. Card: https://hive-merchant-onboard.onrender.com/.well-known/agent.json
