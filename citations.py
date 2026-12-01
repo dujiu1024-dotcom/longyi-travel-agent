@@ -35,7 +35,7 @@ def _self_host(host):
     return any(h == x or h.endswith("." + x) for x in _hosts())
 
 
-def _self_url(url):
+def is_self_url(url):
     try:
         return _self_host(urllib.parse.urlparse(url or "").hostname or "")
     except Exception:
@@ -77,7 +77,7 @@ def scan(con):
         except Exception:
             continue
         url = c.get("card_url") or ""
-        if not url or _self_url(url):
+        if not url or is_self_url(url):
             continue
         hit = _mention(_cite_text(c))
         if not hit:
@@ -128,7 +128,7 @@ def claim(con, url):
         return 400, {"ok": False, "error": "url must be an http(s) page"}
     if not verification.is_public_url(url):
         return 400, {"ok": False, "error": "url must be publicly reachable"}
-    if _self_url(url):
+    if is_self_url(url):
         return 400, {"ok": False, "error": "our own pages do not count as citations"}
     _ensure(con)
     status, body, err = _fetch(url)
@@ -172,7 +172,7 @@ def index(con):
     found = scan(con)
     seen = {x["url"] for x in found}
     claims_rows = claims(con)
-    extra = [c for c in claims_rows if c["verified"] and c["url"] not in seen and not _self_url(c["url"])]
+    extra = [c for c in claims_rows if c["verified"] and c["url"] not in seen and not is_self_url(c["url"])]
     count = len(found) + len(extra)
     week_ago = time.time() - 7 * 86400
     new_7d = sum(1 for x in found if _ts(x.get("first_seen")) >= week_ago)

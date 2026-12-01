@@ -8,7 +8,7 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import datetime, hashlib, json, mimetypes, os, posixpath, re, sqlite3, sys, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, citations, config, db, geoip, intents, verification
+import a2a_core, citations, config, db, geoip, intents, trust, verification
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -454,6 +454,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._badge(parsed.query, head)
         if path == "/api/citations.json":
             return self._citations(head)
+        if path == "/api/trust.json":
+            return self._trust(head)
         if path == "/api/starmap":
             return self._json(200, _starmap_doc(), {"Cache-Control": "no-store"}, head)
         if path == "/api/encounters":
@@ -543,6 +545,14 @@ class Handler(BaseHTTPRequestHandler):
         con = db.connect()
         try:
             doc = citations.index(con)
+        finally:
+            con.close()
+        self._json(200, doc, {"Cache-Control": "no-store"}, head)
+
+    def _trust(self, head):
+        con = db.connect()
+        try:
+            doc = trust.metrics(con)
         finally:
             con.close()
         self._json(200, doc, {"Cache-Control": "no-store"}, head)

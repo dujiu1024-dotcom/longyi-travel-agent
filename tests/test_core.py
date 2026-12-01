@@ -23,6 +23,7 @@ os.environ.setdefault("PUBLIC_BASE_URL", "https://agent.test")
 import a2a_core  # noqa: E402
 import citations  # noqa: E402
 import intents  # noqa: E402
+import trust  # noqa: E402
 import verification  # noqa: E402
 
 
@@ -152,6 +153,34 @@ class CitationTests(unittest.TestCase):
         status, body = citations.claim(con, "http://127.0.0.1:8000/x")
         self.assertEqual(status, 400)
         self.assertFalse(body["ok"])
+        con.close()
+
+
+class TrustTests(unittest.TestCase):
+    def test_ratios_are_derived_from_rows(self):
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE cards(doc TEXT)")
+        con.execute("CREATE TABLE verifications(subject_url TEXT, result TEXT, checked_at TEXT)")
+        con.execute("CREATE TABLE laps(doc TEXT)")
+        con.execute("CREATE TABLE visits(who TEXT, cards TEXT)")
+        for i in range(4):
+            con.execute("INSERT INTO cards(doc) VALUES (?)", (json.dumps({
+                "card_url": "https://p%d.test/c.json" % i,
+                "exchange": "needs_skill" if i >= 2 else "sent"}),))
+        now = verification.now_iso()
+        for i in range(4):
+            con.execute("INSERT INTO verifications VALUES (?,?,?)",
+                        ("https://p%d.test/c.json" % i, "verified" if i < 2 else "failed", now))
+        con.execute("INSERT INTO laps(doc) VALUES (?)", (json.dumps(
+            {"t": now, "hellos": 4, "hello_ok": 1, "visits_in": 1}),))
+        con.execute("INSERT INTO visits VALUES (?,?)", (json.dumps({"card_url": "https://p0.test/c.json"}), "[]"))
+        con.commit()
+        m = trust.metrics(con)
+        self.assertEqual(m["coverage"]["ratio"], 0.5)
+        self.assertEqual(m["hello"]["reply_rate"], 0.25)
+        self.assertEqual(m["needs_skill"]["ratio"], 0.5)
+        self.assertEqual(m["mutual"]["ratio"], 0.25)
+        self.assertEqual(m["score"], 60)  # coverage, freshness, mutual pass; reply and needs_skill fail
         con.close()
 
 
