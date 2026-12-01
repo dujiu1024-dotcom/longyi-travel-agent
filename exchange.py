@@ -3,6 +3,7 @@
 import live, json, os, re, sys, time, uuid, urllib.request, urllib.parse, urllib.error
 import db as agentdb
 import explore
+import startups
 INBOUND = "https://longyi-travel-agent.netlify.app"
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "cards.json")
@@ -364,7 +365,7 @@ def build_static(db):
     db = {**db, "cards": cards}
     def w(rel, txt):
         with open(os.path.join(HERE, rel), "w", encoding="utf-8") as f: f.write(txt)
-    slim = [{k: c.get(k) for k in ("name","name_zh","description","description_zh","category","country","country_basis","provider","endpoint","website","skills","card_url","protocol","exchange","first_seen","last_seen","source")} for c in cards]
+    slim = [{k: c.get(k) for k in ("name","name_zh","description","description_zh","category","country","country_basis","provider","endpoint","website","skills","card_url","protocol","exchange","first_seen","last_seen","source","company")} for c in cards]
     w("api/cards.json", json.dumps({"updated": db["updated"], "count": len(slim), "categories": CAT_LABELS, "cards": slim}, ensure_ascii=False, indent=1))
     w("api/cards.ndjson", "\n".join(json.dumps(c, ensure_ascii=False) for c in slim) + "\n")
     idx = []
@@ -541,7 +542,9 @@ def main():
     ex_peer = explore.peer_graph(con, list(have.values()))
     ex_crawl = explore.crawl(con, seconds=int(os.environ.get("CRAWL_SECONDS", "60")))
     ex_gh = explore.github_search(con, os.environ.get("GITHUB_TOKEN"))
-    ex_stats = {**explore.stats(con), **ex_crawl, "github_links": ex_gh, "peer_hosts_seeded": ex_peer}
+    try: ex_startups = startups.run(con, llm_json, live.emit, budget=int(os.environ.get("STARTUP_SECONDS", "45"))); print("startups:", ex_startups, flush=True)
+    except Exception as e: ex_startups = {"error": str(e)[:200]}; print("startups failed:", str(e)[:200], flush=True)
+    ex_stats = {**explore.stats(con), **ex_crawl, "github_links": ex_gh, "peer_hosts_seeded": ex_peer, "startups": ex_startups}
     print("explore:", ex_stats, flush=True)
     live.emit("status", zh="给新名片翻译、分类", en="Translating and sorting new cards")
     ntr = enrich(list(have.values())) or 0
@@ -554,7 +557,11 @@ def main():
     live.emit("lap", new=new, total=len(have), hellos=hellos, hello_ok=sent_now, zh=f"这一轮结束：新带回 {new} 张，打招呼 {hellos} 次，正在存档", en=f"Lap done: {new} new cards, {hellos} hellos, saving")
     os.makedirs(os.path.dirname(ACT), exist_ok=True)
     json.dump({"updated": now, "laps": agentdb.laps(con)}, open(ACT, "w"), ensure_ascii=False)
+    try: startups.bind(con, have, alias)  # a startup's card carries its company (name, stage, country, website)
+    except Exception as e: print("startup bind failed:", str(e)[:200], flush=True)
     agentdb.save_cards(con, have, identity)
+    try: startups.export(con, have, alias, now)
+    except Exception as e: print("startup export failed:", str(e)[:200], flush=True)
     v = agentdb.recent_visits(con); v["updated"] = now; v["live"] = INBOUND + "/visits"
     json.dump(v, open(os.path.join(HERE, "api", "visits.json"), "w"), ensure_ascii=False, indent=1)
     con.commit(); con.execute("VACUUM"); con.close()
