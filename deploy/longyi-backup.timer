@@ -1,0 +1,9 @@
+[Unit]
+Description=Run the Longyi agent text backup every two days
+
+[Timer]
+OnCalendar=*-*-1/2 04:15:00
+RandomizedDelaySec=900
+
+[Install]
+WantedBy=timers.target

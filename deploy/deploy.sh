@@ -56,8 +56,11 @@ rm -rf "$APP_DIR/__pycache__"
 
 install -m 644 -o root -g root "$REPO_DIR/deploy/$WEB_SERVICE.service" "/etc/systemd/system/$WEB_SERVICE.service"
 install -m 644 -o root -g root "$REPO_DIR/deploy/$WORKER_SERVICE.service" "/etc/systemd/system/$WORKER_SERVICE.service"
+install -m 644 -o root -g root "$REPO_DIR/deploy/longyi-backup.service" "/etc/systemd/system/longyi-backup.service"
+install -m 644 -o root -g root "$REPO_DIR/deploy/longyi-backup.timer" "/etc/systemd/system/longyi-backup.timer"
 systemctl daemon-reload
 systemctl enable "$WEB_SERVICE" "$WORKER_SERVICE" >/dev/null 2>&1 || true
+systemctl enable --now longyi-backup.timer >/dev/null 2>&1 || true
 
 log "install caddy config"
 cp -a /etc/caddy/Caddyfile "$BK/Caddyfile"

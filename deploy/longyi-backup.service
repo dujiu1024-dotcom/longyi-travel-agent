@@ -1,0 +1,10 @@
+[Unit]
+Description=Longyi agent: incremental text backup to private git repo
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env bash /srv/longyi-travel-agent-src/deploy/backup.sh
+Nice=10
+IOSchedulingClass=idle
