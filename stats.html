@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>访问统计 · 龍奕·网络巡游</title>
-<meta name="description" content="Agent 与爬虫访问统计：Google、Bing、百度等按身份合并，展示请求量、独立来源、热门路径与近 7 天趋势。">
+<meta name="description" content="今天的访问统计：按来源身份合并（Google、Bing、百度、OpenAI 等），展示请求量、独立来源、热门路径、分时趋势与地理位置。自家访问单独摘出，不计入访客。">
 <link rel="alternate" type="application/json" title="Traffic" href="api/traffic">
 <link rel="stylesheet" href="site.css">
 <style>
@@ -34,7 +34,7 @@
     <a href="api.html"><b>06</b><span data-en="API">接口</span></a>
     <a href="stats.html" aria-current="page"><b>07</b><span data-en="Traffic">统计</span></a>
   </nav>
-  <div class="foot"><span class="dot"></span>TRAFFIC<br>7 DAYS<br>v1.3</div>
+  <div class="foot"><span class="dot"></span>TRAFFIC<br>TODAY<br>v1.4</div>
 </aside>
 <header class="top">
   <div class="id">NOMAD//OPS <em>TRAFFIC</em></div>
@@ -49,7 +49,7 @@
 </nav>
 <main class="wrap">
 <section class="page-head">
-  <div class="eyebrow"><span class="tag">ACCESS LOG</span><span class="tag hot">● LAST 7 DAYS</span><span class="line"></span><span class="lbl">AGENTS · CRAWLERS · HUMANS</span></div>
+  <div class="eyebrow"><span class="tag">ACCESS LOG</span><span class="tag hot">● TODAY · UTC+8</span><span class="line"></span><span class="lbl">AGENTS · CRAWLERS · HUMANS</span></div>
   <h1 data-en="Traffic">访问统计</h1>
   <p class="lede" data-en="Who reads this site: search crawlers, AI crawlers, agents and scripts, and human browsers. User agents are merged by identity — every Google bot counts as Google, every Baidu bot as Baidu. IPs are hashed, never stored raw.">谁在读这个站点：搜索爬虫、AI 爬虫、agent/脚本和真人浏览器。同一家的 UA 合并计数——Google 各类 bot 归为 Google，百度归为百度。IP 只保留哈希，不存原文。</p>
 </section>
@@ -64,8 +64,12 @@
 <h2><span data-en="By identity">按身份</span><small id="since"></small></h2>
 <div class="table-wrap"><table class="tbl"><thead><tr><th data-en="Identity">身份</th><th data-en="Type">类型</th><th data-en="Requests">请求</th><th data-en="Unique">独立</th><th data-en="Share">占比</th></tr></thead><tbody id="ids"><tr><td colspan="5" class="mute">…</td></tr></tbody></table></div>
 
-<h2><span data-en="Last 7 days">近 7 天</span></h2>
+<h2><span data-en="Today by hour">今天分时</span><small id="own"></small></h2>
 <div class="trend" id="trend"></div>
+
+<h2><span data-en="Where they came from">访问来源地</span><small id="placesub"></small></h2>
+<div class="panel" id="worldmap" aria-label="World map of visitors" hidden></div>
+<div class="table-wrap"><table class="tbl"><thead><tr><th data-en="Place">地区</th><th data-en="Sources">来源</th><th data-en="Requests">请求</th><th data-en="Unique">独立</th></tr></thead><tbody id="places"><tr><td colspan="4" class="mute">…</td></tr></tbody></table></div>
 
 <h2><span data-en="Top paths">热门路径</span></h2>
 <div class="table-wrap"><table class="tbl"><thead><tr><th data-en="Path">路径</th><th data-en="Requests">请求</th></tr></thead><tbody id="paths"><tr><td colspan="2" class="mute">…</td></tr></tbody></table></div>
@@ -73,7 +77,7 @@
 <h2><span data-en="Recent hits">最近访问</span></h2>
 <div class="panel recent" id="recent"><div>…</div></div>
 
-<p class="note" data-en="Counting starts when this build was deployed; historical requests before that are not included. Static assets such as CSS, JS and fonts are excluded.">统计从本次版本部署开始累积，之前的历史请求不在其中。CSS、JS、字体等静态资源不计入。</p>
+<p class="note" data-en="Today only (UTC+8). Visits from this machine and the owner are excluded from visitor numbers. Detail is kept for 15 days and is not backed up. IP geolocation by DB-IP (CC BY 4.0).">只统计当天（UTC+8）。本站自身与站长的访问单独摘出，不计入访客。明细保留 15 天且不进入备份。IP 定位由 DB-IP 提供（CC BY 4.0）。</p>
 <footer class="site-footer"><a href="api/traffic">api/traffic</a> · <a href="llms.txt">llms.txt</a> · <a href="for-ai.md">for-ai.md</a></footer>
 </main>
 <script src="site.js"></script>
@@ -86,10 +90,14 @@ function render(d){
  $("since").textContent=hits?`UPDATED ${(d.updated||"").slice(5,16).replace("T"," ")}`:"WAITING FOR FIRST HITS";
  const rows=d.by_identity||[],max=Math.max(1,...rows.map(r=>r.hits));
  $("ids").innerHTML=rows.length?rows.map(r=>`<tr><td class="n">${esc(r.id)}</td><td><span class="kind ${esc(r.kind)}">${esc((K[r.kind]||[r.kind])[zh()?0:1])}</span></td><td class="n">${fmtN(r.hits)}</td><td class="n">${fmtN(r.uniques)}</td><td><div class="bar"><i style="width:${Math.max(2,Math.round(r.hits/max*100))}%"></i></div></td></tr>`).join(""):`<tr><td colspan="5" class="mute">${zh()?"还没有访问记录":"No hits recorded yet"}</td></tr>`;
- const ds=d.daily||[],dm=Math.max(1,...ds.map(x=>x.hits));
- $("trend").innerHTML=ds.map(x=>`<div><span>${x.hits}</span><i style="height:${Math.max(2,Math.round(x.hits/dm*78))}px"></i><span>${esc(x.d)}</span></div>`).join("");
+ const hs=d.hourly||[],hm=Math.max(1,...hs);
+ $("trend").innerHTML=hs.map((n,h)=>`<div title="${h}:00"><span>${n||""}</span><i style="height:${Math.max(2,Math.round(n/hm*78))}px"></i><span>${String(h).padStart(2,"0")}</span></div>`).join("");
+ $("own").textContent=d.self_hits?(zh()?`自家访问已摘出 ${d.self_hits} 次`:`${d.self_hits} own visits excluded`):"";
+ const ps=d.places||[];
+ $("placesub").textContent=ps.length?(zh()?`${ps.length} 个地区`:`${ps.length} places`):"";
+ $("places").innerHTML=ps.length?ps.map(x=>`<tr><td class="n">${esc(x.city||x.cc||"?")} <span class="mute">${esc(x.cc)}</span></td><td class="mute">${esc((x.top||[]).join(" · "))}</td><td class="n">${fmtN(x.hits)}</td><td class="n">${fmtN(x.uniques)}</td></tr>`).join(""):`<tr><td colspan="4" class="mute">${zh()?"今天还没有带定位的访客":"No geolocated visitors yet today"}</td></tr>`;
  $("paths").innerHTML=(d.top_paths||[]).map(x=>`<tr><td class="n"><code>${esc(x.path)}</code></td><td class="n">${fmtN(x.hits)}</td></tr>`).join("")||`<tr><td colspan="2" class="mute">—</td></tr>`;
- $("recent").innerHTML=(d.recent||[]).map(x=>`<div><b>${esc((x.t||"").slice(11,19))}</b><span>${esc(x.path)}</span><b>${esc(x.id)}</b></div>`).join("")||`<div class="mute">—</div>`;
+ $("recent").innerHTML=(d.recent||[]).map(x=>`<div><b>${esc(x.t||"")}</b><span>${esc(x.path)}</span><b>${esc([x.city,x.cc].filter(Boolean).join(" · ")||x.id)}</b></div>`).join("")||`<div class="mute">—</div>`;
 }
 function load(){fetch("api/traffic",{cache:"no-store"}).then(r=>r.json()).then(render).catch(()=>{$("ids").innerHTML=`<tr><td colspan="5" class="mute">${zh()?"统计加载失败":"Traffic unavailable"}</td></tr>`})}
 initLang(()=>load());load();setInterval(load,30000);

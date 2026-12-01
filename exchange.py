@@ -4,6 +4,7 @@ import live, json, os, re, sys, time, uuid, urllib.request, urllib.parse, urllib
 import config
 import db as agentdb
 import explore
+import geoip
 import startups
 INBOUND = config.INBOUND_URL
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -441,6 +442,10 @@ def dedupe(have):
 
 def main():
     con = agentdb.connect()   # the agent's own database (data/agent.db); cards.json is only an export
+    try: geoip.ensure_db()    # monthly DB-IP city refresh, used for traffic geolocation
+    except Exception as e: print("geoip refresh failed:", str(e)[:120], flush=True)
+    try: agentdb.prune_traffic(15)  # access log detail is kept for 15 days
+    except Exception as e: print("traffic prune failed:", str(e)[:120], flush=True)
     explore.init(con)
     agentdb.merge_pending(con)
     if not con.execute("SELECT 1 FROM frontier LIMIT 1").fetchone():  # first run: mine everything it already knows

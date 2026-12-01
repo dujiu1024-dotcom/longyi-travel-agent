@@ -28,6 +28,11 @@ VERIFY_HANDSHAKE = _env("VERIFY_HANDSHAKE", "0") == "1"
 PORT = int(os.environ.get("PORT", "8000") or 8000)
 DB_PATH = os.environ.get("AGENT_DB_PATH") or os.path.join(HERE, "data", "agent.db")
 
+# Visits that must not count as visitors: our own boxes, smoke tests and the
+# owner's browser (the latter marks itself once by opening /stats.html?me=1).
+SELF_IPS = {x.strip() for x in (os.environ.get("TRAFFIC_SELF_IPS") or "").split(",") if x.strip()}
+SELF_UA_NEEDLES = ("headlesschrome", "playwright", "longyi-smoke", "longyi-verify")
+
 
 def public_base() -> str:
     """Absolute base used inside machine-readable records and A2A replies."""

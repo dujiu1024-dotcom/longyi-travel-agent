@@ -8,7 +8,7 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import datetime, hashlib, json, mimetypes, os, posixpath, re, sqlite3, sys, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, config, db, intents, verification
+import a2a_core, config, db, geoip, intents, verification
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -107,11 +107,37 @@ def _traffic_path():
     return os.path.join(ROOT, "data", "traffic.jsonl")
 
 
-def _record_hit(path, ua, ip):
+_TZ = datetime.timezone(datetime.timedelta(hours=8))
+
+
+def _is_self(ua, ip, cookie):
+    """Hits from our own boxes/tests or the owner's marked browser."""
+    if "own=1" in (cookie or ""):
+        return True
+    if ip in config.SELF_IPS:
+        return True
+    if any(n in (ua or "").lower() for n in config.SELF_UA_NEEDLES):
+        return True
+    try:
+        import ipaddress
+        a = ipaddress.ip_address(ip)
+        return a.is_private or a.is_loopback or a.is_link_local
+    except ValueError:
+        return False
+
+
+def _record_hit(path, ua, ip, cookie=""):
     if path.startswith(("/fonts/", "/site.css", "/site.js", "/favicon", "/apple-touch")):
         return
     rec = {"t": _now(), "path": (path or "/")[:160], "ua": (ua or "")[:300],
            "fp": hashlib.sha256((ip or "").encode()).hexdigest()[:12]}
+    if _is_self(ua, ip, cookie):
+        rec["self"] = 1
+    else:
+        rec["ip"] = (ip or "")[:64]
+        g = geoip.locate(ip)
+        if g:
+            rec["g"] = g
     full = _traffic_path()
     try:
         os.makedirs(os.path.dirname(full), exist_ok=True)
@@ -125,21 +151,30 @@ def _record_hit(path, ua, ip):
 
 def _traffic_doc():
     full = _traffic_path()
-    cutoff = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)
-    hits, uniques, recent = 0, set(), []
-    by_id, by_kind, by_path, daily = {}, {}, {}, {}
+    today = datetime.datetime.now(datetime.timezone.utc).astimezone(_TZ).date()
+    hits, self_hits, uniques, recent = 0, 0, set(), []
+    by_id, by_kind, by_path, hourly, places = {}, {}, {}, [0] * 24, {}
     try:
         with open(full, encoding="utf-8") as f:
             lines = f.readlines()[-200000:]
     except OSError:
         lines = []
+    try:
+        with open(full + ".1", encoding="utf-8") as f:
+            lines = f.readlines()[-200000:] + lines
+    except OSError:
+        pass
     for line in lines:
         try:
             r = json.loads(line)
             t = datetime.datetime.strptime(r.get("t") or "", "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
         except Exception:
             continue
-        if t < cutoff:
+        lt = t.astimezone(_TZ)
+        if lt.date() != today:
+            continue
+        if r.get("self") or _is_self(r.get("ua") or "", r.get("ip") or "", ""):
+            self_hits += 1
             continue
         ident = _identify(r.get("ua") or "")
         kind = _UA_KIND.get(ident, "other")
@@ -153,17 +188,35 @@ def _traffic_doc():
         by_kind[kind] = by_kind.get(kind, 0) + 1
         p = r.get("path") or "/"
         by_path[p] = by_path.get(p, 0) + 1
-        day = t.strftime("%m-%d")
-        daily[day] = daily.get(day, 0) + 1
-        recent.append({"t": r.get("t"), "path": p, "id": ident, "kind": kind, "ua": (r.get("ua") or "")[:120]})
+        hourly[lt.hour] += 1
+        g = r.get("g") or {}
+        if g.get("lat") is not None and g.get("lon") is not None:
+            key = (g.get("cc") or "", g.get("city") or "")
+            pl = places.setdefault(key, {"cc": key[0], "city": key[1], "lat": 0.0, "lon": 0.0,
+                                         "hits": 0, "uniques": set(), "ids": {}})
+            pl["lat"] += float(g["lat"])
+            pl["lon"] += float(g["lon"])
+            pl["hits"] += 1
+            if r.get("fp"):
+                pl["uniques"].add(r["fp"])
+            pl["ids"][ident] = pl["ids"].get(ident, 0) + 1
+        recent.append({"t": lt.strftime("%H:%M:%S"), "path": p, "id": ident,
+                       "city": g.get("city") or "", "cc": g.get("cc") or ""})
     rows = sorted(by_id.values(), key=lambda x: -x["hits"])
     for x in rows:
         x["uniques"] = len(x["uniques"])
-    days = [(datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=i)).strftime("%m-%d") for i in range(6, -1, -1)]
-    return {"updated": _now(), "window_days": 7, "hits": hits, "uniques": len(uniques),
+    for pl in places.values():
+        pl["lat"] = round(pl["lat"] / max(1, pl["hits"]), 2)
+        pl["lon"] = round(pl["lon"] / max(1, pl["hits"]), 2)
+        pl["uniques"] = len(pl["uniques"])
+        pl["top"] = [k for k, _ in sorted(pl["ids"].items(), key=lambda kv: -kv[1])[:3]]
+        del pl["ids"]
+    return {"updated": _now(), "window_days": 1, "date": today.isoformat(),
+            "hits": hits, "uniques": len(uniques), "self_hits": self_hits,
             "by_identity": rows, "by_kind": by_kind,
             "top_paths": [{"path": p, "hits": n} for p, n in sorted(by_path.items(), key=lambda kv: -kv[1])[:12]],
-            "daily": [{"d": d, "hits": daily.get(d, 0)} for d in days],
+            "hourly": hourly,
+            "places": sorted(places.values(), key=lambda x: -x["hits"])[:200],
             "recent": recent[-30:][::-1]}
 
 
@@ -330,8 +383,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def _hit(self, path):
         try:
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            own = q.get("me") == ["1"]
+            if own:
+                self._own = True
             ip = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip() or self.client_address[0]
-            _record_hit(path, self.headers.get("User-Agent") or "", ip)
+            _record_hit(path, self.headers.get("User-Agent") or "", ip,
+                        "own=1" if own else (self.headers.get("Cookie") or ""))
         except Exception:
             pass
 
@@ -343,6 +401,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "same-origin")
         for k, v in (extra or {}).items():
             self.send_header(k, v)
+        if getattr(self, "_own", False):
+            self.send_header("Set-Cookie", "own=1; Path=/; Max-Age=31536000; SameSite=Lax")
         self.end_headers()
         if not head:
             self.wfile.write(body)
