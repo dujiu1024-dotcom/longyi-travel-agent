@@ -172,7 +172,7 @@ def index(con):
     found = scan(con)
     seen = {x["url"] for x in found}
     claims_rows = claims(con)
-    extra = [c for c in claims_rows if c["verified"] and c["url"] not in seen]
+    extra = [c for c in claims_rows if c["verified"] and c["url"] not in seen and not _self_url(c["url"])]
     count = len(found) + len(extra)
     week_ago = time.time() - 7 * 86400
     new_7d = sum(1 for x in found if _ts(x.get("first_seen")) >= week_ago)
