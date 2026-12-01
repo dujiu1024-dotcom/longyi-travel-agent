@@ -68,7 +68,9 @@ def connect():
     os.makedirs(os.path.dirname(PATH), exist_ok=True)
     c = sqlite3.connect(PATH, timeout=30)
     c.execute("PRAGMA journal_mode=WAL"); c.execute("PRAGMA busy_timeout=20000")
-    c.executescript(SCHEMA); return c
+    if not c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='cards'").fetchone():
+        c.executescript(SCHEMA)
+    return c
 
 def save_cards(con, have, identity):
     con.execute("DELETE FROM cards"); con.execute("DELETE FROM aliases")

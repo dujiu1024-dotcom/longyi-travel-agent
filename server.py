@@ -639,6 +639,8 @@ class Handler(BaseHTTPRequestHandler):
         con = db.connect()
         try:
             rec = verification.verify_card(url, do_handshake=True, con=con)
+        except Exception as e:
+            return self._json(502, {"error": "verification failed", "detail": type(e).__name__ + ": " + str(e)[:200]}, self._cors())
         finally:
             con.close()
         self._json(200, rec, self._cors())

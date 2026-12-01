@@ -545,9 +545,9 @@ def main():
         found = []
         print("dry-run: skip discovery and outbound registry calls", flush=True)
     else:
-        explore.seed(con, [("handed over", u, None) for u in inbox_cards] + discover())
-        explore.subdomains(con, {urllib.parse.urlparse(c.get("card_url") or "").hostname for c in have.values()} - {None})
-        explore.ct_logs(con)
+        explore.seed(con, [("handed over", u, None) for u in inbox_cards] + discover()); con.commit()
+        explore.subdomains(con, {urllib.parse.urlparse(c.get("card_url") or "").hostname for c in have.values()} - {None}); con.commit()
+        explore.ct_logs(con); con.commit()
         found = [("handed over", u, None) for u in inbox_cards] + explore.card_candidates(con, PROBE_MAX); print(f'discover: {len(found)} urls in {time.time()-td:.0f}s', flush=True)
     con.executemany("UPDATE frontier SET tried_at=?, ok=1 WHERE url=? AND tried_at IS NULL", [(time.time(), u) for u in list(have) + list(alias)])
     con.executemany("UPDATE frontier SET tried_at=?, ok=0 WHERE url=? AND tried_at IS NULL", [(t, u) for u, t in bad.items()])
@@ -642,9 +642,10 @@ def main():
         greeted[ep] = 0
         print("revisit" if revisit else "hello", c["name"], c["exchange"])
         live.emit("hello", name=c["name"], card_url=c["card_url"], result=c["exchange"], revisit=revisit)
-    con.execute("DELETE FROM probed"); con.executemany("INSERT INTO probed VALUES (?,?)", [(u, t) for u, t in bad.items() if time.time() - t < 86400])
+    con.execute("DELETE FROM probed"); con.executemany("INSERT INTO probed VALUES (?,?)", [(u, t) for u, t in bad.items() if time.time() - t < 86400]); con.commit()
     if os.path.exists(BAD_F): os.remove(BAD_F)
     for (t,) in con.execute("SELECT text FROM visits ORDER BY id DESC LIMIT 50").fetchall(): explore.harvest(con, t, "visitor", 0, "visitor")
+    con.commit()  # release the write lock before the long crawl/network phase
     live.emit("status", zh="顺着网页和目录继续爬，找新线索", en="Crawling pages and directories for new leads")
     rv = {"tried": 0, "verified": 0, "mismatch": 0}
     if not DRY and VERIFY_RECHECK > 0:
@@ -658,10 +659,10 @@ def main():
         ex_gh = 0
         ex_startups = {"skipped": "dry-run"}
     else:
-        ex_peer = explore.peer_graph(con, list(have.values()))
-        ex_crawl = explore.crawl(con, seconds=int(os.environ.get("CRAWL_SECONDS", "60")))
-        ex_gh = explore.github_search(con, os.environ.get("GITHUB_TOKEN"))
-        try: ex_startups = startups.run(con, llm_json, live.emit, budget=int(os.environ.get("STARTUP_SECONDS", "45"))); print("startups:", ex_startups, flush=True)
+        ex_peer = explore.peer_graph(con, list(have.values())); con.commit()
+        ex_crawl = explore.crawl(con, seconds=int(os.environ.get("CRAWL_SECONDS", "60"))); con.commit()
+        ex_gh = explore.github_search(con, os.environ.get("GITHUB_TOKEN")); con.commit()
+        try: ex_startups = startups.run(con, llm_json, live.emit, budget=int(os.environ.get("STARTUP_SECONDS", "45"))); con.commit(); print("startups:", ex_startups, flush=True)
         except Exception as e: ex_startups = {"error": str(e)[:200]}; print("startups failed:", str(e)[:200], flush=True)
     ex_stats = {**explore.stats(con), **ex_crawl, "github_links": ex_gh, "peer_hosts_seeded": ex_peer, "startups": ex_startups}
     print("explore:", ex_stats, flush=True)
