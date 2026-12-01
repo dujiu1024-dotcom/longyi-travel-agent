@@ -35,7 +35,7 @@ STAMP=$(date +%Y%m%d-%H%M%S)
 BK="$BACKUP_DIR/$STAMP"
 mkdir -p "$BK"
 tar -czf "$BK/static.tar.gz" -C "$STATIC_DIR" .
-tar -czf "$BK/app-code.tar.gz" -C "$APP_DIR" ./*.py requirements.txt DEPLOY.md
+( cd "$APP_DIR" && tar -czf "$BK/app-code.tar.gz" ./*.py requirements.txt DEPLOY.md )
 echo "backup: $BK"
 
 log "sync static"
