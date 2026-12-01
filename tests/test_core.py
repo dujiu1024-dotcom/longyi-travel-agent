@@ -10,6 +10,7 @@ import os
 import sqlite3
 import sys
 import tempfile
+import time
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,6 +24,7 @@ os.environ.setdefault("PUBLIC_BASE_URL", "https://agent.test")
 import a2a_core  # noqa: E402
 import citations  # noqa: E402
 import intents  # noqa: E402
+import ratelimit  # noqa: E402
 import trust  # noqa: E402
 import verification  # noqa: E402
 
@@ -154,6 +156,24 @@ class CitationTests(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertFalse(body["ok"])
         con.close()
+
+
+class RateLimitTests(unittest.TestCase):
+    def test_window_allows_then_blocks(self):
+        ok, _ = ratelimit.allow("t1", "ip-a", limit=2, window=60)
+        self.assertTrue(ok)
+        self.assertTrue(ratelimit.allow("t1", "ip-a", limit=2, window=60)[0])
+        allowed, retry = ratelimit.allow("t1", "ip-a", limit=2, window=60)
+        self.assertFalse(allowed)
+        self.assertGreaterEqual(retry, 1)
+        self.assertTrue(ratelimit.allow("t1", "ip-b", limit=2, window=60)[0])
+        self.assertTrue(ratelimit.allow("t2", "ip-a", limit=2, window=60)[0])
+
+    def test_window_expires(self):
+        ratelimit.allow("t3", "ip", limit=1, window=0.05)
+        self.assertFalse(ratelimit.allow("t3", "ip", limit=1, window=0.05)[0])
+        time.sleep(0.06)
+        self.assertTrue(ratelimit.allow("t3", "ip", limit=1, window=0.05)[0])
 
 
 class TrustTests(unittest.TestCase):

@@ -8,7 +8,7 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import datetime, hashlib, json, mimetypes, os, posixpath, re, sqlite3, sys, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, citations, config, db, geoip, intents, trust, verification
+import a2a_core, citations, config, db, geoip, intents, ratelimit, trust, verification
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -430,13 +430,27 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         self._hit(parsed.path)
         if parsed.path in ("/a2a", "/a2a/", "/a2a/v1", "/a2a/v1/"):
+            if not self._limited("a2a"):
+                return
             return self._a2a()
         if parsed.path == "/api/verify":
+            if not self._limited("verify"):
+                return
             qs = urllib.parse.parse_qs(parsed.query)
             return self._verify(qs.get("url", [""])[0])
         if parsed.path == "/api/cite":
+            if not self._limited("cite"):
+                return
             return self._cite()
         return self._json(405, {"error": "method not allowed"}, self._cors())
+
+    def _limited(self, route):
+        ip = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip() or self.client_address[0]
+        ok, retry = ratelimit.allow(route, ip)
+        if not ok:
+            self._json(429, {"error": "rate limited", "route": route, "retry_after": retry},
+                       {**self._cors(), "Retry-After": str(retry)})
+        return ok
 
     def _handle(self, head=False):
         parsed = urllib.parse.urlparse(self.path)
@@ -475,6 +489,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/intents.json":
             return self._intents(head)
         if path == "/api/verify":
+            if not self._limited("verify"):
+                return
             qs = urllib.parse.parse_qs(parsed.query)
             return self._verify(qs.get("url", [""])[0])
         full = _safe_path(path)
