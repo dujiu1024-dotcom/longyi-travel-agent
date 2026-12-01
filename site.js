@@ -77,7 +77,11 @@ function initLang(onChange) {
 // live feed: calls onEvents(events) with new events; keeps cursor; returns state
 const LIVE = { cursor: Date.now() - 6 * 3600 * 1000, last: null, lastPush: 0, events: [] };
 function livePoll(onEvents) {
-  return fetch(LIVEAPI + "?since=" + LIVE.cursor, { cache: "no-store" }).then(r => r.json()).then(d => {
+  if (LIVE.off) return Promise.resolve();
+  return fetch(LIVEAPI + "?since=" + LIVE.cursor, { cache: "no-store" }).then(r => {
+    if (r.status === 404) { LIVE.off = true; throw 0; }
+    return r.json();
+  }).then(d => {
     LIVE.cursor = d.cursor || LIVE.cursor; if (d.last_push) LIVE.lastPush = d.last_push;
     const ev = (d.events || []).filter(e => e.t > 1e12); ev.forEach(e => LIVE.events.push(e)); if (ev.length) LIVE.last = ev[ev.length - 1];
     onEvents && onEvents(ev);

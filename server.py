@@ -18,6 +18,41 @@ STATIC_TOP = {
 }
 STATIC_PREFIX = ("api/", "a/", "fonts/", ".well-known/")
 
+# Small in-process cache for the generated JSON used by the paged APIs.
+_CACHE = {}
+
+
+def _doc(name):
+    full = os.path.join(ROOT, name)
+    try:
+        mtime = os.path.getmtime(full)
+    except OSError:
+        return {}
+    hit = _CACHE.get(name)
+    if hit and hit[0] == mtime:
+        return hit[1]
+    with open(full, encoding="utf-8") as f:
+        data = json.load(f)
+    _CACHE[name] = (mtime, data)
+    return data
+
+
+def _grid_doc():
+    d = _doc("api/grid.json")
+    if "cards" not in d:
+        fields = d.get("fields") or []
+        d["cards"] = [dict(zip(fields, row)) for row in d.get("rows") or []]
+    return d
+
+
+def _page_args(qs, default=24, limit=96):
+    def num(k, fallback):
+        try:
+            return int(qs.get(k, [fallback])[0])
+        except (TypeError, ValueError):
+            return fallback
+    return max(1, num("page", 1)), min(limit, max(1, num("per", default)))
+
 
 def _safe_path(path: str):
     path = urllib.parse.unquote(path)
@@ -95,6 +130,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._health(head)
         if path == "/api/verifications.json":
             return self._verifications(head)
+        if path == "/api/cards":
+            return self._cards_page(parsed.query, head)
+        if path == "/api/verifications":
+            return self._verifications_page(parsed.query, head)
         if path.startswith("/api/verifications/") and path.endswith(".json"):
             return self._verification(path[len("/api/verifications/"):-5], head)
         if path.startswith("/v/"):
@@ -153,6 +192,92 @@ class Handler(BaseHTTPRequestHandler):
         out = {"updated": verification.now_iso(), "count": len(records),
                "records": [verification.summary(r) for r in records]}
         self._json(200, out, self._cors(), head)
+
+    def _cards_page(self, query, head):
+        """Compact paged view for the directory UI (the full JSON stays at /api/cards.json)."""
+        qs = urllib.parse.parse_qs(query)
+        page, per = _page_args(qs)
+        d = _grid_doc()
+        cards = d.get("cards") or []
+        q = (qs.get("q", [""])[0] or "").strip().lower()
+        cat = qs.get("category", [""])[0]
+        only_ok = qs.get("ok", [""])[0] in ("1", "true")
+        only_price = qs.get("price", [""])[0] in ("1", "true")
+        proto = qs.get("protocol", [""])[0]
+        country = qs.get("country", [""])[0]
+        sort = qs.get("sort", ["recent"])[0]
+
+        def keep(c):
+            if cat and (c.get("category") or "other") != cat: return False
+            if only_ok and c.get("verify") != "ok": return False
+            if only_price and not c.get("price"): return False
+            if proto and c.get("protocol") != proto: return False
+            if country and c.get("country") != country: return False
+            if q:
+                hay = " ".join(str(c.get(k) or "") for k in
+                               ("name", "name_zh", "description", "description_zh", "provider", "endpoint", "card_url"))
+                hay += " " + " ".join(c.get("skills") or [])
+                if q not in hay.lower(): return False
+            return True
+
+        rows = [c for c in cards if keep(c)]
+        if sort == "name":
+            rows.sort(key=lambda c: str(c.get("name") or "").lower())
+        else:
+            rows.sort(key=lambda c: str(c.get("exchanged_at") or c.get("first_seen") or ""), reverse=True)
+        total = len(rows)
+        pages = max(1, (total + per - 1) // per)
+        page = min(page, pages)
+        items = rows[(page - 1) * per: page * per]
+
+        cats, protos, countries = {}, {}, {}
+        verified = priced = 0
+        for c in cards:
+            k = c.get("category") or "other"
+            cats[k] = cats.get(k, 0) + 1
+            p = c.get("protocol")
+            if p: protos[p] = protos.get(p, 0) + 1
+            cc = c.get("country")
+            if cc: countries[cc] = countries.get(cc, 0) + 1
+            if c.get("verify") == "ok": verified += 1
+            if c.get("price"): priced += 1
+        self._json(200, {"updated": d.get("updated"), "count": len(cards), "total": total,
+                         "page": page, "per": per, "pages": pages, "items": items,
+                         "categories": d.get("categories") or {},
+                         "facets": {"categories": cats, "protocols": protos,
+                                    "countries": countries, "verified": verified, "price": priced}},
+                   {"Cache-Control": "no-store"}, head)
+
+    def _verifications_page(self, query, head):
+        """Compact paged view for the verification page (full JSON stays at /api/verifications.json)."""
+        qs = urllib.parse.parse_qs(query)
+        page, per = _page_args(qs, default=18)
+        d = _doc("api/verifications.json")
+        records = d.get("records") or []
+        q = (qs.get("q", [""])[0] or "").strip().lower()
+        result = qs.get("result", [""])[0]
+
+        def keep(r):
+            if result and r.get("result") != result: return False
+            if q:
+                claim = r.get("claim") or {}
+                hay = " ".join(str(x or "") for x in (r.get("name"), r.get("url"), r.get("result"),
+                                                     claim.get("zh"), claim.get("en")))
+                if q not in hay.lower(): return False
+            return True
+
+        rows = [r for r in records if keep(r)]
+        total = len(rows)
+        pages = max(1, (total + per - 1) // per)
+        page = min(page, pages)
+        counts = {}
+        for r in records:
+            k = r.get("result") or "unknown"
+            counts[k] = counts.get(k, 0) + 1
+        self._json(200, {"updated": d.get("updated") or "", "count": len(records), "total": total,
+                         "page": page, "per": per, "pages": pages,
+                         "items": rows[(page - 1) * per: page * per], "facets": counts},
+                   {"Cache-Control": "no-store"}, head)
 
     def _verification(self, rid, head):
         con = db.connect()

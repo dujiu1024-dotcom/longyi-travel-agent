@@ -71,45 +71,42 @@
 <script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script>
 <script>
 const ORDER=["travel","social","jobs","directory","payments","finance","trust","dev","data","news","ai","business","tools","health","fun","personal","other"];
-const VR={ok:0,auth:1,proto:2,self:3,down:4};
 const P=new URLSearchParams(location.search);
 let PER=Number(P.get("per"))||24;
-let all=[],CL={},upd=null,page=1,lastTP=1,cat=P.get("cat")||"",onlyOk=P.get("ok")==="1",onlyPrice=P.get("price")==="1",fp=P.get("protocol")||"",fc=P.get("country")||"",recent=P.get("recent")!=="0",LASTUPD="",SEEN=null,FRESH=new Set();
+let all=[],CL={},upd=null,total=0,facets={},page=1,lastTP=1,lastCat="",cat=P.get("cat")||"",onlyOk=P.get("ok")==="1",onlyPrice=P.get("price")==="1",fp=P.get("protocol")||"",fc=P.get("country")||"",recent=P.get("recent")!=="0",LASTUPD="",FRESH=new Set();
 $("q").value=P.get("q")||"";
 const cl=k=>(CL[k]||{zh:k,en:k})[lang];
 const flag=cc=>cc.toUpperCase().replace(/./g,ch=>String.fromCodePoint(127397+ch.charCodeAt(0)));
 function chrome(){
- const ps=[...new Set(all.map(c=>c.protocol).filter(Boolean))].sort();
- $("fp").innerHTML=`<option value="">${zh()?"全部协议":"All protocols"}</option>`+ps.map(p=>`<option value="${esc(p)}"${fp===p?" selected":""}>A2A ${esc(p)} (${all.filter(c=>c.protocol===p).length})</option>`).join("");
- const cs=[...new Set(all.map(c=>c.country).filter(Boolean))].sort((a,b)=>all.filter(c=>c.country===b).length-all.filter(c=>c.country===a).length);
- $("fc").innerHTML=`<option value="">${zh()?"全部国家":"All countries"}</option>`+cs.map(c=>`<option value="${esc(c)}"${fc===c?" selected":""}>${flag(c)} ${esc(c)} (${all.filter(x=>x.country===c).length})</option>`).join("");
- $("ok").className="tg"+(onlyOk?" on":"");$("pr").className="tg"+(onlyPrice?" on":"");$("rec").className="tg"+(recent?" on":"");
+ const prots=facets.protocols||{},countries=facets.countries||{};
+ const ps=Object.keys(prots).sort();
+ $("fp").innerHTML=`<option value="">${zh()?"全部协议":"All protocols"}</option>`+ps.map(p=>`<option value="${esc(p)}"${fp===p?" selected":""}>A2A ${esc(p)} (${prots[p]})</option>`).join("");
+ const cs=Object.keys(countries).sort((a,b)=>countries[b]-countries[a]);
+ $("fc").innerHTML=`<option value="">${zh()?"全部国家":"All countries"}</option>`+cs.map(c=>`<option value="${esc(c)}"${fc===c?" selected":""}>${flag(c)} ${esc(c)} (${countries[c]})</option>`).join("");
+ const cc=facets.categories||{},catKeys=["",...ORDER.filter(k=>cc[k]),...Object.keys(cc).filter(k=>!ORDER.includes(k)).sort()];
+ $("cats").innerHTML=catKeys.map(k=>`<button data-cat="${esc(k)}" class="${cat===k?"on":""}">${k?esc(cl(k)):zh()?"全部":"All"}<b>${fmtN(k?cc[k]:total)}</b></button>`).join("");
+ $("ok").className="tg"+(onlyOk?" on":"");$("pr").className="tg"+(onlyPrice?" on":"");$("rec").className="tg on";
  $("ok").textContent=zh()?"✓ 实测可用":"✓ Verified";$("pr").textContent=zh()?"¥ 有价格":"¥ With price";$("rec").textContent=zh()?(recent?"最近检测 ↓":"按名称 ↑"):(recent?"Recently checked ↓":"Name ↑");
  $("u").textContent=upd?new Date(upd).toLocaleString(zh()?"zh-CN":"en-US",{hour12:false,month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"–";
- const catCounts={};all.forEach(c=>{const k=c.category||"other";catCounts[k]=(catCounts[k]||0)+1});
- const extra=Object.keys(catCounts).filter(k=>!ORDER.includes(k)).sort();
- const keys=["",...ORDER.filter(k=>catCounts[k]),...extra];
- $("cats").innerHTML=keys.map(k=>`<button data-cat="${esc(k)}" class="${cat===k?"on":""}">${k?esc(cl(k)):zh()?"全部":"All"}<b>${fmtN(k?catCounts[k]:all.length)}</b></button>`).join("");
 }
-function counts(){countTo($("n"),all.length);countTo($("x"),all.filter(c=>c.verify==="ok").length);countTo($("k"),all.filter(c=>c.price).length);
- document.querySelectorAll("[data-cards]").forEach(el=>el.textContent=fmtN(all.length));
- document.querySelectorAll("[data-verified]").forEach(el=>el.textContent=fmtN(all.filter(c=>c.verify==="ok").length));}
+function counts(){
+ countTo($("n"),total);countTo($("x"),facets.verified||0);countTo($("k"),facets.price||0);
+ document.querySelectorAll("[data-cards]").forEach(el=>el.textContent=fmtN(total));
+ document.querySelectorAll("[data-verified]").forEach(el=>el.textContent=fmtN(facets.verified||0));
+}
 function card(c){const nm=zh()&&c.name_zh?c.name_zh:c.name,ds=zh()?(c.description_zh||c.description):c.description,href=c.slug?`a/${esc(c.slug)}.html`:esc(c.card_url);
  const chk=c.exchanged_at?(zh()?`测于 ${md(c.exchanged_at)}`:`checked ${md(c.exchanged_at)}`):(zh()?"尚未握手":"not tested yet");
  const why=c.verify!=="ok"&&c.reason?` · ${esc(c.reason)}`:"";
- return `<article class="c"><h3><a href="${href}" title="${esc(c.name)}">${esc(nm)}${c.fresh?`<span class="new">${zh()?"新":"NEW"}</span>`:""}</a>${badge(c.verify,c.reason)}</h3>
+ return `<article class="c"><h3><a href="${href}" title="${esc(c.name)}">${esc(nm)}${FRESH.has(c.card_url)?`<span class="new">${zh()?"新":"NEW"}</span>`:""}</a>${badge(c.verify,c.reason)}</h3>
  <div class="mt"><span class="cat">${esc(cl(c.category||"other"))}</span>${c.country?` · ${flag(c.country)} ${esc(c.country)}`:""}${c.provider?` · ${esc(c.provider)}`:""}${c.protocol?` · A2A ${esc(c.protocol)}`:""}${c.price?` · 💲${esc(c.price)}`:""}</div>
  <div class="d">${esc(ds)}</div><div class="t">${(c.skills||[]).slice(0,3).map(s=>`<span>${esc(s)}</span>`).join("")}</div>
  ${c.endpoint?`<div class="ep"><code title="${esc(c.endpoint)}">${esc(c.endpoint)}</code><button data-cp="${esc(c.endpoint)}">${zh()?"复制":"Copy"}</button></div>`:""}
  <div class="m"><span title="${esc(c.reason||"")}">${chk}${why}</span><span>${c.vid?`<a href="verify.html?id=${encodeURIComponent(c.vid)}">${zh()?"验真":"Verify"}</a> · `:""}<a href="${href}">${zh()?"详情 →":"Details →"}</a></span></div></article>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(!b)return;navigator.clipboard.writeText(b.dataset.cp).then(()=>{b.textContent=zh()?"已复制":"Copied";setTimeout(()=>b.textContent=zh()?"复制":"Copy",1200)})});
-function render(){if(!SEEN)return;const q=$("q").value.trim().toLowerCase();
- const list=all.filter(c=>(!cat||(c.category||"other")===cat)&&(!onlyOk||c.verify==="ok")&&(!onlyPrice||c.price)&&(!fp||c.protocol===fp)&&(!fc||c.country===fc)&&(!q||(c._s||(c._s=[c.name,c.name_zh,c.description,c.description_zh,c.provider,c.endpoint,c.card_url,(c.skills||[]).join(" ")].join(" ").toLowerCase())).includes(q)));
- const shown=list.sort((a,b)=>recent?((b.exchanged_at||b.first_seen||"").localeCompare(a.exchanged_at||a.first_seen||"")):String(a.name||"").localeCompare(String(b.name||"")));
- const tp=Math.max(1,Math.ceil(shown.length/PER));if(page>tp)page=tp;lastTP=tp;const items=shown.slice((page-1)*PER,page*PER);
- $("g").innerHTML=items.length?`<div class="grid">${items.map(card).join("")}</div>`
+function render(){lastTP=Math.max(1,lastTP);
+ $("g").innerHTML=all.length?`<div class="grid">${all.map(card).join("")}</div>`
   :`<div class="empty"><b>${zh()?"没有符合条件的名片":"No cards match"}</b><span>${zh()?"换个关键词，或清除分类/实测/价格/协议/国家筛选。":"Try another keyword, or clear the category / status / price / protocol / country filters."}</span></div>`;
- paintPager(shown.length,tp);
+ paintPager(total,lastTP);
 }
 function pagerHTML(tp,n){
  const pg=(zh()?"第 {p}/{t} 页 · 共 {n} 张":"page {p}/{t} · {n} cards").replace("{p}",page).replace("{t}",tp).replace("{n}",fmtN(n));
@@ -121,35 +118,35 @@ function paintPager(n,tp){
  $("pgtop").innerHTML=`<span>${zh()?"共":"total"} <b>${fmtN(n)}</b> ${zh()?"张":"cards"}${cat?` · ${esc(cl(cat))}`:""}</span><span>${zh()?`第 ${page}/${tp} 页`:`page ${page}/${tp}`}</span>`;
  $("pg").innerHTML=tp<2?`<span class="pinfo">${zh()?`共 ${fmtN(n)} 张`:`${fmtN(n)} cards`}</span>`:pagerHTML(tp,n);
 }
-function gotoPage(p){if(p>=1&&p<=lastTP){page=p;render();scrollTo({top:$("cats").offsetTop-130,behavior:"smooth"})}}
+function gotoPage(p){if(p>=1&&p<=lastTP){page=p;loadCards();scrollTo({top:$("cats").offsetTop-130,behavior:"smooth"})}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b&&!b.disabled){gotoPage(+b.dataset.p);return}
- if(e.target.closest("[data-jump]")){const box=e.target.closest(".pager");const v=+box.querySelector(".jp").value;if(v)gotoPage(v)}});
-document.addEventListener("change",e=>{if(e.target.classList.contains("per")){PER=+e.target.value;page=1;render()}});
+ if(e.target.closest("[data-jump]")){const v=+e.target.closest(".pager").querySelector(".jp").value;if(v)gotoPage(v)}});
+document.addEventListener("change",e=>{if(e.target.classList.contains("per")){PER=+e.target.value;page=1;loadCards()}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("jp")){const v=+e.target.value;if(v)gotoPage(v)}});
 function toast(t){const el=$("toast");el.textContent=t;el.style.opacity=1;clearTimeout(el._h);el._h=setTimeout(()=>el.style.opacity=0,5000)}
-function showErr(e){if(SEEN)return;$("g").innerHTML=`<div class="err">${zh()?"名片没加载出来":"Couldn't load the cards"} (${esc(e)})<button onclick="loadCards(true)">${zh()?"重试":"Retry"}</button></div>`}
-function loadCards(force){return fetch("api/grid.json",{cache:force?"reload":"no-cache"}).then(r=>{if(!r.ok)throw "HTTP "+r.status;return r.json()}).then(d=>{if(d.updated===LASTUPD)return;LASTUPD=d.updated;
- const cards=d.cards||(d.rows||[]).map(r=>{const o={};d.fields.forEach((k,i)=>o[k]=r[i]);return o}),keys=new Set(cards.map(c=>c.card_url));let added=0;
- if(SEEN)cards.forEach(c=>{if(!SEEN.has(c.card_url)){FRESH.add(c.card_url);added++}});
- const liveOnly=all.filter(c=>c.live&&!keys.has(c.card_url));SEEN=keys;all=cards.concat(liveOnly);all.forEach(c=>c.fresh=FRESH.has(c.card_url));CL=d.categories||{};upd=d.updated;
- counts();chrome();const y=scrollY;render();scrollTo(0,y);statusLine($("st"),all.length,Date.parse(upd));
- if(added)toast(zh()?`刚带回 ${added} 张新名片`:`${added} new cards just arrived`)}).catch(showErr)}
-// every 60s: check the tiny stats.json first; only refetch the big file when "updated" changed
+function showErr(e){$("g").innerHTML=`<div class="err">${zh()?"名片没加载出来":"Couldn't load the cards"} (${esc(e)})<button onclick="loadCards()">${zh()?"重试":"Retry"}</button></div>`}
+function loadCards(){
+ const u=new URLSearchParams({page:String(page),per:String(PER),sort:recent?"recent":"name"});
+ const q=$("q").value.trim();if(q)u.set("q",q);
+ if(cat)u.set("category",cat);
+ if(onlyOk)u.set("ok","1");
+ if(onlyPrice)u.set("price","1");
+ if(fp)u.set("protocol",fp);
+ if(fc)u.set("country",fc);
+ return fetch("api/cards?"+u.toString(),{cache:"no-store"}).then(r=>{if(!r.ok)throw "HTTP "+r.status;return r.json()}).then(d=>{
+  all=d.items||[];total=d.total||0;lastTP=d.pages||1;facets=d.facets||{};upd=d.updated;CL=d.categories||{};LASTUPD=d.updated;
+  counts();chrome();render();statusLine($("st"),d.count,total?Date.parse(upd):0);
+ }).catch(showErr);
+}
 function check(){fetch("api/stats.json",{cache:"no-cache"}).then(r=>r.json()).then(s=>{if(s.updated&&s.updated!==LASTUPD)loadCards()}).catch(()=>{})}
-function onLive(ev){let added=0,changed=false;const have=new Map(all.map(c=>[c.card_url,c]));
- for(const e of ev){if(e.type==="card"&&e.card&&!have.has(e.card.card_url)){const c={...e.card,exchange:"pending",verify:"self",fresh:true,live:true,first_seen:new Date(e.t).toISOString()};FRESH.add(c.card_url);if(SEEN)SEEN.add(c.card_url);all.push(c);have.set(c.card_url,c);added++}
-  if(e.type==="hello"&&have.has(e.card_url)){const c=have.get(e.card_url);c.exchange=e.result;c.verify=vkey(e.result);c.exchanged_at=new Date(e.t).toISOString();if(e.result==="sent")c.reason="";changed=true}}
- if(SEEN&&(added||changed)){counts();const y=scrollY;render();scrollTo(0,y)}
- if(SEEN&&added)toast(zh()?`刚带回 ${added} 张新名片`:`${added} new cards just arrived`);statusLine($("st"),SEEN?all.length:0,upd?Date.parse(upd):0)}
-let qt;$("q").oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{page=1;render()},120)};
-$("ok").onclick=()=>{onlyOk=!onlyOk;chrome();page=1;render()};
-$("pr").onclick=()=>{onlyPrice=!onlyPrice;chrome();page=1;render()};
-$("rec").onclick=()=>{recent=!recent;chrome();page=1;render()};
-$("fp").onchange=()=>{fp=$("fp").value;page=1;render()};
-$("fc").onchange=()=>{fc=$("fc").value;page=1;render()};
-$("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;cat=b.dataset.cat;page=1;chrome();render()});
-initLang(()=>{chrome();render();statusLine($("st"),SEEN?all.length:0,upd?Date.parse(upd):0)});chrome();
+let qt;$("q").oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{page=1;loadCards()},220)};
+$("ok").onclick=()=>{onlyOk=!onlyOk;page=1;loadCards()};
+$("pr").onclick=()=>{onlyPrice=!onlyPrice;page=1;loadCards()};
+$("rec").onclick=()=>{recent=!recent;page=1;loadCards()};
+$("fp").onchange=()=>{fp=$("fp").value;page=1;loadCards()};
+$("fc").onchange=()=>{fc=$("fc").value;page=1;loadCards()};
+$("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;cat=b.dataset.cat;page=1;loadCards()});
+initLang(()=>{chrome();render()});chrome();
 loadCards();setInterval(check,60000);
-LIVE.cursor=Date.now()-10*60*1000;setTimeout(()=>livePoll(onLive),800);setInterval(()=>livePoll(onLive),3000);
 </script>
 </body></html>

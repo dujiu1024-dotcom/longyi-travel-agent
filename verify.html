@@ -116,7 +116,7 @@ setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getEle
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LABEL = {verified:'有过通话',card_ok:'名片可解析',self_described:'仅自述',auth_required:'需要认证',protocol_mismatch:'协议不匹配',failed:'失败',unreachable:'不可达',invalid_card:'非名片'};
-let RECORDS = [], RESULT = '', PER = 18, page = 1, lastTP = 1;
+let RECORDS = [], RESULT = '', PER = 18, page = 1, lastTP = 1, TOTAL = 0, FACETS = {}, LASTUPD = '';
 
 function paintPager(n, tp) {
   $('#pgtop').innerHTML = `<span>共 <b>${n.toLocaleString()}</b> 条${RESULT ? ` · ${esc(LABEL[RESULT] || RESULT)}` : ''}</span><span>第 ${page}/${tp} 页</span>`;
@@ -127,22 +127,15 @@ function paintPager(n, tp) {
   $('#pg').innerHTML = `<button data-p="${page - 1}" ${page <= 1 ? 'disabled' : ''} aria-label="previous">‹</button>${s > 1 ? `<button data-p="1">1</button>…` : ''}${btn.join('')}${e < tp ? `…<button data-p="${tp}">${tp}</button>` : ''}<button data-p="${page + 1}" ${page >= tp ? 'disabled' : ''} aria-label="next">›</button><span class="pinfo">${info}</span><input class="jp" type="number" min="1" max="${tp}" placeholder="页码" aria-label="jump to page"><button data-jump>跳</button>`;
 }
 
-function gotoPage(p) { if (p >= 1 && p <= lastTP) { page = p; render(); scrollTo({ top: $('#tabs').offsetTop - 130, behavior: 'smooth' }); } }
+function gotoPage(p) { if (p >= 1 && p <= lastTP) { page = p; loadRecords(); scrollTo({ top: $('#tabs').offsetTop - 130, behavior: 'smooth' }); } }
 
 function render() {
-  const q = $('#q').value.trim().toLowerCase();
-  const rows = RECORDS.filter(x => {
-    const hay = [x.name, x.url, x.result, (x.claim||{}).zh, (x.claim||{}).en].join(' ').toLowerCase();
-    return (!q || hay.includes(q)) && (!RESULT || x.result === RESULT);
-  });
-  const counts = {}; RECORDS.forEach(x => counts[x.result] = (counts[x.result] || 0) + 1);
   const order = ['verified','card_ok','self_described','auth_required','protocol_mismatch','failed','unreachable','invalid_card'];
-  $('#tabs').innerHTML = [['','全部',RECORDS.length], ...order.filter(k => counts[k]).map(k => [k, LABEL[k], counts[k]])]
+  $('#tabs').innerHTML = [['','全部',TOTAL], ...order.filter(k => FACETS[k]).map(k => [k, LABEL[k], FACETS[k]])]
     .map(([k, l, n]) => `<button data-r="${esc(k)}" class="${RESULT === k ? 'on' : ''}">${esc(l)}<b>${n.toLocaleString()}</b></button>`).join('');
-  const tp = Math.max(1, Math.ceil(rows.length / PER)); if (page > tp) page = tp; lastTP = tp;
-  const slice = rows.slice((page - 1) * PER, page * PER);
-  $('#shown').textContent = `第 ${page}/${tp} 页 · ${rows.length.toLocaleString()} 条`;
-  $('#list').innerHTML = slice.map(x => {
+  lastTP = Math.max(1,lastTP);
+  $('#shown').textContent = `第 ${page}/${lastTP} 页 · ${TOTAL.toLocaleString()} 条`;
+  $('#list').innerHTML = RECORDS.map(x => {
     const cite = `[龍奕·网络巡游 ${x.id}](${location.origin}/v/${x.id}) — ${x.name || x.url}, ${x.checked_at || ''}`;
     return `
     <article class="rec">
@@ -157,8 +150,26 @@ function render() {
         <a href="?id=${encodeURIComponent(x.id)}" data-id="${esc(x.id)}">快速查看</a>
       </div>
     </article>`}).join('');
-  $('#empty').hidden = rows.length > 0;
-  paintPager(rows.length, tp);
+  $('#empty').hidden = RECORDS.length > 0;
+  paintPager(TOTAL, lastTP);
+}
+
+function loadRecords() {
+  const u = new URLSearchParams({ page: String(page), per: String(PER) });
+  const q = $('#q').value.trim(); if (q) u.set('q', q);
+  if (RESULT) u.set('result', RESULT);
+  return fetch('api/verifications?' + u.toString(), { cache: 'no-store' }).then(r => {
+    if (!r.ok) throw 'HTTP ' + r.status; return r.json();
+  }).then(d => {
+    RECORDS = d.items || []; TOTAL = d.total || 0; lastTP = d.pages || 1; FACETS = d.facets || {}; LASTUPD = d.updated || '';
+    $('#total').textContent = Number(d.count ?? TOTAL).toLocaleString();
+    $('#verified').textContent = Number(FACETS.verified || 0).toLocaleString();
+    $('#updated').textContent = (d.updated || '').replace('T',' ').slice(0,16);
+    render();
+  }).catch(e => {
+    $('#empty').hidden = false;
+    $('#empty').textContent = '验真数据加载失败：' + e;
+  });
 }
 
 async function loadDetail(id) {
@@ -195,23 +206,13 @@ async function loadDetail(id) {
   }
 }
 
-(async function init() {
-  try {
-    const data = await (await fetch('api/verifications.json')).json();
-    RECORDS = data.records || [];
-    $('#total').textContent = Number(data.count ?? RECORDS.length).toLocaleString();
-    $('#verified').textContent = Number(RECORDS.filter(x => x.result === 'verified').length).toLocaleString();
-    $('#updated').textContent = (data.updated || '').replace('T',' ').slice(0,16);
-    render();
-  } catch (e) {
-    $('#empty').hidden = false;
-    $('#empty').textContent = '验真数据加载失败：' + e.message;
-  }
-  $('#q').addEventListener('input', () => { page = 1; render(); });
-  $('#per').addEventListener('change', e => { PER = +e.target.value; page = 1; render(); });
+(function init() {
+  loadRecords();
+  $('#q').addEventListener('input', () => { page = 1; clearTimeout(window._qt); window._qt = setTimeout(loadRecords, 220); });
+  $('#per').addEventListener('change', e => { PER = +e.target.value; page = 1; loadRecords(); });
   $('#tabs').addEventListener('click', e => {
     const b = e.target.closest('[data-r]'); if (!b) return;
-    RESULT = b.dataset.r; page = 1; render();
+    RESULT = b.dataset.r; page = 1; loadRecords();
   });
   $('#pg').addEventListener('click', e => {
     const b = e.target.closest('[data-p]');
