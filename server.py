@@ -252,8 +252,12 @@ class Handler(BaseHTTPRequestHandler):
         """Compact paged view for the verification page (full JSON stays at /api/verifications.json)."""
         qs = urllib.parse.parse_qs(query)
         page, per = _page_args(qs, default=18)
-        d = _doc("api/verifications.json")
-        records = d.get("records") or []
+        con = db.connect()
+        try:
+            records = [verification.summary(r) for r in verification.list_records(con)]
+        finally:
+            con.close()
+        updated = verification.now_iso()
         q = (qs.get("q", [""])[0] or "").strip().lower()
         result = qs.get("result", [""])[0]
 
@@ -274,7 +278,7 @@ class Handler(BaseHTTPRequestHandler):
         for r in records:
             k = r.get("result") or "unknown"
             counts[k] = counts.get(k, 0) + 1
-        self._json(200, {"updated": d.get("updated") or "", "count": len(records), "total": total,
+        self._json(200, {"updated": updated, "count": len(records), "total": total,
                          "page": page, "per": per, "pages": pages,
                          "items": rows[(page - 1) * per: page * per], "facets": counts},
                    {"Cache-Control": "no-store"}, head)
