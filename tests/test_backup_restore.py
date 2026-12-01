@@ -1,0 +1,111 @@
+"""Round-trip the text backup: export a temp DB, rebuild it, and verify the
+restored row counts plus a signed verification record.
+
+Run: python3 -m unittest discover -s tests -v
+"""
+import base64
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, ROOT)
+
+os.environ.setdefault("VERIFICATION_KEY_PATH", os.path.join(tempfile.mkdtemp(), "test_key.pem"))
+os.environ.setdefault("PUBLIC_BASE_URL", "https://agent.test")
+
+import db  # noqa: E402
+import verification  # noqa: E402
+
+CARD = {
+    "name": "Peer Agent",
+    "card_url": "https://peer.test/agent-card.json",
+    "endpoint": "https://peer.test/a2a",
+    "description": "travel helper",
+    "category": "travel",
+    "exchange": "sent",
+    "exchanged_at": "2026-01-01T00:00:00Z",
+    "first_seen": "2026-01-01T00:00:00Z",
+    "last_seen": "2026-01-02T00:00:00Z",
+}
+
+
+class BackupRestoreTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.work = self._tmp.name
+        self.key = os.path.join(self.work, "verification_key.pem")
+        # Sign with this test's key even if another test module loaded first.
+        verification.config.SIGNING_KEY_PATH = self.key
+        verification._KEY_CACHE.clear()
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_export_restore_roundtrip(self):
+        src = os.path.join(self.work, "agent.db")
+        con = sqlite3.connect(src)
+        con.executescript(db.SCHEMA)
+        con.execute(
+            "INSERT INTO cards (identity, card_url, name, endpoint, exchange, first_seen, last_seen, doc)"
+            " VALUES (?,?,?,?,?,?,?,?)",
+            ("peer", CARD["card_url"], CARD["name"], CARD["endpoint"], CARD["exchange"],
+             CARD["first_seen"], CARD["last_seen"], json.dumps(CARD)),
+        )
+        record = verification.build_record(CARD, http_status=200, latency_ms=5, evidence_note="HTTP 200")
+        verification.upsert(con, record)
+        con.commit()
+        con.close()
+
+        export = os.path.join(self.work, "export")
+        subprocess.run(
+            [sys.executable, os.path.join(ROOT, "deploy", "backup_export.py"), export],
+            env=dict(os.environ, BACKUP_DB=src),
+            check=True,
+            capture_output=True,
+        )
+        with open(os.path.join(export, "_tables.json"), encoding="utf-8") as f:
+            counts = json.load(f)
+        self.assertEqual(counts["cards"], 1)
+        self.assertEqual(counts["verifications"], 1)
+
+        restored = os.path.join(self.work, "restored.db")
+        proc = subprocess.run(
+            [sys.executable, os.path.join(ROOT, "deploy", "backup_restore.py"),
+             export, restored, "--key", self.key],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        doc = json.loads(proc.stdout)
+        self.assertTrue(doc["ok"], doc)
+        self.assertEqual(doc["tables"]["cards"], 1)
+        self.assertEqual(doc["verifications"]["total"], 1)
+        self.assertEqual(doc["verifications"]["signatures_ok"], 1)
+        self.assertEqual(doc["verifications"]["invalid"], [])
+
+        con = sqlite3.connect(restored)
+        try:
+            restored_record = json.loads(con.execute("SELECT record FROM verifications").fetchone()[0])
+        finally:
+            con.close()
+        self.assertEqual(restored_record["id"], record["id"])
+
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+        unsigned = {k: v for k, v in restored_record.items() if k != "signature"}
+        unsigned.get("evidence", {}).pop("raw", None)
+        public_raw = verification._load_key()[1]
+        Ed25519PublicKey.from_public_bytes(public_raw).verify(
+            base64.b64decode(restored_record["signature"]["value"]),
+            verification.canonical(unsigned),
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,9 +1,0 @@
-[Unit]
-Description=Longyi watchdog: public site, worker heartbeat, backup age
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-Type=oneshot
-EnvironmentFile=-/etc/longyi-alert.env
-ExecStart=/srv/longyi-travel-agent-app/.venv/bin/python /srv/longyi-travel-agent-app/watchdog.py

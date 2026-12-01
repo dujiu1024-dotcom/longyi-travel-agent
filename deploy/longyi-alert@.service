@@ -1,7 +1,9 @@
 [Unit]
-Description=Longyi failure alert for %i
+Description=Longyi ops alert for %i
+After=network-online.target
+Wants=network-online.target
 
 [Service]
 Type=oneshot
 EnvironmentFile=-/etc/longyi-alert.env
-ExecStart=/srv/longyi-travel-agent-app/.venv/bin/python /srv/longyi-travel-agent-app/alert.py %i
+ExecStart=/usr/bin/env bash /srv/longyi-travel-agent-src/deploy/alert.sh %i

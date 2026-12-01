@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# One-command deploy: pin -> snapshot -> back up -> test -> install atomically -> restart.
+# One-command deploy: pin -> snapshot -> back up -> test -> install atomically -> restart -> smoke.
 # The repo is the single source of truth; runtime data (data/, api/, cards.json) is never overwritten.
+# Restarts are gated by an application-code hash: static/Caddy-only deploys restart nothing.
 set -euo pipefail
 
 # --- pin the running script -------------------------------------------------
@@ -19,6 +20,7 @@ BRANCH=${DEPLOY_BRANCH:-main}
 STATIC_DIR=${STATIC_DIR:-/srv/longyi-travel-agent}
 APP_DIR=${APP_DIR:-/srv/longyi-travel-agent-app}
 BACKUP_DIR=${BACKUP_DIR:-/srv/backups}
+RESTART_LOG=${RESTART_LOG:-/var/lib/longyi-deploy/restarts.log}
 WEB_SERVICE=longyi-travel-agent
 WORKER_SERVICE=longyi-travel-agent-worker
 
@@ -29,11 +31,13 @@ WEB_FILES=(
 )
 
 log() { printf '\n== %s\n' "$*"; }
+die() { echo "$*" >&2; exit 1; }
 
-[ "$(id -u)" = 0 ] || { echo "deploy.sh must run as root" >&2; exit 1; }
-[ -d "$REPO_DIR/.git" ] || { echo "no git checkout at $REPO_DIR" >&2; exit 1; }
-[ -d "$STATIC_DIR" ] || { echo "missing $STATIC_DIR" >&2; exit 1; }
-[ -d "$APP_DIR" ] || { echo "missing $APP_DIR" >&2; exit 1; }
+[ "$(id -u)" = 0 ] || die "deploy.sh must run as root"
+[ -d "$REPO_DIR/.git" ] || die "no git checkout at $REPO_DIR"
+[ -d "$STATIC_DIR" ] || die "missing $STATIC_DIR"
+[ -d "$APP_DIR" ] || die "missing $APP_DIR"
+[ -x "$APP_DIR/.venv/bin/python" ] || die "missing venv python at $APP_DIR/.venv/bin/python"
 
 log "pull $BRANCH"
 git -C "$REPO_DIR" fetch --prune origin "$BRANCH"
@@ -46,7 +50,22 @@ echo "revision: $REV"
 # tree that the next pull (or another process) could change mid-run.
 SNAP=$(mktemp -d /tmp/longyi-snap-XXXXXX)
 git -C "$REPO_DIR" archive "$REV" | tar -x -C "$SNAP"
-[ -s "$SNAP/server.py" ] || { echo "snapshot is empty" >&2; exit 1; }
+[ -s "$SNAP/server.py" ] || die "snapshot is empty"
+
+# Application code = top-level python modules + pinned requirements. The hash is
+# written only after a successful deploy, so a failed deploy retries the restart.
+APP_HASH=$(cd "$SNAP" && sha256sum ./*.py requirements.txt | sha256sum | cut -d' ' -f1)
+APP_HASH_FILE="$APP_DIR/.app-code.sha"
+PREV_HASH=$(cat "$APP_HASH_FILE" 2>/dev/null || true)
+APP_CHANGED=0
+[ "$PREV_HASH" = "$APP_HASH" ] || APP_CHANGED=1
+echo "app code: $APP_HASH (changed=$APP_CHANGED)"
+
+record_restart() {
+  mkdir -p "$(dirname "$RESTART_LOG")"
+  printf '%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$REV" >>"$RESTART_LOG"
+  chmod 644 "$RESTART_LOG" 2>/dev/null || true
+}
 
 STAMP=$(date +%Y%m%d-%H%M%S)
 BK="$BACKUP_DIR/$STAMP"
@@ -55,15 +74,11 @@ tar -czf "$BK/static.tar.gz" -C "$STATIC_DIR" .
 ( cd "$APP_DIR" && tar -czf "$BK/app-code.tar.gz" ./*.py requirements.txt DEPLOY.md )
 echo "backup: $BK"
 
-log "unit tests (gate)"
-if ! ( cd "$SNAP" && VERIFICATION_KEY_PATH="$(mktemp -d)/test_key.pem" PUBLIC_BASE_URL="https://agent.test" \
-        "$APP_DIR/.venv/bin/python" -m unittest discover -s tests -v ); then
-  echo "tests failed; nothing was installed" >&2
-  exit 1
+log "unit tests (deploy gate)"
+if ! ( cd "$SNAP" && PYTHONDONTWRITEBYTECODE=1 VERIFICATION_KEY_PATH="$(mktemp -d)/test_key.pem" \
+        PUBLIC_BASE_URL="https://agent.test" "$APP_DIR/.venv/bin/python" -m unittest discover -s tests -v ); then
+  die "unit tests failed; nothing was installed"
 fi
-
-OLD_CODE=$(cat "$APP_DIR/.code.sha" 2>/dev/null || echo none)
-NEW_CODE=$(cd "$SNAP" && sha256sum ./*.py | sha256sum | cut -d' ' -f1)
 
 put() {  # put <src> <dst> <mode> -- atomic replace, readers never see a partial file
   local tmp="$2.deploy.$$"
@@ -86,16 +101,22 @@ for f in "$SNAP"/*.py "$SNAP/requirements.txt" "$SNAP/DEPLOY.md"; do
   put "$f" "$APP_DIR/$(basename "$f")" 444
 done
 rm -rf "$APP_DIR/__pycache__"
+rm -f "$APP_DIR/alert.py" "$APP_DIR/watchdog.py"   # retired in favour of deploy/alert.sh + probe.sh
 
 log "install units"
 for u in "$WEB_SERVICE.service" "$WORKER_SERVICE.service" longyi-backup.service longyi-backup.timer \
-         longyi-watchdog.service longyi-watchdog.timer longyi-alert@.service; do
+         longyi-alert@.service longyi-probe.service longyi-probe.timer; do
   install -m 644 -o root -g root "$SNAP/deploy/$u" "/etc/systemd/system/$u"
+done
+# The previous watchdog timer is superseded by the probe; remove it so only one runs.
+for old in longyi-watchdog.timer longyi-watchdog.service; do
+  systemctl disable --now "$old" >/dev/null 2>&1 || true
+  rm -f "/etc/systemd/system/$old"
 done
 systemctl daemon-reload
 systemctl enable "$WEB_SERVICE" "$WORKER_SERVICE" >/dev/null 2>&1 || true
 systemctl enable --now longyi-backup.timer >/dev/null 2>&1 || true
-systemctl enable --now longyi-watchdog.timer >/dev/null 2>&1 || true
+systemctl enable --now longyi-probe.timer >/dev/null 2>&1 || true
 
 log "install caddy config"
 cp -a /etc/caddy/Caddyfile "$BK/Caddyfile"
@@ -103,8 +124,7 @@ put "$SNAP/deploy/Caddyfile" /etc/caddy/Caddyfile 644
 if ! caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/tmp/caddy-validate.log 2>&1; then
   cat /tmp/caddy-validate.log >&2
   cp -a "$BK/Caddyfile" /etc/caddy/Caddyfile
-  echo "caddy validation failed; config restored" >&2
-  exit 1
+  die "caddy validation failed; config restored"
 fi
 
 REQ_SHA=$(sha256sum "$APP_DIR/requirements.txt" | cut -d' ' -f1)
@@ -120,29 +140,28 @@ for f in "$APP_DIR"/*.py; do
   "$APP_DIR/.venv/bin/python" -c 'import sys; compile(open(sys.argv[1]).read(), sys.argv[1], "exec")' "$f"
 done
 
-log "restart services"
-systemctl restart "$WEB_SERVICE"
-systemctl reload caddy
-# The worker is only restarted when application code changed. A static/Caddy
-# deploy must not kill the lap it is currently running.
-if [ "$OLD_CODE" != "$NEW_CODE" ]; then
-  systemctl try-restart "$WORKER_SERVICE" >/dev/null 2>&1 || true
-  printf '%s\n' "$NEW_CODE" > "$APP_DIR/.code.sha"
-  echo "worker restarted (app code changed)"
+if [ "$APP_CHANGED" = 1 ]; then
+  log "restart services (application code changed)"
+  systemctl restart "$WEB_SERVICE"
+  record_restart "$WEB_SERVICE"
+  if systemctl is-active --quiet "$WORKER_SERVICE"; then
+    if systemctl try-restart "$WORKER_SERVICE" >/dev/null 2>&1; then
+      record_restart "$WORKER_SERVICE"
+    else
+      echo "warning: try-restart $WORKER_SERVICE failed; deploy continues" >&2
+    fi
+  fi
 else
-  echo "worker left running (no app code change)"
+  log "application code unchanged; web/worker not restarted"
 fi
+systemctl reload caddy
 
-log "health check"
-ok=0
-for _ in $(seq 1 15); do
-  if curl -fsS --max-time 3 http://127.0.0.1:8000/healthz; then ok=1; echo; break; fi
-  sleep 1
-done
-if [ "$ok" != 1 ]; then
-  journalctl -u "$WEB_SERVICE" -n 40 --no-pager
-  echo "health check failed" >&2
-  exit 1
-fi
+log "post-deploy smoke tests"
+SMOKE_BASE=${SMOKE_BASE:-https://longyiagent.online} APP_DIR="$APP_DIR" REPO_DIR="$REPO_DIR" \
+  bash "$SNAP/deploy/smoke.sh"
+
+printf '%s\n' "$APP_HASH" > "$APP_HASH_FILE"
+chmod 644 "$APP_HASH_FILE"
+chown root:root "$APP_HASH_FILE"
 
 echo "deployed $REV at $(date -Is)"

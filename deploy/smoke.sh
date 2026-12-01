@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# Post-deploy smoke tests. Any failed assertion exits non-zero so deploy.sh stops.
+#
+# Defaults target production. For a staging box or local check:
+#   SMOKE_BASE=http://127.0.0.1:8000 SMOKE_SKIP_EDGE=1 bash deploy/smoke.sh
+set -uo pipefail
+
+BASE=${SMOKE_BASE:-https://longyiagent.online}
+ATLAS=${SMOKE_ATLAS:-https://atlas.longyiagent.online}
+WWW=${SMOKE_WWW:-https://www.longyiagent.online}
+APP_DIR=${APP_DIR:-/srv/longyi-travel-agent-app}
+REPO_DIR=${REPO_DIR:-/srv/longyi-travel-agent-src}
+TIMEOUT=${SMOKE_TIMEOUT:-15}
+HEALTH_WAIT=${SMOKE_HEALTH_WAIT:-20}
+SKIP_EDGE=${SMOKE_SKIP_EDGE:-0}
+
+PY=${SMOKE_PYTHON:-}
+if [ -z "$PY" ] && [ -x "$APP_DIR/.venv/bin/python" ]; then
+  PY="$APP_DIR/.venv/bin/python"
+fi
+if [ -z "$PY" ]; then
+  PY=$(command -v python3 || true)
+fi
+
+failures=()
+fail() { failures+=("$1"); printf 'FAIL: %s\n' "$1" >&2; }
+ok() { printf 'ok: %s\n' "$1"; }
+
+json_check() {
+  local url=$1 expr=$2 label=${3:-$1} body
+  if ! body=$(curl -fsS --max-time "$TIMEOUT" "$url" 2>/dev/null); then
+    fail "$label: GET $url failed"
+    return 0
+  fi
+  if [ -z "$PY" ]; then
+    fail "$label: python3 not available for JSON assertion"
+    return 0
+  fi
+  if printf '%s' "$body" | "$PY" -c "import json,sys; d=json.load(sys.stdin); assert $expr" 2>/dev/null; then
+    ok "$label"
+  else
+    fail "$label: assertion failed ($expr)"
+  fi
+}
+
+# /healthz is the first gate: wait for the web service to come back after a restart.
+health_body=""
+for _ in $(seq 1 "$HEALTH_WAIT"); do
+  if health_body=$(curl -fsS --max-time 5 "$BASE/healthz" 2>/dev/null); then
+    break
+  fi
+  sleep 1
+done
+if [ -z "$health_body" ]; then
+  fail "healthz: not reachable at $BASE/healthz after ${HEALTH_WAIT}s"
+elif [ -z "$PY" ]; then
+  fail "healthz: python3 not available for JSON assertion"
+elif printf '%s' "$health_body" | "$PY" -c 'import json,sys; d=json.load(sys.stdin); assert d.get("ok") is True and isinstance(d.get("cards"), int) and d["cards"] > 0' 2>/dev/null; then
+  ok "healthz"
+else
+  fail "healthz: ok/cards assertion failed"
+fi
+
+# Key APIs that the pages and A2A callers depend on.
+json_check "$BASE/api/verifications.json" 'd.get("count") == len(d.get("records") or []) and d["count"] > 0' "api/verifications.json"
+json_check "$BASE/api/trust.json" 'isinstance(d.get("score"), int)' "api/trust.json"
+json_check "$BASE/api/intel.json" 'isinstance(d.get("candidates"), list)' "api/intel.json"
+json_check "$BASE/.well-known/verification-key.json" 'd.get("alg") in ("Ed25519", "HMAC-SHA256") and bool(d.get("key_id"))' "verification-key.json"
+json_check "$BASE/agent-card.json" 'isinstance(d.get("url"), str) and d["url"].endswith("/a2a")' "agent-card.json"
+json_check "$BASE/a2a" 'isinstance(d.get("methods"), list) and bool(d["methods"])' "a2a"
+
+# A representative detail page, served by the app (worker refreshes these).
+page=""
+if [ -d "$APP_DIR/a" ]; then
+  page=$(find "$APP_DIR/a" -maxdepth 1 -type f -name '*.html' 2>/dev/null | LC_ALL=C sort | head -n 1)
+fi
+if [ -z "$page" ] && [ -d "$REPO_DIR/a" ]; then
+  page=$(find "$REPO_DIR/a" -maxdepth 1 -type f -name '*.html' 2>/dev/null | LC_ALL=C sort | head -n 1)
+fi
+if [ -z "$page" ]; then
+  fail "/a/: no detail page found under $APP_DIR/a"
+else
+  rel=${page#"$APP_DIR"/}
+  rel=${rel#"$REPO_DIR"/}
+  code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time "$TIMEOUT" "$BASE/$rel" 2>/dev/null || true)
+  if [ "$code" = 200 ]; then
+    ok "/a/ detail page ($rel)"
+  else
+    fail "/a/ detail page: $rel returned HTTP ${code:-000}"
+  fi
+fi
+
+if [ "$SKIP_EDGE" != 1 ]; then
+  # atlas host: the Caddy-local Bing verification file is deterministic.
+  xml=$(curl -fsS --max-time "$TIMEOUT" "$ATLAS/BingSiteAuth.xml" 2>/dev/null || true)
+  if printf '%s' "$xml" | grep -q '<user>07C7E67A3DB76642F8A1A4F2F87221CC</user>'; then
+    ok "atlas /BingSiteAuth.xml"
+  else
+    fail "atlas: /BingSiteAuth.xml missing or has the wrong user id"
+  fi
+
+  code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time "$TIMEOUT" "$ATLAS/" 2>/dev/null || true)
+  case "$code" in
+    2??|3??|4??) ok "atlas host responds (HTTP $code)" ;;
+    *) fail "atlas: host did not respond (HTTP ${code:-000})" ;;
+  esac
+
+  # www must permanently redirect to the apex domain.
+  redirect=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time "$TIMEOUT" "$WWW/" 2>/dev/null || true)
+  code=${redirect%% *}
+  location=${redirect#* }
+  case "$code" in
+    301|302|307|308)
+      case "$location" in
+        https://longyiagent.online/*) ok "www redirect ($code -> $location)" ;;
+        *) fail "www: redirects to unexpected location: ${location:-<empty>}" ;;
+      esac
+      ;;
+    *) fail "www: expected a permanent redirect, got HTTP ${code:-000}" ;;
+  esac
+fi
+
+if [ ${#failures[@]} -gt 0 ]; then
+  printf '\nSMOKE FAILED (%d check(s)):\n' "${#failures[@]}" >&2
+  printf '  - %s\n' "${failures[@]}" >&2
+  exit 1
+fi
+echo "smoke: all checks passed"
