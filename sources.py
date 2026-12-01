@@ -1,0 +1,830 @@
+"""Open-web discovery sources for the cruiser.
+
+The original pipeline only read a handful of A2A registries, so every lap could
+only see agents inside those directories. This module adds independent ways to
+find card URLs on the open web and feeds all of them into the existing frontier:
+
+  github        GitHub code search (agent-card.json / .well-known/agent.json)
+  awesome       public awesome-lists and tool directories
+  sitemap       robots.txt -> sitemap.xml -> llms.txt / agents.md on known hosts
+  search        Brave / Serper / Bing web search APIs (free tiers)
+  common-crawl  Common Crawl CDX index, targeted backfill for known domains
+  link          follow links found inside cards already in the directory
+
+Every candidate keeps a strategy (for probe-budget weighting and hit rate) and a
+source label (provider + query/index/repo/host), so the frontier itself answers
+"where did this address come from?". Quota usage is recorded in source_quota.
+
+`python sources.py report --db data/agent.db` prints measured candidate counts,
+probe/hit rates and remaining quotas.
+"""
+import argparse
+import json
+import os
+import re
+import sqlite3
+import sys
+import time
+import urllib.parse
+import xml.etree.ElementTree as ET
+
+import explore
+import polite
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+CARD_PATH_RE = re.compile(
+    r"/\.well-known/(?:agent-card|agent|agents)\.json$|/(?:agent-card|agent)\.json$", re.I
+)
+CARD_FILE_RE = re.compile(r"^(?:agent-card|agent)\.json$", re.I)
+AGENT_PATH_RE = re.compile(
+    r"/\.well-known/(?:agent-card|agent|agents)\.(?:json|txt)$"
+    r"|/(?:agent-card|agent|agents)\.json$"
+    r"|/(?:llms|agents)\.txt$|/agents?\.md$"
+    r"|/a2a(?:/|$)|/api/a2a/|/message:send$",
+    re.I,
+)
+AGENT_LABEL = re.compile(
+    r"\b(agent|agents|a2a|agent2agent|mcp|multi-agent|assistant|sdk|server|"
+    r"registry|directory|platform|toolkit|llm)\b",
+    re.I,
+)
+SKIP_HOST = explore.SKIP_HOST
+MD_LINK = re.compile(r"\[([^\]]{1,120})\]\((https?://[^)\s]+)\)")
+HTML_LINK = re.compile(r"<a\b[^>]*href=[\"'](https?://[^\"']+)[\"'][^>]*>(.*?)</a>", re.I | re.S)
+CC_BIG = re.compile(r"(^|\.)(github\.com|githubusercontent\.com|google\.[a-z.]+|medium\.com|reddit\.com|youtube\.com|amazon\.[a-z.]+)$", re.I)
+
+# ---- quotas and cadence -------------------------------------------------------
+SEARCH_PROVIDERS = {
+    "brave": {"env": "BRAVE_SEARCH_API_KEY", "limit": 2000, "period": "month", "label": "Brave"},
+    "serper": {"env": "SERPER_API_KEY", "limit": 2500, "period": "total", "label": "Serper"},
+    "bing": {"env": "BING_SEARCH_API_KEY", "limit": 1000, "period": "month", "label": "Bing"},
+}
+SEARCH_QUERIES = [
+    '"agent-card.json"',
+    '"/.well-known/agent-card.json"',
+    '"well-known/agent.json"',
+    '"agent card" "protocolVersion"',
+    '"A2A" "message/send" "jsonrpc"',
+    '"llms.txt" "agent"',
+    '"agents.md" "A2A"',
+]
+SEARCH_INTERVAL = float(os.environ.get("SEARCH_INTERVAL", "21600"))      # 6h
+SEARCH_QUERIES_PER_RUN = max(1, int(os.environ.get("SEARCH_QUERIES_PER_RUN", "1")))
+GITHUB_INTERVAL = float(os.environ.get("GITHUB_SEARCH_INTERVAL", "21600"))  # 6h
+GITHUB_QUERIES = [
+    "filename:agent-card.json",
+    "path:.well-known filename:agent.json",
+    '"well-known/agent-card.json"',
+    '"protocolVersion" "A2A" "skills"',
+]
+AWESOME_INTERVAL = float(os.environ.get("AWESOME_INTERVAL", "21600"))
+AWESOME_LISTS = [
+    ("awesome-a2a", "ai-boost/awesome-a2a", "main", "README.md"),
+    ("awesome-a2a", "pab1it0/awesome-a2a", "main", "README.md"),
+    ("awesome-a2a-agents", "isekOS/awesome-a2a-agents", "main", "README.md"),
+    ("awesome-a2a-servers", "AI-Agent-Hub/awesome-a2a-servers", "main", "README.md"),
+    ("awesome-ai-agents", "e2b-dev/awesome-ai-agents", "main", "README.md"),
+    ("awesome-agents", "kyrolabs/awesome-agents", "main", "README.md"),
+    ("awesome-mcp-servers", "punkpeye/awesome-mcp-servers", "main", "README.md"),
+]
+DIRECTORIES = [
+    "https://aiagentsdirectory.com/",
+    "https://a2a-protocol.org/latest/",
+    "https://smithery.ai/",
+]
+SITEMAP_INTERVAL = float(os.environ.get("SITEMAP_INTERVAL", "259200"))   # 3d per host
+SITEMAP_HOSTS_PER_RUN = int(os.environ.get("SITEMAP_HOSTS_PER_RUN", "10"))
+CC_INTERVAL = float(os.environ.get("CC_INTERVAL", "604800"))             # 7d per host
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS source_quota (
+    source TEXT PRIMARY KEY, period TEXT, used INTEGER DEFAULT 0,
+    limit_n INTEGER, updated REAL);
+CREATE TABLE IF NOT EXISTS source_state (
+    name TEXT PRIMARY KEY, last_run REAL, cursor INTEGER DEFAULT 0, note TEXT);
+CREATE TABLE IF NOT EXISTS sitemap_hosts (
+    host TEXT PRIMARY KEY, checked_at REAL, sitemaps INTEGER DEFAULT 0, urls INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS cc_hosts (
+    host TEXT PRIMARY KEY, checked_at REAL, urls INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS card_seeded (
+    card_url TEXT PRIMARY KEY, at REAL);
+"""
+
+
+def init(con):
+    explore.init(con)
+    con.executescript(SCHEMA)
+
+
+# ---- small helpers ------------------------------------------------------------
+def _env(name, default=""):
+    return (os.environ.get(name) or default).strip()
+
+
+def _host(url):
+    try:
+        return (urllib.parse.urlparse(str(url or "")).hostname or "").lower()
+    except Exception:
+        return ""
+
+
+def _iso(now=None):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now or time.time()))
+
+
+def _period(kind, now=None):
+    now = time.time() if now is None else now
+    if kind == "total":
+        return "total"
+    if kind == "day":
+        return time.strftime("%Y-%m-%d", time.gmtime(now))
+    return time.strftime("%Y-%m", time.gmtime(now))
+
+
+def quota_left(con, source, limit, period="month", now=None):
+    """Return remaining calls in the current period, resetting when it rolls."""
+    key = _period(period, now)
+    row = con.execute("SELECT period, used, limit_n FROM source_quota WHERE source=?", (source,)).fetchone()
+    if not row or row[0] != key:
+        con.execute("INSERT OR REPLACE INTO source_quota(source, period, used, limit_n, updated) VALUES (?,?,?,?,?)",
+                    (source, key, 0, limit, time.time()))
+        con.commit()
+        return limit
+    used, have_limit = row[1], row[2]
+    if have_limit != limit:
+        con.execute("UPDATE source_quota SET limit_n=? WHERE source=?", (limit, source))
+        con.commit()
+    return max(0, limit - used)
+
+
+def spend(con, source, n=1):
+    con.execute("UPDATE source_quota SET used=COALESCE(used,0)+?, updated=? WHERE source=?", (n, time.time(), source))
+    con.commit()
+
+
+def _state(con, name):
+    row = con.execute("SELECT last_run, cursor, note FROM source_state WHERE name=?", (name,)).fetchone()
+    return {"last_run": row[0] if row else 0.0, "cursor": row[1] if row else 0, "note": row[2] if row else None}
+
+
+def _save_state(con, name, now=None, cursor=None, note=None):
+    cur = _state(con, name)
+    con.execute("INSERT OR REPLACE INTO source_state(name, last_run, cursor, note) VALUES (?,?,?,?)",
+                (name, now if now is not None else time.time(),
+                 cur["cursor"] if cursor is None else cursor,
+                 cur["note"] if note is None else note))
+    con.commit()
+
+
+def _new(before, con):
+    return max(0, con.total_changes - before)
+
+
+# ---- link extraction ----------------------------------------------------------
+def parse_links(text, base=""):
+    """Yield (label, absolute URL) from markdown or HTML."""
+    seen, out = set(), []
+    for label, url in MD_LINK.findall(text or ""):
+        url = urllib.parse.urljoin(base, url) if base else url
+        if url not in seen:
+            seen.add(url)
+            out.append((re.sub(r"<[^>]+>", " ", label).strip(), url))
+    for url, label in HTML_LINK.findall(text or ""):
+        url = urllib.parse.urljoin(base, url) if base else url
+        if url not in seen:
+            seen.add(url)
+            out.append((re.sub(r"<[^>]+>", " ", label).strip(), url))
+    return out
+
+
+def _relevant(label, url):
+    return bool(AGENT_LABEL.search((label or "") + " " + (url or "")))
+
+
+def _harvest_links(con, text, source, limit, strategy, base=""):
+    """Queue only links that look agent-related, to keep the frontier focused."""
+    added = 0
+    for label, url in parse_links(text, base):
+        if added >= limit:
+            break
+        p0 = urllib.parse.urlparse(url)
+        path0 = p0.path or ""
+        host0 = (p0.hostname or "").lower()
+        if host0 in ("github.com", "www.github.com"):
+            # A card file linked as a GitHub blob page is fetched from raw instead;
+            # ordinary repository pages are skipped (the code search covers them).
+            if "/blob/" in path0 and CARD_PATH_RE.search(path0):
+                before = con.total_changes
+                explore.add(con, _github_raw(url), "card", source, 0, strategy)
+                added += _new(before, con)
+            continue
+        u = explore._clean(url)
+        if not u:
+            # raw.githubusercontent.com and similar hosts are skipped for crawling,
+            # but a direct card file there is still a valid probe target.
+            if CARD_PATH_RE.search(path0) and url.startswith("https://"):
+                u = url
+            else:
+                continue
+        path = urllib.parse.urlparse(u).path
+        before = con.total_changes
+        if CARD_PATH_RE.search(path):
+            explore.add(con, u, "card", source, 0, strategy)
+        elif _relevant(label, u):
+            explore.harvest(con, u, source, 1, strategy)
+        added += _new(before, con)
+    return added
+
+
+# ---- search engine APIs -------------------------------------------------------
+def parse_search_results(provider, data):
+    out = []
+    if not isinstance(data, dict):
+        return out
+    if provider == "brave":
+        for r in ((data.get("web") or {}).get("results") or []):
+            out.append((r.get("url"), r.get("title"), r.get("description")))
+    elif provider == "serper":
+        for r in (data.get("organic") or []):
+            out.append((r.get("link"), r.get("title"), r.get("snippet")))
+    elif provider == "bing":
+        for r in ((data.get("webPages") or {}).get("value") or []):
+            out.append((r.get("url"), r.get("name"), r.get("snippet")))
+    return [(u, t or "", s or "") for u, t, s in out if u]
+
+
+def _search_call(provider, key, query, count=20):
+    if provider == "brave":
+        url = "https://api.search.brave.com/res/v1/web/search?" + urllib.parse.urlencode({"q": query, "count": count})
+        raw = polite.fetch(url, robots=False, timeout=15, max_bytes=2_000_000,
+                           headers={"X-Subscription-Token": key, "Accept": "application/json"})
+    elif provider == "serper":
+        body = json.dumps({"q": query, "num": count}).encode()
+        raw = polite.fetch("https://google.serper.dev/search", robots=False, timeout=15, max_bytes=2_000_000,
+                           method="POST", data=body,
+                           headers={"X-API-KEY": key, "Content-Type": "application/json"})
+    elif provider == "bing":
+        url = "https://api.bing.microsoft.com/v7.0/search?" + urllib.parse.urlencode(
+            {"q": query, "count": count, "responseFilter": "Webpages"})
+        raw = polite.fetch(url, robots=False, timeout=15, max_bytes=2_000_000,
+                           headers={"Ocp-Apim-Subscription-Key": key})
+    else:
+        return None
+    try:
+        return json.loads(raw) if raw else None
+    except ValueError:
+        return None
+
+
+def search(con, budget=40, seconds=20, now=None):
+    now = time.time() if now is None else now
+    st = _state(con, "search")
+    if now - st["last_run"] < SEARCH_INTERVAL:
+        return {"skipped": "interval", "next_in": int(SEARCH_INTERVAL - (now - st["last_run"]))}
+    cursor, added, queries, used = st["cursor"], 0, 0, []
+    t0 = time.time()
+    for name, cfg in SEARCH_PROVIDERS.items():
+        if time.time() - t0 > seconds:
+            break
+        key = _env(cfg["env"])
+        if not key:
+            continue
+        left = quota_left(con, "search:" + name, cfg["limit"], cfg["period"], now)
+        if left <= 0:
+            continue
+        query = SEARCH_QUERIES[cursor % len(SEARCH_QUERIES)]
+        data = _search_call(name, key, query)
+        if data is None:
+            continue
+        spend(con, "search:" + name)
+        queries += 1
+        used.append(name)
+        for url, title, snippet in parse_search_results(name, data)[:budget]:
+            before = con.total_changes
+            explore.harvest(con, url, f"{name}:{query}", 1, "search")
+            added += _new(before, con)
+            # a snippet occasionally carries a second endpoint
+            for _, extra in parse_links(snippet):
+                before = con.total_changes
+                explore.harvest(con, extra, f"{name}:{query}", 1, "search")
+                added += _new(before, con)
+        cursor += 1
+    _save_state(con, "search", now=now, cursor=cursor)
+    return {"queries": queries, "providers": used, "candidates": added}
+
+
+# ---- GitHub code search -------------------------------------------------------
+def _github_headers(token=None):
+    h = {"Accept": "application/vnd.github.text-match+json", "X-GitHub-Api-Version": "2022-11-28"}
+    if token:
+        h["Authorization"] = "Bearer " + token
+    return h
+
+
+def _github_raw(html_url):
+    return (html_url or "").replace("https://github.com/", "https://raw.githubusercontent.com/", 1).replace("/blob/", "/", 1)
+
+
+def _github_text(repo, path, ref="main", token=None):
+    api = f"https://api.github.com/repos/{repo}/contents/{urllib.parse.quote(path)}?ref={urllib.parse.quote(ref)}"
+    raw = polite.fetch(api, robots=False, timeout=15, max_bytes=800_000,
+                       headers={**_github_headers(token), "Accept": "application/vnd.github.raw"})
+    if raw:
+        return raw
+    # fallback for hosts where the API is unavailable
+    return polite.fetch(f"https://raw.githubusercontent.com/{repo}/{ref}/{path}", robots=False,
+                        timeout=15, max_bytes=800_000)
+
+
+def github(con, budget=60, seconds=25, now=None):
+    now = time.time() if now is None else now
+    token = _env("GITHUB_TOKEN")
+    if not token:
+        return {"skipped": "GITHUB_TOKEN not set"}
+    st = _state(con, "github")
+    if now - st["last_run"] < GITHUB_INTERVAL:
+        return {"skipped": "interval", "next_in": int(GITHUB_INTERVAL - (now - st["last_run"]))}
+    if quota_left(con, "github:search", 1000, "day", now) <= 0:
+        return {"skipped": "daily quota"}
+    cursor = st["cursor"]
+    query = GITHUB_QUERIES[cursor % len(GITHUB_QUERIES)]
+    page = int(now // 21600) % 5 + 1
+    url = "https://api.github.com/search/code?" + urllib.parse.urlencode(
+        {"q": query, "per_page": min(100, max(1, budget)), "page": page})
+    raw = polite.fetch(url, robots=False, timeout=20, max_bytes=2_000_000, headers=_github_headers(token))
+    if not raw:
+        _save_state(con, "github", now=now, cursor=cursor + 1)
+        return {"error": "github api unavailable", "query": query}
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        _save_state(con, "github", now=now, cursor=cursor + 1)
+        return {"error": "invalid github json", "query": query}
+    spend(con, "github:search")
+    items = data.get("items") or []
+    added, direct, content = 0, 0, 0
+    for it in items[:budget]:
+        repo = ((it.get("repository") or {}).get("full_name") or "").strip()
+        html_url = it.get("html_url") or ""
+        raw_url = _github_raw(html_url)
+        if not raw_url.startswith("https://raw.githubusercontent.com/"):
+            continue
+        name = it.get("name") or urllib.parse.urlparse(raw_url).path.rsplit("/", 1)[-1]
+        before = con.total_changes
+        if CARD_FILE_RE.search(name or ""):
+            explore.add(con, raw_url, "card", "github:" + (repo or _host(raw_url)), 0, "github")
+            direct += 1
+        elif content < 8:  # a README/blog hit: mine it for card links
+            text = polite.fetch(raw_url, robots=False, timeout=10, max_bytes=200_000)
+            if text:
+                extra = _harvest_links(con, text, "github:" + (repo or _host(raw_url)), 8, "github")
+                content += 1
+                added += extra
+                continue
+        added += _new(before, con)
+    _save_state(con, "github", now=now, cursor=cursor + 1)
+    return {"query": query, "page": page, "items": len(items), "candidates": added, "card_files": direct}
+
+
+# ---- awesome lists / directories ---------------------------------------------
+def awesome(con, budget=120, seconds=25, now=None):
+    now = time.time() if now is None else now
+    st = _state(con, "awesome")
+    if now - st["last_run"] < AWESOME_INTERVAL:
+        return {"skipped": "interval", "next_in": int(AWESOME_INTERVAL - (now - st["last_run"]))}
+    token = _env("GITHUB_TOKEN")
+    cursor = st["cursor"]
+    added, read = 0, []
+    t0 = time.time()
+    # two lists per run, round-robin
+    for i in range(2):
+        if time.time() - t0 > seconds:
+            break
+        name, repo, ref, path = AWESOME_LISTS[(cursor + i) % len(AWESOME_LISTS)]
+        text = _github_text(repo, path, ref, token)
+        if not text:
+            continue
+        read.append(name)
+        added += _harvest_links(con, text, f"awesome:{name}", budget, "awesome")
+    # one tool directory per run
+    if time.time() - t0 <= seconds:
+        base = DIRECTORIES[cursor % len(DIRECTORIES)]
+        text = polite.fetch(base, timeout=12, max_bytes=800_000, robots=True,
+                            accept="text/html,text/plain,*/*")
+        if text:
+            read.append(_host(base))
+            added += _harvest_links(con, text, "directory:" + _host(base), budget, "awesome", base=base)
+    _save_state(con, "awesome", now=now, cursor=cursor + 1)
+    return {"sources": read, "candidates": added}
+
+
+# ---- sitemap / llms.txt -------------------------------------------------------
+def _card_hosts(con):
+    hosts = set()
+    try:
+        rows = con.execute("SELECT doc FROM cards").fetchall()
+    except sqlite3.Error:
+        return hosts
+    for (doc,) in rows:
+        try:
+            c = json.loads(doc)
+        except (TypeError, ValueError):
+            continue
+        vals = [c.get("card_url"), c.get("endpoint"), c.get("website"), c.get("documentationUrl")]
+        prov = c.get("provider") or {}
+        if isinstance(prov, dict):
+            vals.append(prov.get("url"))
+        for u in vals:
+            h = _host(u)
+            if h:
+                hosts.add(h)
+    return hosts
+
+
+def parse_sitemap(text):
+    """Return (loc URLs, is_sitemap_index) for XML, gzip-decoded or plain text."""
+    text = text or ""
+    stripped = text.lstrip()
+    if not stripped:
+        return [], False
+    if not stripped.startswith("<"):
+        return [ln.strip() for ln in text.splitlines() if ln.strip().startswith("http")][:5000], False
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError:
+        locs = re.findall(r"<loc>\s*(https?://[^<\s]+)\s*</loc>", text, re.I)
+        return locs[:5000], "<sitemapindex" in text.lower()
+    locs = []
+    for el in root.iter():
+        if str(el.tag).lower().endswith("loc") and el.text:
+            locs.append(el.text.strip())
+            if len(locs) >= 5000:
+                break
+    return locs, str(root.tag).lower().endswith("sitemapindex")
+
+
+def is_agent_url(url):
+    try:
+        path = urllib.parse.urlparse(url).path or "/"
+    except Exception:
+        return False
+    return bool(CARD_PATH_RE.search(path) or AGENT_PATH_RE.search(path))
+
+
+def _mark_sitemap(con, host, maps=0, urls=0):
+    con.execute("INSERT INTO sitemap_hosts(host, checked_at, sitemaps, urls) VALUES (?,?,?,?) "
+                "ON CONFLICT(host) DO UPDATE SET checked_at=excluded.checked_at, "
+                "sitemaps=excluded.sitemaps, urls=excluded.urls",
+                (host, time.time(), maps, urls))
+
+
+def sitemap(con, budget=60, seconds=30, now=None):
+    now = time.time() if now is None else now
+    hosts = _card_hosts(con)
+    checked = dict(con.execute("SELECT host, checked_at FROM sitemap_hosts").fetchall())
+    todo = [h for h in sorted(hosts, key=lambda h: checked.get(h, 0))
+            if now - checked.get(h, 0) >= SITEMAP_INTERVAL and not SKIP_HOST.search(h + ".")]
+    added, done = 0, []
+    t0 = time.time()
+    for host in todo[:SITEMAP_HOSTS_PER_RUN]:
+        if time.time() - t0 > seconds:
+            break
+        root = "https://" + host
+        if not polite.allowed(root + "/"):
+            _mark_sitemap(con, host)
+            done.append(host + ":robots")
+            continue
+        maps = polite.sitemaps(root)
+        if not maps:
+            maps = [root + "/sitemap.xml"]
+        urls, found, host_added = [], 0, 0
+        for sm in maps[:2]:
+            if time.time() - t0 > seconds:
+                break
+            xml = polite.fetch(sm, timeout=12, max_bytes=2_000_000, robots=True)
+            if not xml:
+                continue
+            locs, index = parse_sitemap(xml)
+            if index:
+                for child in locs[:2]:
+                    more = polite.fetch(child, timeout=12, max_bytes=2_000_000, robots=True)
+                    if more:
+                        locs2, _ = parse_sitemap(more)
+                        urls.extend(locs2)
+            else:
+                urls.extend(locs)
+            found += 1
+            if len(urls) >= budget * 20:
+                break
+        # llms.txt / agents.md: cheap, human-readable indexes of the same site
+        for path in ("/llms.txt", "/agents.md"):
+            if time.time() - t0 > seconds:
+                break
+            txt = polite.fetch(root + path, timeout=8, max_bytes=300_000, robots=True)
+            if txt:
+                n = _harvest_links(con, txt, f"sitemap:{host}", budget, "sitemap", base=root + "/")
+                added += n
+                host_added += n
+        for u in urls:
+            if added >= budget:
+                break
+            u = explore._clean(u)
+            if not u or not is_agent_url(u):
+                continue
+            path = urllib.parse.urlparse(u).path
+            before = con.total_changes
+            if CARD_PATH_RE.search(path):
+                explore.add(con, u, "card", f"sitemap:{host}", 0, "sitemap")
+            else:
+                explore.add(con, u, "page", f"sitemap:{host}", 1, "sitemap")
+            n = _new(before, con)
+            added += n
+            host_added += n
+        _mark_sitemap(con, host, found, host_added)
+        done.append(host)
+    return {"hosts": done, "candidates": added}
+
+
+# ---- Common Crawl -------------------------------------------------------------
+def parse_cc_lines(text):
+    """Parse CDX NDJSON; return live agent-looking URLs."""
+    out = []
+    for line in (text or "").splitlines():
+        line = line.strip()
+        if not line or line.startswith("<"):
+            continue
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            continue
+        url = rec.get("url")
+        if not url or rec.get("status") not in (None, "200", "-"):
+            continue
+        if is_agent_url(url):
+            out.append(url)
+    return out
+
+
+def _cc_indexes(con, now):
+    st = _state(con, "common-crawl:indexes")
+    try:
+        note = json.loads(st["note"] or "{}")
+    except ValueError:
+        note = {}
+    if note.get("ids") and now - float(note.get("at") or 0) < 86400:
+        return note["ids"]
+    raw = polite.fetch("https://index.commoncrawl.org/collinfo.json", robots=False,
+                       timeout=20, max_bytes=500_000)
+    if not raw:
+        return note.get("ids") or []
+    try:
+        data = json.loads(raw)
+        ids = [x.get("id") for x in data[:3] if x.get("id")]
+    except (ValueError, TypeError):
+        return note.get("ids") or []
+    _save_state(con, "common-crawl:indexes", now=now, note=json.dumps({"at": now, "ids": ids}))
+    return ids
+
+
+def common_crawl(con, budget=30, seconds=25, now=None):
+    now = time.time() if now is None else now
+    st = _state(con, "common-crawl")
+    if now - st["last_run"] < CC_INTERVAL:
+        return {"skipped": "interval", "next_in": int(CC_INTERVAL - (now - st["last_run"]))}
+    indexes = _cc_indexes(con, now)
+    if not indexes:
+        return {"skipped": "no Common Crawl index"}
+    hosts = _card_hosts(con)
+    checked = dict(con.execute("SELECT host, checked_at FROM cc_hosts").fetchall())
+    todo = [h for h in sorted(hosts, key=lambda h: checked.get(h, 0))
+            if now - checked.get(h, 0) >= CC_INTERVAL
+            and not SKIP_HOST.search(h + ".") and not CC_BIG.search(h)]
+    added, done = 0, []
+    t0 = time.time()
+    for host in todo[:2]:
+        host_added = 0
+        for idx in indexes[:1]:
+            if time.time() - t0 > seconds:
+                break
+            regex = r".*(agent-card|agent\.json|agents\.json|llms\.txt|/a2a).*"
+            query = (f"https://index.commoncrawl.org/{idx}-index?url={urllib.parse.quote(host, safe='')}"
+                     f"&matchType=domain&output=json&limit=200"
+                     f"&filter={urllib.parse.quote('~url:' + regex, safe='~:.*()|')}")
+            raw = polite.fetch(query, robots=False, timeout=45, max_bytes=4_000_000)
+            if not raw:
+                continue
+            for u in parse_cc_lines(raw)[:budget]:
+                u = explore._clean(u)
+                if not u:
+                    continue
+                before = con.total_changes
+                path = urllib.parse.urlparse(u).path
+                if CARD_PATH_RE.search(path):
+                    explore.add(con, u, "card", f"cc:{idx}", 0, "common-crawl")
+                else:
+                    explore.add(con, u, "page", f"cc:{idx}", 1, "common-crawl")
+                n = _new(before, con)
+                added += n
+                host_added += n
+        con.execute("INSERT OR REPLACE INTO cc_hosts(host, checked_at, urls) VALUES (?,?,?)",
+                    (host, now, host_added))
+        done.append(host)
+    _save_state(con, "common-crawl", now=now)
+    return {"hosts": done, "candidates": added, "index": indexes[0] if indexes else None}
+
+
+# ---- backfill links from cards already stored ---------------------------------
+def from_cards(con, budget=40, seconds=5, now=None):
+    now = time.time() if now is None else now
+    try:
+        rows = con.execute("SELECT doc FROM cards").fetchall()
+    except sqlite3.Error:
+        return {"skipped": "no cards table"}
+    done = {r[0] for r in con.execute("SELECT card_url FROM card_seeded")}
+    added, seeded = 0, 0
+    for (doc,) in rows:
+        if seeded >= budget:
+            break
+        try:
+            c = json.loads(doc)
+        except (TypeError, ValueError):
+            continue
+        card_url = c.get("card_url")
+        if not card_url or card_url in done:
+            continue
+        source = "card:" + (_host(card_url) or "unknown")
+        vals = [c.get("endpoint"), c.get("website"), c.get("documentationUrl")]
+        prov = c.get("provider") or {}
+        if isinstance(prov, dict):
+            vals.append(prov.get("url"))
+        for iface in c.get("supportedInterfaces") or []:
+            if isinstance(iface, dict):
+                vals.append(iface.get("url"))
+        before = con.total_changes
+        for u in vals:
+            if isinstance(u, str) and u.startswith("http"):
+                explore.harvest(con, u, source, 1, "link")
+        explore.harvest(con, doc, source, 1, "link")
+        added += _new(before, con)
+        con.execute("INSERT OR IGNORE INTO card_seeded(card_url, at) VALUES (?,?)", (card_url, now))
+        seeded += 1
+    con.commit()
+    return {"cards": seeded, "candidates": added}
+
+
+# ---- orchestration ------------------------------------------------------------
+ADAPTERS = {
+    "github": github,
+    "awesome": awesome,
+    "sitemap": sitemap,
+    "search": search,
+    "common-crawl": common_crawl,
+    "link": from_cards,
+}
+CAPS = {
+    "github": (60, 25),
+    "awesome": (120, 25),
+    "sitemap": (60, 30),
+    "search": (40, 20),
+    "common-crawl": (30, 25),
+    "link": (40, 5),
+}
+DEFAULT_ORDER = ("github", "awesome", "sitemap", "search", "common-crawl", "link")
+
+
+def run(con, seconds=75, sources=None):
+    """Run enabled adapters in integration-priority order, within a time budget."""
+    init(con)
+    spec = sources if sources is not None else os.environ.get("DISCOVERY_SOURCES")
+    if spec is None:
+        spec = ",".join(DEFAULT_ORDER)
+    enabled = [s.strip() for s in spec.split(",") if s.strip()]
+    deadline = time.time() + max(1.0, float(seconds))
+    out = {}
+    for name in DEFAULT_ORDER:
+        if name not in enabled or name not in ADAPTERS:
+            continue
+        left = deadline - time.time()
+        if left <= 2:
+            out[name] = {"skipped": "time"}
+            continue
+        cap, sec = CAPS[name]
+        try:
+            out[name] = ADAPTERS[name](con, budget=cap, seconds=min(sec, left))
+        except Exception as exc:  # a broken source must not stop the lap
+            out[name] = {"error": f"{type(exc).__name__}: {str(exc)[:120]}"}
+        con.commit()
+    return out
+
+
+# ---- measurement / reporting --------------------------------------------------
+def report_rows(con, limit=300):
+    try:
+        rows = con.execute(
+            "SELECT COALESCE(strategy,'link') AS strategy, COALESCE(source,'') AS source, "
+            "COUNT(*) AS queued, "
+            "COALESCE(SUM(CASE WHEN tried_at IS NOT NULL THEN 1 ELSE 0 END),0) AS tried, "
+            "COALESCE(SUM(CASE WHEN ok=1 THEN 1 ELSE 0 END),0) AS hits "
+            "FROM frontier WHERE kind='card' GROUP BY strategy, source "
+            "ORDER BY hits DESC, queued DESC LIMIT ?", (limit,)).fetchall()
+    except sqlite3.Error:
+        return []
+    out = []
+    for strategy, source, queued, tried, hits in rows:
+        out.append({"strategy": strategy, "source": source, "queued": queued,
+                    "tried": tried, "hits": hits,
+                    "hit_rate": round(hits / tried, 3) if tried else None})
+    return out
+
+
+def strategy_rows(con):
+    try:
+        rows = con.execute(
+            "SELECT COALESCE(strategy,'link') AS strategy, COUNT(*), "
+            "COALESCE(SUM(CASE WHEN tried_at IS NOT NULL THEN 1 ELSE 0 END),0), "
+            "COALESCE(SUM(CASE WHEN ok=1 THEN 1 ELSE 0 END),0) "
+            "FROM frontier WHERE kind='card' GROUP BY strategy").fetchall()
+    except sqlite3.Error:
+        return {}
+    out = {}
+    for strategy, queued, tried, hits in rows:
+        out[strategy] = {"queued": queued, "tried": tried, "hits": hits,
+                         "hit_rate": round(hits / tried, 3) if tried else None}
+    return out
+
+
+def report(con, limit=300):
+    rows = report_rows(con, limit)
+    by = strategy_rows(con)
+    try:
+        quota = [{"source": s, "period": p, "used": u, "limit": l}
+                 for s, p, u, l in con.execute(
+                     "SELECT source, period, used, limit_n FROM source_quota ORDER BY source")]
+    except sqlite3.Error:
+        quota = []
+    totals = {"queued": sum(v["queued"] for v in by.values()),
+              "tried": sum(v["tried"] for v in by.values()),
+              "hits": sum(v["hits"] for v in by.values())}
+    totals["hit_rate"] = round(totals["hits"] / totals["tried"], 3) if totals["tried"] else None
+    return {"generated": _iso(), "totals": totals, "by_strategy": by,
+            "sources": rows, "quota": quota}
+
+
+def _fmt_report(doc):
+    lines = [f"discovery report {doc['generated']}",
+             f"queued={doc['totals']['queued']} tried={doc['totals']['tried']} "
+             f"hits={doc['totals']['hits']} hit_rate={doc['totals']['hit_rate']}"]
+    lines.append("")
+    lines.append(f"{'strategy':16} {'queued':>7} {'tried':>7} {'hits':>6} {'rate':>7}")
+    for k, v in sorted(doc["by_strategy"].items(), key=lambda kv: -kv[1]["hits"]):
+        lines.append(f"{k:16} {v['queued']:7} {v['tried']:7} {v['hits']:6} {str(v['hit_rate']):>7}")
+    if doc["sources"]:
+        lines.append("")
+        lines.append(f"{'strategy':14} {'source':42} {'queued':>7} {'tried':>7} {'hits':>6} {'rate':>7}")
+        for r in doc["sources"][:40]:
+            lines.append(f"{r['strategy']:14} {r['source'][:42]:42} {r['queued']:7} {r['tried']:7} "
+                         f"{r['hits']:6} {str(r['hit_rate']):>7}")
+    if doc["quota"]:
+        lines.append("")
+        lines.append(f"{'quota':24} {'period':10} {'used':>7} {'limit':>7}")
+        for q in doc["quota"]:
+            lines.append(f"{q['source']:24} {str(q['period']):10} {q['used']:7} {str(q['limit']):>7}")
+    return "\n".join(lines)
+
+
+def _cli(argv=None):
+    ap = argparse.ArgumentParser(description="measure and run open-web discovery sources")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    rp = sub.add_parser("report", help="per-source candidates, probe hits and quota")
+    rp.add_argument("--db", default=os.path.join(HERE, "data", "agent.db"))
+    rp.add_argument("--json", action="store_true")
+    rp.add_argument("--limit", type=int, default=300)
+    rr = sub.add_parser("run", help="run one source against a throwaway DB (or --db)")
+    rr.add_argument("--source", required=True, choices=sorted(ADAPTERS))
+    rr.add_argument("--budget", type=int, default=20)
+    rr.add_argument("--seconds", type=float, default=30)
+    rr.add_argument("--db", help="write to this DB instead of a temporary in-memory one")
+    args = ap.parse_args(argv)
+
+    if args.cmd == "report":
+        if not os.path.exists(args.db):
+            print(f"no database at {args.db}", file=sys.stderr)
+            return 2
+        con = sqlite3.connect(args.db)
+        doc = report(con, args.limit)
+        print(json.dumps(doc, ensure_ascii=False, indent=1) if args.json else _fmt_report(doc))
+        return 0
+
+    con = sqlite3.connect(args.db) if args.db else sqlite3.connect(":memory:")
+    explore.init(con)
+    init(con)
+    out = ADAPTERS[args.source](con, budget=args.budget, seconds=args.seconds)
+    doc = report(con)
+    doc["run"] = {args.source: out}
+    print(json.dumps(doc, ensure_ascii=False, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_cli())

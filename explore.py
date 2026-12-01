@@ -6,8 +6,10 @@ queued, and its page is crawled (up to MAX_DEPTH hops) for more links. A page th
 yielding new card links is remembered as a "directory" and re-read every day.
 Registries are only seeds; after that the frontier grows by itself.
 All state lives in the agent's own database (tables frontier, pages)."""
-import json, re, time, urllib.parse, urllib.request
+import json, os, re, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
+
+import polite
 
 UA = {"User-Agent": "LongyiNetworkCruiser/1.2 (+https://longyiagent.online/api.html)"}
 MAX_DEPTH = 3
@@ -22,7 +24,7 @@ URL_RE = re.compile(r"https://[A-Za-z0-9._~%-]+(?:\.[A-Za-z]{2,})(?::\d+)?(?:/[^
 CARD_RE = re.compile(r"/\.well-known/(agent-card|agent)\.json$|/agent-card\.json$|/api/a2a/[A-Za-z0-9_-]+$", re.I)
 SKIP_HOST = re.compile(r"(^|\.)(google|googleapis|gstatic|facebook|twitter|x|linkedin|youtube|instagram|tiktok|w3\.org|schema\.org|"
                        r"apple|microsoft|cloudflare|jsdelivr|unpkg|fonts|wikipedia|amazon|amazonaws|doubleclick|gravatar|"
-                       r"shields\.io|npmjs|pypi|medium|reddit|discord|t\.me|telegram|example|localhost|githubassets|githubusercontent)\.",
+                       r"shields\.io|npmjs|pypi|medium|reddit|discord|t\.me|telegram|example|localhost|githubassets|githubusercontent|github\.com)\.",
                        re.I)
 TEXT_TYPES = ("text/", "application/json", "application/ld+json", "application/xml", "application/yaml")
 AGENTY = re.compile(r"agent|a2a|mcp|registry|director|llms|well-known|\.md$|\.json$|/api", re.I)
@@ -40,6 +42,12 @@ STRATEGIES = {
   "subdomain": "for every host with an agent, try sibling hosts a2a./agent./agents./api.",
   "ct-log":    "watch public TLS certificate logs for new a2a./agent. hostnames",
   "github":    "search public GitHub repos for agent-card.json files",
+  "search":    "query public web-search APIs for pages that mention agent cards",
+  "awesome":   "read public awesome-lists and tool directories",
+  "sitemap":   "read robots.txt, sitemap.xml, llms.txt and agents.md on known hosts",
+  "common-crawl": "look up known domains in Common Crawl's public index",
+  "startup":   "cards surfaced by startup research",
+  "handed-over": "cards left at the front door by visiting agents",
 }
 def init(con):
     con.executescript(SCHEMA)
@@ -86,6 +94,18 @@ def weights(con):
     tot = sum(w.values()) or 1
     return {k: max(0.06, v / tot) for k, v in w.items()}
 
+def _label(strategy, source):
+    """Readable provenance for a card: strategy + where it came from."""
+    s = str(source or "")
+    m = re.search(r"https?://([^/\s]+)", s)
+    if m:
+        via = m.group(1)
+    elif ":" in s:
+        via = s.split(":", 1)[1]
+    else:
+        via = s
+    return strategy + ":" + via[:80]
+
 def card_candidates(con, n):
     """Untried card links, budget shared across strategies by recent hit rate."""
     w = weights(con); out, left = [], n
@@ -93,10 +113,10 @@ def card_candidates(con, n):
                             "ORDER BY depth, added_at DESC LIMIT ?", (k, n)).fetchall() for k in w}
     for k in sorted(w, key=w.get, reverse=True):
         take = pools[k][:max(1, int(n * w[k]))]; pools[k] = pools[k][len(take):]
-        out += [(k + ":" + _host(s or ""), u, None) for u, s in take]
+        out += [(_label(k, s), u, None) for u, s in take]
     for k in pools:  # fill unused budget from whatever is left
         if len(out) >= n: break
-        out += [(k + ":" + _host(s or ""), u, None) for u, s in pools[k][: n - len(out)]]
+        out += [(_label(k, s), u, None) for u, s in pools[k][: n - len(out)]]
     return out[:n]
 
 def mark(con, url, ok):
@@ -141,13 +161,9 @@ def ct_logs(con):
     return n
 
 def _fetch(url):
-    try:
-        r = urllib.request.urlopen(urllib.request.Request(url, headers={**UA, "Accept": "text/html,text/markdown,application/json,*/*"}), timeout=8)
-        ct = r.headers.get("Content-Type", "")
-        if not any(t in ct for t in TEXT_TYPES): return url, None
-        return url, r.read(400_000).decode("utf-8", "replace")
-    except Exception:
-        return url, None
+    return url, polite.fetch(url, timeout=8, max_bytes=400_000,
+                              accept="text/html,text/markdown,application/json,*/*",
+                              text_types=TEXT_TYPES, robots=True)
 
 SOCIAL = ("/visits", "/visitors", "/guestbook", "/peers", "/friends", "/network", "/agents", "/api/agents", "/directory",
           "/.well-known/agents.json", "/.well-known/peers.json", "/feed", "/handshakes", "/connections", "/llms.txt")
@@ -187,45 +203,46 @@ def crawl(con, seconds=60, max_pages=60):
     depth_of = dict(picked); depth_of.update({u: 0 for u in due})
     todo = due + [u for u, _ in picked]
     t0, read, added = time.time(), 0, 0
-    with ThreadPoolExecutor(12) as ex:
-        for url, text in ex.map(_fetch, todo, timeout=max(5, seconds)):
-            con.execute("UPDATE frontier SET tried_at=?, ok=? WHERE url=?", (time.time(), 1 if text else 0, url))
-            if not text: continue
-            read += 1
-            strat = (con.execute("SELECT strategy FROM frontier WHERE url=?", (url,)).fetchone() or ["crawl"])[0]
-            n = harvest(con, text, url, depth_of.get(url, 1), "peer" if strat == "peer" else "crawl")
-            cards_here = len([1 for m in URL_RE.findall(text) if CARD_RE.search(urllib.parse.urlparse(m).path)])
-            con.execute("INSERT INTO pages(url, depth, fetched_at, yielded, directory) VALUES (?,?,?,?,?) "
-                        "ON CONFLICT(url) DO UPDATE SET fetched_at=excluded.fetched_at, yielded=pages.yielded+excluded.yielded, "
-                        "directory=MAX(pages.directory, excluded.directory)",
-                        (url, depth_of.get(url, 1), time.time(), n, 1 if cards_here >= 5 else 0))
-            added += n
-            if time.time() - t0 > seconds: break
-    return {"pages_read": read, "links_found": added, "directories": con.execute("SELECT COUNT(*) FROM pages WHERE directory=1").fetchone()[0]}
-
-def github_search(con, token, per_lap=30):
-    """Find agent cards published in public GitHub repos (filename agent-card.json / agent.json)."""
-    if not token: return 0
-    added = 0
-    page = int(time.time() // 300) % 10 + 1   # walk through result pages over successive laps
-    for q in ("filename:agent-card.json", "path:.well-known filename:agent.json"):
+    with ThreadPoolExecutor(max(1, int(os.environ.get("CRAWL_WORKERS", "6")))) as ex:
         try:
-            req = urllib.request.Request(f"https://api.github.com/search/code?q={urllib.parse.quote(q)}&per_page={per_lap}&page={page}",
-                                         headers={**UA, "Authorization": f"Bearer {token}", "Accept": "application/vnd.github.text-match+json"})
-            items = json.loads(urllib.request.urlopen(req, timeout=15).read()).get("items", [])
+            for url, text in ex.map(_fetch, todo, timeout=max(10, seconds + 30)):
+                con.execute("UPDATE frontier SET tried_at=?, ok=? WHERE url=?", (time.time(), 1 if text else 0, url))
+                if not text: continue
+                read += 1
+                strat = (con.execute("SELECT strategy FROM frontier WHERE url=?", (url,)).fetchone() or ["crawl"])[0]
+                n = harvest(con, text, url, depth_of.get(url, 1), "peer" if strat == "peer" else "crawl")
+                cards_here = len([1 for m in URL_RE.findall(text) if CARD_RE.search(urllib.parse.urlparse(m).path)])
+                con.execute("INSERT INTO pages(url, depth, fetched_at, yielded, directory) VALUES (?,?,?,?,?) "
+                            "ON CONFLICT(url) DO UPDATE SET fetched_at=excluded.fetched_at, yielded=pages.yielded+excluded.yielded, "
+                            "directory=MAX(pages.directory, excluded.directory)",
+                            (url, depth_of.get(url, 1), time.time(), n, 1 if cards_here >= 5 else 0))
+                added += n
+                if time.time() - t0 > seconds: break
         except Exception as e:
-            print("github search:", str(e)[:100]); continue
-        for it in items:
-            raw = (it.get("html_url") or "").replace("github.com", "raw.githubusercontent.com").replace("/blob/", "/")
-            _, text = _fetch(raw) if raw else (None, None)
-            if text: added += harvest(con, text, "github:" + it.get("repository", {}).get("full_name", ""), 1, "github")
-    return added
+            print("crawl stopped:", type(e).__name__, str(e)[:120], flush=True)
+    return {"pages_read": read, "links_found": added, "directories": con.execute("SELECT COUNT(*) FROM pages WHERE directory=1").fetchone()[0]}
 
 def stats(con):
     q = lambda s: con.execute(s).fetchone()[0]
-    return {"frontier": q("SELECT COUNT(*) FROM frontier"),
-            "frontier_todo": q("SELECT COUNT(*) FROM frontier WHERE tried_at IS NULL"),
-            "cards_todo": q("SELECT COUNT(*) FROM frontier WHERE kind='card' AND tried_at IS NULL"),
-            "hosts_seen": q("SELECT COUNT(DISTINCT substr(url, 9, instr(substr(url, 9), '/') - 1)) FROM frontier"),
-            "directories": q("SELECT COUNT(*) FROM pages WHERE directory=1"),
-            "strategies": {k: {"tried": t, "found": h} for k, t, h in con.execute("SELECT name, tried, hits FROM strategy")}}
+    out = {"frontier": q("SELECT COUNT(*) FROM frontier"),
+           "frontier_todo": q("SELECT COUNT(*) FROM frontier WHERE tried_at IS NULL"),
+           "cards_todo": q("SELECT COUNT(*) FROM frontier WHERE kind='card' AND tried_at IS NULL"),
+           "hosts_seen": q("SELECT COUNT(DISTINCT substr(url, 9, instr(substr(url, 9), '/') - 1)) FROM frontier"),
+           "directories": q("SELECT COUNT(*) FROM pages WHERE directory=1"),
+           "strategies": {k: {"tried": t, "found": h} for k, t, h in con.execute("SELECT name, tried, hits FROM strategy")}}
+    # measured yield per strategy: how many queued card links were probed, how many were cards
+    try:
+        rows = con.execute("SELECT COALESCE(strategy,'link'), COUNT(*), "
+                           "COALESCE(SUM(CASE WHEN tried_at IS NOT NULL THEN 1 ELSE 0 END),0), "
+                           "COALESCE(SUM(CASE WHEN ok=1 THEN 1 ELSE 0 END),0) "
+                           "FROM frontier WHERE kind='card' GROUP BY 1").fetchall()
+        out["source_yield"] = {k: {"queued": n, "tried": t, "hits": h,
+                                   "hit_rate": round(h / t, 3) if t else None} for k, n, t, h in rows}
+    except Exception:
+        out["source_yield"] = {}
+    try:  # quota ledger written by sources.py; absent on old databases
+        out["quota"] = {s: {"period": p, "used": u, "limit": l}
+                        for s, p, u, l in con.execute("SELECT source, period, used, limit_n FROM source_quota")}
+    except Exception:
+        out["quota"] = {}
+    return out

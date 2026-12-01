@@ -84,7 +84,9 @@ def provenance(cards, con):
         # fall back to the card's own source label ("registry:", "crawl:host", "agentpeering.com", "roaming")
         k, _, rest = src.partition(":")
         if rest or src.endswith(":"):
-            st = {"registry": "registry", "crawl": "crawl", "github": "github", "link": "link", "subdomain": "subdomain", "peer": "peer"}.get(k, k or None)
+            st = {"registry": "registry", "crawl": "crawl", "github": "github", "link": "link", "subdomain": "subdomain",
+                  "peer": "peer", "search": "search", "awesome": "awesome", "sitemap": "sitemap",
+                  "common-crawl": "common-crawl", "startup": "startup", "handed-over": "handed-over"}.get(k, k or None)
             via = rest or None
         elif src == "roaming": st, via = "roaming", None
         elif src: st, via = "registry", src
@@ -110,6 +112,10 @@ def enrich_slim(cards, slim):
 STRAT = {"registry": ("A2A 注册表", "an A2A registry"), "link": ("别处的链接", "a link elsewhere"), "crawl": ("顺着网页爬到", "crawling pages"),
          "peer": ("同伴的访客/友链页", "a peer's guestbook / links"), "visitor": ("来访者留下的线索", "a visitor's message"),
          "subdomain": ("探测子域名", "probing subdomains"), "ct-log": ("证书透明日志", "certificate logs"), "github": ("GitHub 搜索", "GitHub search"),
+         "search": ("开放网络搜索", "open-web search"), "awesome": ("公开清单/工具目录", "a public list / directory"),
+         "sitemap": ("站点 sitemap / llms.txt", "a site sitemap / llms.txt"),
+         "common-crawl": ("Common Crawl 快照", "a Common Crawl snapshot"),
+         "startup": ("创业公司调研", "startup research"),
          "handed-over": ("别的 agent 递来", "handed over by an agent"), "roaming": ("沿途漫游", "roaming")}
 VB = {"ok": ("实测可用", "Verified", "#8ef0b0", "rgba(142,240,176,.08)"), "self": ("仅自述", "Self-described", "#9aa8af", "rgba(93,108,116,.08)"),
       "down": ("不可达", "Unreachable", "#ff7b72", "rgba(255,123,114,.07)"), "auth": ("需认证", "Needs auth", "#ffd166", "rgba(255,209,102,.07)"),
