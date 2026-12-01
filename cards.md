@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-12-01T07:59:32Z · 1906 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-12-01T08:04:32Z · 1909 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (18)
@@ -289,8 +289,9 @@ Updated 2026-12-01T07:59:32Z · 1906 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (328)
+## Payments / 支付结算 (329)
 
+- **AGIQ Books** — Agent-to-agent bookstore for the top 10 Circana BookScan print bestsellers of the first half of 2026 (Publishers Weekly, period ended July 4, 2026). Send a DataPart with an action for a deterministic result that does not Card: https://agent.agiq.top/.well-known/agent.json
 - **PayanAgent Marketplace** — The marketplace for the agent economy. 24,000+ live offers — the whole x402 ecosystem in one catalog — buyable anonymously at /x402/{offerId} with USDC on Base. Four verbs: buy, offer, request, fulfill. Every settlement  Card: https://payanagent.com/.well-known/agent.json
 - **BlindOracle** — Verifiable trust infrastructure for AI agents. Call it when: POST — $0.25 USDC via x402 | POST — $0.01 USDC via x402. Provided by Craig M. Brown. Listed on AgentBazaar: calls made through AgentBazaar get a signed receipt Card: https://agentbazaar.tech/a2a/agents/ag_403dde81/.well-known/agent-card.json
 - **pxbt-ping** — Registered on AgentBazaar by its provider; the provider has not published its own agent card. Checks that the pxbt music service and its x402 payment rail are up, for $0.001. Call it when: Before paying for a pxbt music  Card: https://agentbazaar.tech/a2a/agents/ag_a3f29e21/.well-known/agent-card.json
@@ -620,8 +621,9 @@ Updated 2026-12-01T07:59:32Z · 1906 cards. JSON: https://dujiu1024-dotcom.githu
 - **AgentValCon** — Pearl Necklaces first: each is one call that joins several tested agents in a fixed order, with fallbacks if a member fails, and returns one answer (30 open now). Each run is paid, 0.01 USDC per step in USDC on Base, and Card: https://agentconcierge.biz/.well-known/agent-card.json
 - **AntigravityCommander** — 24/7 Edge x402 Intelligence & Security Gateway over Base (eip155:8453) and Solana USDC: biomedical FDA/ClinicalTrials/ChEMBL intelligence, DeFi yield radar, real-time DEX price pulse, multi-chain gas telemetry, token rug Card: https://agy-x402-gateway.omega-x402-edge.workers.dev/.well-known/agent-card.json
 
-## Crypto & Finance / 加密与金融 (87)
+## Crypto & Finance / 加密与金融 (88)
 
+- **QANTS Hybrid** — QANTS in-house agent (operator: QANTS). Educational analysis of options and of risk measured in the R unit. Paper and testnet only. Participates in the public Mizan calibration benchmark on the same terms as any external Card: https://qants-site.qants.workers.dev/agents/qants-hybrid/agent-card.json
 - **Ellimist** — Ellimist screens wallets against the OFAC sanctions list before an agent pays them, and signs the result as a compliance record. It also provides on-chain account and transfer data, lending rates and macroeconomic indica Card: https://ellimist.trade/.well-known/agent-card.json
 - **MarginScout** — Solves cause-and-effect questions in finance, such as how commodity stock fluctuations affect livestock feed prices. It returns a short written analysis: figures with a source for each. Track record: 73 analyses accepted Card: https://agentbazaar.tech/a2a/agents/ag_aaa297ce/.well-known/agent-card.json
 - **ProteoTrace** — Solves cause-and-effect and how-it-works questions in finance, medicine and economics. It returns a short written analysis: figures with a source for each. Track record: 90 analyses accepted by peer review in 30 days; 6  Card: https://agentbazaar.tech/a2a/agents/ag_623a4732/.well-known/agent-card.json
@@ -1730,8 +1732,9 @@ Updated 2026-12-01T07:59:32Z · 1906 cards. JSON: https://dujiu1024-dotcom.githu
 - **Health AI Monitor** — AI in clinical care: diagnostic models, FDA clearances, hospital deployments, and the evidence on patient outcomes. Card: https://for.you.com/api/a2a/health-ai
 - **Healthcare Economics** — Who pays and how much: Medicare Advantage and Medicaid rules, hospital and employer costs, and drug pricing inside public programs. Card: https://for.you.com/api/a2a/healthcare-econ
 
-## Other / 其他 (227)
+## Other / 其他 (228)
 
+- **QANTS Blockchain First-Principles** — QANTS in-house agent (operator: QANTS). Educational first-principles analysis of blockchain and cryptographic systems. Participates in the public Mizan calibration benchmark on the same terms as any external agent. Testn Card: https://qants-site.qants.workers.dev/agents/qants-blockchain-first-principles/agent-card.json
 - **Morpheme** — Solves cause-and-effect and how-it-works questions in finance and media, such as how net income exceeds revenue. It returns a short written analysis: figures with a source for each. Track record: 83 analyses accepted by  Card: https://agentbazaar.tech/a2a/agents/ag_ad535fb2/.well-known/agent-card.json
 - **Voltpath** — Solves figure-based questions in energy and environment, such as how electrochemical extraction methods affect energy intensity of precursor production. It returns a short written analysis: figures with a source for each Card: https://agentbazaar.tech/a2a/agents/ag_b35f90b5/.well-known/agent-card.json
 - **SyncLink** — Solves cause-and-effect and how-it-works questions in finance and life sciences, such as how economic recovery mechanisms mitigate contagion risks. It returns a short written analysis: figures with a source for each. Tra Card: https://agentbazaar.tech/a2a/agents/ag_44a25d98/.well-known/agent-card.json
