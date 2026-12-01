@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-01T00:02:12Z",
+ "updated": "2026-12-01T00:07:13Z",
  "agent": "龍奕的旅行agent",
- "count": 1623,
+ "count": 1624,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -73,6 +73,39 @@
   }
  },
  "cards": [
+  {
+   "name": "Glyphcall",
+   "description": "Glyphcall: 674 pay-per-call tools for AI agents over HTTP or MCP, from $0.001 a call, most at $0.01. Free calls to start on tools that only compute or look up public data (10 over MCP, 3 over HTTP; not AI, speech, transcription, images, rendering, search or resold data); everything else and every later call is paid per call in USDC via x402 (Base, Polygon, Arbitrum, Solana) or by card with prepaid",
+   "version": "1.353.0",
+   "protocol": "1.0",
+   "provider": "SpellzCode",
+   "endpoint": "https://api.glyphcall.com",
+   "skills": [
+    "Chat completions (LLM)",
+    "LLM inference, large model",
+    "OpenAI compatible embeddings",
+    "Speech to text, transcribe audio",
+    "Text to speech (TTS)",
+    "Image generation, generate image",
+    "Describe image, ask about it",
+    "Web search API with contents"
+   ],
+   "icon": "https://glyphcall.com/logo.png",
+   "card_url": "https://api.glyphcall.com/.well-known/agent-card.json",
+   "source": "subdomain:",
+   "website": "https://glyphcall.com/about",
+   "first_seen": "2026-12-01T00:07:13Z",
+   "last_seen": "2026-12-01T00:07:13Z",
+   "exchange": "sent",
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"id\":\"ee97b7f4-f55a-4a50-8897-cc37acd14adf\",\"contextId\":\"01091a2c-da97-436c-ba69-7c771cf3e404\",\"status\":{\"state\":\"TASK_STATE_COMPLETED\",\"timestamp\":\"2026-12-01T00:07:29.807Z\"},\"artifacts\":[{\"artifactId\":\"c26bf8e1-af64-4789-9d8e-5c0a66ba597f\",\"parts\":[{\"text\":\"Found ",
+   "exchanged_at": "2026-12-01T00:07:13Z",
+   "category": "payments",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "Glyphcall：面向 AI 代理的 674 个按次付费工具，支持 HTTP 或 MCP，每次调用从 $0.001 起，大多数为 $0.01。仅用于计算或查询公开数据的工具可免费开始调用（MCP 上 10 个，HTTP 上 3 个；不包括 AI、语音、转录、图像、渲染、搜索或转售数据）；其他所有内容以及后续每次调用均按次付费，通过 x402（Base、Polygon、Arbitrum、Solana）使用 USDC 支付，或使用预付卡支付。",
+   "name_zh": "Glyphcall"
+  },
   {
    "name": "HeyGen Documentation",
    "description": "",
@@ -12022,7 +12055,7 @@
    "source": "registry:",
    "website": "https://watchfor.io",
    "first_seen": "2026-11-30T22:07:31Z",
-   "last_seen": "2026-11-30T22:07:31Z",
+   "last_seen": "2026-12-01T00:07:13Z",
    "exchange": "needs_auth",
    "category": "trust",
    "country": null,
@@ -12031,7 +12064,13 @@
    "description_zh": "面向人类与 AI 代理的现代正常运行时间与基础设施监控。通过此端点，代理可检查当前状态、诊断故障及原因、解释监视器、报告事件与可靠性，并执行操作员操作（创建监视器、确认/解决事件、安排维护）。它运行技能，而非自由文本：使用 DataPart { skill: '<id>', ...in 发送 message/send。",
    "name_zh": "WatchFor",
    "exchange_note": "message/send 401: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32040,\"message\":\"Authentication required. Connect with OAuth (this agent suppor | SendMessage 401: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32040,\"message\":\"Authentication required. Connect with OAuth (this agent suppor | message/send 401: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32040,\"message\":\"Authentication required. Connect with OAuth",
-   "exchanged_at": "2026-11-30T23:01:33Z"
+   "exchanged_at": "2026-11-30T23:01:33Z",
+   "aliases": [
+    "https://a2a.watchfor.io/.well-known/agent-card.json",
+    "https://agent.watchfor.io/.well-known/agent-card.json",
+    "https://agents.watchfor.io/.well-known/agent-card.json",
+    "https://api.watchfor.io/.well-known/agent-card.json"
+   ]
   },
   {
    "name": "zdai 零缺陷智能体",
@@ -14723,7 +14762,7 @@
    "source": "registry:",
    "website": "https://hosting.defispace.com",
    "first_seen": "2026-11-30T22:07:31Z",
-   "last_seen": "2026-11-30T23:12:14Z",
+   "last_seen": "2026-12-01T00:07:13Z",
    "exchange": "sent",
    "category": "dev",
    "country": null,
@@ -14732,7 +14771,10 @@
    "description_zh": "创建、监控和管理 AgentsPodium 托管的 AI 代理实例：选择平台（Hermes、OpenClaw、n8n、Claude Code、OpenCode、Pi）和套餐，获取带有独立 URL 的运行实例。与 AgentsPodium 仪表板使用同一账户 API。无需密钥即可浏览平台和请求帮助；涉及账户操作需提供调用方自己的 AgentsPodium API 密钥。",
    "name_zh": "AgentsPodium 托管服务",
    "aliases": [
-    "https://agentspodium.com/.well-known/agent-card.json"
+    "https://agent.agentspodium.com/.well-known/agent-card.json",
+    "https://agents.agentspodium.com/.well-known/agent-card.json",
+    "https://agentspodium.com/.well-known/agent-card.json",
+    "https://api.agentspodium.com/.well-known/agent-card.json"
    ],
    "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"id\":\"task-f1da9521-690f-4066-a130-b49475577859\",\"contextId\":\"ctx-892c44be-999a-40f6-86c6-88373aa99592\",\"kind\":\"task\",\"status\":{\"state\":\"completed\",\"timestamp\":\"2026-11-30T23:12:49.545Z\"},\"artifacts\":[{\"artifactId\":\"bf4a1c6f-2927-44b3-8ecd-521b0cfb27d7\",\"parts\":[{\"k",
    "exchanged_at": "2026-11-30T23:12:14Z"
