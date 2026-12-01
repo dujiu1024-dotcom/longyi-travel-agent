@@ -22,6 +22,7 @@ os.environ.setdefault("VERIFICATION_KEY_PATH", os.path.join(tempfile.mkdtemp(), 
 os.environ.setdefault("PUBLIC_BASE_URL", "https://agent.test")
 
 import a2a_core  # noqa: E402
+import actions  # noqa: E402
 import citations  # noqa: E402
 import intel  # noqa: E402
 import intents  # noqa: E402
@@ -229,6 +230,35 @@ class IntelTests(unittest.TestCase):
         self.assertEqual(c["verification_page"], "/v/v_pay")
         self.assertTrue(c["say"]["zh"] and c["terms"]["en"])
         self.assertIn("payments", doc["demand"]["terms"] + ["payments"])
+        con.close()
+
+
+class ActionTests(unittest.TestCase):
+    def test_create_update_seed_and_counts(self):
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE cards(doc TEXT)")
+        con.execute("CREATE TABLE verifications(subject_url TEXT, id TEXT, result TEXT)")
+        con.execute("CREATE TABLE visits(who TEXT, text TEXT, t TEXT)")
+        con.execute("CREATE TABLE messages(t TEXT, text TEXT, intent TEXT)")
+        now = verification.now_iso()
+        con.execute("INSERT INTO cards(doc) VALUES (?)", (json.dumps({
+            "card_url": "https://pay.test/card.json", "name": "Pay", "category": "payments",
+            "exchange": "needs_auth", "endpoint": "https://pay.test/a2a", "last_seen": now}),))
+        con.commit()
+        a = actions.create(con, title="联系 Pay", target_url="https://pay.test/contact", priority="P1")
+        self.assertTrue(a["id"].startswith("act_"))
+        self.assertEqual(a["status"], "open")
+        upd, err = actions.update(con, a["id"], status="done", result="got a key")
+        self.assertEqual(err, "")
+        self.assertEqual(upd["status"], "done")
+        self.assertEqual(upd["result"], "got a key")
+        self.assertIsNone(actions.update(con, a["id"], status="bogus")[0])
+        seeded = actions.seed(con, limit=5)
+        self.assertEqual(seeded["created"], 1)
+        doc = actions.listing(con)
+        self.assertEqual(doc["counts"]["done"], 1)
+        self.assertEqual(doc["counts"]["open"], 1)
+        self.assertEqual(doc["total"], 2)
         con.close()
 
 

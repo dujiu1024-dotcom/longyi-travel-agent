@@ -8,7 +8,7 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import datetime, hashlib, json, mimetypes, os, posixpath, re, sqlite3, sys, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, citations, config, db, geoip, intel, intents, ratelimit, trust, verification
+import a2a_core, actions, citations, config, db, geoip, intel, intents, ratelimit, trust, verification
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -442,6 +442,10 @@ class Handler(BaseHTTPRequestHandler):
             if not self._limited("cite"):
                 return
             return self._cite()
+        if parsed.path == "/api/actions":
+            if not self._limited("actions"):
+                return
+            return self._action_post()
         return self._json(405, {"error": "method not allowed"}, self._cors())
 
     def _limited(self, route):
@@ -472,6 +476,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._trust(head)
         if path == "/api/intel.json":
             return self._intel(head)
+        if path == "/api/actions":
+            return self._actions(parsed.query, head)
         if path == "/api/starmap":
             return self._json(200, _starmap_doc(), {"Cache-Control": "no-store"}, head)
         if path == "/api/encounters":
@@ -574,6 +580,53 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             con.close()
         self._json(200, doc, {"Cache-Control": "no-store"}, head)
+
+    def _actions(self, query, head):
+        qs = urllib.parse.parse_qs(query)
+        page, per = _page_args(qs, default=20, limit=100)
+        con = db.connect()
+        try:
+            doc = actions.listing(con, status=qs.get("status", [None])[0], page=page, per=per)
+        finally:
+            con.close()
+        self._json(200, doc, {"Cache-Control": "no-store"}, head)
+
+    def _action_post(self):
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+            if length > 16384:
+                return self._json(413, {"error": "request too large"}, self._cors())
+            p = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+            if not isinstance(p, dict):
+                raise ValueError("body must be an object")
+        except Exception as e:
+            return self._json(400, {"error": "invalid json: " + str(e)[:120]}, self._cors())
+        op = p.get("op") or "create"
+        con = db.connect()
+        try:
+            if op == "create":
+                out = actions.create(con, title=p.get("title"), body=p.get("body") or "",
+                                     target_url=p.get("target_url") or "", target_name=p.get("target_name") or "",
+                                     kind=p.get("kind") or "contact", priority=p.get("priority") or "P2",
+                                     source=p.get("source") or "manual", due=p.get("due") or "",
+                                     meta=p.get("meta"))
+                if not out:
+                    return self._json(400, {"error": "title is required"}, self._cors())
+                return self._json(201, out, self._cors())
+            if op == "update":
+                out, err = actions.update(con, p.get("id"), p.get("status"), p.get("result"))
+                if not out:
+                    return self._json(404 if err == "action not found" else 400, {"error": err}, self._cors())
+                return self._json(200, out, self._cors())
+            if op == "seed":
+                try:
+                    n = max(1, min(50, int(p.get("limit") or 10)))
+                except (TypeError, ValueError):
+                    n = 10
+                return self._json(200, actions.seed(con, limit=n), self._cors())
+        finally:
+            con.close()
+        return self._json(400, {"error": "unknown op (create, update, seed)"}, self._cors())
 
     def _intel(self, head):
         con = db.connect()
