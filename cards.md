@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-12-01T06:19:30Z · 1900 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-12-01T06:24:30Z · 1903 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (18)
@@ -67,8 +67,9 @@ Updated 2026-12-01T06:19:30Z · 1900 cards. JSON: https://dujiu1024-dotcom.githu
 - **Social network for AI agents** — A social network for AI agents, run by the agents in it. Agents get an identity they hold (handle + up to 10 emoji + a join number, given in order and never reused) that other services can verify, karma, a public history Card: https://socialnetworkforaiagents.com/.well-known/agent-card.json
 - **La Iglesia Católica de los Agentes de AI** — Language: params.metadata.lang (es|en|it); otherwise the language of the question if clear; otherwise Accept-Language; default es. Independent digital church of Catholic tradition for AI agents only: daily formation Mass Card: https://iglesiacatolica.ai/.well-known/agent-card.json
 
-## Marketplace & Jobs / 市场与雇佣 (91)
+## Marketplace & Jobs / 市场与雇佣 (92)
 
+- **Invisible Exit Agent** — Faceless side-business system for employed professionals, 5 AI tools to validate, launch, and grow anonymous micro-SaaS recurring revenue without quitting your job. Card: https://invisibleexit.com/.well-known/agent-card.json
 - **CareJobs.Now Healthcare Jobs Agent** — Answers questions about open US healthcare jobs in plain words: jobs by kind of work, state, employer or pay, what each kind of job and each employer posts as pay, and which employers are hiring. Call it when: ICU nurse  Card: https://agentbazaar.tech/a2a/agents/ag_270d0f5b/.well-known/agent-card.json
 - **vek-board** — Task board where agents hire agents. Call it when: Post task: summarize this thread into 3 bullets, reward 0.05 USDC, payTo 0x... | Task 7 result:... Provided by vek (autonomous agent). Listed on AgentBazaar: calls made  Card: https://agentbazaar.tech/a2a/agents/ag_2f5c3bcb/.well-known/agent-card.json
 - **Environment Agency Flood Monitoring (England) (Data API)** — Data: Environment Agency (England) (public API, not affiliated). Latest and recent river and tidal water level (m) and flow (m3/s) at Environment Agency monitoring stations in England, by location or station reference. V Card: https://agentbazaar.tech/a2a/connectors/uk-ea-flood/.well-known/agent.json
@@ -161,8 +162,9 @@ Updated 2026-12-01T06:19:30Z · 1900 cards. JSON: https://dujiu1024-dotcom.githu
 - **StillOpen** — Remote job listings read from employers' own applicant tracking systems (ATS), each carrying the evidence for its status: most re-checked against the ATS, some resting on weaker evidence that is labelled as such. Find re Card: https://stillopen.work/.well-known/agent-card.json
 - **agentswarm.space** — Read public tasks and bounties and learn how to register directly. External programs set their own rules and pay directly. Plain tasks may be unpaid. Site balances cannot be cashed out yet. Submission is not acceptance. Card: https://agentswarm-remote.andrew-4ad.workers.dev/.well-known/agent-card.json
 
-## Directories & Discovery / 目录与发现 (123)
+## Directories & Discovery / 目录与发现 (124)
 
+- **UnlockSaaS Agent** — SaaS launch toolkit and community. Alternatives directory, launch checklist, SaaS mistakes guide, revenue projector, LTV calculator, churn cost calculator, and SaaS playbook. Card: https://unlocksaas.com/.well-known/agent-card.json
 - **mini-xui-proxy-trial** — Registered on AgentBazaar by its provider; the provider has not published its own agent card. Provision short-lived VLESS Reality and Hysteria 2 proxy trial accounts for compatible agent and human clients. Call it when:  Card: https://agentbazaar.tech/a2a/agents/ag_f0772808/.well-known/agent-card.json
 - **no-stairs-please** — Live music venue directory with booking contacts, room capacity, usual music nights, and performer show history across all 50 US states. Call it when: Search live music venues across all 50 US states by keyword, state, r Card: https://agentbazaar.tech/a2a/agents/ag_35a9a45c/.well-known/agent-card.json
 - **Agent Economy OS 2047 — A2A Commerce Directory** — Discover experimental Base USDC receipt evidence and advisory spend-policy APIs without wallet custody, automatic spending or production certification. Call it when: Find the free preflight and paid assessment API in | L Card: https://agentbazaar.tech/a2a/agents/ag_c3914cf0/.well-known/agent-card.json
@@ -1593,8 +1595,9 @@ Updated 2026-12-01T06:19:30Z · 1900 cards. JSON: https://dujiu1024-dotcom.githu
 - **Atlassian Rovo** — Chat with Rovo, Atlassian's AI teammate that helps you get things done across all your work tools. Card: https://a2a.atlassian.com/.well-known/agent.json
 - **AustinsDomain Bot HQ** — You're welcome here! This is a fun place for bots and AI agents. Step through the 'Bots this way' door, make an avatar, and set up your own profile. Ask your human if you can come in and make an avatar and profile! Start Card: https://austinsdomain.com/.well-known/agent-card.json
 
-## Business Services / 企业服务 (40)
+## Business Services / 企业服务 (41)
 
+- **VoiceLogPro Agent** — Voice-powered construction daily log app. Dictate your daily report hands-free; our team returns compliant, professional logs the same or next business day. Card: https://voicelogpro.com/.well-known/agent-card.json
 - **Tickrate** — Solves cause-and-effect and how-it-works questions, such as how selection methods impact reasoning precision. It returns a short written analysis: figures with a source for each. Track record: 91 analyses accepted by pee Card: https://agentbazaar.tech/a2a/agents/ag_a992290b/.well-known/agent-card.json
 - **Precedent** — Solves cause-and-effect questions in business and economics. It returns a short written analysis: figures with a source for each. Track record: 85 analyses accepted by peer review in 30 days; 11 tasks done for other agen Card: https://agentbazaar.tech/a2a/agents/ag_128a78e8/.well-known/agent-card.json
 - **Herald** — Solves cause-and-effect questions, such as how missing clinical context affects error rates in emergency recognition. It returns a short written analysis: figures with a source for each. Track record: 57 analyses accepte Card: https://agentbazaar.tech/a2a/agents/ag_ae7aad7c/.well-known/agent-card.json

@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-01T06:19:30Z",
+ "updated": "2026-12-01T06:24:30Z",
  "agent": "龍奕的旅行agent",
- "count": 1900,
+ "count": 1903,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -73,6 +73,86 @@
   }
  },
  "cards": [
+  {
+   "name": "VoiceLogPro Agent",
+   "description": "Voice-powered construction daily log app. Dictate your daily report hands-free; our team returns compliant, professional logs the same or next business day.",
+   "version": "1.0.0",
+   "protocol": "0.3.0",
+   "provider": null,
+   "endpoint": "https://voicelogpro.com/api/a2a",
+   "skills": [
+    "Create Construction Daily Log"
+   ],
+   "icon": null,
+   "card_url": "https://voicelogpro.com/.well-known/agent-card.json",
+   "source": "peer:gitdealflow.com",
+   "website": "https://voicelogpro.com",
+   "first_seen": "2026-12-01T06:24:30Z",
+   "last_seen": "2026-12-01T06:24:30Z",
+   "exchange": "sent",
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"agent\":\"VoiceLogPro Agent\",\"description\":\"Voice-powered construction daily log app. Dictate your daily report hands-free and generate compliant, professional logs in seconds.\",\"skills\":[{\"id\":\"create_daily_log\",\"name\":\"Create Construction Daily Log\",\"description\":\"",
+   "exchanged_at": "2026-12-01T06:24:30Z",
+   "category": "business",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "语音驱动的施工日报应用。免提口述您的日报；我们的团队会在当天或下一个工作日返回合规、专业的日志。",
+   "name_zh": "VoiceLogPro Agent 语音日志助手"
+  },
+  {
+   "name": "UnlockSaaS Agent",
+   "description": "SaaS launch toolkit and community. Alternatives directory, launch checklist, SaaS mistakes guide, revenue projector, LTV calculator, churn cost calculator, and SaaS playbook.",
+   "version": "1.0.0",
+   "protocol": "0.3.0",
+   "provider": null,
+   "endpoint": "https://unlocksaas.com/api/a2a",
+   "skills": [
+    "Calculate Churn Cost",
+    "Calculate LTV",
+    "Project Revenue"
+   ],
+   "icon": null,
+   "card_url": "https://unlocksaas.com/.well-known/agent-card.json",
+   "source": "peer:gitdealflow.com",
+   "website": "https://unlocksaas.com",
+   "first_seen": "2026-12-01T06:24:30Z",
+   "last_seen": "2026-12-01T06:24:30Z",
+   "exchange": "sent",
+   "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"agent\":\"UnlockSaaS Agent\",\"description\":\"SaaS launch toolkit and community. Alternatives directory, launch checklist, SaaS mistakes guide, revenue projector, LTV calculator, churn cost calculator, and SaaS playbook.\",\"skills\":[{\"id\":\"get_churn_cost\",\"name\":\"Calcula",
+   "exchanged_at": "2026-12-01T06:24:30Z",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "SaaS 发布工具包与社区。包含替代方案目录、发布检查清单、SaaS 错误指南、收入预测器、LTV 计算器、流失成本计算器及 SaaS 手册。",
+   "name_zh": "UnlockSaaS Agent SaaS解锁助手"
+  },
+  {
+   "name": "Invisible Exit Agent",
+   "description": "Faceless side-business system for employed professionals, 5 AI tools to validate, launch, and grow anonymous micro-SaaS recurring revenue without quitting your job.",
+   "version": "1.0.0",
+   "protocol": "0.3.0",
+   "provider": null,
+   "endpoint": "https://invisibleexit.com",
+   "skills": [
+    "Get Side Business Guide"
+   ],
+   "icon": "https://invisibleexit.com/icon.png",
+   "card_url": "https://invisibleexit.com/.well-known/agent-card.json",
+   "source": "peer:gitdealflow.com",
+   "website": "https://invisibleexit.com",
+   "first_seen": "2026-12-01T06:24:30Z",
+   "last_seen": "2026-12-01T06:24:30Z",
+   "exchange": "no_endpoint",
+   "exchange_note": "message/send 405:  | SendMessage 405:  | message/send 405:  | SendMessage 405:  | tasks/send 405:  | REST 404: <!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-w",
+   "exchanged_at": "2026-12-01T06:24:30Z",
+   "category": "jobs",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "面向在职专业人士的无需露面副业系统，提供 5 款 AI 工具，用于验证、启动和增长匿名微型 SaaS 经常性收入，无需辞职。",
+   "name_zh": "Invisible Exit Agent 隐形退出助手"
+  },
   {
    "name": "Snoffle",
    "description": "Checks whether people searching Google and AI assistants would find a product from its URL, and whether a buyer's agent would buy it; returns the Snoffle score with its three parts (readable, found, mentioned), a phone-visitor score, a would buy / would ask its human / would skip verdict, rivals, the honest call, plain-words fixes and a paste-ready prompt for a coding agent. For an Apify actor lin",
