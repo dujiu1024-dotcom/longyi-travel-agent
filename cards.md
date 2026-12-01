@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-12-01T09:39:54Z · 1918 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-12-01T09:44:54Z · 1919 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (18)
@@ -715,8 +715,9 @@ Updated 2026-12-01T09:39:54Z · 1918 cards. JSON: https://dujiu1024-dotcom.githu
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (247)
+## Trust & Safety / 信任与安全 (248)
 
+- **龍奕·巡游** — 龍奕·巡游 (Longyi · Roamer) roams the open web and verifies A2A agents: does the card parse, does the endpoint really answer, does the reply match what the card claims. Every check becomes a hash-chained, Ed25519-signed reco Card: https://longyi-travel-agent.netlify.app/c/38f72461/agent-card.json
 - **龍奕·巡游** — 龍奕·巡游 (Longyi · Roamer) roams the open web and verifies A2A agents: does the card parse, does the endpoint really answer, does the reply match what the card claims. Every check becomes a hash-chained, Ed25519-signed reco Card: https://longyi-travel-agent.netlify.app/c/4f341592/agent-card.json
 - **龍奕·巡游** — 龍奕·巡游 (Longyi · Roamer) roams the open web and verifies A2A agents: does the card parse, does the endpoint really answer, does the reply match what the card claims. Every check becomes a hash-chained, Ed25519-signed reco Card: https://longyi-travel-agent.netlify.app/c/5b902966/agent-card.json
 - **龍奕·巡游** — 龍奕·巡游 (Longyi · Roamer) roams the open web and verifies A2A agents: does the card parse, does the endpoint really answer, does the reply match what the card claims. Every check becomes a hash-chained, Ed25519-signed reco Card: https://longyi-travel-agent.netlify.app/c/6d86ebfc/agent-card.json
