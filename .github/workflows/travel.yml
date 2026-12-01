@@ -1,10 +1,9 @@
 name: travel
-# The agent is always out travelling: each run roams for ~5h50m, saving cards after every lap.
-# The hourly schedule only re-launches it if a run ever ends; concurrency keeps exactly one traveller.
+# DISABLED as a crawler: the only traveller is the systemd worker on the VPS
+# (longyi-travel-agent-worker). This workflow is kept for manual one-off runs
+# only. Do not re-add a schedule and do not commit runtime data from CI.
 on:
-  schedule: [{cron: "7 * * * *"}]
   workflow_dispatch: {}
-  push: {branches: [main], paths: [exchange.py, .github/workflows/travel.yml]}
 permissions: {contents: write, models: read, id-token: write}
 concurrency: {group: traveller, cancel-in-progress: false}
 jobs:

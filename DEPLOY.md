@@ -285,10 +285,17 @@ sudo journalctl -u longyi-travel-agent-worker -f
 /srv/backups/<时间戳>/          # 每次部署前的 static.tar.gz 与 app-code.tar.gz
 ```
 
+## 分支策略
+
+- `main` 是唯一发布分支，服务器 `deploy.sh` 默认拉取 `main`。
+- `feature/a2a-verification-journey` 只作历史保留；它的内容已快照到 `main`，不再单独部署。
+- GitHub Actions 的 `travel` workflow 已禁用为仅手动触发；巡游只允许在 VPS 的 `longyi-travel-agent-worker` 上跑，禁止 CI 再提交运行时数据。
+- `data/*.db` 不再进入 git 索引（`.gitignore` 已覆盖）；历史中的旧库暂不清理。
+
 首次初始化：
 
 ```bash
-sudo git clone --branch feature/a2a-verification-journey \
+sudo git clone --branch main \
   https://github.com/dujiu1024-dotcom/longyi-travel-agent.git /srv/longyi-travel-agent-src
 ```
 
@@ -298,13 +305,9 @@ sudo git clone --branch feature/a2a-verification-journey \
 sudo /srv/longyi-travel-agent-src/deploy/deploy.sh
 ```
 
-脚本流程：`git fetch/reset` → 备份静态站与应用代码 → 同步页面/字体 → 同步 `*.py` 与 unit → 依赖变更时 `pip install` → 语法检查 → `restart` Web、`reload` Caddy、`try-restart` worker → `/healthz` 健康检查。详情页 `/a/*` 由应用直接提供，无需同步 `a/`。
+脚本流程：`git fetch/reset` → 备份静态站、应用代码和 Caddyfile → 同步页面/字体 → 同步 `*.py` → 安装 Web 与 worker 两份 unit → 安装并校验 Caddyfile（失败自动回滚）→ 依赖变更时 `pip install` → 语法检查 → `restart` Web、`reload` Caddy、`try-restart` worker → `/healthz` 健康检查。
 
-切换分支（例如合并到 main 之后）：
+`/a/*`、`/sitemap.xml`、`/cards.md` 由应用直接提供，始终取 worker 最新生成结果，不再依赖静态副本。
 
-```bash
-sudo DEPLOY_BRANCH=main /srv/longyi-travel-agent-src/deploy/deploy.sh
-```
-
-运行时数据（`data/agent.db`、`api/*.json`、`cards.json`、`cards.md`、`sitemap.xml`）不在仓库中，deploy.sh 不会覆盖。
+运行时数据（`data/agent.db`、`api/*.json`、`cards.json`）不在仓库中，deploy.sh 不会覆盖。
 

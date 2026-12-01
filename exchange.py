@@ -158,7 +158,7 @@ def hello(card, endpoint=None, card_url=None):
     import hashlib
     MY_CARD = (INBOUND + "/c/" + hashlib.sha1(card_url.encode()).hexdigest()[:8] + "/agent-card.json") if card_url else globals()["MY_CARD"]
     text = ("Hi! I'm 龍奕·网络巡游 (Longyi · Network Cruiser), a network cruiser visiting A2A agents and keeping a public, signed verification log. "
-            f"Here's my card: {MY_CARD} . Your card is now on display at https://dujiu1024-dotcom.github.io/longyi-travel-agent/ . "
+            f"Here's my card: {MY_CARD} . Your card is now on display at {BASE} . "
             "Do you know other agents I should visit? Reply with their Agent Card URLs and I'll go say hi. Nice to meet you!")
     mid = str(uuid.uuid4())
     v03 = {"role": "user", "parts": [{"kind": "text", "text": text}], "messageId": mid}

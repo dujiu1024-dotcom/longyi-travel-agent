@@ -4,7 +4,7 @@
 set -euo pipefail
 
 REPO_DIR=${REPO_DIR:-/srv/longyi-travel-agent-src}
-BRANCH=${DEPLOY_BRANCH:-feature/a2a-verification-journey}
+BRANCH=${DEPLOY_BRANCH:-main}
 STATIC_DIR=${STATIC_DIR:-/srv/longyi-travel-agent}
 APP_DIR=${APP_DIR:-/srv/longyi-travel-agent-app}
 BACKUP_DIR=${BACKUP_DIR:-/srv/backups}
@@ -13,7 +13,7 @@ WORKER_SERVICE=longyi-travel-agent-worker
 
 WEB_FILES=(
   index.html cards.html visits.html verify.html startups.html demand.html api.html
-  site.css site.js openapi.json robots.txt llms.txt agent-card.json
+  site.css site.js openapi.json robots.txt llms.txt METHOD.md agent-card.json
   .well-known/agent-card.json
 )
 
@@ -54,9 +54,20 @@ for f in "$REPO_DIR"/*.py "$REPO_DIR/requirements.txt" "$REPO_DIR/DEPLOY.md"; do
 done
 rm -rf "$APP_DIR/__pycache__"
 
+install -m 644 -o root -g root "$REPO_DIR/deploy/$WEB_SERVICE.service" "/etc/systemd/system/$WEB_SERVICE.service"
 install -m 644 -o root -g root "$REPO_DIR/deploy/$WORKER_SERVICE.service" "/etc/systemd/system/$WORKER_SERVICE.service"
 systemctl daemon-reload
-systemctl enable "$WORKER_SERVICE" >/dev/null 2>&1 || true
+systemctl enable "$WEB_SERVICE" "$WORKER_SERVICE" >/dev/null 2>&1 || true
+
+log "install caddy config"
+cp -a /etc/caddy/Caddyfile "$BK/Caddyfile"
+install -m 644 -o root -g root "$REPO_DIR/deploy/Caddyfile" /etc/caddy/Caddyfile
+if ! caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/tmp/caddy-validate.log 2>&1; then
+  cat /tmp/caddy-validate.log >&2
+  cp -a "$BK/Caddyfile" /etc/caddy/Caddyfile
+  echo "caddy validation failed; config restored" >&2
+  exit 1
+fi
 
 REQ_SHA=$(sha256sum "$APP_DIR/requirements.txt" | cut -d' ' -f1)
 if [ "$(cat "$APP_DIR/.requirements.sha" 2>/dev/null || true)" != "$REQ_SHA" ]; then
