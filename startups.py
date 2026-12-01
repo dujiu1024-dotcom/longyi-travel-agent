@@ -191,6 +191,15 @@ def candidates(s):
         if r and r not in seen: seen.add(r); uniq.append("https://" + _host(u) + "/")
     return uniq[:14]
 
+def close(sl, dom):
+    """Company slug and domain label are the same name, allowing get-/try-/-ai/-hq/-app style affixes."""
+    if sl == dom: return True
+    for a in ("get", "try", "use", "join", "hello", "go", "the"):
+        if dom == a + sl: return True
+    for b in ("ai", "hq", "app", "io", "inc", "labs", "tech", "health", "bio", "pay"):
+        if dom == sl + b: return True
+    return (sl in dom and len(sl) >= 0.7 * len(dom)) or (dom in sl and len(dom) >= max(5, 0.7 * len(sl)))
+
 def verify(s, url):
     """The homepage must be the company's: its name appears in the domain, or in the page title with a shared domain token."""
     final, ct, page = _get(url, 8)
@@ -199,13 +208,13 @@ def verify(s, url):
     if not host or NOT_SITE.search(host + "."): return None
     dom = _slug(host.rsplit(".", 1)[0])
     names = [n for n in (s["company"], s.get("name_en")) if n]
-    title = _slug(_title(page))
+    title = _title(page).lower()
     for n in names:
         sl = _slug(n)
         toks = [_slug(w) for w in re.split(r"[\s.\-]+", n) if len(_slug(w)) >= 3]
-        if sl and len(sl) >= 3 and (sl in dom or (dom in sl and len(dom) >= max(4, 0.6 * len(sl)))):
+        if sl and len(sl) >= 3 and close(sl, dom):
             return final, page
-        if sl and sl in title and any(t in dom for t in toks):
+        if sl and re.search(r"(?<![a-z0-9])" + re.escape(n.lower()) + r"(?![a-z0-9])", title) and any(t in dom for t in toks):
             return final, page
         # non-Latin names: the page title must contain the name itself
         if not n.isascii() and n.replace(" ", "") in _title(page).replace(" ", ""):
@@ -249,7 +258,8 @@ def profile(rows, llm_json):
               "marketplace, OEM/white-label, government/public tenders, strategic alliances), acquisition (获客方式: e.g. direct/enterprise sales, PLG/self-serve, "
               "partners/channels, content/SEO, community, marketplaces, paid ads). If something is not evident from the text, infer it and mark it "
               "(Chinese: start with \"推测：\", English: start with \"Likely: \"). Return ONLY a JSON array, same order and length, of objects "
-              "{\"business_zh\",\"business_en\",\"partnership_zh\",\"partnership_en\",\"acquisition_zh\",\"acquisition_en\"}; each value under 80 words, "
+              "{\"site_ok\": true if the homepage text clearly belongs to this startup, false if it is some other company/site, null if there is no homepage, "
+              "\"business_zh\",\"business_en\",\"partnership_zh\",\"partnership_en\",\"acquisition_zh\",\"acquisition_en\"}; each value under 80 words, "
               "_zh in Simplified Chinese.\n\n"
               + json.dumps([{"company": s["company"], "headline": s["title"], "website": s.get("website"), "homepage": (s.get("text") or "")[:1500]} for s in rows], ensure_ascii=False))
     return llm_json(prompt, len(rows))
@@ -274,11 +284,15 @@ def run(con, llm_json, emit=lambda *a, **k: None, budget=45):
     res["funding"] = len(found)
     if not found: return res
     left = lambda: budget - (time.time() - t0)
-    sites = pmap(resolve, found, 5, left() - 20, (None, None))
+    sites = pmap(resolve, found, 6, max(20, left() - 25), (None, None))
     for s, (site, page) in zip(found, sites):
         s["website"] = site; s["text"] = page_text(page) if page else ""; s["page"] = page
-    prof = profile(found, llm_json) if left() > 12 else None
-    agents = pmap(lambda s: find_agent(s["website"], s.get("page")) if s.get("website") else None, found, 5, left() - 3)
+    prof = profile(found, llm_json) if left() > -40 else None
+    for i, s in enumerate(found):  # the model also judges whether the homepage really is this startup's
+        p = prof[i] if prof and isinstance(prof[i], dict) else {}
+        if s.get("website") and p.get("site_ok") is False:
+            print(f"startups: {s['company']}: {s['website']} is not its site", flush=True); s["website"] = s["page"] = None
+    agents = pmap(lambda s: find_agent(s["website"], s.get("page")) if s.get("website") else None, found, 6, 15)
     for i, s in enumerate(found):
         p = (prof[i] if prof and isinstance(prof[i], dict) else {}) or {}
         dom = _root(_host(s["website"])) if s.get("website") else "?" + _slug(s["company"])[:40]
@@ -308,6 +322,16 @@ def queue_card(con, card, company):
     con.execute("UPDATE frontier SET tried_at=NULL, strategy='startup' WHERE url=? AND (ok IS NULL OR ok=0)", (card,))
 
 def recheck(con, left, n=4):
+    for dom, name in con.execute("SELECT domain, name FROM startups WHERE website IS NULL AND (agent_checked_at IS NULL OR agent_checked_at < ?) "
+                                 "ORDER BY added_at DESC LIMIT 3", (time.time() - 86400,)).fetchall():
+        if left() < 8: break
+        site, page = resolve({"company": name})
+        card = find_agent(site, page) if site else None
+        if site and not con.execute("SELECT 1 FROM startups WHERE domain=?", (_root(_host(site)),)).fetchone():
+            con.execute("UPDATE startups SET domain=?, website=?, agent_card=?, agent_checked_at=? WHERE domain=?", (_root(_host(site)), site, card, time.time(), dom))
+            if card: queue_card(con, card, name)
+        else:
+            con.execute("UPDATE startups SET agent_checked_at=? WHERE domain=?", (time.time(), dom))
     rows = con.execute("SELECT domain, website FROM startups WHERE website IS NOT NULL AND agent_card IS NULL AND agent_checked_at < ? "
                        "ORDER BY agent_checked_at LIMIT ?", (time.time() - 7 * 86400, n)).fetchall()
     for dom, site in rows:
