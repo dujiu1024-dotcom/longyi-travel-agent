@@ -235,18 +235,24 @@ def build_record(card: dict, *, checked_at=None, method="a2a.message/send", http
 
 
 def upsert(con: sqlite3.Connection, record: dict):
-    con.execute(
-        """INSERT OR REPLACE INTO verifications
+    sql = """INSERT OR REPLACE INTO verifications
            (id, subject_url, subject_name, result, level, confidence, checked_at,
             record, signature, signature_alg, key_id, created_at)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
-        (record["id"], record["subject"]["url"], record["subject"].get("name"),
-         record["check"]["result"], record["check"]["level"], record["confidence"],
-         record["check"]["checked_at"], json.dumps(record, ensure_ascii=False),
-         record["signature"]["value"], record["signature"]["alg"], record["signature"]["key_id"],
-         now_iso()),
-    )
-    con.commit()
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?)"""
+    args = (record["id"], record["subject"]["url"], record["subject"].get("name"),
+            record["check"]["result"], record["check"]["level"], record["confidence"],
+            record["check"]["checked_at"], json.dumps(record, ensure_ascii=False),
+            record["signature"]["value"], record["signature"]["alg"], record["signature"]["key_id"],
+            now_iso())
+    for i in range(4):
+        try:
+            con.execute(sql, args)
+            con.commit()
+            return
+        except sqlite3.OperationalError as e:
+            if "locked" not in str(e).lower() or i == 3:
+                raise
+            time.sleep(1.5)
 
 
 def get(con, rid: str):

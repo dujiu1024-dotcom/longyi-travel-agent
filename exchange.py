@@ -6,7 +6,6 @@ import db as agentdb
 import explore
 import geoip
 import startups
-import verification
 INBOUND = config.INBOUND_URL
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "cards.json")
@@ -22,7 +21,7 @@ MAX_NEW = int(os.environ.get("MAX_NEW", "100"))
 MAX_HELLO = int(os.environ.get("MAX_HELLO", "40"))
 PROBE_MAX = int(os.environ.get("PROBE_MAX", "200"))
 VERIFY_RECHECK = int(os.environ.get("VERIFY_RECHECK", "3"))  # protocol-mismatch cards re-probed per lap
-VERIFY_SECONDS = int(os.environ.get("VERIFY_SECONDS", "60"))
+VERIFY_SECONDS = int(os.environ.get("VERIFY_SECONDS", "120"))
 DRY = os.environ.get("DRY_RUN") == "1"
 HELLO_EVERY = 7 * 86400  # one hello per address per 7 days
 REVISIT = 7 * 86400      # established contacts: check in again every 7 days
@@ -461,18 +460,22 @@ def dedupe(have):
         for u in urls: alias[u] = keep["card_url"]
     return out, alias
 
-def recheck(con, have, limit=3, seconds=60):
+def recheck(con, have, limit=3, seconds=120):
     """Re-probe cards that only ever answered with a protocol mismatch, using every call shape,
-    so a mismatch becomes a recorded attempt list instead of a final verdict."""
+    so a mismatch becomes a recorded attempt list instead of a final verdict. Goes through the
+    local web API (the web user owns the signing key), never signs from the worker account."""
     states = ("version", "method", "needs_skill", "error")
     cand = [c for c in have.values() if c.get("exchange") in states and c.get("card_url") and not is_self_url(c.get("card_url"))]
     cand.sort(key=lambda c: c.get("exchanged_at") or "")
+    base = os.environ.get("LOCAL_API", "http://127.0.0.1:8000").rstrip("/")
     out = {"tried": 0, "verified": 0, "auth": 0, "mismatch": 0, "failed": 0}
     t0 = time.time()
     for c in cand[:max(0, limit)]:
         if time.time() - t0 > seconds: break
         try:
-            rec = verification.verify_card(c["card_url"], do_handshake=True, con=con)
+            u = base + "/api/verify?" + urllib.parse.urlencode({"url": c["card_url"]})
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=90) as r:
+                rec = json.loads(r.read(1_000_000).decode("utf-8", "replace"))
         except Exception as e:
             print("recheck error", (c.get("card_url") or "")[:80], type(e).__name__, flush=True)
             continue

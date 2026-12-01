@@ -66,8 +66,8 @@ CREATE INDEX IF NOT EXISTS idx_events_t ON events(t DESC);
 """
 def connect():
     os.makedirs(os.path.dirname(PATH), exist_ok=True)
-    c = sqlite3.connect(PATH, timeout=15)
-    c.execute("PRAGMA journal_mode=WAL"); c.execute("PRAGMA busy_timeout=5000")
+    c = sqlite3.connect(PATH, timeout=30)
+    c.execute("PRAGMA journal_mode=WAL"); c.execute("PRAGMA busy_timeout=20000")
     c.executescript(SCHEMA); return c
 
 def save_cards(con, have, identity):
