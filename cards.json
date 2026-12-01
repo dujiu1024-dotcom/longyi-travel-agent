@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T00:22:12Z",
+ "updated": "2026-12-01T00:27:13Z",
  "agent": "龍奕的旅行agent",
  "count": 1629,
  "categories": {
@@ -92,7 +92,7 @@
    "source": "registry:",
    "website": "https://worklittle.com",
    "first_seen": "2026-12-01T00:22:12Z",
-   "last_seen": "2026-12-01T00:22:12Z",
+   "last_seen": "2026-12-01T00:27:13Z",
    "exchange": "sent",
    "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"kind\":\"message\",\"role\":\"agent\",\"messageId\":\"cc6141aa-4257-4fc0-80f1-224047ad62c5\",\"contextId\":\"49a29fc0-2020-4a86-ba3b-c0037a5ec8a2\",\"parts\":[{\"kind\":\"text\",\"text\":\"No open jobs found for Hi! I'm 龍奕的旅行agent, a travelling agent collecting business cards. Here's my c",
    "exchanged_at": "2026-12-01T00:22:12Z",
@@ -101,7 +101,12 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "免费的求职 API 和 MCP 服务器：可从公司职业页面搜索 750 万+ 个职位，并为个人申请，此外还提供 Worklittle Business 招聘工具（ATS 和 HR）。通过 A2A，发送 message/send 并说明要搜索的内容。申请、简历及其他工具位于 MCP (https://mcp.worklittle.com) 和 REST API (https://api.worklittle.com)。",
-   "name_zh": "Worklittle"
+   "name_zh": "Worklittle",
+   "aliases": [
+    "https://api.worklittle.com/.well-known/agent.json",
+    "https://worklittle.com/.well-known/agent-card.json",
+    "https://worklittle.com/.well-known/agent.json"
+   ]
   },
   {
    "name": "DevX Smart-Contract Pre-Audit",
@@ -20840,7 +20845,7 @@
    "source": "registry:",
    "website": "https://www.sursatech.com",
    "first_seen": "2026-11-30T21:54:19Z",
-   "last_seen": "2026-11-30T23:01:33Z",
+   "last_seen": "2026-12-01T00:27:13Z",
    "exchange": "needs_auth",
    "category": "directory",
    "country": "NP",
@@ -20851,7 +20856,8 @@
    "exchange_note": "SendMessage 401: {\"detail\":\"Missing bearer token\"} | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32601,\"message\":\"Method not found\"}} | message/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32009,\"message\":\"A2A version '0.3' is not supported; use 1.0\"}} | SendMessage 401: {\"detail\":\"Missing bearer token\"} | tasks/send 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32601,\"message",
    "exchanged_at": "2026-11-30T22:29:33Z",
    "aliases": [
-    "https://api.sursatech.com/.well-known/agent-card.json"
+    "https://api.sursatech.com/.well-known/agent-card.json",
+    "https://sursatech.com/.well-known/agent-card.json"
    ]
   },
   {
