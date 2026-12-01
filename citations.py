@@ -53,8 +53,23 @@ def _mention(text):
 
 # --- detection: cards we already store that mention us ---------------------
 
+# Fields a remote card declares about itself. Our own outbound hello text is kept
+# in `exchange_note`, and echoing it back is not a citation -- so it is excluded.
+_CITE_FIELDS = ("name", "name_zh", "description", "description_zh", "skills", "provider",
+                "website", "source", "category", "documentationUrl", "documentation_url")
+
+
+def _cite_text(card):
+    parts = []
+    for k in _CITE_FIELDS:
+        v = card.get(k)
+        if v:
+            parts.append(json.dumps(v, ensure_ascii=False) if not isinstance(v, str) else v)
+    return " ".join(parts)
+
+
 def scan(con):
-    """Every remote card whose stored document mentions one of our hosts."""
+    """Every remote card that mentions one of our hosts in what it declares itself."""
     out = []
     for (d,) in con.execute("SELECT doc FROM cards"):
         try:
@@ -64,7 +79,7 @@ def scan(con):
         url = c.get("card_url") or ""
         if not url or _self_url(url):
             continue
-        hit = _mention(d)
+        hit = _mention(_cite_text(c))
         if not hit:
             continue
         out.append({"url": url, "name": c.get("name"), "name_zh": c.get("name_zh"),
@@ -113,6 +128,8 @@ def claim(con, url):
         return 400, {"ok": False, "error": "url must be an http(s) page"}
     if not verification.is_public_url(url):
         return 400, {"ok": False, "error": "url must be publicly reachable"}
+    if _self_url(url):
+        return 400, {"ok": False, "error": "our own pages do not count as citations"}
     _ensure(con)
     status, body, err = _fetch(url)
     hit = _mention(body)

@@ -130,6 +130,23 @@ class CitationTests(unittest.TestCase):
         self.assertIn("verified", svg)
         self.assertNotIn("<x>", svg)
 
+    def test_echoed_hello_note_is_not_a_citation(self):
+        con = _memory_db()
+        con.execute("INSERT INTO cards(doc) VALUES (?)", (json.dumps({
+            "card_url": "https://echo.test/card.json", "name": "Echo",
+            "description": "a directory",
+            "exchange_note": '{"result":{"parts":[{"text":"my card: https://longyiagent.online/x"}]}}'}),))
+        con.commit()
+        self.assertEqual(citations.scan(con), [])
+        con.close()
+
+    def test_claim_rejects_own_page(self):
+        con = _memory_db()
+        status, body = citations.claim(con, "https://longyiagent.online/for-ai.md")
+        self.assertEqual(status, 400)
+        self.assertIn("own", body["error"])
+        con.close()
+
     def test_claim_rejects_private_url(self):
         con = _memory_db()
         status, body = citations.claim(con, "http://127.0.0.1:8000/x")
