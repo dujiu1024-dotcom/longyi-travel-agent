@@ -323,6 +323,15 @@ CARD_PATHS = ("/.well-known/agent-card.json", "/.well-known/agent.json", "/agent
 CHECK_TEXT = "What can you do? Reply briefly; do not make changes."
 
 
+class _OneRedirect(urllib.request.HTTPRedirectHandler):
+    """Probes must be bounded: follow at most one redirect, never a long chain."""
+    max_repeats = 1
+    max_redirections = 1
+
+
+_OPENER = urllib.request.build_opener(_OneRedirect)
+
+
 def _origin(u):
     try:
         p = urlparse(u or "")
@@ -346,10 +355,10 @@ def _card_candidates(url):
     return [c for c in out if c.startswith("http")][:5]
 
 
-def _fetch_json(u, timeout=10):
+def _fetch_json(u, timeout=8):
     req = urllib.request.Request(u, headers={"User-Agent": UA, "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with _OPENER.open(req, timeout=timeout) as r:
             return r.status, r.read(300000).decode("utf-8", "replace"), ""
     except urllib.error.HTTPError as e:
         return e.code, "", f"HTTP {e.code}"
@@ -362,12 +371,12 @@ def _is_card(obj):
         obj.get("url") or obj.get("endpoint") or obj.get("skills") or obj.get("description"))
 
 
-def _post_json(u, body, headers, timeout=8):
+def _post_json(u, body, headers, timeout=6):
     h = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream", "User-Agent": UA}
     h.update(headers or {})
     req = urllib.request.Request(u, data=json.dumps(body).encode(), headers=h, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with _OPENER.open(req, timeout=timeout) as r:
             return r.status, r.read(200000).decode("utf-8", "replace"), ""
     except urllib.error.HTTPError as e:
         try:
@@ -412,7 +421,7 @@ def _handshake_plan(endpoint):
         plan.append({"url": targets[0], "method": "JSONRPC tasks/send (A2A 0.2)",
                      "body": {"jsonrpc": "2.0", "id": "verify-legacy", "method": "tasks/send",
                               "params": {"id": "verify-legacy", "message": msg03}}, "headers": {}})
-    return plan[:13]
+    return plan[:9]
 
 
 def _classify_reply(st, body, err):
@@ -523,7 +532,12 @@ def verify_card(url: str, do_handshake=None, con=None):
     card, http_status, note, raw = {}, None, "", None
     attempts = []
     started = time.time()
+    card_deadline = started + 18
     for cu in _card_candidates(url):
+        if time.time() > card_deadline:
+            attempts.append({"phase": "card", "url": cu, "method": "GET", "http_status": None,
+                             "state": "skipped", "note": "card fetch budget exhausted"})
+            break
         st, txt, err = _fetch_json(cu)
         obj = None
         if st and 200 <= st < 300:
@@ -553,7 +567,7 @@ def verify_card(url: str, do_handshake=None, con=None):
     method, endpoint_used = "card.get", ""
     if do_handshake and card.get("endpoint") and is_public_url(card["endpoint"]):
         attempts_before = len(attempts)
-        result, hnote, method, endpoint_used, h_attempts = _run_handshake(card, time.time() + 40)
+        result, hnote, method, endpoint_used, h_attempts = _run_handshake(card, time.time() + 35)
         attempts += h_attempts
         if result == "verified":
             note = f"{method} {endpoint_used}: {hnote}"
