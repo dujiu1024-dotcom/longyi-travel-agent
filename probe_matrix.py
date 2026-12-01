@@ -535,6 +535,13 @@ def _failure_score(c):
     return score
 
 
+def _non_a2a(c):
+    """An endpoint that answered as MCP (or another non-A2A protocol) is not a
+    protocol mismatch; the shape is known, we just do not speak it."""
+    p = (c.get("protocol") or "").lower()
+    return "mcp" in p or "non-a2a" in p
+
+
 def probe_endpoint(endpoint, *, timeout=6, deadline=None, text=CHECK_TEXT, metadata=None,
                    include_legacy=True):
     """Try the matrix against one endpoint. Returns a dict with attempts + verdict."""
@@ -621,6 +628,8 @@ def probe_endpoint(endpoint, *, timeout=6, deadline=None, text=CHECK_TEXT, metad
                      "detail": "every advertised path returned 404/405"}
         # Payment/rate/redirect/404 are operational blocks, not protocol
         # mismatches; still report them with their actual protocol and step.
+        if _non_a2a(c):
+            return _verdict("not_a2a", c, None, attempts, started)
         if c["state"] in ("no_endpoint", "payment_required", "rate_limited", "redirect",
                           "error", "unreachable"):
             return _verdict("failed", c, None, attempts, started)
