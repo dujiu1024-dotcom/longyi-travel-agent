@@ -5,7 +5,7 @@
 Kept dependency-free and fast (~2000 cards in well under 10s)."""
 import hashlib, html, json, os, re, sqlite3, time, urllib.parse
 
-import verification
+import db, verification
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DBPATH = os.path.join(HERE, "data", "agent.db")
@@ -270,10 +270,9 @@ def home_and_encounters(slim, updated, con, w):
     laps = []
     if con:
         try:
-            for (doc,) in con.execute("SELECT doc FROM laps ORDER BY rowid DESC LIMIT 300"):
-                l = json.loads(doc)
-                if _ts(l.get("t") or "") < now - 86400: break
-                laps.append({k: l.get(k) for k in ("t", "lap_started", "new", "hellos", "hello_ok", "total", "unique", "probed", "known", "cooldown", "translated", "duplicates_merged", "visits_in")}
+            for l in db.laps(con, 300):
+                if _ts(l.get("t") or "") < now - 86400: continue
+                laps.append({k: l.get(k) for k in ("t", "lap_started", "lap_end", "src", "new", "hellos", "hello_ok", "total", "unique", "probed", "known", "cooldown", "translated", "duplicates_merged", "visits_in")}
                             | {"pages_read": (l.get("explore") or {}).get("pages_read"), "frontier": (l.get("explore") or {}).get("frontier"), "frontier_todo": (l.get("explore") or {}).get("frontier_todo")})
         except Exception as ex: print("laps failed:", ex)
     laps.reverse()

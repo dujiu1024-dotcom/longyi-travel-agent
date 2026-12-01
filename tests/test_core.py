@@ -25,6 +25,7 @@ os.environ.setdefault("PUBLIC_BASE_URL", "https://agent.test")
 import a2a_core  # noqa: E402
 import actions  # noqa: E402
 import citations  # noqa: E402
+import db  # noqa: E402
 import intel  # noqa: E402
 import intents  # noqa: E402
 import monitor  # noqa: E402
@@ -280,6 +281,31 @@ class MonitorTests(unittest.TestCase):
         con.execute("INSERT INTO laps(doc) VALUES (?)", (json.dumps({"t": old}),))
         con.commit()
         self.assertTrue(monitor.heartbeat(con)["stale"])
+        con.close()
+
+
+class LapSourceTests(unittest.TestCase):
+    def test_out_of_order_laps_are_marked_merged(self):
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE laps(t TEXT PRIMARY KEY, doc TEXT)")
+        con.execute("CREATE TABLE cards(doc TEXT)")
+        con.execute("CREATE TABLE aliases(url TEXT, identity TEXT)")
+        for t in ("2026-12-01T10:00:00Z", "2026-12-01T10:10:00Z",
+                  "2026-12-01T09:00:00Z", "2026-12-01T10:20:00Z"):
+            con.execute("INSERT INTO laps VALUES (?,?)", (t, json.dumps({"t": t})))
+        con.commit()
+        srcs = [l["src"] for l in db.laps(con)]
+        self.assertEqual(srcs, ["local", "local", "merged", "local"])
+        con.close()
+
+    def test_add_lap_marks_source_and_keeps_lap_end(self):
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE laps(t TEXT PRIMARY KEY, doc TEXT)")
+        con.commit()
+        db.add_lap(con, {"t": "2026-12-01T11:00:00Z", "lap_end": "2026-12-01T11:02:00Z"})
+        lap = db.laps(con)[0]
+        self.assertEqual(lap["src"], "local")
+        self.assertEqual(lap["lap_end"], "2026-12-01T11:02:00Z")
         con.close()
 
 

@@ -602,6 +602,8 @@ def main():
             p = have[prim]; p["last_seen"] = now
             p["aliases"] = sorted(set(p.get("aliases") or []) | {url}); alias[url] = prim
             dup_skipped += 1; continue
+        if new >= MAX_NEW:
+            continue  # per-lap cap: the rest stays untried in the frontier for the next lap
         c["exchange"] = "pending"
         have[url] = c; ids[identity(c)] = url; new += 1
         print("+", c["name"])
@@ -671,7 +673,8 @@ def main():
     # activity log: one entry per lap, so the page can show what the agent did in the last 5 minutes
     ACT = os.path.join(HERE, "api", "activity.json")
     sent_now = sum(1 for c in have.values() if c.get("exchanged_at") == now and c.get("exchange") == "sent" and not c.get("revisits"))
-    agentdb.add_lap(con, {"t": now, "lap_started": lap_start, "new": new, "probed": tries, "unique": len(uniq), "cooldown": n_cool, "to_probe": len(uniq)-n_known-n_cool, "hellos": hellos, "hello_ok": sent_now, "revisits": revisits,
+    lap_end = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    agentdb.add_lap(con, {"t": now, "lap_started": lap_start, "lap_end": lap_end, "new": new, "probed": tries, "unique": len(uniq), "cooldown": n_cool, "to_probe": len(uniq)-n_known-n_cool, "hellos": hellos, "hello_ok": sent_now, "revisits": revisits,
                           "discovered": len(found), "known": n_known, "translated": ntr, "total": len(have),
                           "duplicates_merged": dup_skipped, "explore": ex_stats, "visits_in": nvis, "handed_over": len(inbox_cards), "reverify": rv})
     live.emit("lap", new=new, total=len(have), hellos=hellos, hello_ok=sent_now, zh=f"这一轮结束：新带回 {new} 张，打招呼 {hellos} 次，正在存档", en=f"Lap done: {new} new cards, {hellos} hellos, saving")

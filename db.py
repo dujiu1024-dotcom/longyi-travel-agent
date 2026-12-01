@@ -106,8 +106,32 @@ def recent_visits(con, n=300):
     return {"total": total, "by_kind": by, "visits": [dict(t=r[0], kind=r[1], method=r[2], **{"from": r[3]}, text=r[4], cards=json.loads(r[5] or "[]"), ip_country=r[6], city=r[7],
                    nick=json.loads(r[8]) if r[8] else None, who=json.loads(r[9]) if r[9] else None, visits_n=r[10]) for r in rows]}
 
-def add_lap(con, lap): con.execute("INSERT OR REPLACE INTO laps VALUES (?,?)", (lap["t"], json.dumps(lap)))
-def laps(con, n=500): return [json.loads(d) for (d,) in con.execute("SELECT doc FROM (SELECT rowid AS r, doc FROM laps ORDER BY rowid DESC LIMIT ?) ORDER BY r", (n,))]
+def add_lap(con, lap):
+    lap.setdefault("src", "local")
+    con.execute("INSERT OR REPLACE INTO laps VALUES (?,?)", (lap["t"], json.dumps(lap)))
+
+def laps(con, n=500):
+    """Laps in insertion order, each labelled with its source.
+
+    A row's source is 'merged' when it was imported from another database (the
+    docs written by merge_pending say so explicitly). Historical imports that
+    predate that marker are detected by insertion order: a lap whose start is
+    earlier than the newest lap already seen cannot be a live append.
+    """
+    out, newest = [], ""
+    for (doc,) in con.execute("SELECT doc FROM laps ORDER BY rowid"):
+        try:
+            lap = json.loads(doc)
+        except Exception:
+            continue
+        t = str(lap.get("t") or "")
+        src = lap.get("src")
+        if not src:
+            src = "merged" if t < newest else "local"
+        lap["src"] = src
+        newest = max(newest, t)
+        out.append(lap)
+    return out[-n:]
 
 def merge_pending(con):
     """Fold any database files dropped in data/merge/ into this one (union, nothing overwritten), then remove them."""
@@ -118,12 +142,21 @@ def merge_pending(con):
         have = {r[0] for r in con.execute("SELECT name FROM m.sqlite_master WHERE type='table'")}
         mine = {r[0] for r in con.execute("SELECT name FROM main.sqlite_master WHERE type='table'")}
         before = con.execute("SELECT COUNT(*) FROM cards").fetchone()[0]
+        laps_before = con.execute("SELECT COALESCE(MAX(rowid),0) FROM main.laps").fetchone()[0]
         for t in ("cards", "aliases", "visits", "laps", "probed", "frontier", "pages", "strategy"):
             if t in have and t in mine:
                 cols = [r[1] for r in con.execute(f"PRAGMA m.table_info({t})")]
                 cols = [c for c in cols if c in {r[1] for r in con.execute(f"PRAGMA main.table_info({t})")}]
                 cl = ",".join(cols)
                 con.execute(f"INSERT OR IGNORE INTO main.{t}({cl}) SELECT {cl} FROM m.{t}")
+        if "laps" in have:  # imported laps keep their own timeline; never count them as today's output
+            for rid, doc in con.execute("SELECT rowid, doc FROM main.laps WHERE rowid > ?", (laps_before,)).fetchall():
+                try:
+                    d = json.loads(doc)
+                except Exception:
+                    continue
+                d["src"] = "merged"
+                con.execute("UPDATE main.laps SET doc=? WHERE rowid=?", (json.dumps(d, ensure_ascii=False), rid))
         if "strategy" in have and "strategy" in mine:
             con.execute("UPDATE main.strategy SET tried=MAX(tried,(SELECT tried FROM m.strategy s WHERE s.name=strategy.name)), "
                         "hits=MAX(hits,(SELECT hits FROM m.strategy s WHERE s.name=strategy.name)) WHERE name IN (SELECT name FROM m.strategy)")
