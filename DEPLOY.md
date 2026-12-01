@@ -160,7 +160,7 @@ longyiagent.online {
 	encode zstd gzip
 	root * /srv/longyi-travel-agent
 
-	@app path /a2a /a2a/* /api/* /v/* /.well-known/verification-key.json /healthz
+	@app path /a2a /a2a/* /api/* /v/* /a/* /.well-known/verification-key.json /healthz
 	reverse_proxy @app 127.0.0.1:8000
 
 	file_server
@@ -177,6 +177,7 @@ sudo systemctl reload caddy
 - `/a2a*` → A2A（`message/send`、`SendMessage`、`tasks/get`）
 - `/api/*` → 验真列表/详情/校验/意图；其中 `api/cards.json` 等静态数据由应用从包内 `api/` 提供
 - `/v/*` → 公开验真页
+- `/a/*` → 名片详情页（由应用直接提供 worker 每轮新生成的页面，避免新名片 404）
 - `/.well-known/verification-key.json` → 动态公钥
 - `/healthz` → 健康检查
 - 其余路径由 Caddy 从 `/srv/longyi-travel-agent` 静态提供
@@ -297,7 +298,7 @@ sudo git clone --branch feature/a2a-verification-journey \
 sudo /srv/longyi-travel-agent-src/deploy/deploy.sh
 ```
 
-脚本流程：`git fetch/reset` → 备份静态站与应用代码 → 同步页面/字体/`a/` 详情页 → 同步 `*.py` 与 unit → 依赖变更时 `pip install` → 语法检查 → `restart` Web、`reload` Caddy、`try-restart` worker → `/healthz` 健康检查。
+脚本流程：`git fetch/reset` → 备份静态站与应用代码 → 同步页面/字体 → 同步 `*.py` 与 unit → 依赖变更时 `pip install` → 语法检查 → `restart` Web、`reload` Caddy、`try-restart` worker → `/healthz` 健康检查。详情页 `/a/*` 由应用直接提供，无需同步 `a/`。
 
 切换分支（例如合并到 main 之后）：
 

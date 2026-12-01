@@ -42,9 +42,8 @@ log "sync static"
 for f in "${WEB_FILES[@]}"; do
   install -m 444 -o root -g root "$REPO_DIR/$f" "$STATIC_DIR/$f"
 done
-install -d -m 555 -o root -g root "$STATIC_DIR/fonts" "$STATIC_DIR/a"
+install -d -m 555 -o root -g root "$STATIC_DIR/fonts"
 rsync -a "$REPO_DIR/fonts/" "$STATIC_DIR/fonts/"
-rsync -a "$REPO_DIR/a/" "$STATIC_DIR/a/"
 find "$STATIC_DIR" -type d -exec chmod 555 {} +
 find "$STATIC_DIR" -type f -exec chmod 444 {} +
 find "$STATIC_DIR" -type f -exec chown root:root {} +

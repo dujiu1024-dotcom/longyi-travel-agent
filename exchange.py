@@ -9,6 +9,12 @@ INBOUND = config.INBOUND_URL
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "cards.json")
 MY_CARD = (config.public_base().rstrip("/") + "/agent-card.json") if config.PUBLIC_BASE_URL else "https://dujiu1024-dotcom.github.io/longyi-travel-agent/agent-card.json"
+SELF_HOSTS = {"longyiagent.online", "longyi-travel-agent.netlify.app", "dujiu1024-dotcom.github.io"}
+SELF_HOSTS |= {h.strip().lower() for h in os.environ.get("SELF_HOSTS", "").split(",") if h.strip()}
+
+def is_self_url(u):
+    try: return (urllib.parse.urlparse(str(u or "")).hostname or "").lower() in SELF_HOSTS
+    except Exception: return False
 UA = {"User-Agent": "LongyiNetworkCruiser/1.2 (+" + config.site_base().rstrip("/") + "/)", "Accept": "application/json"}
 MAX_NEW = int(os.environ.get("MAX_NEW", "100"))
 MAX_HELLO = int(os.environ.get("MAX_HELLO", "40"))
@@ -444,6 +450,12 @@ def main():
     stored = agentdb.load_cards(con)
     if not stored and os.path.exists(DB): stored = {c["card_url"]: c for c in json.load(open(DB)).get("cards", [])}
     have, alias = dedupe(stored)
+    # Legacy/self cards (netlify, github.io, current domain) are the same agent: fold into MY_CARD, never greet ourselves.
+    for u in [u for u in have if is_self_url(u) or is_self_url(have[u].get("endpoint"))]:
+        del have[u]; alias[u] = MY_CARD
+        print("self card folded:", u, flush=True)
+    for u, prim in list(alias.items()):
+        if prim not in have: alias[u] = MY_CARD
     if not con.execute("SELECT 1 FROM laps LIMIT 1").fetchone() and os.path.exists(os.path.join(HERE, "api", "activity.json")):
         for l in json.load(open(os.path.join(HERE, "api", "activity.json"))).get("laps", []): agentdb.add_lap(con, l)
     # pull what other agents left at the front door (visits + handed-over cards) into our own database
@@ -495,7 +507,7 @@ def main():
         want = []
         for _, url, _ in found:
             url = alias.get(url, url)
-            if url in have or url == MY_CARD or url in want or time.time() - bad.get(url, 0) < 86400: continue
+            if url in have or url == MY_CARD or is_self_url(url) or url in want or time.time() - bad.get(url, 0) < 86400: continue
             want.append(url)
         want = want[:PROBE_MAX]
         def _try(u):
@@ -507,6 +519,7 @@ def main():
             explore.mark(con, u, isinstance(card, dict) and card.get("name"))
             if isinstance(card, dict): explore.harvest(con, json.dumps(card), u, 1, "link")
         print(f"probed {len(fetched)} addresses in parallel, {sum(1 for c in fetched.values() if isinstance(c, dict) and c.get('name'))} were agent cards", flush=True)
+        con.commit()
     for source, url, check in found:
         url = alias.get(url, url)
         if url in seen or url == MY_CARD: continue
@@ -523,6 +536,9 @@ def main():
         except Exception as e:
             bad[url] = time.time(); continue
         c = summarize(card, url, source); c["first_seen"] = c["last_seen"] = now
+        if is_self_url(url) or is_self_url(c.get("endpoint")) or is_self_url(c.get("card_url")):
+            alias[url] = MY_CARD
+            continue
         prim = ids.get(identity(c))
         if prim:  # same agent already in the directory under another URL: no duplicate card
             p = have[prim]; p["last_seen"] = now
@@ -545,6 +561,7 @@ def main():
         if DRY: break
         if hellos >= MAX_HELLO or time.time() - th > 120: break
         st = c.get("exchange", "pending")
+        if is_self_url(c.get("card_url")) or is_self_url(c.get("endpoint")): continue
         if st == "sent": continue
         if st != "pending" and age(c.get("exchanged_at", "")) < RETRY.get(st, 7) * 86400: continue
         ep = c.get("endpoint")
@@ -555,6 +572,7 @@ def main():
         if not card and not str(ep or "").startswith("https"): continue
         c["exchange"], c["exchange_note"] = hello(card, ep, c["card_url"]); c["exchanged_at"] = now; hellos += 1
         explore.harvest(con, c.get("exchange_note") or "", "reply:" + (c.get("name") or ""), 1, "peer")  # agents it is told about
+        con.commit()  # keep write transactions short so live.emit never waits on a lock
         greeted[ep] = 0
         print("hello", c["name"], c["exchange"])
         live.emit("hello", name=c["name"], card_url=c["card_url"], result=c["exchange"])
