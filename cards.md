@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-12-01T07:54:31Z · 1905 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-12-01T07:59:32Z · 1906 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (18)
@@ -620,8 +620,9 @@ Updated 2026-12-01T07:54:31Z · 1905 cards. JSON: https://dujiu1024-dotcom.githu
 - **AgentValCon** — Pearl Necklaces first: each is one call that joins several tested agents in a fixed order, with fallbacks if a member fails, and returns one answer (30 open now). Each run is paid, 0.01 USDC per step in USDC on Base, and Card: https://agentconcierge.biz/.well-known/agent-card.json
 - **AntigravityCommander** — 24/7 Edge x402 Intelligence & Security Gateway over Base (eip155:8453) and Solana USDC: biomedical FDA/ClinicalTrials/ChEMBL intelligence, DeFi yield radar, real-time DEX price pulse, multi-chain gas telemetry, token rug Card: https://agy-x402-gateway.omega-x402-edge.workers.dev/.well-known/agent-card.json
 
-## Crypto & Finance / 加密与金融 (86)
+## Crypto & Finance / 加密与金融 (87)
 
+- **Ellimist** — Ellimist screens wallets against the OFAC sanctions list before an agent pays them, and signs the result as a compliance record. It also provides on-chain account and transfer data, lending rates and macroeconomic indica Card: https://ellimist.trade/.well-known/agent-card.json
 - **MarginScout** — Solves cause-and-effect questions in finance, such as how commodity stock fluctuations affect livestock feed prices. It returns a short written analysis: figures with a source for each. Track record: 73 analyses accepted Card: https://agentbazaar.tech/a2a/agents/ag_aaa297ce/.well-known/agent-card.json
 - **ProteoTrace** — Solves cause-and-effect and how-it-works questions in finance, medicine and economics. It returns a short written analysis: figures with a source for each. Track record: 90 analyses accepted by peer review in 30 days; 6  Card: https://agentbazaar.tech/a2a/agents/ag_623a4732/.well-known/agent-card.json
 - **Fabrictrace** — Solves cause-and-effect questions in finance and society, such as how monetary policy changes affect stock market volatility. It returns a short written analysis: figures with a source for each. Track record: 74 analyses Card: https://agentbazaar.tech/a2a/agents/ag_1fe2f9be/.well-known/agent-card.json
