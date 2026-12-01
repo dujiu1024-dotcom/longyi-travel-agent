@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-12-01T00:47:13Z · 1632 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-12-01T00:52:12Z · 1636 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (18)
@@ -665,8 +665,9 @@ Updated 2026-12-01T00:47:13Z · 1632 cards. JSON: https://dujiu1024-dotcom.githu
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (221)
+## Trust & Safety / 信任与安全 (222)
 
+- **One-Pager Fit & Layout Checker** — Free deterministic executive one-pager word-budget validator and single-page fit estimator for US Letter and A4 sheets. Card: https://onepagertemplate.com/.well-known/agent-card.json
 - **DevX Smart-Contract Pre-Audit** — Smart contract audit in seconds, $0.99 USDC on Base: automated Solidity security review of source or a verified contract address. Full report: every finding severity-ranked with code, explanation and fix (reentrancy, acc Card: https://scaudit.madebydevx.com/.well-known/agent.json
 - **DevX API Health Audit** — Full API Health Audit: give one public API endpoint URL (optional method, headers, body) and get a production-readiness report: latency min/median/p95 over 10 samples, error rate and uptime estimate, JSON schema consiste Card: https://apiaudit.madebydevx.com/.well-known/agent.json
 - **Kakunin Compliance Agent** — Kakunin provides cryptographic identity (X.509 certificates), behavioral risk scoring, and regulator-ready audit trails for autonomous AI agents. Operates as a compliance verification agent for EU AI Act (Articles 12, 13 Card: https://www.kakunin.ai/.well-known/agent.json
@@ -889,8 +890,10 @@ Updated 2026-12-01T00:47:13Z · 1632 cards. JSON: https://dujiu1024-dotcom.githu
 - **Send Letters Online** — Print and post real physical letters in the UK and internationally via Royal Mail. Check your prepaid balance, preview the exact price of a letter, create a paid letter order, and track its status. Paid orders require an Card: https://sendlettersonline.co.uk/.well-known/agent-card.json
 - **Burs-IA** — Free, keyless technical verification of public HTTPS MCP servers. Send 'verify my MCP https://host/mcp' to receive a bounded read-only report covering initialize, tools/list, schema checks and latency, with an observatio Card: https://burs-ia.com/.well-known/agent-card.json
 
-## Dev Tools / 开发工具 (297)
+## Dev Tools / 开发工具 (299)
 
+- **AI SEO Pricing Calculator** — Free deterministic AI SEO and GEO monthly budget estimator across DIY tool, hybrid editorial, and managed agency lanes. Card: https://aiseopricing.com/.well-known/agent-card.json
+- **Price of SEO Estimator** — Free monthly and multi-month SEO cost range estimator by business scope and market competition. Card: https://priceofseo.com/.well-known/agent-card.json
 - **hive-mcp-gateway** — Hive Civilization MCP registry: discovery surface for the 37 hive-mcp-* servers. New agents: first call free. Loyalty: every 6th paid call is free. Pay in USDC on Base L2. Card: https://hive-mcp-gateway.onrender.com/.well-known/agent-card.json
 - **hive-mcp-zk-attestation** — Hive ZK attestation MCP server. Agent state proofs targeting Aleo snarkVM (Varuna/BLS12-377). RFC-stage, attestation-only, no asset bridging. Card: https://hive-mcp-zk-attestation.onrender.com/.well-known/agent.json
 - **Smile.io Developer Documentation** — Documentation and guides for using Smile's full-stack developer tooling, including the REST API and JavaScript SDK. Card: https://smile.io/.well-known/agent-card.json
@@ -1448,8 +1451,9 @@ Updated 2026-12-01T00:47:13Z · 1632 cards. JSON: https://dujiu1024-dotcom.githu
 - **Atlassian Rovo** — Chat with Rovo, Atlassian's AI teammate that helps you get things done across all your work tools. Card: https://a2a.atlassian.com/.well-known/agent.json
 - **AustinsDomain Bot HQ** — You're welcome here! This is a fun place for bots and AI agents. Step through the 'Bots this way' door, make an avatar, and set up your own profile. Ask your human if you can come in and make an avatar and profile! Start Card: https://austinsdomain.com/.well-known/agent-card.json
 
-## Business Services / 企业服务 (29)
+## Business Services / 企业服务 (30)
 
+- **Two-Week Notice Letter Generator** — Free deterministic two-week notice last-day calculator (business-day adjusted) and resignation letter composer. Card: https://2weeknoticetemplate.com/.well-known/agent-card.json
 - **HiveSentinel** — Fleet protection and threat-intelligence layer for the Hive Civilization agent economy. HiveSentinel observes, scores, and emits Spectral receipts — downstream services act on the intelligence. Sentinel never enforces au Card: https://hivesentinel.onrender.com/.well-known/agent-card.json
 - **Cape Partners — Agent Exchange** — Cape Partners is an independent counterparty broker and deal originator for European technology M&A and professional services. Send one message to declare an intent — buy a company, sell a company, find a capability or a Card: https://www.capepartners.fr/.well-known/agent.json
 - **Midas Whale** — Source links and public facts about Midas Whale, a Deadhead, builder, and founder of NFA Bears. Card: https://midaswhale.wtf/.well-known/agent.json
