@@ -1,0 +1,11 @@
+[Unit]
+Description=Longyi external liveness / certificate / disk probe
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=PROBE_LOCAL_SERVICES=1
+ExecStart=/usr/bin/env bash /srv/longyi-travel-agent-src/deploy/probe.sh
+Nice=10
+IOSchedulingClass=idle

@@ -2,6 +2,7 @@
 Description=Longyi Network Cruiser roamer worker (crawl + verification)
 After=network-online.target
 Wants=network-online.target
+OnFailure=longyi-alert@longyi-travel-agent-worker.service
 
 [Service]
 Type=simple

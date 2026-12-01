@@ -2,6 +2,7 @@
 Description=Longyi agent: incremental text backup to private git repo
 After=network-online.target
 Wants=network-online.target
+OnFailure=longyi-alert@longyi-backup.service
 
 [Service]
 Type=oneshot

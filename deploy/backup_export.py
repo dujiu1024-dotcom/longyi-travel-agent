@@ -44,7 +44,9 @@ def main():
             counts[t] = n
         schema = [r[0] for r in con.execute(
             "SELECT sql FROM sqlite_master WHERE sql IS NOT NULL "
-            "AND type IN ('table','index','trigger','view') ORDER BY type, name")]
+            "AND type IN ('table','index','trigger','view') "
+            "ORDER BY CASE type WHEN 'table' THEN 0 WHEN 'index' THEN 1 "
+            "WHEN 'view' THEN 2 ELSE 3 END, name")]
         with open(os.path.join(OUT, "schema.sql"), "w", encoding="utf-8", newline="\n") as f:
             f.write(";\n".join(schema) + ";\n")
         with open(os.path.join(OUT, "_tables.json"), "w", encoding="utf-8", newline="\n") as f:

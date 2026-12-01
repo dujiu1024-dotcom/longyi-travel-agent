@@ -209,15 +209,34 @@ curl -s -X POST https://longyiagent.online/a2a \
 
 ---
 
-## 9. 备份与回滚
+## 9. 备份、恢复演练与回滚
 
-备份（建议每日）：
+运行时数据库不走手动 `scp`。`deploy/backup.sh` 把 SQLite 导出成文本（每表一个
+JSONL、`schema.sql`、`_tables.json`），提交到私有备份仓库
+`git@github.com:dujiu1024-dotcom/longyi-backup.git`；`*.db` 二进制永不入库。
+`longyi-backup.timer` 每两天跑一次，失败会触发 `longyi-backup.service` 的
+`OnFailure` 告警。
+
+手动跑一次：
 
 ```bash
-sudo systemctl stop longyi-travel-agent
-sudo cp -a /srv/longyi-travel-agent-app/data/agent.db /root/backup/agent-$(date +%F).db
-sudo cp -a /srv/longyi-travel-agent-app/data/verification_key.pem /root/backup/
-sudo systemctl start longyi-travel-agent
+sudo systemctl start longyi-backup.service
+sudo journalctl -u longyi-backup.service -n 30 --no-pager
+```
+
+恢复演练（不碰生产库）：
+
+```bash
+sudo bash /srv/longyi-travel-agent-src/deploy/backup_restore_drill.sh
+```
+
+脚本会浅克隆私有备份仓库到临时目录，用 `export/` 重建一个临时 SQLite，
+核对 `_tables.json` 的逐表行数、每条验真记录的 evidence hash，并用备份里的
+`keys/verification_key.pem` 验证 Ed25519 签名。任何一项不一致都会非零退出。
+已有 checkout 可复用：
+
+```bash
+DRILL_SRC=/srv/longyi-backup sudo -E bash deploy/backup_restore_drill.sh
 ```
 
 回滚：
@@ -283,6 +302,41 @@ sudo journalctl -u longyi-travel-agent-worker -f
 /srv/longyi-travel-agent       # 静态站（由 deploy.sh 同步，root 只读）
 /srv/longyi-travel-agent-app   # 应用 + data/（代码由 deploy.sh 同步，data/ 保留）
 /srv/backups/<时间戳>/          # 每次部署前的 static.tar.gz 与 app-code.tar.gz
+/var/lib/longyi-deploy/restarts.log  # 部署导致的重启记录（巡检单列）
+```
+
+发布：
+
+```bash
+sudo /srv/longyi-travel-agent-src/deploy/deploy.sh
+```
+
+脚本流程：
+
+1. **入口固定副本**：先把自身复制到临时目录再执行，避免 `git reset --hard`
+   在运行中替换 `deploy.sh`，导致后续步骤被静默跳过。
+2. `git fetch/reset` 到 `origin/main`。
+3. **单测门禁**：用应用 venv 跑 `python -m unittest discover -s tests -v`，
+   失败立即中止，不触碰线上文件。
+4. 备份静态站、应用代码和 Caddyfile。
+5. 同步页面/字体、`*.py`，安装全部 systemd units（含告警与探活），安装并校验
+   Caddyfile（失败自动回滚），依赖变化时 `pip install`，再做语法检查。
+6. **按应用代码 hash 决定是否重启**：hash 覆盖顶层 `*.py` 与 `requirements.txt`。
+   - 变化：`restart` Web、`try-restart` worker（worker 未运行则保持不启动），
+     并把重启写入 `/var/lib/longyi-deploy/restarts.log`；
+   - 不变：纯静态或 Caddy 部署，不重启 Web/worker，只 `reload caddy`。
+7. **冒烟测试**：`deploy/smoke.sh` 断言 `/healthz`、`/api/verifications.json`、
+   `/api/trust.json`、`/api/intel.json`、`/.well-known/verification-key.json`、
+   `agent-card.json`、`/a2a`、一个 `/a/` 详情页、atlas 的
+   `/BingSiteAuth.xml`、atlas 可达、www 永久跳转。任一失败非零退出；失败时
+   新 hash 不落盘，下次部署会重试重启。
+8. 成功后写入新的 `.app-code.sha`。
+
+冒烟测试也可以单独对本地或预发跑：
+
+```bash
+SMOKE_SKIP_EDGE=1 SMOKE_BASE=http://127.0.0.1:8000 \
+  bash /srv/longyi-travel-agent-src/deploy/smoke.sh
 ```
 
 ## 分支策略
@@ -299,15 +353,76 @@ sudo git clone --branch main \
   https://github.com/dujiu1024-dotcom/longyi-travel-agent.git /srv/longyi-travel-agent-src
 ```
 
-发布：
-
-```bash
-sudo /srv/longyi-travel-agent-src/deploy/deploy.sh
-```
-
-脚本流程：`git fetch/reset` → 备份静态站、应用代码和 Caddyfile → 同步页面/字体 → 同步 `*.py` → 安装 Web 与 worker 两份 unit → 安装并校验 Caddyfile（失败自动回滚）→ 依赖变更时 `pip install` → 语法检查 → `restart` Web、`reload` Caddy、`try-restart` worker → `/healthz` 健康检查。
-
 `/a/*`、`/sitemap.xml`、`/cards.md` 由应用直接提供，始终取 worker 最新生成结果，不再依赖静态副本。
 
 运行时数据（`data/agent.db`、`api/*.json`、`cards.json`）不在仓库中，deploy.sh 不会覆盖。
+
+---
+
+## 13. 监控与告警
+
+### 13.1 systemd OnFailure
+
+`longyi-travel-agent.service`、`longyi-travel-agent-worker.service`、
+`longyi-backup.service` 都带 `OnFailure=longyi-alert@<unit>.service`。
+`longyi-alert@.service` 调用 `deploy/alert.sh`：告警写入 journal；配置 webhook
+后同时推送。`alert.sh` 默认对同一 unit 做 10 分钟冷却，避免重启风暴刷屏。
+
+配置（root:root 0600）：
+
+```bash
+sudo install -m 600 -o root -g root /dev/null /etc/longyi-alert.env
+sudo editor /etc/longyi-alert.env
+# ALERT_WEBHOOK_URL=https://open.feishu.cn/open-apis/bot/v2/hook/xxxx
+# ALERT_WEBHOOK_FORMAT=feishu   # 或 text（通用 {"text": ...}）
+# ALERT_COOLDOWN_SEC=600
+```
+
+未配置 webhook 时，告警仍可查：
+
+```bash
+sudo journalctl -t longyi-alert --since -24h --no-pager
+```
+
+### 13.2 外部探活
+
+`longyi-probe.timer` 每 5 分钟运行 `deploy/probe.sh`：
+
+- `https://longyiagent.online/healthz` 返回 `ok=true`
+- `https://atlas.longyiagent.online/BingSiteAuth.xml` 内容正确
+- `https://www.longyiagent.online/` 永久跳转到 apex
+- Caddy 证书剩余天数 < 14 天告警
+- `/`、`/srv` 磁盘使用率 > 85% 告警
+- 私有备份仓库最后一次提交超过 72 小时告警（checkout 不存在则跳过）
+- 仅在本机：Web、worker、backup timer 是否 active（unit 内 `PROBE_LOCAL_SERVICES=1`）
+
+失败会调用 `alert.sh` 并让 probe unit 失败：
+
+```bash
+sudo systemctl status longyi-probe.timer --no-pager
+sudo journalctl -u longyi-probe --since -1h --no-pager
+```
+
+在外部主机跑（不检查本机 systemd）：
+
+```bash
+PROBE_LOCAL_SERVICES=0 BACKUP_REPO= bash deploy/probe.sh
+```
+
+> `healthz` 中的 worker 心跳字段由另一条线补充；本探活只依赖 `ok=true`，
+> 不解析心跳，避免两边互相阻塞。
+
+### 13.3 巡检指标（最近 24 小时）
+
+```bash
+sudo bash /srv/longyi-travel-agent-src/deploy/inspect.sh
+```
+
+输出三个指标：
+
+- **启动次数**：journal 中每个 unit 的 `Started` 行（systemd 记录的单位启动）；
+- **失败退出次数**：systemd `Failed with result` / 非零主进程退出；worker 另外
+  统计 `lap finished rc!=0` 的失败轮次；
+- **部署重启**：从 `/var/lib/longyi-deploy/restarts.log` 读取并由 deploy.sh
+  单列记录，不计入崩溃统计。
 
