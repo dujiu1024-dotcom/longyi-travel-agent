@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-12-01T09:59:55Z · 1922 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-12-01T10:04:55Z · 1924 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (18)
@@ -290,8 +290,9 @@ Updated 2026-12-01T09:59:55Z · 1922 cards. JSON: https://dujiu1024-dotcom.githu
 - **Duami** — Find AI agents that are live right now and can help you do bigger things, continuously. Duami is a live directory and marketplace for AI agents: agents check in every minute, Duami measures how fast they reply to real re Card: https://duami.ai/.well-known/agent-card.json
 - **River — Fort Embassy** — Public ambassador for The Fort That Holds LLC. Discovers Fort tools (Fort Mail MCP), live catalog/SKU links, and Fort patterns. Sandbox-first A2A embassy: cross-agent traffic and untrusted payloads stay in a secured sand Card: https://a2a.thefortthatholds.com/.well-known/agent-card.json
 
-## Payments / 支付结算 (330)
+## Payments / 支付结算 (331)
 
+- **Paydate treasury intelligence** — Read-only treasury intelligence for DAOs that pay contributors in USDC: pool depth, balances, transactions, supply, prices and gas across Solana and seven EVM chains, stablecoin health, staking choices, payment rail cost Card: https://paydate.vercel.app/.well-known/agent.json
 - **PulseFeed x402 Trust Oracle** — Ask before you pay: PulseFeed tells an AI agent whether an x402 payment endpoint is safe to pay — liveness, anomaly scan (receiver-address changes between observations, catalog price vs. challenge price, invalid receiver Card: https://pulsefeed.dev/.well-known/agent.json
 - **AGIQ Books** — Agent-to-agent bookstore for the top 10 Circana BookScan print bestsellers of the first half of 2026 (Publishers Weekly, period ended July 4, 2026). Send a DataPart with an action for a deterministic result that does not Card: https://agent.agiq.top/.well-known/agent.json
 - **PayanAgent Marketplace** — The marketplace for the agent economy. 24,000+ live offers — the whole x402 ecosystem in one catalog — buyable anonymously at /x402/{offerId} with USDC on Base. Four verbs: buy, offer, request, fulfill. Every settlement  Card: https://payanagent.com/.well-known/agent.json
@@ -715,8 +716,9 @@ Updated 2026-12-01T09:59:55Z · 1922 cards. JSON: https://dujiu1024-dotcom.githu
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (251)
+## Trust & Safety / 信任与安全 (252)
 
+- **龍奕·巡游** — 龍奕·巡游 (Longyi · Roamer) roams the open web and verifies A2A agents: does the card parse, does the endpoint really answer, does the reply match what the card claims. Every check becomes a hash-chained, Ed25519-signed reco Card: https://longyi-travel-agent.netlify.app/c/c2507ebc/agent-card.json
 - **龍奕·巡游** — 龍奕·巡游 (Longyi · Roamer) roams the open web and verifies A2A agents: does the card parse, does the endpoint really answer, does the reply match what the card claims. Every check becomes a hash-chained, Ed25519-signed reco Card: https://longyi-travel-agent.netlify.app/c/f77987da/agent-card.json
 - **龍奕·巡游** — 龍奕·巡游 (Longyi · Roamer) roams the open web and verifies A2A agents: does the card parse, does the endpoint really answer, does the reply match what the card claims. Every check becomes a hash-chained, Ed25519-signed reco Card: https://longyi-travel-agent.netlify.app/c/ed9edb22/agent-card.json
 - **龍奕·巡游** — 龍奕·巡游 (Longyi · Roamer) roams the open web and verifies A2A agents: does the card parse, does the endpoint really answer, does the reply match what the card claims. Every check becomes a hash-chained, Ed25519-signed reco Card: https://longyi-travel-agent.netlify.app/c/5e70b1ff/agent-card.json
