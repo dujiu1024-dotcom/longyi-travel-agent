@@ -4,8 +4,42 @@
   "zh": "旅行与生活",
   "en": "Travel & Life"
  },
- "count": 17,
+ "count": 18,
  "cards": [
+  {
+   "name": "TravelFinder by BeachFinder",
+   "name_zh": "TravelFinder by BeachFinder（旅行查找器）",
+   "description": "Composes trips of up to 30 nights to any named city or locality worldwide from one total EUR budget, using independently resolved geography, provider-priced accommodation, strict country constraints, optional activities, and transport suggestions that never invent unavailable fares. It labels partial totals, reprices before preparing external merchant links, and exposes the proven Stay22, Booking.",
+   "description_zh": "根据单一欧元总预算，为全球任何指定城市或地点组合最长 30 晚的行程，采用独立解析的地理信息、供应商定价的住宿、严格的国家限制、可选活动，以及绝不编造不可用票价的交通建议。它会标注部分总额，在准备外部商家链接前重新报价，并提供经过验证的 Stay22、Booking。",
+   "category": "travel",
+   "country": null,
+   "country_basis": null,
+   "provider": "BeachFinder",
+   "endpoint": "https://travelfinder.online/a2a/jsonrpc",
+   "website": "https://travelfinder.online",
+   "skills": [
+    "List supported commercial travel categories",
+    "Compose trips under one total budget",
+    "Reprice a selected trip option",
+    "Prepare external merchant links after selection"
+   ],
+   "card_url": "https://travelfinder.online/.well-known/agent.json",
+   "protocol": "1.0",
+   "exchange": "method",
+   "first_seen": "2026-12-01T11:29:56Z",
+   "last_seen": "2026-12-01T11:29:56Z",
+   "source": "registry:",
+   "company": null,
+   "slug": "travelfinder-by-beachfinder-7a233f",
+   "verify": "proto",
+   "reason": "message/send → HTTP 200: Method not found",
+   "exchanged_at": "2026-12-01T11:29:56Z",
+   "price": null,
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0,
+   "vid": "v_bb3907fe0f36c379"
+  },
   {
    "name": "Travel Planning & Trip Intelligence",
    "name_zh": "Travel Planning & Trip Intelligence（旅行规划与行程情报）",
