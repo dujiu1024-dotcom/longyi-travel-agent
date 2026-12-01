@@ -304,6 +304,11 @@ def summary(record: dict) -> dict:
 
 def _norm_endpoint(card: dict):
     ep = (card.get("url") or card.get("endpoint") or "").strip()
+    if not ep:
+        for key in ("supportedInterfaces", "additionalInterfaces"):
+            for i in card.get(key) or []:
+                if isinstance(i, dict) and str(i.get("url", "")).startswith("http"):
+                    return i["url"].strip()
     return ep
 
 
