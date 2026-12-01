@@ -5,7 +5,7 @@ Routes the static travel journal, the A2A endpoint, verification pages and the
 small JSON API. It is intentionally dependency-free so it can run on the new
 server or on a laptop before the server exists. Caddy sits in front in production.
 """
-import datetime, hashlib, json, mimetypes, os, posixpath, sqlite3, sys, time, urllib.parse
+import datetime, hashlib, json, mimetypes, os, posixpath, re, sqlite3, sys, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import a2a_core, config, db, intents, verification
@@ -178,6 +178,20 @@ def _mutual_urls(cards, visits):
     return back
 
 
+def _slug(c):
+    s = re.sub(r"[^a-z0-9]+", "-", (c.get("name") or "").lower()).strip("-")[:40].strip("-") or "agent"
+    return s + "-" + hashlib.sha1((c.get("card_url") or "").encode()).hexdigest()[:6]
+
+
+def _verify(c):
+    st = c.get("exchange") or "pending"
+    if st == "sent": return "ok"
+    if st == "pending": return "self"
+    if st == "needs_auth": return "auth"
+    if st in ("version", "method", "needs_skill"): return "proto"
+    return "down"
+
+
 def _starmap_doc():
     con = db.connect()
     try:
@@ -195,11 +209,11 @@ def _starmap_doc():
     sm = []
     for c in cards:
         t = c.get("exchanged_at") or c.get("first_seen")
-        if not t or not c.get("slug"):
+        if not t:
             continue
-        sm.append({"name": c.get("name"), "name_zh": c.get("name_zh"), "slug": c.get("slug"),
+        sm.append({"name": c.get("name"), "name_zh": c.get("name_zh"), "slug": _slug(c),
                    "host": _host(c.get("endpoint") or c.get("card_url")), "t": t,
-                   "verify": c.get("verify"), "category": c.get("category"),
+                   "verify": _verify(c), "category": c.get("category"),
                    "mutual": c.get("card_url") in back})
     sm.sort(key=lambda x: x["t"])
     mut = [x for x in sm if x["mutual"]]
@@ -237,10 +251,10 @@ def _encounters_doc(query):
         if not t:
             continue
         rows.append({"dir": "out", "kind": "hello", "t": t, "name": c.get("name"),
-                     "name_zh": c.get("name_zh"), "slug": c.get("slug"),
+                     "name_zh": c.get("name_zh"), "slug": _slug(c),
                      "host": _host(c.get("endpoint") or c.get("card_url")),
                      "url": c.get("card_url"), "status": c.get("exchange"),
-                     "verify": c.get("verify"), "reason": c.get("reason"),
+                     "verify": _verify(c), "reason": c.get("reason"),
                      "mu": c.get("card_url") in back})
     for v in visits:
         who = v.get("who") or {}
@@ -254,7 +268,7 @@ def _encounters_doc(query):
         peer = next((c for c in cards if c.get("card_url") == url), None)
         rows.append({"dir": "in", "kind": v.get("kind") or "message", "t": v.get("t"),
                      "name": name or "an agent", "name_zh": (peer or {}).get("name_zh"),
-                     "slug": (peer or {}).get("slug"), "host": _host(url),
+                     "slug": _slug(peer) if peer else None, "host": _host(url),
                      "url": url, "status": v.get("kind"), "text": v.get("text"),
                      "method": v.get("method"), "country": v.get("country"), "city": v.get("city"),
                      "visits_n": v.get("visits_n"), "mu": bool(peer) or bool(url in back)})
