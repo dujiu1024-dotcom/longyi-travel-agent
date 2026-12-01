@@ -6,7 +6,7 @@ back? did they link us? did the endpoint verify? does their category match what
 people actually ask for?). Each candidate carries a ready-to-send opener and the
 commercial terms we offer, so an operator can act without re-reading the archive.
 """
-import hashlib, json, re, time, urllib.parse
+import hashlib, json, os, re, threading, time, urllib.parse
 
 import citations, verification
 
@@ -97,7 +97,41 @@ def have(card):
     return "card " + (card.get("card_url") or "")
 
 
+def _market(con):
+    try:
+        total = con.execute("SELECT COUNT(*) FROM startups").fetchone()[0]
+        with_card = con.execute("SELECT COUNT(*) FROM startups WHERE agent_card IS NOT NULL AND agent_card<>''").fetchone()[0]
+        rows = con.execute("SELECT name, country, stage, website, agent_card FROM startups "
+                           "ORDER BY added_at DESC LIMIT 5").fetchall()
+    except Exception:
+        return {"startups": 0, "with_card": 0, "recent": []}
+    return {"startups": total, "with_card": with_card,
+            "recent": [{"name": r[0], "country": r[1], "stage": r[2], "website": r[3], "card": r[4]}
+                       for r in rows]}
+
+
+_STAMP_CACHE = {"key": None, "doc": None}
+_CACHE_LOCK = threading.Lock()
+
+
+def _stamp():
+    try:
+        import db
+        parts = []
+        for p in (db.PATH, db.PATH + "-wal"):
+            st = os.stat(p)
+            parts.append((st.st_mtime, st.st_size))
+        return tuple(parts)
+    except OSError:
+        return None
+
+
 def build(con, limit=30, min_score=35):
+    key = (_stamp(), limit, min_score)
+    if key[0] is not None:
+        with _CACHE_LOCK:
+            if _STAMP_CACHE["key"] == key:
+                return _STAMP_CACHE["doc"]
     demand = _demand(con)
     inbound = _inbound(con)
     recs = {}
@@ -152,7 +186,11 @@ def build(con, limit=30, min_score=35):
             score += 5
         if not c.get("endpoint"):
             score -= 5
-        if score < min_score:
+        warm = url in inbound
+        # Only act where a human can change the outcome: warm contacts, blocked
+        # endpoints, and accepted+verified partners. The rest is the worker's job.
+        actionable = warm or status in ("needs_auth", "needs_skill") or (status == "sent" and rec.get("result") == "verified")
+        if score < min_score or not actionable:
             continue
         vpage = ("/v/" + rec["id"]) if rec.get("id") else ""
         cands.append({
@@ -161,6 +199,7 @@ def build(con, limit=30, min_score=35):
             "host": urllib.parse.urlparse(url).hostname, "url": url,
             "website": c.get("website"), "category": cat, "country": c.get("country"),
             "status": status, "score": score, "why": why,
+            "reason_class": "warm" if warm else ("unblock" if status in ("needs_auth", "needs_skill") else "partner"),
             "channel": "a2a" if c.get("endpoint") else "website",
             "verified": rec.get("result") == "verified", "verification_page": vpage,
             "last_seen": c.get("last_seen") or c.get("exchanged_at"),
@@ -169,6 +208,10 @@ def build(con, limit=30, min_score=35):
             "terms": _terms_block(cat, rec.get("result") == "verified"),
         })
     cands.sort(key=lambda x: (-x["score"], str(x.get("last_seen") or "")))
-    return {"updated": verification.now_iso(), "count": len(cands),
-            "demand": demand, "candidates": cands[:limit],
-            "coverage": {"cards": len(cards), "scored": len(cands)}}
+    doc = {"updated": verification.now_iso(), "count": len(cands),
+           "demand": demand, "market": _market(con), "candidates": cands[:limit],
+           "coverage": {"cards": len(cards), "scored": len(cands)}}
+    if key[0] is not None:
+        with _CACHE_LOCK:
+            _STAMP_CACHE.update(key=key, doc=doc)
+    return doc
