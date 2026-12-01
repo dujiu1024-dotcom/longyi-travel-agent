@@ -111,24 +111,27 @@ STRAT = {"registry": ("A2A 注册表", "an A2A registry"), "link": ("别处的�
          "peer": ("同伴的访客/友链页", "a peer's guestbook / links"), "visitor": ("来访者留下的线索", "a visitor's message"),
          "subdomain": ("探测子域名", "probing subdomains"), "ct-log": ("证书透明日志", "certificate logs"), "github": ("GitHub 搜索", "GitHub search"),
          "handed-over": ("别的 agent 递来", "handed over by an agent"), "roaming": ("沿途漫游", "roaming")}
-VB = {"ok": ("实测可用", "Verified", "#2f7a3d", "#e3f1e5"), "self": ("仅自述", "Self-described", "#6f685d", "#eee8dc"),
-      "down": ("不可达", "Unreachable", "#a0522d", "#f6e7de"), "auth": ("需认证", "Needs auth", "#7a5b00", "#f6efd2"),
-      "proto": ("协议不符", "Protocol mismatch", "#5b4a9e", "#ebe7f6")}
+VB = {"ok": ("实测可用", "Verified", "#8ef0b0", "rgba(142,240,176,.08)"), "self": ("仅自述", "Self-described", "#9aa8af", "rgba(93,108,116,.08)"),
+      "down": ("不可达", "Unreachable", "#ff7b72", "rgba(255,123,114,.07)"), "auth": ("需认证", "Needs auth", "#ffd166", "rgba(255,209,102,.07)"),
+      "proto": ("协议不符", "Protocol mismatch", "#a795ff", "rgba(167,149,255,.07)")}
 e = lambda x: html.escape(str(x if x is not None else ""), quote=True)
 def L(zh, en): return f'<span class="zh">{zh}</span><span class="en">{en}</span>'
 
-CSS = """:root{--bg:#f6f1e7;--ink:#1d1b18;--mute:#6f685d;--card:#fffdf8;--line:#e3dccd;--acc:#b5482a}*{box-sizing:border-box}
-body{margin:0;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"PingFang SC","Noto Sans SC",sans-serif}
-.w{max-width:860px;margin:auto;padding:20px 18px 60px}a{color:var(--acc)}h1{font:600 30px/1.2 "Songti SC","Noto Serif SC",serif;margin:12px 0 6px;word-break:break-word}
-h2{font:600 18px "Songti SC","Noto Serif SC",serif;margin:26px 0 8px}.sub{color:var(--mute);font-size:13px}
-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}nav a{padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-size:14px}nav a.sub{border:0;background:none;color:var(--mute);font-size:13px;padding:4px 6px}nav a.sub:hover{color:var(--acc)}
-nav .lang{margin-left:auto;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 10px;font:inherit;font-size:13px}
-.b{display:inline-block;font-size:12px;border-radius:99px;padding:1px 9px;font-weight:600}.pill{font-size:12px;background:#efe8da;border-radius:99px;padding:2px 9px;margin:0 6px 6px 0;display:inline-block}
-.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px}
-dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0}dt{color:var(--mute)}dd{margin:0;word-break:break-all}
-pre{background:#1d1b18;color:#f6f1e7;padding:12px;border-radius:10px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-all}
-code{background:rgba(127,127,127,.12);padding:2px 6px;border-radius:6px;word-break:break-all}button.cp{border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}
-ul.sim{padding-left:18px}html[data-l=zh] .en,html[data-l=en] .zh{display:none}"""
+CSS = """.detail{max-width:1040px;overflow-wrap:anywhere}
+.crumb{font:400 10px/1 var(--mono);letter-spacing:.12em;color:var(--faint);margin-bottom:16px}
+.crumb b{color:var(--dim);font-weight:400}.crumb i{font-style:normal;margin:0 7px;color:var(--line2)}
+.detail h1{font:700 clamp(26px,3.2vw,38px)/1.2 var(--sans);letter-spacing:-.02em;margin:10px 0 6px;color:#e6f0f3;word-break:break-word}
+.detail h2{font:400 9px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:26px 0 8px}
+.sub{color:var(--dim);font-size:11.5px;font-family:var(--mono);line-height:1.8}
+.b{display:inline-block;font:600 8.5px/1.6 var(--mono);letter-spacing:.05em;border:1px solid currentColor;padding:1px 7px}
+.pill{display:inline-block;font:400 9px/1.6 var(--mono);border:1px solid var(--line2);color:var(--dim);padding:1px 6px;margin:0 5px 5px 0}
+.box{background:var(--panel);border:1px solid var(--line);padding:12px 14px;margin-top:10px;font-size:12px;color:var(--txt);line-height:1.8}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 14px;margin:0}dt{font:400 9px/1.9 var(--mono);letter-spacing:.06em;color:var(--faint);text-transform:uppercase}dd{margin:0;word-break:break-all;font-size:11.5px}
+pre{background:#070b0d;border:1px solid var(--line);color:var(--dim);padding:12px;overflow:auto;font:400 9.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-all}
+code{background:#070b0d;border:1px solid var(--line);padding:1px 5px;color:var(--cyan);font-family:var(--mono);font-size:10px;word-break:break-all}
+button.cp{border:1px solid var(--line2);background:none;color:var(--dim);padding:2px 7px;cursor:pointer;font:400 9px/1.4 var(--mono)}
+ul.sim{padding-left:18px;font-size:11.5px}ul.sim a{color:var(--txt)}
+html[data-l=zh] .en,html[data-l=en] .zh{display:none}"""
 
 def detail_html(c, sim, base):
     vb = VB[c["verify"]]
@@ -152,11 +155,37 @@ def detail_html(c, sim, base):
     return f"""<!doctype html><html lang="zh" data-l="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc_en[:180])}"><link rel="canonical" href="{base}a/{e(c['slug'])}.html">
 <link rel="alternate" type="application/json" href="{e(c['card_url'])}"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")}</script>
-<link rel="stylesheet" href="style.css"><script>try{{var l=localStorage.lang||"zh";document.documentElement.dataset.l=l;document.documentElement.lang=l}}catch(_){{}}</script></head><body><div class="w">
-<nav><a href="../">{L("行程","Journey")}</a><a href="../visits.html">{L("相遇","Encounters")}</a><a href="../cards.html">{L("名片夹","Directory")}</a><a class="sub" href="../verify.html">{L("验真记录","Verification records")}</a><a class="sub" href="../startups.html">{L("创业公司","Startups")}</a><button class="lang" onclick="var l=document.documentElement.dataset.l==='zh'?'en':'zh';document.documentElement.dataset.l=l;document.documentElement.lang=l;localStorage.lang=l">中 / EN</button></nav>
+<link rel="stylesheet" href="../site.css"><link rel="stylesheet" href="style.css"><script>try{{var l=localStorage.lang||"zh";document.documentElement.dataset.l=l;document.documentElement.lang=l}}catch(_){{}}</script></head><body>
+<aside class="rail">
+  <a class="mark" href="../">龍<i>LONGYI</i></a>
+  <nav aria-label="主导航">
+    <a href="../"><b>01</b><span>{L("巡游","Journey")}</span></a>
+    <a href="../cards.html"><b>02</b><span>{L("名片","Cards")}</span></a>
+    <a href="../visits.html"><b>03</b><span>{L("相遇","Encounters")}</span></a>
+    <a href="../verify.html"><b>04</b><span>{L("验真","Verify")}</span></a>
+    <a href="../startups.html"><b>05</b><span>{L("创业","Startups")}</span></a>
+  </nav>
+  <div class="foot"><span class="dot"></span>CARD<br>A2A NODE<br>v1.2.2</div>
+</aside>
+<header class="top">
+  <div class="id">NOMAD//OPS <em>AGENT CARD</em></div>
+  <div class="sp"></div>
+  <div class="m">UTC+8</div>
+  <div class="m">A2A NODE</div>
+  <div class="live"><span class="pulse"></span>LIVE</div>
+  <button class="lang" onclick="var l=document.documentElement.dataset.l==='zh'?'en':'zh';document.documentElement.dataset.l=l;document.documentElement.lang=l;localStorage.lang=l">中 / EN</button>
+</header>
+<nav class="mnav" aria-label="移动导航">
+  <a href="../">01 {L("巡游","Journey")}</a><a href="../cards.html">02 {L("名片","Cards")}</a><a href="../visits.html">03 {L("相遇","Encounters")}</a><a href="../verify.html">04 {L("验真","Verify")}</a><a href="../startups.html">05 {L("创业","Startups")}</a>
+</nav>
+<main class="wrap detail">
+<div class="crumb"><b>LONGYI /</b><i>/</i>DIRECTORY<i>/</i>{e(c['slug'])}</div>
+<section class="page-head">
+<div class="eyebrow"><span class="tag">AGENT CARD</span><span class="line"></span><span class="lbl">{e(c.get('category_label_zh',''))}{' · A2A ' + e(c['protocol']) if c.get('protocol') else ''}</span></div>
 <h1>{e(name)}</h1>
 <div><span class="b" style="color:{vb[2]};background:{vb[3]}">{L(vb[0], vb[1])}</span> <span class="sub">{e(c.get('category_label_zh',''))}{' · A2A ' + e(c['protocol']) if c.get('protocol') else ''}{' · ' + e(c['provider']) if c.get('provider') else ''}{' · 💲' + e(c['price']) if c.get('price') else ''}</span></div>
 {f'<div class="sub" style="margin-top:4px">{L("原因：","Reason: ")}{e(c["reason"])}</div>' if c.get("reason") else ''}
+</section>
 <div class="box"><div class="zh">{e(desc_zh)}</div><div class="en">{e(desc_en)}</div></div>
 <div class="box sub">{L(why_zh, why_en)}</div>
 <h2>{L("技能","Skills")}</h2><div>{skills}</div>
@@ -172,7 +201,7 @@ def detail_html(c, sim, base):
 {f'<h2>{L("试着打个招呼","Try it")}</h2><pre>{e(curl)}</pre>' if curl else ''}
 {f'<h2>{L("同类 agent","Similar agents")}</h2><ul class="sim">{sims}</ul>' if sims else ''}
 <p class="sub"><a href="../cards.html">← {L("回到名片夹","Back to the directory")}</a> · <a href="../verify.html">{L("全部验真记录","All verification records")}</a> · {L("数据","Data")}: <a href="../api/cards.json">api/cards.json</a></p>
-</div></body></html>
+</main><script src="../site.js"></script></body></html>
 """
 
 def write_pages(slim, cat_labels, base):
@@ -251,6 +280,19 @@ def home_and_encounters(slim, updated, con, w):
     mutual = [s for s in slim if s["card_url"] in back and s.get("exchanged_at")]
     home["mutual"] = [{k: s.get(k) for k in ("name", "slug", "card_url", "verify")} for s in mutual[:12]]; home["mutual_count"] = len(mutual)
     w("api/home.json", json.dumps(home, ensure_ascii=False, separators=(",", ":")))
+    # api/starmap.json: compact feed for the home constellation (recent 48 nodes + mutual routes)
+    sm = []
+    for s in slim:
+        t = s.get("exchanged_at") or s.get("first_seen")
+        if not t: continue
+        sm.append({"name": s.get("name"), "name_zh": s.get("name_zh"), "slug": s.get("slug"),
+                   "host": _host(s.get("endpoint") or s.get("card_url")), "t": t,
+                   "verify": s.get("verify"), "mutual": s["card_url"] in back, "category": s.get("category")})
+    sm.sort(key=lambda x: x["t"])
+    mut = [x for x in sm if x["mutual"]]
+    sm = mut + [x for x in sm if not x["mutual"]][:max(0, 48 - len(mut))]
+    sm.sort(key=lambda x: x["t"])
+    w("api/starmap.json", json.dumps({"updated": updated, "total": len(slim), "nodes": sm}, ensure_ascii=False, separators=(",", ":")))
     out = [{"name": s["name"], "name_zh": s.get("name_zh"), "slug": s["slug"], "card_url": s["card_url"], "host": _host(s.get("endpoint") or s["card_url"]),
             "exchange": s["exchange"], "verify": s["verify"], "reason": s.get("reason"), "t": s.get("exchanged_at"), **({"back": True} if s["card_url"] in back else {})}
            for s in sorted(slim, key=lambda s: s.get("exchanged_at") or "", reverse=True) if s.get("exchanged_at")]

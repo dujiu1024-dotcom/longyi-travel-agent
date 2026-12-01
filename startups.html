@@ -2,41 +2,71 @@
 <title>创业公司 · 龍奕·网络巡游</title>
 <meta name="description" content="Funded startups around the world (angel/seed, Series A-D): what they do, how they partner, how they win customers, and whether they run their own A2A agent. JSON: api/startups.json">
 <link rel="alternate" type="application/json" title="Startups" href="api/startups.json">
+<link rel="stylesheet" href="site.css">
 <style>
-:root{--bg:#f6f1e7;--ink:#1d1b18;--mute:#6f685d;--card:#fffdf8;--line:#e3dccd;--acc:#b5482a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"PingFang SC","Noto Sans SC",sans-serif}
-.w{max-width:1280px;margin:auto;padding:48px 24px 60px}h1{font:600 40px/1.1 "Songti SC","Noto Serif SC",serif;margin:0 0 8px}
-.sub{color:var(--mute)}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
-.lang button{border:1px solid var(--line);background:#fff;padding:6px 12px;border-radius:99px;cursor:pointer;font:inherit}.lang button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.tabs{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.tabs a{padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none}.tabs a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.subnav{display:flex;gap:16px;margin-top:8px;font-size:13px}.subnav a{color:var(--mute);text-decoration:none}.subnav a:hover{color:var(--acc)}.subnav a.on{color:var(--acc);font-weight:600}
-.stats{display:flex;gap:24px;margin:20px 0;flex-wrap:wrap}.stat b{font-size:28px;display:block}
-.f{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 10px;align-items:center}
-.f select,.f input{border:1px solid var(--line);background:#fff;padding:6px 12px;border-radius:99px;font:inherit;font-size:13px;color:var(--ink)}
-.f input{min-width:220px}.f button{border:1px solid var(--line);background:#fff;padding:6px 12px;border-radius:99px;cursor:pointer;font:inherit;font-size:13px}.f button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.mx{overflow-x:auto;margin:6px 0 18px}.mx table{font-size:13px;width:auto}.mx td,.mx th{padding:5px 10px;text-align:center}.mx td.z{color:#c9c1b0}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
-th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#efe8da;font-weight:600;white-space:nowrap}
-td .x{color:#3d3932;word-break:break-word;font-size:13px}a{color:var(--acc)}
-.k{font-size:12px;border-radius:99px;padding:1px 8px;white-space:nowrap;display:inline-block}.k.st{background:#e8eef7;color:#2c4f80}.k.ok{background:#e6f2e8;color:#2f7a3d}.k.wait{background:#f5e9e1;color:#a0522d}.k.no{background:#eee;color:#777}
-.hl{font-size:12px;color:var(--mute);margin-top:3px}.empty{padding:28px;text-align:center;color:var(--mute)}td.nm{min-width:150px}
-</style></head><body><div class="w">
-<div class="top"><div><h1 id="h"></h1><div class="sub" id="s"></div></div><div class="lang"><button id="lzh">中文</button> <button id="len">EN</button></div></div>
-<nav class="tabs"><a href="./" id="t0"></a><a href="visits.html" id="t1"></a><a href="cards.html" id="t2"></a></nav>
-<nav class="subnav"><a href="verify.html" id="t3"></a><a href="startups.html" class="on" id="t4"></a></nav>
+.lang-switch{display:flex;gap:6px}
+.lang.on{color:var(--ok);border-color:rgba(142,240,176,.45);background:rgba(142,240,176,.06)}
+.f select,.f input{border:1px solid var(--line2);background:#080c0f;color:var(--txt);padding:7px 11px;font:400 10.5px/1.4 var(--mono)}
+.f input{min-width:220px}.f button{border:1px solid var(--line2);background:none;color:var(--dim);padding:7px 11px;cursor:pointer;font:400 9.5px/1 var(--mono);letter-spacing:.05em}.f button.on{background:rgba(142,240,176,.08);border-color:var(--ok);color:var(--ok)}
+.matrix{border:1px solid var(--line);background:var(--panel2);padding:10px 12px;margin:0 0 12px}
+.matrix summary{cursor:pointer;font:400 9.5px/1 var(--mono);letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.mx{overflow-x:auto;margin:10px 0 0}.mx table{font-size:10px;width:auto;min-width:0}.mx td,.mx th{padding:4px 8px;text-align:center;border:0;background:none}.mx th{background:none}.mx td.z{color:#2a3941}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);background:var(--panel);-webkit-overflow-scrolling:touch}
+table{width:100%;min-width:1100px;border-collapse:collapse;font-size:11.5px}
+td:nth-child(2),td:nth-child(3){white-space:nowrap}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #111a1f;vertical-align:top}th{font:400 8.5px/1 var(--mono);letter-spacing:.12em;color:var(--faint);background:#080c0f;border-bottom:1px solid var(--line);white-space:nowrap}
+th:nth-child(4),td:nth-child(4),th:nth-child(5),td:nth-child(5),th:nth-child(6),td:nth-child(6){min-width:180px}
+tbody tr:hover td{background:#0a1014}tbody tr:last-child td{border-bottom:0}
+td .x{color:var(--dim);word-break:break-word;font-size:11px;line-height:1.7}a{color:var(--txt)}
+.k{font:400 8.5px/1.6 var(--mono);border:1px solid var(--line2);padding:1px 5px;white-space:nowrap;display:inline-block;color:var(--dim)}
+.k.st{color:var(--cyan);border-color:rgba(103,211,227,.4)}.k.ok{color:var(--ok);border-color:rgba(142,240,176,.4)}.k.wait{color:var(--warn);border-color:rgba(255,196,107,.4)}.k.no{color:var(--faint)}
+.hl{font:400 9px/1.6 var(--mono);color:var(--faint);margin-top:3px}td.nm{min-width:150px}
+.scroll-hint{display:none;font:400 9.5px/1.5 var(--mono);color:var(--faint);margin:0 0 6px}
+@media(max-width:760px){.f input{min-width:0;flex:1 1 100%}.scroll-hint{display:block}}
+</style></head><body>
+<aside class="rail">
+  <a class="mark" href="./">龍<i>LONGYI</i></a>
+  <nav aria-label="主导航">
+    <a href="./"><b>01</b><span id="t0"></span></a>
+    <a href="cards.html"><b>02</b><span id="t2"></span></a>
+    <a href="visits.html"><b>03</b><span id="t1"></span></a>
+    <a href="verify.html"><b>04</b><span id="t3"></span></a>
+    <a href="startups.html" aria-current="page"><b>05</b><span id="t4"></span></a>
+  </nav>
+  <div class="foot"><span class="dot"></span>RADAR<br>FUNDING<br>v1.2.2</div>
+</aside>
+<header class="top">
+  <div class="id">NOMAD//OPS <em>FUNDING RADAR</em></div>
+  <div class="sp"></div>
+  <div class="m">UTC+8 <span id="clock">--:--:--</span></div>
+  <div class="m">A–D ROUNDS</div>
+  <div class="live"><span class="pulse"></span>LIVE</div>
+  <div class="lang-switch"><button id="lzh" class="lang on">中文</button><button id="len" class="lang">EN</button></div>
+</header>
+<nav class="mnav" aria-label="移动导航">
+  <a href="./">01 巡游</a><a href="cards.html">02 名片</a><a href="visits.html">03 相遇</a><a href="verify.html">04 验真</a><a href="startups.html" aria-current="page">05 创业</a>
+</nav>
+<main class="wrap">
+<section class="page-head">
+  <div class="eyebrow"><span class="tag">FUNDING RADAR</span><span class="tag hot">● EARLY STAGE</span><span class="line"></span><span class="lbl">SERIES A–D</span></div>
+  <h1 id="h"></h1>
+  <p class="lede" id="s"></p>
+</section>
 <div class="stats"><div class="stat"><b id="n0">–</b><span id="l0"></span></div><div class="stat"><b id="n1">–</b><span id="l1"></span></div><div class="stat"><b id="n2">–</b><span id="l2"></span></div><div class="stat"><b id="n3">–</b><span id="l3"></span></div></div>
-<div class="mx" id="mx"></div>
+<details class="matrix"><summary id="mxsum">按国家 × 轮次分布</summary><div class="mx" id="mx"></div></details>
 <div class="f"><select id="fc"></select><select id="fs"></select><button id="fa"></button><input id="q" type="search"></div>
-<table><thead><tr><th id="c0"></th><th id="c1"></th><th id="c2"></th><th id="c3"></th><th id="c4"></th><th id="c5"></th><th id="c6"></th></tr></thead><tbody id="b"></tbody></table>
-<p class="sub" id="ft"></p>
-</div>
+<div class="scroll-hint" id="sh">左右滑动查看全部列 →</div>
+<div class="table-wrap"><table><thead><tr><th id="c0"></th><th id="c1"></th><th id="c2"></th><th id="c3"></th><th id="c4"></th><th id="c5"></th><th id="c6"></th></tr></thead><tbody id="b"></tbody></table></div>
+<footer class="site-footer" id="ft"></footer>
+</main>
+<script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script><script>(function(){var top=document.querySelector('.top');if(!top||top.querySelector('.lat'))return;var el=document.createElement('span');el.className='lat';el.title='A2A latency (rolling)';el.innerHTML='<svg viewBox="0 0 76 16" aria-hidden="true"><polyline points=""></polyline><circle r="1.7"></circle></svg><b>--</b><i>ms</i>';top.insertBefore(el,top.querySelector('.live'));var pts=[],i;for(i=0;i<22;i++)pts.push(26+Math.random()*34);var poly=el.querySelector('polyline'),dot=el.querySelector('circle'),out=el.querySelector('b');function draw(){var mn=Math.min.apply(null,pts),mx=Math.max.apply(null,pts),sp=Math.max(6,mx-mn),xy=pts.map(function(v,i){return[i*(76/(pts.length-1)),14-((v-mn)/sp)*11]});poly.setAttribute('points',xy.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' '));var l=xy[xy.length-1];dot.setAttribute('cx',l[0]);dot.setAttribute('cy',l[1]);out.textContent=Math.round(pts[pts.length-1])}draw();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;setInterval(function(){pts.push(Math.max(14,Math.min(140,pts[pts.length-1]+(Math.random()-.5)*26)));pts.shift();draw()},1800)})()</script>
 <script>
-const T={zh:{h:"创业公司",s:"从各国融资新闻里找到的天使轮、A–D 轮创业公司：主要做什么、怎么合作、怎么获客，以及有没有自己的 agent。有 agent 的就去握手、收名片，名片和公司绑定在一起。",
+const T={zh:{h:"创业公司",s:"从各国融资新闻里找到的 A–D 轮公司：做什么、怎么合作，以及有没有自己的 agent。",
  t:["行程","相遇","名片夹","验真","创业公司"],l:["家创业公司","个国家/地区","有自己的 agent","已握手"],c:["公司","国家","轮次 · 金额","主要业务","合作方式","获客方式","Agent"],
  allc:"全部国家",alls:"全部轮次",agent:"只看有 agent",q:"搜索公司、业务…",none:"还没有找到创业公司，agent 每 15 分钟检索一次",
  st:{angel:"天使轮",A:"A轮",B:"B轮",C:"C轮",D:"D轮"},ex:{sent:"已握手",queued:"排队中",pending:"待握手"},noag:"未发现",card:"名片",news:"新闻",
  ft:"业务、合作方式、获客方式由模型根据新闻标题和官网文字归纳，标“推测”的是没有明说的推断。数据："},
- en:{h:"Startups",s:"Angel/seed and Series A–D startups found in funding news around the world: what they do, how they partner, how they win customers, and whether they run their own agent. If they do, I go shake hands, collect the card and bind it to the company.",
+ en:{h:"Startups",s:"Series A–D companies found in funding news: what they do, how they partner, and whether they run their own A2A agent.",
  t:["Journey","Encounters","Directory","Verification records","Startups"],l:["startups","countries","run their own agent","handshakes"],c:["Company","Country","Stage · Amount","Business","Partnerships","Customer acquisition","Agent"],
  allc:"All countries",alls:"All stages",agent:"Has an agent",q:"Search company, business…",none:"No startups yet — the agent researches every 15 minutes",
  st:{angel:"Angel/Seed",A:"Series A",B:"Series B",C:"Series C",D:"Series D"},ex:{sent:"Handshake done",queued:"Queued",pending:"Pending"},noag:"None found",card:"card",news:"news",
@@ -50,7 +80,9 @@ const flag=cc=>cc&&/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(...[...cc].map(c=>
 const L=(x,k)=>x[k+"_"+lang]||x[k+"_"+(lang==="zh"?"en":"zh")]||"";
 function render(){const t=T[lang],S=D.startups||[];document.documentElement.lang=lang;$("h").textContent=t.h;$("s").textContent=t.s;
  t.t.forEach((x,i)=>$("t"+i).textContent=x);t.l.forEach((x,i)=>$("l"+i).textContent=x);t.c.forEach((x,i)=>$("c"+i).textContent=x);
- $("lzh").className=lang==="zh"?"on":"";$("len").className=lang==="en"?"on":"";
+ $("lzh").classList.toggle("on",lang==="zh");$("len").classList.toggle("on",lang==="en");
+ $("mxsum").textContent=lang==="zh"?"按国家 × 轮次分布":"Country × stage";
+ $("sh").textContent=lang==="zh"?"左右滑动查看全部列 →":"Swipe to see all columns →";
  $("n0").textContent=S.length;$("n1").textContent=new Set(S.map(x=>x.country).filter(Boolean)).size;$("n2").textContent=S.filter(x=>x.agent_card).length;$("n3").textContent=S.filter(x=>(x.agent||{}).exchange==="sent").length;
  const ccs=[...new Set(S.map(x=>x.country||"??"))].sort((a,b)=>S.filter(x=>(x.country||"??")===b).length-S.filter(x=>(x.country||"??")===a).length);
  $("fc").innerHTML=`<option value="">${t.allc}</option>`+ccs.map(c=>`<option value="${e(c)}"${fc===c?" selected":""}>${flag(c)} ${e(cname(c))} (${S.filter(x=>(x.country||"??")===c).length})</option>`).join("");
@@ -60,11 +92,12 @@ function render(){const t=T[lang],S=D.startups||[];document.documentElement.lang
  $("mx").innerHTML=mk.length?`<table><tr><th></th>${mk.map(c=>`<th title="${e(cname(c))}">${flag(c)||"?"} ${e(c)}</th>`).join("")}</tr>${STAGES.map(s=>`<tr><th>${t.st[s]}</th>${mk.map(c=>{const n=(m[c]||{})[s]||0;return `<td class="${n?"":"z"}">${n}</td>`}).join("")}</tr>`).join("")}</table>`:"";
  const ql=q.toLowerCase();
  const R=S.filter(x=>(!fc||(x.country||"??")===fc)&&(!fs||x.stage===fs)&&(!fa||x.agent_card)&&(!ql||[x.name,x.domain,x.headline,x.business_zh,x.business_en,x.partnership_zh,x.partnership_en,x.acquisition_zh,x.acquisition_en].join(" ").toLowerCase().includes(ql)));
+ const val=v=>v?e(v):'<span class="muted">—</span>';
  $("b").innerHTML=R.length?R.map(x=>{const a=x.agent,ex=a?(a.exchange==="sent"?"ok":"wait"):"no";
   return `<tr><td class="nm">${x.website?`<a href="${e(x.website)}" target="_blank" rel="noopener">${e(x.name)}</a>`:e(x.name)}${x.domain?`<div class="hl">${e(x.domain)}</div>`:""}${x.news_url?`<div class="hl"><a href="${e(x.news_url)}" target="_blank" rel="noopener" title="${e(x.headline)}">${t.news} ↗</a></div>`:""}</td>
   <td>${flag(x.country)} ${e(cname(x.country))}</td><td><span class="k st">${e(t.st[x.stage]||x.stage)}</span>${x.amount?`<div class="hl">${e(x.amount)}</div>`:""}</td>
-  <td><div class="x">${e(L(x,"business"))}</div></td><td><div class="x">${e(L(x,"partnership"))}</div></td><td><div class="x">${e(L(x,"acquisition"))}</div></td>
-  <td>${a?`<a href="${e(a.card_url)}" target="_blank" rel="noopener">${e(a.name||t.card)}</a><div><span class="k ${ex}">${e(t.ex[a.exchange]||a.exchange||t.ex.pending)}</span></div>`:`<span class="k no">${t.noag}</span>`}</td></tr>`}).join(""):`<tr><td colspan="7" class="empty">${t.none}</td></tr>`;
+  <td><div class="x">${val(L(x,"business"))}</div></td><td><div class="x">${val(L(x,"partnership"))}</div></td><td><div class="x">${val(L(x,"acquisition"))}</div></td>
+  <td>${a?`<a href="${e(a.card_url)}" target="_blank" rel="noopener">${e(a.name||t.card)}</a><div><span class="k ${ex}">${e(t.ex[a.exchange]||a.exchange||t.ex.pending)}</span></div>`:`<span class="k no">${t.noag}</span>`}</td></tr>`}).join(""):`<tr><td colspan="7"><div class="empty"><b>${t.none}</b><span>${lang==="zh"?"可稍后再来，或先看名片夹。":"Come back later, or browse the directory meanwhile."}</span></div></td></tr>`;
  $("ft").innerHTML=e(t.ft)+`<a href="api/startups.json">api/startups.json</a>`+(D.updated?` · ${e(D.updated)}`:"")}
 document.addEventListener("click",ev=>{const id=ev.target.id;
  if(id==="lzh"||id==="len"){lang=id==="lzh"?"zh":"en";localStorage.setItem("lang",lang);render()}

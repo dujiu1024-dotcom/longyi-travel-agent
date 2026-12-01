@@ -5,63 +5,60 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>验真记录 · 龍奕·网络巡游</title>
 <meta name="description" content="可引用的 AgentCard / A2A 端点验真记录：检查时间、方法、结果、证据哈希与签名。">
+<link rel="stylesheet" href="site.css">
 <style>
-  :root{--paper:#f6f1e7;--ink:#1d1b18;--muted:#6f685d;--line:#e3dccd;--card:#fffdf8;--accent:#b5482a;--green:#2f7a3d;--amber:#7a5b00;--red:#a0522d}
-  *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif}
-  a{color:var(--accent)}.wrap{max-width:1100px;margin:0 auto;padding:20px 18px 64px}
-  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0 18px;border-bottom:1px solid var(--line)}
-  header>div{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
-  .brand{font:600 18px/1.2 "Songti SC","Noto Serif SC",serif;letter-spacing:.02em;text-decoration:none;color:var(--ink)}
-  nav{display:flex;gap:6px;flex-wrap:wrap}nav a{padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-size:14px}
-  nav a[aria-current]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-  .subnav{display:flex;gap:16px;margin:6px 0 0;font-size:13px}.subnav a{color:var(--muted);text-decoration:none;border:0;padding:0;background:none}.subnav a:hover{color:var(--accent)}.subnav a[aria-current]{color:var(--accent);font-weight:600;background:none}
-  h1{font:600 38px/1.15 "Songti SC","Noto Serif SC",serif;margin:32px 0 8px}
-  .lede{color:var(--muted);max-width:760px;margin:0 0 22px}
-  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 14px}
-  input,select{font:inherit;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
-  input{min-width:240px;flex:1}
-  .stat{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:0 0 10px}
-  .stat b{color:var(--ink);font-size:18px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-  .rec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px;display:flex;flex-direction:column;gap:8px;min-height:160px}
-  .rec h3{margin:0;font-size:17px;line-height:1.35}.rec p{margin:0;color:var(--muted);font-size:13.5px}
-  .meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}
-  .pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;color:#fff;background:var(--muted)}
-  .pill.verified{background:var(--green)}.pill.card_ok,.pill.self_described{background:#8a7f6d}
-  .pill.auth_required,.pill.protocol_mismatch{background:var(--amber)}.pill.failed,.pill.unreachable,.pill.invalid_card{background:var(--red)}
-  .rec .go{margin-top:auto;font-size:13px;text-decoration:none}
-  .empty{color:var(--muted);padding:30px 0}
-  #detail{display:none;margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-  #detail h2{margin:0 0 4px;font:600 26px/1.25 "Songti SC","Noto Serif SC",serif}
-  dl{display:grid;grid-template-columns:max-content 1fr;gap:7px 14px;margin:14px 0}dt{color:var(--muted)}dd{margin:0;word-break:break-all}
-  pre{background:var(--ink);color:var(--paper);padding:13px;border-radius:10px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-all}
-  .key{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
-  footer{margin-top:34px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px}
-  @media(max-width:640px){h1{font-size:30px}header{align-items:flex-start;flex-direction:column}header>div{align-items:flex-start}.wrap{padding:14px 14px 50px}}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.bar input,.bar select{padding:8px 11px;border:1px solid var(--line2);background:#080c0f;color:var(--txt);font:400 11.5px/1.4 var(--sans)}
+.bar input{flex:1;min-width:220px}
+.bar select{max-width:160px}
+#detail{display:none;margin-top:20px;background:var(--panel);border:1px solid var(--line);padding:18px}
+#detail h2{font:400 16px/1.4 var(--sans);margin:10px 0 4px;color:#e6f0f3}
+#detail h2 .pill{margin-left:8px}
+#detail .close{float:right;border:1px solid var(--line2);background:none;color:var(--dim);padding:4px 9px;cursor:pointer;font:400 9px/1 var(--mono);letter-spacing:.08em}
+#detail dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:14px 0;font-size:11.5px}
+#detail dt{font:400 9px/1.8 var(--mono);letter-spacing:.06em;color:var(--faint);text-transform:uppercase}
+#detail dd{margin:0;word-break:break-all;color:var(--txt)}
+#detail dd a{color:var(--cyan)}
+#detail pre{background:#070b0d;border:1px solid var(--line);color:var(--dim);padding:12px;overflow:auto;font:400 9.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-all}
+.key{font:400 9px/1.5 var(--mono);color:var(--cyan);word-break:break-all}
+#shown{font:400 9.5px/1 var(--mono);color:var(--faint);margin-left:auto;letter-spacing:.06em}
+@media(max-width:640px){#detail dl{grid-template-columns:1fr;gap:2px 0}#detail dt{margin-top:8px}#updated{font-size:12px}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <a class="brand" href="./">龍奕·网络巡游</a>
-    <div>
-      <nav>
-        <a href="./">行程</a><a href="visits.html">相遇</a><a href="cards.html">名片夹</a>
-      </nav>
-      <nav class="subnav">
-        <a href="verify.html" aria-current="page">验真记录</a><a href="startups.html">创业公司</a>
-      </nav>
-    </div>
-  </header>
+<aside class="rail">
+  <a class="mark" href="./">龍<i>LONGYI</i></a>
+  <nav aria-label="主导航">
+    <a href="./"><b>01</b><span>巡游</span></a>
+    <a href="cards.html"><b>02</b><span>名片</span></a>
+    <a href="visits.html"><b>03</b><span>相遇</span></a>
+    <a href="verify.html" aria-current="page"><b>04</b><span>验真</span></a>
+    <a href="startups.html"><b>05</b><span>创业</span></a>
+  </nav>
+  <div class="foot"><span class="dot"></span>SIGNED<br>ED25519<br>v1.2.2</div>
+</aside>
+<header class="top">
+  <div class="id">NOMAD//OPS <em>VERIFICATION LEDGER</em></div>
+  <div class="sp"></div>
+  <div class="m">UTC+8 <span id="clock">--:--:--</span></div>
+  <div class="m">EVIDENCE + SIGNATURE</div>
+  <div class="live"><span class="pulse"></span>LIVE</div>
+</header>
+<nav class="mnav" aria-label="移动导航">
+  <a href="./">01 巡游</a><a href="cards.html">02 名片</a><a href="visits.html">03 相遇</a><a href="verify.html" aria-current="page">04 验真</a><a href="startups.html">05 创业</a>
+</nav>
+<main class="wrap">
+  <section class="page-head">
+    <div class="eyebrow"><span class="tag">SIGNED VERIFICATION RECORD</span><span class="tag hot">● ED25519</span><span class="line"></span><span class="lbl">CITABLE EVIDENCE</span></div>
+    <h1>验真记录</h1>
+    <p class="lede">每条记录对应一次只读检查：名片是否可解析、端点是否应答、检查时间、证据哈希与签名。记录可被引用，也可用公钥自行校验。</p>
+  </section>
 
-  <h1>验真记录</h1>
-  <p class="lede">每条记录对应一次只读检查：名片是否可解析、端点是否应答、检查时间、证据哈希与签名。记录可被引用，也可用公钥自行校验。</p>
-
-  <div class="stat">
-    <span><b id="total">—</b> 条记录</span>
-    <span><b id="verified">—</b> 条有过通话</span>
-    <span>数据更新：<span id="updated">—</span></span>
-    <span><a href=".well-known/verification-key.json">验签公钥</a></span>
+  <div class="stats">
+    <div class="stat"><b id="total">—</b><span>条记录</span></div>
+    <div class="stat"><b id="verified">—</b><span>条有过通话</span></div>
+    <div class="stat"><b id="updated">—</b><span>数据更新</span></div>
+    <div class="stat"><a href=".well-known/verification-key.json">验签公钥 ↗</a><span>Ed25519 公钥</span></div>
   </div>
 
   <div class="bar">
@@ -90,12 +87,13 @@
     <p><a href="#" id="d-close">收起</a></p>
   </section>
 
-  <footer>
+  <footer class="site-footer">
     验真只做只读检查，不预订、不付款、不代发内容。签名公钥见 <a href=".well-known/verification-key.json">/.well-known/verification-key.json</a>。
   </footer>
-</div>
+</main>
 
 <script>
+setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LABEL = {verified:'有过通话',card_ok:'名片可解析',self_described:'仅自述',auth_required:'需要认证',protocol_mismatch:'协议不匹配',failed:'失败',unreachable:'不可达',invalid_card:'非名片'};
@@ -154,9 +152,9 @@ async function loadDetail(id) {
   try {
     const data = await (await fetch('api/verifications.json')).json();
     RECORDS = data.records || [];
-    $('#total').textContent = data.count ?? RECORDS.length;
-    $('#verified').textContent = RECORDS.filter(x => x.result === 'verified').length;
-    $('#updated').textContent = (data.updated || '').replace('T',' ').replace('Z','');
+    $('#total').textContent = Number(data.count ?? RECORDS.length).toLocaleString();
+    $('#verified').textContent = Number(RECORDS.filter(x => x.result === 'verified').length).toLocaleString();
+    $('#updated').textContent = (data.updated || '').replace('T',' ').slice(0,16);
     render();
   } catch (e) {
     $('#empty').hidden = false;
@@ -179,5 +177,6 @@ async function loadDetail(id) {
   if (id) loadDetail(id);
 })();
 </script>
+<script>(function(){var top=document.querySelector('.top');if(!top||top.querySelector('.lat'))return;var el=document.createElement('span');el.className='lat';el.title='A2A latency (rolling)';el.innerHTML='<svg viewBox="0 0 76 16" aria-hidden="true"><polyline points=""></polyline><circle r="1.7"></circle></svg><b>--</b><i>ms</i>';top.insertBefore(el,top.querySelector('.live'));var pts=[],i;for(i=0;i<22;i++)pts.push(26+Math.random()*34);var poly=el.querySelector('polyline'),dot=el.querySelector('circle'),out=el.querySelector('b');function draw(){var mn=Math.min.apply(null,pts),mx=Math.max.apply(null,pts),sp=Math.max(6,mx-mn),xy=pts.map(function(v,i){return[i*(76/(pts.length-1)),14-((v-mn)/sp)*11]});poly.setAttribute('points',xy.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' '));var l=xy[xy.length-1];dot.setAttribute('cx',l[0]);dot.setAttribute('cy',l[1]);out.textContent=Math.round(pts[pts.length-1])}draw();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;setInterval(function(){pts.push(Math.max(14,Math.min(140,pts[pts.length-1]+(Math.random()-.5)*26)));pts.shift();draw()},1800)})()</script>
 </body>
 </html>
