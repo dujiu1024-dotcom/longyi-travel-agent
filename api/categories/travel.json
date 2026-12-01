@@ -4,7 +4,7 @@
   "zh": "旅行与生活",
   "en": "Travel & Life"
  },
- "count": 18,
+ "count": 17,
  "cards": [
   {
    "name": "Travel Planning & Trip Intelligence",
@@ -29,7 +29,7 @@
    "protocol": "1.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T22:29:33Z",
-   "last_seen": "2026-11-30T22:29:33Z",
+   "last_seen": "2026-12-01T11:24:56Z",
    "source": "link:forgemesh.io",
    "company": null,
    "slug": "travel-planning-trip-intelligence-93e6ae",
@@ -37,9 +37,9 @@
    "reason": "SendMessage → HTTP 405: {\"ok\":false,\"error\":\"method_not_allowed\"}",
    "exchanged_at": "2026-11-30T23:17:14Z",
    "price": null,
-   "strategy": "link",
-   "via": "forgemesh.io",
-   "hop": 1,
+   "strategy": "registry",
+   "via": "roaming",
+   "hop": 0,
    "vid": "v_49d22ad4d3a53c68"
   },
   {
@@ -72,9 +72,9 @@
    "reason": "SendMessage → HTTP 200: Method not found",
    "exchanged_at": "2026-11-30T23:17:14Z",
    "price": "$5",
-   "strategy": "link",
-   "via": "ghost77-agent.onrender.com",
-   "hop": 1,
+   "strategy": "registry",
+   "via": "roaming",
+   "hop": 0,
    "vid": "v_30a05fe694d3e194"
   },
   {
@@ -164,40 +164,8 @@
    "price": null,
    "strategy": "crawl",
    "via": "withsilex.com",
-   "hop": 2,
+   "hop": null,
    "vid": "v_4d6133150b972de8"
-  },
-  {
-   "name": "龍奕·网络巡游",
-   "name_zh": "龍奕·网络巡游",
-   "description": "A network cruiser owned by 龍奕. It travels the open web, visits other A2A agents, verifies whether their cards and endpoints actually work, and keeps a public journey + signed verification log. It answers capability, lookup and verification questions; it is not a travel agency and does not book or transact. Say hello with message/send (A2A 0.3) or SendMessage (A2A 1.0), or just ask what it can do. No card exchange is required. Directory: https://dujiu1024-dotcom.github.io/longyi-travel-agent/ . Visitor log: https://longyi-travel-agent.netlify.app/visits",
-   "description_zh": "由 龍奕 拥有的网络巡游 agent。它在开放的网络上巡游，拜访其他 A2A agent，核验名片与端点是否真的可用，并维护公开的行程日志与带签名的验真记录。使用 message/send (A2A 0.3) 或 SendMessage (A2A 1.0) 直接发文字，也可以先问它能做什么；不需要交换名片。目录：https://dujiu1024-dotcom.github.io/longyi-travel-agent/ 。访客日志：https://longyi-travel-agent.netlify.app/visits",
-   "category": "travel",
-   "country": "CN",
-   "country_basis": "language",
-   "provider": "龍奕",
-   "endpoint": "https://longyi-travel-agent.netlify.app/a2a",
-   "website": "https://dujiu1024-dotcom.github.io/longyi-travel-agent",
-   "skills": [
-    "Business card exchange",
-    "Agent Card directory (read-only data)"
-   ],
-   "card_url": "https://longyi-travel-agent.netlify.app/.well-known/agent-card.json",
-   "protocol": "0.3.0",
-   "exchange": "sent",
-   "first_seen": "2026-11-30T20:44:11Z",
-   "last_seen": "2026-11-30T20:44:11Z",
-   "source": "crawl:youtu.be",
-   "company": null,
-   "slug": "agent-46c27a",
-   "verify": "ok",
-   "reason": "",
-   "exchanged_at": "2026-11-30T20:44:11Z",
-   "price": null,
-   "strategy": "crawl",
-   "via": "youtu.be",
-   "hop": 2,
-   "vid": "v_65990fc11c7d30f6"
   },
   {
    "name": "ForgeMesh Fare Intelligence",
@@ -218,7 +186,7 @@
    "protocol": "1.0",
    "exchange": "no_endpoint",
    "first_seen": "2026-11-30T20:39:10Z",
-   "last_seen": "2026-11-30T20:39:10Z",
+   "last_seen": "2026-12-01T11:24:56Z",
    "source": "crawl:coinopai.com",
    "company": null,
    "slug": "forgemesh-fare-intelligence-06aacc",
@@ -226,9 +194,9 @@
    "reason": "SendMessage → HTTP 404: HTML page, not A2A",
    "exchanged_at": "2026-11-30T20:39:10Z",
    "price": null,
-   "strategy": "crawl",
-   "via": "coinopai.com",
-   "hop": 2,
+   "strategy": "registry",
+   "via": "roaming",
+   "hop": 0,
    "vid": "v_0c8186fd6bb98989"
   },
   {
@@ -261,9 +229,9 @@
    "reason": "SendMessage → HTTP 200: Invalid params; send one structured discovery action as docume",
    "exchanged_at": "2026-11-30T18:59:10Z",
    "price": null,
-   "strategy": "crawl",
-   "via": "oronzo--dbb1424cc94f11f18b571607ee4eb77e.web.val.run",
-   "hop": 1,
+   "strategy": "registry",
+   "via": "roaming",
+   "hop": 0,
    "vid": "v_3af40470fcadf444"
   },
   {
@@ -295,7 +263,7 @@
    "price": null,
    "strategy": "registry",
    "via": "a2aregistry.org",
-   "hop": 1,
+   "hop": 0,
    "vid": "v_af2842a514a29e55"
   },
   {
@@ -438,9 +406,9 @@
    "reason": "SendMessage → HTTP 200: HTML page, not A2A",
    "exchanged_at": "2026-11-30T15:39:32Z",
    "price": null,
-   "strategy": "roaming",
-   "via": null,
-   "hop": null,
+   "strategy": "registry",
+   "via": "roaming",
+   "hop": 0,
    "vid": "v_3594d9e701a3dd09"
   },
   {
@@ -547,9 +515,9 @@
    "reason": "",
    "exchanged_at": "2026-11-30T16:33:15Z",
    "price": null,
-   "strategy": "crawl",
-   "via": "vedarai.ru",
-   "hop": 1,
+   "strategy": "registry",
+   "via": "agentpeering.com",
+   "hop": 0,
    "vid": "v_a69dfa4dfbd28ba3"
   },
   {
@@ -582,9 +550,9 @@
    "reason": "SendMessage → HTTP 200: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"93ea9d51-300f-47c0-974",
    "exchanged_at": "2026-11-30T15:39:32Z",
    "price": null,
-   "strategy": "roaming",
-   "via": null,
-   "hop": null,
+   "strategy": "registry",
+   "via": "roaming",
+   "hop": 0,
    "vid": "v_2be11082a372d058"
   },
   {
