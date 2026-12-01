@@ -533,10 +533,11 @@ class Handler(BaseHTTPRequestHandler):
         try:
             cards = con.execute("SELECT COUNT(*) FROM cards").fetchone()[0]
             recs = con.execute("SELECT COUNT(*) FROM verifications").fetchone()[0]
+            verified = con.execute("SELECT COUNT(*) FROM verifications WHERE result='verified'").fetchone()[0]
             heartbeat = monitor.heartbeat(con)
         finally:
             con.close()
-        self._json(200, {"ok": True, "cards": cards, "verifications": recs,
+        self._json(200, {"ok": True, "cards": cards, "verifications": recs, "verified": verified,
                          "signing": verification.public_key_doc()["alg"],
                          "worker": heartbeat,
                          "public_base": config.public_base()}, self._cors(), head)

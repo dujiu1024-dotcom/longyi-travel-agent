@@ -47,6 +47,8 @@ def metrics(con):
         by_result[result] = by_result.get(result, 0) + 1
     verified = by_result.get("verified", 0)
     verified_urls = {u for u, r, _ in rows if r == "verified"}
+    record_urls = {u for u, _, _ in rows}
+    recorded = sum(1 for c in cards if c.get("card_url") in record_urls)
     fresh = sum(1 for _, r, t in rows if r == "verified" and _parse_ts(t) >= now - FRESH_DAYS * 86400)
 
     cutoff = _cutoff(HELLO_WINDOW_DAYS)
@@ -107,9 +109,13 @@ def metrics(con):
         "score": score,
         "checks": checks,
         "coverage": {
-            "cards": total, "with_record": len(rows), "verified": verified,
+            "cards": total,
+            "recorded": recorded,
+            "recorded_ratio": round(recorded / total, 4) if total else 0.0,
+            "verified": verified,
             "ratio": round(coverage, 4),
-            "definition": "verifications with result=verified / remote cards",
+            "definition": "ratio = verified / remote cards (the trust signal); "
+                          "recorded_ratio = cards with any signed record / cards (completeness)",
         },
         "freshness": {
             "verified_in_window": fresh, "window_days": FRESH_DAYS,
