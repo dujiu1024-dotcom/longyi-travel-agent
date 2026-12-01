@@ -8,7 +8,7 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import datetime, hashlib, json, mimetypes, os, posixpath, re, sqlite3, sys, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, config, db, geoip, intents, verification
+import a2a_core, citations, config, db, geoip, intents, verification
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -434,6 +434,8 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/verify":
             qs = urllib.parse.parse_qs(parsed.query)
             return self._verify(qs.get("url", [""])[0])
+        if parsed.path == "/api/cite":
+            return self._cite()
         return self._json(405, {"error": "method not allowed"}, self._cors())
 
     def _handle(self, head=False):
@@ -448,6 +450,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._health(head)
         if path == "/api/verifications.json":
             return self._verifications(head)
+        if path == "/badge.svg":
+            return self._badge(parsed.query, head)
+        if path == "/api/citations.json":
+            return self._citations(head)
         if path == "/api/starmap":
             return self._json(200, _starmap_doc(), {"Cache-Control": "no-store"}, head)
         if path == "/api/encounters":
@@ -516,6 +522,46 @@ class Handler(BaseHTTPRequestHandler):
         out = {"updated": verification.now_iso(), "count": len(records),
                "records": [verification.summary(r) for r in records]}
         self._json(200, out, self._cors(), head)
+
+    def _badge(self, query, head):
+        qs = urllib.parse.parse_qs(query)
+        rid = qs.get("id", [""])[0]
+        con = db.connect()
+        try:
+            if rid:
+                svg = citations.badge_for_record(verification.get(con, rid))
+                cache = "public, max-age=300"
+            else:
+                svg = citations.badge_for_count(citations.count(con))
+                cache = "public, max-age=600"
+        finally:
+            con.close()
+        self._send(200, svg.encode("utf-8"), "image/svg+xml; charset=utf-8",
+                   {"Cache-Control": cache, **self._cors()}, head)
+
+    def _citations(self, head):
+        con = db.connect()
+        try:
+            doc = citations.index(con)
+        finally:
+            con.close()
+        self._json(200, doc, {"Cache-Control": "no-store"}, head)
+
+    def _cite(self):
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+            if length > 4096:
+                return self._json(413, {"error": "request too large"}, self._cors())
+            payload = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+            url = payload.get("url") if isinstance(payload, dict) else None
+        except Exception as e:
+            return self._json(400, {"error": "invalid json: " + str(e)[:120]}, self._cors())
+        con = db.connect()
+        try:
+            status, body = citations.claim(con, url)
+        finally:
+            con.close()
+        self._json(status, body, self._cors())
 
     def _cards_page(self, query, head):
         """Compact paged view for the directory UI (the full JSON stays at /api/cards.json)."""
@@ -620,6 +666,7 @@ class Handler(BaseHTTPRequestHandler):
             con.close()
         if not rec:
             return self._json(404, {"error": "not found"}, self._cors(), head)
+        rec["citation"] = citations.embed_for_record(rec)
         self._json(200, rec, self._cors(), head)
 
     def _verification_page(self, rid, head):

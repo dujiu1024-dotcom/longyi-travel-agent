@@ -21,6 +21,7 @@ os.environ.setdefault("VERIFICATION_KEY_PATH", os.path.join(tempfile.mkdtemp(), 
 os.environ.setdefault("PUBLIC_BASE_URL", "https://agent.test")
 
 import a2a_core  # noqa: E402
+import citations  # noqa: E402
 import intents  # noqa: E402
 import verification  # noqa: E402
 
@@ -104,6 +105,37 @@ def _memory_db():
         " confidence REAL, reply TEXT, sources TEXT, PRIMARY KEY(t, visitor, text))"
     )
     return con
+
+
+class CitationTests(unittest.TestCase):
+    def test_scan_counts_remote_mention_and_skips_self(self):
+        con = _memory_db()
+        con.execute("INSERT INTO cards(doc) VALUES (?)", (json.dumps({
+            "card_url": "https://peer.test/card.json", "name": "Peer",
+            "description": "we trust https://longyiagent.online/v/v_abc", "exchange": "sent",
+            "first_seen": "2026-01-01T00:00:00Z"}),))
+        con.execute("INSERT INTO cards(doc) VALUES (?)", (json.dumps({
+            "card_url": "https://longyiagent.online/agent-card.json", "name": "Me"}),))
+        con.commit()
+        found = citations.scan(con)
+        self.assertEqual([x["url"] for x in found], ["https://peer.test/card.json"])
+        doc = citations.index(con)
+        self.assertEqual(doc["count"], 1)
+        self.assertIn("cited by 1 agents", doc["badge"]["html"])
+        con.close()
+
+    def test_badge_escapes_and_record_result(self):
+        svg = citations.badge_for_record({"subject": {"name": "<x>"}, "check": {"result": "verified"}})
+        self.assertIn("&lt;x&gt;", svg)
+        self.assertIn("verified", svg)
+        self.assertNotIn("<x>", svg)
+
+    def test_claim_rejects_private_url(self):
+        con = _memory_db()
+        status, body = citations.claim(con, "http://127.0.0.1:8000/x")
+        self.assertEqual(status, 400)
+        self.assertFalse(body["ok"])
+        con.close()
 
 
 class A2AReplyTests(unittest.TestCase):
