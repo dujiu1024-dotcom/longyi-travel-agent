@@ -133,7 +133,7 @@ h2 small a{color:var(--dim);font:400 10px/1 var(--mono);letter-spacing:.08em}
 .chip.on,.cats .on{border-color:var(--ok);color:var(--ok);background:rgba(142,240,176,.06)}
 
 /* cards */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
 .c{background:var(--panel);border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;min-width:0}
 .c:hover{border-color:var(--line2);background:#0a1014;color:inherit}
 .c h3{margin:0;font:400 12px/1.5 var(--sans);display:flex;gap:8px;align-items:center;justify-content:space-between;color:var(--txt)}
@@ -218,6 +218,31 @@ details.ops td{padding:2px 12px 2px 0}
 .site-footer a:hover{color:var(--ok)}
 .sk{background:#0e171b;height:10px;margin:5px 0;animation:sk 1.2s ease-in-out infinite}
 @keyframes sk{50%{opacity:.45}}
+
+/* ---- compact browsing: page bars, pagination, tabs ---- */
+.pgbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px;font:400 9.5px/1.5 var(--mono);color:var(--faint);letter-spacing:.04em}
+.pgbar b{color:var(--dim);font-weight:400}
+.pager{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:18px 0 0}
+.pager button{min-width:34px;border:1px solid var(--line2);background:none;color:var(--dim);padding:6px 9px;cursor:pointer;font:400 10px/1 var(--mono)}
+.pager button:hover{color:var(--ok);border-color:rgba(142,240,176,.4)}
+.pager button.on{background:rgba(142,240,176,.08);border-color:var(--ok);color:var(--ok)}
+.pager button:disabled{opacity:.3;cursor:default}
+.pager .pinfo{color:var(--faint);font:400 9.5px/1.5 var(--mono);margin:0 6px;white-space:nowrap}
+.pager select,.pager input{background:#080c0f;border:1px solid var(--line2);color:var(--dim);font:400 9.5px/1.2 var(--mono);padding:4px 6px;height:26px}
+.pager input{width:52px;text-align:center}
+.pager .jpgo{cursor:pointer}
+.cats.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding-bottom:1px}
+.cats.tabs::-webkit-scrollbar{display:none}
+.cats.tabs button{display:inline-flex;gap:6px;align-items:center;padding:7px 10px}
+.cats.tabs button b{font:400 9px/1 var(--mono);color:var(--faint);font-weight:400}
+.cats.tabs button.on b{color:var(--ok)}
+@media(max-width:720px){
+  .pager{gap:4px;margin-top:14px}
+  .pager button{min-width:30px;padding:6px 7px}
+  .pager .pinfo{width:100%;text-align:center;order:-1;margin:0 0 2px}
+  .pgbar{position:sticky;top:88px;z-index:8;background:rgba(6,8,10,.94);padding:6px 0;border-bottom:1px solid var(--line);backdrop-filter:blur(4px)}
+}
+
 
 /* tables (startups) */
 .table-wrap{overflow-x:auto;border:1px solid var(--line);background:var(--panel);-webkit-overflow-scrolling:touch}

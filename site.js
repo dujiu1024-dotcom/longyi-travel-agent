@@ -1,5 +1,5 @@
 // Shared bits for the roamer's pages: language toggle, live-feed narrative, badges.
-const LIVEAPI = "https://longyi-travel-agent.netlify.app/api/live", LIVEHOST = "https://longyi-travel-agent.netlify.app";
+const LIVEAPI = "/api/live", LIVEHOST = "";
 let lang = (() => { try { return localStorage.lang || "zh" } catch (_) { return "zh" } })();
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

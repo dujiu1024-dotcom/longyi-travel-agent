@@ -55,8 +55,11 @@
   <p class="lede" id="s"></p>
 </section>
 <div class="stats"><div class="stat"><b id="n0">–</b><span id="l0"></span></div><div class="stat"><b id="n1">–</b><span id="l1"></span></div><div class="stat"><b id="n2">–</b><span id="l2"></span></div><div class="stat"><b id="n3">–</b><span id="l3"></span></div></div>
-<div class="f"><input id="q" type="search"><select id="fc"></select><select id="fs"></select><button id="fa"></button></div>
+<div class="f"><input id="q" type="search"><select id="fc"></select><button id="fa"></button></div>
+<div class="cats tabs" id="tabs" aria-label="按轮次筛选"></div>
+<div class="pgbar" id="pgtop"></div>
 <div id="list"></div>
+<div class="pager" id="pg"></div>
 <footer class="site-footer" id="ft"></footer>
 </main>
 <script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script>
@@ -71,7 +74,7 @@ const T={zh:{h:"创业公司",s:"先看资本信号，再看它怎么做生意�
  st:{angel:"Angel/Seed",A:"Series A",B:"Series B",C:"Series C",D:"Series D"},stageL:"Stage",lead:"Lead",amount:"Amount",tech:"Tech",time:"Announced",dir:"Direction",agentL:"Agent",money:"How it earns",grow:"Acquisition",stuck:"Stuck at",unknown:"Unknown",noagent:"No agent yet",hasagent:"Has agent",
  ft:"Funding fields come from public news; business/partnership/acquisition are model summaries and may be inferred. Missing fields are marked unknown."}};
 const STAGES=["angel","A","B","C","D"];
-let lang=localStorage.getItem("lang")||"zh",D={startups:[]},fc="",fs="",fa=false,q="";
+let lang=localStorage.getItem("lang")||"zh",D={startups:[]},fc="",stage="",fa=false,q="",PAGE=1,PER=4,LASTT=1;
 const e=x=>String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=id=>document.getElementById(id);
 const cname=cc=>{if(!cc||cc==="??")return lang==="zh"?"未知":"Unknown";try{return new Intl.DisplayNames([lang==="zh"?"zh-CN":"en"],{type:"region"}).of(cc)}catch(_){return cc}};
@@ -91,12 +94,15 @@ function render(){const t=T[lang];document.documentElement.lang=lang;
  $("n3").textContent=S.filter(x=>x.announced&&(Date.now()-Date.parse(x.announced))<30*864e5).length;
  const ccs=[...new Set(S.map(x=>x.country||"??"))].sort((a,b)=>S.filter(x=>(x.country||"??")===b).length-S.filter(x=>(x.country||"??")===a).length);
  $("fc").innerHTML=`<option value="">${t.allc}</option>`+ccs.map(c=>`<option value="${e(c)}"${fc===c?" selected":""}>${flag(c)} ${e(cname(c))} (${S.filter(x=>(x.country||"??")===c).length})</option>`).join("");
- $("fs").innerHTML=`<option value="">${t.alls}</option>`+STAGES.map(s=>`<option value="${s}"${fs===s?" selected":""}>${t.st[s]} (${S.filter(x=>x.stage===s).length})</option>`).join("");
+ const sc={};S.forEach(x=>sc[x.stage]=(sc[x.stage]||0)+1);
+ $("tabs").innerHTML=[["",t.alls,S.length],...STAGES.filter(s=>sc[s]).map(s=>[s,t.st[s],sc[s]])].map(([k,l,n])=>`<button data-s="${k}" class="${stage===k?"on":""}">${l}<b>${n}</b></button>`).join("");
  $("fa").textContent=t.agent;$("fa").className=fa?"on":"";$("q").placeholder=t.q;
  const ql=q.toLowerCase();
- const R=S.filter(x=>(!fc||(x.country||"??")===fc)&&(!fs||x.stage===fs)&&(!fa||!hasAgent(x))&&(!ql||[x.name,x.domain,x.headline,x.business_zh,x.business_en,x.partnership_zh,x.partnership_en,x.acquisition_zh,x.acquisition_en].join(" ").toLowerCase().includes(ql)))
+ const R=S.filter(x=>(!fc||(x.country||"??")===fc)&&(!stage||x.stage===stage)&&(!fa||!hasAgent(x))&&(!ql||[x.name,x.domain,x.headline,x.business_zh,x.business_en,x.partnership_zh,x.partnership_en,x.acquisition_zh,x.acquisition_en].join(" ").toLowerCase().includes(ql)))
   .sort((a,b)=>(hasAgent(a)?1:0)-(hasAgent(b)?1:0)||(Date.parse(b.announced||0)-Date.parse(a.announced||0)));
- $("list").innerHTML=R.length?R.map(x=>{const a=x.agent;
+ const tp=Math.max(1,Math.ceil(R.length/PER));if(PAGE>tp)PAGE=tp;LASTT=tp;
+ const view=R.slice((PAGE-1)*PER,PAGE*PER);
+ $("list").innerHTML=view.length?view.map(x=>{const a=x.agent;
   return `<article class="cap">
    <div class="caph"><div><h2>${x.website?`<a href="${e(x.website)}" target="_blank" rel="noopener">${e(x.name)}</a>`:e(x.name)}</h2><div class="sub">${flag(x.country)} ${e(cname(x.country))}${x.domain?` · ${e(x.domain)}`:""}${x.headline?` · <a href="${e(x.news_url||"#")}" target="_blank" rel="noopener">${e(x.headline.slice(0,72))}${x.headline.length>72?"…":""}</a>`:""}</div></div><div class="sp"></div>
     <div class="badges"><span class="tagm st">${e(t.st[x.stage]||x.stage||t.unknown)}</span><span class="tagm ${x.amount?"":"no"}">${x.amount?e(x.amount):t.unknown}</span><span class="tagm ${hasAgent(x)?"ok":"no"}">${hasAgent(x)?t.hasagent:t.noagent}</span></div></div>
@@ -104,9 +110,24 @@ function render(){const t=T[lang];document.documentElement.lang=lang;
    <div class="play"><div><h3>${t.money}</h3><p>${V(L(x,"business"),t)}</p></div><div><h3>${t.grow}</h3><p>${V(L(x,"acquisition"),t)}</p></div><div><h3>${t.stuck}</h3><p class="unk">${t.unknown}</p></div></div>
    <div class="capf"><span class="fit">${e(fit(x))}</span><span class="sp"></span>${x.website?`<a href="${e(x.website)}" target="_blank" rel="noopener">website ↗</a>`:""}${x.news_url?`<a href="${e(x.news_url)}" target="_blank" rel="noopener">news ↗</a>`:""}</div>
   </article>`}).join(""):`<div class="empty"><b>${t.none}</b><span>${lang==="zh"?"换个筛选，或稍后再来。":"Try another filter, or come back later."}</span></div>`;
- $("ft").innerHTML=e(t.ft)+` <a href="api/startups.json">api/startups.json</a>`+(D.updated?` · ${e(D.updated)}`:"")}
-document.addEventListener("click",ev=>{const id=ev.target.id;if(id==="lzh"||id==="len"){lang=id==="lzh"?"zh":"en";localStorage.setItem("lang",lang);render()}if(id==="fa"){fa=!fa;render()}});
-$("fc").onchange=ev=>{fc=ev.target.value;render()};$("fs").onchange=ev=>{fs=ev.target.value;render()};$("q").oninput=ev=>{q=ev.target.value;render()};
+ $("ft").innerHTML=e(t.ft)+` <a href="api/startups.json">api/startups.json</a>`+(D.updated?` · ${e(D.updated)}`:"");
+ paintPager(R.length,tp)}
+function paintPager(n,tp){
+ $("pgtop").innerHTML=`<span>${lang==="zh"?"共":"total"} <b>${n}</b> ${lang==="zh"?"家":"startups"}</span><span>${lang==="zh"?`第 ${PAGE}/${tp} 页`:`page ${PAGE}/${tp}`}</span>`;
+ const info=lang==="zh"?`第 ${PAGE}/${tp} 页 · 共 ${n} 家`:`page ${PAGE}/${tp} · ${n}`;
+ if(tp<2){$("pg").innerHTML=`<span class="pinfo">${info}</span>`;return}
+ let btn=[];const s=Math.max(1,PAGE-2),e=Math.min(tp,s+4);for(let i=s;i<=e;i++)btn.push(`<button class="${i===PAGE?"on":""}" data-p="${i}">${i}</button>`);
+ const per=[4,8,12].map(v=>`<option value="${v}"${PER===v?" selected":""}>${v}${lang==="zh"?"/页":"/page"}</option>`).join("");
+ $("pg").innerHTML=`<button data-p="${PAGE-1}" ${PAGE<=1?"disabled":""} aria-label="previous">‹</button>${s>1?`<button data-p="1">1</button>…`:""}${btn.join("")}${e<tp?`…<button data-p="${tp}">${tp}</button>`:""}<button data-p="${PAGE+1}" ${PAGE>=tp?"disabled":""} aria-label="next">›</button><span class="pinfo">${info}</span><select class="per" aria-label="page size">${per}</select><input class="jp" type="number" min="1" max="${tp}" placeholder="${lang==="zh"?"页码":"page"}" aria-label="jump to page"><button data-jump>${lang==="zh"?"跳":"Go"}</button>`;
+}
+function gotoPage(p){if(p>=1&&p<=LASTT){PAGE=p;render();scrollTo({top:$("tabs").offsetTop-120,behavior:"smooth"})}}
+document.addEventListener("click",ev=>{const id=ev.target.id;if(id==="lzh"||id==="len"){lang=id==="lzh"?"zh":"en";localStorage.setItem("lang",lang);render()}if(id==="fa"){fa=!fa;PAGE=1;render()}
+ const st=ev.target.closest("[data-s]");if(st){stage=st.dataset.s;PAGE=1;render()}
+ const b=ev.target.closest("[data-p]");if(b&&!b.disabled){gotoPage(+b.dataset.p);return}
+ if(ev.target.closest("[data-jump]")){const v=+document.querySelector("#pg .jp").value;if(v)gotoPage(v)}});
+document.addEventListener("change",ev=>{if(ev.target.classList.contains("per")){PER=+ev.target.value;PAGE=1;render()}});
+document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.classList.contains("jp")){const v=+ev.target.value;if(v)gotoPage(v)}});
+$("fc").onchange=ev=>{fc=ev.target.value;PAGE=1;render()};$("q").oninput=ev=>{q=ev.target.value;PAGE=1;render()};
 render();fetch("api/startups.json?"+Date.now()).then(r=>r.ok?r.json():{startups:[]}).then(d=>{D=d;render()}).catch(()=>render());
 </script>
 </body></html>

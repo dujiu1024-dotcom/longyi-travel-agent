@@ -22,6 +22,10 @@
 #detail pre{background:#070b0d;border:1px solid var(--line);color:var(--dim);padding:12px;overflow:auto;font:400 9.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-all}
 .key{font:400 9px/1.5 var(--mono);color:var(--cyan);word-break:break-all}
 #shown{font:400 9.5px/1 var(--mono);color:var(--faint);margin-left:auto;letter-spacing:.06em}
+.rec{padding:10px 12px;gap:6px;min-height:0}
+.rec p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rec h3{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tabs button b{font-variant-numeric:tabular-nums}
 .citehelp{margin:0 0 16px;border:1px solid var(--line);background:var(--panel);padding:0}
 .citehelp summary{cursor:pointer;padding:9px 12px;font:400 9.5px/1 var(--mono);letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
 .citehelp .citebody{padding:10px 12px 12px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.8;color:var(--dim)}
@@ -73,17 +77,15 @@
 
   <div class="bar">
     <input id="q" type="search" placeholder="搜名称 / 域名 / 结果…" aria-label="搜索验真记录">
-    <select id="result" aria-label="按结果筛选">
-      <option value="">全部结果</option>
-      <option value="verified">有过通话</option>
-      <option value="card_ok">仅名片可解析</option>
-      <option value="auth_required">需要认证</option>
-      <option value="protocol_mismatch">协议不匹配</option>
-      <option value="failed">失败</option>
-      <option value="unreachable">不可达</option>
-    </select>
+    <select id="per" aria-label="每页条数"><option value="18">18 条/页</option><option value="36">36 条/页</option><option value="60">60 条/页</option></select>
     <span class="meta" id="shown"></span>
   </div>
+  <div class="cats tabs" id="tabs" aria-label="按结果筛选"></div>
+  <div class="pgbar" id="pgtop"></div>
+
+  <div id="list" class="grid recs"></div>
+  <div class="pager" id="pg"></div>
+  <div id="empty" class="empty" hidden>没有匹配的记录。</div>
 
   <details class="citehelp">
     <summary>如何引用 / 如何验签</summary>
@@ -115,17 +117,33 @@ setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getEle
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LABEL = {verified:'有过通话',card_ok:'名片可解析',self_described:'仅自述',auth_required:'需要认证',protocol_mismatch:'协议不匹配',failed:'失败',unreachable:'不可达',invalid_card:'非名片'};
-let RECORDS = [];
+let RECORDS = [], RESULT = '', PER = 18, page = 1, lastTP = 1;
+
+function paintPager(n, tp) {
+  $('#pgtop').innerHTML = `<span>共 <b>${n.toLocaleString()}</b> 条${RESULT ? ` · ${esc(LABEL[RESULT] || RESULT)}` : ''}</span><span>第 ${page}/${tp} 页</span>`;
+  const info = `第 ${page}/${tp} 页 · 共 ${n.toLocaleString()} 条`;
+  if (tp < 2) { $('#pg').innerHTML = `<span class="pinfo">${info}</span>`; return; }
+  let btn = []; const s = Math.max(1, page - 2), e = Math.min(tp, s + 4);
+  for (let i = s; i <= e; i++) btn.push(`<button class="${i === page ? 'on' : ''}" data-p="${i}">${i}</button>`);
+  $('#pg').innerHTML = `<button data-p="${page - 1}" ${page <= 1 ? 'disabled' : ''} aria-label="previous">‹</button>${s > 1 ? `<button data-p="1">1</button>…` : ''}${btn.join('')}${e < tp ? `…<button data-p="${tp}">${tp}</button>` : ''}<button data-p="${page + 1}" ${page >= tp ? 'disabled' : ''} aria-label="next">›</button><span class="pinfo">${info}</span><input class="jp" type="number" min="1" max="${tp}" placeholder="页码" aria-label="jump to page"><button data-jump>跳</button>`;
+}
+
+function gotoPage(p) { if (p >= 1 && p <= lastTP) { page = p; render(); scrollTo({ top: $('#tabs').offsetTop - 130, behavior: 'smooth' }); } }
 
 function render() {
   const q = $('#q').value.trim().toLowerCase();
-  const r = $('#result').value;
   const rows = RECORDS.filter(x => {
     const hay = [x.name, x.url, x.result, (x.claim||{}).zh, (x.claim||{}).en].join(' ').toLowerCase();
-    return (!q || hay.includes(q)) && (!r || x.result === r);
+    return (!q || hay.includes(q)) && (!RESULT || x.result === RESULT);
   });
-  $('#shown').textContent = `显示 ${Math.min(rows.length, 120)} / ${rows.length}`;
-  $('#list').innerHTML = rows.slice(0, 120).map(x => {
+  const counts = {}; RECORDS.forEach(x => counts[x.result] = (counts[x.result] || 0) + 1);
+  const order = ['verified','card_ok','self_described','auth_required','protocol_mismatch','failed','unreachable','invalid_card'];
+  $('#tabs').innerHTML = [['','全部',RECORDS.length], ...order.filter(k => counts[k]).map(k => [k, LABEL[k], counts[k]])]
+    .map(([k, l, n]) => `<button data-r="${esc(k)}" class="${RESULT === k ? 'on' : ''}">${esc(l)}<b>${n.toLocaleString()}</b></button>`).join('');
+  const tp = Math.max(1, Math.ceil(rows.length / PER)); if (page > tp) page = tp; lastTP = tp;
+  const slice = rows.slice((page - 1) * PER, page * PER);
+  $('#shown').textContent = `第 ${page}/${tp} 页 · ${rows.length.toLocaleString()} 条`;
+  $('#list').innerHTML = slice.map(x => {
     const cite = `[龍奕·网络巡游 ${x.id}](${location.origin}/v/${x.id}) — ${x.name || x.url}, ${x.checked_at || ''}`;
     return `
     <article class="rec">
@@ -141,12 +159,14 @@ function render() {
       </div>
     </article>`}).join('');
   $('#empty').hidden = rows.length > 0;
+  paintPager(rows.length, tp);
 }
 
 async function loadDetail(id) {
   const box = $('#detail');
   $('#list').style.display = 'none';
   $('#empty').hidden = true;
+  $('#pgtop').style.display = 'none'; $('#pg').style.display = 'none';
   box.style.display = 'block';
   $('#d-title').textContent = '加载中…';
   try {
@@ -188,8 +208,20 @@ async function loadDetail(id) {
     $('#empty').hidden = false;
     $('#empty').textContent = '验真数据加载失败：' + e.message;
   }
-  $('#q').addEventListener('input', render);
-  $('#result').addEventListener('change', render);
+  $('#q').addEventListener('input', () => { page = 1; render(); });
+  $('#per').addEventListener('change', e => { PER = +e.target.value; page = 1; render(); });
+  $('#tabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-r]'); if (!b) return;
+    RESULT = b.dataset.r; page = 1; render();
+  });
+  $('#pg').addEventListener('click', e => {
+    const b = e.target.closest('[data-p]');
+    if (b && !b.disabled) { gotoPage(+b.dataset.p); return; }
+    if (e.target.closest('[data-jump]')) { const v = +$('#pg .jp').value; if (v) gotoPage(v); }
+  });
+  $('#pg').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.classList.contains('jp')) { const v = +e.target.value; if (v) gotoPage(v); }
+  });
   document.addEventListener('click', e => {
     const c = e.target.closest('[data-cite]');
     if (!c) return; e.preventDefault();
@@ -204,7 +236,7 @@ async function loadDetail(id) {
     $('#detail').scrollIntoView({behavior:'smooth', block:'start'});
   });
   $('#d-close').addEventListener('click', e => {
-    e.preventDefault(); $('#detail').style.display='none'; $('#list').style.display='grid'; render(); history.pushState({}, '', location.pathname);
+    e.preventDefault(); $('#detail').style.display='none'; $('#list').style.display='grid'; $('#pgtop').style.display=''; $('#pg').style.display=''; render(); history.pushState({}, '', location.pathname);
   });
   const id = new URLSearchParams(location.search).get('id');
   if (id) loadDetail(id);
