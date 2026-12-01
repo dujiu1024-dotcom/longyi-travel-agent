@@ -16,6 +16,7 @@ import ipaddress
 import socket
 
 import config
+import probe_matrix
 
 SCHEMA = "longyi.verification/v1"
 UA = "LongyiNetworkCruiser/1.2 (+verification)"
@@ -168,7 +169,7 @@ CLAIMS = {
 
 def build_record(card: dict, *, checked_at=None, method="a2a.message/send", http_status=None,
                  response_state=None, latency_ms=None, evidence_note=None, raw_evidence=None,
-                 attempts=None, endpoint_used=None) -> dict:
+                 attempts=None, endpoint_used=None, protocol=None, blocked_step=None) -> dict:
     url = (card.get("card_url") or card.get("url") or "").strip()
     rid = record_id(url)
     result, level, confidence = _result_of(card.get("exchange"))
@@ -221,6 +222,10 @@ def build_record(card: dict, *, checked_at=None, method="a2a.message/send", http
     }
     if endpoint_used:
         unsigned["check"]["endpoint_used"] = endpoint_used
+    if protocol:
+        unsigned["check"]["protocol"] = protocol
+    if blocked_step:
+        unsigned["check"]["blocked_step"] = blocked_step
     if attempts:
         unsigned["check"]["attempts"] = attempts
     # Hash the record with the hash field blanked, then sign the record containing it.
@@ -301,6 +306,9 @@ def summary(record: dict) -> dict:
         "level": record["check"]["level"],
         "checked_at": record["check"]["checked_at"],
         "confidence": record["confidence"],
+        "protocol": record["check"].get("protocol"),
+        "blocked_step": record["check"].get("blocked_step"),
+        "tries": len(record["check"].get("attempts") or []),
         "claim": record.get("claim"),
         "evidence_url": record["evidence"]["url"],
         "page": record["evidence"]["page"],
@@ -319,197 +327,39 @@ def _norm_endpoint(card: dict):
 
 
 # --- auxiliary probes: do not write a target off after one mismatched call ---
-CARD_PATHS = ("/.well-known/agent-card.json", "/.well-known/agent.json", "/agent-card.json", "/.well-known/a2a/agent-card.json")
-CHECK_TEXT = "What can you do? Reply briefly; do not make changes."
-
-
-class _OneRedirect(urllib.request.HTTPRedirectHandler):
-    """Probes must be bounded: follow at most one redirect, never a long chain."""
-    max_repeats = 1
-    max_redirections = 1
-
-
-_OPENER = urllib.request.build_opener(_OneRedirect)
-
-
-def _origin(u):
-    try:
-        p = urlparse(u or "")
-        if p.scheme in ("http", "https") and p.netloc:
-            return f"{p.scheme}://{p.netloc}"
-    except Exception:
-        pass
-    return ""
+# The matrix lives in probe_matrix.py so the crawler, the API and the CLI all
+# try the same A2A shapes and record the same evidence.
+CARD_PATHS = probe_matrix.CARD_PATHS
+CHECK_TEXT = probe_matrix.CHECK_TEXT
 
 
 def _card_candidates(url):
     """The given URL first, then common well-known locations on the same origin."""
-    url = (url or "").strip()
-    out = [url] if url else []
-    o = _origin(url)
-    if o:
-        for path in CARD_PATHS:
-            c = o + path
-            if c not in out:
-                out.append(c)
-    return [c for c in out if c.startswith("http")][:5]
-
-
-def _fetch_json(u, timeout=8):
-    req = urllib.request.Request(u, headers={"User-Agent": UA, "Accept": "application/json"})
-    try:
-        with _OPENER.open(req, timeout=timeout) as r:
-            return r.status, r.read(300000).decode("utf-8", "replace"), ""
-    except urllib.error.HTTPError as e:
-        return e.code, "", f"HTTP {e.code}"
-    except Exception as e:
-        return None, "", f"{type(e).__name__}: {e}"
-
-
-def _is_card(obj):
-    return isinstance(obj, dict) and bool(obj.get("name")) and bool(
-        obj.get("url") or obj.get("endpoint") or obj.get("skills") or obj.get("description"))
-
-
-def _post_json(u, body, headers, timeout=6):
-    h = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream", "User-Agent": UA}
-    h.update(headers or {})
-    req = urllib.request.Request(u, data=json.dumps(body).encode(), headers=h, method="POST")
-    try:
-        with _OPENER.open(req, timeout=timeout) as r:
-            return r.status, r.read(200000).decode("utf-8", "replace"), ""
-    except urllib.error.HTTPError as e:
-        try:
-            detail = e.read(4000).decode("utf-8", "replace")
-        except Exception:
-            detail = ""
-        return e.code, detail, f"HTTP {e.code}"
-    except Exception as e:
-        return None, "", f"{type(e).__name__}: {e}"
+    return probe_matrix.card_candidates(url)
 
 
 def _handshake_plan(endpoint):
-    """Every sensible read-only call: JSON-RPC (0.3 / 1.0 / 0.2) and REST, on the
-    advertised path and the common /a2a, /a2a/v1 variants."""
-    ep = (endpoint or "").strip().rstrip("/")
-    if not ep.startswith("http"):
-        return []
-    targets = [ep]
-    path = urlparse(ep).path.rstrip("/")
-    extra = []
-    if path.endswith("/a2a/v1"):
-        extra.append(ep[:-3].rstrip("/"))
-    elif path.endswith("/a2a"):
-        extra.append(ep + "/v1")
-    elif not path:
-        extra += [ep + "/a2a", ep + "/a2a/v1"]
-    for t in extra:
-        if t and t not in targets:
-            targets.append(t)
-    msg03 = {"role": "user", "messageId": "msg-verify", "parts": [{"kind": "text", "text": CHECK_TEXT}]}
-    msg1 = {"role": "ROLE_USER", "messageId": "msg-verify", "parts": [{"text": CHECK_TEXT}]}
-    plan = []
-    for t in targets[:3]:
-        rpc = lambda m, msg: {"jsonrpc": "2.0", "id": "verify-" + record_id(t), "method": m, "params": {"message": msg}}
-        plan += [
-            {"url": t, "method": "JSONRPC message/send (A2A 0.3)", "body": rpc("message/send", msg03), "headers": {}},
-            {"url": t, "method": "JSONRPC SendMessage (A2A 1.0)", "body": rpc("SendMessage", msg1), "headers": {"A2A-Version": "1.0"}},
-            {"url": t.rstrip("/") + "/message:send", "method": "REST message:send (A2A 1.0)", "body": {"message": msg1}, "headers": {"A2A-Version": "1.0"}},
-            {"url": t.rstrip("/") + "/v1/message:send", "method": "REST v1/message:send (A2A 0.3)", "body": {"message": msg03}, "headers": {}},
-        ]
-    if targets:
-        plan.append({"url": targets[0], "method": "JSONRPC tasks/send (A2A 0.2)",
-                     "body": {"jsonrpc": "2.0", "id": "verify-legacy", "method": "tasks/send",
-                              "params": {"id": "verify-legacy", "message": msg03}}, "headers": {}})
-    return plan[:9]
+    """The shared matrix: A2A 1.0/0.3/0.2 JSON-RPC and REST, plus path siblings."""
+    return probe_matrix.build_plan(endpoint)
 
 
 def _classify_reply(st, body, err):
-    """(state, note, ok) for one probe."""
-    if st is None:
-        return "unreachable", err or "no response", False
-    if st in (401, 403):
-        return "auth_required", f"HTTP {st}", False
-    if st in (404, 405):
-        return "no_endpoint", f"HTTP {st}", False
-    if 200 <= st < 300:
-        obj = None
-        try:
-            obj = json.loads(body or "")
-        except Exception:
-            m = re.search(r"data:\s*(\{.*\})", body or "", re.S)
-            if m:
-                try:
-                    obj = json.loads(m.group(1))
-                except Exception:
-                    obj = None
-        if isinstance(obj, dict):
-            if obj.get("error"):
-                msg = json.dumps(obj["error"], ensure_ascii=False)[:220]
-                if "VERSION" in msg or "-32009" in msg:
-                    return "version", msg, False
-                if "skill" in msg.lower():
-                    return "needs_skill", msg, False
-                if "-32601" in msg or "method" in msg.lower():
-                    return "method", msg, False
-                return "error", msg, False
-            result_obj = obj.get("result") if isinstance(obj.get("result"), dict) else {}
-            state = ((result_obj.get("status") or {}).get("state") or "").lower()
-            texts = []
-            parts = (result_obj.get("parts") or []) + (((result_obj.get("status") or {}).get("message") or {}).get("parts") or [])
-            for part in parts:
-                if isinstance(part, dict) and part.get("text"):
-                    texts.append(part["text"])
-            if texts or state in ("completed", "succeeded"):
-                return "verified", (" ".join(texts))[:300] or f"state {state}", True
-            if state in ("submitted", "working", "input-required"):
-                return "verified", f"state {state}", True
-            return "protocol_mismatch", f"HTTP {st}: no message", False
-        return "protocol_mismatch", f"HTTP {st}: non-JSON reply", False
-    snippet = (body or "")[:180]
-    if "VERSION" in snippet or "-32009" in snippet:
-        return "version", f"HTTP {st}: {snippet}", False
-    if "-32601" in snippet or "method not found" in snippet.lower():
-        return "method", f"HTTP {st}: {snippet}", False
-    if "skill" in snippet.lower():
-        return "needs_skill", f"HTTP {st}: {snippet}", False
-    return "error", f"HTTP {st}: {snippet}", False
+    """Backwards-compatible (state, note, ok) wrapper around the shape classifier."""
+    c = probe_matrix.classify(st, body, err=err)
+    return c["state"], c["detail"], c["ok"]
 
 
 def _run_handshake(card, deadline):
-    """Probe all call shapes; stop at the first that answers. Returns (result, note, method, endpoint, attempts)."""
-    attempts = []
-    any_reply = any_auth = False
-    bearer = os.environ.get("VERIFY_BEARER")
-    best = ("unreachable", "no interface advertised", "a2a.handshake.multi", "", attempts)
-    for item in _handshake_plan(_norm_endpoint(card)):
-        if time.time() > deadline:
-            attempts.append({"phase": "handshake", "url": item["url"], "method": item["method"],
-                             "http_status": None, "state": "skipped", "note": "budget exhausted"})
-            break
-        st, body, err = _post_json(item["url"], item["body"], item["headers"])
-        state, note, ok = _classify_reply(st, body, err)
-        attempts.append({"phase": "handshake", "url": item["url"], "method": item["method"],
-                         "http_status": st, "state": state, "note": (note or "")[:180]})
-        if st is not None:
-            any_reply = True
-        if state == "auth_required":
-            any_auth = True
-            if bearer:
-                h = {**item["headers"], "Authorization": "Bearer " + bearer}
-                st2, body2, err2 = _post_json(item["url"], item["body"], h)
-                state2, note2, ok2 = _classify_reply(st2, body2, err2)
-                attempts.append({"phase": "handshake", "url": item["url"], "method": item["method"] + " + bearer",
-                                 "http_status": st2, "state": state2, "note": (note2 or "")[:180]})
-                if ok2:
-                    return "verified", note2, item["method"] + " + bearer", item["url"], attempts
-        if ok:
-            return "verified", note, item["method"], item["url"], attempts
-    if any_auth:
-        return "auth_required", "endpoint requires authentication on every shape tried", "a2a.handshake.multi", "", attempts
-    if any_reply:
-        return "protocol_mismatch", "endpoint answered, but no A2A call shape completed", "a2a.handshake.multi", "", attempts
-    return best[0], best[1], best[2], best[3], attempts
+    """Run the probe matrix; returns (result, note, method, endpoint, attempts, protocol, blocked, state)."""
+    ep = _norm_endpoint(card)
+    if not ep:
+        return ("unreachable", "no interface advertised", "a2a.probe.matrix", "", [],
+                "unknown (no endpoint)", "no interface advertised", "unreachable")
+    out = probe_matrix.probe_endpoint(ep, deadline=deadline)
+    note = out.get("detail") if out["result"] == "verified" else out.get("blocked_step")
+    return (out["result"], note or "", out.get("method") or "a2a.probe.matrix",
+            out.get("endpoint_used") or "", out.get("attempts") or [],
+            out.get("protocol") or "unknown", out.get("blocked_step") or "", out.get("state") or "")
 
 
 def verify_card(url: str, do_handshake=None, con=None):
@@ -529,29 +379,10 @@ def verify_card(url: str, do_handshake=None, con=None):
         if con is not None:
             upsert(con, rec)
         return rec
-    card, http_status, note, raw = {}, None, "", None
-    attempts = []
     started = time.time()
-    card_deadline = started + 18
-    for cu in _card_candidates(url):
-        if time.time() > card_deadline:
-            attempts.append({"phase": "card", "url": cu, "method": "GET", "http_status": None,
-                             "state": "skipped", "note": "card fetch budget exhausted"})
-            break
-        st, txt, err = _fetch_json(cu)
-        obj = None
-        if st and 200 <= st < 300:
-            try:
-                obj = json.loads(txt)
-            except Exception:
-                err = "not JSON"
-        if _is_card(obj):
-            card, raw, http_status = obj, txt[:20000], st
-            note = f"GET {st}: card parsed" + ("" if cu == url else f" (from {cu})")
-            attempts.append({"phase": "card", "url": cu, "method": "GET", "http_status": st, "state": "ok"})
-            break
-        attempts.append({"phase": "card", "url": cu, "method": "GET", "http_status": st,
-                         "state": "failed", "note": (err or "not an Agent Card")[:180]})
+    card, attempts, raw, http_status, fetched_from = probe_matrix.discover_card(
+        url, timeout=8, deadline=started + 18)
+    note = ""
     if not card:
         card = {"card_url": url, "name": url, "endpoint": "", "exchange": "down", "exchange_note": "",
                 "_result": "unreachable", "_level": "endpoint_down", "_confidence": 0.4}
@@ -561,27 +392,29 @@ def verify_card(url: str, do_handshake=None, con=None):
         if con is not None:
             upsert(con, rec)
         return rec
+    note = f"GET {http_status}: card parsed" + ("" if fetched_from == url else f" (from {fetched_from})")
     card["card_url"] = url
     card["endpoint"] = _norm_endpoint(card)
     result, note = "card_ok", note or f"GET {http_status}: card parsed"
-    method, endpoint_used = "card.get", ""
+    method, endpoint_used, protocol, blocked_step, probe_state = "card.get", "", None, "", ""
     if do_handshake and card.get("endpoint") and is_public_url(card["endpoint"]):
-        attempts_before = len(attempts)
-        result, hnote, method, endpoint_used, h_attempts = _run_handshake(card, time.time() + 35)
+        result, hnote, method, endpoint_used, h_attempts, protocol, blocked_step, probe_state = _run_handshake(
+            card, time.time() + 35)
         attempts += h_attempts
-        if result == "verified":
-            note = f"{method} {endpoint_used}: {hnote}"
-        else:
-            tried = "; ".join(f"{a.get('method')} {a.get('url')} -> {a.get('state')}" for a in attempts[attempts_before:])[:700]
-            note = (hnote + " | tried: " + tried)[:1000]
+        note = f"{method} {endpoint_used}: {hnote}" if result == "verified" else hnote
     elif do_handshake:
         attempts.append({"phase": "handshake", "url": "", "method": "a2a", "http_status": None,
                          "state": "skipped", "note": "card advertises no endpoint"})
+        blocked_step = "discovery: card advertises no endpoint"
     card["exchange"] = {"verified": "sent", "card_ok": "pending", "auth_required": "needs_auth",
                         "protocol_mismatch": "version", "failed": "error", "unreachable": "down",
                         "invalid_card": "error"}.get(result, "error")
+    if result == "protocol_mismatch" and probe_state in ("version", "method", "needs_skill"):
+        card["exchange"] = probe_state  # keep why it did not complete
     card["exchange_note"] = note
     card["exchanged_at"] = checked
+    card["protocol_actual"] = protocol or None
+    card["blocked_step"] = blocked_step
     card["_result"], card["_level"], card["_confidence"] = result, {
         "verified": "endpoint_answered", "card_ok": "card_ok", "auth_required": "endpoint_auth",
         "protocol_mismatch": "endpoint_answered", "failed": "endpoint_error", "unreachable": "endpoint_down",
@@ -590,7 +423,8 @@ def verify_card(url: str, do_handshake=None, con=None):
         "failed": 0.55, "unreachable": 0.5, "invalid_card": 0.4}.get(result, 0.3)
     rec = build_record(card, checked_at=checked, method=method, http_status=http_status,
                        response_state=card["exchange"], latency_ms=int((time.time() - started) * 1000),
-                       evidence_note=note, raw_evidence=raw, attempts=attempts, endpoint_used=endpoint_used)
+                       evidence_note=note, raw_evidence=raw, attempts=attempts, endpoint_used=endpoint_used,
+                       protocol=protocol, blocked_step=blocked_step)
     if con is not None:
         upsert(con, rec)
     return rec
@@ -608,7 +442,8 @@ def render_page(rec: dict) -> str:
     for a in att:
         st = f" · HTTP {a.get('http_status')}" if a.get("http_status") else ""
         nt = f" · {a.get('note')}" if a.get("note") else ""
-        att_html += f"<div>{e(a.get('method'))} {e(a.get('url'))} → {e(a.get('state'))}{e(st)}{e(nt)}</div>"
+        pr = f" · {a.get('protocol')}" if a.get("protocol") else ""
+        att_html += f"<div>{e(a.get('method'))} {e(a.get('url'))} → {e(a.get('state'))}{e(st)}{e(pr)}{e(nt)}</div>"
     att_block = f'<dt>尝试</dt><dd class="tries">{att_html}</dd>' if att_html else ""
     cite = f"[龍奕·网络巡游 {rec['id']}]({ev.get('page')}) — {s.get('name') or s.get('url')}, {c.get('checked_at')}"
     return f"""<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -632,6 +467,8 @@ def render_page(rec: dict) -> str:
 <dt>主体</dt><dd><a href="{e(s.get('url'))}" rel="nofollow noopener">{e(s.get('url'))}</a></dd>
 <dt>端点</dt><dd>{e(s.get('endpoint') or '—')}</dd>
 <dt>检查</dt><dd>{e(c.get('method'))} · HTTP {e(c.get('http_status') or '—')} · {e(c.get('response_state') or '—')} · {e(c.get('level'))}</dd>
+<dt>实际协议</dt><dd>{e(c.get('protocol') or '—')}</dd>
+<dt>卡在哪一步</dt><dd>{e(c.get('blocked_step') or '—')}</dd>
 {att_block}
 <dt>证据 SHA-256</dt><dd>{e(ev.get('sha256'))}</dd>
 <dt>证据 JSON</dt><dd><a href="/api/verifications/{e(rec['id'])}.json">/api/verifications/{e(rec['id'])}.json</a></dd>

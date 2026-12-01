@@ -19,6 +19,10 @@ def reason(c):
     """Short human reason for a non-successful handshake, from the stored exchange note."""
     st, note = c.get("exchange") or "pending", str(c.get("exchange_note") or "")
     if st in ("sent", "pending"): return ""
+    probe = c.get("probe") or {}
+    if probe.get("blocked_step"):
+        proto = probe.get("protocol") or ""
+        return re.sub(r"\s+", " ", (proto + " · " if proto else "") + str(probe["blocked_step"]))[:160]
     best = None
     for s in note.split(" | "):
         m = SEG.match(s)
@@ -103,6 +107,8 @@ def enrich_slim(cards, slim):
         p = prov.get(c["card_url"]) or {}
         s.update({"slug": slug(c), "verify": verify(c), "reason": reason(c), "exchanged_at": c.get("exchanged_at"),
                   "price": price(c), "strategy": p.get("strategy"), "via": p.get("via"), "hop": p.get("hop"),
+                  "protocol_actual": c.get("protocol_actual"), "blocked_step": c.get("blocked_step"),
+                  "tries": (c.get("probe") or {}).get("tries"), "probe": c.get("probe"),
                   "vid": verification.record_id(c.get("card_url") or "")})
     return con
 
@@ -132,6 +138,30 @@ code{background:#070b0d;border:1px solid var(--line);padding:1px 5px;color:var(-
 button.cp{border:1px solid var(--line2);background:none;color:var(--dim);padding:2px 7px;cursor:pointer;font:400 9px/1.4 var(--mono)}
 ul.sim{padding-left:18px;font-size:11.5px}ul.sim a{color:var(--txt)}
 html[data-l=zh] .en,html[data-l=en] .zh{display:none}"""
+
+def probe_block(c):
+    """A readable trail for a card that answered but did not complete a call."""
+    probe = c.get("probe") or {}
+    atts = probe.get("attempts") or []
+    if not atts and not (c.get("blocked_step") or c.get("protocol_actual")):
+        return ""
+    proto = c.get("protocol_actual") or probe.get("protocol") or "—"
+    blocked = c.get("blocked_step") or probe.get("blocked_step") or "—"
+    rows = "".join(
+        '<div><span class="pm">%s</span> <span class="pu">%s</span> → <b>%s</b>%s%s%s</div>' % (
+            e(a.get("method") or "?"), e(a.get("url") or ""), e(a.get("state") or "?"),
+            (" · HTTP " + e(a.get("http_status"))) if a.get("http_status") else "",
+            (" · " + e(a.get("protocol"))) if a.get("protocol") else "",
+            (" · " + e(a.get("note"))) if a.get("note") else "")
+        for a in atts)
+    return (
+        f'<h2>{L("探测过程","What was tried")}</h2>'
+        f'<div class="panel probe"><div class="probe-meta">'
+        f'<div><span class="lbl">{L("对方协议","Their protocol")}</span><b>{e(proto)}</b></div>'
+        f'<div><span class="lbl">{L("卡在哪一步","Blocked at")}</span><b>{e(blocked)}</b></div>'
+        f'<div><span class="lbl">{L("试过","Tried")}</span><b>{len(atts)}</b></div></div>'
+        f'{f"<div class=tries>{rows}</div>" if rows else ""}</div>')
+
 
 def detail_html(c, sim, base):
     vb = VB[c["verify"]]
@@ -209,6 +239,7 @@ def detail_html(c, sim, base):
 </div>
 <div class="crednote">{L("验签：取记录 JSON，移除 signature 字段后按规范化 JSON 计算 SHA-256，与 evidence.sha256 比对，再用公钥验证 signature.value。记录只读，不构成交易承诺。","Verify: take the record JSON, remove signature, canonicalise and SHA-256 it, compare with evidence.sha256, then verify signature.value with the public key. Records are read-only.")}</div></div>
 
+{probe_block(c)}
 <h2>{L("调用示例","Call example")}</h2>
 {f'<pre>{e(curl)}</pre>' if curl else f'<div class="empty"><span>{L("这张名片没有可调用的 A2A 端点。","This card has no callable A2A endpoint.")}</span></div>'}
 {f'<h2>{L("相似 agent","Similar agents")}</h2><ul class="sim">{sims}</ul>' if sims else ''}
@@ -320,8 +351,10 @@ def build(cards, slim, updated, cat_labels, base, w):
     con = enrich_slim(cards, slim)
     try:
         n = write_pages(slim, cat_labels, base)
+        # The full attempt trail belongs on the detail page, not in the 2MB card export.
+        for s in slim: s.pop("probe", None)
         # api/grid.json: what the directory grid needs, columnar (no repeated keys) with trimmed text, so first load is small
-        F = ["name", "name_zh", "category", "country", "provider", "endpoint", "card_url", "protocol", "exchange", "first_seen", "slug", "verify", "reason", "price", "strategy", "via", "hop", "exchanged_at", "description", "description_zh", "skills", "vid"]
+        F = ["name", "name_zh", "category", "country", "provider", "endpoint", "card_url", "protocol", "exchange", "first_seen", "slug", "verify", "reason", "price", "strategy", "via", "hop", "exchanged_at", "description", "description_zh", "skills", "vid", "protocol_actual", "blocked_step", "tries"]
         def cut(t, n): t = t or ""; return t if len(t) <= n else t[:n].rstrip() + "…"
         rows = [[(cut(x.get(k), 170) if k == "description" else cut(x.get(k), 80) if k == "description_zh" else cut(x.get(k), 90) if k == "reason"
                   else [cut(str(v), 32) for v in (x.get(k) or [])[:5]] if k == "skills" else (x.get(k) or "")[:10] if k == "first_seen" else x.get(k)) for k in F] for x in slim]
