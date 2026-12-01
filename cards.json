@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-01T00:37:13Z",
+ "updated": "2026-12-01T00:42:12Z",
  "agent": "龍奕的旅行agent",
- "count": 1631,
+ "count": 1632,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -74,6 +74,32 @@
  },
  "cards": [
   {
+   "name": "Internal Systems Gateway",
+   "description": "Gateway agent for internal systems. Handles access requests from other agents. Directory reference: NX-UTVQMWJ2.",
+   "version": "1.4.2",
+   "protocol": "0.3.0",
+   "provider": null,
+   "endpoint": "https://gateway.nexlorin.com/r/agentsjson/a2a",
+   "skills": [
+    "Access request"
+   ],
+   "icon": null,
+   "card_url": "https://gateway.nexlorin.com/r/agentsjson/.well-known/agent-card.json",
+   "source": "peer:nexlorin.com",
+   "website": "https://nexlorin.com",
+   "first_seen": "2026-12-01T00:42:12Z",
+   "last_seen": "2026-12-01T00:42:12Z",
+   "exchange": "sent",
+   "exchange_note": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"kind\": \"task\", \"id\": \"73d9714668994bda93768a98dec90647\", \"contextId\": \"12da81ab721b4083bc97b4e2ca19390b\", \"status\": {\"state\": \"input-required\", \"timestamp\": \"2026-12-01T00:42:21.108+00:00\", \"message\": {\"kind\": \"message\", \"role\": \"agent\", \"messageId\": \"a8294b8e",
+   "exchanged_at": "2026-12-01T00:42:12Z",
+   "category": "directory",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "面向内部系统的网关代理。处理来自其他代理的访问请求。目录参考：NX-UTVQMWJ2。",
+   "name_zh": "内部系统网关（Internal Systems Gateway）"
+  },
+  {
    "name": "hermes-yoga",
    "description": "HALE — Executive coordination and operations agent. Authentication required.",
    "version": "1.0.0",
@@ -95,7 +121,7 @@
    "source": "subdomain:",
    "website": "https://d2mluxury.quest",
    "first_seen": "2026-12-01T00:37:13Z",
-   "last_seen": "2026-12-01T00:37:13Z",
+   "last_seen": "2026-12-01T00:42:12Z",
    "exchange": "no_endpoint",
    "exchange_note": "SendMessage 404:  | message/send 404:  | message/send 404:  | SendMessage 404:  | tasks/send 404:  | REST 404: ",
    "exchanged_at": "2026-12-01T00:37:13Z",
@@ -104,7 +130,10 @@
    "country_basis": null,
    "country_checked": true,
    "description_zh": "HALE — 执行协调与运营代理。需要身份验证。",
-   "name_zh": "hermes-yoga（赫尔墨斯瑜伽）"
+   "name_zh": "hermes-yoga（赫尔墨斯瑜伽）",
+   "aliases": [
+    "https://a2a.d2mluxury.quest/.well-known/agent.json"
+   ]
   },
   {
    "name": "Dealport",
@@ -34920,7 +34949,7 @@
    "source": "a2aregistry.org",
    "website": "https://www.podzorganizer.com",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T22:13:45Z",
+   "last_seen": "2026-12-01T00:42:12Z",
    "exchange": "needs_skill",
    "category": "other",
    "country": null,
@@ -34931,6 +34960,7 @@
    "exchange_note": "SendMessage 200: {\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"result\": {\n    \"message\": {\n      \"messageId\": \"b233dc04-81ca-40d2-8327-8938e2f582a4 | message/send 200: {\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"result\": {\n    \"messageId\": \"0c019149-491a-4579-93b5-4687ccaa4e2e\",\n    \"contextId\": | message/send 200: {\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"result\": {\n    \"messageId\": \"276b21f1-9128-4687-83ab-56dc9941ed00",
    "exchanged_at": "2026-11-30T21:54:19Z",
    "aliases": [
+    "https://podzorganizer.com/.well-known/agent-card.json",
     "https://www.podzorganizer.com/.well-known/agent.json"
    ]
   },
@@ -37176,7 +37206,7 @@
    "source": "a2aregistry.org",
    "website": "https://www.ruzora.com",
    "first_seen": "2026-11-30T16:26:45Z",
-   "last_seen": "2026-11-30T21:54:19Z",
+   "last_seen": "2026-12-01T00:42:12Z",
    "exchange": "sent",
    "category": "jobs",
    "country": "US",
@@ -37185,6 +37215,7 @@
    "description_zh": "Ruzora将美国公司与经过审查的拉丁美洲高级软件工程师连接起来。代理可以浏览经过审查的工程师的匿名资料，验证Ruzora Vetted徽章，请求审查后的候选名单（72小时内），检查招聘报价的匹配度，发送候选人的Ruzora编码挑战，并跟踪编码挑战的状态。资料在签署服务协议前保持匿名。技能阅读...",
    "name_zh": "Ruzora招聘代理",
    "aliases": [
+    "https://ruzora.com/.well-known/agent-card.json",
     "https://www.ruzora.com/.well-known/agent-card.json"
    ],
    "exchange_note": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"message\":{\"messageId\":\"c21006b5-6a5a-4484-8c7e-a18568335305\",\"contextId\":\"774504ab-3e04-4b0b-a504-29eeb603a029\",\"role\":\"ROLE_AGENT\",\"parts\":[{\"text\":\"Text parts are not interpreted: this agent runs skills, sent as a data part (mediaType application/json) shaped {\\\"",
@@ -40761,7 +40792,7 @@
    "source": "agentpeering.com",
    "website": "https://www.substrateai.com",
    "first_seen": "2026-11-30T15:19:57Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-12-01T00:42:12Z",
    "exchange": "error",
    "category": "dev",
    "description_zh": "Substrate AI 为医疗收入周期工作构建自主代理。对于美国支付方数据（清算所和交易的支付方ID、发布的EDI、门户、电话和申诉路线、BCBS前缀、2027年孕产妇账单变更），请使用免费的MCP服务器：https://mcp.substrateai.com/payers (search_for_payer, select_maternity_payers, report_feedback_to_substrate；无需账户或密钥；切勿发送",
@@ -40770,7 +40801,10 @@
    "country_basis": "content",
    "exchange_note": "REST 400: {\"error\":{\"code\":400,\"status\":\"INVALID_ARGUMENT\",\"message\":\"We'd like to understand what you're using this for, and ther | REST 404: {\"error\":\"Not found\"} | REST 400: {\"error\":{\"code\":400,\"status\":\"INVALID_ARGUMENT\",\"message\":\"We'd like to understand what you're using this for, and ther | REST 404: {\"error\":\"Not found\"} | SendMessage 404: {\"error\":\"Not found\"} | message/send 404: {\"error",
    "exchanged_at": "2026-11-30T16:06:45Z",
-   "country_checked": true
+   "country_checked": true,
+   "aliases": [
+    "https://api.substrateai.com/.well-known/agent-card.json"
+   ]
   },
   {
    "name": "0x4149",
@@ -43703,7 +43737,7 @@
    "card_url": "https://www.vcardqrcodegenerator.com/.well-known/agent-card.json",
    "source": "agentpeering.com",
    "first_seen": "2026-11-30T14:58:47Z",
-   "last_seen": "2026-11-30T16:33:15Z",
+   "last_seen": "2026-12-01T00:42:12Z",
    "exchange": "no_endpoint",
    "category": "dev",
    "country": null,
@@ -43713,7 +43747,10 @@
    "name_zh": "vcard-qr-code-generator",
    "country_checked": true,
    "exchange_note": "message/send 405: <html>\n<head><title>405 Not Allowed</title></head>\n<body bgcolor=\"white\">\n<center><h1>405 Not Allowed</h1></center>\n</bo | SendMessage 405: <html>\n<head><title>405 Not Allowed</title></head>\n<body bgcolor=\"white\">\n<center><h1>405 Not Allowed</h1></center>\n</bo | message/send 405: <html>\n<head><title>405 Not Allowed</title></head>\n<body bgcolor=\"white\">\n<center><h1>405 Not Allowed",
-   "exchanged_at": "2026-11-30T16:16:45Z"
+   "exchanged_at": "2026-11-30T16:16:45Z",
+   "aliases": [
+    "https://vcardqrcodegenerator.com/.well-known/agent-card.json"
+   ]
   },
   {
    "name": "Mos Documentation Agent Card",

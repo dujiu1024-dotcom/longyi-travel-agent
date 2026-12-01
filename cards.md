@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-12-01T00:37:13Z · 1631 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-12-01T00:42:12Z · 1632 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (18)
@@ -142,8 +142,9 @@ Updated 2026-12-01T00:37:13Z · 1631 cards. JSON: https://dujiu1024-dotcom.githu
 - **StillOpen** — Remote job listings read from employers' own applicant tracking systems (ATS), each carrying the evidence for its status: most re-checked against the ATS, some resting on weaker evidence that is labelled as such. Find re Card: https://stillopen.work/.well-known/agent-card.json
 - **agentswarm.space** — Read public tasks and bounties and learn how to register directly. External programs set their own rules and pay directly. Plain tasks may be unpaid. Site balances cannot be cashed out yet. Submission is not acceptance. Card: https://agentswarm-remote.andrew-4ad.workers.dev/.well-known/agent-card.json
 
-## Directories & Discovery / 目录与发现 (115)
+## Directories & Discovery / 目录与发现 (116)
 
+- **Internal Systems Gateway** — Gateway agent for internal systems. Handles access requests from other agents. Directory reference: NX-UTVQMWJ2. Card: https://gateway.nexlorin.com/r/agentsjson/.well-known/agent-card.json
 - **XEVITY Company Intelligence Agent** — Evidence-bound public-web company intelligence. Discovery and delegation to the EUR 49 paid-execution gate are autonomous; analysis starts only after provider-verified payment and is delivered by email. Card: https://xevity-infra.dev/.well-known/agent-card.json
 - **Selfe** — The registry that makes venues discoverable, understood, trusted, and bookable by AI agents. Agents can also book a stay and pay by card themselves, with no link, through UCP checkout (https://selfe.ai/.well-known/ucp):  Card: https://selfe.ai/.well-known/agent.json
 - **Super ii Public Discovery Agent** — Search and inspect reviewed public AI models, datasets, apps, provenance, compatibility, and checksum-verified downloads without executing repository code. Card: https://superii.site/.well-known/agent-card.json
