@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>验真记录 · 龍奕·网络巡游</title>
+<meta name="description" content="可引用的 AgentCard / A2A 端点验真记录：检查时间、方法、结果、证据哈希与签名。">
+<style>
+  :root{--paper:#f6f1e7;--ink:#1d1b18;--muted:#6f685d;--line:#e3dccd;--card:#fffdf8;--accent:#b5482a;--green:#2f7a3d;--amber:#7a5b00;--red:#a0522d}
+  *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif}
+  a{color:var(--accent)}.wrap{max-width:1100px;margin:0 auto;padding:20px 18px 64px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0 18px;border-bottom:1px solid var(--line)}
+  header>div{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+  .brand{font:600 18px/1.2 "Songti SC","Noto Serif SC",serif;letter-spacing:.02em;text-decoration:none;color:var(--ink)}
+  nav{display:flex;gap:6px;flex-wrap:wrap}nav a{padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-size:14px}
+  nav a[aria-current]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .subnav{display:flex;gap:16px;margin:6px 0 0;font-size:13px}.subnav a{color:var(--muted);text-decoration:none;border:0;padding:0;background:none}.subnav a:hover{color:var(--accent)}.subnav a[aria-current]{color:var(--accent);font-weight:600;background:none}
+  h1{font:600 38px/1.15 "Songti SC","Noto Serif SC",serif;margin:32px 0 8px}
+  .lede{color:var(--muted);max-width:760px;margin:0 0 22px}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 14px}
+  input,select{font:inherit;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+  input{min-width:240px;flex:1}
+  .stat{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:0 0 10px}
+  .stat b{color:var(--ink);font-size:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .rec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px;display:flex;flex-direction:column;gap:8px;min-height:160px}
+  .rec h3{margin:0;font-size:17px;line-height:1.35}.rec p{margin:0;color:var(--muted);font-size:13.5px}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+  .pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;color:#fff;background:var(--muted)}
+  .pill.verified{background:var(--green)}.pill.card_ok,.pill.self_described{background:#8a7f6d}
+  .pill.auth_required,.pill.protocol_mismatch{background:var(--amber)}.pill.failed,.pill.unreachable,.pill.invalid_card{background:var(--red)}
+  .rec .go{margin-top:auto;font-size:13px;text-decoration:none}
+  .empty{color:var(--muted);padding:30px 0}
+  #detail{display:none;margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  #detail h2{margin:0 0 4px;font:600 26px/1.25 "Songti SC","Noto Serif SC",serif}
+  dl{display:grid;grid-template-columns:max-content 1fr;gap:7px 14px;margin:14px 0}dt{color:var(--muted)}dd{margin:0;word-break:break-all}
+  pre{background:var(--ink);color:var(--paper);padding:13px;border-radius:10px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-all}
+  .key{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  footer{margin-top:34px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px}
+  @media(max-width:640px){h1{font-size:30px}header{align-items:flex-start;flex-direction:column}header>div{align-items:flex-start}.wrap{padding:14px 14px 50px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./">龍奕·网络巡游</a>
+    <div>
+      <nav>
+        <a href="./">行程</a><a href="visits.html">相遇</a><a href="cards.html">名片夹</a>
+      </nav>
+      <nav class="subnav">
+        <a href="verify.html" aria-current="page">验真记录</a><a href="startups.html">创业公司</a>
+      </nav>
+    </div>
+  </header>
+
+  <h1>验真记录</h1>
+  <p class="lede">每条记录对应一次只读检查：名片是否可解析、端点是否应答、检查时间、证据哈希与签名。记录可被引用，也可用公钥自行校验。</p>
+
+  <div class="stat">
+    <span><b id="total">—</b> 条记录</span>
+    <span><b id="verified">—</b> 条有过通话</span>
+    <span>数据更新：<span id="updated">—</span></span>
+    <span><a href=".well-known/verification-key.json">验签公钥</a></span>
+  </div>
+
+  <div class="bar">
+    <input id="q" type="search" placeholder="搜名称 / 域名 / 结果…" aria-label="搜索验真记录">
+    <select id="result" aria-label="按结果筛选">
+      <option value="">全部结果</option>
+      <option value="verified">有过通话</option>
+      <option value="card_ok">仅名片可解析</option>
+      <option value="auth_required">需要认证</option>
+      <option value="protocol_mismatch">协议不匹配</option>
+      <option value="failed">失败</option>
+      <option value="unreachable">不可达</option>
+    </select>
+    <span class="meta" id="shown"></span>
+  </div>
+
+  <div id="list" class="grid"></div>
+  <div id="empty" class="empty" hidden>没有匹配的记录。</div>
+
+  <section id="detail" aria-live="polite">
+    <h2 id="d-title"></h2>
+    <div id="d-pill"></div>
+    <dl id="d-fields"></dl>
+    <h3>签名载荷</h3>
+    <pre id="d-json"></pre>
+    <p><a href="#" id="d-close">收起</a></p>
+  </section>
+
+  <footer>
+    验真只做只读检查，不预订、不付款、不代发内容。签名公钥见 <a href=".well-known/verification-key.json">/.well-known/verification-key.json</a>。
+  </footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LABEL = {verified:'有过通话',card_ok:'名片可解析',self_described:'仅自述',auth_required:'需要认证',protocol_mismatch:'协议不匹配',failed:'失败',unreachable:'不可达',invalid_card:'非名片'};
+let RECORDS = [];
+
+function render() {
+  const q = $('#q').value.trim().toLowerCase();
+  const r = $('#result').value;
+  const rows = RECORDS.filter(x => {
+    const hay = [x.name, x.url, x.result, (x.claim||{}).zh, (x.claim||{}).en].join(' ').toLowerCase();
+    return (!q || hay.includes(q)) && (!r || x.result === r);
+  });
+  $('#shown').textContent = `显示 ${Math.min(rows.length, 120)} / ${rows.length}`;
+  $('#list').innerHTML = rows.slice(0, 120).map(x => `
+    <article class="rec">
+      <div class="meta"><span class="pill ${esc(x.result)}">${esc(LABEL[x.result] || x.result)}</span><span>${esc((x.checked_at||'').slice(0,10))}</span></div>
+      <h3>${esc(x.name || x.url)}</h3>
+      <p>${esc(((x.claim||{}).zh || '').slice(0, 110))}</p>
+      <div class="meta"><span>置信度 ${esc(x.confidence)}</span><span class="key">${esc(x.id)}</span></div>
+      <a class="go" href="?id=${encodeURIComponent(x.id)}" data-id="${esc(x.id)}">查看记录 →</a>
+    </article>`).join('');
+  $('#empty').hidden = rows.length > 0;
+}
+
+async function loadDetail(id) {
+  const box = $('#detail');
+  $('#list').style.display = 'none';
+  $('#empty').hidden = true;
+  box.style.display = 'block';
+  $('#d-title').textContent = '加载中…';
+  try {
+    const rec = await (await fetch('api/verifications/' + encodeURIComponent(id) + '.json')).json();
+    const c = rec.check || {}, s = rec.subject || {};
+    $('#d-title').textContent = s.name || s.url || id;
+    $('#d-pill').innerHTML = `<span class="pill ${esc(c.result)}">${esc(LABEL[c.result] || c.result)}</span> <span class="meta">置信度 ${esc(rec.confidence)} · ${esc(c.checked_at)}</span>`;
+    $('#d-fields').innerHTML = [
+      ['主体', `<a href="${esc(s.url)}" rel="nofollow noopener">${esc(s.url)}</a>`],
+      ['端点', esc(s.endpoint || '—')],
+      ['方法', esc(c.method || '—')],
+      ['HTTP', esc(c.http_status ?? '—')],
+      ['响应状态', esc(c.response_state || '—')],
+      ['层级', esc(c.level || '—')],
+      ['证据 SHA-256', `<span class="key">${esc((rec.evidence||{}).sha256 || '')}</span>`],
+      ['证据 JSON', `<a href="${esc((rec.evidence||{}).url)}">${esc((rec.evidence||{}).url)}</a>`],
+      ['签名', `${esc((rec.signature||{}).alg)} · key ${esc((rec.signature||{}).key_id)}`],
+      ['公钥', `<a href=".well-known/verification-key.json">/.well-known/verification-key.json</a>`]
+    ].map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+    $('#d-json').textContent = JSON.stringify(rec, null, 2);
+  } catch (e) {
+    $('#d-title').textContent = '记录加载失败';
+    $('#d-pill').innerHTML = `<span class="meta">${esc(e.message)}</span>`;
+  }
+}
+
+(async function init() {
+  try {
+    const data = await (await fetch('api/verifications.json')).json();
+    RECORDS = data.records || [];
+    $('#total').textContent = data.count ?? RECORDS.length;
+    $('#verified').textContent = RECORDS.filter(x => x.result === 'verified').length;
+    $('#updated').textContent = (data.updated || '').replace('T',' ').replace('Z','');
+    render();
+  } catch (e) {
+    $('#empty').hidden = false;
+    $('#empty').textContent = '验真数据加载失败：' + e.message;
+  }
+  $('#q').addEventListener('input', render);
+  $('#result').addEventListener('change', render);
+  $('#list').addEventListener('click', e => {
+    const a = e.target.closest('a[data-id]');
+    if (!a) return;
+    e.preventDefault();
+    history.pushState({}, '', '?id=' + encodeURIComponent(a.dataset.id));
+    loadDetail(a.dataset.id);
+    $('#detail').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+  $('#d-close').addEventListener('click', e => {
+    e.preventDefault(); $('#detail').style.display='none'; $('#list').style.display='grid'; render(); history.pushState({}, '', location.pathname);
+  });
+  const id = new URLSearchParams(location.search).get('id');
+  if (id) loadDetail(id);
+})();
+</script>
+</body>
+</html>

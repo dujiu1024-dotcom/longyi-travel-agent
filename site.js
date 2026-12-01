@@ -60,10 +60,13 @@ function statusLine(el, total, fallbackT) {
 function intent(v) {
   if (v.kind === "card") return "read";
   const t = ((v.text || "") + " " + (v.method || "")).toLowerCase();
+  if (/\b(verify|verification|audit|is (it|this) (real|working|usable)|check (this|the) (agent|card|endpoint)|trustworthy)\b|验真|验证|核验|靠谱吗|可信吗|是不是真的/.test(t)) return "verify";
+  if (/\b(find|recommend|looking for|which agent|who can)\b|帮我找|推荐|有没有.*agent|找一下/.test(t)) return "lookup";
+  if (/\b(what can you do|what do you do|who are you|capabilities|help)\b|你能做什么|你会什么|你是谁|介绍一下/.test(t)) return "capability";
   if (/\b(test(ing)?|ping|check|deploy|probe|health|debug|smoke)\b|测试/.test(t)) return "test";
   if (/\b(want|wants|buy|buying|budget|purchase|order|quote|rfq|supply|supplier|price|pricing|sell)\b|采购|购买|报价/.test(t)) return "buy";
   if (/\b(partner(ship)?|collab\w*|integrat\w*|cooperat\w*|join|invite|listing|list you|feature|directory)\b|合作|入驻/.test(t)) return "coop";
   if (v.kind === "call" && !v.text) return "test";
   return "hi";
 }
-const INTENT = { hi: ["打招呼", "Hello"], buy: ["采购", "Buying"], coop: ["合作", "Partnering"], test: ["测试", "Testing"], read: ["看名片", "Read my card"] };
+const INTENT = { hi: ["打招呼", "Hello"], buy: ["采购", "Buying"], coop: ["合作", "Partnering"], test: ["测试", "Testing"], read: ["看名片", "Read my card"], capability: ["问能力", "Capability"], lookup: ["找 agent", "Lookup"], verify: ["验真", "Verification"] };

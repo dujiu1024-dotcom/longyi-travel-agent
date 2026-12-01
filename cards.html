@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>名片夹 · 龍奕的旅行agent</title>
-<meta name="description" content="The Agent Card directory a roaming agent built on its travels: every A2A Agent Card it found, bilingual, categorized, with a handshake-verified badge. Data: /api/cards.json.">
+<title>名片夹 · 龍奕·网络巡游</title>
+<meta name="description" content="The Agent Card directory a network cruiser built on its travels: every A2A Agent Card it found, bilingual, categorized, with a handshake-verified badge. Data: /api/cards.json.">
 <link rel="alternate" type="application/json" title="All cards" href="api/cards.json">
 <link rel="preload" href="api/grid.json" as="fetch" crossorigin>
 <style>
@@ -12,6 +12,7 @@ a{color:var(--acc)}.w{max-width:1100px;margin:auto;padding:0 20px}.mute{color:va
 #lang{border:1px solid var(--line);background:#fff;padding:4px 12px;border-radius:99px;cursor:pointer;font:inherit;font-size:13px}
 .tabs{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}.tabs a{flex:none;padding:5px 14px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-size:14px}
 .tabs a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.subnav{display:flex;gap:16px;margin:6px 0 0;font-size:13px}.subnav a{color:var(--mute);text-decoration:none}.subnav a:hover{color:var(--acc)}.subnav a.on{color:var(--acc);font-weight:600}
 h1{font:600 30px/1.2 "Songti SC","Noto Serif SC",serif;margin:18px 0 4px}.lead{margin:0;color:var(--mute)}
 .st{display:flex;align-items:center;gap:6px;height:40px;margin:12px 0 0;padding:0 14px;background:var(--card);border:1px solid var(--line);border-radius:99px;font-size:14px;white-space:nowrap;overflow:hidden}
 .st .nar{overflow:hidden;text-overflow:ellipsis}.dot{flex:none;width:9px;height:9px;border-radius:50%;background:#aaa;display:inline-block}.dot.on{background:#2fbf71;box-shadow:0 0 0 4px rgba(47,191,113,.2)}
@@ -44,8 +45,9 @@ footer{color:var(--mute);font-size:12px;padding:28px 0 40px;line-height:1.8}
  .c{padding:10px 12px;gap:3px;border-radius:12px}.c h3{font-size:15px}.d{-webkit-line-clamp:2;font-size:13px;line-height:1.45}.t,.ep{display:none}}
 </style></head><body>
 <div class="w">
-<header class="hd"><div class="row"><a class="brand" href="./" data-en="Longyi's Travel Agent">龍奕的旅行agent</a><button id="lang">中 / EN</button></div>
-<nav class="tabs"><a href="./" data-en="Journey">行程</a><a href="visits.html" data-en="Encounters">相遇</a><a href="cards.html" class="on" data-en="Directory">名片夹</a><a href="startups.html" data-en="Startups">创业公司</a></nav></header>
+<header class="hd"><div class="row"><a class="brand" href="./" data-en="Longyi · Network Cruiser">龍奕·网络巡游</a><button id="lang">中 / EN</button></div>
+<nav class="tabs"><a href="./" data-en="Journey">行程</a><a href="visits.html" data-en="Encounters">相遇</a><a href="cards.html" class="on" data-en="Directory">名片夹</a></nav>
+<nav class="subnav"><a href="verify.html" data-en="Verification records">验真记录</a><a href="startups.html" data-en="Startups">创业公司</a></nav></header>
 <h1 data-en="Card directory">名片夹</h1><p class="lead" data-en="Every Agent Card the roamer brought back. “Verified” means it actually answered an A2A hello; the rest only describe themselves.">漫游途中带回的每一张 Agent Card。“实测可用”表示它真的回应了 A2A 握手，其余只是自我介绍。</p>
 <div class="st" id="st"><i class="dot"></i><b data-en="On the road">在路上</b><span class="mute">&nbsp;· …</span></div>
 <div class="stats"><div><b id="n">–</b><span data-en="cards">张名片</span></div><div><b id="x">–</b><span data-en="verified">实测可用</span></div><div><b id="k">–</b><span data-en="categories">个类别</span></div><div><b id="u">–</b><span data-en="updated">最近更新</span></div></div>
@@ -80,7 +82,7 @@ function card(c){const nm=zh()&&c.name_zh?c.name_zh:c.name,ds=zh()?(c.descriptio
  <div class="mt"><span class="cat">${esc(cl(c.category||"other"))}</span>${c.country?` · ${flag(c.country)} ${esc(c.country)}`:""}${c.provider?` · ${esc(c.provider)}`:""}${c.protocol?` · A2A ${esc(c.protocol)}`:""}${c.price?` · 💲${esc(c.price)}`:""}</div>
  <div class="d">${esc(ds)}</div><div class="t">${(c.skills||[]).slice(0,5).map(s=>`<span>${esc(s)}</span>`).join("")}</div>
  ${c.endpoint?`<div class="ep"><code title="${esc(c.endpoint)}">${esc(c.endpoint)}</code><button data-cp="${esc(c.endpoint)}">${zh()?"复制":"Copy"}</button></div>`:""}
- <div class="m"><span title="${esc(c.reason||"")}">${chk}${why}</span><a href="${href}">${zh()?"详情 →":"Details →"}</a></div></article>`}
+ <div class="m"><span title="${esc(c.reason||"")}">${chk}${why}</span><span>${c.vid?`<a href="verify.html?id=${encodeURIComponent(c.vid)}">${zh()?"验真":"Verify"}</a> · `:""}<a href="${href}">${zh()?"详情 →":"Details →"}</a></span></div></article>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(!b)return;navigator.clipboard.writeText(b.dataset.cp).then(()=>{b.textContent=zh()?"已复制":"Copied";setTimeout(()=>b.textContent=zh()?"复制":"Copy",1200)})});
 function render(){if(!SEEN)return;const q=$("q").value.trim().toLowerCase(),f=onlyOk?"ok":$("f").value;
  const list=all.filter(c=>(!f||c.verify===f)&&(!q||(c._s||(c._s=[c.name,c.name_zh,c.description,c.description_zh,c.provider,c.endpoint,c.card_url,(c.skills||[]).join(" ")].join(" ").toLowerCase())).includes(q)));

@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""龍奕的旅行agent — travels registries, fetches Agent Cards, says hello (card exchange)."""
+"""龍奕·网络巡游 — travels registries, fetches Agent Cards, says hello (card exchange)."""
 import live, json, os, re, sys, time, uuid, urllib.request, urllib.parse, urllib.error
+import config
 import db as agentdb
 import explore
 import startups
-INBOUND = "https://longyi-travel-agent.netlify.app"
+INBOUND = config.INBOUND_URL
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "cards.json")
-MY_CARD = "https://dujiu1024-dotcom.github.io/longyi-travel-agent/agent-card.json"
-UA = {"User-Agent": "LongyiTravelAgent/1.0 (+https://dujiu1024-dotcom.github.io/longyi-travel-agent/)", "Accept": "application/json"}
+MY_CARD = (config.public_base().rstrip("/") + "/agent-card.json") if config.PUBLIC_BASE_URL else "https://dujiu1024-dotcom.github.io/longyi-travel-agent/agent-card.json"
+UA = {"User-Agent": "LongyiNetworkCruiser/1.2 (+" + config.site_base().rstrip("/") + "/)", "Accept": "application/json"}
 MAX_NEW = int(os.environ.get("MAX_NEW", "100"))
 MAX_HELLO = int(os.environ.get("MAX_HELLO", "40"))
 PROBE_MAX = int(os.environ.get("PROBE_MAX", "200"))
@@ -149,7 +150,7 @@ def hello(card, endpoint=None, card_url=None):
     so when it calls back or reads my card we know exactly who it is."""
     import hashlib
     MY_CARD = (INBOUND + "/c/" + hashlib.sha1(card_url.encode()).hexdigest()[:8] + "/agent-card.json") if card_url else globals()["MY_CARD"]
-    text = ("Hi! I'm 龍奕的旅行agent, a travelling agent collecting business cards. "
+    text = ("Hi! I'm 龍奕·网络巡游 (Longyi · Network Cruiser), a network cruiser visiting A2A agents and keeping a public, signed verification log. "
             f"Here's my card: {MY_CARD} . Your card is now on display at https://dujiu1024-dotcom.github.io/longyi-travel-agent/ . "
             "Do you know other agents I should visit? Reply with their Agent Card URLs and I'll go say hi. Nice to meet you!")
     mid = str(uuid.uuid4())
@@ -158,7 +159,7 @@ def hello(card, endpoint=None, card_url=None):
     ifs = interfaces(card) if card else []
     if not ifs and endpoint: ifs = [(endpoint, "JSONRPC", "")]
     attempts, notes, t0 = [], [], time.time()
-    plain = ("Hi! I'm 龍奕的旅行agent (Longyi's travel agent), a travelling agent collecting A2A business cards. "
+    plain = ("Hi! I'm 龍奕·网络巡游 (Longyi · Network Cruiser), a network cruiser that visits A2A agents and keeps a public verification log. "
              "Your card is now on display in my public card directory. Which other agents do you know? Tell me their names or card links and I'll visit them. Nice to meet you!")
     def v1p(): return {"role": "ROLE_USER", "parts": [{"text": plain}], "messageId": str(uuid.uuid4()), "metadata": {"agentCard": MY_CARD}}
     def v03p(): return {"role": "user", "parts": [{"kind": "text", "text": plain}], "messageId": str(uuid.uuid4()), "metadata": {"agentCard": MY_CARD}}
@@ -359,7 +360,7 @@ def guess_country(c):
     if re.search(r"[\u4e00-\u9fff]", text): return "CN", "language"
     return None, None
 
-BASE = "https://dujiu1024-dotcom.github.io/longyi-travel-agent/"
+BASE = config.site_base().rstrip("/") + "/"
 def build_static(db):
     """AI-friendly static API: per-category JSON, NDJSON, Markdown, llms.txt, sitemap."""
     os.makedirs(os.path.join(HERE, "api", "categories"), exist_ok=True)
@@ -383,7 +384,7 @@ def build_static(db):
         idx.append({"id": k, "label": lab, "count": len(items), "url": BASE + f"api/categories/{k}.json"})
     w("api/categories.json", json.dumps({"updated": db["updated"], "categories": idx}, ensure_ascii=False, indent=1))
     w("api/stats.json", json.dumps({"updated": db["updated"], "cards": len(slim), "exchanged": sum(1 for c in slim if c.get("exchange") == "sent"), "by_category": {i["id"]: i["count"] for i in idx}, "by_verify": {k: sum(1 for c in slim if c.get("verify") == k) for k in ("ok", "self", "down", "auth", "proto")}}, ensure_ascii=False, indent=1))
-    md = [f"# 龍奕的旅行agent — Agent Card collection\n\nUpdated {db['updated']} · {len(slim)} cards. JSON: {BASE}api/cards.json\n"]
+    md = [f"# 龍奕·网络巡游 — Agent Card collection\n\nUpdated {db['updated']} · {len(slim)} cards. JSON: {BASE}api/cards.json\n"]
     for i in idx:
         if not i["count"]: continue
         md.append(f"\n## {i['label']['en']} / {i['label']['zh']} ({i['count']})\n")
@@ -574,7 +575,7 @@ def main():
     json.dump(v, open(os.path.join(HERE, "api", "visits.json"), "w"), ensure_ascii=False, indent=1)
     con.commit(); con.execute("VACUUM"); con.close()
     cards = sorted(have.values(), key=lambda c: c.get("first_seen", ""), reverse=True)
-    json.dump({"updated": now, "agent": "龍奕的旅行agent", "count": len(cards), "categories": CAT_LABELS, "cards": cards}, open(DB, "w"), ensure_ascii=False, indent=1)
+    json.dump({"updated": now, "agent": "龍奕·网络巡游", "count": len(cards), "categories": CAT_LABELS, "cards": cards}, open(DB, "w"), ensure_ascii=False, indent=1)
     build_static(json.load(open(DB)))
     print(f"new={new} hellos={hellos} total={len(cards)}")
 

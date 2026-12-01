@@ -9,7 +9,7 @@ All state lives in the agent's own database (tables frontier, pages)."""
 import json, re, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-UA = {"User-Agent": "LongyiTravelAgent/1.0 (+https://longyi-travel-agent.netlify.app/api)"}
+UA = {"User-Agent": "LongyiNetworkCruiser/1.2 (+https://longyi-travel-agent.netlify.app/api)"}
 MAX_DEPTH = 3
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS frontier (url TEXT PRIMARY KEY, kind TEXT, source TEXT, depth INTEGER,
