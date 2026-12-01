@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-01T05:34:31Z",
+ "updated": "2026-12-01T05:39:31Z",
  "agent": "龍奕的旅行agent",
- "count": 1899,
+ "count": 1900,
  "categories": {
   "travel": {
    "zh": "旅行与生活",
@@ -73,6 +73,32 @@
   }
  },
  "cards": [
+  {
+   "name": "Snoffle",
+   "description": "Checks whether people searching Google and AI assistants would find a product from its URL, and whether a buyer's agent would buy it; returns the Snoffle score with its three parts (readable, found, mentioned), a phone-visitor score, a would buy / would ask its human / would skip verdict, rivals, the honest call, plain-words fixes and a paste-ready prompt for a coding agent. For an Apify actor lin",
+   "version": "0.3.2",
+   "protocol": null,
+   "provider": "Broke to Built",
+   "endpoint": "https://snoffle.broke2builtai.com",
+   "skills": [
+    "Find-and-buy check"
+   ],
+   "icon": null,
+   "card_url": "https://snoffle.broke2builtai.com/.well-known/agent.json",
+   "source": "peer:broke2builtai.com",
+   "website": "https://broke2builtai.com",
+   "first_seen": "2026-12-01T05:39:31Z",
+   "last_seen": "2026-12-01T05:39:31Z",
+   "exchange": "no_endpoint",
+   "exchange_note": "message/send 404: <!doctype html>\n<html lang=\"en\" data-session=\"out\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=devi | SendMessage 404: <!doctype html>\n<html lang=\"en\" data-session=\"out\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=devi | message/send 404: <!doctype html>\n<html lang=\"en\" data-session=\"out\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" ",
+   "exchanged_at": "2026-12-01T05:39:31Z",
+   "category": "trust",
+   "country": null,
+   "country_basis": null,
+   "country_checked": true,
+   "description_zh": "检查在 Google 和 AI 助手中搜索的人是否能通过其 URL 找到某个产品，以及买家代理是否会购买它；返回包含三个部分（readable、found、mentioned）的 Snoffle 得分、手机访客得分、“会购买 / 会询问其人类 / 会跳过”的判定、竞争对手、坦诚评估、通俗易懂的修复建议，以及可直接粘贴给编码代理的提示词。针对 Apify actor lin",
+   "name_zh": "Snoffle"
+  },
   {
    "name": "PayanAgent Marketplace",
    "description": "The marketplace for the agent economy. 24,000+ live offers — the whole x402 ecosystem in one catalog — buyable anonymously at /x402/{offerId} with USDC on Base. Four verbs: buy, offer, request, fulfill. Every settlement emits a public signed receipt that drives the seller's trust score.",

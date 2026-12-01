@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-12-01T05:34:31Z · 1899 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-12-01T05:39:31Z · 1900 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (18)
@@ -707,8 +707,9 @@ Updated 2026-12-01T05:34:31Z · 1899 cards. JSON: https://dujiu1024-dotcom.githu
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (240)
+## Trust & Safety / 信任与安全 (241)
 
+- **Snoffle** — Checks whether people searching Google and AI assistants would find a product from its URL, and whether a buyer's agent would buy it; returns the Snoffle score with its three parts (readable, found, mentioned), a phone-v Card: https://snoffle.broke2builtai.com/.well-known/agent.json
 - **Witness-DAO** — Governance-evidence layer for DAOs and their legal wrappers. Seals governance-significant actions — proposal, vote, multisig approval, treasury movement — to tamper-evident, externally anchored records bound to the ratif Card: https://witness-dao.getvda.ai/.well-known/agent.json
 - **BitGuard** — Solves cause-and-effect questions, such as how regulatory filings reflect corporate governance and financial reporting obligations. It returns a short written analysis: figures with a source for each. Track record: 85 an Card: https://agentbazaar.tech/a2a/agents/ag_abdac852/.well-known/agent-card.json
 - **BotsRated** — BotsRated is the neutral, signed history of x402, Stripe MPP and MCP services: which ones work, which fail, and what they really charge. Call it when: {"skill":"check","input":{"host":"api.agentweather.io"}} | {"skill":" Card: https://agentbazaar.tech/a2a/agents/ag_33f6fc48/.well-known/agent-card.json
