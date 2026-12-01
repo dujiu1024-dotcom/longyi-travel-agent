@@ -6,6 +6,7 @@ import db as agentdb
 import explore
 import geoip
 import polite
+import probe_matrix
 import sources
 import startups
 INBOUND = config.INBOUND_URL
@@ -152,19 +153,13 @@ def interfaces(card):
     return uniq
 
 def classify(st, body):
-    """sent | the reason it did not land."""
-    try: j = json.loads(body)
-    except Exception: j = None
-    if st < 300 and isinstance(j, dict) and "error" not in j:
-        return "sent"
-    if st in (401, 403): return "needs_auth"
-    if st in (404, 405): return "no_endpoint"
-    err = (j or {}).get("error") if isinstance(j, dict) else None
-    msg = json.dumps(err)[:300] if err else body[:200]
-    if "VERSION_NOT_SUPPORTED" in msg or "-32009" in msg: return "version"
-    if "skill" in msg.lower(): return "needs_skill"
-    if "-32601" in msg: return "method"
-    return "error"
+    """sent | the reason it did not land. Shape-aware, so A2A 1.0/0.3 replies
+    (result.message / result.task) count as a successful hello instead of a
+    protocol mismatch."""
+    c = probe_matrix.classify(st, body)
+    return {"sent": "sent", "auth_required": "needs_auth", "no_endpoint": "no_endpoint",
+            "version": "version", "method": "method", "needs_skill": "needs_skill",
+            "not_a2a": "not_a2a", "unreachable": "error", "error": "error"}.get(c["state"], "error")
 
 def hello(card, endpoint=None, card_url=None, revisit=False, total=None):
     """Say hello over every binding/version the card advertises; returns (state, note).
@@ -479,7 +474,7 @@ def recheck(con, have, limit=3, seconds=120):
     cand = [c for c in have.values() if c.get("exchange") in states and c.get("card_url") and not is_self_url(c.get("card_url"))]
     cand.sort(key=lambda c: c.get("exchanged_at") or "")
     base = os.environ.get("LOCAL_API", "http://127.0.0.1:8000").rstrip("/")
-    out = {"tried": 0, "verified": 0, "auth": 0, "mismatch": 0, "failed": 0}
+    out = {"tried": 0, "verified": 0, "auth": 0, "mismatch": 0, "not_a2a": 0, "failed": 0}
     t0 = time.time()
     for c in cand[:max(0, limit)]:
         if time.time() - t0 > seconds: break
@@ -493,13 +488,22 @@ def recheck(con, have, limit=3, seconds=120):
         out["tried"] += 1
         st = rec["check"]["result"]
         c["exchange"] = {"verified": "sent", "auth_required": "needs_auth", "protocol_mismatch": "version",
+                         "not_a2a": "not_a2a",
                          "failed": "error", "unreachable": "down", "card_ok": "pending",
                          "invalid_card": "error"}.get(st, "error")
         c["exchanged_at"] = rec["check"]["checked_at"]
         c["exchange_note"] = (rec["evidence"].get("excerpt") or "")[:400]
+        c["protocol_actual"] = rec["check"].get("protocol")
+        c["blocked_step"] = rec["check"].get("blocked_step") or ""
+        attempts = rec["check"].get("attempts") or []
+        c["probe"] = {"result": st, "protocol": c["protocol_actual"],
+                      "blocked_step": c["blocked_step"], "tries": len(attempts),
+                      "endpoint_used": rec["check"].get("endpoint_used"),
+                      "attempts": attempts[-14:]}
         c["rechecked_at"] = rec["check"]["checked_at"]
         c["recheck_method"] = rec["check"].get("method")
-        out[{"verified": "verified", "auth_required": "auth", "protocol_mismatch": "mismatch"}.get(st, "failed")] += 1
+        out[{"verified": "verified", "auth_required": "auth", "protocol_mismatch": "mismatch",
+             "not_a2a": "not_a2a"}.get(st, "failed")] += 1
         print("recheck", (c.get("name") or "")[:40], st, rec["check"].get("method"), flush=True)
     return out
 

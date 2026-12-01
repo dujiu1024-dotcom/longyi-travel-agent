@@ -108,3 +108,69 @@ function intent(v) {
   return "hi";
 }
 const INTENT = { hi: ["打招呼", "Hello"], buy: ["采购", "Buying"], coop: ["合作", "Partnering"], test: ["测试", "Testing"], read: ["看名片", "Read my card"], capability: ["问能力", "Capability"], lookup: ["找 agent", "Lookup"], verify: ["验真", "Verification"] };
+
+// --- protocol-mismatch evidence -------------------------------------------
+// A "协议不符" badge should answer: what did we try, what does the other side
+// speak, and where did it stop? The evidence is the signed verification record
+// (check.protocol / check.blocked_step / check.attempts), so we fetch it on
+// demand instead of bloating every card payload.
+function probeHTML(rec) {
+  const c = (rec && rec.check) || {}, atts = c.attempts || [];
+  const proto = c.protocol || (zh() ? "未知" : "unknown");
+  const blocked = c.blocked_step || "";
+  const rows = atts.map(a => `<div><span class="pm">${esc(a.method || "?")}</span> <span class="pu">${esc(a.url || "")}</span> → <b>${esc(a.state || "?")}</b>${a.http_status ? ` · HTTP ${esc(a.http_status)}` : ""}${a.protocol ? ` · ${esc(a.protocol)}` : ""}${a.note ? ` · ${esc(a.note)}` : ""}</div>`).join("");
+  return `<div class="probe-meta"><div><span class="lbl">${zh() ? "对方协议" : "Their protocol"}</span><b>${esc(proto)}</b></div>` +
+    `<div><span class="lbl">${zh() ? "卡在哪一步" : "Blocked at"}</span><b>${esc(blocked || "—")}</b></div>` +
+    `<div><span class="lbl">${zh() ? "试过" : "Tried"}</span><b>${atts.length}</b></div></div>` +
+    (rows ? `<div class="tries">${rows}</div>` : "");
+}
+function probePanel(rec) {
+  let box = document.getElementById("probe-box");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "probe-box"; box.className = "probe-pop probe";
+    box.innerHTML = '<button class="probe-x" aria-label="close">×</button><div class="probe-body"></div>';
+    document.body.appendChild(box);
+    box.querySelector(".probe-x").onclick = () => box.remove();
+  }
+  box.querySelector(".probe-body").innerHTML = probeHTML(rec);
+  return box;
+}
+function loadProbe(vid) {
+  if (!vid) return;
+  return fetch("/api/verifications/" + encodeURIComponent(vid) + ".json", { cache: "no-store" })
+    .then(r => { if (!r.ok) throw "HTTP " + r.status; return r.json(); })
+    .then(probePanel)
+    .catch(() => {});
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".vb.proto");
+  if (!b) return;
+  const card = b.closest("article") || document;
+  const a = card.querySelector('a[href*="verify.html?id="]') || card.querySelector('a[href^="/v/"]');
+  if (!a) return;
+  e.preventDefault();
+  const m = /id=([^&]+)/.exec(a.getAttribute("href") || "");
+  loadProbe(m ? decodeURIComponent(m[1]) : (a.getAttribute("href") || "").split("/v/")[1]);
+});
+// Card detail pages already carry a /v/<id> link: inline the same trail once.
+(function initProbeTrail() {
+  const run = () => {
+    const link = document.querySelector('a[href^="/v/"], a[href*="/v/v_"]');
+    if (!link || document.querySelector(".probe")) return;
+    const m = /\/v\/([^/?#]+)/.exec(link.getAttribute("href") || "");
+    if (!m) return;
+    fetch("/api/verifications/" + encodeURIComponent(m[1]) + ".json", { cache: "no-store" })
+      .then(r => r.ok ? r.json() : null).then(rec => {
+        if (!rec || document.querySelector(".probe")) return;
+        const c = rec.check || {};
+        if (!(c.attempts || []).length && !c.blocked_step) return;
+        const host = document.querySelector("main.detail") || document.querySelector("main");
+        if (!host) return;
+        const wrap = document.createElement("section");
+        wrap.innerHTML = `<h2>${zh() ? "探测过程" : "What was tried"}</h2><div class="panel probe">${probeHTML(rec)}</div>`;
+        host.appendChild(wrap);
+      }).catch(() => {});
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+})();

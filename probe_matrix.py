@@ -1,0 +1,976 @@
+"""A reusable A2A probe matrix.
+
+One card, many ways to say hello. This module exists because an endpoint that
+answers "method not found" or "version not supported" is not necessarily a
+non-A2A agent: it may speak an older/newer A2A dialect, a REST binding, a
+different path, or ask for auth/skill metadata. The matrix tries the sensible
+shapes, records every attempt, and classifies the response *shape* (not just
+the HTTP status) so a protocol mismatch is evidence instead of a verdict.
+
+It is used by verification.verify_card() and exchange.recheck(), and can also
+be run directly:
+
+    python3 probe_matrix.py --source cards.json --out reports/proto.json
+    python3 probe_matrix.py --source db --apply            # on the VPS, worker stopped
+    python3 probe_matrix.py --url https://example.com/.well-known/agent-card.json
+
+No third-party dependencies.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+UA = "LongyiNetworkCruiser/1.3 (+verification; probe-matrix)"
+
+# Common places an Agent Card lives. The advertised URL is always tried first.
+CARD_PATHS = (
+    "/.well-known/agent-card.json",
+    "/.well-known/agent.json",
+    "/agent-card.json",
+    "/.well-known/a2a/agent-card.json",
+    "/.well-known/a2a.json",
+)
+CHECK_TEXT = "What can you do? Reply briefly; do not make changes."
+
+# A protocol mismatch is only interesting when the target actually answered.
+MISMATCH_STATES = ("version", "method", "needs_skill")
+_MISMATCH_EXCHANGE = {"version", "method", "needs_skill"}
+
+
+class _OneRedirect(urllib.request.HTTPRedirectHandler):
+    """Probes must be bounded: follow at most one redirect, never a long chain."""
+    max_repeats = 1
+    max_redirections = 1
+
+
+_OPENER = urllib.request.build_opener(_OneRedirect)
+
+
+# --------------------------------------------------------------------------
+# HTTP helpers
+# --------------------------------------------------------------------------
+def _request(u, *, data=None, headers=None, timeout=7, method=None, retries=1):
+    h = {"User-Agent": UA, "Accept": "application/json, text/event-stream"}
+    h.update(headers or {})
+    req = urllib.request.Request(u, data=data, headers=h, method=method)
+    last = None
+    for attempt in range(retries + 1):
+        try:
+            with _OPENER.open(req, timeout=timeout) as r:
+                return r.status, r.read(400000).decode("utf-8", "replace"), "", dict(r.headers or {})
+        except urllib.error.HTTPError as e:
+            try:
+                detail = e.read(6000).decode("utf-8", "replace")
+            except Exception:
+                detail = ""
+            return e.code, detail, "HTTP %s" % e.code, dict(e.headers or {})
+        except Exception as e:
+            last = e
+            if attempt < retries:
+                time.sleep(0.25)
+    return None, "", "%s: %s" % (type(last).__name__, last), {}
+
+
+def fetch_json(u, timeout=8):
+    st, body, err, hdrs = _request(u, headers={"Accept": "application/json"}, timeout=timeout)
+    return st, body, err, hdrs
+
+
+def post_json(u, payload, headers, timeout=6):
+    h = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
+    h.update(headers or {})
+    data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    st, body, err, hdrs = _request(u, data=data, headers=h, timeout=timeout, method="POST")
+    return st, body, err, hdrs
+
+
+def is_card(obj):
+    return isinstance(obj, dict) and bool(obj.get("name")) and bool(
+        obj.get("url") or obj.get("endpoint") or obj.get("skills") or obj.get("description")
+    )
+
+
+def _origin(u):
+    try:
+        p = urllib.parse.urlparse(u or "")
+        if p.scheme in ("http", "https") and p.netloc:
+            return "%s://%s" % (p.scheme, p.netloc)
+    except Exception:
+        pass
+    return ""
+
+
+def card_candidates(url):
+    """The given URL first, then common well-known locations on the same origin."""
+    url = (url or "").strip()
+    out = [url] if url else []
+    origin = _origin(url)
+    if origin:
+        for path in CARD_PATHS:
+            c = origin + path
+            if c not in out:
+                out.append(c)
+    return [c for c in out if c.startswith("http")][:6]
+
+
+def discover_card(url, *, timeout=8, deadline=None):
+    """Fetch a fresh Agent Card. Returns (card, attempts, raw, status, fetched_from)."""
+    attempts = []
+    for cu in card_candidates(url):
+        if deadline and time.time() > deadline:
+            attempts.append({"phase": "card", "url": cu, "method": "GET", "http_status": None,
+                             "state": "skipped", "note": "card fetch budget exhausted"})
+            break
+        st, txt, err, _ = fetch_json(cu, timeout=timeout)
+        obj = None
+        if st and 200 <= st < 300:
+            try:
+                obj = json.loads(txt)
+            except Exception:
+                err = "not JSON"
+        if is_card(obj):
+            attempts.append({"phase": "card", "url": cu, "method": "GET", "http_status": st, "state": "ok"})
+            return obj, attempts, txt[:20000], st, cu
+        attempts.append({"phase": "card", "url": cu, "method": "GET", "http_status": st,
+                         "state": "failed", "note": (err or "not an Agent Card")[:180]})
+    return None, attempts, None, attempts[-1].get("http_status") if attempts else None, ""
+
+
+def advertised_endpoints(card):
+    """Every endpoint the card itself advertises, JSON-RPC/HTTP first."""
+    out = []
+    for key in ("supportedInterfaces", "additionalInterfaces"):
+        for i in card.get(key) or []:
+            if isinstance(i, dict) and str(i.get("url", "")).startswith("http"):
+                out.append((i["url"], str(i.get("protocolBinding") or i.get("transport") or "JSONRPC").upper(),
+                            str(i.get("protocolVersion") or card.get("protocolVersion") or "")))
+    if str(card.get("url", "")).startswith("http"):
+        out.append((card["url"], str(card.get("preferredTransport") or "JSONRPC").upper(),
+                    str(card.get("protocolVersion") or "")))
+    seen, uniq = set(), []
+    for u, binding, ver in sorted(out, key=lambda x: (x[1] != "JSONRPC", not x[2].startswith("1"))):
+        if (u, binding, ver[:1]) not in seen:
+            seen.add((u, binding, ver[:1]))
+            uniq.append((u, binding, ver))
+    return uniq
+
+
+def _target_variants(endpoint):
+    """The advertised path plus the usual /a2a, /a2a/v1 and parent-path siblings."""
+    ep = (endpoint or "").strip().rstrip("/")
+    if not ep.startswith("http"):
+        return []
+    targets = [ep]
+    p = urllib.parse.urlparse(ep)
+    path = p.path.rstrip("/")
+    extra = []
+
+    def add(u):
+        u = (u or "").rstrip("/")
+        if u and u.startswith("http") and u not in targets:
+            extra.append(u)
+
+    if path.endswith("/a2a/v1"):
+        add(ep[:-3])
+    elif path.endswith("/a2a"):
+        add(ep + "/v1")
+    elif path.endswith("/jsonrpc"):
+        add(ep[: -len("/jsonrpc")])
+    elif path.endswith("/v1"):
+        add(ep[:-3])
+        add(ep[:-3] + "/a2a")
+    elif not path:
+        add(ep + "/a2a")
+        add(ep + "/a2a/v1")
+    return (targets + extra)[:3]
+
+
+def _messages(text, metadata=None):
+    mid = "probe-matrix"
+    # A2A 0.3 requires kind:"message"; A2A 1.0 accepts the same Message shape.
+    m03 = {"kind": "message", "role": "user", "messageId": mid,
+           "parts": [{"kind": "text", "text": text}]}
+    m1 = {"kind": "message", "role": "ROLE_USER", "messageId": mid,
+          "parts": [{"kind": "text", "text": text}]}
+    if metadata:
+        m03["metadata"] = dict(metadata)
+        m1["metadata"] = dict(metadata)
+    return m03, m1
+
+
+def build_plan(endpoint, *, text=CHECK_TEXT, metadata=None, include_legacy=True, cap=20):
+    """Every sensible read-only call shape: A2A 1.0/0.3/0.2 JSON-RPC and REST."""
+    m03, m1 = _messages(text, metadata)
+    plan = []
+    for t in _target_variants(endpoint):
+        def rpc(method, msg):
+            return {"jsonrpc": "2.0", "id": "probe-" + str(abs(hash(t)) % 10 ** 8),
+                    "method": method, "params": {"message": msg}}
+
+        plan += [
+            # A2A 1.0: SendMessage, ROLE_* enums, version header.
+            {"url": t, "method": "JSONRPC SendMessage", "variant": "1.0-jsonrpc",
+             "body": rpc("SendMessage", m1), "headers": {"A2A-Version": "1.0"}},
+            # A2A 0.3: message/send, kind:"text" parts. Some servers gate on the
+            # version header (0.3 vs 0.3.0), so try both spellings.
+            {"url": t, "method": "JSONRPC message/send", "variant": "0.3-jsonrpc",
+             "body": rpc("message/send", m03), "headers": {}},
+            {"url": t, "method": "JSONRPC message/send (A2A-Version 0.3)", "variant": "0.3-jsonrpc",
+             "body": rpc("message/send", m03), "headers": {"A2A-Version": "0.3"}},
+            {"url": t, "method": "JSONRPC message/send (A2A-Version 0.3.0)", "variant": "0.3-jsonrpc",
+             "body": rpc("message/send", m03), "headers": {"A2A-Version": "0.3.0"}},
+            # A2A 1.0 REST binding.
+            {"url": t + "/message:send", "method": "REST message:send", "variant": "1.0-rest",
+             "body": {"message": m1}, "headers": {"A2A-Version": "1.0"}},
+            # A2A 0.3 REST binding.
+            {"url": t + "/v1/message:send", "method": "REST v1/message:send", "variant": "0.3-rest",
+             "body": {"message": m03}, "headers": {}},
+        ]
+    if include_legacy and _target_variants(endpoint):
+        t = _target_variants(endpoint)[0]
+        plan.append({
+            "url": t, "method": "JSONRPC tasks/send", "variant": "0.2-jsonrpc",
+            "body": {"jsonrpc": "2.0", "id": "probe-legacy", "method": "tasks/send",
+                     "params": {"id": "probe-legacy", "message": m03}}, "headers": {},
+        })
+    return plan[:cap]
+
+
+# --------------------------------------------------------------------------
+# Response-shape classification
+# --------------------------------------------------------------------------
+def _parse_body(body):
+    """JSON, or the first JSON object in an SSE stream."""
+    text = body or ""
+    try:
+        return json.loads(text)
+    except Exception:
+        pass
+    m = re.search(r"data:\s*(\{.*\})", text, re.S)
+    if m:
+        try:
+            return json.loads(m.group(1))
+        except Exception:
+            return None
+    return None
+
+
+def _harvest(node, out, depth=0):
+    """Collect A2A-looking text/state/role/parts anywhere in a result object."""
+    if depth > 5 or not isinstance(node, (dict, list)):
+        return
+    if isinstance(node, list):
+        for x in node:
+            _harvest(x, out, depth + 1)
+        return
+    st = node.get("state")
+    if isinstance(st, str) and st:
+        out["states"].append(st)
+    role = node.get("role")
+    if isinstance(role, str) and role:
+        out["roles"].add(role)
+    parts = node.get("parts")
+    if isinstance(parts, list):
+        out["saw_parts"] = True
+        for p in parts:
+            if not isinstance(p, dict):
+                continue
+            kind = p.get("kind")
+            if isinstance(kind, str):
+                out["kinds"].add(kind)
+            if isinstance(p.get("text"), str) and p["text"].strip():
+                out["texts"].append(p["text"].strip())
+            data = p.get("data")
+            if isinstance(data, dict) and data:
+                out["saw_data"] = True
+                for key in ("text", "message", "content"):
+                    if isinstance(data.get(key), str) and data[key].strip():
+                        out["texts"].append(data[key].strip())
+    for k, v in node.items():
+        if k in ("parts", "text", "data"):
+            continue
+        _harvest(v, out, depth + 1)
+
+
+def _harvest_result(obj):
+    out = {"texts": [], "states": [], "roles": set(), "kinds": set(), "saw_parts": False, "saw_data": False}
+    if isinstance(obj, dict):
+        _harvest(obj.get("result") if "result" in obj else obj, out)
+    return out
+
+
+def _state_state(state):
+    return str(state or "").lower().replace("task_state_", "").replace("-", "_")
+
+
+def _state_ok(state):
+    return _state_state(state) in ("completed", "succeeded", "working", "submitted", "input_required")
+
+
+def _protocol_label(variant, method="", obj=None, url=""):
+    labels = {
+        "1.0-jsonrpc": "A2A 1.0 (JSON-RPC SendMessage)",
+        "0.3-jsonrpc": "A2A 0.3 (JSON-RPC message/send)",
+        "0.2-jsonrpc": "A2A 0.2 (JSON-RPC tasks/send)",
+        "1.0-rest": "A2A 1.0 (REST message:send)",
+        "0.3-rest": "A2A 0.3 (REST v1/message:send)",
+    }
+    if variant in labels:
+        return labels[variant]
+    # The advertised method was unconvincing; infer from the response enums.
+    if obj is not None:
+        h = _harvest_result(obj)
+        if any(r.startswith("ROLE_") for r in h["roles"]) or any(s.upper().startswith("TASK_STATE_") for s in h["states"]):
+            return "A2A 1.0 (JSON-RPC)"
+        if h["kinds"] & {"text", "data"}:
+            return "A2A 0.3 (JSON-RPC)"
+    if "tasks/send" in (method or ""):
+        return "A2A 0.2 (JSON-RPC tasks/send)"
+    return "A2A JSON-RPC (version unclear)"
+
+
+def _looks_html(body):
+    b = (body or "").lstrip().lower()
+    return b.startswith("<!doctype") or b.startswith("<html") or b.startswith("<")
+
+
+def _snippet(body, n=200):
+    return re.sub(r"\s+", " ", (body or ""))[:n]
+
+
+def _non_a2a_protocol(obj, body, url=""):
+    if isinstance(obj, dict):
+        if "choices" in obj:
+            return "OpenAI Chat Completions (non-A2A)"
+        result = obj.get("result")
+        if isinstance(result, dict):
+            if isinstance(result.get("content"), list):
+                return "MCP JSON-RPC (non-A2A)"
+            if result.get("tools") or result.get("serverInfo"):
+                return "MCP JSON-RPC (non-A2A)"
+        if isinstance(result, list):
+            return "JSON array (non-A2A)"
+    if "/mcp" in (url or "").lower():
+        return "MCP JSON-RPC (non-A2A)"
+    if _looks_html(body):
+        return "HTML page (non-A2A)"
+    return "non-A2A response"
+
+
+def classify(st, body, *, variant="", method="", url="", headers=None, err=""):
+    """Classify one probe attempt by response shape, not only by status code.
+
+    Returns a dict: state, ok, protocol, detail, http_status.
+    States: sent | auth_required | needs_skill | version | method | not_a2a |
+            no_endpoint | error | unreachable.
+    """
+    headers = {str(k).lower(): v for k, v in (headers or {}).items()}
+    if st is None:
+        return {"state": "unreachable", "ok": False, "protocol": "unknown (no response)",
+                "detail": err or "no response", "http_status": None}
+    if st in (401, 403):
+        challenge = headers.get("www-authenticate") or _snippet(body, 120) or "HTTP %s" % st
+        return {"state": "auth_required", "ok": False, "protocol": "A2A (auth required)",
+                "detail": "authentication: %s" % challenge, "http_status": st}
+    if st in (404, 405):
+        return {"state": "no_endpoint", "ok": False, "protocol": "unknown (no A2A endpoint)",
+                "detail": "HTTP %s at %s" % (st, url), "http_status": st}
+
+    if 200 <= st < 300:
+        obj = _parse_body(body)
+        if obj is None:
+            return {"state": "not_a2a", "ok": False, "protocol": _non_a2a_protocol(None, body, url),
+                    "detail": "HTTP %s: %s" % (st, _snippet(body) or "empty body"), "http_status": st}
+        if isinstance(obj, dict) and obj.get("error"):
+            err_obj = obj["error"]
+            msg = json.dumps(err_obj, ensure_ascii=False)[:300]
+            low = msg.lower()
+            if ("does not speak a2a" in low or "does not take json-rpc" in low
+                    or "connect over mcp" in low or "not an a2a" in low):
+                return {"state": "not_a2a", "ok": False, "protocol": "MCP JSON-RPC (non-A2A)",
+                        "detail": "response: %s" % msg, "http_status": st}
+            if "version" in low or "-32009" in msg:
+                return {"state": "version", "ok": False, "protocol": "A2A (version gate)",
+                        "detail": "version negotiation: %s" % msg, "http_status": st}
+            if "skill" in low:
+                return {"state": "needs_skill", "ok": False, "protocol": "A2A (needs skill id)",
+                        "detail": "request shape: skill id required: %s" % msg, "http_status": st}
+            if ("-32601" in msg or "method not found" in low or "unsupported method" in low
+                    or "-32602" in msg or "-32600" in msg or "invalid params" in low):
+                proto = "MCP JSON-RPC (non-A2A)" if "/mcp" in (url or "").lower() else "A2A JSON-RPC (request shape rejected)"
+                return {"state": "method", "ok": False, "protocol": proto,
+                        "detail": "method: %s rejected %s: %s" % (method or "request", url, msg), "http_status": st}
+            if any(w in low for w in ("auth", "credential", "unauthorized", "forbidden", "api key", "token")):
+                return {"state": "auth_required", "ok": False, "protocol": "A2A (auth required)",
+                        "detail": "authentication: %s" % msg, "http_status": st}
+            if "payment required" in low:
+                return {"state": "payment_required", "ok": False, "protocol": "A2A (payment required)",
+                        "detail": "payment: %s" % msg, "http_status": st}
+            if "rate limit" in low:
+                return {"state": "rate_limited", "ok": False, "protocol": "A2A (rate limited)",
+                        "detail": "rate limit: %s" % msg, "http_status": st}
+            if any(w in low for w in ("data part", "required", "missing", "parameter", "schema")):
+                return {"state": "method", "ok": False, "protocol": "A2A JSON-RPC (request shape rejected)",
+                        "detail": "request shape: %s" % msg, "http_status": st}
+            return {"state": "error", "ok": False, "protocol": "JSON-RPC error (non-success)",
+                    "detail": "server error: %s" % msg, "http_status": st}
+        h = _harvest_result(obj)
+        texts, state = h["texts"], (h["states"][0] if h["states"] else "")
+        if texts or h["saw_data"] or _state_ok(state):
+            detail = texts[0] if texts else ("structured data part" if h["saw_data"] else "state %s" % state)
+            return {"state": "sent", "ok": True,
+                    "protocol": _protocol_label(variant, method, obj, url),
+                    "detail": detail[:300], "http_status": st}
+        # A JSON-RPC success without an A2A message is still a protocol mismatch.
+        proto = _non_a2a_protocol(obj, body, url)
+        return {"state": "not_a2a", "ok": False, "protocol": proto,
+                "detail": "HTTP %s JSON-RPC result without an A2A message: %s" % (st, _snippet(body, 160)),
+                "http_status": st}
+
+    text = _snippet(body, 220)
+    low = text.lower()
+    if st == 402:
+        return {"state": "payment_required", "ok": False, "protocol": "A2A (payment required)",
+                "detail": "payment: HTTP 402 %s" % text, "http_status": st}
+    if st == 429:
+        return {"state": "rate_limited", "ok": False, "protocol": "A2A (rate limited)",
+                "detail": "rate limit: HTTP 429 %s" % text, "http_status": st}
+    if st in (301, 302, 303, 307, 308):
+        loc = headers.get("location") or ""
+        return {"state": "redirect", "ok": False, "protocol": "HTTP %s redirect" % st,
+                "detail": "redirect: HTTP %s -> %s" % (st, loc or "(no Location)"),
+                "location": loc, "http_status": st}
+    if ("does not speak a2a" in low or "does not take json-rpc" in low
+            or "connect over mcp" in low or "not an a2a" in low):
+        return {"state": "not_a2a", "ok": False, "protocol": "MCP JSON-RPC (non-A2A)",
+                "detail": "response: HTTP %s %s" % (st, text), "http_status": st}
+    if "version" in low or "-32009" in text:
+        return {"state": "version", "ok": False, "protocol": "A2A (version gate)",
+                "detail": "version negotiation: HTTP %s %s" % (st, text), "http_status": st}
+    if ("-32601" in text or "method not found" in low or "unsupported method" in low
+            or "-32602" in text or "-32600" in text or "invalid params" in low):
+        proto = "MCP JSON-RPC (non-A2A)" if "/mcp" in (url or "").lower() else "A2A JSON-RPC (request shape rejected)"
+        return {"state": "method", "ok": False, "protocol": proto,
+                "detail": "method: HTTP %s %s" % (st, text), "http_status": st}
+    if "skill" in low:
+        return {"state": "needs_skill", "ok": False, "protocol": "A2A (needs skill id)",
+                "detail": "request shape: skill id required: HTTP %s %s" % (st, text), "http_status": st}
+    if any(w in low for w in ("auth", "credential", "unauthorized", "forbidden", "api key")):
+        return {"state": "auth_required", "ok": False, "protocol": "A2A (auth required)",
+                "detail": "authentication: HTTP %s %s" % (st, text), "http_status": st}
+    return {"state": "error", "ok": False, "protocol": "HTTP %s (server error)" % st,
+            "detail": "server error: HTTP %s %s" % (st, text), "http_status": st}
+
+
+# --------------------------------------------------------------------------
+# Probing
+# --------------------------------------------------------------------------
+def auth_variants():
+    """Optional credentials supplied by the operator; never guessed from the target."""
+    out = []
+    bearer = (os.environ.get("VERIFY_BEARER") or "").strip()
+    api_key = (os.environ.get("VERIFY_API_KEY") or "").strip()
+    if bearer:
+        out.append({"Authorization": "Bearer " + bearer})
+    if api_key:
+        out += [{"x-api-key": api_key}, {"X-A2A-Key": api_key}]
+        if not bearer:
+            out.append({"Authorization": "Bearer " + api_key})
+    return out
+
+
+def _data_variant(item, text):
+    """Some A2A servers reject a text-only hello and ask for a structured data part."""
+    v = item.get("variant") or ""
+    part = {"kind": "data", "data": {"text": text}, "mediaType": "application/json"}
+    if v == "1.0-jsonrpc":
+        msg = {"kind": "message", "role": "ROLE_USER", "messageId": "probe-data", "parts": [part]}
+        return {"url": item["url"], "method": item["method"] + " + data part", "variant": v,
+                "body": {"jsonrpc": "2.0", "id": "probe-data", "method": "SendMessage",
+                         "params": {"message": msg}}, "headers": item.get("headers") or {}}
+    if v == "0.3-jsonrpc":
+        msg = {"kind": "message", "role": "user", "messageId": "probe-data", "parts": [part]}
+        return {"url": item["url"], "method": item["method"] + " + data part", "variant": v,
+                "body": {"jsonrpc": "2.0", "id": "probe-data", "method": "message/send",
+                         "params": {"message": msg}}, "headers": item.get("headers") or {}}
+    if v == "1.0-rest":
+        msg = {"kind": "message", "role": "ROLE_USER", "messageId": "probe-data", "parts": [part]}
+        return {"url": item["url"], "method": item["method"] + " + data part", "variant": v,
+                "body": {"message": msg}, "headers": item.get("headers") or {}}
+    if v == "0.3-rest":
+        msg = {"kind": "message", "role": "user", "messageId": "probe-data", "parts": [part]}
+        return {"url": item["url"], "method": item["method"] + " + data part", "variant": v,
+                "body": {"message": msg}, "headers": item.get("headers") or {}}
+    return None
+
+
+def _shape_error(detail):
+    low = (detail or "").lower()
+    return any(k in low for k in ("data part", "structured", "invalid params", "fieldviolations",
+                                  "request shape"))
+
+
+_STATE_RANK = {"needs_skill": 5, "version": 4, "method": 3, "not_a2a": 3, "error": 2,
+               "payment_required": 2, "rate_limited": 2, "redirect": 1, "no_endpoint": 1,
+               "unreachable": 0}
+
+
+def _failure_score(c):
+    """Prefer the most specific reason over the last one seen."""
+    score = _STATE_RANK.get(c.get("state"), 0)
+    low = (c.get("detail") or "").lower()
+    for k in ("skill", "data part", "structured", "version"):
+        if k in low:
+            score += 2
+    return score
+
+
+def probe_endpoint(endpoint, *, timeout=6, deadline=None, text=CHECK_TEXT, metadata=None,
+                   include_legacy=True):
+    """Try the matrix against one endpoint. Returns a dict with attempts + verdict."""
+    plan = build_plan(endpoint, text=text, metadata=metadata, include_legacy=include_legacy)
+    attempts = []
+    best = None
+    any_reply = False
+    any_auth = False
+    network_fail = 0
+    started = time.time()
+    for item in plan:
+        if deadline and time.time() > deadline:
+            attempts.append({"phase": "handshake", "url": item["url"], "method": item["method"],
+                             "variant": item.get("variant"), "http_status": None, "state": "skipped",
+                             "note": "budget exhausted"})
+            break
+        st, body, err, hdrs = post_json(item["url"], item["body"], item["headers"], timeout=timeout)
+        c = classify(st, body, variant=item.get("variant", ""), method=item["method"],
+                     url=item["url"], headers=hdrs, err=err)
+        attempts.append({"phase": "handshake", "url": item["url"], "method": item["method"],
+                         "variant": item.get("variant"), "http_status": st, "state": c["state"],
+                         "protocol": c["protocol"], "note": (c["detail"] or "")[:220]})
+        if st is None:
+            network_fail += 1
+            if network_fail >= 4:
+                break  # host is down; do not burn the whole budget
+            continue
+        network_fail = 0
+        any_reply = True
+        if c["state"] == "auth_required":
+            any_auth = True
+            for h in auth_variants():
+                st2, body2, err2, hdrs2 = post_json(item["url"], item["body"], {**item["headers"], **h},
+                                                    timeout=timeout)
+                c2 = classify(st2, body2, variant=item.get("variant", ""), method=item["method"],
+                              url=item["url"], headers=hdrs2, err=err2)
+                label = item["method"] + " + " + next(iter(h))
+                attempts.append({"phase": "handshake", "url": item["url"], "method": label,
+                                 "variant": item.get("variant"), "http_status": st2, "state": c2["state"],
+                                 "protocol": c2["protocol"], "note": (c2["detail"] or "")[:220]})
+                if c2["ok"]:
+                    return _verdict("verified", c2, item, attempts, started)
+        if c["state"] == "redirect" and c.get("location"):
+            nurl = urllib.parse.urljoin(item["url"], c["location"])
+            if nurl.startswith("http") and nurl != item["url"]:
+                st4, body4, err4, hdrs4 = post_json(nurl, item["body"], item["headers"], timeout=timeout)
+                c4 = classify(st4, body4, variant=item.get("variant", ""),
+                              method=item["method"] + " + redirect", url=nurl, headers=hdrs4, err=err4)
+                attempts.append({"phase": "handshake", "url": nurl, "method": item["method"] + " + redirect",
+                                 "variant": item.get("variant"), "http_status": st4, "state": c4["state"],
+                                 "protocol": c4["protocol"], "note": (c4["detail"] or "")[:220]})
+                if c4["ok"]:
+                    return _verdict("verified", c4,
+                                    {**item, "url": nurl, "method": item["method"] + " + redirect"},
+                                    attempts, started)
+                if best is None or _failure_score(c4) > _failure_score(best):
+                    best = c4
+        if c["state"] == "method" and _shape_error(c["detail"]):
+            dv = _data_variant(item, text)
+            if dv:
+                st3, body3, err3, hdrs3 = post_json(dv["url"], dv["body"], dv["headers"], timeout=timeout)
+                c3 = classify(st3, body3, variant=dv["variant"], method=dv["method"],
+                              url=dv["url"], headers=hdrs3, err=err3)
+                attempts.append({"phase": "handshake", "url": dv["url"], "method": dv["method"],
+                                 "variant": dv["variant"], "http_status": st3, "state": c3["state"],
+                                 "protocol": c3["protocol"], "note": (c3["detail"] or "")[:220]})
+                if c3["ok"]:
+                    return _verdict("verified", c3, dv, attempts, started)
+                if c3["state"] in ("version", "needs_skill", "method", "not_a2a"):
+                    if best is None or _failure_score(c3) > _failure_score(best):
+                        best = c3
+        if c["ok"]:
+            return _verdict("verified", c, item, attempts, started)
+        # Keep the most specific failure, not simply the last one.
+        if best is None or _failure_score(c) > _failure_score(best):
+            best = c
+    if any_auth and not any(c.get("state") == "sent" for c in attempts):
+        c = best if best and best["state"] == "auth_required" else {
+            "state": "auth_required", "protocol": "A2A (auth required)",
+            "detail": "authentication: endpoint requires credentials on every shape tried"}
+        return _verdict("auth_required", c, None, attempts, started)
+    if any_reply:
+        c = best or {"state": "no_endpoint", "protocol": "unknown (no A2A endpoint)",
+                     "detail": "every advertised path returned 404/405"}
+        # Payment/rate/redirect/404 are operational blocks, not protocol
+        # mismatches; still report them with their actual protocol and step.
+        if c["state"] in ("no_endpoint", "payment_required", "rate_limited", "redirect",
+                          "error", "unreachable"):
+            return _verdict("failed", c, None, attempts, started)
+        if c["state"] == "not_a2a":
+            return _verdict("not_a2a", c, None, attempts, started)
+        return _verdict("protocol_mismatch", c, None, attempts, started)
+    c = best or {"state": "unreachable", "protocol": "unknown (no response)",
+                 "detail": "no response from the endpoint"}
+    return _verdict("unreachable", c, None, attempts, started)
+
+
+def _verdict(result, c, item, attempts, started):
+    return {
+        "result": result,
+        "state": c.get("state"),
+        "protocol": c.get("protocol") or "unknown",
+        "blocked_step": "" if result == "verified" else (c.get("detail") or ""),
+        "detail": c.get("detail") or "",
+        "method": (item or {}).get("method", ""),
+        "endpoint_used": (item or {}).get("url", ""),
+        "attempts": attempts,
+        "elapsed_ms": int((time.time() - started) * 1000),
+    }
+
+
+def _norm_endpoint(card):
+    ep = (card.get("url") or card.get("endpoint") or "").strip()
+    if ep:
+        return ep
+    for u, _, _ in advertised_endpoints(card):
+        return u
+    return ""
+
+
+def retest(card, *, timeout=6, card_timeout=6, deadline_seconds=30):
+    """Refresh the card, then try every endpoint it advertises. Returns an outcome."""
+    url = (card.get("card_url") or card.get("url") or "").strip()
+    started = time.time()
+    deadline = started + deadline_seconds
+    attempts = []
+    # Card discovery gets a slice of the budget; the endpoint probe must still run
+    # even when the advertised card URL is slow or gone.
+    card_deadline = started + max(6, min(12, deadline_seconds * 0.45))
+    fresh, catt, raw, http_status, fresh_from = discover_card(url, timeout=card_timeout, deadline=card_deadline)
+    attempts += catt
+    endpoint = _norm_endpoint(fresh) if fresh else _norm_endpoint(card)
+    if fresh and fresh.get("protocolVersion"):
+        card = {**card, "advertised_protocol": fresh.get("protocolVersion")}
+    endpoints = []
+    if fresh:
+        endpoints = [u for u, binding, _ in advertised_endpoints(fresh) if binding in ("JSONRPC", "HTTP+JSON", "HTTP")][:2]
+    if endpoint and endpoint not in endpoints:
+        endpoints.insert(0, endpoint)
+    if not endpoints:
+        return {
+            "result": "invalid_card" if fresh is None else "failed",
+            "state": "invalid_card" if fresh is None else "no_endpoint",
+            "protocol": "unknown (card has no endpoint)",
+            "blocked_step": "discovery: no parseable Agent Card with an endpoint at %s" % url,
+            "method": "card.get", "endpoint_used": "", "attempts": attempts,
+            "elapsed_ms": int((time.time() - started) * 1000), "card_refreshed": fresh is not None,
+            "card_source": fresh_from,
+        }
+    last = None
+    for ep in endpoints:
+        out = probe_endpoint(ep, timeout=timeout, deadline=deadline)
+        attempts += out["attempts"]
+        last = out
+        if out["result"] in ("verified", "auth_required"):
+            break
+    out = dict(last)
+    out["attempts"] = attempts
+    out["elapsed_ms"] = int((time.time() - started) * 1000)
+    out["card_refreshed"] = fresh is not None
+    out["card_source"] = fresh_from
+    out["endpoint_used"] = out.get("endpoint_used") or endpoints[0]
+    out["http_status"] = fresh_from and http_status
+    return out
+
+
+# --------------------------------------------------------------------------
+# Card selection / persistence
+# --------------------------------------------------------------------------
+def is_protocol_mismatch(card):
+    st = card.get("exchange") or "pending"
+    note = str(card.get("exchange_note") or "")
+    if st in _MISMATCH_EXCHANGE:
+        return True
+    # A JSON-RPC reply that is not a completed call is also a protocol mismatch.
+    return st == "error" and '"jsonrpc"' in note
+
+
+EXCHANGE_FOR_RESULT = {
+    "verified": "sent",
+    "auth_required": "needs_auth",
+    "protocol_mismatch": "version",
+    "not_a2a": "not_a2a",
+    "failed": "error",
+    "unreachable": "error",
+    "invalid_card": "error",
+}
+RESULT_LEVEL = {
+    "verified": "endpoint_answered", "auth_required": "endpoint_auth",
+    "protocol_mismatch": "endpoint_answered", "not_a2a": "endpoint_answered",
+    "failed": "endpoint_error",
+    "unreachable": "endpoint_down", "invalid_card": "card_invalid",
+}
+RESULT_CONFIDENCE = {
+    "verified": 0.8, "auth_required": 0.6, "protocol_mismatch": 0.6, "not_a2a": 0.55,
+    "failed": 0.55, "unreachable": 0.5, "invalid_card": 0.4,
+}
+
+
+def _short_note(outcome):
+    protocol = outcome.get("protocol") or "unknown"
+    if outcome["result"] == "verified":
+        return "%s %s: %s" % (outcome.get("method") or "A2A", outcome.get("endpoint_used") or "",
+                              str(outcome.get("detail") or "")[:240])
+    return "%s: %s" % (protocol, outcome.get("blocked_step") or "")
+
+
+def _card_for_record(card, outcome):
+    """The stored card, with the fields verification.build_record() expects."""
+    out = dict(card)
+    exchange = EXCHANGE_FOR_RESULT.get(outcome["result"], "error")
+    # Keep the more specific mismatch state so the UI can explain it.
+    if outcome["result"] == "protocol_mismatch" and outcome.get("state") in _MISMATCH_EXCHANGE:
+        exchange = outcome["state"]
+    out["exchange"] = exchange
+    out["exchange_note"] = _short_note(outcome)[:1000]
+    out["exchanged_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    out["protocol_actual"] = outcome.get("protocol") or "unknown"
+    out["blocked_step"] = outcome.get("blocked_step") or ""
+    out["probe"] = {
+        "result": outcome["result"],
+        "protocol": outcome.get("protocol"),
+        "blocked_step": outcome.get("blocked_step"),
+        "endpoint_used": outcome.get("endpoint_used"),
+        "method": outcome.get("method"),
+        "tries": len(outcome.get("attempts") or []),
+        "attempts": (outcome.get("attempts") or [])[-14:],
+    }
+    out["_result"] = outcome["result"]
+    out["_level"] = RESULT_LEVEL.get(outcome["result"], "endpoint_error")
+    out["_confidence"] = RESULT_CONFIDENCE.get(outcome["result"], 0.5)
+    return out
+
+
+def apply_outcome(con, card, outcome):
+    """Write the corrected card + signed verification record into the local DB."""
+    import verification  # local import: signing/key config lives there
+
+    rec_card = _card_for_record(card, outcome)
+    url = card.get("card_url") or ""
+    record = verification.build_record(
+        rec_card,
+        checked_at=rec_card["exchanged_at"],
+        method=outcome.get("method") or "a2a.probe.matrix",
+        http_status=None,
+        response_state=rec_card["exchange"],
+        latency_ms=outcome.get("elapsed_ms"),
+        evidence_note=rec_card["exchange_note"],
+        attempts=outcome.get("attempts"),
+        endpoint_used=outcome.get("endpoint_used"),
+        protocol=outcome.get("protocol"),
+        blocked_step=outcome.get("blocked_step") or "",
+    )
+    stored = {k: v for k, v in rec_card.items() if not k.startswith("_")}
+    con.execute(
+        "UPDATE cards SET exchange=?, doc=? WHERE card_url=?",
+        (rec_card["exchange"], json.dumps(stored, ensure_ascii=False), url),
+    )
+    verification.upsert(con, record)
+    con.commit()
+    return rec_card, record
+
+
+def load_cards(source):
+    if source == "db":
+        import db
+        con = db.connect()
+        try:
+            return list(db.load_cards(con).values()), con
+        except Exception:
+            con.close()
+            raise
+    with open(source, encoding="utf-8") as f:
+        d = json.load(f)
+    return d.get("cards") or [], None
+
+
+def run(cards, *, workers=12, timeout=6, deadline=28, progress=None):
+    """Probe a list of cards in parallel, preserving order."""
+    results = [None] * len(cards)
+
+    def one(i):
+        try:
+            out = retest(cards[i], timeout=timeout, deadline_seconds=deadline)
+        except Exception as e:
+            out = {"result": "failed", "state": "error", "protocol": "unknown (probe error)",
+                   "blocked_step": "%s: %s" % (type(e).__name__, e), "attempts": [],
+                   "method": "", "endpoint_used": cards[i].get("endpoint") or "", "elapsed_ms": 0}
+        results[i] = out
+        if progress:
+            progress(i, cards[i], out)
+        return out
+
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
+        list(ex.map(one, range(len(cards))))
+    return results
+
+
+def report(cards, outcomes, *, generated_at=None):
+    rows = []
+    counts = {}
+    for c, o in zip(cards, outcomes):
+        counts[o["result"]] = counts.get(o["result"], 0) + 1
+        rows.append({
+            "name": c.get("name"), "card_url": c.get("card_url"), "endpoint": c.get("endpoint"),
+            "previous_exchange": c.get("exchange"),
+            "previous_note": (c.get("exchange_note") or "")[:300],
+            "result": o["result"], "state": o.get("state"),
+            "protocol": o.get("protocol"), "blocked_step": o.get("blocked_step"),
+            "method": o.get("method"), "endpoint_used": o.get("endpoint_used"),
+            "attempts": o.get("attempts") or [], "elapsed_ms": o.get("elapsed_ms"),
+        })
+    return {
+        "generated_at": generated_at or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "count": len(rows), "counts": counts, "results": rows,
+    }
+
+
+def render_markdown(rep, *, limit=None):
+    """Summary + every result; the JSON next to it carries the full attempt trail."""
+    rows = rep["results"]
+    ok = [r for r in rows if r["result"] == "verified"]
+    bad = [r for r in rows if r["result"] != "verified"]
+    lines = [
+        "# 协议不符复测报告 / Protocol-mismatch retest",
+        "",
+        "生成时间：%s · 复测 %d 张 · 结果：%s" % (
+            rep["generated_at"], rep["count"],
+            "，".join("%s %d" % (k, v) for k, v in sorted(rep["counts"].items()))),
+        "",
+        "## 已能通的 %d 张（记录已按对方实际协议修正）" % len(ok),
+        "",
+        "| # | 名片 | 对方协议 | 入口 / 调用 |",
+        "|---|------|---------|-------------|",
+    ]
+    for i, r in enumerate(ok, 1):
+        lines.append("| %d | [%s](%s) | %s | %s %s |" % (
+            i, (r.get("name") or "").replace("|", "/"), r.get("card_url") or "",
+            (r.get("protocol") or "").replace("|", "/"),
+            (r.get("method") or "").replace("|", "/"), (r.get("endpoint_used") or "").replace("|", "/")))
+    lines += [
+        "",
+        "## 仍不通的 %d 张（写明对方实际协议与卡点）" % len(bad),
+        "",
+        "| # | 名片 | 状态 | 对方协议 | 卡在哪一步 | 试过 |",
+        "|---|------|------|---------|-----------|------|",
+    ]
+    for i, r in enumerate(bad[:limit] if limit else bad, 1):
+        tries = "；".join(
+            "%s → %s%s" % (a.get("method") or "?", a.get("state") or "?",
+                           " HTTP %s" % a.get("http_status") if a.get("http_status") else "")
+            for a in (r.get("attempts") or [])[-6:])
+        lines.append("| %d | [%s](%s) | %s | %s | %s | %s |" % (
+            i, (r.get("name") or "").replace("|", "/"), r.get("card_url") or "",
+            r["result"], (r.get("protocol") or "").replace("|", "/"),
+            (r.get("blocked_step") or "").replace("|", "/")[:200],
+            tries.replace("|", "/")[:300]))
+    if limit and len(bad) > limit:
+        lines.append("")
+        lines.append("其余 %d 张见同名 JSON。" % (len(bad) - limit))
+    return "\n".join(lines) + "\n"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Re-test protocol-mismatch Agent Cards with a reusable A2A probe matrix.")
+    ap.add_argument("--source", default="cards.json", help="cards.json path, or 'db' to use data/agent.db")
+    ap.add_argument("--url", action="append", default=[], help="probe one card URL (repeatable)")
+    ap.add_argument("--all", action="store_true", help="probe every card, not only protocol mismatches")
+    ap.add_argument("--limit", type=int, default=0, help="max cards to probe")
+    ap.add_argument("--workers", type=int, default=12)
+    ap.add_argument("--timeout", type=float, default=6, help="seconds per call shape")
+    ap.add_argument("--deadline", type=float, default=28, help="seconds per card")
+    ap.add_argument("--retry-report",
+                    help="re-probe only failed/unreachable rows from an earlier JSON report")
+    ap.add_argument("--out", help="write the JSON report here")
+    ap.add_argument("--md", help="write a Markdown report here")
+    ap.add_argument("--apply", action="store_true", help="write corrected cards + signed records to data/agent.db")
+    args = ap.parse_args(argv)
+
+    con = None
+    if args.url:
+        cards = [{"name": u, "card_url": u, "endpoint": "", "exchange": "pending"} for u in args.url]
+    else:
+        cards, con = load_cards(args.source)
+    if not args.all and not args.url:
+        cards = [c for c in cards if is_protocol_mismatch(c)]
+    if args.retry_report:
+        with open(args.retry_report, encoding="utf-8") as f:
+            prev = json.load(f)
+        wanted = {r.get("card_url") for r in prev.get("results") or []
+                  if r.get("result") in ("failed", "unreachable")}
+        cards = [c for c in cards if c.get("card_url") in wanted]
+    if args.limit:
+        cards = cards[: args.limit]
+    if not cards:
+        print("nothing to probe", file=sys.stderr)
+        return 0
+    if args.apply and con is None:
+        print("--apply requires --source db", file=sys.stderr)
+        return 2
+
+    print("probing %d cards with %d workers" % (len(cards), args.workers), file=sys.stderr)
+    t0 = time.time()
+    done = [0]
+
+    def progress(i, card, out):
+        done[0] += 1
+        print("[%d/%d] %-42s %-18s %s" % (
+            done[0], len(cards), (card.get("name") or "")[:42], out["result"],
+            (out.get("protocol") or "")[:78]), file=sys.stderr, flush=True)
+
+    outcomes = run(cards, workers=args.workers, timeout=args.timeout,
+                   deadline=args.deadline, progress=progress)
+    if args.apply:
+        for card, out in zip(cards, outcomes):
+            apply_outcome(con, card, out)
+        print("applied %d corrections to data/agent.db" % len(outcomes), file=sys.stderr)
+
+    rep = report(cards, outcomes)
+    if args.out:
+        os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+        with open(args.out, "w", encoding="utf-8") as f:
+            json.dump(rep, f, ensure_ascii=False, indent=1)
+        print("wrote " + args.out, file=sys.stderr)
+    if args.md:
+        os.makedirs(os.path.dirname(os.path.abspath(args.md)), exist_ok=True)
+        with open(args.md, "w", encoding="utf-8") as f:
+            f.write(render_markdown(rep))
+        print("wrote " + args.md, file=sys.stderr)
+    if not args.out and not args.md:
+        json.dump(rep, sys.stdout, ensure_ascii=False, indent=1)
+    print("done in %.1fs: %s" % (time.time() - t0, rep["counts"]), file=sys.stderr)
+    if con is not None:
+        con.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

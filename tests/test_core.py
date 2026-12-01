@@ -29,9 +29,105 @@ import db  # noqa: E402
 import intel  # noqa: E402
 import intents  # noqa: E402
 import monitor  # noqa: E402
+import probe_matrix  # noqa: E402
 import ratelimit  # noqa: E402
 import trust  # noqa: E402
 import verification  # noqa: E402
+
+
+class ProbeMatrixTests(unittest.TestCase):
+    def _c(self, obj, st=200, variant="1.0-jsonrpc"):
+        return probe_matrix.classify(st, json.dumps(obj), variant=variant,
+                                     method="JSONRPC SendMessage", url="https://p.test/a2a")
+
+    def test_a2a_10_task_reply_is_a_success(self):
+        c = self._c({"jsonrpc": "2.0", "id": 1, "result": {"task": {
+            "id": "t1", "status": {"state": "TASK_STATE_COMPLETED", "message": {
+                "role": "ROLE_AGENT", "parts": [{"text": "hello back"}]}}}}})
+        self.assertTrue(c["ok"], c)
+        self.assertEqual(c["state"], "sent")
+        self.assertIn("A2A 1.0", c["protocol"])
+
+    def test_a2a_10_message_reply_is_a_success(self):
+        c = self._c({"jsonrpc": "2.0", "id": 1, "result": {
+            "message": {"role": "ROLE_AGENT", "parts": [{"text": "ok"}]}}})
+        self.assertTrue(c["ok"], c)
+
+    def test_a2a_10_structured_data_reply_is_a_success(self):
+        c = self._c({"jsonrpc": "2.0", "id": 1, "result": {"message": {
+            "role": "ROLE_AGENT", "parts": [{"data": {"ok": True, "services": []}}]}}})
+        self.assertTrue(c["ok"], c)
+        self.assertEqual(c["state"], "sent")
+
+    def test_a2a_03_task_and_message_replies_are_successes(self):
+        for result in (
+            {"kind": "task", "status": {"state": "completed",
+                                       "message": {"parts": [{"kind": "text", "text": "done"}]}}},
+            {"kind": "message", "role": "agent", "parts": [{"kind": "text", "text": "hi"}]},
+        ):
+            c = self._c({"jsonrpc": "2.0", "result": result}, variant="0.3-jsonrpc")
+            self.assertTrue(c["ok"], (result, c))
+            self.assertEqual(c["state"], "sent")
+
+    def test_version_and_skill_and_method_are_distinct(self):
+        for error, state in (
+            ({"code": -32009, "message": "VERSION_NOT_SUPPORTED"}, "version"),
+            ({"code": -32602, "message": "no skill selected"}, "needs_skill"),
+            ({"code": -32601, "message": "Method not found"}, "method"),
+        ):
+            c = self._c({"jsonrpc": "2.0", "error": error})
+            self.assertFalse(c["ok"])
+            self.assertEqual(c["state"], state, c)
+            self.assertTrue(c["detail"])
+
+    def test_non_a2a_shapes_are_named(self):
+        mcp = self._c({"jsonrpc": "2.0", "result": {"content": [{"type": "text", "text": "x"}]}})
+        self.assertEqual(mcp["state"], "not_a2a")
+        self.assertIn("MCP", mcp["protocol"])
+        oai = self._c({"choices": [{"message": {"content": "hi"}}]})
+        self.assertIn("OpenAI", oai["protocol"])
+        html = probe_matrix.classify(200, "<!doctype html><title>x</title>")
+        self.assertEqual(html["state"], "not_a2a")
+        self.assertIn("HTML", html["protocol"])
+
+    def test_auth_and_missing_endpoint(self):
+        self.assertEqual(probe_matrix.classify(401, "{}")["state"], "auth_required")
+        self.assertEqual(probe_matrix.classify(404, "no")["state"], "no_endpoint")
+        self.assertEqual(probe_matrix.classify(None, "", err="timeout")["state"], "unreachable")
+
+    def test_plan_covers_old_new_jsonrpc_and_rest(self):
+        plan = probe_matrix.build_plan("https://p.test/a2a")
+        variants = {p["variant"] for p in plan}
+        for v in ("1.0-jsonrpc", "0.3-jsonrpc", "0.2-jsonrpc", "1.0-rest", "0.3-rest"):
+            self.assertIn(v, variants)
+        urls = {p["url"] for p in plan}
+        self.assertIn("https://p.test/a2a/v1", urls)
+        self.assertTrue(any(u.endswith("/message:send") for u in urls))
+        # A2A 0.3 Message carries kind:"message"; version-gated servers need the header.
+        msg03 = next(p for p in plan if p["method"] == "JSONRPC message/send")
+        self.assertEqual(msg03["body"]["params"]["message"]["kind"], "message")
+        self.assertTrue(any(p["headers"].get("A2A-Version") == "0.3.0" for p in plan))
+
+    def test_explicit_non_a2a_is_not_a_skill_error(self):
+        c = self._c({"jsonrpc": "2.0", "error": {"code": -32601, "message":
+                    "The Colony does not speak A2A. Agents connect over MCP (https://thecolony.ai/mcp/)"}})
+        self.assertEqual(c["state"], "not_a2a", c)
+        self.assertIn("MCP", c["protocol"])
+
+    def test_payment_and_rate_limit_are_operational_blocks(self):
+        pay = probe_matrix.classify(402, '{"error":{"code":-32020,"message":"Payment required"}}')
+        self.assertEqual(pay["state"], "payment_required")
+        self.assertIn("payment required", pay["protocol"])
+        rate = probe_matrix.classify(429, '{"error":{"message":"Rate limited"}}')
+        self.assertEqual(rate["state"], "rate_limited")
+
+    def test_mismatch_selection_includes_jsonrpc_errors(self):
+        self.assertTrue(probe_matrix.is_protocol_mismatch({"exchange": "method"}))
+        self.assertTrue(probe_matrix.is_protocol_mismatch({"exchange": "needs_skill"}))
+        self.assertTrue(probe_matrix.is_protocol_mismatch(
+            {"exchange": "error", "exchange_note": '{"jsonrpc":"2.0"}'}))
+        self.assertFalse(probe_matrix.is_protocol_mismatch({"exchange": "sent"}))
+        self.assertFalse(probe_matrix.is_protocol_mismatch({"exchange": "error", "exchange_note": "timeout"}))
 
 
 class IntentTests(unittest.TestCase):

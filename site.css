@@ -185,6 +185,7 @@ h2 small a{color:var(--dim);font:400 10px/1 var(--mono);letter-spacing:.08em}
 .pill.failed,.pill.unreachable{color:var(--bad);border-color:rgba(255,123,114,.4)}
 .pill.auth_required{color:var(--auth);border-color:rgba(255,209,102,.4)}
 .pill.protocol_mismatch{color:var(--proto);border-color:rgba(167,149,255,.4)}
+.pill.not_a2a{color:#7fd1e0;border-color:rgba(127,209,224,.4)}
 
 /* empty / errors */
 .empty{padding:40px 20px;text-align:center;color:var(--dim);background:var(--panel);border:1px dashed var(--line2)}
@@ -434,3 +435,19 @@ td a{color:var(--txt)}td a:hover{color:var(--ok)}
 .quick a:last-child{border-right:0}.quick a:hover{background:#0a1014;color:inherit}
 .quick b{font:400 10px/1.5 var(--mono);letter-spacing:.06em;color:var(--cyan)}
 .quick span{font-size:10px;color:var(--faint)}
+
+/* protocol-mismatch evidence: what was tried, what they speak, where it stopped */
+.probe{display:flex;flex-direction:column;gap:10px}
+.probe-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px}
+.probe-meta .lbl{display:block;font:400 9px/1.6 var(--mono);letter-spacing:.06em;color:var(--faint);text-transform:uppercase}
+.probe-meta b{display:block;font:400 11px/1.7 var(--sans);color:var(--txt);word-break:break-word}
+.probe .tries{border-top:1px solid var(--line);padding-top:6px}
+.probe .tries div{font:400 9.5px/1.75 var(--mono);color:var(--dim);border-top:1px solid #111a1f;padding:4px 0;word-break:break-all}
+.probe .tries div:first-child{border-top:0}
+.probe .tries .pm{color:var(--cyan)}.probe .tries .pu{color:var(--faint)}
+.probe .tries b{color:var(--txt);font-weight:400}
+.probe-pop{position:fixed;right:14px;bottom:14px;z-index:60;width:min(560px,calc(100vw - 28px));max-height:min(70vh,560px);overflow:auto;background:#0d1418;border:1px solid var(--line2);box-shadow:0 18px 60px rgba(0,0,0,.55);padding:12px 14px}
+.probe-pop .probe-x{float:right;border:1px solid var(--line2);background:none;color:var(--dim);cursor:pointer;font:400 12px/1 var(--mono);padding:2px 7px}
+.probe-pop .probe-x:hover{color:var(--ok);border-color:rgba(142,240,176,.4)}
+.vb.proto{cursor:pointer}
+@media(max-width:640px){.probe-meta{grid-template-columns:1fr}}

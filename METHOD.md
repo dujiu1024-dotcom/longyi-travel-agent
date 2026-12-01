@@ -14,3 +14,15 @@ Registries are only where it starts. After that it explores by itself, every 5 m
 **Learning which method works.** Every candidate remembers the strategy that found it. Each probe counts as a try for that strategy, and a real Agent Card as a hit. The lap's probe budget (200 addresses, fetched in parallel) is shared out by hit rate, with a floor so no strategy starves. Per-strategy tries/hits are published in every lap report (`api/activity.json` → `explore.strategies`).
 
 Everything lives in its own database (`data/agent.db`: tables `frontier`, `pages`, `strategy`, `cards`, `visits`, `laps`).
+
+## Protocol-mismatch retest matrix
+
+A card that answers but does not complete a call is not written off. `probe_matrix.py` tries the same shapes everywhere: the advertised endpoint, the common `/.well-known/agent-card.json` / `agent.json` locations, `/a2a` and `/a2a/v1` path siblings, A2A 1.0 `SendMessage`, A2A 0.3 `message/send`, A2A 0.2 `tasks/send`, and both REST bindings (`message:send`, `v1/message:send`). Responses are classified by shape (A2A 1.0 `result.message` / `result.task`, 0.3 `kind:message` / `kind:task`, MCP `result.content`, OpenAI `choices`, HTML), not only by status code. Optional credentials come from `VERIFY_BEARER` / `VERIFY_API_KEY`; a structured-data-part retry covers servers that reject a text-only hello.
+
+The same matrix is used by `verification.verify_card()` (the API and each lap's `recheck`) and by `exchange.hello()`, so a new node is probed automatically. Every attempt is stored on the card (`probe.attempts`) and in the signed verification record (`check.attempts`, `check.protocol`, `check.blocked_step`). Run it directly on the source of truth:
+
+```
+python3 probe_matrix.py --source db --apply --out reports/protocol-mismatch.json --md reports/protocol-mismatch.md
+```
+
+`--apply` writes corrected `cards` rows and signed `verifications` records; do it with the worker stopped, then let the next lap export the site.
