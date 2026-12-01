@@ -190,14 +190,17 @@ function renderStartups(){if(!SS)return;const S=[...SS.startups||[]].sort((a,b)=
   <div class="meta">${x.amount?esc(x.amount):(zh()?"金额未知":"Amount unknown")} · ${x.announced?esc(String(x.announced).slice(4,16)):"时间未知"}</div>
   <p>${esc(b.slice(0,88))}${b.length>88?"…":""}</p><div class="fit">${esc(fitFor(x))}</div></a>`}).join("")||`<div class="empty"><span>${zh()?"暂无融资信号":"No funding signals yet"}</span></div>`}
 function loadStartups(){fetch("api/startups.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{startups:[]}).then(d=>{SS=d;renderStartups()}).catch(()=>{})}
+// Below the fold: only pull the 32KB funding payload when the strip is near the viewport.
+(function(){const el=$("hstartups");if(!el)return;
+ if(!("IntersectionObserver" in window)){loadStartups();return}
+ const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();loadStartups()}},{rootMargin:"400px"});
+ io.observe(el);})();
 function load(){fetch("api/home.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{H=d;$("err").innerHTML="";renderHome()})
  .catch(e=>{$("err").innerHTML=`<div class="err">${zh()?"行程数据没加载出来":"Couldn't load the journey data"} (${esc(e)})<button class="more" onclick="load()">${zh()?"重试":"Retry"}</button></div>`})}
-function loadVisits(){Promise.all([fetch("api/visits.json",{cache:"no-cache"}).then(r=>r.json()).catch(()=>({})),fetch(LIVEHOST+"/visits?limit=30",{cache:"no-store"}).then(r=>r.json()).catch(()=>({}))]).then(([a,l])=>{
- const m=new Map();[...(l.visits||[]),...(a.visits||[])].forEach(v=>{const k=v.t+"|"+v.kind+"|"+(v.text||"");if(!m.has(k))m.set(k,v)});VIS=[...m.values()].sort((x,y)=>x.t<y.t?1:-1);renderVisits()})}
+function loadVisits(){fetch("api/visits.json",{cache:"no-cache"}).then(r=>r.json()).catch(()=>({})).then(a=>{VIS=[...(a.visits||[])].sort((x,y)=>x.t<y.t?1:-1);renderVisits()})}
 $("tlmore").onclick=()=>{TLN+=30;renderTL()};
 initLang(()=>{renderHome();renderVisits();renderStatus();renderTL();renderMap();renderStartups()});
-load();loadVisits();loadMap();loadStartups();livePoll(()=>{renderTL();renderStatus()});
-setInterval(()=>livePoll(ev=>{if(ev.length){renderTL()}renderStatus()}),3000);
+load();loadVisits();loadMap();
 setInterval(load,120000);setInterval(loadVisits,30000);
 </script>
 </body></html>
