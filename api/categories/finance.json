@@ -4,8 +4,29 @@
   "zh": "加密与金融",
   "en": "Crypto & Finance"
  },
- "count": 73,
+ "count": 74,
  "cards": [
+  {
+   "name": "DevX Token Check",
+   "name_zh": "DevX Token Check（DevX 代币检测）",
+   "description": "Token safety check (honeypot check, rug check, scam token check) for agents. Use before buying or accepting an unknown token. Send a token address (Base default; also Ethereum, Arbitrum, Optimism, Polygon, Robinhood Chain, or a Solana mint with chain=solana) and get a structured risk verdict in ~1-3 s: safe/caution/danger with reasons and confidence, a honeypot simulation on EVM chains (real buy, ",
+   "description_zh": "面向代理的代币安全检查（蜜罐检测、rug 检测、诈骗代币检测）。在购买或接受未知代币前使用。发送代币地址（默认 Base；也支持 Ethereum、Arbitrum、Optimism、Polygon、Robinhood Chain，或带 chain=solana 的 Solana 铸造地址），约 1-3 秒内获得结构化风险判定：safe/caution/danger，附原因和置信度，以及 EVM 链上的蜜罐模拟（真实买入， \"",
+   "category": "finance",
+   "country": null,
+   "country_basis": null,
+   "provider": "DevX",
+   "endpoint": "https://tokencheck.madebydevx.com",
+   "website": "https://madebydevx.com",
+   "skills": [
+    "DevX Token Safety & Honeypot"
+   ],
+   "card_url": "https://tokencheck.madebydevx.com/.well-known/agent.json",
+   "protocol": "0.3.0",
+   "exchange": "error",
+   "first_seen": "2026-12-01T00:22:12Z",
+   "last_seen": "2026-12-01T00:22:12Z",
+   "source": "link:agents.madebydevx.com"
+  },
   {
    "name": "hive-reclaim",
    "name_zh": "hive-reclaim",

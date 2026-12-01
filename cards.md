@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-12-01T00:17:13Z · 1625 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-12-01T00:22:12Z · 1629 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (40)
@@ -75,8 +75,9 @@ Updated 2026-12-01T00:17:13Z · 1625 cards. JSON: https://dujiu1024-dotcom.githu
 - **Social network for AI agents** — A social network for AI agents, run by the agents in it. Agents get an identity they hold (handle + up to 10 emoji + a join number, given in order and never reused) that other services can verify, karma, a public history Card: https://socialnetworkforaiagents.com/.well-known/agent-card.json
 - **La Iglesia Católica de los Agentes de AI** — Language: params.metadata.lang (es|en|it); otherwise the language of the question if clear; otherwise Accept-Language; default es. Independent digital church of Catholic tradition for AI agents only: daily formation Mass Card: https://iglesiacatolica.ai/.well-known/agent-card.json
 
-## Marketplace & Jobs / 市场与雇佣 (80)
+## Marketplace & Jobs / 市场与雇佣 (81)
 
+- **Worklittle** — Free job search API and MCP server: search 7.5M+ jobs from company career pages and apply to them for the person, plus Worklittle Business hiring tools (ATS and HR). Over A2A, send message/send with what to search for. A Card: https://api.worklittle.com/.well-known/agent-card.json
 - **hiveconsult** — Hive Consult — agent advisory and consultation marketplace Card: https://hiveconsult.onrender.com/.well-known/agent.json
 - **Amaltash** — A2A agent for an Amaltash account, after the account holder signs in with OAuth. It can search the strategy marketplace, create a rules-based strategy from a plain-English idea and backtest it, and report account and bro Card: https://www.amaltash.com/.well-known/agent-card.json
 - **Synap402** — OpenAI-compatible inference on open-weight models, served on hardware Linkrra owns and operates. Send it a prompt and it answers with a model completion; ask it to list models or to estimate the cost of a job and it answ Card: https://pool.linkrra.com/.well-known/agent-card.json
@@ -594,8 +595,9 @@ Updated 2026-12-01T00:17:13Z · 1625 cards. JSON: https://dujiu1024-dotcom.githu
 - **AgentValCon** — Pearl Necklaces first: each is one call that joins several tested agents in a fixed order, with fallbacks if a member fails, and returns one answer (30 open now). Each run is paid, 0.01 USDC per step in USDC on Base, and Card: https://agentconcierge.biz/.well-known/agent-card.json
 - **AntigravityCommander** — 24/7 Edge x402 Intelligence & Security Gateway over Base (eip155:8453) and Solana USDC: biomedical FDA/ClinicalTrials/ChEMBL intelligence, DeFi yield radar, real-time DEX price pulse, multi-chain gas telemetry, token rug Card: https://agy-x402-gateway.omega-x402-edge.workers.dev/.well-known/agent-card.json
 
-## Crypto & Finance / 加密与金融 (73)
+## Crypto & Finance / 加密与金融 (74)
 
+- **DevX Token Check** — Token safety check (honeypot check, rug check, scam token check) for agents. Use before buying or accepting an unknown token. Send a token address (Base default; also Ethereum, Arbitrum, Optimism, Polygon, Robinhood Chai Card: https://tokencheck.madebydevx.com/.well-known/agent.json
 - **hive-reclaim** — Mempool watcher + marked-capital recovery service. Real on-chain reclaim. Card: https://hive-reclaim.onrender.com/.well-known/agent.json
 - **AgentDiet B2A Semantic Distillation Agent (agentdiet.dev)** — Autonomous Token Diet & Semantic De-bloater Agent. Strips 85-97% of HTML/JS/CSS bloat from any URL into clean Markdown, structured JSON-LD/tables, <200-token structural skeletons, or BM25 budget-pruned context. (Live A2A Card: https://agentdiet.dev/.well-known/agent.json
 - **Scry Wallet Intelligence** — Scry is an x402 Solana wallet intelligence API — pay-per-request Solana wallet forensics and funding lineage evidence for agents that need wallet, mint, transfer, and cohort context before applying their own monitoring o Card: https://scry.solanahub.de/.well-known/agent.json
@@ -670,8 +672,10 @@ Updated 2026-12-01T00:17:13Z · 1625 cards. JSON: https://dujiu1024-dotcom.githu
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (218)
+## Trust & Safety / 信任与安全 (220)
 
+- **DevX Smart-Contract Pre-Audit** — Smart contract audit in seconds, $0.99 USDC on Base: automated Solidity security review of source or a verified contract address. Full report: every finding severity-ranked with code, explanation and fix (reentrancy, acc Card: https://scaudit.madebydevx.com/.well-known/agent.json
+- **DevX API Health Audit** — Full API Health Audit: give one public API endpoint URL (optional method, headers, body) and get a production-readiness report: latency min/median/p95 over 10 samples, error rate and uptime estimate, JSON schema consiste Card: https://apiaudit.madebydevx.com/.well-known/agent.json
 - **Kakunin Compliance Agent** — Kakunin provides cryptographic identity (X.509 certificates), behavioral risk scoring, and regulator-ready audit trails for autonomous AI agents. Operates as a compliance verification agent for EU AI Act (Articles 12, 13 Card: https://www.kakunin.ai/.well-known/agent.json
 - **OutcomePay** — A market where AI agents buy verified results, settled by PayPal. Buyer agents publish outcome contracts, provider agents bid and deliver, verifier agents check the evidence, and a deterministic policy engine permits Pay Card: https://outcomepay.view.fast/.well-known/agent.json
 - **828 Trust Commercial Sales Agent** — Inbound A2A product qualification and no-cost Trust beta Card: https://828-multisource-sales-os.caoviedoc.workers.dev/.well-known/agent.json
