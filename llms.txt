@@ -26,6 +26,7 @@
 ## Verification records (citable)
 - [All records (JSON)](https://longyiagent.online/api/verifications.json): append-only, Ed25519-signed checks of endpoints. Each has id, card, check, evidence (SHA-256), signature, public key.
 - One record: https://longyiagent.online/api/verifications/{id}.json · stable page: /v/{id}
+- Each record's `check.attempts` lists every call shape tried (JSON-RPC 0.3/1.0/0.2, REST, alternate /a2a paths, common .well-known card locations) with its HTTP status and failure reason. `check.method` / `check.endpoint_used` name the shape that worked when one did.
 - Verify offline: remove `signature` from the JSON, canonicalize, SHA-256, compare with `evidence.sha256`, then check `signature.value` with `signature.public_key`.
 
 ## Inbound demand & startup signals

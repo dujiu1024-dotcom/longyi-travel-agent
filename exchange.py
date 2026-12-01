@@ -6,6 +6,7 @@ import db as agentdb
 import explore
 import geoip
 import startups
+import verification
 INBOUND = config.INBOUND_URL
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "cards.json")
@@ -20,6 +21,8 @@ UA = {"User-Agent": "LongyiNetworkCruiser/1.2 (+" + config.site_base().rstrip("/
 MAX_NEW = int(os.environ.get("MAX_NEW", "100"))
 MAX_HELLO = int(os.environ.get("MAX_HELLO", "40"))
 PROBE_MAX = int(os.environ.get("PROBE_MAX", "200"))
+VERIFY_RECHECK = int(os.environ.get("VERIFY_RECHECK", "3"))  # protocol-mismatch cards re-probed per lap
+VERIFY_SECONDS = int(os.environ.get("VERIFY_SECONDS", "60"))
 DRY = os.environ.get("DRY_RUN") == "1"
 HELLO_EVERY = 7 * 86400  # one hello per address per 7 days
 REVISIT = 7 * 86400      # established contacts: check in again every 7 days
@@ -458,6 +461,35 @@ def dedupe(have):
         for u in urls: alias[u] = keep["card_url"]
     return out, alias
 
+def recheck(con, have, limit=3, seconds=60):
+    """Re-probe cards that only ever answered with a protocol mismatch, using every call shape,
+    so a mismatch becomes a recorded attempt list instead of a final verdict."""
+    states = ("version", "method", "needs_skill", "error")
+    cand = [c for c in have.values() if c.get("exchange") in states and c.get("card_url") and not is_self_url(c.get("card_url"))]
+    cand.sort(key=lambda c: c.get("exchanged_at") or "")
+    out = {"tried": 0, "verified": 0, "auth": 0, "mismatch": 0, "failed": 0}
+    t0 = time.time()
+    for c in cand[:max(0, limit)]:
+        if time.time() - t0 > seconds: break
+        try:
+            rec = verification.verify_card(c["card_url"], do_handshake=True, con=con)
+        except Exception as e:
+            print("recheck error", (c.get("card_url") or "")[:80], type(e).__name__, flush=True)
+            continue
+        out["tried"] += 1
+        st = rec["check"]["result"]
+        c["exchange"] = {"verified": "sent", "auth_required": "needs_auth", "protocol_mismatch": "version",
+                         "failed": "error", "unreachable": "down", "card_ok": "pending",
+                         "invalid_card": "error"}.get(st, "error")
+        c["exchanged_at"] = rec["check"]["checked_at"]
+        c["exchange_note"] = (rec["evidence"].get("excerpt") or "")[:400]
+        c["rechecked_at"] = rec["check"]["checked_at"]
+        c["recheck_method"] = rec["check"].get("method")
+        out[{"verified": "verified", "auth_required": "auth", "protocol_mismatch": "mismatch"}.get(st, "failed")] += 1
+        print("recheck", (c.get("name") or "")[:40], st, rec["check"].get("method"), flush=True)
+    return out
+
+
 def main():
     con = agentdb.connect()   # the agent's own database (data/agent.db); cards.json is only an export
     try: geoip.ensure_db()    # monthly DB-IP city refresh, used for traffic geolocation
@@ -611,6 +643,12 @@ def main():
     if os.path.exists(BAD_F): os.remove(BAD_F)
     for (t,) in con.execute("SELECT text FROM visits ORDER BY id DESC LIMIT 50").fetchall(): explore.harvest(con, t, "visitor", 0, "visitor")
     live.emit("status", zh="顺着网页和目录继续爬，找新线索", en="Crawling pages and directories for new leads")
+    rv = {"tried": 0, "verified": 0, "mismatch": 0}
+    if not DRY and VERIFY_RECHECK > 0:
+        live.emit("status", zh="回访之前协议不符的端点，换几种调用方式再试", en="Re-probing endpoints that answered but did not complete")
+        try: rv = recheck(con, have, VERIFY_RECHECK, VERIFY_SECONDS)
+        except Exception as e: rv = {"error": str(e)[:160]}
+        if rv.get("tried"): print("recheck:", rv, flush=True)
     if DRY:
         ex_peer = 0
         ex_crawl = {"pages_read": 0, "links_found": 0}
@@ -631,7 +669,7 @@ def main():
     sent_now = sum(1 for c in have.values() if c.get("exchanged_at") == now and c.get("exchange") == "sent" and not c.get("revisits"))
     agentdb.add_lap(con, {"t": now, "lap_started": lap_start, "new": new, "probed": tries, "unique": len(uniq), "cooldown": n_cool, "to_probe": len(uniq)-n_known-n_cool, "hellos": hellos, "hello_ok": sent_now, "revisits": revisits,
                           "discovered": len(found), "known": n_known, "translated": ntr, "total": len(have),
-                          "duplicates_merged": dup_skipped, "explore": ex_stats, "visits_in": nvis, "handed_over": len(inbox_cards)})
+                          "duplicates_merged": dup_skipped, "explore": ex_stats, "visits_in": nvis, "handed_over": len(inbox_cards), "reverify": rv})
     live.emit("lap", new=new, total=len(have), hellos=hellos, hello_ok=sent_now, zh=f"这一轮结束：新带回 {new} 张，打招呼 {hellos} 次，正在存档", en=f"Lap done: {new} new cards, {hellos} hellos, saving")
     os.makedirs(os.path.dirname(ACT), exist_ok=True)
     json.dump({"updated": now, "laps": agentdb.laps(con)}, open(ACT, "w"), ensure_ascii=False)

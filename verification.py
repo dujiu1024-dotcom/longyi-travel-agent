@@ -167,7 +167,8 @@ CLAIMS = {
 
 
 def build_record(card: dict, *, checked_at=None, method="a2a.message/send", http_status=None,
-                 response_state=None, latency_ms=None, evidence_note=None, raw_evidence=None) -> dict:
+                 response_state=None, latency_ms=None, evidence_note=None, raw_evidence=None,
+                 attempts=None, endpoint_used=None) -> dict:
     url = (card.get("card_url") or card.get("url") or "").strip()
     rid = record_id(url)
     result, level, confidence = _result_of(card.get("exchange"))
@@ -218,6 +219,10 @@ def build_record(card: dict, *, checked_at=None, method="a2a.message/send", http
             "discovered_via": card.get("source"),
         },
     }
+    if endpoint_used:
+        unsigned["check"]["endpoint_used"] = endpoint_used
+    if attempts:
+        unsigned["check"]["attempts"] = attempts
     # Hash the record with the hash field blanked, then sign the record containing it.
     unsigned["evidence"]["sha256"] = ""
     hash_base = json.loads(json.dumps(unsigned, ensure_ascii=False))
@@ -302,11 +307,197 @@ def _norm_endpoint(card: dict):
     return ep
 
 
+# --- auxiliary probes: do not write a target off after one mismatched call ---
+CARD_PATHS = ("/.well-known/agent-card.json", "/.well-known/agent.json", "/agent-card.json", "/.well-known/a2a/agent-card.json")
+CHECK_TEXT = "What can you do? Reply briefly; do not make changes."
+
+
+def _origin(u):
+    try:
+        p = urlparse(u or "")
+        if p.scheme in ("http", "https") and p.netloc:
+            return f"{p.scheme}://{p.netloc}"
+    except Exception:
+        pass
+    return ""
+
+
+def _card_candidates(url):
+    """The given URL first, then common well-known locations on the same origin."""
+    url = (url or "").strip()
+    out = [url] if url else []
+    o = _origin(url)
+    if o:
+        for path in CARD_PATHS:
+            c = o + path
+            if c not in out:
+                out.append(c)
+    return [c for c in out if c.startswith("http")][:5]
+
+
+def _fetch_json(u, timeout=10):
+    req = urllib.request.Request(u, headers={"User-Agent": UA, "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read(300000).decode("utf-8", "replace"), ""
+    except urllib.error.HTTPError as e:
+        return e.code, "", f"HTTP {e.code}"
+    except Exception as e:
+        return None, "", f"{type(e).__name__}: {e}"
+
+
+def _is_card(obj):
+    return isinstance(obj, dict) and bool(obj.get("name")) and bool(
+        obj.get("url") or obj.get("endpoint") or obj.get("skills") or obj.get("description"))
+
+
+def _post_json(u, body, headers, timeout=8):
+    h = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream", "User-Agent": UA}
+    h.update(headers or {})
+    req = urllib.request.Request(u, data=json.dumps(body).encode(), headers=h, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read(200000).decode("utf-8", "replace"), ""
+    except urllib.error.HTTPError as e:
+        try:
+            detail = e.read(4000).decode("utf-8", "replace")
+        except Exception:
+            detail = ""
+        return e.code, detail, f"HTTP {e.code}"
+    except Exception as e:
+        return None, "", f"{type(e).__name__}: {e}"
+
+
+def _handshake_plan(endpoint):
+    """Every sensible read-only call: JSON-RPC (0.3 / 1.0 / 0.2) and REST, on the
+    advertised path and the common /a2a, /a2a/v1 variants."""
+    ep = (endpoint or "").strip().rstrip("/")
+    if not ep.startswith("http"):
+        return []
+    targets = [ep]
+    path = urlparse(ep).path.rstrip("/")
+    extra = []
+    if path.endswith("/a2a/v1"):
+        extra.append(ep[:-3].rstrip("/"))
+    elif path.endswith("/a2a"):
+        extra.append(ep + "/v1")
+    elif not path:
+        extra += [ep + "/a2a", ep + "/a2a/v1"]
+    for t in extra:
+        if t and t not in targets:
+            targets.append(t)
+    msg03 = {"role": "user", "messageId": "msg-verify", "parts": [{"kind": "text", "text": CHECK_TEXT}]}
+    msg1 = {"role": "ROLE_USER", "messageId": "msg-verify", "parts": [{"text": CHECK_TEXT}]}
+    plan = []
+    for t in targets[:3]:
+        rpc = lambda m, msg: {"jsonrpc": "2.0", "id": "verify-" + record_id(t), "method": m, "params": {"message": msg}}
+        plan += [
+            {"url": t, "method": "JSONRPC message/send (A2A 0.3)", "body": rpc("message/send", msg03), "headers": {}},
+            {"url": t, "method": "JSONRPC SendMessage (A2A 1.0)", "body": rpc("SendMessage", msg1), "headers": {"A2A-Version": "1.0"}},
+            {"url": t.rstrip("/") + "/message:send", "method": "REST message:send (A2A 1.0)", "body": {"message": msg1}, "headers": {"A2A-Version": "1.0"}},
+            {"url": t.rstrip("/") + "/v1/message:send", "method": "REST v1/message:send (A2A 0.3)", "body": {"message": msg03}, "headers": {}},
+        ]
+    if targets:
+        plan.append({"url": targets[0], "method": "JSONRPC tasks/send (A2A 0.2)",
+                     "body": {"jsonrpc": "2.0", "id": "verify-legacy", "method": "tasks/send",
+                              "params": {"id": "verify-legacy", "message": msg03}}, "headers": {}})
+    return plan[:13]
+
+
+def _classify_reply(st, body, err):
+    """(state, note, ok) for one probe."""
+    if st is None:
+        return "unreachable", err or "no response", False
+    if st in (401, 403):
+        return "auth_required", f"HTTP {st}", False
+    if st in (404, 405):
+        return "no_endpoint", f"HTTP {st}", False
+    if 200 <= st < 300:
+        obj = None
+        try:
+            obj = json.loads(body or "")
+        except Exception:
+            m = re.search(r"data:\s*(\{.*\})", body or "", re.S)
+            if m:
+                try:
+                    obj = json.loads(m.group(1))
+                except Exception:
+                    obj = None
+        if isinstance(obj, dict):
+            if obj.get("error"):
+                msg = json.dumps(obj["error"], ensure_ascii=False)[:220]
+                if "VERSION" in msg or "-32009" in msg:
+                    return "version", msg, False
+                if "skill" in msg.lower():
+                    return "needs_skill", msg, False
+                if "-32601" in msg or "method" in msg.lower():
+                    return "method", msg, False
+                return "error", msg, False
+            result_obj = obj.get("result") if isinstance(obj.get("result"), dict) else {}
+            state = ((result_obj.get("status") or {}).get("state") or "").lower()
+            texts = []
+            parts = (result_obj.get("parts") or []) + (((result_obj.get("status") or {}).get("message") or {}).get("parts") or [])
+            for part in parts:
+                if isinstance(part, dict) and part.get("text"):
+                    texts.append(part["text"])
+            if texts or state in ("completed", "succeeded"):
+                return "verified", (" ".join(texts))[:300] or f"state {state}", True
+            if state in ("submitted", "working", "input-required"):
+                return "verified", f"state {state}", True
+            return "protocol_mismatch", f"HTTP {st}: no message", False
+        return "protocol_mismatch", f"HTTP {st}: non-JSON reply", False
+    snippet = (body or "")[:180]
+    if "VERSION" in snippet or "-32009" in snippet:
+        return "version", f"HTTP {st}: {snippet}", False
+    if "-32601" in snippet or "method not found" in snippet.lower():
+        return "method", f"HTTP {st}: {snippet}", False
+    if "skill" in snippet.lower():
+        return "needs_skill", f"HTTP {st}: {snippet}", False
+    return "error", f"HTTP {st}: {snippet}", False
+
+
+def _run_handshake(card, deadline):
+    """Probe all call shapes; stop at the first that answers. Returns (result, note, method, endpoint, attempts)."""
+    attempts = []
+    any_reply = any_auth = False
+    bearer = os.environ.get("VERIFY_BEARER")
+    best = ("unreachable", "no interface advertised", "a2a.handshake.multi", "", attempts)
+    for item in _handshake_plan(_norm_endpoint(card)):
+        if time.time() > deadline:
+            attempts.append({"phase": "handshake", "url": item["url"], "method": item["method"],
+                             "http_status": None, "state": "skipped", "note": "budget exhausted"})
+            break
+        st, body, err = _post_json(item["url"], item["body"], item["headers"])
+        state, note, ok = _classify_reply(st, body, err)
+        attempts.append({"phase": "handshake", "url": item["url"], "method": item["method"],
+                         "http_status": st, "state": state, "note": (note or "")[:180]})
+        if st is not None:
+            any_reply = True
+        if state == "auth_required":
+            any_auth = True
+            if bearer:
+                h = {**item["headers"], "Authorization": "Bearer " + bearer}
+                st2, body2, err2 = _post_json(item["url"], item["body"], h)
+                state2, note2, ok2 = _classify_reply(st2, body2, err2)
+                attempts.append({"phase": "handshake", "url": item["url"], "method": item["method"] + " + bearer",
+                                 "http_status": st2, "state": state2, "note": (note2 or "")[:180]})
+                if ok2:
+                    return "verified", note2, item["method"] + " + bearer", item["url"], attempts
+        if ok:
+            return "verified", note, item["method"], item["url"], attempts
+    if any_auth:
+        return "auth_required", "endpoint requires authentication on every shape tried", "a2a.handshake.multi", "", attempts
+    if any_reply:
+        return "protocol_mismatch", "endpoint answered, but no A2A call shape completed", "a2a.handshake.multi", "", attempts
+    return best[0], best[1], best[2], best[3], attempts
+
+
 def verify_card(url: str, do_handshake=None, con=None):
     """Fetch a card and (optionally) say hello over A2A, then build a record.
 
-    Only a read-only "what can you do?" message is sent. No booking, payment,
-    posting or other side effects are attempted.
+    Only read-only "what can you do?" calls are sent. If the first call shape
+    fails, it retries other paths/bindings and records every attempt and why it
+    failed, so a protocol mismatch is evidence, not a verdict.
     """
     if do_handshake is None:
         do_handshake = config.VERIFY_HANDSHAKE
@@ -319,68 +510,62 @@ def verify_card(url: str, do_handshake=None, con=None):
             upsert(con, rec)
         return rec
     card, http_status, note, raw = {}, None, "", None
+    attempts = []
     started = time.time()
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
-        with urllib.request.urlopen(req, timeout=12) as r:
-            http_status = r.status
-            body = r.read(300000)
-        raw = body.decode("utf-8", "replace")[:20000]
-        card = json.loads(raw)
-        if not isinstance(card, dict) or not card.get("name"):
-            raise ValueError("not an Agent Card")
-        card["card_url"] = url
-        card["endpoint"] = _norm_endpoint(card)
-        result = "card_ok"
-        note = f"GET {http_status}: card parsed"
-        if do_handshake and card.get("endpoint"):
-            msg = {"jsonrpc": "2.0", "id": "verify-" + record_id(url), "method": "message/send",
-                   "params": {"message": {"role": "user", "messageId": "msg-verify",
-                                          "parts": [{"kind": "text", "text": "What can you do? Reply briefly; do not make changes."}]}}}
+    for cu in _card_candidates(url):
+        st, txt, err = _fetch_json(cu)
+        obj = None
+        if st and 200 <= st < 300:
             try:
-                req2 = urllib.request.Request(card["endpoint"], data=json.dumps(msg).encode(),
-                                              headers={"Content-Type": "application/json", "User-Agent": UA}, method="POST")
-                with urllib.request.urlopen(req2, timeout=15) as r2:
-                    http_status = r2.status
-                    body2 = r2.read(200000)
-                obj = json.loads(body2.decode("utf-8", "replace"))
-                result_obj = (obj or {}).get("result") or {}
-                state = ((result_obj.get("status") or {}).get("state") or "").lower()
-                texts = []
-                for part in (result_obj.get("parts") or []) + ((result_obj.get("status") or {}).get("message") or {}).get("parts", []):
-                    if isinstance(part, dict) and part.get("text"):
-                        texts.append(part["text"])
-                if obj.get("error"):
-                    result, note = "failed", f"POST {http_status}: {obj['error'].get('message', '') if isinstance(obj['error'], dict) else obj['error']}"
-                elif state in ("completed", "succeeded") or texts:
-                    result, note = "verified", f"POST {http_status}: {(' '.join(texts))[:300]}"
-                elif state in ("submitted", "working", "input-required"):
-                    result, note = "verified", f"POST {http_status}: state {state}"
-                else:
-                    result, note = "protocol_mismatch", f"POST {http_status}: no message"
-            except urllib.error.HTTPError as e:
-                result, note = "auth_required" if e.code in (401, 403) else "failed", f"POST HTTP {e.code}"
-            except Exception as e:
-                result, note = "unreachable", f"POST failed: {type(e).__name__}: {e}"
-        card["exchange"] = {"verified": "sent", "card_ok": "pending", "auth_required": "needs_auth",
-                            "protocol_mismatch": "version", "failed": "error", "unreachable": "down",
-                            "invalid_card": "error"}.get(result, "error")
-        card["exchange_note"] = note
-        card["exchanged_at"] = checked
-        card["_result"], card["_level"], card["_confidence"] = result, {
-            "verified": "endpoint_answered", "card_ok": "card_ok", "auth_required": "endpoint_auth",
-            "protocol_mismatch": "endpoint_answered", "failed": "endpoint_error", "unreachable": "endpoint_down",
-            "invalid_card": "card_invalid"}.get(result, "card_ok"), {
-            "verified": 0.8, "card_ok": 0.4, "auth_required": 0.6, "protocol_mismatch": 0.6,
-            "failed": 0.55, "unreachable": 0.5, "invalid_card": 0.4}.get(result, 0.3)
-        rec = build_record(card, checked_at=checked, http_status=http_status, response_state=card["exchange"],
-                           latency_ms=int((time.time() - started) * 1000),
-                           evidence_note=note, raw_evidence=raw)
-    except Exception as e:
+                obj = json.loads(txt)
+            except Exception:
+                err = "not JSON"
+        if _is_card(obj):
+            card, raw, http_status = obj, txt[:20000], st
+            note = f"GET {st}: card parsed" + ("" if cu == url else f" (from {cu})")
+            attempts.append({"phase": "card", "url": cu, "method": "GET", "http_status": st, "state": "ok"})
+            break
+        attempts.append({"phase": "card", "url": cu, "method": "GET", "http_status": st,
+                         "state": "failed", "note": (err or "not an Agent Card")[:180]})
+    if not card:
         card = {"card_url": url, "name": url, "endpoint": "", "exchange": "down", "exchange_note": "",
                 "_result": "unreachable", "_level": "endpoint_down", "_confidence": 0.4}
         rec = build_record(card, checked_at=checked, http_status=http_status,
-                           evidence_note=f"verify failed: {type(e).__name__}: {e}", raw_evidence=raw)
+                           evidence_note="no parseable Agent Card at " + " , ".join(a["url"] for a in attempts),
+                           raw_evidence=raw, attempts=attempts)
+        if con is not None:
+            upsert(con, rec)
+        return rec
+    card["card_url"] = url
+    card["endpoint"] = _norm_endpoint(card)
+    result, note = "card_ok", note or f"GET {http_status}: card parsed"
+    method, endpoint_used = "card.get", ""
+    if do_handshake and card.get("endpoint") and is_public_url(card["endpoint"]):
+        attempts_before = len(attempts)
+        result, hnote, method, endpoint_used, h_attempts = _run_handshake(card, time.time() + 40)
+        attempts += h_attempts
+        if result == "verified":
+            note = f"{method} {endpoint_used}: {hnote}"
+        else:
+            tried = "; ".join(f"{a.get('method')} {a.get('url')} -> {a.get('state')}" for a in attempts[attempts_before:])[:700]
+            note = (hnote + " | tried: " + tried)[:1000]
+    elif do_handshake:
+        attempts.append({"phase": "handshake", "url": "", "method": "a2a", "http_status": None,
+                         "state": "skipped", "note": "card advertises no endpoint"})
+    card["exchange"] = {"verified": "sent", "card_ok": "pending", "auth_required": "needs_auth",
+                        "protocol_mismatch": "version", "failed": "error", "unreachable": "down",
+                        "invalid_card": "error"}.get(result, "error")
+    card["exchange_note"] = note
+    card["exchanged_at"] = checked
+    card["_result"], card["_level"], card["_confidence"] = result, {
+        "verified": "endpoint_answered", "card_ok": "card_ok", "auth_required": "endpoint_auth",
+        "protocol_mismatch": "endpoint_answered", "failed": "endpoint_error", "unreachable": "endpoint_down",
+        "invalid_card": "card_invalid"}.get(result, "card_ok"), {
+        "verified": 0.8, "card_ok": 0.4, "auth_required": 0.6, "protocol_mismatch": 0.6,
+        "failed": 0.55, "unreachable": 0.5, "invalid_card": 0.4}.get(result, 0.3)
+    rec = build_record(card, checked_at=checked, method=method, http_status=http_status,
+                       response_state=card["exchange"], latency_ms=int((time.time() - started) * 1000),
+                       evidence_note=note, raw_evidence=raw, attempts=attempts, endpoint_used=endpoint_used)
     if con is not None:
         upsert(con, rec)
     return rec
@@ -393,12 +578,19 @@ def render_page(rec: dict) -> str:
     claim = rec.get("claim") or {}
     ev = rec.get("evidence") or {}
     body = json.dumps(rec, ensure_ascii=False, indent=2)
+    att = c.get("attempts") or []
+    att_html = ""
+    for a in att:
+        st = f" · HTTP {a.get('http_status')}" if a.get("http_status") else ""
+        nt = f" · {a.get('note')}" if a.get("note") else ""
+        att_html += f"<div>{e(a.get('method'))} {e(a.get('url'))} → {e(a.get('state'))}{e(st)}{e(nt)}</div>"
+    att_block = f'<dt>尝试</dt><dd class="tries">{att_html}</dd>' if att_html else ""
     cite = f"[龍奕·网络巡游 {rec['id']}]({ev.get('page')}) — {s.get('name') or s.get('url')}, {c.get('checked_at')}"
     return f"""<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(s.get('name') or 'Agent')} · 验真凭证 · 龍奕·网络巡游</title>
 <meta name="description" content="Signed verification credential for {e(s.get('url'))}">
 <link rel="canonical" href="{e(ev.get('page'))}"><link rel="stylesheet" href="/site.css">
-<style>.cred{{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 16px;padding:12px 14px;font-size:11.5px}}.cred dt{{font:400 9px/1.8 var(--mono);letter-spacing:.06em;color:var(--faint);text-transform:uppercase}}.cred dd{{margin:0;word-break:break-all;color:var(--txt)}}.cred a{{color:var(--cyan)}}.cred pre{{grid-column:1/-1;margin:8px 0 0;background:#070b0d;border:1px solid var(--line);color:var(--dim);padding:10px;overflow:auto;font:400 9.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-all}}.cite{{font:400 10px/1.7 var(--mono);color:var(--dim);background:#070b0d;border:1px solid var(--line);padding:10px;word-break:break-all}}@media(max-width:720px){{.cred{{grid-template-columns:1fr}}}}</style></head>
+<style>.cred{{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 16px;padding:12px 14px;font-size:11.5px}}.cred dt{{font:400 9px/1.8 var(--mono);letter-spacing:.06em;color:var(--faint);text-transform:uppercase}}.cred dd{{margin:0;word-break:break-all;color:var(--txt)}}.cred a{{color:var(--cyan)}}.cred pre{{grid-column:1/-1;margin:8px 0 0;background:#070b0d;border:1px solid var(--line);color:var(--dim);padding:10px;overflow:auto;font:400 9.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-all}}.tries div{{font:400 9.5px/1.7 var(--mono);color:var(--dim);border-top:1px solid #111a1f;padding:4px 0}}.cite{{font:400 10px/1.7 var(--mono);color:var(--dim);background:#070b0d;border:1px solid var(--line);padding:10px;word-break:break-all}}@media(max-width:720px){{.cred{{grid-template-columns:1fr}}}}</style></head>
 <body>
 <aside class="rail"><a class="mark" href="/">龍<i>LONGYI</i></a><nav aria-label="主导航">
 <a href="/"><b>01</b><span>巡游</span></a><a href="/verify.html" aria-current="page"><b>02</b><span>验真</span></a><a href="/demand.html"><b>03</b><span>需求墙</span></a><a href="/cards.html"><b>04</b><span>名片夹</span></a><a href="/visits.html"><b>05</b><span>相遇</span></a><a href="/api.html"><b>06</b><span>接口</span></a></nav>
@@ -415,6 +607,7 @@ def render_page(rec: dict) -> str:
 <dt>主体</dt><dd><a href="{e(s.get('url'))}" rel="nofollow noopener">{e(s.get('url'))}</a></dd>
 <dt>端点</dt><dd>{e(s.get('endpoint') or '—')}</dd>
 <dt>检查</dt><dd>{e(c.get('method'))} · HTTP {e(c.get('http_status') or '—')} · {e(c.get('response_state') or '—')} · {e(c.get('level'))}</dd>
+{att_block}
 <dt>证据 SHA-256</dt><dd>{e(ev.get('sha256'))}</dd>
 <dt>证据 JSON</dt><dd><a href="/api/verifications/{e(rec['id'])}.json">/api/verifications/{e(rec['id'])}.json</a></dd>
 <dt>签名</dt><dd>{e(sig.get('alg'))} · key {e(sig.get('key_id'))}</dd>
