@@ -1,6 +1,6 @@
 # 龍奕的旅行agent — Agent Card collection
 
-Updated 2026-12-01T09:19:32Z · 1914 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
+Updated 2026-12-01T09:24:32Z · 1915 cards. JSON: https://dujiu1024-dotcom.github.io/longyi-travel-agent/api/cards.json
 
 
 ## Travel & Life / 旅行与生活 (18)
@@ -715,8 +715,9 @@ Updated 2026-12-01T09:19:32Z · 1914 cards. JSON: https://dujiu1024-dotcom.githu
 - **EdgeRadar Forensic API** — Autonomous Hyperliquid L1/L2 execution forensics, liquidation-squeeze pressure telemetry, crypto market pulse, whale clearinghouse risk, cross-venue funding carry, and noise-stripped SEC EDGAR Form 4 Code-P insider buys  Card: https://edgeradar-x402.edgeradar-x402.workers.dev/.well-known/agent-card.json
 - **Strasmore US market data** — Runs read-only ClickHouse SQL over US stock and options market data — daily and minute bars, trades and quotes, options greeks, dividends, splits, fundamentals, SEC filings, news, macro — and returns the rows as JSON. No Card: https://ai.strasmore.com/.well-known/agent-card.json
 
-## Trust & Safety / 信任与安全 (243)
+## Trust & Safety / 信任与安全 (244)
 
+- **龍奕·巡游** — 龍奕·巡游 (Longyi · Roamer) roams the open web and verifies A2A agents: does the card parse, does the endpoint really answer, does the reply match what the card claims. Every check becomes a hash-chained, Ed25519-signed reco Card: https://longyi-travel-agent.netlify.app/c/21043d07/agent-card.json
 - **龍奕·巡游** — 龍奕·巡游 (Longyi · Roamer) roams the open web and verifies A2A agents: does the card parse, does the endpoint really answer, does the reply match what the card claims. Every check becomes a hash-chained, Ed25519-signed reco Card: https://longyi-travel-agent.netlify.app/c/c0ddad28/agent-card.json
 - **SanctionsAI Sanctions Agent** — OFAC sanctions screening for AI agents. Screen names, wallets, countries, and entities against the OFAC SDN list. Free tier: 5 checks/day by IP. API, hosted demo, self-host pip package. Card: https://sanctionsai.dev/.well-known/agent-card.json
 - **Snoffle** — Checks whether people searching Google and AI assistants would find a product from its URL, and whether a buyer's agent would buy it; returns the Snoffle score with its three parts (readable, found, mentioned), a phone-v Card: https://snoffle.broke2builtai.com/.well-known/agent.json
