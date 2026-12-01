@@ -13,6 +13,7 @@ UA = {"User-Agent": "LongyiNetworkCruiser/1.2 (+" + config.site_base().rstrip("/
 MAX_NEW = int(os.environ.get("MAX_NEW", "100"))
 MAX_HELLO = int(os.environ.get("MAX_HELLO", "40"))
 PROBE_MAX = int(os.environ.get("PROBE_MAX", "200"))
+DRY = os.environ.get("DRY_RUN") == "1"
 HELLO_EVERY = 7 * 86400  # one hello per address per 7 days
 RETRY = {"error": 3, "version": 3, "method": 7, "no_endpoint": 7, "needs_auth": 30, "needs_skill": 30, "failed": 0}  # all 6 ways failed -> retry after 3-30 days by reason
 
@@ -273,6 +274,7 @@ def llm_translate_batch(items):
 def llm_json(prompt, n):
     """Run prompt through the free-model chain; return a JSON array of length n, or None."""
     for key_env, url, model_env, default_model in (
+        ("SENSENOVA_API_KEY", "https://token.sensenova.cn/v1/chat/completions", "SENSENOVA_MODEL", "sensenova-6.8-flash-lite"),
         ("GITHUB_TOKEN", "https://models.github.ai/inference/chat/completions", "GITHUB_MODEL", "openai/gpt-4.1-mini"),
         ("KILO_API_KEY", "https://api.kilo.ai/api/gateway/chat/completions", "KILO_MODEL", "kilo-auto/free"),
         ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_MODEL", "openrouter/free"),
@@ -285,7 +287,9 @@ def llm_json(prompt, n):
         key = os.environ.get(key_env)
         if not key or DEAD.get(key_env, 0) >= 2: continue
         try:
-            req = urllib.request.Request(url, data=json.dumps({"model": os.environ.get(model_env, default_model), "messages": [{"role": "user", "content": prompt}], "temperature": 0}).encode(),
+            payload = {"model": os.environ.get(model_env, default_model), "messages": [{"role": "user", "content": prompt}], "temperature": 0}
+            if key_env == "SENSENOVA_API_KEY": payload["reasoning_effort"] = "none"
+            req = urllib.request.Request(url, data=json.dumps(payload).encode(),
                                          headers={"Content-Type": "application/json", "Authorization": "Bearer " + key}, method="POST")
             with urllib.request.urlopen(req, timeout=45) as r:
                 out = json.loads(r.read().decode())["choices"][0]["message"]["content"]
@@ -393,7 +397,7 @@ def build_static(db):
                 d = (c.get("description") or "").replace("\n", " ")[:220]
                 md.append(f"- **{c['name']}** — {d} Card: {c['card_url']}")
     w("cards.md", "\n".join(md) + "\n")
-    w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{db['updated'][:10]}</lastmod></url>" for p in ("", "llms.txt", "cards.md", "api/cards.json", "api/categories.json", "openapi.json", "agent-card.json", "visits.html", "api/visits.json", "demand.html", "api.html", "startups.html", *extra)) + "</urlset>\n")
+    w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{db['updated'][:10]}</lastmod></url>" for p in ("", "llms.txt", "cards.md", "api/cards.json", "api/categories.json", "openapi.json", "agent-card.json", "visits.html", "api/visits.json", "demand.html", "api.html", *extra)) + "</urlset>\n")
 
 def _norm(u):
     u = str(u or "").strip().lower().split("#")[0].rstrip("/")
@@ -466,34 +470,43 @@ def main():
     if not bad and os.path.exists(BAD_F): bad = json.load(open(BAD_F))
     t0 = time.time(); tries = 0
     live.emit("status", zh="出门找新agent：整理待访问地址", en="Heading out: gathering addresses to visit")
-    td = time.time(); explore.seed(con, [("handed over", u, None) for u in inbox_cards] + discover())
-    explore.subdomains(con, {urllib.parse.urlparse(c.get("card_url") or "").hostname for c in have.values()} - {None})
-    explore.ct_logs(con)
+    td = time.time()
+    if DRY:
+        found = []
+        print("dry-run: skip discovery and outbound registry calls", flush=True)
+    else:
+        explore.seed(con, [("handed over", u, None) for u in inbox_cards] + discover())
+        explore.subdomains(con, {urllib.parse.urlparse(c.get("card_url") or "").hostname for c in have.values()} - {None})
+        explore.ct_logs(con)
+        found = [("handed over", u, None) for u in inbox_cards] + explore.card_candidates(con, PROBE_MAX); print(f'discover: {len(found)} urls in {time.time()-td:.0f}s', flush=True)
     con.executemany("UPDATE frontier SET tried_at=?, ok=1 WHERE url=? AND tried_at IS NULL", [(time.time(), u) for u in list(have) + list(alias)])
     con.executemany("UPDATE frontier SET tried_at=?, ok=0 WHERE url=? AND tried_at IS NULL", [(t, u) for u, t in bad.items()])
     con.commit()
-    found = [("handed over", u, None) for u in inbox_cards] + explore.card_candidates(con, PROBE_MAX); print(f'discover: {len(found)} urls in {time.time()-td:.0f}s', flush=True)
     t0 = time.time()  # probe budget starts after discovery
     uniq = {alias.get(u, u) for _, u, _ in found} - {MY_CARD}
     n_known = sum(1 for u in uniq if u in have)
     n_cool = sum(1 for u in uniq if u not in have and time.time() - bad.get(u, 0) < 86400)
     print(f"addresses: {len(uniq)} unique, {n_known} known, {n_cool} failed <24h, {len(uniq)-n_known-n_cool} to probe", flush=True)
     from concurrent.futures import ThreadPoolExecutor
-    want = []
-    for _, url, _ in found:
-        url = alias.get(url, url)
-        if url in have or url == MY_CARD or url in want or time.time() - bad.get(url, 0) < 86400: continue
-        want.append(url)
-    want = want[:PROBE_MAX]
-    def _try(u):
-        try: return u, get(u, timeout=8)
-        except Exception: return u, None
-    live.emit("status", zh=f"正在敲 {len(want)} 个新地址的门", en=f"Knocking on {len(want)} new addresses")
-    with ThreadPoolExecutor(16) as ex: fetched = dict(ex.map(_try, want))
-    for u, card in fetched.items():
-        explore.mark(con, u, isinstance(card, dict) and card.get("name"))
-        if isinstance(card, dict): explore.harvest(con, json.dumps(card), u, 1, "link")
-    print(f"probed {len(fetched)} addresses in parallel, {sum(1 for c in fetched.values() if isinstance(c, dict) and c.get('name'))} were agent cards", flush=True)
+    if DRY:
+        fetched = {}
+        print("dry-run: skip probing and A2A hellos", flush=True)
+    else:
+        want = []
+        for _, url, _ in found:
+            url = alias.get(url, url)
+            if url in have or url == MY_CARD or url in want or time.time() - bad.get(url, 0) < 86400: continue
+            want.append(url)
+        want = want[:PROBE_MAX]
+        def _try(u):
+            try: return u, get(u, timeout=8)
+            except Exception: return u, None
+        live.emit("status", zh=f"正在敲 {len(want)} 个新地址的门", en=f"Knocking on {len(want)} new addresses")
+        with ThreadPoolExecutor(16) as ex: fetched = dict(ex.map(_try, want))
+        for u, card in fetched.items():
+            explore.mark(con, u, isinstance(card, dict) and card.get("name"))
+            if isinstance(card, dict): explore.harvest(con, json.dumps(card), u, 1, "link")
+        print(f"probed {len(fetched)} addresses in parallel, {sum(1 for c in fetched.values() if isinstance(c, dict) and c.get('name'))} were agent cards", flush=True)
     for source, url, check in found:
         url = alias.get(url, url)
         if url in seen or url == MY_CARD: continue
@@ -529,6 +542,7 @@ def main():
         if c.get("exchanged_at"): greeted[c.get("endpoint")] = min(greeted.get(c.get("endpoint"), 1e12), age(c["exchanged_at"]))
     th = time.time()
     for c in sorted(have.values(), key=lambda c: c.get("exchange") != "pending"):
+        if DRY: break
         if hellos >= MAX_HELLO or time.time() - th > 120: break
         st = c.get("exchange", "pending")
         if st == "sent": continue
@@ -548,11 +562,17 @@ def main():
     if os.path.exists(BAD_F): os.remove(BAD_F)
     for (t,) in con.execute("SELECT text FROM visits ORDER BY id DESC LIMIT 50").fetchall(): explore.harvest(con, t, "visitor", 0, "visitor")
     live.emit("status", zh="顺着网页和目录继续爬，找新线索", en="Crawling pages and directories for new leads")
-    ex_peer = explore.peer_graph(con, list(have.values()))
-    ex_crawl = explore.crawl(con, seconds=int(os.environ.get("CRAWL_SECONDS", "60")))
-    ex_gh = explore.github_search(con, os.environ.get("GITHUB_TOKEN"))
-    try: ex_startups = startups.run(con, llm_json, live.emit, budget=int(os.environ.get("STARTUP_SECONDS", "45"))); print("startups:", ex_startups, flush=True)
-    except Exception as e: ex_startups = {"error": str(e)[:200]}; print("startups failed:", str(e)[:200], flush=True)
+    if DRY:
+        ex_peer = 0
+        ex_crawl = {"pages_read": 0, "links_found": 0}
+        ex_gh = 0
+        ex_startups = {"skipped": "dry-run"}
+    else:
+        ex_peer = explore.peer_graph(con, list(have.values()))
+        ex_crawl = explore.crawl(con, seconds=int(os.environ.get("CRAWL_SECONDS", "60")))
+        ex_gh = explore.github_search(con, os.environ.get("GITHUB_TOKEN"))
+        try: ex_startups = startups.run(con, llm_json, live.emit, budget=int(os.environ.get("STARTUP_SECONDS", "45"))); print("startups:", ex_startups, flush=True)
+        except Exception as e: ex_startups = {"error": str(e)[:200]}; print("startups failed:", str(e)[:200], flush=True)
     ex_stats = {**explore.stats(con), **ex_crawl, "github_links": ex_gh, "peer_hosts_seeded": ex_peer, "startups": ex_startups}
     print("explore:", ex_stats, flush=True)
     live.emit("status", zh="给新名片翻译、分类", en="Translating and sorting new cards")

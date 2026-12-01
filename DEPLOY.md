@@ -233,3 +233,77 @@ sudo systemctl start longyi-travel-agent
 - 应用是单进程 `ThreadingHTTPServer`，适合当前流量；后续要横向扩展再换 ASGI/进程管理。
 - 静态站的 `a/` 详情页仍是上一轮模板；主页面已用 `site.css` 统一。
 - 旧的 Netlify 前门在 DNS/名片切换完成后可保留 30 天做回滚。
+
+---
+
+## 11. 巡游 worker（systemd）
+
+worker 与 Web 应用共享同一份 `data/agent.db`，但以独立用户 `longyi-roamer`（属组 `longyi`）运行：
+
+```bash
+sudo cp /srv/longyi-travel-agent-app/deploy/longyi-travel-agent-worker.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable longyi-travel-agent-worker
+```
+
+要点：
+
+- 单元内 `MemoryMax=512M`、`CPUQuota=50%`、`TasksMax=64`、`Restart=on-failure`、`RestartSec=60`
+- 日志走 journald，轮转策略在 `/etc/systemd/journald.conf`（`SystemMaxUse=500M`、`RuntimeMaxUse=100M`、`MaxFileSec=1day`）
+- `UMask=0002` + `data/` 为 `775 longyi:longyi`，保证 Web 进程与 worker 都能读写 SQLite
+- 模型 key 写在 `/etc/longyi-travel-agent-llm.env`（`root:root 0600`），示例见 `deploy/longyi-travel-agent-llm.env.example`
+- 手动 dry-run（不发外部请求、不写远端，只做本地翻译/分类/静态生成）：
+
+```bash
+sudo systemd-run --wait --pipe --unit=longyi-roamer-dryrun \
+  --property=User=longyi-roamer --property=Group=longyi \
+  --property=WorkingDirectory=/srv/longyi-travel-agent-app \
+  --property=EnvironmentFile=/etc/longyi-travel-agent.env \
+  --property=EnvironmentFile=/etc/longyi-travel-agent-llm.env \
+  --setenv=DRY_RUN=1 --setenv=MAX_TRANSLATE=2 \
+  /srv/longyi-travel-agent-app/.venv/bin/python exchange.py
+```
+
+启动真实巡游：
+
+```bash
+sudo systemctl start longyi-travel-agent-worker
+sudo journalctl -u longyi-travel-agent-worker -f
+```
+
+---
+
+## 12. Git 检出 + 一条命令部署
+
+服务器以 git 检出的仓库为唯一真相，不再手工解包：
+
+```
+/srv/longyi-travel-agent-src   # git checkout（部署源）
+/srv/longyi-travel-agent       # 静态站（由 deploy.sh 同步，root 只读）
+/srv/longyi-travel-agent-app   # 应用 + data/（代码由 deploy.sh 同步，data/ 保留）
+/srv/backups/<时间戳>/          # 每次部署前的 static.tar.gz 与 app-code.tar.gz
+```
+
+首次初始化：
+
+```bash
+sudo git clone --branch feature/a2a-verification-journey \
+  https://github.com/dujiu1024-dotcom/longyi-travel-agent.git /srv/longyi-travel-agent-src
+```
+
+发布：
+
+```bash
+sudo /srv/longyi-travel-agent-src/deploy/deploy.sh
+```
+
+脚本流程：`git fetch/reset` → 备份静态站与应用代码 → 同步页面/字体/`a/` 详情页 → 同步 `*.py` 与 unit → 依赖变更时 `pip install` → 语法检查 → `restart` Web、`reload` Caddy、`try-restart` worker → `/healthz` 健康检查。
+
+切换分支（例如合并到 main 之后）：
+
+```bash
+sudo DEPLOY_BRANCH=main /srv/longyi-travel-agent-src/deploy/deploy.sh
+```
+
+运行时数据（`data/agent.db`、`api/*.json`、`cards.json`、`cards.md`、`sitemap.xml`）不在仓库中，deploy.sh 不会覆盖。
+

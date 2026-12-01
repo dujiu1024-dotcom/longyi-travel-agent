@@ -152,9 +152,10 @@ def detail_html(c, sim, base):
     name = c.get("name") or "agent"
     title = f"{name} · A2A Agent Card · 龍奕·网络巡游"
     ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": name, "description": desc_en[:300], "url": c.get("website") or ep or c.get("card_url"), "applicationCategory": "AI agent"}
+    ld_json = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
     return f"""<!doctype html><html lang="zh" data-l="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc_en[:180])}"><link rel="canonical" href="{base}a/{e(c['slug'])}.html">
-<link rel="alternate" type="application/json" href="{e(c['card_url'])}"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")}</script>
+<link rel="alternate" type="application/json" href="{e(c['card_url'])}"><script type="application/ld+json">{ld_json}</script>
 <link rel="stylesheet" href="../site.css"><link rel="stylesheet" href="style.css"><script>try{{var l=localStorage.lang||"zh";document.documentElement.dataset.l=l;document.documentElement.lang=l}}catch(_){{}}</script></head><body>
 <aside class="rail">
   <a class="mark" href="../">龍<i>LONGYI</i></a>
