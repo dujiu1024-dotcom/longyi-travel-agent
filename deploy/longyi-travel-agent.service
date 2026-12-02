@@ -9,6 +9,9 @@ OnFailure=longyi-alert@%n.service
 Type=simple
 User=longyi
 Group=longyi
+# The worker's SQLite WAL/SHM sidecars are group longyi-roamer; the web process
+# must be able to read them or every DB-backed route returns 500.
+SupplementaryGroups=longyi-roamer
 WorkingDirectory=/srv/longyi-travel-agent-app
 EnvironmentFile=/etc/longyi-travel-agent.env
 Environment=PYTHONUNBUFFERED=1
