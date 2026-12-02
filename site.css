@@ -467,6 +467,32 @@ td a{color:var(--txt)}td a:hover{color:var(--ok)}
 .probe-pop{position:fixed;right:14px;bottom:14px;z-index:60;width:min(560px,calc(100vw - 28px));max-height:min(70vh,560px);overflow:auto;background:#0d1418;border:1px solid var(--line2);box-shadow:0 18px 60px rgba(0,0,0,.55);padding:12px 14px}
 .probe-pop .probe-x{float:right;border:1px solid var(--line2);background:none;color:var(--dim);cursor:pointer;font:400 12px/1 var(--mono);padding:2px 7px}
 .probe-pop .probe-x:hover{color:var(--ok);border-color:rgba(142,240,176,.4)}
+/* detail-page trust tier banner */
+.tierbanner{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 18px;padding:10px 14px;border:1px solid var(--line2);background:var(--panel);font:400 10px/1.7 var(--mono);color:var(--dim)}
+.tierbanner b{font:600 10px/1.4 var(--mono);letter-spacing:.06em;color:var(--txt);flex:none}
+.tierbanner.verified{border-left:2px solid var(--ok)}
+.tierbanner.observed{border-left:2px solid var(--cyan)}
+.tierbanner.unconfirmed{border-left:2px solid var(--warn)}
+.tierbanner .tbasis{min-width:0}
+.tierbanner .tbib{font-style:normal;color:var(--warn);flex:none}
+/* detail-page evidence: provenance (where the card came from) and the latest
+   probe (handshake, HTTP, latency, checked-at) are deliberately separate */
+.evsum .evtwo{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
+.evsum .evbox{background:var(--panel);padding:12px;min-width:0}
+.evsum .evbox h3{margin:0 0 8px;font:600 9px/1.4 var(--mono);letter-spacing:.1em;color:var(--faint);text-transform:uppercase}
+.evsum .evrow{display:flex;gap:8px;font:400 10.5px/1.7 var(--mono);color:var(--dim);margin:0 0 4px}
+.evsum .evrow i{font-style:normal;flex:none;min-width:64px;color:var(--faint)}
+.evsum .evrow span{min-width:0;word-break:break-word}
+.evsum .evnote{margin-top:8px;padding-top:8px;border-top:1px solid #111a1f;font:400 9.5px/1.7 var(--mono);color:var(--faint)}
+.evsum .evline{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
+.evsum .evline>span{background:var(--panel);padding:8px 10px;min-width:0}
+.evsum .evline em{display:block;font:400 8.5px/1.6 var(--mono);letter-spacing:.08em;color:var(--faint);text-transform:uppercase;font-style:normal;margin-bottom:4px}
+.evsum .evline b{display:block;font:400 11.5px/1.6 var(--mono);color:var(--txt);word-break:break-all}
+.evsum .evraw{margin-top:8px}
+.evsum .evraw summary{cursor:pointer;font:400 9.5px/1.7 var(--mono);color:var(--dim);letter-spacing:.04em}
+.evsum .evraw summary:hover{color:var(--ok)}
+.evsum .evraw pre{margin:6px 0 0;background:#070b0d;border:1px solid var(--line);color:var(--dim);padding:10px;overflow:auto;font:400 9.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-all}
+@media(max-width:720px){.evsum .evtwo{grid-template-columns:1fr}.evsum .evline{grid-template-columns:1fr 1fr}}
 .vb.proto{cursor:pointer}
 /* Bilingual pages: both languages are in the DOM; show only the active one from
    the first paint (data-l is set by an inline head script before CSS applies). */

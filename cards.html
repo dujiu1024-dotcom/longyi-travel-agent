@@ -43,6 +43,26 @@
 .static-index a{color:var(--dim);text-decoration:none}
 .static-index a:hover{color:var(--ok)}
 @media(max-width:640px){.static-index ul{columns:1}}
+/* categories in two rows: primary first, sub-kinds / low-volume second */
+.cats.tabs{display:block;overflow:visible;white-space:normal;margin:0 0 10px}
+.catrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.catrow+.catrow{margin-top:6px}
+.catlbl{font:400 8px/1 var(--mono);letter-spacing:.12em;color:var(--faint);text-transform:uppercase;margin-right:2px}
+.catrow .dotsep{width:1px;height:14px;background:var(--line2);margin:0 2px}
+@media(max-width:640px){.cats.tabs{overflow:visible;margin:0 0 10px;padding:0}.catrow{flex-wrap:wrap}.catrow .catlbl{flex:1 1 100%}}
+/* trust tiers: verified / observed / unconfirmed are separate buckets */
+.c .tier{font:600 7.5px/1.5 var(--mono);letter-spacing:.04em;padding:1px 5px;border:1px solid var(--line2);white-space:nowrap;flex:none}
+.c .tier.verified{color:var(--ok);border-color:rgba(142,240,176,.4)}
+.c .tier.observed{color:var(--cyan);border-color:rgba(103,211,227,.35)}
+.c .tier.unconfirmed{color:var(--warn);border-color:rgba(255,196,107,.35)}
+.tierbar{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.tierbar .tg b{margin-left:5px;color:var(--faint);font-weight:400}
+.tierbar .tg.on b{color:var(--ok)}
+.tierbar .tg.verified{border-color:rgba(142,240,176,.35)}
+.tierbar .tg.observed{border-color:rgba(127,209,224,.3)}
+.tierbar .tg.unconfirmed{border-color:rgba(255,196,107,.3)}
+.catnote{margin:0 0 10px;font:400 9px/1.7 var(--mono);color:var(--faint)}
+.catnote b{color:var(--dim);font-weight:400}
 </style></head><body>
 <aside class="rail">
   <a class="mark" href="./"><img class="logo" src="/logo-mark.png" alt="龍奕"><i>LONGYI</i></a>
@@ -70,12 +90,14 @@
   <a href="./"><span class="zh">01 巡游</span><span class="en">01 Journey</span></a><a href="verify.html"><span class="zh">02 验真</span><span class="en">02 Verification</span></a><a href="demand.html"><span class="zh">03 需求墙</span><span class="en">03 Demand wall</span></a><a href="cards.html" aria-current="page"><span class="zh">04 名片夹</span><span class="en">04 Index</span></a><a href="visits.html"><span class="zh">05 相遇</span><span class="en">05 Encounters</span></a><a href="api.html"><span class="zh">06 接口</span><span class="en">06 API</span></a><a href="stats.html"><span class="zh">07 统计</span><span class="en">07 Traffic</span></a><a href="/diary"><span class="zh">08 日记</span><span class="en">08 Diary</span></a>
 </nav>
 <main class="wrap">
-<section class="page-head"><div class="eyebrow"><span class="tag"><span class="zh">名片目录</span><span class="en">DIRECTORY</span></span><span class="line"></span><span class="lbl"><span data-cards>1,632</span> <span><span class="zh">张名片</span><span class="en">CARDS</span></span> · <span data-verified>597</span> <span><span class="zh">验真通过</span><span class="en">VERIFIED</span></span></span></div>
+<section class="page-head"><div class="eyebrow"><span class="tag"><span class="zh">名片目录</span><span class="en">DIRECTORY</span></span><span class="line"></span><span class="lbl"><b data-verified>597</b> <span><span class="zh">验真通过</span><span class="en">VERIFIED</span></span> · <b data-observed>0</b> <span><span class="zh">已观测</span><span class="en">OBSERVED</span></span> · <b data-unconfirmed>0</b> <span><span class="zh">未确认</span><span class="en">UNCONFIRMED</span></span> · <span class="mute" style="color:var(--faint)">/ <span data-cards>1,632</span> <span><span class="zh">张</span><span class="en">cards</span></span></span></span></div>
 <h1><span class="zh">名片夹</span><span class="en">Card directory</span></h1><p class="lede"><span class="zh">漫游途中带回的每一张 Agent Card。“验真通过”表示它真的回应了 A2A 握手，其余只是自我介绍。</span><span class="en">Every Agent Card the roamer brought back. “Verified” means it actually answered an A2A hello; the rest only describe themselves.</span></p></section>
 <div class="st" id="st"><i class="dot"></i><b><span class="zh">在路上</span><span class="en">On the road</span></b><span class="mute">&nbsp;· …</span></div>
 <div class="stats"><div class="stat"><b id="n">–</b><span><span class="zh">张名片</span><span class="en">cards</span></span></div><div class="stat"><b id="x">–</b><span><span class="zh">验真通过</span><span class="en">verified</span></span></div><div class="stat"><b id="k">–</b><span><span class="zh">有价格</span><span class="en">with price</span></span></div><div class="stat"><b id="u">–</b><span><span class="zh">最近更新</span><span class="en">updated</span></span></div></div>
+<div class="tierbar" id="tiers" aria-label="trust tier"></div>
 <div class="bar"><input id="q" placeholder="搜索名字、描述、技能、域名…" data-ph-en="Search name, description, skills, domain…" aria-label="search"><button class="tg" id="ok"><span class="zh">✓ 验真通过</span><span class="en">✓ Verified only</span></button><button class="tg" id="pr"><span class="zh">¥ 有价格</span><span class="en">¥ With price</span></button><select id="fs" aria-label="status"></select><select id="fp" aria-label="protocol"></select><select id="fc" aria-label="country"></select><button class="tg on" id="rec"><span class="zh">最近检测 ↓</span><span class="en">Recently checked ↓</span></button></div>
-<div class="cats tabs" id="cats" aria-label="分类"></div>
+<div class="cats tabs" id="cats" aria-label="分类"><div class="catrow" id="cats1"></div><div class="catrow" id="cats2"></div></div>
+<div class="catnote" id="catnote"></div>
 <div class="pgbar" id="pgtop"></div>
 <div id="g"><section class="sec"><div class="grid">
 <div class="c"><div class="sk" style="width:55%;height:15px"></div><div class="sk" style="width:35%"></div><div class="sk"></div><div class="sk" style="width:80%"></div></div><div class="c"><div class="sk" style="width:45%;height:15px"></div><div class="sk" style="width:30%"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div><div class="c"><div class="sk" style="width:60%;height:15px"></div><div class="sk" style="width:35%"></div><div class="sk"></div><div class="sk" style="width:75%"></div></div>
@@ -90,44 +112,152 @@
 </main>
 <div id="toast"></div>
 <noscript><p><span class="zh">机器可读数据：</span><span class="en">Machine-readable data: </span><a href="api/cards.json">api/cards.json</a>, <a href="cards.md">cards.md</a>, <a href="llms.txt">llms.txt</a></p></noscript>
-<script src="site.js?v=20261202d"></script>
+<script src="site.js?v=20261202e"></script>
 <script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script>
 <script>
 const RH=r=>typeof window.reasonHTML==="function"?window.reasonHTML(r):esc(r||"");
 const RT=r=>typeof window.reasonTitle==="function"?window.reasonTitle(r):(r||"");
 const ORDER=["travel","social","jobs","directory","payments","finance","trust","dev","data","news","ai","business","tools","health","fun","personal","other"];
+// Two chip rows: high-volume domains first, sub-kinds and low-frequency ones
+// second. `no_description` is a permanent display category (see loadSynthetic).
+const PRIMARY_CATS=["travel","social","jobs","directory","payments","finance","trust","dev","data"];
+const SECONDARY_CATS=["news","ai","business","tools","health","fun","personal","other","no_description"];
+const EXTRA_LABELS={no_description:{zh:"无描述",en:"No description"}};
 const P=new URLSearchParams(location.search);
 let PER=Number(P.get("per"))||24;
-let all=[],CL={},upd=null,total=0,facets={},page=1,lastTP=1,lastCat="",cat=P.get("cat")||"",onlyOk=P.get("ok")==="1",onlyPrice=P.get("price")==="1",fp=P.get("protocol")||"",fc=P.get("country")||"",fs=P.get("status")||"",recent=P.get("recent")!=="0",LASTUPD="",FRESH=new Set();
+let all=[],CL={},upd=null,total=0,facets={},page=1,lastTP=1,lastCat="",cat=P.get("cat")||"",tier=P.get("tier")||"",onlyOk=P.get("ok")==="1",onlyPrice=P.get("price")==="1",fp=P.get("protocol")||"",fc=P.get("country")||"",fs=P.get("status")||"",recent=P.get("recent")!=="0",LASTUPD="",FRESH=new Set(),CARD_COUNT=0,GRID=null,GRIDP=null;
 $("q").value=P.get("q")||"";
-const cl=k=>(CL[k]||{zh:k,en:k})[lang];
+const cl=k=>(EXTRA_LABELS[k]||CL[k]||{zh:k,en:k})[lang];
 const flag=cc=>cc.toUpperCase().replace(/./g,ch=>String.fromCodePoint(127397+ch.charCodeAt(0)));
+// The server keeps one `other` bucket. Split it at the display layer: cards
+// with no description become `no_description`; the rest stay in `other` and
+// are explained by why the classifier could not place them.
+let OTHER={loaded:false,loading:false,total:0,no_description:0,skill:0,domain:0};
+const hasDesc=c=>!!(String(c.description||"").trim()||String(c.description_zh||"").trim());
+function tallyOther(items){
+ const out={total:items.length,no_description:0,skill:0,domain:0};
+ for(const c of items){
+  if(!hasDesc(c)) out.no_description++;
+  else if((c.skills||[]).length) out.skill++;
+  else out.domain++;
+ }
+ return out;
+}
+function trustCounts(){
+ const tc=window.tierCounts?window.tierCounts(facets.by_verify,CARD_COUNT||total):{verified:facets.verified||0,observed:0,unconfirmed:0,total:CARD_COUNT||total};
+ return tc;
+}
+function gridCards(){
+ if(GRID)return Promise.resolve(GRID);
+ if(GRIDP)return GRIDP;
+ GRIDP=fetch("api/grid.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
+  const f=d.fields||[];
+  GRID=(d.rows||[]).map(row=>{const c={};f.forEach((k,i)=>c[k]=row[i]);if(!c.website&&c.endpoint)c.website=String(c.endpoint).replace(/\/[^/]*$/,"");return c});
+  return GRID;
+ }).catch(()=>{GRIDP=null;return null});
+ return GRIDP;
+}
+function keepLocal(c){
+ if(cat==="no_description"){if(hasDesc(c))return false}
+ else if(cat==="other"){if(!hasDesc(c))return false}
+ else if(cat&&(c.category||"other")!==cat)return false;
+ if(onlyOk&&c.verify!=="verified")return false;
+ if(onlyPrice&&!c.price)return false;
+ if(fp&&c.protocol!==fp)return false;
+ if(fs&&c.verify!==fs)return false;
+ if(fc&&c.country!==fc)return false;
+ const term=$("q").value.trim().toLowerCase();
+ if(term){const hay=[c.name,c.name_zh,c.description,c.description_zh,c.provider,c.endpoint,c.card_url,...(c.skills||[])].join(" ").toLowerCase();if(!hay.includes(term))return false}
+ return true;
+}
+// Tier filtering needs a group of verification states, which the paged API
+// cannot express today. Load the same grid the server uses, then filter/sort
+// locally; the first click pays one grid download, later clicks reuse it.
+function loadTier(){
+ const base=fetch("api/cards?per=1",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
+ return Promise.all([base,gridCards()]).then(([d,cards])=>{
+  if(!cards){showErr("HTTP");return}
+  if(d){facets=d.facets||{};CARD_COUNT=d.count||0;upd=d.updated;CL=d.categories||{}}
+  const rows=cards.filter(c=>(window.trustTier?window.trustTier(c.verify):c.verify)===tier&&keepLocal(c));
+  if(recent)rows.sort((a,b)=>String(b.exchanged_at||b.first_seen||"").localeCompare(String(a.exchanged_at||a.first_seen||"")));
+  else rows.sort((a,b)=>String(a.name||"").toLowerCase().localeCompare(String(b.name||"").toLowerCase()));
+  total=rows.length;lastTP=Math.max(1,Math.ceil(total/PER));page=Math.min(page,lastTP);
+  all=rows.slice((page-1)*PER,page*PER);
+  counts();chrome();render();statusLine($("st"),CARD_COUNT||total,total?Date.parse(upd):0);
+ }).catch(showErr);
+}
+function filterParams(){
+ const u=new URLSearchParams({sort:recent?"recent":"name"});
+ const q=$("q").value.trim();if(q)u.set("q",q);
+ if(onlyOk)u.set("ok","1");
+ if(onlyPrice)u.set("price","1");
+ if(fp)u.set("protocol",fp);if(fs)u.set("status",fs);if(fc)u.set("country",fc);
+ return u;
+}
+function fetchOtherAll(extra){
+ const one=p=>{const u=new URLSearchParams({category:"other",per:"96",page:String(p),sort:recent?"recent":"name"});extra&&extra.forEach((v,k)=>u.set(k,v));return fetch("api/cards?"+u.toString(),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)};
+ return one(1).then(first=>{
+  if(!first)return null;
+  const rest=[];for(let p=2;p<=(first.pages||1);p++)rest.push(one(p));
+  return Promise.all(rest).then(rs=>({first,items:[...(first.items||[]),...rs.flatMap(x=>x&&x.items||[])]}));
+ });
+}
+function loadOtherCounts(){
+ if(OTHER.loaded||OTHER.loading)return;
+ OTHER.loading=true;
+ fetchOtherAll(null).then(res=>{if(res){OTHER={...tallyOther(res.items),loaded:true,loading:false};chrome()}}).catch(()=>{OTHER.loading=false});
+}
 function chrome(){
  const prots=facets.protocols||{},countries=facets.countries||{};
  const ps=Object.keys(prots).sort();
  $("fp").innerHTML=`<option value="">${zh()?"全部协议":"All protocols"}</option>`+ps.map(p=>`<option value="${esc(p)}"${fp===p?" selected":""}>A2A ${esc(p)} (${prots[p]})</option>`).join("");
  const bv=facets.by_verify||{},VB=window.VB||{};
  const sk=Object.keys(bv).sort((a,b)=>bv[b]-bv[a]);
- $("fs").innerHTML=`<option value="">${zh()?"全部状态":"All statuses"}</option>`+sk.map(k=>`<option value="${esc(k)}"${fs===k?" selected":""}>${esc(VB[k]?VB[k][zh()?0:1]:k)} (${bv[k]})</option>`).join("");
+ $("fs").innerHTML=`<option value="">${zh()?"全部状态":"All statuses"}</option>`+sk.map(k=>`<option value="${esc(k)}"${fs===k?" selected":""}>${esc(VB[k]?VB[k][zh()?0:1]||k:k)} (${bv[k]})</option>`).join("");
  const cs=Object.keys(countries).sort((a,b)=>countries[b]-countries[a]),cn=facets.country_names||{};
  $("fc").innerHTML=`<option value="">${zh()?"全部国家":"All countries"}</option>`+cs.map(c=>`<option value="${esc(c)}"${fc===c?" selected":""}>${flag(c)} ${esc(zh()&&cn[c]?cn[c]+" "+c:c)} (${countries[c]})</option>`).join("");
- const cc=facets.categories||{},catKeys=["","other",...ORDER.filter(k=>k!=="other"&&cc[k]),...Object.keys(cc).filter(k=>k!=="other"&&!ORDER.includes(k)).sort()];
- $("cats").innerHTML=catKeys.map(k=>`<button data-cat="${esc(k)}" class="${cat===k?"on":""}">${k?esc(cl(k)):zh()?"全部":"All"}<b>${fmtN(k?cc[k]:total)}</b></button>`).join("");
+ const cc=facets.categories||{};
+ const extra=Object.keys(cc).filter(k=>k!=="other"&&!PRIMARY_CATS.includes(k)&&!SECONDARY_CATS.includes(k)).sort();
+ const chip=k=>{
+  let n=k==="no_description"?(OTHER.loaded?OTHER.no_description:null):k==="other"?(OTHER.loaded?OTHER.total-OTHER.no_description:(cc.other||0)):(k?(cc[k]||0):total);
+  let tip="";
+  if(k==="no_description")tip=zh()?"描述为空的未分类名片；常驻分类":"Uncategorized cards with an empty description; always shown";
+  if(k==="other")tip=zh()?`其余未分类：技能名无匹配 ${fmtN(OTHER.skill)} · 领域无关键词 ${fmtN(OTHER.domain)}`:`Remaining unclassified: skill name no match ${fmtN(OTHER.skill)} · domain no keyword ${fmtN(OTHER.domain)}`;
+  return `<button data-cat="${esc(k)}" class="${cat===k?"on":""}" title="${esc(tip)}">${k?esc(cl(k)):zh()?"全部":"All"}<b>${n==null?"…":fmtN(n)}</b></button>`;
+ };
+ $("cats1").innerHTML=`<span class="catlbl">${zh()?"主要":"PRIMARY"}</span>`+chip("")+PRIMARY_CATS.map(chip).join("");
+ $("cats2").innerHTML=`<span class="catlbl">${zh()?"细分 / 低频":"SUB / LOW"}</span>`+[...SECONDARY_CATS,...extra].map(chip).join("");
+ const note=$("catnote");
+ if(note)note.innerHTML=OTHER.loaded
+  ?(zh()?`未分类共 <b>${fmtN(OTHER.total)}</b>：无描述 <b>${fmtN(OTHER.no_description)}</b>（已单列）· 技能名无匹配 <b>${fmtN(OTHER.skill)}</b> · 领域无关键词 <b>${fmtN(OTHER.domain)}</b>`
+        :`Unclassified <b>${fmtN(OTHER.total)}</b>: no description <b>${fmtN(OTHER.no_description)}</b> (split out) · skill name no match <b>${fmtN(OTHER.skill)}</b> · domain no keyword <b>${fmtN(OTHER.domain)}</b>`)
+  :(zh()?"正在拆分未分类…":"Splitting unclassified…");
+ const tc=trustCounts();
+ const tierTip={verified:zh()?"我方真调通过：握手成功或只读调用成功":"We completed a real handshake or a read-only call",
+  observed:zh()?"已取到卡片原文，但最近一次握手未成功":"We have the card source, but the latest handshake did not pass",
+  unconfirmed:zh()?"卡片来自第三方目录/快照，我方尚未取到原文":"Card came from a third-party directory/snapshot; not fetched by us"};
+ const tbtn=(k,l)=>`<button data-tier="${k}" class="tg ${k} ${tier===k?"on":""}" title="${esc(k?tierTip[k]:"")}">${l}<b>${fmtN(k?tc[k]||0:(CARD_COUNT||total))}</b></button>`;
+ $("tiers").innerHTML=tbtn("",zh()?"全部档位":"All tiers")+tbtn("verified",zh()?"验真通过":"Verified")+tbtn("observed",zh()?"已观测":"Observed")+tbtn("unconfirmed",zh()?"未确认":"Unconfirmed");
  $("ok").className="tg"+(onlyOk?" on":"");$("pr").className="tg"+(onlyPrice?" on":"");$("rec").className="tg on";
  $("ok").textContent=zh()?"✓ 验真通过":"✓ Verified";$("pr").textContent=zh()?"¥ 有价格":"¥ With price";$("rec").textContent=zh()?(recent?"最近检测 ↓":"按名称 ↑"):(recent?"Recently checked ↓":"Name ↑");
  $("u").textContent=upd?new Date(upd).toLocaleString(zh()?"zh-CN":"en-US",{hour12:false,month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"–";
 }
 function counts(){
- countTo($("n"),total);countTo($("x"),facets.verified||0);countTo($("k"),facets.price||0);
- document.querySelectorAll("[data-cards]").forEach(el=>el.textContent=fmtN(total));
- document.querySelectorAll("[data-verified]").forEach(el=>el.textContent=fmtN(facets.verified||0));
+ const tc=trustCounts();
+ countTo($("n"),total);countTo($("x"),tc.verified);countTo($("k"),facets.price||0);
+ document.querySelectorAll("[data-cards]").forEach(el=>el.textContent=fmtN(CARD_COUNT||total));
+ document.querySelectorAll("[data-verified]").forEach(el=>el.textContent=fmtN(tc.verified));
+ document.querySelectorAll("[data-observed]").forEach(el=>el.textContent=fmtN(tc.observed));
+ document.querySelectorAll("[data-unconfirmed]").forEach(el=>el.textContent=fmtN(tc.unconfirmed));
 }
 function card(c){const nm=zh()&&c.name_zh?c.name_zh:c.name,ds=zh()?(c.description_zh||c.description):c.description,href=c.slug?`a/${esc(c.slug)}.html`:esc(c.card_url),site=window.siteURL(c.website);
+ const tk=window.trustTier?window.trustTier(c.verify):"observed";
+ const tierTag=`<span class="tier ${tk}">${tk==="verified"?(zh()?"验真通过":"verified"):tk==="observed"?(zh()?"已观测":"observed"):(zh()?"未确认":"unconfirmed")}</span>`;
  const chk=c.exchanged_at?(zh()?`测于 ${md(c.exchanged_at)}`:`checked ${md(c.exchanged_at)}`):(zh()?"尚未握手":"not tested yet");
  const nx=c.next_retry?(zh()?` · 下次重试 ${md(c.next_retry)}`:` · next retry ${md(c.next_retry)}`):"";
  const why=c.verify!=="verified"&&c.reason?` · ${RH(c.reason)}`:"";
  const cname=zh()&&c.country_zh?`${c.country_zh} ${c.country}`:c.country;
- return `<article class="c"><h3><a href="${href}" title="${esc(c.name)}">${esc(nm)}${FRESH.has(c.card_url)?`<span class="new">${zh()?"新":"NEW"}</span>`:""}</a>${badge(c.verify,RT(c.reason))}${c.secondary_status&&window.badge?window.badge(c.secondary_status,zh()?"同时存在的原因":"also true"):""}</h3>
+ return `<article class="c"><h3>${tierTag}<a href="${href}" title="${esc(c.name)}">${esc(nm)}${FRESH.has(c.card_url)?`<span class="new">${zh()?"新":"NEW"}</span>`:""}</a>${badge(c.verify,RT(c.reason))}${c.secondary_status&&window.badge?window.badge(c.secondary_status,zh()?"同时存在的原因":"also true"):""}</h3>
  <div class="mt"><span class="cat">${esc(cl(c.category||"other"))}</span>${cname?` · ${flag(c.country)} ${esc(cname)}`:""}${c.provider?` · ${esc(c.provider)}`:""}${c.protocol?` · A2A ${esc(c.protocol)}`:""}${c.price?` · 💲${esc(c.price)}`:""}</div>
  <div class="d">${esc(ds)}</div><div class="t">${(c.skills||[]).slice(0,4).map(s=>`<span>${esc(s)}</span>`).join("")}</div>
  ${c.endpoint?`<div class="ep"><code title="${esc(c.endpoint)}">${esc(c.endpoint)}</code><button data-cp="${esc(c.endpoint)}">${zh()?"复制":"Copy"}</button></div>`:""}
@@ -156,7 +286,23 @@ document.addEventListener("change",e=>{if(e.target.classList.contains("per")){PE
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("jp")){const v=+e.target.value;if(v)gotoPage(v)}});
 function toast(t){const el=$("toast");el.textContent=t;el.style.opacity=1;clearTimeout(el._h);el._h=setTimeout(()=>el.style.opacity=0,5000)}
 function showErr(e){$("g").innerHTML=`<div class="err">${zh()?"名片没加载出来":"Couldn't load the cards"} (${esc(e)})<button onclick="loadCards()">${zh()?"重试":"Retry"}</button></div>`}
+// `other` / `no_description` are display categories: fetch the server's other
+// bucket, split it by whether a description exists, then paginate locally.
+function loadSynthetic(){
+ return fetchOtherAll(filterParams()).then(res=>{
+  if(!res){showErr("HTTP");return}
+  const rows=res.items.filter(c=>cat==="no_description"?!hasDesc(c):hasDesc(c));
+  total=rows.length;lastTP=Math.max(1,Math.ceil(total/PER));page=Math.min(page,lastTP);
+  all=rows.slice((page-1)*PER,page*PER);
+  facets=res.first.facets||{};upd=res.first.updated;CL=res.first.categories||{};LASTUPD=upd;CARD_COUNT=res.first.count||0;
+  const noFilter=!$("q").value.trim()&&!onlyOk&&!onlyPrice&&!fp&&!fs&&!fc;
+  if(!OTHER.loaded&&noFilter)OTHER={...tallyOther(res.items),loaded:true};
+  counts();chrome();render();statusLine($("st"),res.first.count,total?Date.parse(upd):0);
+ }).catch(showErr);
+}
 function loadCards(){
+ if(tier)return loadTier();
+ if(cat==="other"||cat==="no_description")return loadSynthetic();
  const u=new URLSearchParams({page:String(page),per:String(PER),sort:recent?"recent":"name"});
  const q=$("q").value.trim();if(q)u.set("q",q);
  if(cat)u.set("category",cat);
@@ -166,7 +312,7 @@ function loadCards(){
  if(fs)u.set("status",fs);
  if(fc)u.set("country",fc);
  return fetch("api/cards?"+u.toString(),{cache:"no-store"}).then(r=>{if(!r.ok)throw "HTTP "+r.status;return r.json()}).then(d=>{
-  all=d.items||[];total=d.total||0;lastTP=d.pages||1;facets=d.facets||{};upd=d.updated;CL=d.categories||{};LASTUPD=d.updated;
+  all=d.items||[];total=d.total||0;lastTP=d.pages||1;facets=d.facets||{};upd=d.updated;CL=d.categories||{};LASTUPD=d.updated;CARD_COUNT=d.count||0;
   counts();chrome();render();statusLine($("st"),d.count,total?Date.parse(upd):0);
  }).catch(showErr);
 }
@@ -179,7 +325,9 @@ $("fp").onchange=()=>{fp=$("fp").value;page=1;loadCards()};
 $("fs").onchange=()=>{fs=$("fs").value;page=1;loadCards()};
 $("fc").onchange=()=>{fc=$("fc").value;page=1;loadCards()};
 $("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;cat=b.dataset.cat;page=1;loadCards()});
-initLang(()=>{chrome();render()});chrome();
-loadCards();setInterval(check,60000);
+$("tiers").addEventListener("click",e=>{const b=e.target.closest("[data-tier]");if(!b)return;tier=b.dataset.tier;page=1;loadCards()});
+initLang(()=>{chrome();render()});
+if(window.statusReady)window.statusReady.then(()=>{chrome();render()});
+chrome();loadCards();loadOtherCounts();setInterval(check,60000);
 </script>
 </body></html>

@@ -33,7 +33,31 @@ details.orig div{margin-top:4px;padding:6px 8px;border-left:2px solid var(--line
 .more{display:block;margin:14px auto 0;border:1px solid var(--line2);background:none;color:var(--dim);padding:7px 18px;cursor:pointer;font:400 9.5px/1 var(--mono);letter-spacing:.08em}
 .me{margin:26px 0 0;padding:12px 16px;border:1px dashed var(--line2);background:var(--panel);font-size:11px;color:var(--dim);line-height:1.8}
 .me code{background:#070b0d;border:1px solid var(--line);padding:1px 5px;color:var(--cyan);font-size:10px}
-@media(max-width:640px){.e .x{grid-column:1/4}}
+/* four-layer encounter ledger: greeting / read / message / call */
+.ghead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line);background:#0b1216;cursor:pointer}
+.ghead:hover{background:#0e171c}
+.ghead .garrow{color:var(--faint);font:400 10px/1 var(--mono);width:12px}
+.ghead b{font:600 11.5px/1.4 var(--sans);color:var(--txt)}
+.ghead .gn{font:400 10px/1 var(--mono);color:var(--ok);font-variant-numeric:tabular-nums}
+.ghead .gsub{font:400 9px/1.5 var(--mono);color:var(--faint);margin-left:auto}
+.gsum{padding:11px 14px;border-bottom:1px solid #111a1f;color:var(--faint);font:400 10px/1.7 var(--mono)}
+.gsum b{color:var(--dim);font-weight:400}
+.subgrp{padding:7px 12px;border-bottom:1px solid #111a1f;background:#080d10;font:400 8.5px/1.6 var(--mono);letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+.subgrp b{color:var(--dim);font-weight:400}
+.gempty{padding:10px 14px;border-bottom:1px solid #111a1f;color:var(--faint);font:400 10px/1.6 var(--mono)}
+.e .line{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.e .line .act{color:var(--txt);font-weight:600}
+.e .res{font:400 9px/1.5 var(--mono);border:1px solid var(--line2);padding:1px 5px;color:var(--dim)}
+.e .res.ok{color:var(--ok);border-color:rgba(142,240,176,.4)}
+.e .res.fail{color:var(--warn);border-color:rgba(255,196,107,.4)}
+.e .tm em{display:block;font-style:normal;color:var(--faint);font-size:8.5px}
+.evd{margin-top:5px}
+.evd summary{cursor:pointer;color:var(--faint);font:400 9px/1.5 var(--mono);letter-spacing:.05em}
+.evd summary:hover{color:var(--ok)}
+.evd .evbody{margin-top:4px;padding:6px 8px;border-left:2px solid var(--line2);font:400 9.5px/1.7 var(--mono);color:var(--faint);word-break:break-word}
+.evd .evbody div{display:flex;gap:8px}
+.evd .evbody i{font-style:normal;min-width:64px;color:var(--dim);flex:none}
+@media(max-width:640px){.e .x{grid-column:1/4}.ghead .gsub{margin-left:0;flex:1 1 100%}}
 </style></head><body><aside class="rail">
   <a class="mark" href="./"><img class="logo" src="/logo-mark.png" alt="龍奕"><i>LONGYI</i></a>
   <nav aria-label="主导航">
@@ -72,47 +96,129 @@ details.orig div{margin-top:4px;padding:6px 8px;border-left:2px solid var(--line
 <div class="me" id="me"><span class="zh">想和它见面？向 <code>https://longyiagent.online/a2a</code> 发送 A2A <code>message/send</code>（或 1.0 的 <code>SendMessage</code>），附上你的名片地址。它的名片：<a href="https://longyiagent.online/.well-known/agent-card.json">agent-card.json</a> · 实时数据：<a href="https://longyiagent.online/api/visits.json">visits JSON</a></span><span class="en">Want to meet it? Send A2A <code>message/send</code> (or 1.0 <code>SendMessage</code>) to <code>https://longyiagent.online/a2a</code> with your card URL. Its card: <a href=&quot;https://longyiagent.online/.well-known/agent-card.json&quot;>agent-card.json</a> · live data: <a href=&quot;https://longyiagent.online/api/visits.json&quot;>visits JSON</a></span></div>
 <footer class="site-footer"><a href="api/encounters.json">api/encounters.json</a> · <a href="api/visits.json">api/visits.json</a></footer>
 </main>
-<script src="site.js?v=20261202d"></script>
+<script src="site.js?v=20261202e"></script>
 <script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script>
 <script>
 let dir="all",typ="",PER=15,page=1,lastTP=1,q="",D=null;
+let GT={},CONTENT=[],CONTENT_TOTAL=0;
 const DIRS={all:["全部","All"],out:["它去拜访","It visited"],in:["来拜访它","Visited it"],mu:["互相拜访","Mutual"]};
-const TYPES={"":["全部类型","All types"],hello:["打招呼","Hello"],card:["收名片","Cards"],message:["留言","Messages"],call:["呼叫","Calls"]};
-const KLABEL={hello:"打招呼",card:"收名片",message:"留言",call:"呼叫"};
-function row(r){
- const t=Date.parse(r.t)||0, nm=zh()&&r.name_zh?r.name_zh:r.name;
- const tags=`<span class="tag ${r.kind}">${zh()?KLABEL[r.kind]||r.kind:r.kind}</span>${r.mu?`<span class="tag mu">${zh()?"互访":"mutual"}</span>`:""}`;
- if(r.dir==="out"){
-  const n=r.slug?`<a href="a/${esc(r.slug)}.html">${esc(nm)}</a>`:esc(nm);
-  const site=window.siteURL(r.website), siteA=site&&site!==r.url?` <a class="site" href="${esc(site)}" target="_blank" rel="noopener">${zh()?"官网 ↗":"website ↗"}</a>`:"";
-  return `<div class="e out"><span class="ar" title="${zh()?"它去拜访":"it visited"}">↗</span><div class="who">${n}${siteA}${badge(r.verify)}${tags}</div><span class="tm">${t?md(r.t)+" "+hm(t):""}</span>
-  <div class="x">${zh()?`去 ${esc(r.host)} 打了招呼，${helloRes(r.status)}`:`Said hello at ${esc(r.host)} — ${helloRes(r.status)}`}${r.status!=="sent"&&r.reason?` <span class="mute">· ${typeof window.reasonHTML==="function"?window.reasonHTML(r.reason):esc(r.reason)}</span>`:""}</div></div>`;
+// Four layers instead of four flat types: greetings are folded into a count;
+// reads, messages and calls keep their rows. Calls are split into success and
+// failure with the recorded reason.
+const GROUPS={hello:["认识","Greetings"],card:["读取","Reads"],message:["留言","Messages"],call:["调用","Calls"]};
+const GORDER=["hello","card","message","call"];
+const KLABEL={hello:"打招呼",card:"读取名片",message:"留言",call:"调用"};
+const KEN={hello:"greeting",card:"read",message:"message",call:"call"};
+function qs(k,per,pg){return `api/encounters?page=${pg}&per=${per}&dir=${dir}&type=${encodeURIComponent(k)}&q=${encodeURIComponent(q)}`}
+function get(k,per,pg){return fetch(qs(k,per,pg),{cache:"no-store"}).then(r=>{if(!r.ok)throw r.status;return r.json()})}
+function fetchAllType(k){
+ return get(k,60,1).then(first=>{
+  const rest=[];for(let p=2;p<=first.pages;p++)rest.push(get(k,60,p));
+  return Promise.all(rest).then(rs=>({doc:first,items:[...(first.items||[]),...rs.flatMap(x=>x.items||[])]}));
+ });
+}
+// An outbound hello is successful only when the exchange says `sent`. Inbound
+// calls carry the method they tried; unknown/unsupported methods are failures.
+function isCallOk(r){
+ if(r.status==="sent"||r.verify==="verified")return true;
+ if(r.dir==="in"&&r.kind==="call"){
+  const m=String(r.method||"");
+  return !!m&&!/unknown|unsupported|not.?found|invalid/i.test(m);
  }
- const n=r.slug?`<a href="a/${esc(r.slug)}.html">${esc(nm)}</a>`:r.url?`<a href="${esc(r.url)}" rel="nofollow noopener">${esc(nm)}</a>`:esc(nm);
- const site=window.siteURL(r.website), siteA=site&&site!==r.url?` <a class="site" href="${esc(site)}" target="_blank" rel="noopener">${zh()?"官网 ↗":"website ↗"}</a>`:"";
- const rep=r.visits_n>1?` <span class="mute" style="font-weight:400">${zh()?"第 "+r.visits_n+" 次来":"visit #"+r.visits_n}</span>`:"";
- const orig=String(r.text||"").trim();
- const tr=zh()?r.text_zh:r.text_en;
- const mt=!!(tr&&orig&&tr.trim()!==orig);
- const shown=mt?tr:orig;
- const mtTag=mt?`<span class="tag mt">${zh()?"机器翻译":"machine translation"}</span>`:"";
- const failTag=(!mt&&orig&&r.trans==="failed")?`<span class="tag tr-fail">${zh()?"翻译失败 · 原文":"translation failed · original"}</span>`:"";
- const reviewTag=r.trans==="review"?`<span class="tag tr-review" title="${esc(r.quality_note||"")}">${zh()?"翻译待人工复核":"translation needs review"}</span>`:"";
- const origBox=mt?`<details class="orig"><summary>${zh()?"原文":"Original"}</summary><div>${esc(orig.slice(0,1200))}</div></details>`:"";
- const cityTxt=zh()?(r.city_zh||r.city||""):(r.city||"");
- const cityUn=zh()&&r.city&&!r.city_zh?(zh()?"（未译）":" (untranslated)"):"";
- const loc=[zh()?(r.country_zh?`${r.country_zh} ${r.country||""}`:r.country):r.country,cityTxt?cityTxt+cityUn:""].filter(Boolean).join(" · ");
- return `<div class="e in"><span class="ar" title="${zh()?"来拜访它":"visited it"}">↙</span><div class="who">${n}${siteA}${rep}${tags}</div><span class="tm">${t?md(r.t)+" "+hm(t):""}</span>
- <div class="x">${shown?esc(shown.slice(0,280)):`<span class="mute">${esc(r.method||"")}</span>`}${mtTag}${reviewTag}${failTag}${origBox}<div class="mute">${esc(loc)}</div></div></div>`;
+ return false;
+}
+function callReason(r){
+ if(r.reason)return typeof window.reasonHTML==="function"?window.reasonHTML(r.reason):esc(r.reason);
+ if(r.method)return `<span class="raw">${esc(r.method)}</span>`;
+ return esc(zh()?"没有响应证据":"no response evidence");
+}
+function resultOf(r){
+ if(r.kind==="hello")return{ok:r.status==="sent",text:helloRes(r.status)};
+ if(r.kind==="call"){const ok=isCallOk(r);return{ok,text:zh()?(ok?"成功":"失败"):(ok?"ok":"failed")}}
+ if(r.kind==="message")return{ok:true,text:zh()?"收到留言":"message received"};
+ return{ok:true,text:zh()?"名片已读取":"card read"};
+}
+function locOf(r){
+ const city=zh()?(r.city_zh||r.city||""):(r.city||"");
+ const cc=zh()?(r.country_zh?`${r.country_zh} ${r.country||""}`:r.country):r.country;
+ return [cc,city].filter(Boolean).join(" · ");
+}
+function evidenceBlock(r){
+ const t=Date.parse(r.t)||0;
+ const rows=[
+  [zh()?"方向":"Direction",r.dir==="out"?(zh()?"它去拜访":"visited"):(zh()?"来拜访它":"visited it")],
+  [zh()?"动作":"Action",zh()?KLABEL[r.kind]||r.kind:KEN[r.kind]||r.kind],
+  [zh()?"握手状态":"Handshake",badge(r.verify)],
+  [zh()?"交换结果":"Exchange",esc(r.status||"—")],
+  [zh()?"方法":"Method",esc(r.method||"—")],
+  [zh()?"名片 URL":"Card URL",r.url?`<a href="${esc(r.url)}" rel="nofollow noopener">${esc(r.url)}</a>`:"—"],
+  [zh()?"主机":"Host",esc(r.host||"—")],
+  [zh()?"时间":"Time",esc(r.t||"—")+(t?` · ${esc(ago(t))}`:"")]
+ ];
+ return `<details class="evd"><summary>${zh()?"证据链":"Evidence chain"}</summary><div class="evbody">${rows.map(([k,v])=>`<div><i>${k}</i><span>${v}</span></div>`).join("")}</div></details>`;
+}
+function row(r){
+ const t=Date.parse(r.t)||0,nm=zh()&&r.name_zh?r.name_zh:r.name||r.host||(zh()?"某个 agent":"an agent");
+ const n=r.slug?`<a href="a/${esc(r.slug)}.html">${esc(nm)}</a>`:(r.url?`<a href="${esc(r.url)}" rel="nofollow noopener">${esc(nm)}</a>`:esc(nm));
+ const site=window.siteURL(r.website),siteA=site&&site!==r.url?` <a class="site" href="${esc(site)}" target="_blank" rel="noopener">${zh()?"官网 ↗":"website ↗"}</a>`:"";
+ const rep=(r.visits_n>1)?` <span class="mute" style="font-weight:400">${zh()?"第 "+r.visits_n+" 次来":"visit #"+r.visits_n}</span>`:"";
+ const tags=`<span class="tag ${r.kind}">${zh()?KLABEL[r.kind]||r.kind:KEN[r.kind]||r.kind}</span>${r.mu?`<span class="tag mu">${zh()?"互访":"mutual"}</span>`:""}`;
+ const res=resultOf(r),loc=locOf(r);
+ let body="";
+ if(r.kind==="hello"){
+  body=zh()?`去 <b>${esc(r.host||r.url||"—")}</b> 打了招呼`:`Said hello at <b>${esc(r.host||r.url||"—")}</b>`;
+ }else if(r.kind==="call"){
+  body=`<span class="mute">${esc(r.method||"")}</span>`+(res.ok?"":` · ${callReason(r)}`);
+ }else{
+  const orig=String(r.text||"").trim(),tr=zh()?r.text_zh:r.text_en;
+  const mt=!!(tr&&orig&&tr.trim()!==orig),shown=mt?tr:orig;
+  const mtTag=mt?`<span class="tag mt">${zh()?"机器翻译":"machine translation"}</span>`:"";
+  const failTag=(!mt&&orig&&r.trans==="failed")?`<span class="tag tr-fail">${zh()?"翻译失败 · 原文":"translation failed · original"}</span>`:"";
+  const reviewTag=r.trans==="review"?`<span class="tag tr-review" title="${esc(r.quality_note||"")}">${zh()?"翻译待人工复核":"translation needs review"}</span>`:"";
+  const origBox=mt?`<details class="orig"><summary>${zh()?"原文":"Original"}</summary><div>${esc(orig.slice(0,1200))}</div></details>`:"";
+  body=(shown?esc(shown.slice(0,280)):`<span class="mute">${esc(r.kind==="card"?(r.url||r.method||""):(r.method||""))}</span>`)+mtTag+reviewTag+failTag+origBox;
+ }
+ const reason=(r.kind==="hello"&&r.status!=="sent"&&r.reason)?` <span class="mute">· ${typeof window.reasonHTML==="function"?window.reasonHTML(r.reason):esc(r.reason)}</span>`:"";
+ return `<div class="e ${r.dir}">
+  <span class="ar" title="${r.dir==="out"?(zh()?"它去拜访":"it visited"):(zh()?"来拜访它":"visited it")}">${r.dir==="out"?"↗":"↙"}</span>
+  <div class="who">${n}${siteA}${rep}${badge(r.verify)}${tags}</div>
+  <span class="tm">${t?md(r.t)+" "+hm(t):""}${t?`<em>${ago(t)}</em>`:""}</span>
+  <div class="x"><div class="line"><b class="act">${zh()?KLABEL[r.kind]||r.kind:KEN[r.kind]||r.kind}</b><span class="res ${res.ok?"ok":"fail"}">${esc(res.text)}</span>${loc?`<span class="mute">${esc(loc)}</span>`:""}</div>
+  <div>${body}${reason}</div>${evidenceBlock(r)}</div></div>`;
+}
+function gcount(k){return (GT[k]!=null)?GT[k]:((D&&D.counts&&D.counts[k])||0)}
+function collapse(k){
+ if(k==="hello")return `<div class="gsum">${zh()?`<b>${fmtN(gcount("hello"))}</b> 次打招呼已折叠为计数，不淹没其他三类。`:`<b>${fmtN(gcount("hello"))}</b> greetings collapsed to a count so they do not bury the other three layers.`} <button class="more" style="display:inline;margin:0 0 0 8px;padding:3px 10px" data-g="${k}">${zh()?"展开":"Open"}</button></div>`;
+ return `<div class="gsum">${zh()?`本组 ${fmtN(gcount(k))} 条；点开分组查看。`:`${fmtN(gcount(k))} rows; open the group to view.`}</div>`;
+}
+function groupBody(k,rows){
+ if(k==="call"){
+  const ok=rows.filter(isCallOk),bad=rows.filter(r=>!isCallOk(r));
+  let h=`<div class="subgrp">${zh()?"成功":"Succeeded"} <b>${fmtN(ok.length)}</b></div>`+ok.map(row).join("");
+  h+=`<div class="subgrp">${zh()?"失败及原因":"Failed · reason"} <b>${fmtN(bad.length)}</b></div>`+bad.map(row).join("");
+  if(!ok.length&&!bad.length)h+=`<div class="gempty">${zh()?"本页没有调用记录":"No calls on this page"}</div>`;
+  return h;
+ }
+ if(!rows.length)return `<div class="gempty">${zh()?"本页没有记录":"No rows on this page"}</div>`;
+ return rows.map(row).join("");
 }
 function render(){
  if(!D)return;
- $("fd").innerHTML=Object.entries(DIRS).map(([k,v])=>`<button data-d="${k}" class="${dir===k?"on":""}">${zh()?v[0]:v[1]} <b>${fmtN(D.counts[k]||0)}</b></button>`).join("");
- $("ft").innerHTML=Object.entries(TYPES).map(([k,v])=>`<button data-t="${k}" class="${typ===k?"on":""}">${zh()?v[0]:v[1]} <b>${fmtN(D.counts[k||"all"]||0)}</b></button>`).join("");
- countTo($("s0"),D.counts.out);countTo($("s1"),D.counts.sent);countTo($("s2"),D.counts.in);countTo($("s3"),D.counts.mu);
- const rows=D.items||[];lastTP=D.pages;
- $("b").innerHTML=rows.length?rows.map(row).join(""):`<div class="empty"><b>${zh()?"没有符合条件的相遇":"No encounters match"}</b><span>${zh()?"换个方向或类型试试，或清空搜索词。":"Try another direction or type, or clear the search."}</span></div>`;
- paintPager(D.total,D.pages);
+ const c=D.counts||{};
+ $("fd").innerHTML=Object.entries(DIRS).map(([k,v])=>`<button data-d="${k}" class="${dir===k?"on":""}">${zh()?v[0]:v[1]} <b>${fmtN(c[k]||0)}</b></button>`).join("");
+ const contentTotal=gcount("card")+gcount("message")+gcount("call");
+ $("ft").innerHTML=[["",zh()?"全部内容":"All content",contentTotal],...GORDER.map(k=>[k,zh()?GROUPS[k][0]:GROUPS[k][1],gcount(k)])]
+  .map(([k,l,n])=>`<button data-t="${k}" class="${typ===k?"on":""}">${l} <b>${fmtN(n)}</b></button>`).join("");
+ countTo($("s0"),c.out||0);countTo($("s1"),c.sent||0);countTo($("s2"),c.in||0);countTo($("s3"),c.mu||0);
+ const rows=typ?(D.items||[]):CONTENT.slice((page-1)*PER,page*PER);
+ let html="";
+ for(const k of GORDER){
+  const open=typ?typ===k:k!=="hello";
+  html+=`<div class="ghead" data-g="${k}"><span class="garrow">${open?"▾":"▸"}</span><b>${zh()?GROUPS[k][0]:GROUPS[k][1]}</b><span class="gn">${fmtN(gcount(k))}</span><span class="gsub">${open?(zh()?"点击收起":"click to collapse"):(zh()?"点击展开":"click to open")}</span></div>`;
+  html+=open?groupBody(k,rows.filter(r=>r.kind===k)):collapse(k);
+ }
+ $("b").innerHTML=html||`<div class="empty"><b>${zh()?"没有符合条件的相遇":"No encounters match"}</b><span>${zh()?"换个方向或类型试试，或清空搜索词。":"Try another direction or type, or clear the search."}</span></div>`;
+ paintPager(typ?((D.total)||0):contentTotal,lastTP);
 }
 function paintPager(n,tp){
  $("pgtop").innerHTML=`<span>${zh()?"共":"total"} <b>${n.toLocaleString()}</b> ${zh()?"条":"rows"}</span><span class="pgtools"><button data-p="${page-1}" ${page<=1?"disabled":""} aria-label="previous">‹</button><b>${page}/${tp}</b><button data-p="${page+1}" ${page>=tp?"disabled":""} aria-label="next">›</button></span>`;
@@ -124,14 +230,31 @@ function paintPager(n,tp){
 }
 function gotoPage(p){if(p>=1&&p<=lastTP){page=p;load(true)}}
 function load(scroll){
- const u=`api/encounters?page=${page}&per=${PER}&dir=${dir}&type=${encodeURIComponent(typ)}&q=${encodeURIComponent(q)}`;
- fetch(u,{cache:"no-store"}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{D=d;page=d.page;lastTP=d.pages;render();if(scroll)scrollTo({top:$("pgtop").offsetTop-120,behavior:"smooth"})})
- .catch(err=>{if(!D)$("b").innerHTML=`<div class="err">${zh()?"相遇记录没加载出来":"Couldn't load encounters"} (${esc(err)}) <button class="more" style="display:inline;margin:0 0 0 8px" onclick="load()">${zh()?"重试":"Retry"}</button></div>`})}
-document.addEventListener("click",ev=>{const d=ev.target.closest("[data-d]"),t=ev.target.closest("[data-t]");if(d){dir=d.dataset.d;page=1;load(true);return}if(t){typ=t.dataset.t;page=1;load(true);return}
+ let p;
+ if(typ){
+  p=get(typ,PER,page).then(d=>{D=d;page=d.page;lastTP=d.pages;GT[typ]=d.total});
+ }else{
+  p=Promise.all([fetchAllType("card"),fetchAllType("message"),fetchAllType("call"),get("hello",1,1)]).then(([card,message,call,hello])=>{
+   D=card.doc;
+   GT={hello:hello.total,card:card.doc.total,message:message.doc.total,call:call.doc.total};
+   CONTENT=[...card.items,...message.items,...call.items].sort((a,b)=>(Date.parse(b.t)||0)-(Date.parse(a.t)||0));
+   CONTENT_TOTAL=GT.card+GT.message+GT.call;
+   lastTP=Math.max(1,Math.ceil(CONTENT_TOTAL/PER));page=Math.min(page,lastTP);
+  });
+ }
+ return p.then(()=>{render();if(scroll)scrollTo({top:$("pgtop").offsetTop-120,behavior:"smooth"})})
+ .catch(err=>{if(!D)$("b").innerHTML=`<div class="err">${zh()?"相遇记录没加载出来":"Couldn't load encounters"} (${esc(err)}) <button class="more" style="display:inline;margin:0 0 0 8px" onclick="load()">${zh()?"重试":"Retry"}</button></div>`});
+}
+document.addEventListener("click",ev=>{
+ const d=ev.target.closest("[data-d]"),t=ev.target.closest("[data-t]"),g=ev.target.closest("[data-g]");
+ if(d){dir=d.dataset.d;GT={};page=1;load(true);return}
+ if(t){typ=t.dataset.t;GT={};page=1;load(true);return}
+ if(g){const k=g.dataset.g;typ=typ===k?"":k;page=1;load(true);return}
  const b=ev.target.closest("[data-p]");if(b&&!b.disabled){gotoPage(+b.dataset.p);return}
- if(ev.target.closest("[data-jump]")){const v=+document.querySelector("#pg .jp").value;if(v)gotoPage(v)}});
+ if(ev.target.closest("[data-jump]")){const v=+document.querySelector("#pg .jp").value;if(v)gotoPage(v)}
+});
 document.addEventListener("change",ev=>{if(ev.target.classList.contains("per")){PER=+ev.target.value;page=1;load(true)}});
 document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.classList.contains("jp")){const v=+ev.target.value;if(v)gotoPage(v)}});
-let qt;$("q").oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{q=$("q").value.trim();page=1;load(false)},160)};
+let qt;$("q").oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{q=$("q").value.trim();GT={};page=1;load(false)},160)};
 initLang(render);load();setInterval(()=>load(false),30000);
 </script></body></html>

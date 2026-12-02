@@ -26,7 +26,7 @@
 .recent{max-height:360px;overflow:auto}
 .recent div{display:grid;grid-template-columns:78px minmax(0,1fr) 110px;gap:8px;padding:6px 10px;border-bottom:1px solid #111a1f;font:400 9.5px/1.5 var(--mono);color:var(--dim)}
 .recent b{font-weight:400;color:var(--faint)}
-.evbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);background:var(--panel);margin:18px 0 8px}
+.evbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));border:1px solid var(--line);background:var(--panel);margin:18px 0 8px}
 .ev{padding:14px 16px;border-right:1px solid var(--line);min-width:0;display:block}
 .ev:last-child{border-right:0}
 .ev:hover{background:var(--panel2);color:inherit}
@@ -52,6 +52,8 @@
 .stack{display:flex;height:8px;background:#121b21;margin:0 0 14px;overflow:hidden}
 .stack i{display:block;height:8px}
 .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px 18px}
+.lghead{grid-column:1/-1;font:600 8.5px/1.8 var(--mono);letter-spacing:.12em;color:var(--faint);text-transform:uppercase;padding-top:8px}
+.lghead:first-child{padding-top:0}
 .lg{display:grid;grid-template-columns:10px minmax(0,1fr) 54px 44px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #10181d}
 .lg i{display:block;width:8px;height:8px}
 .lg span{font:400 10px/1.5 var(--mono);color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -93,11 +95,13 @@
 
 <h2><span><span class="zh">证据条</span><span class="en">Evidence bar</span></span><small id="ebsub">机器采集 · 时间未取</small></h2>
 <div class="evbar" id="evbar">
-  <a class="ev" href="cards.html"><b id="e0">未取</b><span class="ev-l"><span class="zh">名片总数</span><span class="en">Cards collected</span></span><span class="ev-s"><span class="zh">累计巡游带回</span><span class="en">cumulative, all laps</span></span><span class="ev-t" id="e0t">截至时间未取</span></a>
-  <a class="ev" href="cards.html?ok=1"><b id="e1">未取</b><span class="ev-l"><span class="zh">验真通过</span><span class="en">Verified</span></span><span class="ev-s"><span class="zh">仅计真实 A2A 握手</span><span class="en">real A2A handshake only</span></span><span class="ev-t" id="e1t">截至时间未取</span></a>
-  <a class="ev" href="cards.html?price=1"><b id="e2">未取</b><span class="ev-l"><span class="zh">公开报价</span><span class="en">Public prices</span></span><span class="ev-s"><span class="zh">名片描述里的公开价格</span><span class="en">public prices found in card text</span></span><span class="ev-t" id="e2t">截至时间未取</span></a>
-  <a class="ev" href="verify.html"><b id="e3">未测</b><span class="ev-l"><span class="zh">最近实测</span><span class="en">Last measured</span></span><span class="ev-s"><span class="zh">最近一次 A2A 实测</span><span class="en">latest A2A check</span></span><span class="ev-t" id="e3t">UTC+8</span></a>
+  <a class="ev" href="cards.html?tier=verified"><b id="e0">未取</b><span class="ev-l"><span class="zh">验真通过</span><span class="en">Verified</span></span><span class="ev-s"><span class="zh">真调通过 · 握手或只读调用成功</span><span class="en">real handshake or read-only call passed</span></span><span class="ev-t" id="e0t">截至时间未取</span></a>
+  <a class="ev" href="cards.html?tier=observed"><b id="e1">未取</b><span class="ev-l"><span class="zh">已观测</span><span class="en">Observed</span></span><span class="ev-s"><span class="zh">拿到过卡片原文，最近握手未成功</span><span class="en">card source seen; latest handshake failed</span></span><span class="ev-t" id="e1t">截至时间未取</span></a>
+  <a class="ev" href="cards.html?tier=unconfirmed"><b id="e2">未取</b><span class="ev-l"><span class="zh">未确认</span><span class="en">Unconfirmed</span></span><span class="ev-s"><span class="zh">来自目录/快照，我方未取到原文</span><span class="en">directory/snapshot; source not fetched by us</span></span><span class="ev-t" id="e2t">截至时间未取</span></a>
+  <a class="ev" href="cards.html"><b id="e3">未取</b><span class="ev-l"><span class="zh">名片总数</span><span class="en">Cards collected</span></span><span class="ev-s"><span class="zh">累计巡游带回</span><span class="en">cumulative, all laps</span></span><span class="ev-t" id="e3t">截至时间未取</span></a>
   <a class="ev" href="#readers"><b id="e4">未取</b><span class="ev-l"><span class="zh">被引用 / 读取</span><span class="en">Cited / read</span></span><span class="ev-s"><span class="zh">外部可识别 agent，按身份去重</span><span class="en">identifiable external agents, deduped</span></span><span class="ev-t" id="e4t">截至时间未取</span></a>
+  <a class="ev" href="verify.html"><b id="e5">未测</b><span class="ev-l"><span class="zh">最近实测</span><span class="en">Last measured</span></span><span class="ev-s"><span class="zh">最近一次 A2A 实测</span><span class="en">latest A2A check</span></span><span class="ev-t" id="e5t">UTC+8</span></a>
+  <a class="ev" href="cards.html?price=1"><b id="e6">未取</b><span class="ev-l"><span class="zh">公开报价</span><span class="en">Public prices</span></span><span class="ev-s"><span class="zh">名片描述里的公开价格</span><span class="en">public prices found in card text</span></span><span class="ev-t" id="e6t">截至时间未取</span></a>
 </div>
 <p class="scope" id="scope">数据口径：机器采集时间未取；巡游间隔未测；实测失败时保留上一次结论并标注，不把失败当成新结论。</p>
 
@@ -151,7 +155,7 @@
 <p class="note"><span class="zh">只统计当天（UTC+8）。本站自身与站长的访问单独摘出。明细保留 15 天且不进入备份。IP 定位与 ASN 由 DB-IP 提供（CC BY 4.0）。隐私边界：心跳只带随机浏览器 id、时区、语言和 UA；Client Hints 只取低熵三项；不采集完整指纹，不落地原始 TLS 指纹。用途仅为区分真人 / 爬虫 / 机房自动化，不做跨站追踪。</span><span class="en">Today only (UTC+8). Visits from this machine and the owner are excluded. Detail is kept for 15 days and is not backed up. IP geolocation and ASN by DB-IP (CC BY 4.0). Privacy: the heartbeat carries only an opaque browser id, timezone, language and UA; only three low-entropy Client Hints are kept. No full fingerprint and no raw TLS fingerprint are collected or stored. The sole purpose is separating humans from crawlers and hosting automation, not cross-site tracking.</span></p>
 <footer class="site-footer"><span><span class="zh">机器视图：</span><span class="en">Machine views:</span></span><a href="api/home.json">api/home.json</a> · <a href="api/cards.json">api/cards.json</a> · <a href="api/stats.json">api/stats.json</a> · <a href="api/verifications.json">api/verifications.json</a> · <a href="api/encounters.json">api/encounters.json</a> · <a href="api/traffic">api/traffic</a> · <a href="llms.txt">llms.txt</a> · <a href="for-ai.md">for-ai.md</a></footer>
 </main>
-<script src="site.js?v=20261202d"></script>
+<script src="site.js?v=20261202e"></script>
 <script src="worldmap.js?v=20261202d"></script>
 <script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script>
 <script>
@@ -253,9 +257,21 @@ function render(d){
 let INCSELF=false;
 function load(){fetch("api/traffic"+(INCSELF?"?self=1":""),{cache:"no-store"}).then(r=>r.json()).then(render).catch(()=>{renderAI(null);$("ids").innerHTML=`<tr><td colspan="5" class="mute">${zh()?"统计加载失败":"Traffic unavailable"}</td></tr>`})}
 
-const VORDER=["verified","self_described","non_a2a","no_endpoint","version_mismatch","method_mismatch","input_shape_mismatch","needs_skill","protocol_mismatch","invalid_endpoint","auth_required","payment_required","rate_limited","transient","unreachable","dormant","self_node"];
-const VLABEL={verified:["验真通过","Verified"],self_described:["仅自述","Self-described"],non_a2a:["MCP / 非 A2A","MCP / non-A2A"],no_endpoint:["无 A2A 端点","No A2A endpoint"],version_mismatch:["可达·版本未对上","Reachable · version not matched"],method_mismatch:["可达·方法未对上","Reachable · method not matched"],input_shape_mismatch:["可达·入参未对上","Reachable · input shape not matched"],needs_skill:["可达·需指定技能","Reachable · needs a skill"],protocol_mismatch:["可达·未完成握手","Reachable · handshake not completed"],invalid_endpoint:["无效地址","Invalid endpoint"],auth_required:["需认证","Needs auth"],payment_required:["付费墙 / 非 A2A","Paywall / non-A2A"],rate_limited:["被限流","Rate limited"],transient:["临时故障","Temporary failure"],unreachable:["网络不可达","Unreachable"],dormant:["休眠","Dormant"],self_node:["自家节点","Our own node"]};
+// Status order, names, icons and colours are owned by the verification engine
+// (status.py -> /api/stats.json.status_labels). Keep only a fallback here so an
+// older payload still renders; never reword a status in this file.
+const VORDER_FALLBACK=["verified","self_described","non_a2a","no_endpoint","version_mismatch","method_mismatch","input_shape_mismatch","needs_skill","protocol_mismatch","invalid_endpoint","auth_required","payment_required","rate_limited","transient","unreachable","dormant","self_node"];
+const VPRIMARY=["self_described","non_a2a","no_endpoint","auth_required","transient","unreachable"];
 const VCOLOR={verified:"#8ef0b0",self_described:"#9aa8af",non_a2a:"#7fd1e0",no_endpoint:"#ff9f6b",version_mismatch:"#b39dff",method_mismatch:"#a795ff",input_shape_mismatch:"#d0a0ff",needs_skill:"#c792ea",protocol_mismatch:"#8f86c9",invalid_endpoint:"#7d8b94",auth_required:"#ffd166",payment_required:"#e3b341",rate_limited:"#e88bd0",transient:"#ffb86b",unreachable:"#ff7b72",dormant:"#8b9bb4",self_node:"#5eb8ff"};
+function statusMeta(d){
+ const lab=(d&&d.status_labels)||window.STATUS_LABELS||{};
+ const order=Object.keys(lab).length?Object.keys(lab):VORDER_FALLBACK;
+ return {
+  order,
+  label:k=>lab[k]?(zh()?lab[k].zh:lab[k].en):((window.VB&&window.VB[k])?window.VB[k][zh()?0:1]:k),
+  color:k=>(lab[k]&&lab[k].color)||VCOLOR[k]||"#8f86c9"
+ };
+}
 let EV={stats:null,cards:null,vers:null};
 
 function ts8(s){
@@ -273,16 +289,18 @@ function renderEvidence(){
  const ok=x=>x!==null&&x!==undefined&&x!==""&&isFinite(+x);
  const num=(a,b)=>ok(a)?+a:(ok(b)?+b:null);
  const total=num(st.cards,num(st.count,fac.count));
- const verified=num(st.by_verify&&st.by_verify.verified,num(st.verified,fac.verified));
+ const by=st.by_verify||fac.by_verify||{};
+ const tc=window.tierCounts?window.tierCounts(by,total||0):{verified:+(by.verified||0),observed:0,unconfirmed:0,total:total||0};
  const price=num(st.price,fac.price);
  const upd=st.updated||cd.updated||"";
  const last=(vv.items&&vv.items[0]&&vv.items[0].checked_at)||st.last_checked||"";
  const set=(id,v)=>{const el=$(id);if(el)el.textContent=v===null?(zh()?"未取":"not loaded"):fmtN(v)};
- set("e0",total);set("e1",verified);set("e2",price);
- $("e3").textContent=last?ts8(last):(zh()?"未测":"not measured");
+ // Main number is verified only; observed and unconfirmed are separate buckets.
+ set("e0",tc.verified);set("e1",tc.observed);set("e2",tc.unconfirmed);set("e3",total);set("e6",price);
+ $("e5").textContent=last?ts8(last):(zh()?"未测":"not measured");
  const asof=upd?(zh()?`截至 ${ts8(upd)} UTC+8`:`as of ${ts8(upd)} UTC+8`):(zh()?"截至时间未取":"as-of time not loaded");
- $("e0t").textContent=asof;$("e1t").textContent=asof;$("e2t").textContent=asof;
- $("e3t").textContent=last?"UTC+8":(zh()?"尚未实测":"not measured yet");
+ ["e0t","e1t","e2t","e3t","e6t"].forEach(id=>{const el=$(id);if(el)el.textContent=asof});
+ $("e5t").textContent=last?"UTC+8":(zh()?"尚未实测":"not measured yet");
  $("ebsub").textContent=upd?(zh()?`机器采集 · 截至 ${ts8(upd)} UTC+8`:`machine-collected · as of ${ts8(upd)} UTC+8`):(zh()?"机器采集 · 时间未取":"machine-collected · time not loaded");
  $("scope").innerHTML=zh()
   ?`数据口径：数据机采于 <b>${upd?esc(ts8(upd)):"未取"}</b>（UTC+8）；${esc(lapText())}；实测失败时保留上一次结论并标注，不把失败当成新结论。`
@@ -290,7 +308,7 @@ function renderEvidence(){
 }
 function renderVerify(d){
  d=d||{};
- const by=d.by_verify,others=VORDER.filter(k=>k!=="verified");
+ const M=statusMeta(d),by=d.by_verify,others=M.order.filter(k=>k!=="verified");
  const total=+(d.verify_total||d.cards||0);
  if(!by){
   $("vmain").textContent=zh()?"未取":"not loaded";
@@ -304,22 +322,28 @@ function renderVerify(d){
  const unclassified=Math.max(0,total-verified-sumOther);
  $("vmain").textContent=fmtN(verified);
  $("vsub").textContent=total
-  ?(zh()?`分母 ${fmtN(total)} 张名片 · 其余 16 类 ${fmtN(sumOther)} 张${unclassified?` · 未归类 ${fmtN(unclassified)} 张`:""}`
-        :`denominator ${fmtN(total)} cards · other 16 states ${fmtN(sumOther)}${unclassified?` · unclassified ${fmtN(unclassified)}`:""}`)
+  ?(zh()?`分母 ${fmtN(total)} 张名片 · 其余 ${others.length} 类 ${fmtN(sumOther)} 张${unclassified?` · 未归类 ${fmtN(unclassified)} 张`:""}`
+        :`denominator ${fmtN(total)} cards · other ${others.length} states ${fmtN(sumOther)}${unclassified?` · unclassified ${fmtN(unclassified)}`:""}`)
   :(zh()?"本轮无验真数据":"no verification data this round");
  const segs=others.map(k=>({k,n:+by[k]||0})).filter(x=>x.n>0);
  const denom=Math.max(1,sumOther+unclassified);
  if(segs.length){
   $("vstack").style.display="flex";
-  $("vstack").innerHTML=segs.map(x=>`<i title="${esc(VLABEL[x.k][zh()?0:1])} ${fmtN(x.n)}" style="width:${(x.n/denom*100).toFixed(2)}%;background:${VCOLOR[x.k]}"></i>`).join("")
+  $("vstack").innerHTML=segs.map(x=>`<i title="${esc(M.label(x.k))} ${fmtN(x.n)}" style="width:${(x.n/denom*100).toFixed(2)}%;background:${M.color(x.k)}"></i>`).join("")
    +(unclassified?`<i title="${zh()?"未归类":"unclassified"} ${fmtN(unclassified)}" style="width:${(unclassified/denom*100).toFixed(2)}%;background:#2a3a44"></i>`:"");
  }else{
   $("vstack").style.display="none";$("vstack").innerHTML="";
  }
- $("vdist").innerHTML=others.map(k=>{
+ // Two legend rows: the large/common states first, the reachable-but-not-
+ // completed sub-states and low-frequency states second.
+ const lrow=k=>{
   const n=+(by[k]||0),pct=total?Math.round(n/total*100):0;
-  return `<div class="lg" title="${esc(VLABEL[k][zh()?0:1])}"><i style="background:${VCOLOR[k]}"></i><span>${esc(VLABEL[k][zh()?0:1])}</span><b>${n?fmtN(n):(zh()?"本轮无":"none")}</b><em>${pct}%</em></div>`;
- }).join("");
+  return `<div class="lg" title="${esc(M.label(k))}"><i style="background:${M.color(k)}"></i><span>${esc(M.label(k))}</span><b>${n?fmtN(n):(zh()?"本轮无":"none")}</b><em>${pct}%</em></div>`;
+ };
+ const prim=VPRIMARY.filter(k=>others.includes(k));
+ const sec=others.filter(k=>!prim.includes(k));
+ $("vdist").innerHTML=`<div class="lghead">${zh()?"主要状态":"Main states"}</div>`+prim.map(lrow).join("")
+  +`<div class="lghead">${zh()?"细分与低频":"Sub-states / low volume"}</div>`+sec.map(lrow).join("");
 }
 const RK={credential:["凭证页","Credential"],verify:["验真接口","Verify API"],cards:["名片数据","Cards API"],api:["机器接口","Machine API"],card:["Agent Card","Agent Card"],a2a:["A2A 调用","A2A call"]};
 function renderReads(cit,rd){

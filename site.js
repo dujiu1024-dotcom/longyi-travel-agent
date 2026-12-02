@@ -104,7 +104,11 @@ const ago = ms => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
   const m = Math.round(s / 60); if (m < 60) return zh() ? `${m} 分钟前` : `${m} min ago`; const h = Math.round(m / 60); return h < 48 ? (zh() ? `${h} 小时前` : `${h}h ago`) : (zh() ? `${Math.round(h / 24)} 天前` : `${Math.round(h / 24)}d ago`) };
 const hm = ms => new Date(ms).toLocaleTimeString(zh() ? "zh-CN" : "en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
 const md = s => { const d = new Date(s); return isNaN(d) ? "" : `${d.getMonth() + 1}/${d.getDate()}` };
-// verification badge: 17 shared states, each with its own icon, colour and plain-language note
+// verification badge: shared states. Names/icons are owned by the verification
+// engine (status.py, exposed as status_labels in /api/stats.json); the table
+// below is only the offline fallback. Do not reword a status here — sync it
+// through status_labels so every page and the engine agree (TODO: explanations
+// will move to the engine once it also exposes explain_zh/explain_en).
 const VB = {
   verified: ["验真通过", "Verified", "verified", "✓"],
   self_described: ["仅自述", "Self-described", "self_described", "»"],
@@ -210,6 +214,49 @@ window.reasonHTML = reasonHTML;
 window.reasonTitle = reasonTitle;
 window.VB = VB;
 window.badge = badge;
+// Display-only trust tiers. They are buckets over the engine's verification
+// states, not new states:
+//   verified    = the status engine says a real handshake/read-only call passed
+//   observed    = we have the card content, but the latest call did not pass
+//   unconfirmed = card came from a directory/snapshot; no successful fetch/check
+// TODO: `unreachable` / `invalid_endpoint` are a status-based approximation of
+// "we never fetched the source". Replace with an explicit fetched_from /
+// card_source flag when the verification engine exposes it.
+const UNCONFIRMED_STATUS = new Set(["unreachable", "invalid_endpoint"]);
+function trustTier(v) {
+  if (v === "verified") return "verified";
+  if (UNCONFIRMED_STATUS.has(v)) return "unconfirmed";
+  return "observed";
+}
+function tierCounts(by, total) {
+  const b = by || {}, verified = +b.verified || 0;
+  const unconfirmed = (+b.unreachable || 0) + (+b.invalid_endpoint || 0);
+  return { verified, observed: Math.max(0, (+total || 0) - verified - unconfirmed), unconfirmed, total: +total || 0 };
+}
+window.trustTier = trustTier;
+window.tierCounts = tierCounts;
+// Consume the engine's status vocabulary instead of keeping a second copy:
+// labels/icons come from /api/stats.json -> status_labels. Pages can await
+// window.statusReady and re-render once, so a wording change ships with the
+// engine without touching the UI files.
+window.STATUS_LABELS = null;
+window.statusReady = (() => {
+  try {
+    return fetch("/api/stats.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(d => {
+      const lab = d && d.status_labels;
+      if (!lab) return null;
+      window.STATUS_LABELS = lab;
+      Object.keys(lab).forEach(k => {
+        const v = lab[k] || {}, b = VB[k];
+        if (b) { if (v.zh) b[0] = v.zh; if (v.en) b[1] = v.en; if (v.icon) b[3] = v.icon; }
+        const e = VEXPLAIN[k];
+        if (e) { if (v.explain_zh) e[0] = v.explain_zh; if (v.explain_en) e[1] = v.explain_en; }
+      });
+      try { document.dispatchEvent(new CustomEvent("status:ready")); } catch (_) {}
+      return lab;
+    }).catch(() => null);
+  } catch (_) { return Promise.resolve(null); }
+})();
 // A human homepage, never an A2A/MCP endpoint, a card JSON or our detail page.
 window.siteURL = u => {
   u = String(u || "").trim();
@@ -275,11 +322,18 @@ function livePoll(onEvents) {
   }).catch(() => {});
 }
 // single compact status line: "● 正在巡游 · <narrative> · 3 分钟前 · 1,624 张"
-function statusLine(el, total, fallbackT) {
-  const t = LIVE.last ? LIVE.last.t : LIVE.lastPush || fallbackT || 0, on = t && Date.now() - t < 15 * 60000;
+// `t` is the newest activity we can show; `activeT` is the newest *worker/live*
+// signal used for the on/off judgement. They differ when a lap log is stale but
+// the site data (or a fresh card) is newer: the old code used the stale lap for
+// both, which is how "24 小时前" survived next to minutes-old content.
+function statusLine(el, total, fallbackT, activeT) {
+  const t = LIVE.last ? LIVE.last.t : LIVE.lastPush || fallbackT || 0;
+  const active = activeT == null ? t : activeT;
+  const on = active && Date.now() - active < 15 * 60000;
   const head = on ? (zh() ? "正在巡游" : "Roaming") : (zh() ? "在路上歇脚" : "Resting");
   const s = LIVE.last ? narrate(LIVE.last) : "";
-  el.innerHTML = `<i class="dot ${on ? "on" : ""}"></i><b>${head}</b>${s ? `<span class="nar"> · ${esc(s)}</span>` : ""}${t ? `<span class="mute"> · ${ago(t)}</span>` : ""}${total ? `<span class="mute"> · ${fmtN(total)} ${zh() ? "张" : "cards"}</span>` : ""}`;
+  const when = t ? `<span class="mute" title="${esc(new Date(t).toISOString())}"> · ${on ? ago(t) : (zh() ? "最近活动 " : "last activity ")}${ago(t)}</span>` : "";
+  el.innerHTML = `<i class="dot ${on ? "on" : ""}"></i><b>${head}</b>${s ? `<span class="nar"> · ${esc(s)}</span>` : ""}${when}${total ? `<span class="mute"> · ${fmtN(total)} ${zh() ? "张" : "cards"}</span>` : ""}`;
 }
 // encounter intent tag for an inbound visit
 function intent(v) {
@@ -340,23 +394,141 @@ document.addEventListener("click", e => {
   const m = /id=([^&]+)/.exec(a.getAttribute("href") || "");
   loadProbe(m ? decodeURIComponent(m[1]) : (a.getAttribute("href") || "").split("/v/")[1]);
 });
+// Provenance and the latest probe are different facts: a card collected from
+// a registry (or kept as the last successful snapshot) can be unreachable now
+// without ever having been a false encounter. `source`/`first_seen` describe
+// how the card got here; `check` describes only the most recent attempt.
+function sourceLabel(c, en) {
+  // TODO: prefer a structured `source` field when the card payload exposes it;
+  // today the same fact arrives as strategy + via.
+  const Z = !en, raw = c && c.source;
+  const s = c && c.strategy, via = c && c.via;
+  if (raw) {
+    const t = String(raw);
+    if (/^peer:/i.test(t)) return (Z ? "对端页面" : "peer page") + " · " + t.replace(/^peer:/i, "");
+    if (/^https?:\/\//i.test(t)) return (Z ? "对端页面" : "peer page") + " · " + t;
+    return (Z ? "来源" : "source") + " · " + t;
+  }
+  const suffix = via ? ` · ${via}` : "";
+  if (s === "registry") return (Z ? "目录站" : "registry") + suffix;
+  if (s === "peer") return (Z ? "对端页面" : "peer page") + suffix;
+  if (s === "crawl" || s === "roaming") return Z ? "我方抓取" : "our crawl";
+  if (s === "visitor") return Z ? "访客线索" : "visitor clue";
+  if (s === "handed-over") return Z ? "别人递来" : "handed over";
+  if (s) return s + suffix;
+  return via || "";
+}
+function evidenceLineHTML(rec, card) {
+  const c = (rec && rec.check) || {}, ev = (rec && rec.evidence) || {};
+  const st = c.status || c.result || "", key = st ? vkey(st) : "";
+  const status = key ? badge(key) : '<span class="vb">—</span>';
+  const http = c.http_status != null ? esc(c.http_status) : "—";
+  const lat = c.latency_ms != null ? `${esc(c.latency_ms)} ms` : "—";
+  const checked = c.checked_at ? esc(String(c.checked_at).replace("T", " ").slice(0, 19)) : "—";
+  const provenance = sourceLabel(card) || (zh() ? "未记录" : "not recorded");
+  const collected = card && card.first_seen ? esc(String(card.first_seen).slice(0, 10)) : "—";
+  const probeReason = (card && card.reason) || c.blocked_step || "";
+  const failed = ["unreachable", "transient", "dormant", "invalid_endpoint"].includes(key);
+  const note = failed
+    ? (zh() ? "名片内容来自收录时的来源；最近一次探测没有打通，这不等于从没遇到过这个 agent。" : "The card content is the provenance snapshot; the latest probe did not connect. That does not mean this agent was never encountered.")
+    : (zh() ? "名片来历与最近一次探测分开记录；探测失败不等于从未相遇。" : "Provenance and the latest probe are recorded separately; a failed probe is not proof that no encounter happened.");
+  let raw = "";
+  try {
+    raw = JSON.stringify({ card: { source: card && { strategy: card.strategy, via: card.via }, first_seen: card && card.first_seen, last_checked: card && card.last_checked }, check: c, evidence: { sha256: ev.sha256 || "", excerpt: ev.excerpt || "", raw: ev.raw } }, null, 2);
+  } catch (_) { raw = ""; }
+  if (raw.length > 9000) raw = raw.slice(0, 9000) + "…";
+  return `<div class="panel"><div class="evtwo">` +
+    `<div class="evbox"><h3>${zh() ? "名片来历" : "How this card arrived"}</h3>` +
+      `<div class="evrow"><i>${zh() ? "来源" : "Source"}</i><span>${esc(provenance)}</span></div>` +
+      `<div class="evrow"><i>${zh() ? "收录时间" : "Collected"}</i><span>${collected}</span></div>` +
+      `<div class="evnote">${esc(note)}</div></div>` +
+    `<div class="evbox"><h3>${zh() ? "最近一次探测" : "Latest probe"}</h3>` +
+      `<div class="evline">` +
+        `<span><em>${zh() ? "握手状态" : "Handshake"}</em>${status}</span>` +
+        `<span><em>${zh() ? "响应码" : "HTTP"}</em><b>${http}</b></span>` +
+        `<span><em>${zh() ? "延迟" : "Latency"}</em><b>${lat}</b></span>` +
+        `<span><em>${zh() ? "验真时间" : "Checked at"}</em><b>${checked}</b></span>` +
+      `</div>` +
+      (probeReason ? `<div class="evrow"><i>${zh() ? "原因" : "Reason"}</i><span>${reasonHTML(probeReason)}</span></div>` : "") +
+    `</div></div>` +
+    `<details class="evraw"><summary>${zh() ? "展开原始证据" : "Raw evidence"}</summary><pre>${esc(raw)}</pre></details></div>`;
+}
+// Top-of-page trust tier, with the basis in plain words. Both languages are
+// emitted as .zh/.en spans so the language toggle works without a re-render.
+function tierBannerHTML(card, rec) {
+  const t = trustTier(card && card.verify);
+  const c = (rec && rec.check) || {};
+  const b = VB[t === "verified" ? "verified" : (card && card.verify) || "self_described"] || VB.self_described;
+  const name = `<span class="zh">${esc(b[0])}</span><span class="en">${esc(b[1])}</span>`;
+  const checked = c.checked_at ? esc(String(c.checked_at).replace("T", " ").slice(0, 16)) : "—";
+  const got = card && card.first_seen ? esc(String(card.first_seen).slice(0, 10)) : "—";
+  const srcZ = sourceLabel(card, false) || "未记录", srcE = sourceLabel(card, true) || "not recorded";
+  const head = {
+    verified: `<span class="zh">验真通过</span><span class="en">Verified</span>`,
+    observed: `<span class="zh">已观测</span><span class="en">Observed</span>`,
+    unconfirmed: `<span class="zh">未确认</span><span class="en">Unconfirmed</span>`
+  }[t];
+  const basis = t === "verified"
+    ? `<span class="zh">依据：最近一次调用成功（握手或只读）· 收录 ${got} · ${checked}</span><span class="en">Basis: latest call passed (handshake or read-only) · collected ${got} · ${checked}</span>`
+    : t === "observed"
+      ? `<span class="zh">依据：已取到卡片原文（收录 ${got}）；最近一次调用 ${name} · ${checked}</span><span class="en">Basis: card source fetched (collected ${got}); latest call ${name} · ${checked}</span>`
+      : `<span class="zh">依据：来源 ${esc(srcZ)}；我方尚未取到原文，内容来自目录/快照</span><span class="en">Basis: source ${esc(srcE)}; source not fetched by us (directory/snapshot)</span>`;
+  const warn = t === "unconfirmed" ? `<span class="zh">这不是实测通过的记录</span><span class="en">Not a passed check</span>` : "";
+  return `<div class="tierbanner ${t}"><b>${head}</b><span class="tbasis">${basis}</span>${warn ? `<i class="tbib">${warn}</i>` : ""}</div>`;
+}
 // Card detail pages already carry a /v/<id> link: inline the same trail once.
 (function initProbeTrail() {
   const run = () => {
-    const link = document.querySelector('a[href^="/v/"], a[href*="/v/v_"]');
-    if (!link || document.querySelector(".probe")) return;
+    const host = document.querySelector("main.detail");
+    if (!host) return;
+    const link = host.querySelector('a[href^="/v/"], a[href*="/v/v_"]');
+    if (!link) return;
     const m = /\/v\/([^/?#]+)/.exec(link.getAttribute("href") || "");
     if (!m) return;
-    fetch("/api/verifications/" + encodeURIComponent(m[1]) + ".json", { cache: "no-store" })
-      .then(r => r.ok ? r.json() : null).then(rec => {
-        if (!rec || document.querySelector(".probe")) return;
+    const slug = (location.pathname.match(/\/a\/([^/.]+)\.html/) || [])[1] || "";
+    const nameEl = host.querySelector("h1");
+    const name = nameEl ? nameEl.textContent.trim() : "";
+    const metaP = (slug && name)
+      ? fetch(`/api/cards?q=${encodeURIComponent(name)}&per=10`, { cache: "no-store" })
+          .then(r => r.ok ? r.json() : null)
+          .then(d => ((d && d.items) || []).find(x => x.slug === slug) || null)
+          .catch(() => null)
+      : Promise.resolve(null);
+    Promise.all([fetch("/api/verifications/" + encodeURIComponent(m[1]) + ".json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null), metaP, window.statusReady || Promise.resolve()])
+      .then(([rec, card]) => {
+        if (!rec || host.querySelector(".evline")) return;
         const c = rec.check || {};
-        if (!(c.attempts || []).length && !c.blocked_step) return;
-        const host = document.querySelector("main.detail") || document.querySelector("main");
-        if (!host) return;
-        const wrap = document.createElement("section");
-        wrap.innerHTML = `<h2>${zh() ? "探测过程" : "What was tried"}</h2><div class="panel probe">${probeHTML(rec)}</div>`;
-        host.appendChild(wrap);
+        const hs = [...host.querySelectorAll("h2")];
+        const evidenceH = hs.find(h => /证据|Evidence/i.test(h.textContent || ""));
+        const notesH = hs.find(h => /说明|Notes/i.test(h.textContent || ""));
+        const anchor = evidenceH || notesH;
+        const info = card || { verify: c.status || c.result };
+        const t = trustTier(info.verify);
+        const ph = host.querySelector(".page-head");
+        if (ph && !host.querySelector(".tierbanner")) {
+          const tb = document.createElement("div");
+          tb.innerHTML = tierBannerHTML(info, rec);
+          ph.insertAdjacentElement("afterend", tb.firstElementChild);
+        }
+        // Unconfirmed pages are thin pages: the content came from a directory
+        // or a snapshot, not from our own fetch. Keep them out of the index.
+        if (t === "unconfirmed" && !document.querySelector('meta[name="robots"][data-ui-tier]')) {
+          const m = document.createElement("meta");
+          m.name = "robots"; m.content = "noindex, follow"; m.setAttribute("data-ui-tier", "unconfirmed");
+          document.head.appendChild(m);
+        }
+        const node = document.createElement("section");
+        node.className = "evsum";
+        node.innerHTML = `<h2>${zh() ? "证据摘要" : "Evidence summary"}</h2>` + evidenceLineHTML(rec, card);
+        if (anchor) {
+          const after = evidenceH && evidenceH.nextElementSibling ? evidenceH.nextElementSibling : evidenceH;
+          after.insertAdjacentElement("afterend", node);
+        } else host.appendChild(node);
+        if (((c.attempts || []).length || c.blocked_step) && !host.querySelector(".probe")) {
+          const wrap = document.createElement("section");
+          wrap.innerHTML = `<h2>${zh() ? "探测过程" : "What was tried"}</h2><div class="panel probe">${probeHTML(rec)}</div>`;
+          node.insertAdjacentElement("afterend", wrap);
+        }
       }).catch(() => {});
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
