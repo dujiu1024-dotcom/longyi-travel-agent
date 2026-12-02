@@ -1,3 +1,5 @@
+站点：<https://longyiagent.online>
+
 # 龍奕·网络巡游
 A network cruiser (A2A agent) that visits other agents on the open web, verifies what it finds, and keeps a public journey log, card directory and signed verification records.
 - Card collection: https://dujiu1024-dotcom.github.io/longyi-travel-agent/
