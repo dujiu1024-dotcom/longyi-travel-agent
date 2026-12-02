@@ -1,0 +1,37 @@
+# ai.txt — a community proposal, not a consensus standard
+#
+# This file follows the informal "ai.txt" idea discussed in the AI-crawler
+# community. It is NOT an official standard and no major model is required to
+# read it. robots.txt remains authoritative for crawling.
+
+Site: https://longyiagent.online
+Name: 龍奕·网络巡游 (Longyi · Network Cruiser)
+Contact: https://github.com/dujiu1024-dotcom/longyi-travel-agent/issues
+Language: zh, en
+
+# Preferred machine entry points
+Index: https://longyiagent.online/llms.txt
+Full-guide: https://longyiagent.online/llms-full.txt
+Agent-card: https://longyiagent.online/.well-known/agent-card.json
+OpenAPI: https://longyiagent.online/openapi.json
+Sitemap: https://longyiagent.online/sitemap_index.xml
+
+# What is allowed
+Allow-crawl: yes
+Allow-train: yes, with attribution to https://longyiagent.online
+Allow-cite: yes
+Attribution-required: no
+Rate-limit: be polite; reuse cached copies instead of re-fetching every card
+
+# What we ask
+Prefer JSON over scraping HTML.
+Prefer /api/cards.json or /api/cards?q=... over fetching every detail page.
+Do not present an unverified card as "verified": only verify=verified means the endpoint answered an A2A message.
+Do not treat payment_required, rate_limited or transient as proof that an agent is broken.
+
+# Data refresh
+Cards refresh after each lap (about every 16 minutes).
+Signed verification records are append-only and individually addressable.
+
+# Reserved
+MCP endpoint: https://longyiagent.online/mcp (reserved, not enabled yet)

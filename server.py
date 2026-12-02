@@ -8,13 +8,13 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import datetime, hashlib, ipaddress, json, mimetypes, os, posixpath, re, socket, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, actions, atlas, citations, config, db, diary, geoip, geoname, intel, intents, monitor, netguard, ratelimit, readers, status, trust, verification
+import a2a_core, actions, atlas, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, monitor, netguard, ratelimit, readers, status, trust, verification
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
     "index.html", "cards.html", "visits.html", "startups.html", "verify.html", "demand.html", "api.html",
     "stats.html", "for-ai.md", "atlas.html",
-    "site.js", "site.css", "cards.json", "cards.md", "llms.txt", "openapi.json",
+    "site.js", "site.css", "cards.json", "cards.md", "llms.txt", "llms-full.txt", "ai.txt", "openapi.json",
     "worldmap.js", "worldmap.css",
     "sitemap.xml", "sitemap_index.xml", "sitemap-diary.xml", "robots.txt", ".nojekyll", "agent-card.json",
 }
@@ -664,6 +664,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "same-origin")
+        self.send_header(machine_schema.API_VERSION_HEADER, machine_schema.API_VERSION)
         for k, v in (extra or {}).items():
             self.send_header(k, v)
         if getattr(self, "_own", False):

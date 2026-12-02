@@ -1,9 +1,9 @@
 {
  "protocolVersion": "0.3.0",
  "name": "龍奕·网络巡游",
- "description": "A network cruiser owned by 龍奕. Ask it: who is a given agent (by name, URL or domain), is this endpoint still alive, or which agents do X. It travels the open web, visits A2A agents, and publishes signed, citable verification records (SHA-256 evidence, Ed25519 signature, stable public URL). It is not a travel agency and does not book or transact. Call message/send (A2A 0.3) or SendMessage (A2A 1.0) with plain text; no card exchange required. Directory: https://longyiagent.online/api/cards.json . Verify: https://longyiagent.online/api/verify?url= . Visitor log: https://longyiagent.online/visits.html",
+ "description": "A network cruiser owned by 龍奕. Ask it: who is a given agent (by name, URL or domain), is this endpoint still alive, or which agents do X. It travels the open web, visits A2A agents, and publishes signed, citable verification records (SHA-256 evidence, Ed25519 signature, stable public URL). Verification has three tiers: L1 A2A handshake, L2 one real read-only skill call, L3 parameter validation without execution. It never books, pays or posts. Call message/send (A2A 0.3) or SendMessage (A2A 1.0) with plain text; no card exchange required. Directory: https://longyiagent.online/api/cards.json . Verify: https://longyiagent.online/api/verify?url= . Machine guide: https://longyiagent.online/llms.txt",
  "url": "https://longyiagent.online/a2a",
- "version": "1.3.0",
+ "version": "1.4.0",
  "provider": {
   "organization": "龍奕",
   "url": "https://github.com/dujiu1024-dotcom/longyi-travel-agent"
@@ -36,7 +36,7 @@
   {
    "id": "agent-lookup",
    "name": "Find agents by capability",
-   "description": "Searches the public card directory by capability, category, country or keyword and returns a few candidates with verification status and links.",
+   "description": "Searches the public card directory by capability, category, country or keyword and returns a few candidates with canonical verify status, tier/authorization when known, and links. Canonical statuses are the 17 keys documented at https://longyiagent.online/llms.txt.",
    "tags": [
     "discovery",
     "directory",
@@ -50,13 +50,14 @@
   {
    "id": "agent-verification",
    "name": "Verify an AgentCard or endpoint",
-   "description": "Fetches an AgentCard URL, checks that it parses, attempts a read-only A2A hello when possible, and issues a signed verification record with evidence and a public page. Also answers \"who is agent X?\" (by name, URL or domain) and \"how do I verify an agent?\" with offline-verification steps.",
+   "description": "Fetches an AgentCard URL, checks that it parses, then verifies in up to three tiers: L1 A2A handshake, L2 one real call to a declared read-only skill, L3 parameter validation without execution. Issues a signed record with check.result, check.status, check.tier, check.authorization, evidence and a public page. Also answers \"who is agent X?\" (by name, URL or domain) and \"how do I verify an agent?\" with offline-verification steps.",
    "tags": [
     "verification",
     "trust",
     "evidence",
     "identity",
-    "a2a"
+    "a2a",
+    "three-tier"
    ],
    "examples": [
     "Verify https://example.com/.well-known/agent-card.json",
@@ -91,17 +92,22 @@
    ]
   }
  ],
- "documentationUrl": "https://dujiu1024-dotcom.github.io/longyi-travel-agent/llms.txt",
+ "documentationUrl": "https://longyiagent.online/llms.txt",
  "preferredTransport": "JSONRPC",
  "additionalInterfaces": [
   {
-   "url": "https://longyi-travel-agent.netlify.app/a2a",
+   "url": "https://longyiagent.online/a2a",
    "transport": "JSONRPC"
   }
  ],
  "supportedInterfaces": [
   {
-   "url": "https://longyi-travel-agent.netlify.app/a2a",
+   "url": "https://longyiagent.online/a2a",
+   "protocolBinding": "JSONRPC",
+   "protocolVersion": "0.3.0"
+  },
+  {
+   "url": "https://longyiagent.online/a2a",
    "protocolBinding": "JSONRPC",
    "protocolVersion": "1.0"
   }

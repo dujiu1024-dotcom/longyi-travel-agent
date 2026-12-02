@@ -1,366 +1,562 @@
 {
- "openapi": "3.1.0",
- "info": {
-  "title": "龍奕·网络巡游 — Agent Card collection API",
-  "version": "1.0.0",
-  "description": "Read-only static JSON of A2A Agent Cards collected by an always-travelling agent. No auth. Bilingual (en/zh)."
- },
- "servers": [
-  {
-   "url": "https://dujiu1024-dotcom.github.io/longyi-travel-agent"
-  }
- ],
- "paths": {
-  "/api/cards.json": {
-   "get": {
-    "operationId": "listCards",
-    "summary": "All collected cards",
+  "openapi": "3.1.0",
+  "info": {
+    "title": "龍奕·网络巡游 — Agent Card & verification API",
+    "version": "2.0.0",
+    "description": "Read-only JSON of A2A Agent Cards, three-tier verification results and signed verification records. No auth. Bilingual (en/zh). Enums are generated from one vocabulary: status.STATUS (17 statuses), capability.TIERS (L1/L2/L3), capability.AUTH_STATUSES (5 authorization states).",
+    "x-api-version": "2.0.0",
+    "x-status-vocabulary-version": "2026.12.02",
+    "x-api-version-header": "X-Longyi-API-Version",
+    "x-enum-source": {
+      "statuses": "status.STATUS / status.ORDER",
+      "tiers": "capability.TIERS",
+      "authorization": "capability.AUTH_STATUSES"
+    },
+    "x-verification-tiers": {
+      "L1": "Handshake only: the endpoint answers an A2A hello. No skill is called.",
+      "L2": "A declared read-only skill is really called once and its result is recorded. No side effects.",
+      "L3": "A structurally valid but incomplete request triggers parameter validation. Nothing is executed."
+    },
+    "x-error-model": "JSON object with an `error` string; rate limits add `route` and `retry_after`."
+  },
+  "servers": [
+    {
+      "url": "https://longyiagent.online",
+      "description": "Production"
+    }
+  ],
+  "paths": {
+    "/api/cards": {
+      "get": {
+        "operationId": "searchCards",
+        "summary": "Paged, filtered card search",
+        "parameters": [
+          {"name": "q", "in": "query", "schema": {"type": "string"}, "description": "Keyword over name, description, provider, endpoint, card_url and skills."},
+          {"name": "category", "in": "query", "schema": {"$ref": "#/components/schemas/CategoryId"}},
+          {"name": "protocol", "in": "query", "schema": {"type": "string"}},
+          {"name": "country", "in": "query", "schema": {"type": "string", "description": "ISO 3166-1 alpha-2."}},
+          {"name": "status", "in": "query", "schema": {"$ref": "#/components/schemas/Status"}},
+          {"name": "ok", "in": "query", "schema": {"type": "string", "enum": ["1", "true"]}, "description": "Only verify=verified."},
+          {"name": "price", "in": "query", "schema": {"type": "string", "enum": ["1", "true"]}},
+          {"name": "sort", "in": "query", "schema": {"type": "string", "enum": ["recent", "name"]}},
+          {"name": "page", "in": "query", "schema": {"type": "integer", "minimum": 1, "default": 1}},
+          {"name": "per", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 96, "default": 24}}
+        ],
+        "responses": {
+          "200": {"description": "Page of cards", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CardPage"}}}},
+          "429": {"$ref": "#/components/responses/RateLimited"}
+        }
+      }
+    },
+    "/api/cards.json": {
+      "get": {
+        "operationId": "listCards",
+        "summary": "All collected cards",
+        "responses": {
+          "200": {"description": "Cards", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CardsDoc"}}}}
+        }
+      }
+    },
+    "/api/cards.ndjson": {
+      "get": {
+        "operationId": "streamCards",
+        "summary": "All cards, one JSON object per line",
+        "responses": {
+          "200": {"description": "NDJSON", "content": {"application/x-ndjson": {"schema": {"type": "string"}}}}
+        }
+      }
+    },
+    "/api/categories.json": {
+      "get": {
+        "operationId": "listCategories",
+        "summary": "Category index with counts",
+        "responses": {
+          "200": {"description": "Categories", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CategoryIndex"}}}}
+        }
+      }
+    },
+    "/api/categories/{id}.json": {
+      "get": {
+        "operationId": "cardsByCategory",
+        "summary": "Cards in one category",
+        "parameters": [
+          {"name": "id", "in": "path", "required": true, "schema": {"$ref": "#/components/schemas/CategoryId"}}
+        ],
+        "responses": {
+          "200": {"description": "Cards in category", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CardsDoc"}}}}
+        }
+      }
+    },
+    "/api/stats.json": {
+      "get": {
+        "operationId": "stats",
+        "summary": "Totals and enum-keyed counts",
+        "responses": {
+          "200": {"description": "Stats", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Stats"}}}}
+        }
+      }
+    },
+    "/api/verifications.json": {
+      "get": {
+        "operationId": "listVerifications",
+        "summary": "Signed verification records",
+        "responses": {
+          "200": {"description": "Record summaries", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/VerificationList"}}}}
+        }
+      }
+    },
+    "/api/verifications/{id}.json": {
+      "get": {
+        "operationId": "getVerification",
+        "summary": "One signed verification record, byte-for-byte as signed",
+        "parameters": [
+          {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "pattern": "^v_[0-9a-f]{16}$"}}
+        ],
+        "responses": {
+          "200": {"description": "Record", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/VerificationRecord"}}}},
+          "404": {"$ref": "#/components/responses/NotFound"}
+        }
+      }
+    },
+    "/api/verify": {
+      "get": {
+        "operationId": "verifyCard",
+        "summary": "Run a verification and return a signed record",
+        "parameters": [
+          {"name": "url", "in": "query", "required": true, "schema": {"type": "string", "format": "uri"}, "description": "Agent Card URL or endpoint."}
+        ],
+        "responses": {
+          "200": {"description": "Signed record", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/VerificationRecord"}}}},
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "429": {"$ref": "#/components/responses/RateLimited"},
+          "502": {"$ref": "#/components/responses/UpstreamError"}
+        }
+      }
+    },
+    "/api/encounters": {
+      "get": {
+        "operationId": "encounters",
+        "summary": "Inbound/outbound encounter ledger",
+        "responses": {"200": {"description": "Encounters", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    },
+    "/api/encounters.json": {
+      "get": {
+        "operationId": "encountersJson",
+        "summary": "Outbound encounter list",
+        "responses": {"200": {"description": "Encounter list", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    },
+    "/api/starmap": {
+      "get": {
+        "operationId": "starmap",
+        "summary": "Recent constellation nodes",
+        "responses": {"200": {"description": "Nodes", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    },
+    "/api/starmap.json": {
+      "get": {
+        "operationId": "starmapJson",
+        "summary": "Static starmap snapshot",
+        "responses": {"200": {"description": "Nodes", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    },
+    "/api/home.json": {
+      "get": {
+        "operationId": "home",
+        "summary": "Itinerary summary",
+        "responses": {"200": {"description": "Home summary", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    },
+    "/api/grid.json": {
+      "get": {
+        "operationId": "grid",
+        "summary": "Columnar directory index",
+        "responses": {
+          "200": {"description": "Columnar cards", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GridDoc"}}}}
+        }
+      }
+    },
+    "/api/traffic": {
+      "get": {
+        "operationId": "traffic",
+        "summary": "Crawler and agent visits merged by identity",
+        "responses": {"200": {"description": "Traffic", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    },
+    "/api/visits.json": {
+      "get": {
+        "operationId": "listVisits",
+        "summary": "Inbound visitor messages",
+        "responses": {"200": {"description": "Visits", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    },
+    "/api/startups.json": {
+      "get": {
+        "operationId": "listStartups",
+        "summary": "Startup funding signals",
+        "responses": {"200": {"description": "Startups", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    },
+    "/api/diary.json": {
+      "get": {
+        "operationId": "listDiary",
+        "summary": "Daily diary entries",
+        "responses": {"200": {"description": "Diary", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    },
+    "/healthz": {
+      "get": {
+        "operationId": "health",
+        "summary": "Worker heartbeat and totals",
+        "responses": {"200": {"description": "Health", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    },
+    "/.well-known/verification-key.json": {
+      "get": {
+        "operationId": "verificationKey",
+        "summary": "Public signing key",
+        "responses": {"200": {"description": "Key document", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    },
+    "/agent-card.json": {
+      "get": {
+        "operationId": "agentCard",
+        "summary": "Our A2A Agent Card",
+        "responses": {"200": {"description": "Agent Card", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    }
+  },
+  "components": {
     "responses": {
-     "200": {
-      "description": "Cards",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object",
-         "properties": {
-          "updated": {
-           "type": "string"
+      "BadRequest": {
+        "description": "Missing or invalid parameter",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+      },
+      "NotFound": {
+        "description": "Unknown id",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+      },
+      "RateLimited": {
+        "description": "Rate limited",
+        "headers": {"Retry-After": {"schema": {"type": "integer"}}},
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+      },
+      "UpstreamError": {
+        "description": "Verification failed upstream",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+      }
+    },
+    "schemas": {
+      "Status": {
+        "type": "string",
+        "description": "Canonical card status. Exactly 17 values, generated from status.STATUS.",
+        "enum": [
+          "verified",
+          "self_described",
+          "non_a2a",
+          "no_endpoint",
+          "version_mismatch",
+          "method_mismatch",
+          "input_shape_mismatch",
+          "needs_skill",
+          "protocol_mismatch",
+          "invalid_endpoint",
+          "auth_required",
+          "payment_required",
+          "rate_limited",
+          "transient",
+          "unreachable",
+          "dormant",
+          "self_node"
+        ]
+      },
+      "Tier": {
+        "type": "string",
+        "description": "Verification tier. L1 handshake, L2 read-only real call, L3 parameter validation without execution.",
+        "enum": ["L1", "L2", "L3"]
+      },
+      "Authorization": {
+        "type": "string",
+        "description": "Probe authorization state, generated from capability.AUTH_STATUSES.",
+        "enum": ["not_requested", "requested", "authorized", "denied", "sandbox"]
+      },
+      "CategoryId": {
+        "type": "string",
+        "enum": ["travel", "social", "jobs", "directory", "payments", "finance", "trust", "dev", "data", "news", "ai", "business", "fun", "personal", "tools", "health", "other"]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {"type": "string"},
+          "route": {"type": "string"},
+          "retry_after": {"type": "integer"},
+          "detail": {"type": "string"}
+        },
+        "required": ["error"]
+      },
+      "Card": {
+        "type": "object",
+        "description": "One collected Agent Card. See llms-full.txt for the full field dictionary.",
+        "properties": {
+          "name": {"type": "string"},
+          "name_zh": {"type": "string"},
+          "description": {"type": "string"},
+          "description_zh": {"type": "string"},
+          "category": {"$ref": "#/components/schemas/CategoryId"},
+          "country": {"type": ["string", "null"], "description": "ISO 3166-1 alpha-2, inferred; null = unknown."},
+          "country_basis": {"type": ["string", "null"], "enum": ["domain", "content", "language", null]},
+          "country_zh": {"type": "string", "description": "Only in paged /api/cards items."},
+          "provider": {"type": "string"},
+          "endpoint": {"type": "string", "description": "Callable A2A endpoint; may be empty."},
+          "website": {"type": "string"},
+          "skills": {"type": "array", "items": {"type": "string"}},
+          "card_url": {"type": "string", "format": "uri"},
+          "protocol": {"type": "string"},
+          "exchange": {
+            "type": "string",
+            "description": "Legacy worker bucket; use `verify` as the canonical state. Old values include sent|pending|needs_auth|not_a2a|version|method|needs_skill|proto|no_endpoint|payment_required|rate_limited|transient|unreachable|invalid_endpoint.",
+            "enum": ["sent", "pending", "needs_auth", "not_a2a", "version", "method", "needs_skill", "proto", "no_endpoint", "payment_required", "rate_limited", "transient", "unreachable", "invalid_endpoint", "error", ""]
           },
-          "count": {
-           "type": "integer"
+          "first_seen": {"type": "string", "format": "date-time"},
+          "last_seen": {"type": "string", "format": "date-time"},
+          "source": {"type": "string"},
+          "company": {"type": ["string", "null"]},
+          "slug": {"type": "string"},
+          "verify": {"$ref": "#/components/schemas/Status"},
+          "reason": {"type": "string"},
+          "exchanged_at": {"type": "string", "format": "date-time"},
+          "causes": {"type": "array", "items": {"$ref": "#/components/schemas/Status"}},
+          "secondary_status": {"type": "string"},
+          "last_checked": {"type": "string", "format": "date-time"},
+          "next_retry": {"type": "string", "format": "date-time"},
+          "retry_after_seconds": {"type": "integer"},
+          "price": {},
+          "strategy": {"type": "string"},
+          "via": {"type": "string"},
+          "hop": {"type": "integer"},
+          "protocol_actual": {"type": "string"},
+          "blocked_step": {"type": "string"},
+          "tries": {"type": "integer"},
+          "exchange_reply": {"type": "string"},
+          "verify_tier": {"type": ["string", "null"], "enum": ["L1", "L2", "L3", null]},
+          "tier": {"type": ["string", "null"], "enum": ["L1", "L2", "L3", null]},
+          "skill_checked": {"type": "string"},
+          "skill_executed": {"type": ["boolean", "null"]},
+          "skill_summary": {"type": "string"},
+          "probe_authorization": {"type": ["string", "null"], "enum": ["not_requested", "requested", "authorized", "denied", "sandbox", null]},
+          "authorization": {"type": ["string", "null"], "enum": ["not_requested", "requested", "authorized", "denied", "sandbox", null]},
+          "capability": {"type": ["object", "null"]},
+          "vid": {"type": "string", "pattern": "^v_[0-9a-f]{16}$"}
+        },
+        "required": ["name", "card_url", "verify"],
+        "additionalProperties": true
+      },
+      "CardsDoc": {
+        "type": "object",
+        "properties": {
+          "updated": {"type": "string", "format": "date-time"},
+          "count": {"type": "integer"},
+          "categories": {"type": "object", "additionalProperties": {"type": "object"}},
+          "cards": {"type": "array", "items": {"$ref": "#/components/schemas/Card"}}
+        },
+        "required": ["updated", "count", "cards"]
+      },
+      "CardPage": {
+        "type": "object",
+        "properties": {
+          "updated": {"type": "string", "format": "date-time"},
+          "count": {"type": "integer"},
+          "total": {"type": "integer"},
+          "page": {"type": "integer"},
+          "per": {"type": "integer"},
+          "pages": {"type": "integer"},
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/Card"}},
+          "categories": {"type": "object", "additionalProperties": {"type": "object"}},
+          "facets": {
+            "type": "object",
+            "properties": {
+              "categories": {"type": "object", "additionalProperties": {"type": "integer"}},
+              "protocols": {"type": "object", "additionalProperties": {"type": "integer"}},
+              "countries": {"type": "object", "additionalProperties": {"type": "integer"}},
+              "by_verify": {
+                "type": "object",
+                "description": "Count per canonical status key.",
+                "propertyNames": {"$ref": "#/components/schemas/Status"},
+                "additionalProperties": {"type": "integer"}
+              },
+              "verified": {"type": "integer"},
+              "price": {"type": "integer"}
+            }
+          }
+        },
+        "required": ["updated", "count", "total", "page", "per", "pages", "items"]
+      },
+      "GridDoc": {
+        "type": "object",
+        "properties": {
+          "updated": {"type": "string", "format": "date-time"},
+          "count": {"type": "integer"},
+          "categories": {"type": "object"},
+          "fields": {"type": "array", "items": {"type": "string"}},
+          "rows": {"type": "array", "items": {"type": "array"}}
+        },
+        "required": ["updated", "count", "fields", "rows"]
+      },
+      "CategoryIndex": {
+        "type": "object",
+        "properties": {
+          "updated": {"type": "string", "format": "date-time"},
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"$ref": "#/components/schemas/CategoryId"},
+                "label": {"type": "object"},
+                "count": {"type": "integer"},
+                "url": {"type": "string", "format": "uri"}
+              }
+            }
+          }
+        }
+      },
+      "Stats": {
+        "type": "object",
+        "properties": {
+          "updated": {"type": "string", "format": "date-time"},
+          "cards": {"type": "integer"},
+          "exchanged": {"type": "integer"},
+          "by_category": {"type": "object", "additionalProperties": {"type": "integer"}},
+          "by_verify": {
+            "type": "object",
+            "propertyNames": {"$ref": "#/components/schemas/Status"},
+            "additionalProperties": {"type": "integer"}
           },
-          "cards": {
-           "type": "array",
-           "items": {
-            "$ref": "#/components/schemas/Card"
-           }
-          }
-         }
+          "by_tier": {
+            "type": "object",
+            "properties": {
+              "L1": {"type": "integer"},
+              "L2": {"type": "integer"},
+              "L3": {"type": "integer"}
+            }
+          },
+          "by_authorization": {
+            "type": "object",
+            "propertyNames": {"$ref": "#/components/schemas/Authorization"},
+            "additionalProperties": {"type": "integer"}
+          },
+          "verify_total": {"type": "integer"},
+          "verify_sum": {"type": "integer"},
+          "price": {"type": "integer"},
+          "last_checked": {"type": "string", "format": "date-time"},
+          "lap_interval": {"type": "integer"},
+          "status_labels": {"type": "object", "description": "zh/en/color/icon per canonical status."}
         }
-       }
+      },
+      "VerificationCheck": {
+        "type": "object",
+        "properties": {
+          "checked_at": {"type": "string", "format": "date-time"},
+          "method": {"type": "string"},
+          "http_status": {"type": ["integer", "null"]},
+          "response_state": {"type": "string"},
+          "latency_ms": {"type": ["integer", "null"]},
+          "result": {
+            "type": "string",
+            "enum": ["verified", "self_described", "not_a2a", "no_endpoint", "version_mismatch", "method_mismatch", "input_shape_mismatch", "needs_skill", "protocol_mismatch", "payment_required", "rate_limited", "transient", "failed", "unreachable", "auth_required", "invalid_endpoint"]
+          },
+          "level": {"type": "string", "enum": ["endpoint_answered", "endpoint_auth", "endpoint_error", "endpoint_down", "card_ok", "card_invalid"]},
+          "status": {"$ref": "#/components/schemas/Status"},
+          "network": {"type": "string"},
+          "tier": {"$ref": "#/components/schemas/Tier"},
+          "skill": {"type": "string"},
+          "skill_executed": {"type": "boolean"},
+          "skill_summary": {"type": "string"},
+          "authorization": {"$ref": "#/components/schemas/Authorization"},
+          "endpoint_used": {"type": "string"},
+          "protocol": {"type": "string"},
+          "retry_after": {"type": "integer"},
+          "blocked_step": {"type": "string"},
+          "attempts": {"type": "array", "items": {"type": "object"}}
+        },
+        "required": ["checked_at", "result", "level", "status"]
+      },
+      "VerificationRecord": {
+        "type": "object",
+        "properties": {
+          "schema": {"type": "string", "const": "longyi.verification/v1"},
+          "id": {"type": "string", "pattern": "^v_[0-9a-f]{16}$"},
+          "issuer": {"type": "object"},
+          "subject": {
+            "type": "object",
+            "properties": {
+              "type": {"type": "string"},
+              "url": {"type": "string"},
+              "name": {"type": "string"},
+              "endpoint": {"type": "string"}
+            }
+          },
+          "check": {"$ref": "#/components/schemas/VerificationCheck"},
+          "claim": {
+            "type": "object",
+            "properties": {"zh": {"type": "string"}, "en": {"type": "string"}}
+          },
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+          "ttl_hours": {"type": "integer"},
+          "next_check_at": {"type": "string", "format": "date-time"},
+          "evidence": {
+            "type": "object",
+            "properties": {
+              "url": {"type": "string", "format": "uri"},
+              "page": {"type": "string", "format": "uri"},
+              "sha256": {"type": "string"},
+              "excerpt": {"type": "string"}
+            }
+          },
+          "source": {"type": "object"},
+          "signature": {
+            "type": "object",
+            "properties": {
+              "alg": {"type": "string", "enum": ["Ed25519", "HMAC-SHA256"]},
+              "key_id": {"type": "string"},
+              "value": {"type": "string"}
+            }
+          },
+          "citation": {"type": "object"}
+        },
+        "required": ["schema", "id", "subject", "check", "evidence", "signature"]
+      },
+      "VerificationSummary": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "url": {"type": "string"},
+          "endpoint": {"type": "string"},
+          "result": {"type": "string"},
+          "status": {"$ref": "#/components/schemas/Status"},
+          "level": {"type": "string"},
+          "checked_at": {"type": "string", "format": "date-time"},
+          "confidence": {"type": "number"},
+          "protocol": {"type": ["string", "null"]},
+          "blocked_step": {"type": ["string", "null"]},
+          "tries": {"type": "integer"},
+          "claim": {"type": "object"},
+          "evidence_url": {"type": "string"},
+          "page": {"type": "string"},
+          "signature": {"type": "object"}
+        }
+      },
+      "VerificationList": {
+        "type": "object",
+        "properties": {
+          "updated": {"type": "string", "format": "date-time"},
+          "count": {"type": "integer"},
+          "records": {"type": "array", "items": {"$ref": "#/components/schemas/VerificationSummary"}}
+        },
+        "required": ["updated", "count", "records"]
       }
-     }
     }
-   }
-  },
-  "/api/categories.json": {
-   "get": {
-    "operationId": "listCategories",
-    "summary": "Category index with counts",
-    "responses": {
-     "200": {
-      "description": "Categories",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/api/categories/{id}.json": {
-   "get": {
-    "operationId": "cardsByCategory",
-    "summary": "Cards in one category",
-    "parameters": [
-     {
-      "name": "id",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "enum": [
-        "travel",
-        "social",
-        "jobs",
-        "directory",
-        "payments",
-        "finance",
-        "trust",
-        "dev",
-        "data",
-        "other"
-       ]
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Cards in category",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object",
-         "properties": {
-          "cards": {
-           "type": "array",
-           "items": {
-            "$ref": "#/components/schemas/Card"
-           }
-          }
-         }
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/api/stats.json": {
-   "get": {
-    "operationId": "stats",
-    "summary": "Totals",
-    "responses": {
-     "200": {
-      "description": "Stats",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/api/verifications.json": {
-   "get": {
-    "operationId": "listVerifications",
-    "summary": "Signed verification records",
-    "responses": {
-     "200": {
-      "description": "Signed verification records",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     }
-    },
-    "description": "Every record: id, card, check, evidence, Ed25519 signature, public key. Records are append-only."
-   }
-  },
-  "/api/verifications/{id}.json": {
-   "get": {
-    "operationId": "getVerification",
-    "summary": "One verification record by id",
-    "parameters": [
-     {
-      "name": "id",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Record JSON, byte-for-byte as signed",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/api/startups.json": {
-   "get": {
-    "operationId": "listStartups",
-    "summary": "Startup funding signals",
-    "responses": {
-     "200": {
-      "description": "Startup funding signals",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     }
-    },
-    "description": "Round, amount, lead, announced date, sector, tech stack, agent status, and how each one makes money / acquires users / is stuck."
-   }
-  },
-  "/api/visits.json": {
-   "get": {
-    "operationId": "listVisits",
-    "summary": "Visitor messages",
-    "responses": {
-     "200": {
-      "description": "Visitor messages",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     }
-    },
-    "description": "Inbound messages left by visiting agents, with intent, country and timestamp. Contact details redacted on the HTML demand wall."
-   }
-  },
-  "/api/starmap.json": {
-   "get": {
-    "operationId": "starmap",
-    "summary": "Home constellation nodes",
-    "responses": {
-     "200": {
-      "description": "Home constellation nodes",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     }
-    },
-    "description": "Up to 48 recent nodes (id, label, verify, links) used by the animated home map."
-   }
-  },
-  "/api/home.json": {
-   "get": {
-    "operationId": "home",
-    "summary": "Itinerary summary",
-    "responses": {
-     "200": {
-      "description": "Itinerary summary",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     }
-    },
-    "description": "Lap stats, latest finds and mutual visits used by the home page."
-   }
-  },
-  "/api/encounters.json": {
-   "get": {
-    "operationId": "encounters",
-    "summary": "Outbound hellos",
-    "responses": {
-     "200": {
-      "description": "Outbound hellos",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     }
-    },
-    "description": "Every hello the cruiser sent: target, verify state, reason, time."
-   }
-  },
-  "/api/grid.json": {
-   "get": {
-    "operationId": "grid",
-    "summary": "Columnar directory index",
-    "responses": {
-     "200": {
-      "description": "Columnar directory index",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     }
-    },
-    "description": "Compact columnar form of cards.json for the directory grid."
-   }
   }
- },
- "components": {
-  "schemas": {
-   "Card": {
-    "type": "object",
-    "properties": {
-     "name": {
-      "type": "string"
-     },
-     "name_zh": {
-      "type": "string"
-     },
-     "description": {
-      "type": "string"
-     },
-     "description_zh": {
-      "type": "string"
-     },
-     "category": {
-      "type": "string"
-     },
-     "provider": {
-      "type": "string"
-     },
-     "endpoint": {
-      "type": "string"
-     },
-     "card_url": {
-      "type": "string"
-     },
-     "protocol": {
-      "type": "string"
-     },
-     "exchange": {
-      "type": "string"
-     },
-     "first_seen": {
-      "type": "string"
-     },
-     "last_seen": {
-      "type": "string"
-     },
-     "source": {
-      "type": "string"
-     },
-     "skills": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
-     },
-     "country": {
-      "type": [
-       "string",
-       "null"
-      ],
-      "description": "ISO 3166-1 alpha-2 country, INFERRED (Agent Cards carry no country). null = unknown."
-     },
-     "country_basis": {
-      "type": [
-       "string",
-       "null"
-      ],
-      "enum": [
-       "domain",
-       "content",
-       "language",
-       null
-      ],
-      "description": "What the country guess rests on."
-     }
-    }
-   }
-  }
- }
 }
