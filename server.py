@@ -737,7 +737,8 @@ class Handler(BaseHTTPRequestHandler):
             q = urllib.parse.parse_qs(parsed.query)
             me = (q.get("me") or [""])[0]
             token = config.OWN_TOKEN
-            ok = bool(me) and ((token and me == token) or (not token and me == "1"))
+            ok = (bool(me) and ((token and me == token) or (not token and me == "1"))) or \
+                 bool(token) and self.headers.get("X-Own-Token") == token
             if ok:
                 self._own = True
             return self._json(200 if ok else 403, {"own": ok}, {"Cache-Control": "no-store"}, head)

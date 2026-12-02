@@ -140,6 +140,35 @@ async function visit(browserWs, name, url) {
     let shape = {};
     try { shape = JSON.parse(probe.result.value); } catch (_) {}
     if (!shape.text) errors.push("blank page (innerText empty)");
+    if (name === "stats") {
+      const ev = async (expr) => {
+        const r = await page.send("Runtime.evaluate", { expression: expr, returnByValue: true });
+        return r.result && r.result.value;
+      };
+      const num = async (limit) => {
+        const t0 = Date.now(); let v = "";
+        while (Date.now() - t0 < limit) {
+          v = await ev('document.getElementById("t1").textContent');
+          if (/\d/.test(v || "")) return v;
+          await new Promise((r) => setTimeout(r, 500));
+        }
+        return v;
+      };
+      const before = await num(20000);
+      shape.ownToggle = [before];
+      if (!/\d/.test(before || "")) {
+        errors.push("stats unique count never loaded");
+      } else {
+        await ev('document.getElementById("incself").click()');
+        const t0 = Date.now(); let after = before;
+        while (Date.now() - t0 < 20000 && after === before) {
+          await new Promise((r) => setTimeout(r, 500));
+          after = await ev('document.getElementById("t1").textContent');
+        }
+        shape.ownToggle.push(after);
+        if (after === before) errors.push(`include-own toggle did not change uniques (${before})`);
+      }
+    }
     if (name !== "atlas") {
       const expected = name.startsWith("en_") ? "en" : (/^zh\b/i.test(shape.nav || "") ? "zh" : "en");
       if (shape.lang !== expected) errors.push(`language ${shape.lang || "(unset)"} but browser wants ${expected}`);
