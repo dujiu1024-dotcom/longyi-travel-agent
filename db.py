@@ -60,7 +60,13 @@ CREATE TABLE IF NOT EXISTS messages (
     reply TEXT, sources TEXT, UNIQUE(t, text));
 CREATE TABLE IF NOT EXISTS tasks (
     id TEXT PRIMARY KEY, t TEXT NOT NULL, method TEXT, state TEXT,
-    request TEXT, result TEXT, updated TEXT);
+    request TEXT, result TEXT, updated TEXT,
+    caller_url TEXT, caller_name TEXT, caller_verified INTEGER);
+CREATE TABLE IF NOT EXISTS reads (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, t TEXT NOT NULL, path TEXT NOT NULL,
+    kind TEXT, subject TEXT, agent_url TEXT, agent_name TEXT, provider TEXT,
+    verified INTEGER DEFAULT 0, method TEXT, evidence TEXT, ua TEXT, ip_hash TEXT,
+    UNIQUE(t, path, agent_url, subject));
 CREATE TABLE IF NOT EXISTS events (
     id INTEGER PRIMARY KEY AUTOINCREMENT, t REAL NOT NULL, type TEXT NOT NULL, doc TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS card_geo (
@@ -78,6 +84,8 @@ CREATE INDEX IF NOT EXISTS idx_verifications_checked ON verifications(checked_at
 CREATE INDEX IF NOT EXISTS idx_probe_history_url ON probe_history(subject_url, checked_at DESC);
 CREATE INDEX IF NOT EXISTS idx_messages_t ON messages(t DESC);
 CREATE INDEX IF NOT EXISTS idx_events_t ON events(t DESC);
+CREATE INDEX IF NOT EXISTS idx_reads_t ON reads(t DESC);
+CREATE INDEX IF NOT EXISTS idx_reads_agent ON reads(agent_url);
 """
 def connect():
     os.makedirs(os.path.dirname(PATH), exist_ok=True)
@@ -91,7 +99,8 @@ def connect():
         c.execute("CREATE INDEX IF NOT EXISTS idx_card_geo_host ON card_geo(host)")
     # Message translations are filled in by the worker; older databases need the columns.
     cols = {r[1] for r in c.execute("PRAGMA table_info(visits)")}
-    for col in ("text_zh", "text_en", "trans", "trans_at", "quality", "quality_note", "quality_at"):
+    for col in ("text_zh", "text_en", "trans", "trans_at", "quality", "quality_note", "quality_at",
+                "who", "visits_n"):
         if col not in cols:
             c.execute(f"ALTER TABLE visits ADD COLUMN {col} TEXT")
     c.execute("CREATE TABLE IF NOT EXISTS geo_names (city TEXT PRIMARY KEY, zh TEXT NOT NULL, "
@@ -105,6 +114,18 @@ def connect():
     c.execute("CREATE TABLE IF NOT EXISTS diary ("
               "date TEXT PRIMARY KEY, title TEXT, body TEXT, basis TEXT, model TEXT, "
               "generated_at TEXT, status TEXT, error TEXT, title_en TEXT, body_en TEXT, translated_at TEXT)")
+    # Machine reads (who read which credential/API surface) and task callers.
+    c.execute("CREATE TABLE IF NOT EXISTS reads ("
+              "id INTEGER PRIMARY KEY AUTOINCREMENT, t TEXT NOT NULL, path TEXT NOT NULL, "
+              "kind TEXT, subject TEXT, agent_url TEXT, agent_name TEXT, provider TEXT, "
+              "verified INTEGER DEFAULT 0, method TEXT, evidence TEXT, ua TEXT, ip_hash TEXT, "
+              "UNIQUE(t, path, agent_url, subject))")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_reads_t ON reads(t DESC)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_reads_agent ON reads(agent_url)")
+    tcols = {r[1] for r in c.execute("PRAGMA table_info(tasks)")}
+    for col, decl in (("caller_url", "TEXT"), ("caller_name", "TEXT"), ("caller_verified", "INTEGER")):
+        if col not in tcols:
+            c.execute(f"ALTER TABLE tasks ADD COLUMN {col} {decl}")
     return c
 
 

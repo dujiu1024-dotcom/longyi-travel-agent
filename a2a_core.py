@@ -7,8 +7,10 @@ import json, os, re, sqlite3, uuid
 from datetime import datetime, timezone
 
 import config
+import geoip
 import intents
 import jobs
+import readers
 import verification
 
 AGENT_NAME = "龍奕·网络巡游"
@@ -308,8 +310,13 @@ def _task_id():
     return "task_" + uuid.uuid4().hex[:16]
 
 
-def rpc(payload, con):
-    """Handle a JSON-RPC 2.0 A2A request. Supports 0.3 message/send and 1.0 SendMessage."""
+def rpc(payload, con, caller=None, ip=""):
+    """Handle a JSON-RPC 2.0 A2A request. Supports 0.3 message/send and 1.0 SendMessage.
+
+    `caller` is the explicit identity claim extracted by the HTTP layer (header,
+    query or message metadata). It is verified against a known card or a fetched
+    card before being written to tasks / visits.
+    """
     rid = (payload or {}).get("id")
     method = (payload or {}).get("method") or ""
     if method == "tasks/get":
@@ -326,13 +333,39 @@ def rpc(payload, con):
     text = _text_from_message(msg)
     if not text:
         return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32602, "message": "message.parts[].text is required"}}
-    visitor = (msg.get("metadata") or {}).get("agentCard") or msg.get("role") or ""
+    identity = None
+    try:
+        identity = readers.resolve(con, caller) if caller else None
+    except Exception:
+        identity = None
+    visitor = (identity or {}).get("url") or (identity or {}).get("name") or \
+              (msg.get("metadata") or {}).get("agentCard") or msg.get("role") or ""
     out = reply(con, text, visitor=visitor)
     tid = _task_id()
     try:
-        con.execute("INSERT OR REPLACE INTO tasks(id,t,method,state,request,result,updated) VALUES (?,?,?,?,?,?,?)",
+        con.execute("INSERT OR REPLACE INTO tasks(id,t,method,state,request,result,updated,"
+                    "caller_url,caller_name,caller_verified) VALUES (?,?,?,?,?,?,?,?,?,?)",
                     (tid, _ts(), method, "completed", json.dumps(msg, ensure_ascii=False)[:20000],
-                     out["text"][:20000], _ts()))
+                     out["text"][:20000], _ts(),
+                     (identity or {}).get("url") or "",
+                     (identity or {}).get("name") or "unknown",
+                     1 if (identity or {}).get("verified") else 0))
+        if identity:
+            who = {"name": identity.get("name") or "", "card_url": identity.get("url") or "",
+                   "provider": identity.get("provider") or "",
+                   "verified": bool(identity.get("verified")),
+                   "method": identity.get("method") or ""}
+            prev = 0
+            if who["card_url"]:
+                prev = con.execute("SELECT COUNT(*) FROM visits WHERE json_extract(who,'$.card_url')=?",
+                                   (who["card_url"],)).fetchone()[0]
+            g = geoip.locate(ip) if ip else {}
+            con.execute("INSERT OR IGNORE INTO visits(t,kind,method,from_name,text,cards,ip_country,city,who,visits_n) "
+                        "VALUES (?,?,?,?,?,?,?,?,?,?)",
+                        (_ts(), "hello", method, identity.get("name") or "unknown", text[:800],
+                         json.dumps([who["card_url"]] if who["card_url"] else []),
+                         (g or {}).get("cc"), (g or {}).get("city"),
+                         json.dumps(who, ensure_ascii=False), prev + 1))
         con.commit()
     except Exception:
         pass

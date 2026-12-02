@@ -49,6 +49,7 @@
     <a href="visits.html"><b>05</b><span><span class="zh">相遇</span><span class="en">Encounters</span></span></a>
     <a href="api.html"><b>06</b><span><span class="zh">接口</span><span class="en">API</span></span></a>
     <a href="stats.html"><b>07</b><span><span class="zh">统计</span><span class="en">Traffic</span></span></a>
+    <a href="/diary"><b>08</b><span><span class="zh">街溜子日记</span><span class="en">Diary</span></span></a>
   </nav>
   <div class="foot"><span class="dot"></span><span><span class="zh">实时</span><span class="en">LIVE</span></span><br>A2A 0.3<br>v1.2.2</div>
 </aside>
@@ -61,7 +62,7 @@
   <button id="lang" class="lang">中 / EN</button>
 </header>
 <nav class="mnav" aria-label="移动导航">
-  <a href="./" aria-current="page"><span class="zh">01 巡游</span><span class="en">01 Journey</span></a><a href="verify.html"><span class="zh">02 验真</span><span class="en">02 Verification</span></a><a href="demand.html"><span class="zh">03 需求墙</span><span class="en">03 Demand wall</span></a><a href="cards.html"><span class="zh">04 名片夹</span><span class="en">04 Index</span></a><a href="visits.html"><span class="zh">05 相遇</span><span class="en">05 Encounters</span></a><a href="api.html"><span class="zh">06 接口</span><span class="en">06 API</span></a><a href="stats.html"><span class="zh">07 统计</span><span class="en">07 Traffic</span></a>
+  <a href="./" aria-current="page"><span class="zh">01 巡游</span><span class="en">01 Journey</span></a><a href="verify.html"><span class="zh">02 验真</span><span class="en">02 Verification</span></a><a href="demand.html"><span class="zh">03 需求墙</span><span class="en">03 Demand wall</span></a><a href="cards.html"><span class="zh">04 名片夹</span><span class="en">04 Index</span></a><a href="visits.html"><span class="zh">05 相遇</span><span class="en">05 Encounters</span></a><a href="api.html"><span class="zh">06 接口</span><span class="en">06 API</span></a><a href="stats.html"><span class="zh">07 统计</span><span class="en">07 Traffic</span></a><a href="/diary"><span class="zh">08 街溜子日记</span><span class="en">08 Diary</span></a>
 </nav>
 <main class="wrap">
 
@@ -179,9 +180,9 @@ function renderStatus(){const L=H&&H.laps||[];statusLine($("st"),H&&H.count,L.le
 function renderHome(){if(!H)return;const wk=H.week,lap=(H.laps||[])[(H.laps||[]).length-1]||{},dom=lap.unique??wk.domains,vt=Object.values(H.verify||{}).reduce((a,b)=>a+(+b||0),0);
  $("latest").innerHTML=H.latest.map(cardHtml).join("");
  countTo($("w0"),dom);countTo($("w1"),vt);
- $("w2").textContent=zh()?"暂未统计":"Not tracked";$("w3").textContent=fmtN(H.mutual_count||0);
- $("wsent").innerHTML=zh()?`这一轮走过 ${fmtN(dom)} 个域名，留下 ${fmtN(vt)} 条验真记录，互换成 ${fmtN(H.mutual_count||0)} 次；被引用次数暂未统计。`
-  :`This loop crossed ${fmtN(dom)} domains and left ${fmtN(vt)} verification records, with ${fmtN(H.mutual_count||0)} mutual exchanges; citation counts are not tracked yet.`;
+ $("w2").textContent=fmtN(H.citations||0);$("w2").classList.remove("pending");$("w3").textContent=fmtN(H.mutual_count||0);
+ $("wsent").innerHTML=zh()?`这一轮走过 ${fmtN(dom)} 个域名，留下 ${fmtN(vt)} 条验真记录，互换成 ${fmtN(H.mutual_count||0)} 次；被引用 ${fmtN(H.citations||0)} 次，其中可识别读取 ${fmtN(H.readers||0)} 个 agent。`
+  :`This loop crossed ${fmtN(dom)} domains and left ${fmtN(vt)} verification records, with ${fmtN(H.mutual_count||0)} mutual exchanges; cited or read by ${fmtN(H.citations||0)} identifiable agents (${fmtN(H.readers||0)} readers).`;
  $("eout").innerHTML=H.recent_hellos.slice(0,5).map(c=>`<li>${badge(c.verify)} <a href="a/${esc(c.slug)}.html">${esc(c.name)}</a></li>`).join("")||`<li class="mute">—</li>`;
  $("emut").innerHTML=(H.mutual||[]).slice(0,5).map(c=>`<li>⇄ <a href="a/${esc(c.slug)}.html">${esc(c.name)}</a></li>`).join("")||`<li class="mute">${zh()?"还没有互访的朋友":"No mutual visits yet"}</li>`;
  $("ctan").textContent=zh()?`${fmtN(H.count)} 张 Agent Card，其中 ${fmtN(H.verify.verified)} 张验真通过 · 按状态/价格/协议/国家索引`:`${fmtN(H.count)} Agent Cards, ${fmtN(H.verify.verified)} verified by handshake · index by status, price, protocol and country`;

@@ -94,8 +94,11 @@ def scan(con):
 # --- claims: a page asks to be counted, we check it -------------------------
 
 def _ensure(con):
-    con.execute("CREATE TABLE IF NOT EXISTS citation_claims("
-                "url TEXT PRIMARY KEY, claimed_at REAL, verified INTEGER, name TEXT, evidence TEXT)")
+    try:
+        con.execute("CREATE TABLE IF NOT EXISTS citation_claims("
+                    "url TEXT PRIMARY KEY, claimed_at REAL, verified INTEGER, name TEXT, evidence TEXT)")
+    except Exception:
+        pass  # read-only build connection; the table already exists in production
 
 
 class _Redirect(urllib.request.HTTPRedirectHandler):
@@ -156,8 +159,11 @@ def claim(con, url):
 
 def claims(con):
     _ensure(con)
-    rows = con.execute("SELECT url, claimed_at, verified, name, evidence FROM citation_claims "
-                       "ORDER BY claimed_at DESC").fetchall()
+    try:
+        rows = con.execute("SELECT url, claimed_at, verified, name, evidence FROM citation_claims "
+                           "ORDER BY claimed_at DESC").fetchall()
+    except Exception:
+        rows = []
     return [{"url": u, "claimed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
              "verified": bool(v), "name": n, "evidence": e} for u, t, v, n, e in rows]
 
@@ -173,7 +179,20 @@ def index(con):
     seen = {x["url"] for x in found}
     claims_rows = claims(con)
     extra = [c for c in claims_rows if c["verified"] and c["url"] not in seen and not is_self_url(c["url"])]
-    count = len(found) + len(extra)
+    known = set(seen)
+    for x in found + extra:
+        if x.get("url"):
+            known.add(x["url"])
+        if x.get("name"):
+            known.add("name:" + str(x["name"]).lower())
+    try:
+        import readers
+        rd = readers.doc(con, limit=50)
+        reader_keys = readers.identities(con)
+    except Exception:
+        rd, reader_keys = {"count": 0, "reads": 0, "by_kind": {}, "items": []}, []
+    reader_only = [k for k in reader_keys if k not in known]
+    count = len(found) + len(extra) + len(reader_only)
     week_ago = time.time() - 7 * 86400
     new_7d = sum(1 for x in found if _ts(x.get("first_seen")) >= week_ago)
     by_host = {}
@@ -187,6 +206,9 @@ def index(con):
         "count": count,
         "detected": len(found),
         "claimed": len(extra),
+        "readers": {"count": rd.get("count", 0), "new_count": len(reader_only),
+                    "reads": rd.get("reads", 0), "by_kind": rd.get("by_kind", {}),
+                    "items": rd.get("items", [])},
         "new_7d": new_7d,
         "by_host": dict(sorted(by_host.items(), key=lambda kv: -kv[1])[:50]),
         "citations": (found + [dict(c, method="claim", exchange=None) for c in extra])[:500],

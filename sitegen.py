@@ -148,6 +148,7 @@ def enrich_slim(cards, slim):
                   "price": price(c), "strategy": p.get("strategy"), "via": p.get("via"), "hop": p.get("hop"),
                   "protocol_actual": c.get("protocol_actual"), "blocked_step": c.get("blocked_step"),
                   "tries": (c.get("probe") or {}).get("tries"), "probe": c.get("probe"),
+                  "exchange_reply": c.get("exchange_reply"),
                   "vid": verification.record_id(c.get("card_url") or "")})
     return con
 
@@ -205,6 +206,27 @@ def probe_block(c):
         f'{f"<div class=tries>{rows}</div>" if rows else ""}</div>')
 
 
+def reply_block(c):
+    """What the other agent actually sent back, how many times, and the last receipt."""
+    r = c.get("exchange_reply") or {}
+    n = int(r.get("count") or 0)
+    if not n:
+        return ""
+    last = r.get("last") or {}
+    when = (last.get("t") or "")[:16].replace("T", " ")
+    meta = (f'{e(last.get("method") or "A2A")} → HTTP {e(str(last.get("http") or "—"))}'
+            f' · {e(last.get("state") or "")}' + (f' · {e(when)}' if when else ""))
+    text = str(last.get("text") or "")
+    return (
+        f'<h2>{L("对方回复","Their reply")}</h2>'
+        f'<div class="panel"><div class="ph"><span class="sq"></span>'
+        f'{L("回复次数","Replies")} {n} · {L("尝试","Attempts")} {int(r.get("attempts") or 0)}'
+        f'<span class="r">{e(last.get("state") or "")}</span></div>'
+        f'<div class="crednote">{meta}</div>'
+        + (f'<pre>{e(text[:500])}</pre>' if text else "")
+        + '</div>')
+
+
 def site(c):
     """A human homepage only: no card JSON, A2A/MCP endpoint or our detail page."""
     u = str(c.get("website") or "").strip()
@@ -260,7 +282,7 @@ def detail_html(c, sim, base):
   <button class="lang" onclick="var l=document.documentElement.dataset.l==='zh'?'en':'zh';document.documentElement.dataset.l=l;document.documentElement.lang=l;localStorage.lang=l">中 / EN</button>
 </header>
 <nav class="mnav" aria-label="移动导航">
-  <a href="../">01 {L("巡游","Journey")}</a><a href="../verify.html">02 {L("验真","Verify")}</a><a href="../demand.html">03 {L("需求墙","Demand wall")}</a><a href="../cards.html">04 {L("名片夹","Index")}</a><a href="../visits.html">05 {L("相遇","Encounters")}</a><a href="../api.html">06 {L("接口","API")}</a>
+  <a href="../">01 {L("巡游","Journey")}</a><a href="../verify.html">02 {L("验真","Verify")}</a><a href="../demand.html">03 {L("需求墙","Demand wall")}</a><a href="../cards.html" aria-current="page">04 {L("名片夹","Index")}</a><a href="../visits.html">05 {L("相遇","Encounters")}</a><a href="../api.html">06 {L("接口","API")}</a><a href="../stats.html">07 {L("统计","Traffic")}</a><a href="/diary">08 {L("街溜子日记","Diary")}</a>
 </nav>
 <main class="wrap detail">
 <div class="crumb"><b>LONGYI /</b><i>/</i>CREDENTIAL<i>/</i>{e(c['slug'])}</div>
@@ -295,6 +317,7 @@ def detail_html(c, sim, base):
 <div class="crednote">{L("验签：取记录 JSON，移除 signature 字段后按规范化 JSON 计算 SHA-256，与 evidence.sha256 比对，再用公钥验证 signature.value。记录只读，不构成交易承诺。","Verify: take the record JSON, remove signature, canonicalise and SHA-256 it, compare with evidence.sha256, then verify signature.value with the public key. Records are read-only.")}</div></div>
 
 {probe_block(c)}
+{reply_block(c)}
 <h2>{L("调用示例","Call example")}</h2>
 {f'<pre>{e(curl)}</pre>' if curl else f'<div class="empty"><span>{L("这张名片没有可调用的 A2A 端点。","This card has no callable A2A endpoint.")}</span></div>'}
 {f'<h2>{L("相似 agent","Similar agents")}</h2><ul class="sim">{sims}</ul>' if sims else ''}
@@ -412,6 +435,12 @@ def home_and_encounters(slim, updated, con, w):
     back = {u for u in back if not re.search(r"dujiu1024-dotcom\.github\.io|longyi-travel-agent", u)}  # not myself
     mutual = [s for s in slim if s["card_url"] in back and s.get("exchanged_at")]
     home["mutual"] = [{k: s.get(k) for k in ("name", "slug", "card_url", "verify")} for s in mutual[:12]]; home["mutual_count"] = len(mutual)
+    try:
+        import citations, readers
+        home["citations"] = citations.count(con) if con else 0
+        home["readers"] = readers.doc(con, 0)["count"] if con else 0
+    except Exception:
+        home["citations"], home["readers"] = 0, 0
     w("api/home.json", json.dumps(home, ensure_ascii=False, separators=(",", ":")))
     # api/starmap.json: compact feed for the home constellation (recent 48 nodes + mutual routes)
     sm = []
@@ -446,7 +475,7 @@ def build(cards, slim, updated, cat_labels, base, w):
         # The full attempt trail belongs on the detail page, not in the 2MB card export.
         for s in slim: s.pop("probe", None)
         # api/grid.json: what the directory grid needs, columnar (no repeated keys) with trimmed text, so first load is small
-        F = ["name", "name_zh", "category", "country", "provider", "endpoint", "card_url", "website", "protocol", "exchange", "first_seen", "slug", "verify", "reason", "price", "strategy", "via", "hop", "exchanged_at", "last_checked", "next_retry", "description", "description_zh", "skills", "vid", "protocol_actual", "blocked_step", "tries"]
+        F = ["name", "name_zh", "category", "country", "provider", "endpoint", "card_url", "website", "protocol", "exchange", "first_seen", "slug", "verify", "reason", "price", "strategy", "via", "hop", "exchanged_at", "last_checked", "next_retry", "description", "description_zh", "skills", "vid", "protocol_actual", "blocked_step", "tries", "exchange_reply"]
         def cut(t, n): t = t or ""; return t if len(t) <= n else t[:n].rstrip() + "…"
         rows = [[(cut(x.get(k), 170) if k == "description" else cut(x.get(k), 80) if k == "description_zh" else cut(x.get(k), 90) if k == "reason"
                   else [cut(str(v), 32) for v in (x.get(k) or [])[:5]] if k == "skills" else (x.get(k) or "")[:10] if k == "first_seen" else x.get(k)) for k in F] for x in slim]

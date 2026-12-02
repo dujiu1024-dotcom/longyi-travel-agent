@@ -433,7 +433,7 @@ _NAV = [
     ("/visits.html", "05", "相遇", "Encounters", "visits"),
     ("/api.html", "06", "接口", "API", "api"),
     ("/stats.html", "07", "统计", "Traffic", "stats"),
-    ("/diary", "08", "日记", "Diary", "diary"),
+    ("/diary", "08", "街溜子日记", "Diary", "diary"),
 ]
 
 _DIARY_CSS = """

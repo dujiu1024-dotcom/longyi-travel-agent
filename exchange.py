@@ -167,7 +167,7 @@ def classify(st, body):
             "rate_limited": "rate_limited", "server_error": "transient",
             "unreachable": "unreachable", "error": "transient"}.get(c["state"], "transient")
 
-def hello(card, endpoint=None, card_url=None, revisit=False, total=None):
+def hello(card, endpoint=None, card_url=None, revisit=False, total=None, trace=None):
     """Say hello over every binding/version the card advertises; returns (state, note).
     Each agent gets its own copy of my card (/c/<tag>/...) whose endpoint is a personal return address,
     so when it calls back or reads my card we know exactly who it is.
@@ -233,6 +233,17 @@ def hello(card, endpoint=None, card_url=None, revisit=False, total=None):
             "rate_limited": 2, "not_a2a": 3, "method": 4, "version": 5,
             "needs_auth": 6, "needs_skill": 7}
     answered, net_fail, last_error = False, False, ""
+    replies = []
+
+    def _trace(state):
+        if trace is None:
+            return
+        last = replies[-1] if replies else None
+        trace.update({"count": len(replies), "attempts": len(attempts),
+                      "last_state": state,
+                      "last": last,
+                      "replies": replies[-1:]})
+
     for url, body, h in attempts:
         if time.time() - t0 > 45: break
         try:
@@ -248,7 +259,11 @@ def hello(card, endpoint=None, card_url=None, revisit=False, total=None):
             continue
         answered = True
         state = classify(st, resp)
+        replies.append({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                        "url": url, "method": body.get("method", "REST"),
+                        "http": st, "state": state, "text": (resp or "")[:500]})
         if state == "sent":
+            _trace("sent")
             return "sent", resp[:300]
         notes.append(f"{body.get('method', 'REST')} {st}: {resp[:120]}")
         score = rank.get(state, 1)
@@ -260,6 +275,7 @@ def hello(card, endpoint=None, card_url=None, revisit=False, total=None):
     note = " | ".join(notes)[:400] or "no reachable interface"
     if last_error:
         note += " | last_error_class=" + last_error
+    _trace(worst)
     return worst, note
 
 
@@ -922,7 +938,11 @@ def main():
         except Exception: card = None
         if revisit and not card: continue  # don't re-knock an old contact with a stale card
         if not card and not str(ep or "").startswith("https"): continue
-        c["exchange"], c["exchange_note"] = hello(card, ep, c["card_url"], revisit=revisit, total=len(have))
+        trace = {}
+        c["exchange"], c["exchange_note"] = hello(card, ep, c["card_url"], revisit=revisit,
+                                                   total=len(have), trace=trace)
+        if trace.get("count"):
+            c["exchange_reply"] = trace
         c["exchanged_at"] = now; hellos += 1
         try:
             hist = agentdb.probe_history(con, c.get("card_url") or "")

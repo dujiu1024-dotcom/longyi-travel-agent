@@ -41,7 +41,8 @@ SELF_IPS = {x.strip() for x in (os.environ.get("TRAFFIC_SELF_IPS") or "").split(
 SELF_FPS = {x.strip() for x in (os.environ.get("TRAFFIC_SELF_FPS") or "").split(",") if x.strip()}
 # When set, ?me=<token> (or X-Own-Token) is the only way to mint the marker.
 OWN_TOKEN = _env("TRAFFIC_OWN_TOKEN")
-SELF_UA_NEEDLES = ("headlesschrome", "playwright", "longyi-smoke", "longyi-verify")
+SELF_UA_NEEDLES = ("headlesschrome", "playwright", "longyi-smoke", "longyi-verify",
+                   "longyinetworkcruiser")
 
 
 def public_base() -> str:

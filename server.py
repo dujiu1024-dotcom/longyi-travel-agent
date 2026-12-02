@@ -8,7 +8,7 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import datetime, hashlib, ipaddress, json, mimetypes, os, posixpath, re, socket, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, actions, atlas, citations, config, db, diary, geoip, geoname, intel, intents, monitor, netguard, ratelimit, status, trust, verification
+import a2a_core, actions, atlas, citations, config, db, diary, geoip, geoname, intel, intents, monitor, netguard, ratelimit, readers, status, trust, verification
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -733,6 +733,7 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         self._hit(path)
+        self._observe_read(path, parsed.query, head)
         if path == "/api/own":
             q = urllib.parse.parse_qs(parsed.query)
             me = (q.get("me") or [""])[0]
@@ -767,6 +768,13 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/encounters":
             return self._json(200, _ttl(("encounters", parsed.query), 30, lambda: _encounters_doc(parsed.query)),
                               {"Cache-Control": "no-store"}, head)
+        if path == "/api/reads.json":
+            con = db.connect()
+            try:
+                doc = readers.doc(con)
+            finally:
+                con.close()
+            return self._json(200, doc, {"Cache-Control": "no-store"}, head)
         if path == "/api/traffic":
             inc = (urllib.parse.parse_qs(parsed.query).get("self") or [""])[0].lower() in ("1", "true", "yes")
             return self._json(200, _ttl(("traffic", inc), 15, lambda: _traffic_doc(inc)),
@@ -810,6 +818,35 @@ class Handler(BaseHTTPRequestHandler):
         cache = "no-cache" if full.endswith((".html", ".json")) else "public, max-age=300"
         self._send(200, body, ctype, {"Cache-Control": cache}, head)
 
+    def _observe_read(self, path, query, head):
+        """Record an identifiable machine read of a citable surface."""
+        if self.command not in ("GET", "HEAD"):
+            return
+        kind = subject = ""
+        if path.startswith("/v/"):
+            kind, subject = "credential", path[len("/v/"):]
+        elif path == "/api/verify":
+            kind = "verify"
+            subject = (urllib.parse.parse_qs(query).get("url") or [""])[0]
+        elif path.startswith("/api/verifications/"):
+            kind, subject = "credential", path[len("/api/verifications/"):-5]
+        elif path == "/api/verifications":
+            kind = "verify"
+        elif path in ("/api/cards.json", "/api/cards.ndjson", "/api/cards", "/api/grid.json",
+                      "/api/home.json", "/api/encounters") or path.startswith("/api/categories"):
+            kind = "cards"
+        elif path in ("/api/citations.json", "/api/trust.json", "/api/intel.json"):
+            kind = "api"
+        elif path in ("/agent-card.json", "/.well-known/agent-card.json"):
+            kind = "card"
+        else:
+            return
+        ua = self.headers.get("User-Agent") or ""
+        ip = client_ip(self.headers, self.client_address[0])
+        if _is_self(ua, ip, self.headers.get("Cookie") or ""):
+            return
+        readers.observe(path, kind, subject, self.headers, query, ua, ip)
+
     def _a2a(self):
         try:
             length = int(self.headers.get("Content-Length") or 0)
@@ -819,9 +856,12 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:
             return self._json(400, {"jsonrpc": "2.0", "id": None,
                                     "error": {"code": -32700, "message": f"parse error: {e}"}}, self._cors())
+        parsed = urllib.parse.urlparse(self.path)
+        ip = client_ip(self.headers, self.client_address[0])
+        caller = readers.claimed(self.headers, parsed.query, payload)
         con = db.connect()
         try:
-            out = a2a_core.rpc(payload, con)
+            out = a2a_core.rpc(payload, con, caller=caller, ip=ip)
         finally:
             con.close()
         self._json(200, out, self._cors())

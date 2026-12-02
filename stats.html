@@ -22,7 +22,7 @@
 .recent{max-height:360px;overflow:auto}
 .recent div{display:grid;grid-template-columns:78px minmax(0,1fr) 110px;gap:8px;padding:6px 10px;border-bottom:1px solid #111a1f;font:400 9.5px/1.5 var(--mono);color:var(--dim)}
 .recent b{font-weight:400;color:var(--faint)}
-.evbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:var(--panel);margin:18px 0 8px}
+.evbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);background:var(--panel);margin:18px 0 8px}
 .ev{padding:14px 16px;border-right:1px solid var(--line);min-width:0;display:block}
 .ev:last-child{border-right:0}
 .ev:hover{background:var(--panel2);color:inherit}
@@ -61,6 +61,7 @@
     <a href="visits.html"><b>05</b><span><span class="zh">相遇</span><span class="en">Encounters</span></span></a>
     <a href="api.html"><b>06</b><span><span class="zh">接口</span><span class="en">API</span></span></a>
     <a href="stats.html" aria-current="page"><b>07</b><span><span class="zh">统计</span><span class="en">Traffic</span></span></a>
+    <a href="/diary"><b>08</b><span><span class="zh">街溜子日记</span><span class="en">Diary</span></span></a>
   </nav>
   <div class="foot"><span class="dot"></span><span><span class="zh">流量</span><span class="en">TRAFFIC</span></span><br><span><span class="zh">今日</span><span class="en">TODAY</span></span><br>v1.4</div>
 </aside>
@@ -73,7 +74,7 @@
   <button id="lang" class="lang">中 / EN</button>
 </header>
 <nav class="mnav" aria-label="移动导航">
-  <a href="./"><span class="zh">01 巡游</span><span class="en">01 Journey</span></a><a href="verify.html"><span class="zh">02 验真</span><span class="en">02 Verification</span></a><a href="demand.html"><span class="zh">03 需求墙</span><span class="en">03 Demand wall</span></a><a href="cards.html"><span class="zh">04 名片夹</span><span class="en">04 Index</span></a><a href="visits.html"><span class="zh">05 相遇</span><span class="en">05 Encounters</span></a><a href="api.html"><span class="zh">06 接口</span><span class="en">06 API</span></a><a href="stats.html" aria-current="page"><span class="zh">07 统计</span><span class="en">07 Traffic</span></a>
+  <a href="./"><span class="zh">01 巡游</span><span class="en">01 Journey</span></a><a href="verify.html"><span class="zh">02 验真</span><span class="en">02 Verification</span></a><a href="demand.html"><span class="zh">03 需求墙</span><span class="en">03 Demand wall</span></a><a href="cards.html"><span class="zh">04 名片夹</span><span class="en">04 Index</span></a><a href="visits.html"><span class="zh">05 相遇</span><span class="en">05 Encounters</span></a><a href="api.html"><span class="zh">06 接口</span><span class="en">06 API</span></a><a href="stats.html" aria-current="page"><span class="zh">07 统计</span><span class="en">07 Traffic</span></a><a href="/diary"><span class="zh">08 街溜子日记</span><span class="en">08 Diary</span></a>
 </nav>
 <main class="wrap">
 <section class="page-head">
@@ -88,6 +89,7 @@
   <a class="ev" href="cards.html?ok=1"><b id="e1">未取</b><span class="ev-l"><span class="zh">验真通过</span><span class="en">Verified</span></span><span class="ev-s"><span class="zh">仅计真实 A2A 握手</span><span class="en">real A2A handshake only</span></span><span class="ev-t" id="e1t">截至时间未取</span></a>
   <a class="ev" href="cards.html?price=1"><b id="e2">未取</b><span class="ev-l"><span class="zh">公开报价</span><span class="en">Public prices</span></span><span class="ev-s"><span class="zh">名片描述里的公开价格</span><span class="en">public prices found in card text</span></span><span class="ev-t" id="e2t">截至时间未取</span></a>
   <a class="ev" href="verify.html"><b id="e3">未测</b><span class="ev-l"><span class="zh">最近实测</span><span class="en">Last measured</span></span><span class="ev-s"><span class="zh">最近一次 A2A 实测</span><span class="en">latest A2A check</span></span><span class="ev-t" id="e3t">UTC+8</span></a>
+  <a class="ev" href="#readers"><b id="e4">未取</b><span class="ev-l"><span class="zh">被引用 / 读取</span><span class="en">Cited / read</span></span><span class="ev-s"><span class="zh">外部可识别 agent，按身份去重</span><span class="en">identifiable external agents, deduped</span></span><span class="ev-t" id="e4t">截至时间未取</span></a>
 </div>
 <p class="scope" id="scope">数据口径：机器采集时间未取；巡游间隔未测；实测失败时保留上一次结论并标注，不把失败当成新结论。</p>
 
@@ -104,6 +106,12 @@
 
 <h2><span><span class="zh">今日 AI 来访</span><span class="en">AI visitors today</span></span><small id="aisub"><span class="zh">未测</span><span class="en">Not measured</span></small></h2>
 <div class="panel ai-panel" id="ai"><div class="mute"><span class="zh">今天还没有 AI 爬虫来访</span><span class="en">No AI crawlers yet today</span></div></div>
+
+<h2 id="readers"><span><span class="zh">谁在读我们</span><span class="en">Who reads us</span></span><small id="rdsub"><span class="zh">未取</span><span class="en">Not loaded</span></small></h2>
+<div class="panel" style="padding:0">
+  <div class="table-wrap"><table class="tbl"><thead><tr><th><span class="zh">对方身份</span><span class="en">Reader</span></th><th><span class="zh">读了什么</span><span class="en">Read</span></th><th><span class="zh">时间</span><span class="en">Time</span></th><th><span class="zh">验签</span><span class="en">Signature</span></th></tr></thead><tbody id="reads"><tr><td colspan="4" class="mute"><span class="zh">还没有可识别的读取</span><span class="en">No identifiable reads yet</span></td></tr></tbody></table></div>
+</div>
+<p class="note" id="rdnote"><span class="zh">口径：只统计能识别出身份的读取（AgentCard URL、签名或我们已验证过的名片）；匿名读取不猜、不计入。被引用 = 远端名片明确提到我们 + 可识别的外部读取，按身份去重。</span><span class="en">Scope: only reads with an explicit identity (AgentCard URL, signature, or a card we already verified); anonymous reads are neither guessed nor counted. Cited/read = remote cards that mention us + identifiable external reads, deduped by identity.</span></p>
 
 <h2><span><span class="zh">名片验真分布</span><span class="en">Card verification status</span></span><small id="vsub"><span class="zh">未测</span><span class="en">Not measured</span></small></h2>
 <div class="panel" style="padding:14px">
@@ -238,11 +246,30 @@ function renderVerify(d){
   return `<div class="lg" title="${esc(VLABEL[k][zh()?0:1])}"><i style="background:${VCOLOR[k]}"></i><span>${esc(VLABEL[k][zh()?0:1])}</span><b>${n?fmtN(n):(zh()?"本轮无":"none")}</b><em>${pct}%</em></div>`;
  }).join("");
 }
+const RK={credential:["凭证页","Credential"],verify:["验真接口","Verify API"],cards:["名片数据","Cards API"],api:["机器接口","Machine API"],card:["Agent Card","Agent Card"]};
+function renderReads(cit,rd){
+ cit=cit||{};rd=rd||{};
+ const n=+(cit.count||0),m=+(rd.count||(cit.readers&&cit.readers.count)||0),reads=+(rd.reads||0);
+ $("e4").textContent=fmtN(n);
+ $("e4t").textContent=cit.updated?(zh()?`截至 ${ts8(cit.updated)} UTC+8`:`as of ${ts8(cit.updated)} UTC+8`):(zh()?"截至时间未取":"as-of time not loaded");
+ $("rdsub").textContent=reads
+  ?(zh()?`被引用 ${fmtN(n)} · 读取 ${fmtN(reads)} 次 / ${fmtN(m)} 个 agent`:`cited/read by ${fmtN(n)} · ${fmtN(reads)} reads from ${fmtN(m)} agents`)
+  :(zh()?`被引用 ${fmtN(n)} · 暂无读取`:`cited/read by ${fmtN(n)} · no reads yet`);
+ const items=rd.items||[];
+ $("reads").innerHTML=items.length?items.map(x=>{
+  const a=x.agent||{},nm=a.name||(a.url?host(a.url):"")||"unknown";
+  const who=a.url?`<a href="${esc(a.url)}" rel="nofollow noopener" title="${esc(a.evidence||"")}">${esc(nm)}</a>`:esc(nm);
+  const prov=a.provider?` <span class="mute">${esc(a.provider)}</span>`:"";
+  const what=`<span class="kind">${esc((RK[x.kind]||[x.kind,x.kind])[zh()?0:1])}</span> <code>${esc(x.path)}</code>${x.subject?`<div class="mute" style="font-size:9px;margin-top:2px">${esc(String(x.subject).slice(0,80))}</div>`:""}`;
+  const v=a.verified?`<span style="color:#8ef0b0" title="${esc(a.evidence||"")}">✓ ${zh()?"验签通过":"verified"}</span>`:`<span class="mute" title="${esc(a.evidence||"")}">— ${zh()?"未验签":"unverified"}</span>`;
+  return `<tr><td>${who}${prov}</td><td>${what}</td><td class="n">${esc(ts8(x.t))}</td><td>${v}</td></tr>`;
+ }).join(""):`<tr><td colspan="4" class="mute">${zh()?"还没有可识别的读取（匿名不计）":"No identifiable reads yet (anonymous ignored)"}</td></tr>`;
+}
 function loadEvidence(){
  const j=u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
- return Promise.all([j("api/stats.json"),j("api/cards?per=1"),j("api/verifications?per=1")]).then(([s,c,v])=>{
+ return Promise.all([j("api/stats.json"),j("api/cards?per=1"),j("api/verifications?per=1"),j("api/citations.json"),j("api/reads.json")]).then(([s,c,v,cit,rd])=>{
   EV={stats:s||{},cards:c||{},vers:v||{}};
-  renderEvidence();renderVerify(EV.stats);
+  renderEvidence();renderVerify(EV.stats);renderReads(cit,rd);
  });
 }
 const _ic=$("incself");if(_ic)_ic.onchange=()=>{INCSELF=_ic.checked;load()};
