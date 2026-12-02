@@ -289,7 +289,7 @@ def _ts(s):
     try: return calendar.timegm(time.strptime(s, "%Y-%m-%dT%H:%M:%SZ"))
     except Exception: return 0
 
-def home_and_encounters(cards, slim, updated, con, w):
+def home_and_encounters(slim, updated, con, w):
     now = time.time(); wk = now - 7 * 86400
     hosts = set()
     if con:
@@ -348,11 +348,6 @@ def home_and_encounters(cards, slim, updated, con, w):
     sm = mut + [x for x in sm if not x["mutual"]][:max(0, 48 - len(mut))]
     sm.sort(key=lambda x: x["t"])
     w("api/starmap.json", json.dumps({"updated": updated, "total": len(slim), "nodes": sm}, ensure_ascii=False, separators=(",", ":")))
-    # api/worldmap.json: home atlas — cards clustered by persisted endpoint-IP city.
-    try:
-        w("api/worldmap.json", json.dumps(atlas.worldmap_doc(con, cards), ensure_ascii=False, separators=(",", ":")))
-    except Exception as ex:
-        print("worldmap failed:", ex)
     out = [{"name": s["name"], "name_zh": s.get("name_zh"), "slug": s["slug"], "card_url": s["card_url"], "host": _host(s.get("endpoint") or s["card_url"]),
             "exchange": s["exchange"], "verify": s["verify"], "reason": s.get("reason"), "t": s.get("exchanged_at"), **({"back": True} if s["card_url"] in back else {})}
            for s in sorted(slim, key=lambda s: s.get("exchanged_at") or "", reverse=True) if s.get("exchanged_at")]
@@ -364,6 +359,11 @@ def build(cards, slim, updated, cat_labels, base, w):
     con = enrich_slim(cards, slim)
     try:
         n = write_pages(slim, cat_labels, base)
+        # api/worldmap.json: home atlas — cards clustered by persisted endpoint-IP city.
+        try:
+            w("api/worldmap.json", json.dumps(atlas.worldmap_doc(con, cards), ensure_ascii=False, separators=(",", ":")))
+        except Exception as ex:
+            print("worldmap failed:", ex)
         # The full attempt trail belongs on the detail page, not in the 2MB card export.
         for s in slim: s.pop("probe", None)
         # api/grid.json: what the directory grid needs, columnar (no repeated keys) with trimmed text, so first load is small
@@ -372,7 +372,7 @@ def build(cards, slim, updated, cat_labels, base, w):
         rows = [[(cut(x.get(k), 170) if k == "description" else cut(x.get(k), 80) if k == "description_zh" else cut(x.get(k), 90) if k == "reason"
                   else [cut(str(v), 32) for v in (x.get(k) or [])[:5]] if k == "skills" else (x.get(k) or "")[:10] if k == "first_seen" else x.get(k)) for k in F] for x in slim]
         w("api/grid.json", json.dumps({"updated": updated, "count": len(rows), "categories": cat_labels, "fields": F, "rows": rows}, ensure_ascii=False, separators=(",", ":")))
-        home_and_encounters(cards, slim, updated, con, w)
+        home_and_encounters(slim, updated, con, w)
     finally:
         if con: con.close()
     print(f"sitegen: {len(slim)} cards, {n} detail pages rewritten in {time.time()-t0:.1f}s", flush=True)
