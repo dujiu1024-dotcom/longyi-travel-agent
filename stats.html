@@ -105,9 +105,9 @@ function render(d){
  const ps=d.places||[];
  if(window.renderWorldMap)renderWorldMap($("worldmap"),ps);
  $("placesub").textContent=ps.length?(zh()?`${ps.length} 个地区`:`${ps.length} places`):"";
- $("places").innerHTML=ps.length?ps.map(x=>`<tr><td class="n">${esc(x.city||x.cc||"?")} <span class="mute">${esc(x.cc)}</span></td><td class="mute">${esc((x.top||[]).map(idn).join(" · "))}</td><td class="n">${fmtN(x.hits)}</td><td class="n">${fmtN(x.uniques)}</td><td class="n">${esc(x.last||"—")}</td></tr>`).join(""):`<tr><td colspan="5" class="mute">${zh()?"今天还没有带定位的访客":"No geolocated visitors yet today"}</td></tr>`;
+ $("places").innerHTML=ps.length?ps.map(x=>{const c=zh()?(x.city_zh||x.city||x.cc||"?"):(x.city||x.cc||"?");const untr=zh()&&x.city&&!x.city_zh?' <span class="mute" title="'+(zh()?"暂无中文名":"no Chinese name")+'">*</span>':"";const cc=zh()&&x.cc_zh?x.cc_zh+" "+(x.cc||""):(x.cc||"");return `<tr><td class="n">${esc(c)}${untr} <span class="mute">${esc(cc)}</span></td><td class="mute">${esc((x.top||[]).map(idn).join(" · "))}</td><td class="n">${fmtN(x.hits)}</td><td class="n">${fmtN(x.uniques)}</td><td class="n">${esc(x.last||"—")}</td></tr>`}).join(""):`<tr><td colspan="5" class="mute">${zh()?"今天还没有带定位的访客":"No geolocated visitors yet today"}</td></tr>`;
  $("paths").innerHTML=(d.top_paths||[]).map(x=>`<tr><td class="n"><code>${esc(x.path)}</code></td><td class="n">${fmtN(x.hits)}</td></tr>`).join("")||`<tr><td colspan="2" class="mute">—</td></tr>`;
- $("recent").innerHTML=(d.recent||[]).map(x=>`<div><b>${esc(x.t||"")}</b><span>${esc(x.path)}</span><b>${esc([x.city,x.cc].filter(Boolean).join(" · ")||idn(x.id))}</b></div>`).join("")||`<div class="mute">—</div>`;
+ $("recent").innerHTML=(d.recent||[]).map(x=>{const loc=zh()?[x.city_zh||x.city,x.cc_zh?x.cc_zh+" "+(x.cc||""):x.cc]:[x.city,x.cc];const t=loc.filter(Boolean).join(" · ")||idn(x.id);return `<div><b>${esc(x.t||"")}</b><span>${esc(x.path)}</span><b>${esc(t)}</b></div>`}).join("")||`<div class="mute">—</div>`;
 }
 function load(){fetch("api/traffic",{cache:"no-store"}).then(r=>r.json()).then(render).catch(()=>{$("ids").innerHTML=`<tr><td colspan="5" class="mute">${zh()?"统计加载失败":"Traffic unavailable"}</td></tr>`})}
 initLang(()=>load());load();setInterval(load,30000);

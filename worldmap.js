@@ -154,7 +154,10 @@
     var dots = places.map(function (p) {
       var r = 1.1 + 2.4 * Math.sqrt((p.hits || 0) / max);
       var zhMode = typeof zh === "function" && zh();
-      var tip = [p.city || p.cc || "?", p.cc,
+      var cityName = zhMode && p.city_zh ? p.city_zh : (p.city || p.cc || "?");
+      var cityNote = zhMode && p.city && !p.city_zh ? "（未译）" : "";
+      var ccName = zhMode && p.cc_zh ? (p.cc_zh + (p.cc ? " " + p.cc : "")) : p.cc;
+      var tip = [cityName + cityNote, ccName,
                  (p.top || []).map(function (n) { return zhMode && IDZH[n] ? IDZH[n] : n; }).join(" · "),
                  (p.hits || 0) + (zhMode ? " 次请求" : " hits"),
                  (p.uniques || 0) + (zhMode ? " 个独立来源" : " uniques")].filter(Boolean).join(" — ");
@@ -181,7 +184,9 @@
     });
     svg.push('</g><g class="wm-labels">');
     labels.forEach(function (d) {
-      var name = d.p.city || d.p.cc || "?";
+      var zhMode = typeof zh === "function" && zh();
+      var name = zhMode && d.p.city_zh ? d.p.city_zh : (d.p.city || d.p.cc || "?");
+      if (zhMode && d.p.city && !d.p.city_zh) name += "*";
       var anchor = d.x > 300 ? "end" : (d.x < 60 ? "start" : "middle");
       svg.push('<text x="' + d.x.toFixed(1) + '" y="' + (d.y - d.r - 1.6).toFixed(1) + '" text-anchor="' + anchor + '">' +
                esc(name) + '</text>');
@@ -208,7 +213,10 @@
         return ((VNAME[k] || [k, k])[zh ? 0 : 1]) + " " + p.mix[k];
       }).join(" · ");
     }
-    return "<b>" + (p.city ? esc(p.city) + ", " : "") + esc(p.cc || "?") + "</b>" +
+    var cityName = zh ? (p.city_zh || p.city || "") : (p.city || "");
+    var cityNote = zh && p.city && !p.city_zh ? "（未译）" : "";
+    var ccName = zh && p.cc_zh ? (p.cc_zh + (p.cc ? " " + p.cc : "")) : (p.cc || "?");
+    return "<b>" + (cityName ? esc(cityName) + cityNote + ", " : "") + esc(ccName) + "</b>" +
       "<span>" + (p.n || 1) + (zh ? " 张名片" : " cards") + " · " + vn +
       (p.hello ? " · hello " + fmtN(p.hello) : "") + "</span>" +
       (names ? "<i>" + names + "</i>" : "") +
@@ -355,7 +363,9 @@
         t.setAttribute("text-anchor", anchor);
         t.style.font = (3.4 / k).toFixed(3) + "px var(--mono)";
         t.style.strokeWidth = (1.35 / k).toFixed(3) + "px";
-        t.textContent = (p.city || p.cc || "?") + " " + fmtN(p.n || 1);
+        var lname = zh ? (p.city_zh || p.city || p.cc || "?") : (p.city || p.cc || "?");
+        if (zh && p.city && !p.city_zh) lname += "*";
+        t.textContent = lname + " " + fmtN(p.n || 1);
         labelG.appendChild(t);
       });
     }

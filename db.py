@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS events (
 CREATE TABLE IF NOT EXISTS card_geo (
     card_url TEXT PRIMARY KEY, host TEXT, ip TEXT, cc TEXT, city TEXT,
     lat REAL, lon REAL, source TEXT, resolved_at TEXT);
+CREATE TABLE IF NOT EXISTS geo_names (city TEXT PRIMARY KEY, zh TEXT NOT NULL, cc TEXT, updated TEXT);
 CREATE INDEX IF NOT EXISTS idx_card_geo_host ON card_geo(host);
 CREATE INDEX IF NOT EXISTS idx_verifications_checked ON verifications(checked_at DESC);
 CREATE INDEX IF NOT EXISTS idx_messages_t ON messages(t DESC);
@@ -85,6 +86,8 @@ def connect():
     for col in ("text_zh", "text_en", "trans", "trans_at"):
         if col not in cols:
             c.execute(f"ALTER TABLE visits ADD COLUMN {col} TEXT")
+    c.execute("CREATE TABLE IF NOT EXISTS geo_names (city TEXT PRIMARY KEY, zh TEXT NOT NULL, "
+              "cc TEXT, updated TEXT)")
     return c
 
 def save_cards(con, have, identity):

@@ -310,5 +310,36 @@ class VisitTranslationTests(unittest.TestCase):
                     os.environ[k] = v
 
 
+class GeoNameTests(unittest.TestCase):
+    def test_known_city_and_country_names(self):
+        import geoname
+        cases = {"Jinan": "济南", "Jinrongjie": "金融街", "Tai Wai": "大围", "Kwai Chung": "葵涌",
+                 "Santa Clara": "圣克拉拉", "Ashburn": "阿什本", "Shibuya City": "涩谷",
+                 "Los Angeles": "洛杉矶", "Hohhot": "呼和浩特", "Taiyuan": "太原",
+                 "Nanjing": "南京", "Chengdu": "成都", "Dublin": "都柏林"}
+        for en, zh in cases.items():
+            self.assertEqual(geoname.city_zh(en, {}), None)  # empty map: unknown
+            self.assertEqual(geoname.CITY_ZH[en], zh)
+        self.assertEqual(geoname.country_zh("US"), "美国")
+        self.assertEqual(geoname.country_zh("HK"), "中国香港")
+        self.assertIsNone(geoname.country_zh("ZZ"))
+
+    def test_unknown_city_stays_unknown(self):
+        import geoname
+        self.assertIsNone(geoname.city_zh("Atlantis", {}))
+        self.assertIsNone(geoname.city_zh("", {}))
+
+    def test_ensure_seeds_the_table(self):
+        import geoname
+        con = sqlite3.connect(":memory:")
+        geoname.ensure(con)
+        self.assertEqual(con.execute("SELECT zh FROM geo_names WHERE city='Jinan'").fetchone()[0], "济南")
+        self.assertGreaterEqual(con.execute("SELECT count(*) FROM geo_names").fetchone()[0], 95)
+        geoname.ensure(con)  # idempotent
+        self.assertEqual(con.execute("SELECT count(*) FROM geo_names").fetchone()[0],
+                         len(geoname.CITY_ZH))
+        con.close()
+
+
 if __name__ == "__main__":
     unittest.main()

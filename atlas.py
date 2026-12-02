@@ -20,6 +20,7 @@ import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
 import config
+import geoname
 import geoip
 import netguard
 
@@ -252,7 +253,14 @@ def worldmap_doc(con, cards):
     cov["resolved_at"] = newst
     points = sorted(pts.values(), key=lambda p: -p["n"])
     points = _spread(points)
+    names = geoname.mapping()
+    for p in points:
+        p["city_zh"] = names.get(p.get("city") or "")
+        p["cc_zh"] = geoname.country_zh(p.get("cc"))
     relations = _relations(con, cards, points, rows)
+    for line in relations["lines"]["mutual"]:
+        line["city_zh"] = names.get(line.get("city") or "")
+        line["cc_zh"] = geoname.country_zh(line.get("cc"))
     return {"updated": _now(), "total": len(cards), "points": points, "coverage": cov,
             "relations": relations,
             "basis": "point = hosting IP city (DB-IP Lite, per-card card_geo); "

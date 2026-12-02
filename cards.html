@@ -87,8 +87,8 @@ function chrome(){
  const prots=facets.protocols||{},countries=facets.countries||{};
  const ps=Object.keys(prots).sort();
  $("fp").innerHTML=`<option value="">${zh()?"全部协议":"All protocols"}</option>`+ps.map(p=>`<option value="${esc(p)}"${fp===p?" selected":""}>A2A ${esc(p)} (${prots[p]})</option>`).join("");
- const cs=Object.keys(countries).sort((a,b)=>countries[b]-countries[a]);
- $("fc").innerHTML=`<option value="">${zh()?"全部国家":"All countries"}</option>`+cs.map(c=>`<option value="${esc(c)}"${fc===c?" selected":""}>${flag(c)} ${esc(c)} (${countries[c]})</option>`).join("");
+ const cs=Object.keys(countries).sort((a,b)=>countries[b]-countries[a]),cn=facets.country_names||{};
+ $("fc").innerHTML=`<option value="">${zh()?"全部国家":"All countries"}</option>`+cs.map(c=>`<option value="${esc(c)}"${fc===c?" selected":""}>${flag(c)} ${esc(zh()&&cn[c]?cn[c]+" "+c:c)} (${countries[c]})</option>`).join("");
  const cc=facets.categories||{},catKeys=["",...ORDER.filter(k=>cc[k]),...Object.keys(cc).filter(k=>!ORDER.includes(k)).sort()];
  $("cats").innerHTML=catKeys.map(k=>`<button data-cat="${esc(k)}" class="${cat===k?"on":""}">${k?esc(cl(k)):zh()?"全部":"All"}<b>${fmtN(k?cc[k]:total)}</b></button>`).join("");
  $("ok").className="tg"+(onlyOk?" on":"");$("pr").className="tg"+(onlyPrice?" on":"");$("rec").className="tg on";
@@ -103,8 +103,9 @@ function counts(){
 function card(c){const nm=zh()&&c.name_zh?c.name_zh:c.name,ds=zh()?(c.description_zh||c.description):c.description,href=c.slug?`a/${esc(c.slug)}.html`:esc(c.card_url);
  const chk=c.exchanged_at?(zh()?`测于 ${md(c.exchanged_at)}`:`checked ${md(c.exchanged_at)}`):(zh()?"尚未握手":"not tested yet");
  const why=c.verify!=="ok"&&c.reason?` · ${esc(c.reason)}`:"";
+ const cname=zh()&&c.country_zh?`${c.country_zh} ${c.country}`:c.country;
  return `<article class="c"><h3><a href="${href}" title="${esc(c.name)}">${esc(nm)}${FRESH.has(c.card_url)?`<span class="new">${zh()?"新":"NEW"}</span>`:""}</a>${badge(c.verify,c.reason)}</h3>
- <div class="mt"><span class="cat">${esc(cl(c.category||"other"))}</span>${c.country?` · ${flag(c.country)} ${esc(c.country)}`:""}${c.provider?` · ${esc(c.provider)}`:""}${c.protocol?` · A2A ${esc(c.protocol)}`:""}${c.price?` · 💲${esc(c.price)}`:""}</div>
+ <div class="mt"><span class="cat">${esc(cl(c.category||"other"))}</span>${cname?` · ${flag(c.country)} ${esc(cname)}`:""}${c.provider?` · ${esc(c.provider)}`:""}${c.protocol?` · A2A ${esc(c.protocol)}`:""}${c.price?` · 💲${esc(c.price)}`:""}</div>
  <div class="d">${esc(ds)}</div><div class="t">${(c.skills||[]).slice(0,4).map(s=>`<span>${esc(s)}</span>`).join("")}</div>
  ${c.endpoint?`<div class="ep"><code title="${esc(c.endpoint)}">${esc(c.endpoint)}</code><button data-cp="${esc(c.endpoint)}">${zh()?"复制":"Copy"}</button></div>`:""}
  <div class="acts"><a class="primary" href="${href}">${zh()?"打开名片 →":"Open card →"}</a>${c.endpoint?`<button data-cp="${esc(c.endpoint)}">${zh()?"复制端点":"Copy endpoint"}</button>`:""}${c.card_url?`<button data-cp="${esc(c.card_url)}">${zh()?"复制名片 URL":"Copy card URL"}</button>`:""}${c.vid?`<a href="verify.html?id=${encodeURIComponent(c.vid)}">${zh()?"验真":"Verify"}</a>`:""}</div>

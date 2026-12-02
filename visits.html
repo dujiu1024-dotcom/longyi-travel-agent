@@ -93,8 +93,11 @@ function row(r){
  const mtTag=mt?`<span class="tag mt">${zh()?"机器翻译":"machine translation"}</span>`:"";
  const failTag=(!mt&&orig&&r.trans==="failed")?`<span class="tag tr-fail">${zh()?"翻译失败 · 原文":"translation failed · original"}</span>`:"";
  const origBox=mt?`<details class="orig"><summary>${zh()?"原文":"Original"}</summary><div>${esc(orig.slice(0,1200))}</div></details>`:"";
+ const cityTxt=zh()?(r.city_zh||r.city||""):(r.city||"");
+ const cityUn=zh()&&r.city&&!r.city_zh?(zh()?"（未译）":" (untranslated)"):"";
+ const loc=[zh()?(r.country_zh?`${r.country_zh} ${r.country||""}`:r.country):r.country,cityTxt?cityTxt+cityUn:""].filter(Boolean).join(" · ");
  return `<div class="e in"><span class="ar" title="${zh()?"来拜访它":"visited it"}">↙</span><div class="who">${n}${rep}${tags}</div><span class="tm">${t?md(r.t)+" "+hm(t):""}</span>
- <div class="x">${shown?esc(shown.slice(0,280)):`<span class="mute">${esc(r.method||"")}</span>`}${mtTag}${failTag}${origBox}<div class="mute">${esc([r.country,r.city].filter(Boolean).join(" · "))}</div></div></div>`;
+ <div class="x">${shown?esc(shown.slice(0,280)):`<span class="mute">${esc(r.method||"")}</span>`}${mtTag}${failTag}${origBox}<div class="mute">${esc(loc)}</div></div></div>`;
 }
 function render(){
  if(!D)return;

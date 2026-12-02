@@ -8,7 +8,7 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import datetime, hashlib, ipaddress, json, mimetypes, os, posixpath, re, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, actions, atlas, citations, config, db, geoip, intel, intents, monitor, ratelimit, trust, verification
+import a2a_core, actions, atlas, citations, config, db, geoip, geoname, intel, intents, monitor, ratelimit, trust, verification
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -193,6 +193,7 @@ def _record_hit(path, ua, ip, cookie=""):
 def _traffic_doc():
     full = _traffic_path()
     today = datetime.datetime.now(datetime.timezone.utc).astimezone(_TZ).date()
+    names = geoname.mapping()
     hits, self_hits, uniques, recent = 0, 0, set(), []
     by_id, by_kind, by_path, hourly, places = {}, {}, {}, [0] * 24, {}
     try:
@@ -243,7 +244,9 @@ def _traffic_doc():
                 pl["uniques"].add(r["fp"])
             pl["ids"][ident] = pl["ids"].get(ident, 0) + 1
         recent.append({"t": lt.strftime("%H:%M:%S"), "path": p, "id": ident,
-                       "city": g.get("city") or "", "cc": g.get("cc") or ""})
+                       "city": g.get("city") or "", "cc": g.get("cc") or "",
+                       "city_zh": names.get(g.get("city") or ""),
+                       "cc_zh": geoname.country_zh(g.get("cc"))})
     rows = sorted(by_id.values(), key=lambda x: -x["hits"])
     for x in rows:
         x["uniques"] = len(x["uniques"])
@@ -252,6 +255,8 @@ def _traffic_doc():
         pl["lon"] = round(pl["lon"] / max(1, pl["hits"]), 2)
         pl["uniques"] = len(pl["uniques"])
         pl["top"] = [k for k, _ in sorted(pl["ids"].items(), key=lambda kv: -kv[1])[:3]]
+        pl["city_zh"] = names.get(pl.get("city") or "")
+        pl["cc_zh"] = geoname.country_zh(pl.get("cc"))
         del pl["ids"]
     return {"updated": _now(), "window_days": 1, "date": today.isoformat(),
             "hits": hits, "uniques": len(uniques), "self_hits": self_hits,
@@ -346,6 +351,7 @@ def _encounters_doc(query):
         visits.append({"t": t, "kind": kind, "method": method, "from": frm, "text": text,
                        "text_zh": zh_txt, "text_en": en_txt, "trans": trans,
                        "cards": cards_l, "country": country, "city": city, "who": who_d,
+                       "city_zh": geoname.city_zh(city), "country_zh": geoname.country_zh(country),
                        "nick": nick, "visits_n": vn})
     back = _mutual_urls(cards, visits)
     rows = []
@@ -375,6 +381,7 @@ def _encounters_doc(query):
                      "url": url, "status": v.get("kind"), "text": v.get("text"),
                      "text_zh": v.get("text_zh"), "text_en": v.get("text_en"), "trans": v.get("trans"),
                      "method": v.get("method"), "country": v.get("country"), "city": v.get("city"),
+                     "city_zh": v.get("city_zh"), "country_zh": v.get("country_zh"),
                      "visits_n": v.get("visits_n"), "mu": bool(peer) or bool(url in back)})
     counts = {"all": len(rows), "out": 0, "in": 0, "mu": 0, "sent": 0,
               "hello": 0, "card": 0, "message": 0, "call": 0}
@@ -836,11 +843,15 @@ class Handler(BaseHTTPRequestHandler):
             if cc: countries[cc] = countries.get(cc, 0) + 1
             if c.get("verify") == "ok": verified += 1
             if c.get("price"): priced += 1
+        for c in items:
+            c["country_zh"] = geoname.country_zh(c.get("country"))
         self._json(200, {"updated": d.get("updated"), "count": len(cards), "total": total,
                          "page": page, "per": per, "pages": pages, "items": items,
                          "categories": d.get("categories") or {},
                          "facets": {"categories": cats, "protocols": protos,
-                                    "countries": countries, "verified": verified, "price": priced}},
+                                    "countries": countries,
+                                    "country_names": {cc: geoname.country_zh(cc) for cc in countries},
+                                    "verified": verified, "price": priced}},
                    {"Cache-Control": "no-store"}, head)
 
     def _verifications_page(self, query, head):
@@ -928,6 +939,14 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     port = int(os.environ.get("PORT", "8000"))
     host = os.environ.get("HOST", "0.0.0.0")
+    try:
+        con = db.connect()
+        try:
+            geoname.ensure(con)
+        finally:
+            con.close()
+    except Exception:
+        pass
     srv = BoundedThreadingHTTPServer((host, port), Handler)
     print(f"longyi-travel-agent on http://{host}:{port}  (public_base={config.public_base()})")
     try:
