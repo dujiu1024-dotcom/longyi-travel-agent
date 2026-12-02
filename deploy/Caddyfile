@@ -5,19 +5,32 @@
 longyiagent.online {
 	encode zstd gzip
 	root * /srv/longyi-travel-agent
+	log
 
-	# Static assets are served with stable filenames, so keep explicit lifetimes:
-	# fonts never change without a rename (30d immutable); CSS/JS change on deploy,
-	# so 1d + stale-while-revalidate instead of revalidating on every visit.
+	# Staged HSTS rollout: start short so a misconfiguration cannot lock clients
+	# out for a year. Raise to 86400, then 31536000 once HTTPS is confirmed stable.
+	header {
+		Strict-Transport-Security "max-age=300; includeSubDomains"
+	}
+
+	# Fonts never change without a rename, so they keep a long immutable lifetime.
 	@fonts path /fonts/*
 	header @fonts Cache-Control "public, max-age=2592000, immutable"
-	@assets path /site.css /site.js /favicon.ico /apple-touch-icon.png
-	header @assets Cache-Control "public, max-age=86400, stale-while-revalidate=604800"
+	# CSS/JS keep stable filenames. Do not cache them for a day: after a deploy a
+	# returning visitor would combine new HTML with old assets. Revalidate instead.
+	@assets path /site.css /site.js /worldmap.js /worldmap.css /favicon.ico /apple-touch-icon.png
+	header @assets Cache-Control "no-cache"
+	# Top-level HTML shells are also stable names; make browsers revalidate them.
+	@html path / /index.html /cards.html /visits.html /startups.html /verify.html /demand.html /api.html /stats.html /atlas.html
+	header @html Cache-Control "no-cache"
 
 	# A2A, verification API/pages, detail pages and worker-generated metadata
 	# (sitemap/cards.md) go to the Python app; everything else is static.
 	@app path /a2a /a2a/* /api/* /v/* /a/* /badge.svg /cite/* /sitemap.xml /cards.md /.well-known/verification-key.json /healthz
-	reverse_proxy @app 127.0.0.1:8000
+	reverse_proxy @app 127.0.0.1:8000 {
+		# Overwrite, never append: the app takes the right-most hop for per-IP quotas.
+		header_up X-Forwarded-For {remote_host}
+	}
 
 	file_server
 }
@@ -28,6 +41,8 @@ www.longyiagent.online {
 
 atlas.longyiagent.online {
 	encode zstd gzip
+	# Staged HSTS rollout (see the apex block): short max-age first.
+	header Strict-Transport-Security "max-age=300; includeSubDomains"
 
 	handle /BingSiteAuth.xml {
 		header Content-Type "text/xml; charset=utf-8"

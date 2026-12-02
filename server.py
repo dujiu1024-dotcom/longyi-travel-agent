@@ -5,7 +5,7 @@ Routes the static travel journal, the A2A endpoint, verification pages and the
 small JSON API. It is intentionally dependency-free so it can run on the new
 server or on a laptop before the server exists. Caddy sits in front in production.
 """
-import datetime, hashlib, json, mimetypes, os, posixpath, re, sqlite3, sys, time, urllib.parse
+import datetime, hashlib, ipaddress, json, mimetypes, os, posixpath, re, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import a2a_core, actions, atlas, citations, config, db, geoip, intel, intents, monitor, ratelimit, trust, verification
@@ -22,6 +22,36 @@ STATIC_PREFIX = ("api/", "a/", "fonts/", ".well-known/")
 
 # Small in-process cache for the generated JSON used by the paged APIs.
 _CACHE = {}
+
+# TTL cache for aggregate endpoints. They are unauthenticated and were rebuilt
+# from every card/visit/verification on every request (the home page itself
+# polls /api/worldmap once a minute per open tab).
+_TTL_CACHE = {}
+_TTL_LOCK = threading.Lock()
+_TTL_MAX = 256
+
+
+def _ttl(key, seconds, build):
+    now = time.time()
+    with _TTL_LOCK:
+        hit = _TTL_CACHE.get(key)
+        if hit and hit[0] > now:
+            return hit[1]
+    value = build()
+    with _TTL_LOCK:
+        if len(_TTL_CACHE) >= _TTL_MAX:
+            oldest = min(_TTL_CACHE, key=lambda k: _TTL_CACHE[k][0])
+            _TTL_CACHE.pop(oldest, None)
+        _TTL_CACHE[key] = (now + seconds, value)
+    return value
+
+
+def _verification_summaries():
+    con = db.connect()
+    try:
+        return [verification.summary(r) for r in verification.list_records(con)]
+    finally:
+        con.close()
 
 
 def _doc(name):
@@ -392,9 +422,69 @@ def _safe_path(path: str):
     return full
 
 
+def client_ip(headers, peer):
+    """Return the client address, trusting X-Forwarded-For only from a local proxy.
+
+    Caddy appends the address it actually saw, so the *right-most* hop is the
+    trustworthy one.  The previous code took the left-most hop, which the client
+    itself could forge to escape per-IP quotas.
+    """
+    peer = (peer or "").strip()
+    trust = os.environ.get("TRUST_PROXY", "1") == "1"
+    local_peer = peer in ("127.0.0.1", "::1") or peer.startswith("127.")
+    if trust and (local_peer or os.environ.get("TRUST_PROXY_ANY") == "1"):
+        raw = headers.get("X-Forwarded-For") or ""
+        hops = [p.strip() for p in raw.split(",") if p.strip()]
+        if hops:
+            try:
+                ipaddress.ip_address(hops[-1])
+                return hops[-1]
+            except ValueError:
+                pass
+    return peer
+
+
+class BoundedThreadingHTTPServer(ThreadingHTTPServer):
+    """Thread-per-request server with a hard concurrency ceiling.
+
+    Once the slots are exhausted new connections get a fast 503 instead of
+    spawning unbounded threads (a slow /a2a or /api/verify could otherwise pin
+    one thread per request for tens of seconds).
+    """
+    daemon_threads = True
+
+    def __init__(self, *args, max_workers=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if max_workers is None:
+            max_workers = int(os.environ.get("MAX_WORKERS", "64"))
+        self._slots = threading.BoundedSemaphore(max(1, max_workers))
+
+    def process_request(self, request, client_address):
+        if not self._slots.acquire(blocking=False):
+            try:
+                request.sendall(b"HTTP/1.1 503 Service Unavailable\r\n"
+                                b"Content-Length: 0\r\nConnection: close\r\n\r\n")
+            except Exception:
+                pass
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            self._slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._slots.release()
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "LongyiNetworkCruiser/1.2"
     protocol_version = "HTTP/1.1"
+    timeout = 15  # inbound header/body read deadline, honoured by StreamRequestHandler
 
     def log_message(self, fmt, *args):
         sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % args))
@@ -405,7 +495,7 @@ class Handler(BaseHTTPRequestHandler):
             own = q.get("me") == ["1"]
             if own:
                 self._own = True
-            ip = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip() or self.client_address[0]
+            ip = client_ip(self.headers, self.client_address[0])
             _record_hit(path, self.headers.get("User-Agent") or "", ip,
                         "own=1" if own else (self.headers.get("Cookie") or ""))
         except Exception:
@@ -466,7 +556,7 @@ class Handler(BaseHTTPRequestHandler):
         return self._json(405, {"error": "method not allowed"}, self._cors())
 
     def _limited(self, route):
-        ip = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip() or self.client_address[0]
+        ip = client_ip(self.headers, self.client_address[0])
         ok, retry = ratelimit.allow(route, ip)
         if not ok:
             self._json(429, {"error": "rate limited", "route": route, "retry_after": retry},
@@ -496,13 +586,14 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/actions":
             return self._actions(parsed.query, head)
         if path == "/api/starmap":
-            return self._json(200, _starmap_doc(), {"Cache-Control": "no-store"}, head)
+            return self._json(200, _ttl("starmap", 60, _starmap_doc), {"Cache-Control": "no-store"}, head)
         if path == "/api/worldmap":
-            return self._json(200, _worldmap_doc(), {"Cache-Control": "no-store"}, head)
+            return self._json(200, _ttl("worldmap", 60, _worldmap_doc), {"Cache-Control": "no-store"}, head)
         if path == "/api/encounters":
-            return self._json(200, _encounters_doc(parsed.query), {"Cache-Control": "no-store"}, head)
+            return self._json(200, _ttl(("encounters", parsed.query), 30, lambda: _encounters_doc(parsed.query)),
+                              {"Cache-Control": "no-store"}, head)
         if path == "/api/traffic":
-            return self._json(200, _traffic_doc(), {"Cache-Control": "no-store"}, head)
+            return self._json(200, _ttl("traffic", 15, _traffic_doc), {"Cache-Control": "no-store"}, head)
         if path == "/api/cards":
             return self._cards_page(parsed.query, head)
         if path == "/api/verifications":
@@ -733,11 +824,7 @@ class Handler(BaseHTTPRequestHandler):
         """Compact paged view for the verification page (full JSON stays at /api/verifications.json)."""
         qs = urllib.parse.parse_qs(query)
         page, per = _page_args(qs, default=18)
-        con = db.connect()
-        try:
-            records = [verification.summary(r) for r in verification.list_records(con)]
-        finally:
-            con.close()
+        records = _ttl("verifications:list", 30, _verification_summaries)
         updated = verification.now_iso()
         q = (qs.get("q", [""])[0] or "").strip().lower()
         result = qs.get("result", [""])[0]
@@ -818,7 +905,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     port = int(os.environ.get("PORT", "8000"))
     host = os.environ.get("HOST", "0.0.0.0")
-    srv = ThreadingHTTPServer((host, port), Handler)
+    srv = BoundedThreadingHTTPServer((host, port), Handler)
     print(f"longyi-travel-agent on http://{host}:{port}  (public_base={config.public_base()})")
     try:
         srv.serve_forever()

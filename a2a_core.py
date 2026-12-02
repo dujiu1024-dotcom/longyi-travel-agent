@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 
 import config
 import intents
+import jobs
 import verification
 
 AGENT_NAME = "龍奕·网络巡游"
@@ -200,27 +201,32 @@ def digest(con, zh=True, hours=24):
 
 
 def _safe_verify(con, url, zh=True):
+    """Accept the request immediately and verify in the background.
+
+    Running the full probe matrix inside the A2A request thread made a single
+    message hold a server thread for up to ~53s.  The record id is deterministic,
+    so we can return the public page now and let the worker fill it in.
+    """
     if not verification.is_public_url(url):
         text = ("这个地址不是公开的 HTTP(S) 目标，我不能从服务器去访问它。" if zh
                 else "That is not a public HTTP(S) target; I won't fetch it from the server.")
         return text, []
-    rec = verification.verify_card(url, do_handshake=True, con=con)
-    c = rec["check"]
-    claim = (rec.get("claim") or {}).get("zh" if zh else "en")
+    rid = verification.record_id(url)
+    page = config.absolute("/v/" + rid)
+    if not jobs.submit_verify(url):
+        text = ("验真队列已满，请稍后再试。" if zh
+                else "The verification queue is full; please retry shortly.")
+        return text, []
     if zh:
-        text = (f"验真完成：**{rec['subject'].get('name')}**\n"
-                f"结果：`{c['result']}`（{c['level']}，置信度 {rec['confidence']}）\n"
-                f"{claim}\n"
-                f"证据：{rec['evidence']['url']}\n"
-                f"公开页：{rec['evidence']['page']}\n"
-                f"签名：{rec['signature']['alg']} / {rec['signature']['key_id']}")
+        text = (f"已受理，正在后台验真：{url}\n"
+                f"结果稍后出现在公开页：{page}\n"
+                "我只做只读检查，不会预订/付款/发帖。")
     else:
-        text = (f"Verification complete: **{rec['subject'].get('name')}**\n"
-                f"Result: `{c['result']}` ({c['level']}, confidence {rec['confidence']})\n{claim}\n"
-                f"Evidence: {rec['evidence']['url']}\nPage: {rec['evidence']['page']}\n"
-                f"Signature: {rec['signature']['alg']} / {rec['signature']['key_id']}")
-    return text, [{"title": "Verification record", "url": rec["evidence"]["page"],
-                   "checked_at": c["checked_at"], "verification_id": rec["id"]}]
+        text = (f"Accepted; verification is running in the background for {url}\n"
+                f"The result will appear at {page}\n"
+                "This is a read-only check; no booking, payment or posting.")
+    return text, [{"title": "Verification record", "url": page,
+                   "checked_at": _ts(), "verification_id": rid}]
 
 
 def reply(con, text, visitor=None):

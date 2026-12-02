@@ -12,10 +12,9 @@ at /.well-known/verification-key.json.
 import base64, hashlib, html, json, os, re, sqlite3, time, urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
-import ipaddress
-import socket
 
 import config
+import netguard
 import probe_matrix
 
 SCHEMA = "longyi.verification/v1"
@@ -44,29 +43,13 @@ def record_id(url: str) -> str:
 
 
 def is_public_url(url: str) -> bool:
-    """Reject obvious SSRF targets before the server fetches a user-supplied URL."""
-    if os.environ.get("VERIFY_ALLOW_LOCAL") == "1":
-        return True
-    try:
-        u = urlparse(url)
-        if u.scheme not in ("http", "https") or not u.hostname:
-            return False
-        host = u.hostname.lower()
-        if host in ("localhost",) or host.endswith(".local") or host.endswith(".internal"):
-            return False
-        try:
-            ip = ipaddress.ip_address(host)
-            return not (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast)
-        except ValueError:
-            pass
-        infos = socket.getaddrinfo(host, None)
-        for info in infos:
-            ip = ipaddress.ip_address(info[4][0])
-            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
-                return False
-        return True
-    except Exception:
-        return False
+    """Reject SSRF targets before the server fetches a user-supplied URL.
+
+    Delegates to netguard so the card fetcher, the probe matrix and the polite
+    crawler all share one definition (scheme, port, literal host and every
+    resolved address).
+    """
+    return netguard.is_public_url(url)
 
 
 def _load_key():

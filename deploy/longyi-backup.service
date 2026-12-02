@@ -6,6 +6,9 @@ OnFailure=longyi-alert@%n.service
 
 [Service]
 Type=oneshot
+# Keep the full history for now: backup_export.py defaults to 180-day retention.
+# Set this to 180 (or another value) only after the operator confirms pruning.
+Environment=BACKUP_RETENTION_DAYS=0
 ExecStart=/usr/bin/env bash /srv/longyi-travel-agent-src/deploy/backup.sh
 Nice=10
 IOSchedulingClass=idle

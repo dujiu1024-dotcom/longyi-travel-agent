@@ -14,7 +14,6 @@ import json
 import math
 import os
 import re
-import socket
 import sqlite3
 import time
 import urllib.parse
@@ -22,6 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import config
 import geoip
+import netguard
 
 TOKEN = int(os.environ.get("ATLAS_REFRESH_PER_LAP", "250"))
 TTL = 30 * 86400
@@ -81,7 +81,8 @@ def home_point():
     p = None
     try:
         host = urllib.parse.urlparse(config.public_base()).hostname or ""
-        ip = socket.gethostbyname(host)
+        ips = netguard.resolve(host, None, timeout=3.0)
+        ip = ips[0] if ips else ""
         g = geoip.locate(ip)
         if g and g.get("lat") is not None:
             p = {"name": "LONGYI", "cc": g.get("cc") or "", "city": g.get("city") or "",
@@ -117,8 +118,8 @@ def host_of(c):
 
 def _one(h):
     try:
-        infos = socket.getaddrinfo(h, None, proto=socket.IPPROTO_TCP)
-        ip = infos[0][4][0] if infos else ""
+        ips = netguard.resolve(h, None, timeout=3.0)
+        ip = ips[0] if ips else ""
         g = geoip.locate(ip)
         if g:
             return h, {"ip": ip, "cc": g.get("cc") or "", "city": g.get("city") or "",
@@ -134,8 +135,9 @@ def refresh(con, cards, limit=None):
     now = datetime.datetime.now(datetime.timezone.utc).timestamp()
     have = {}
     try:
-        for url, host, src, at in con.execute("SELECT card_url, host, source, resolved_at FROM card_geo"):
-            have[url] = (host, src, _ts(at))
+        for url, host, src, at, ip, cc, city, lat, lon in con.execute(
+                "SELECT card_url, host, source, resolved_at, ip, cc, city, lat, lon FROM card_geo"):
+            have[url] = (host, src, _ts(at), ip, cc, city, lat, lon)
     except Exception:
         pass
     todo = []
@@ -148,16 +150,13 @@ def refresh(con, cards, limit=None):
     todo = todo[:len(todo) if limit is None else max(0, int(limit))]
     if not todo:
         return 0
-    hosts = sorted({host_of(c) for c in todo if host_of(c)})
-    old = socket.getdefaulttimeout()
-    socket.setdefaulttimeout(3)
+    hosts = sorted({h for h in (host_of(c) for c in todo) if h})
     geo = {}
-    try:
-        with ThreadPoolExecutor(max_workers=24) as ex:
-            for h, g in ex.map(_one, hosts):
-                geo[h] = g
-    finally:
-        socket.setdefaulttimeout(old)
+    # netguard.resolve() bounds each lookup; getaddrinfo() ignores socket
+    # timeouts, so the old global setdefaulttimeout(3) protected nothing.
+    with ThreadPoolExecutor(max_workers=24) as ex:
+        for h, g in ex.map(_one, hosts):
+            geo[h] = g
     stamp, rows = _now(), []
     for c in todo:
         u = c.get("card_url") or ""
@@ -167,6 +166,12 @@ def refresh(con, cards, limit=None):
         g = geo.get(h)
         if g:
             rows.append((u, h, g["ip"], g["cc"], g["city"], g["lat"], g["lon"], "ip", stamp))
+            continue
+        old = have.get(u)
+        if old and old[1] in ("ip", "country") and (old[7] is not None and old[6] is not None):
+            # Transient DNS failure: keep the last known position and its
+            # source, but bump resolved_at so we do not retry every lap.
+            rows.append((u, h, old[3], old[4], old[5], old[6], old[7], old[1], stamp))
             continue
         cc = (c.get("country") or "").upper()
         xy = COUNTRY_XY.get(cc)

@@ -22,6 +22,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import netguard
+
 UA_TOKEN = "LongyiNetworkCruiser"
 UA = os.environ.get("DISCOVERY_UA") or (
     f"{UA_TOKEN}/1.3 (+https://longyiagent.online/)"
@@ -231,49 +233,74 @@ def _retry_after(value, default=60.0):
         return default
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Redirects are followed manually so every hop can be validated."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_NO_REDIRECT = urllib.request.build_opener(_NoRedirect)
+
+
 def fetch(url, timeout=10, max_bytes=400_000, accept=None, text_types=None, robots=True,
           method="GET", data=None, headers=None):
     """Fetch a URL politely and return decoded text, or None.
 
     robots=True checks robots.txt first and honours it. `text_types` is an
     optional tuple of Content-Type substrings; other responses return None.
+    Every hop (including a redirect Location taken from a sitemap or robots
+    file) must pass netguard, otherwise the worker could be steered at
+    localhost or cloud metadata.
     """
-    try:
-        parsed = urllib.parse.urlparse(url)
-    except Exception:
-        return None
-    if parsed.scheme not in ("http", "https") or not parsed.hostname:
-        return None
-    if robots and not allowed(url):
-        return None
-    host = (parsed.hostname or "").lower()
-    interval = MIN_INTERVAL.get(host)
-    if robots:
-        interval = max(interval or HOST_MIN_INTERVAL, crawl_delay(url))
-    _gate.wait(host, min_interval=interval)
-    hdrs = dict(UA_HEADER)
-    hdrs["Accept"] = accept or "*/*"
-    if headers:
-        hdrs.update({k: v for k, v in headers.items() if v is not None})
-    req = urllib.request.Request(url, data=data, headers=hdrs, method=method)
-    try:
-        with _sem:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                ctype = resp.headers.get("Content-Type", "")
-                if text_types and not any(t in ctype for t in text_types):
-                    return None
-                raw = resp.read(max_bytes + 1)
-    except urllib.error.HTTPError as exc:
-        if exc.code in (429, 503):
-            _gate.cool(host, _retry_after(exc.headers.get("Retry-After")))
-        return None
-    except Exception:
-        return None
-    if len(raw) > max_bytes:
-        raw = raw[:max_bytes]
-    if raw[:2] == b"\x1f\x8b":
+    current = url
+    for _hop in range(3):
         try:
-            raw = gzip.decompress(raw)[:max_bytes]
+            parsed = urllib.parse.urlparse(current)
         except Exception:
             return None
-    return raw.decode("utf-8", "replace")
+        if parsed.scheme not in ("http", "https") or not parsed.hostname:
+            return None
+        if not netguard.is_public_url(current):
+            return None
+        if robots and not allowed(current):
+            return None
+        host = (parsed.hostname or "").lower()
+        interval = MIN_INTERVAL.get(host)
+        if robots:
+            interval = max(interval or HOST_MIN_INTERVAL, crawl_delay(current))
+        _gate.wait(host, min_interval=interval)
+        hdrs = dict(UA_HEADER)
+        hdrs["Accept"] = accept or "*/*"
+        if headers:
+            hdrs.update({k: v for k, v in headers.items() if v is not None})
+        req = urllib.request.Request(current, data=data, headers=hdrs, method=method)
+        try:
+            with _sem:
+                with _NO_REDIRECT.open(req, timeout=timeout) as resp:
+                    ctype = resp.headers.get("Content-Type", "")
+                    if text_types and not any(t in ctype for t in text_types):
+                        return None
+                    raw = resp.read(max_bytes + 1)
+        except urllib.error.HTTPError as exc:
+            if exc.code in (429, 503):
+                _gate.cool(host, _retry_after(exc.headers.get("Retry-After")))
+                return None
+            if exc.code in netguard.REDIRECT_CODES:
+                target = netguard.redirect_target(current, exc.headers.get("Location", ""))
+                if not target:
+                    return None
+                current, method, data = target, "GET", None
+                continue
+            return None
+        except Exception:
+            return None
+        if len(raw) > max_bytes:
+            raw = raw[:max_bytes]
+        if raw[:2] == b"\x1f\x8b":
+            try:
+                raw = gzip.decompress(raw)[:max_bytes]
+            except Exception:
+                return None
+        return raw.decode("utf-8", "replace")
+    return None

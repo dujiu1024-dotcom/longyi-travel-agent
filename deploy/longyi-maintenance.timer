@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly SQLite vacuum for longyi-travel-agent
+
+[Timer]
+OnCalendar=Sun 04:30
+Persistent=true
+RandomizedDelaySec=600
+
+[Install]
+WantedBy=timers.target
