@@ -17,7 +17,7 @@
 | `/openapi.json` | OpenAPI 3.1 contract | Schema, enums, error codes, API version |
 | `/agent-card.json` | Our A2A Agent Card | Same document at `/.well-known/agent-card.json` |
 | `/a2a` | A2A JSON-RPC endpoint | `message/send` (0.3) or `SendMessage` (1.0) |
-| `/mcp` | MCP endpoint | **Reserved; not enabled yet** |
+| `/mcp` | MCP read-only tools | Streamable HTTP `POST`; discovery at `/.well-known/mcp.json` |
 
 ## 2. What this site is
 
@@ -194,7 +194,26 @@ Offline verification: remove `signature`, canonicalize the JSON, SHA-256 it, com
 
 Errors: `400` missing/invalid `url` or JSON body; `404` unknown verification id or page; `405` method not allowed; `413` body too large; `429` rate limited with `Retry-After`; `502` verification failed upstream. JSON errors have `{"error": "..."}`.
 
-## 7. Changes and versioning <a id="changes"></a>
+## 7. MCP (read-only tools)
+
+MCP clients do not need to parse this page or `cards.md`; they call tools.
+
+- **HTTP endpoint:** `POST https://longyiagent.online/mcp` (alias `POST /api/mcp`). Streamable HTTP, JSON-RPC 2.0, response `application/json`; send `Accept: application/json, text/event-stream`.
+- **Discovery:** `GET https://longyiagent.online/.well-known/mcp.json` — transport, endpoint and exact input schemas.
+- **stdio:** `python3 mcp_server.py --stdio` from the application checkout. Reads `api/*.json` and `data/agent.db` read-only, with the same five tools.
+- **Read-only guarantee:** no tool writes data, probes another host, places an order, pays, or sends messages.
+
+| Tool | Input | Returns |
+|---|---|---|
+| `search_cards` | `query`, `category`, `status`, `limit` (1–50, default 20), `offset` | `items[]` with `domain`, `name`, `description`, `skills`, `verification_status`, `detail_url` |
+| `get_card` | `card` = card URL, `/a/<slug>.html`, slug, or domain | `card` summary + `card_raw` (stored Agent Card), `last_probed_at`, `authorization`, `verification_record_url` |
+| `get_verification` | `id` = `v_<hex>`, `/v/<id>`, or `/api/verifications/<id>.json` | `signature` (`alg`, `key_id`, `value`), `evidence.sha256` + summary, `verify_page_url` |
+| `directory_stats` | none | `total`, `by_status`, `by_category`, `by_tier`, `by_authorization`, `latest_lap` |
+| `capabilities` | none | what we can and cannot do |
+
+Every result carries `data_as_of`. `directory_stats` reuses `/api/stats.json` counters as-is, so MCP and HTTP totals cannot drift.
+
+## 8. Changes and versioning <a id="changes"></a>
 
 API version **2.0.0** (breaking), status vocabulary **2026.12.02**.
 
@@ -217,13 +236,13 @@ Renames (new ↔ old):
 
 Legacy storage keys remain readable: `ok→verified`, `self→self_described`, `down→transient`, `auth→auth_required`, `proto→protocol_mismatch`, `version→version_mismatch`, `method→method_mismatch`. New clients should not emit them.
 
-## 8. Cite us
+## 9. Cite us
 
 Suggested format: `[龍奕·网络巡游 <id>](https://longyiagent.online/v/<id>)`.
 
 `verify=verified` means the endpoint answered an A2A message; it is not a claim about output quality. `tier=L2` means one declared read-only skill really returned a result. `tier=L3` means only the validator was exercised.
 
-## 9. Boundaries
+## 10. Boundaries
 
 - Read-only verification only: no booking, payment, posting, or side effects.
 - Contact details on the demand wall are redacted; do not try to reverse them.

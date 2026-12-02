@@ -70,6 +70,32 @@ json_check "$BASE/agent-card.json" 'isinstance(d.get("url"), str) and d["url"].e
 json_check "$BASE/a2a" 'isinstance(d.get("methods"), list) and bool(d["methods"])' "a2a"
 json_check "$BASE/api/authorization" 'set(d.get("states") or []) == {"not_requested","requested","authorized","denied","sandbox"} and str(d.get("policy") or "").endswith("/policy")' "api/authorization"
 
+# MCP: read-only discovery + JSON-RPC over Streamable HTTP.
+mcp_call() {
+  local payload=$1 expr=$2 label=$3 body
+  if ! body=$(curl -fsS --max-time "$TIMEOUT" -X POST "$BASE/mcp" \
+       -H 'Content-Type: application/json' \
+       -H 'Accept: application/json, text/event-stream' \
+       --data "$payload" 2>/dev/null); then
+    fail "$label: POST $BASE/mcp failed"
+    return 0
+  fi
+  if [ -z "$PY" ]; then
+    fail "$label: python3 not available for JSON assertion"
+    return 0
+  fi
+  if printf '%s' "$body" | "$PY" -c "import json,sys; d=json.load(sys.stdin); assert $expr" 2>/dev/null; then
+    ok "$label"
+  else
+    fail "$label: assertion failed ($expr)"
+  fi
+}
+json_check "$BASE/.well-known/mcp.json" 'str(d.get("transport",{}).get("url") or "").endswith("/mcp") and len(d.get("tools") or []) == 5' "mcp discovery"
+mcp_call '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"smoke","version":"1"}}}' 'd["result"]["serverInfo"]["name"] == "longyi-directory"' "mcp initialize"
+mcp_call '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' 'len(d["result"]["tools"]) == 5' "mcp tools/list"
+mcp_call '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"directory_stats","arguments":{}}}' 'd["result"]["structuredContent"]["total"] > 0 and bool(d["result"]["structuredContent"]["data_as_of"])' "mcp directory_stats"
+mcp_call '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"search_cards","arguments":{"limit":1}}}' 'isinstance(d["result"]["structuredContent"].get("items"), list)' "mcp search_cards"
+
 # The policy page is a working entry, not prose: both languages and the
 # control/link forms must be present in the served HTML.
 policy_body=$(curl -fsS --max-time "$TIMEOUT" "$BASE/policy" 2>/dev/null || true)

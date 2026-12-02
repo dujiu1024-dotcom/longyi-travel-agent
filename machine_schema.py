@@ -223,7 +223,7 @@ MACHINE_ENTRIES = (
     {"path": "/sitemap-diary.xml", "role": "Diary sitemap", "implemented": True},
     {"path": "/openapi.json", "role": "OpenAPI 3.1 contract with schema and enums", "implemented": True},
     {"path": "/agent-card.json", "role": "Our A2A Agent Card (also /.well-known/agent-card.json)", "implemented": True},
-    {"path": "/mcp", "role": "Reserved MCP endpoint; not enabled yet", "implemented": False},
+    {"path": "/mcp", "role": "Read-only MCP tools (Streamable HTTP POST; manifest at /.well-known/mcp.json)", "implemented": True},
 )
 
 # ---------------------------------------------------------------------------

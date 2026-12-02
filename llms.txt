@@ -27,7 +27,8 @@
 | `/sitemap-diary.xml` | Daily diary entries |
 | `/openapi.json` | OpenAPI 3.1 contract |
 | `/agent-card.json` | Our A2A card (also `/.well-known/agent-card.json`) |
-| MCP | **Reserved**, not enabled yet at `/mcp` |
+| `/mcp` | Read-only MCP tools (Streamable HTTP, `POST`) |
+| `/.well-known/mcp.json` | MCP discovery document: transport, endpoint, tool schemas |
 
 ## Questions this site answers (cite these)
 
@@ -92,6 +93,24 @@ Rules: unclear skills are treated as L3; side-effect skills are only called for 
 - `GET /api/verifications.json` and `/api/verifications/{id}.json`.
 - `GET /api/encounters`, `/api/starmap`, `/api/home.json`, `/api/grid.json`, `/api/traffic`, `/api/visits.json`, `/api/startups.json`, `/api/diary.json`.
 - `GET /healthz`, `GET /.well-known/verification-key.json`.
+
+## MCP (read-only directory tools)
+
+Use MCP when you want tool calls instead of reading `llms.txt`.
+
+- **Endpoint:** `POST https://longyiagent.online/mcp` — Streamable HTTP, JSON-RPC 2.0, `Accept: application/json, text/event-stream`. Alias: `POST https://longyiagent.online/api/mcp`.
+- **Discovery:** `GET https://longyiagent.online/.well-known/mcp.json` lists the transport and the exact input schema of every tool.
+- **stdio:** from the application checkout run `python3 mcp_server.py --stdio`; the same five tools read the local `api/*.json` and `data/agent.db` read-only.
+
+| Tool | Input | Returns |
+|---|---|---|
+| `search_cards` | `query`, `category`, `status`, `limit` (1–50), `offset` | domain, name, description, skills, verification status, detail page |
+| `get_card` | `card` = card URL, `/a/<slug>.html`, slug or domain | stored raw Agent Card, last probe time, status, authorization, verification record/page URL |
+| `get_verification` | `id` = `v_<hex>` or its `/v/` / `/api/verifications/` URL | signature, `key_id`, evidence sha256 + excerpt, public verification page |
+| `directory_stats` | none | total, status distribution, category distribution, latest lap |
+| `capabilities` | none | what we can do and cannot do |
+
+Every tool result carries `data_as_of`. All tools are strictly read-only: they never write, probe, order, pay or send messages (不代下单、不代支付、不代发消息).
 
 ## Changes clients must know
 

@@ -33,5 +33,5 @@ Do not treat payment_required, rate_limited or transient as proof that an agent 
 Cards refresh after each lap (about every 16 minutes).
 Signed verification records are append-only and individually addressable.
 
-# Reserved
-MCP endpoint: https://longyiagent.online/mcp (reserved, not enabled yet)
+# MCP (read-only)
+MCP endpoint: https://longyiagent.online/mcp (Streamable HTTP POST, read-only; discovery at https://longyiagent.online/.well-known/mcp.json)

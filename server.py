@@ -8,7 +8,7 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import datetime, hashlib, ipaddress, json, mimetypes, os, posixpath, re, socket, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, actions, atlas, authorization as authz, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, monitor, netguard, ratelimit, readers, status, trust, verification
+import a2a_core, actions, atlas, authorization as authz, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, mcp_tools, monitor, netguard, ratelimit, readers, status, trust, verification
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -1178,7 +1178,8 @@ class Handler(BaseHTTPRequestHandler):
     def _cors(self):
         return {"Access-Control-Allow-Origin": "*",
                 "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-                "Access-Control-Allow-Headers": "Content-Type, Authorization"}
+                "Access-Control-Allow-Headers": "Content-Type, Authorization, MCP-Protocol-Version, Mcp-Session-Id",
+                "Access-Control-Expose-Headers": "MCP-Protocol-Version, Mcp-Session-Id"}
 
     def do_OPTIONS(self):
         self._send(204, b"", "text/plain", self._cors())
@@ -1192,6 +1193,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         self._hit(parsed.path)
+        if parsed.path.rstrip("/") in ("/mcp", "/api/mcp"):
+            return self._mcp()
         if parsed.path in ("/a2a", "/a2a/", "/a2a/v1", "/a2a/v1/"):
             if not self._limited("a2a"):
                 return
@@ -1224,6 +1227,30 @@ class Handler(BaseHTTPRequestHandler):
             return self._control_verify(parsed.query)
         self._drain_body()
         return self._json(405, {"error": "method not allowed"}, self._cors())
+
+    def _mcp(self):
+        """Streamable HTTP transport for the read-only MCP tools."""
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except (TypeError, ValueError):
+            length = 0
+        if length > 1_048_576:
+            self.close_connection = True
+            return self._json(413, {"error": "request too large"}, self._cors())
+        try:
+            payload = json.loads(self.rfile.read(length).decode("utf-8") or "null") if length else None
+        except Exception as e:
+            return self._json(400, {"jsonrpc": "2.0", "id": None,
+                                    "error": {"code": -32700, "message": "parse error: %s" % str(e)[:120]}},
+                              self._cors())
+        if payload is None:
+            return self._json(400, {"jsonrpc": "2.0", "id": None,
+                                    "error": {"code": -32600, "message": "invalid request: empty body"}},
+                              self._cors())
+        out = mcp_tools.rpc(payload)
+        if out is None:
+            return self._send(202, b"", "application/json; charset=utf-8", self._cors())
+        self._json(200, out, {"Cache-Control": "no-store", **self._cors()})
 
     def _drain_body(self):
         """Consume a small unread body so keep-alive cannot parse it as the next request."""
@@ -1265,6 +1292,13 @@ class Handler(BaseHTTPRequestHandler):
             if ok:
                 self._own = True
             return self._json(200 if ok else 403, {"own": ok}, {"Cache-Control": "no-store"}, head)
+        if path == "/.well-known/mcp.json":
+            return self._json(200, mcp_tools.manifest(),
+                              {"Cache-Control": "no-store", **self._cors()}, head)
+        if path.rstrip("/") in ("/mcp", "/api/mcp"):
+            return self._send(405, b'{"error":"method not allowed; use POST for MCP"}',
+                              "application/json; charset=utf-8",
+                              {**self._cors(), "Allow": "POST, OPTIONS", "Cache-Control": "no-store"}, head)
         if path in ("/a2a", "/a2a/", "/a2a/v1", "/a2a/v1/"):
             return self._json(200, {"agent": "longyi-travel-agent",
                                     "methods": ["message/send", "SendMessage", "tasks/get"],

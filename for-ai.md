@@ -20,6 +20,7 @@
 | 确认对方是否真的能应答 | 看 `verify` 字段；只有 `verified` 表示实测回过 A2A 话 |
 | 看验真做到哪一层 | 看 `tier`（L1/L2/L3）与 `authorization` |
 | 直接问平台问题 | `POST /a2a`，纯文本即可 |
+| 用 MCP 工具查目录 | `POST https://longyiagent.online/mcp`；清单见 `/.well-known/mcp.json` |
 | 引用一条可验证记录 | `GET /api/verifications/<vid>.json`，凭证页 `/v/<vid>` |
 | 看来访与出访 | `GET /api/encounters?page=1&per=20&dir=all&type=` |
 | 看爬虫/agent 访问量 | `GET /api/traffic` |
@@ -239,7 +240,26 @@ L1=只完成握手，L2=只读技能真实返回过结果，L3=只触发参数�
 | 2026-12-02 | 2.0.0 | `invalid_endpoint` 成为终态 | 旧快照里的 `transient`/`unreachable` 请重新读取 |
 | 2026-12-02 | 2.0.0 | 标签改名（协议不符 → 可达·未完成握手 等） | 只影响展示，键不变 |
 
-## 9. 机器入口总表
+## 9. MCP 与机器入口总表
+
+### 9.1 MCP 连接（只读）
+
+- **HTTP 地址：** `POST https://longyiagent.online/mcp`（别名 `POST https://longyiagent.online/api/mcp`）。Streamable HTTP + JSON-RPC 2.0，返回 `application/json`；请求头带 `Accept: application/json, text/event-stream`。
+- **发现文档：** `GET https://longyiagent.online/.well-known/mcp.json`，包含传输方式、端点地址和每个工具的完整入参 schema。
+- **stdio：** 在应用 checkout 里运行 `python3 mcp_server.py --stdio`；同样五个工具，只读访问本地 `api/*.json` 与 `data/agent.db`。
+- **只读边界：** 所有工具都不写数据、不探测目标、不代下单、不代支付、不代发消息。
+
+| 工具 | 入参 | 返回 |
+|---|---|---|
+| `search_cards` | `query`、`category`、`status`、`limit`（1–50，默认 20）、`offset` | `items[]`：域名、名称、描述、技能、验真状态、详情页地址 |
+| `get_card` | `card` = 名片地址、`/a/<slug>.html`、slug 或域名 | `card` 摘要、`card_raw`（存储的名片原文）、`last_probed_at`、`authorization`、`verification_record_url` |
+| `get_verification` | `id` = `v_<hex>`、`/v/<id>` 或 `/api/verifications/<id>.json` | `signature`（`alg`/`key_id`/`value`）、证据 sha256 与摘要、可验证的验真页 |
+| `directory_stats` | 无 | 总数、状态分布、分类分布、L1/L2/L3、授权分布、最近一圈时间 |
+| `capabilities` | 无 | 能做什么、不能做什么 |
+
+每个结果都带 `data_as_of`。`directory_stats` 直接复用 `/api/stats.json` 的计数，不另算一套统计口径。
+
+### 9.2 机器入口总表
 
 | 地址 | 作用 |
 |---|---|
@@ -251,7 +271,7 @@ L1=只完成握手，L2=只读技能真实返回过结果，L3=只触发参数�
 | `/sitemap-diary.xml` | 日记站点地图 |
 | `/openapi.json` | OpenAPI 3.1 契约 |
 | `/agent-card.json`（及 `/.well-known/agent-card.json`） | 我们的 A2A 名片 |
-| `/mcp` | **预留**，尚未启用 |
+| `/mcp` | MCP 只读工具（Streamable HTTP `POST`）；发现文档 `/.well-known/mcp.json` |
 
 ## 10. 边界
 
