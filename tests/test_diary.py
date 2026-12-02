@@ -19,6 +19,17 @@ import diary  # noqa: E402
 
 DAY = "2026-12-02"
 UTC = datetime.timezone.utc
+# 03:00 UTC+8 on 2026-12-03: the next-day window for 2026-12-02 is closed.
+NEXT_DAY = datetime.datetime(2026, 12, 2, 19, 0, tzinfo=UTC)
+
+
+def pad(text, total=360):
+    """Make a 300–500 character body while keeping the leading claim intact."""
+    filler = "我把门口又看了一遍，只记下能核对的东西，没有多写别的。"
+    text = text.strip()
+    while len(text) < total:
+        text += filler
+    return text[:total]
 
 
 def memory_db():
@@ -32,9 +43,9 @@ def visit(con, t, kind="visit", city="Tokyo", cc="JP", name="peer", text=""):
                 "VALUES (?,?,?,?,?,?,?,?)", (t, kind, "message/send", name, text, "[]", cc, city))
 
 
-def message(con, t, text, intent="greeting"):
+def message(con, t, text, intent="greeting", reply=""):
     con.execute("INSERT INTO messages(t,visitor,text,lang,intent,confidence,reply,sources) "
-                "VALUES (?,?,?,?,?,?,?,?)", (t, "visitor-id", text, "en", intent, 0.9, "", "[]"))
+                "VALUES (?,?,?,?,?,?,?,?)", (t, "visitor-id", text, "en", intent, 0.9, reply, "[]"))
 
 
 def card(con, t, name):
@@ -129,6 +140,41 @@ class DiaryFactsTests(unittest.TestCase):
         self.assertNotIn("x@y.com", text)
         self.assertNotIn("10.0.0.1", text)
 
+    def test_scrub_removes_phone_id_address_uuid_and_api_key(self):
+        raw = ("电话 13812345678 或 +1 4155550123，证件 11010519491231002X，"
+               "地址北京市朝阳区建国路88号，uuid 123e4567-e89b-12d3-a456-426614174000，"
+               "key sk-abcdefghijklmnopqrstuvwx")
+        s = diary.scrub(raw)
+        for secret in ("13812345678", "4155550123", "11010519491231002X",
+                       "建国路88号", "123e4567-e89b-12d3-a456-426614174000",
+                       "sk-abcdefghijklmnopqrstuvwx"):
+            self.assertNotIn(secret, s)
+        self.assertIn("[电话]", s)
+        self.assertIn("[证件]", s)
+        self.assertIn("[地址]", s)
+        self.assertIn("[ID]", s)
+        self.assertIn("[密钥]", s)
+
+    def test_city_is_withheld_below_k_visits(self):
+        for i in range(3):
+            visit(self.con, f"2026-12-02T0{i}:00:00Z", city="Tokyo")
+        for i in range(2):
+            visit(self.con, f"2026-12-02T1{i}:00:00Z", city="Berlin")
+        f = diary.facts(self.con, DAY)
+        self.assertEqual(f["cities"], ["Tokyo"])
+        self.assertNotIn("Berlin", f["cities"])
+
+    def test_intents_replies_and_failure_breakdown(self):
+        message(self.con, "2026-12-02T01:00:00Z", "we need a payments rail", "demand",
+                reply="可以，我们谈谈支付通道")
+        verification(self.con, "2026-12-02T02:00:00Z", "unreachable", 1)
+        verification(self.con, "2026-12-02T03:00:00Z", "version_mismatch", 2)
+        f = diary.facts(self.con, DAY)
+        self.assertEqual(f["message_intents"], {"demand": 1})
+        self.assertEqual(f["replies"], ["可以，我们谈谈支付通道"])
+        self.assertEqual(f["verify_failure_breakdown"],
+                         {"unreachable": 1, "version_mismatch": 1})
+
 
 class DiaryGenerateTests(unittest.TestCase):
     def setUp(self):
@@ -164,15 +210,13 @@ class DiaryGenerateTests(unittest.TestCase):
     def test_full_entry_retries_when_model_invents_a_number(self):
         for i in range(3):
             visit(self.con, f"2026-12-02T0{i}:00:00Z")
-        bad = [{"title": "假数字", "body": "今天来了 999 位访客。" * 8}]
-        good_body = ("今天来了 3 位访客，他们从不同的地方敲门。我把门口扫了一遍，"
-                     "又沿着旧路线走了一圈，顺手把几张名片重新看了一遍。没有急着说话，"
-                     "只是把该记的记下来。今天没有新名片，也没有人留下新的需求，"
-                     "但门铃响了 3 次，这就够我写一篇了。")
+        bad = [{"title": "假数字", "body": pad("今天来了 999 位访客。")}]
+        good_body = pad("今天来了 3 位访客。门铃响了 3 次，我把该记的记下来。"
+                        "今天没有新名片，也没有新的需求。")
         good = [{"title": "门铃响了三次", "body": good_body}]
         llm = FakeLLM(generated=bad + good,
                       translated=[{"title": "Three rings", "body": "Three visitors came today."}])
-        rec = diary.generate(self.con, DAY, llm=llm)
+        rec = diary.generate(self.con, DAY, llm=llm, now=NEXT_DAY)
         self.assertEqual(rec["status"], "ok")
         self.assertEqual(llm.generation_calls, 2)
         self.assertEqual(rec["model"], "test-model")
@@ -182,13 +226,85 @@ class DiaryGenerateTests(unittest.TestCase):
     def test_failed_generation_is_marked(self):
         for i in range(3):
             visit(self.con, f"2026-12-02T0{i}:00:00Z")
-        llm = FakeLLM(generated=[{"title": "编的", "body": "今天来了 777 位访客。" * 8},
-                                 {"title": "还是编的", "body": "今天来了 888 位访客。" * 8}])
-        rec = diary.generate(self.con, DAY, llm=llm)
+        llm = FakeLLM(generated=[{"title": "编的", "body": pad("今天来了 777 位访客。")},
+                                 {"title": "还是编的", "body": pad("今天来了 888 位访客。")}])
+        rec = diary.generate(self.con, DAY, llm=llm, now=NEXT_DAY)
         self.assertEqual(rec["status"], "failed")
         self.assertIn("number", rec["error"])
         self.assertEqual(llm.translation_calls, 0)
         self.assertEqual(diary.get(self.con, DAY)["status"], "failed")
+        self.assertEqual(rec["basis"]["_attempts"], 1)
+
+    def test_rejects_invented_reply(self):
+        for i in range(3):
+            visit(self.con, f"2026-12-02T0{i}:00:00Z")
+        item = {"title": "回话", "body": pad("我回了你好。")}
+        llm = FakeLLM(generated=[item, item])
+        rec = diary.generate(self.con, DAY, llm=llm, now=NEXT_DAY)
+        self.assertEqual(rec["status"], "failed")
+        self.assertIn("reported speech", rec["error"])
+
+    def test_rejects_invented_failure_cause(self):
+        for i in range(3):
+            visit(self.con, f"2026-12-02T0{i}:00:00Z")
+        item = {"title": "打不开", "body": pad("有的链接打不开。")}
+        llm = FakeLLM(generated=[item, item])
+        rec = diary.generate(self.con, DAY, llm=llm, now=NEXT_DAY)
+        self.assertEqual(rec["status"], "failed")
+        self.assertIn("failure cause", rec["error"])
+
+    def test_rejects_quoted_dialogue_without_a_fact(self):
+        for i in range(3):
+            visit(self.con, f"2026-12-02T0{i}:00:00Z")
+        item = {"title": "对话", "body": pad("它说“我们明天见”，我没有接着回应。")}
+        llm = FakeLLM(generated=[item, item])
+        rec = diary.generate(self.con, DAY, llm=llm, now=NEXT_DAY)
+        self.assertEqual(rec["status"], "failed")
+        self.assertIn("quoted text", rec["error"])
+
+    def test_accepts_reply_backed_by_fact(self):
+        message(self.con, "2026-12-02T01:00:00Z", "hello", "greeting", reply="你好")
+        for i in range(2):
+            visit(self.con, f"2026-12-02T0{i + 2}:00:00Z")
+        item = {"title": "回了你好", "body": pad("我回了你好。")}
+        llm = FakeLLM(generated=[item])
+        rec = diary.generate(self.con, DAY, llm=llm, now=NEXT_DAY)
+        self.assertEqual(rec["status"], "ok")
+        self.assertEqual(rec["title"], "回了你好")
+
+    def test_title_and_body_hard_limits(self):
+        for i in range(3):
+            visit(self.con, f"2026-12-02T0{i}:00:00Z")
+        cases = [
+            ({"title": "一二三四五六七八九十一二三四五六七", "body": pad("今天来了 3 位访客。")},
+             "title longer"),
+            ({"title": "短文", "body": "好" * 299}, "body length"),
+            ({"title": "长文", "body": "好" * 501}, "body length"),
+        ]
+        for item, expected in cases:
+            llm = FakeLLM(generated=[item, item])
+            rec = diary.generate(self.con, DAY, llm=llm, now=NEXT_DAY, force=True)
+            self.assertEqual(rec["status"], "failed")
+            self.assertIn(expected, rec["error"])
+
+    def test_same_day_requires_cutoff_and_forbids_finality(self):
+        for i in range(3):
+            visit(self.con, f"2026-12-02T0{i}:00:00Z")
+        now = datetime.datetime(2026, 12, 2, 14, 0, tzinfo=UTC)  # 22:00 UTC+8
+        cases = [
+            (pad("数据截至 22:00。今天就这样吧。"), "claims the day is over", "failed"),
+            (pad("今天很安静。"), "missing the data cutoff", "failed"),
+            (pad("数据截至 22:00。今天还没有结束，我先记到这里。"), "", "ok"),
+        ]
+        for body, expected, status in cases:
+            item = {"title": "当天", "body": body}
+            llm = FakeLLM(generated=[item])
+            rec = diary.generate(self.con, DAY, llm=llm, now=now, force=True)
+            self.assertEqual(rec["status"], status)
+            if expected:
+                self.assertIn(expected, rec["error"])
+            else:
+                self.assertEqual(rec["basis"]["data_cutoff"], "22:00")
 
     def test_force_regenerates(self):
         llm = FakeLLM()
@@ -206,16 +322,66 @@ class DiaryScheduleTests(unittest.TestCase):
         self.con.close()
 
     def test_before_hour_does_nothing(self):
-        now = datetime.datetime(2026, 12, 2, 12, 59, tzinfo=UTC)  # 20:59 UTC+8
+        now = datetime.datetime(2026, 12, 2, 18, 59, tzinfo=UTC)  # 02:59 UTC+8 next day
         self.assertIsNone(diary.maybe_generate(self.con, now=now, llm=FakeLLM()))
         self.assertIsNone(diary.get(self.con, DAY))
 
-    def test_after_hour_generates_once(self):
-        now = datetime.datetime(2026, 12, 2, 13, 0, tzinfo=UTC)   # 21:00 UTC+8
+    def test_next_day_generates_previous_day_once(self):
+        now = datetime.datetime(2026, 12, 2, 19, 0, tzinfo=UTC)   # 03:00 UTC+8 next day
         rec = diary.maybe_generate(self.con, now=now, llm=FakeLLM())
         self.assertEqual(rec["date"], DAY)
         self.assertEqual(rec["status"], "ok")
         self.assertIsNone(diary.maybe_generate(self.con, now=now, llm=FakeLLM()))
+
+    def test_same_day_mode_records_cutoff(self):
+        old_same, old_hour = diary.SAME_DAY, diary.GEN_HOUR
+        diary.SAME_DAY, diary.GEN_HOUR = True, 21
+        self.addCleanup(setattr, diary, "SAME_DAY", old_same)
+        self.addCleanup(setattr, diary, "GEN_HOUR", old_hour)
+        now = datetime.datetime(2026, 12, 2, 13, 0, tzinfo=UTC)   # 21:00 UTC+8
+        rec = diary.maybe_generate(self.con, now=now, llm=FakeLLM())
+        self.assertEqual(rec["date"], DAY)
+        self.assertEqual(rec["basis"]["data_cutoff"], "21:00")
+
+    def test_failed_entry_retries_every_30_minutes_max_three(self):
+        for i in range(3):
+            visit(self.con, f"2026-12-02T0{i}:00:00Z")
+        bad = {"title": "编的", "body": pad("今天来了 999 位访客。")}
+        llm = FakeLLM(generated=[bad] * 6)
+        t0 = datetime.datetime(2026, 12, 3, 3, 0, tzinfo=diary.TZ)
+
+        first = diary.maybe_generate(self.con, now=t0, llm=llm)
+        self.assertEqual(first["status"], "failed")
+        self.assertEqual(first["basis"]["_attempts"], 1)
+
+        # Too soon: no retry yet.
+        self.assertIsNone(diary.maybe_generate(
+            self.con, now=t0 + datetime.timedelta(minutes=10), llm=llm))
+
+        second = diary.maybe_generate(
+            self.con, now=t0 + datetime.timedelta(minutes=30), llm=llm)
+        self.assertEqual(second["basis"]["_attempts"], 2)
+
+        third = diary.maybe_generate(
+            self.con, now=t0 + datetime.timedelta(minutes=60), llm=llm)
+        self.assertEqual(third["basis"]["_attempts"], 3)
+
+        # Three failures is the cap.
+        self.assertIsNone(diary.maybe_generate(
+            self.con, now=t0 + datetime.timedelta(minutes=90), llm=llm))
+
+    def test_failed_entry_can_succeed_on_retry(self):
+        for i in range(3):
+            visit(self.con, f"2026-12-02T0{i}:00:00Z")
+        bad = {"title": "编的", "body": pad("今天来了 999 位访客。")}
+        good = {"title": "门铃响了三次", "body": pad("今天来了 3 位访客。门铃响了 3 次。")}
+        llm = FakeLLM(generated=[bad, bad, good])
+        t0 = datetime.datetime(2026, 12, 3, 3, 0, tzinfo=diary.TZ)
+        self.assertEqual(diary.maybe_generate(self.con, now=t0, llm=llm)["status"], "failed")
+        rec = diary.maybe_generate(
+            self.con, now=t0 + datetime.timedelta(minutes=30), llm=llm)
+        self.assertEqual(rec["status"], "ok")
+        self.assertNotIn("_attempts", rec["basis"])
 
 
 class DiaryListTests(unittest.TestCase):
@@ -267,8 +433,20 @@ class DiaryRenderTests(unittest.TestCase):
         self.assertNotIn("<script>alert(1)</script>", page)
         self.assertIn("当天依据", page)
         self.assertIn("条来访", diary._basis_line(self._rec()["basis"]))
+        self.assertIn("本机巡游新收录", diary._basis_line(self._rec()["basis"]))
+        self.assertIn("其中通过 1 张", diary._basis_line(self._rec()["basis"]))
+        self.assertIn("次日生成，窗口已闭合", page)
+        self.assertIn("/api/cards.json", page)
         self.assertIn("https://agent.test/diary/" + DAY, page)
         self.assertIn("FACTS ONLY", page)
+
+    def test_entry_shows_cutoff_for_same_day_entry(self):
+        rec = self._rec()
+        rec["basis"]["data_cutoff"] = "22:00"
+        page = diary.render_entry(rec)
+        self.assertIn("数据截至 22:00", page)
+        self.assertIn("当天尚未结束", page)
+        self.assertIn("数据截至 22:00", diary._basis_line(rec["basis"]))
 
     def test_index_escapes_and_lists(self):
         data = {"items": [self._rec()], "page": 1, "pages": 1, "total": 1, "count": 1}

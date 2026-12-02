@@ -18,9 +18,18 @@ import urllib.parse
 import config
 
 TZ = datetime.timezone(datetime.timedelta(hours=8))
-# Generation happens once per day after this UTC+8 hour. The worker calls
-# maybe_generate() every lap, so a late or restarted worker still catches up.
-GEN_HOUR = int(os.environ.get("DIARY_GEN_HOUR", "21"))
+# By default the entry for a completed day is written in the small hours of the
+# next UTC+8 day, so its 00:00–24:00 window is already closed. Set
+# DIARY_SAME_DAY=1 to publish on the same day; those entries are marked with a
+# "data as of HH:MM" cutoff and may not claim the day is over.
+GEN_HOUR = int(os.environ.get("DIARY_GEN_HOUR", "3"))
+SAME_DAY = os.environ.get("DIARY_SAME_DAY", "0") == "1"
+RETRY_MINUTES = 30
+RETRY_MAX = 3
+# A city is only shown when at least this many visits came from it.
+CITY_K = 3
+TITLE_MAX = 16
+BODY_MIN, BODY_MAX = 300, 500
 # Material = visits + messages + new cards + demands. Below this, the entry is a
 # short factual note assembled by rules; zero gets the "quiet day" version.
 FULL_MIN = int(os.environ.get("DIARY_MIN_MATERIAL", "3"))
@@ -34,6 +43,21 @@ _EMAIL_RE = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")
 _IPV4_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}(?::\d{1,5})?\b")
 _IPV6_RE = re.compile(r"\b(?:(?:[0-9a-fA-F]{1,4}:){2,7}[0-9a-fA-F]{0,4}|::(?:[0-9a-fA-F]{1,4}:){0,6}[0-9a-fA-F]{0,4})\b")
 _HEX_RE = re.compile(r"\b[0-9a-fA-F]{16,}\b")
+# Personal data that may appear in an agent's card or a visitor message.
+_PHONE_RE = re.compile(r"(?<!\d)(?:\+?86[-\s]?)?1[3-9]\d{9}(?!\d)")
+_INTL_PHONE_RE = re.compile(r"(?<!\w)\+\d{1,3}[\s-]?\d{6,14}(?!\d)")
+_ID_CN_RE = re.compile(r"(?<!\d)\d{17}[\dXx](?!\d)")
+_UUID_RE = re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
+                      r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b")
+# Common API-key shapes: sk-..., pk-..., key_..., and long opaque tokens that
+# mix letters and digits (hex-only tokens are already covered by _HEX_RE).
+_APIKEY_RE = re.compile(r"\b(?:sk|pk|rk|api|key|token)[-_][A-Za-z0-9_-]{12,}\b", re.I)
+_OPAQUE_RE = re.compile(r"\b(?=[A-Za-z0-9_-]{24,}\b)(?=[^\s]*[A-Za-z])(?=[^\s]*\d)[A-Za-z0-9_-]+\b")
+# Street addresses in Chinese: at least one administrative marker plus a number.
+_ADDR_CN_RE = re.compile(
+    r"(?:[\u4e00-\u9fa5]{2,10}(?:省|市|区|县|镇|乡|街道)){1,4}"
+    r"[\u4e00-\u9fa5A-Za-z0-9]{0,20}\d+号(?:楼|栋|单元|室)?")
+_ADDR_ROAD_RE = re.compile(r"[\u4e00-\u9fa5]{2,12}(?:路|街|巷|弄|大道|大街)\d+(?:号|弄)")
 
 
 # --- dates -----------------------------------------------------------------
@@ -58,16 +82,34 @@ def _now_iso(now=None):
     return now.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _parse_iso(value):
+    if not value:
+        return None
+    try:
+        return datetime.datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(
+            tzinfo=datetime.timezone.utc)
+    except ValueError:
+        return None
+
+
 # --- privacy ---------------------------------------------------------------
 
 def scrub(value, keep_newlines=False):
-    """Remove links, e-mail addresses, IPs and long hex identifiers."""
+    """Remove links, contact details, addresses and long identifiers."""
     s = str(value or "")
     s = _URL_RE.sub("[链接]", s)
     s = _EMAIL_RE.sub("[邮箱]", s)
     s = _IPV4_RE.sub("[IP]", s)
     s = _IPV6_RE.sub("[IP]", s)
+    s = _UUID_RE.sub("[ID]", s)
     s = _HEX_RE.sub("[ID]", s)
+    s = _APIKEY_RE.sub("[密钥]", s)
+    s = _OPAQUE_RE.sub("[密钥]", s)
+    s = _ADDR_CN_RE.sub("[地址]", s)
+    s = _ADDR_ROAD_RE.sub("[地址]", s)
+    s = _PHONE_RE.sub("[电话]", s)
+    s = _INTL_PHONE_RE.sub("[电话]", s)
+    s = _ID_CN_RE.sub("[证件]", s)
     s = s.replace("\r\n", "\n").replace("\r", "\n")
     if keep_newlines:
         s = re.sub(r"[ \t]+", " ", s)
@@ -79,39 +121,57 @@ def scrub(value, keep_newlines=False):
 
 # --- the day's facts -------------------------------------------------------
 
-def facts(con, day):
+def facts(con, day, cutoff=None):
     """Collect only what the database recorded for that UTC+8 day.
 
-    Visitor identity is reduced to counts and coarse geography; message text is
-    scrubbed of links/IPs/e-mails/IDs before the model sees it.
+    Visitor identity is reduced to counts and coarse geography; message text and
+    replies are scrubbed before the model sees them. When ``cutoff`` is given
+    (same-day publishing), the window ends there and ``data_cutoff`` records it.
     """
     start, end = bounds(day)
+    if cutoff is not None:
+        end = cutoff.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     out = {"date": day, "timezone": "UTC+8", "window_start": start, "window_end": end}
+    if cutoff is not None:
+        out["data_cutoff"] = cutoff.astimezone(TZ).strftime("%H:%M")
 
     kinds = con.execute("SELECT COALESCE(kind,''), COUNT(*) FROM visits "
                         "WHERE t>=? AND t<? GROUP BY kind", (start, end)).fetchall()
     out["visit_kinds"] = {k or "visit": int(n) for k, n in kinds}
     out["visits"] = sum(out["visit_kinds"].values())
-    out["cities"] = [r[0] for r in con.execute(
-        "SELECT city FROM visits WHERE t>=? AND t<? AND city IS NOT NULL AND city<>'' "
-        "GROUP BY city ORDER BY COUNT(*) DESC LIMIT 8", (start, end)).fetchall()]
+    # k-anonymity: a city is personal enough that it only appears when the same
+    # city shows up at least CITY_K times; otherwise keep it at country level.
+    city_rows = con.execute(
+        "SELECT city, COUNT(*) FROM visits WHERE t>=? AND t<? AND city IS NOT NULL AND city<>'' "
+        "GROUP BY city ORDER BY COUNT(*) DESC", (start, end)).fetchall()
+    out["cities"] = [c for c, n in city_rows if int(n) >= CITY_K][:8]
     out["countries"] = [r[0] for r in con.execute(
         "SELECT ip_country FROM visits WHERE t>=? AND t<? AND ip_country IS NOT NULL AND ip_country<>'' "
         "GROUP BY ip_country ORDER BY COUNT(*) DESC LIMIT 8", (start, end)).fetchall()]
 
-    msgs = con.execute("SELECT COALESCE(intent,''), COALESCE(text,'') FROM messages "
-                       "WHERE t>=? AND t<? ORDER BY t DESC", (start, end)).fetchall()
+    msgs = con.execute("SELECT COALESCE(intent,''), COALESCE(text,''), COALESCE(reply,'') "
+                       "FROM messages WHERE t>=? AND t<? ORDER BY t DESC", (start, end)).fetchall()
     out["messages"] = len(msgs)
-    out["demands"] = sum(1 for intent, _ in msgs if intent == "demand")
+    out["demands"] = sum(1 for intent, _, _ in msgs if intent == "demand")
+    intents = {}
+    for intent, _, _ in msgs:
+        key = intent or "unknown"
+        intents[key] = intents.get(key, 0) + 1
+    out["message_intents"] = intents
     samples = []
-    for intent, text in msgs:
+    replies = []
+    for intent, text, reply in msgs:
         s = scrub(text)[:90]
         if s and s not in [x["text"] for x in samples]:
             samples.append({"intent": intent or "unknown", "text": s})
-        if len(samples) >= 4:
+        r = scrub(reply)[:160]
+        if r and r not in replies:
+            replies.append(r)
+        if len(samples) >= 4 and len(replies) >= 4:
             break
     out["message_samples"] = samples
     out["demand_samples"] = [x for x in samples if x["intent"] == "demand"][:3]
+    out["replies"] = replies[:8]
 
     card_rows = con.execute("SELECT name FROM cards WHERE first_seen>=? AND first_seen<? "
                             "ORDER BY first_seen", (start, end)).fetchall()
@@ -130,6 +190,12 @@ def facts(con, day):
     out["verified"] = con.execute("SELECT COUNT(*) FROM verifications "
                                   "WHERE checked_at>=? AND checked_at<? AND result='verified'",
                                   (start, end)).fetchone()[0] or 0
+    failures = con.execute("SELECT COALESCE(result,''), COUNT(*) FROM verifications "
+                           "WHERE checked_at>=? AND checked_at<? GROUP BY result",
+                           (start, end)).fetchall()
+    out["verify_failure_breakdown"] = {
+        (k or "unknown"): int(n) for k, n in failures if (k or "") != "verified" and int(n) > 0
+    }
 
     laps = hellos = hello_ok = probed = 0
     for (doc,) in con.execute("SELECT doc FROM laps WHERE t>=? AND t<?", (start, end)).fetchall():
@@ -195,24 +261,66 @@ def short_entry(f):
 
 # --- model -----------------------------------------------------------------
 
-PROMPT = """你叫「龍奕·网络巡游」，是一只每天在互联网上巡游的 AI。现在用第一人称、像人写日记一样，写今天这一篇「街溜子日记」。
+PROMPT = """你叫「龍奕·网络巡游」，是一只每天在互联网上巡游的 AI。现在用第一人称、像人写日记一样，写这一篇「街溜子日记」。
 
 铁律：
 1. 只能写下面事实里出现过的内容。事实里没有的数字、人名、地名、站点、事件、对话，一律不许编造。
 2. 可以写自己的感受和想法，但不能给感受编造一个具体来源。
 3. 不要写 Markdown、不要列清单、不要分小标题，正文就是几段自然的中文。
-4. 不要写具体 IP、内部 ID、邮箱、URL。
-5. 语气像人，口语一点，有故事感，300–500 字。
+4. 不要写具体 IP、内部 ID、邮箱、URL、电话、证件号、地址。
+5. 正文严格 300–500 个字符（含标点），超过 500 字直接判失败；宁可少写，不要超长。
 6. 标题不超过 16 个字。
+7. 不要写引号对话，除非「message_samples」或「replies」里有原句；不要写“回了/说了/问了/听见了”等对话动作，除非事实里有对应回复。
+8. 不要编造验真失败的原因，只能使用「verify_failure_breakdown」里出现过的类别，最多举两三个。
+9. 不要写“今天就这样吧”“今天结束”“明天见”这类收尾句。
+10. 如果事实里有「data_cutoff」，正文必须写“数据截至 HH:MM”，不能把未结束的一天写成完整的一天，也不要写“一整天”“忙到晚上”。
+11. 提到新名片时写“本机巡游新收录 N 张（快照）”，不要说成公开名片库的总数。
+12. 数字必须和指标对应：敲门/打招呼只对应 hellos 和 hello_ok，巡游圈数只对应 laps，名片只对应 new_cards，验真只对应 verifications 和 verified，留言只对应 messages。不要把 probed 当成敲门次数。
+13. 不要写 facts 里没有的城市、国家或具体时段；地点只用 facts.countries 和 facts.cities 里出现过的值。
 
 今天的事实（JSON）：
 {facts}
 
 只返回 JSON 数组，长度 1，格式：[{{"title": "...", "body": "..."}}]"""
 
+REPAIR_PROMPT = """你是校对员。下面这篇日记没有通过校验：{error}。
+
+只做删改，不要新增事实：把正文改到 300–500 个字符（现在 {length} 个字符），标题不超过 16 个字符，并保留已经成立的事实。数字必须和指标对应，不要补写事实里没有的地名、时段或对话。
+
+事实（JSON）：
+{facts}
+
+旧稿（JSON）：
+{draft}
+
+只返回 JSON 数组，长度 1，格式：[{{"title": "...", "body": "..."}}]"""
+
 TRANSLATE_PROMPT = """Translate this Chinese diary entry into natural English. Keep every fact, number and name unchanged; do not add, explain or summarise. Return ONLY a JSON array of length 1: [{{"title": "...", "body": "..."}}].
 
 {entry}"""
+
+
+_QUOTE_RE = re.compile(r"[“「『]([^”」』]{1,80})[”」』]")
+_ASCII_QUOTE_RE = re.compile(r'"([^"\n]{1,80})"')
+_DIALOGUE_RE = re.compile(r"(回了|回复了|说了|问了|听见了|答道|回答说|跟我说|跟我讲|告诉我)")
+_CAUSAL_RE = re.compile(r"(因为|由于|所以|因此|于是|导致|之所以|结果)")
+_FINALITY_RE = re.compile(r"(今天就这样|今天就到(?:这|这里)|今天结束|今天到此|一天结束|"
+                          r"今天就先到(?:这|这里)|明天见|明天再(?:出来|溜达|见))")
+_CAUSE_CLAIMS = (
+    (re.compile(r"(?:链接|地址|站点)?(?:打不开|进不去|访问不了|连不上|不可达)"),
+     ("unreachable", "transient", "no_endpoint", "invalid_endpoint")),
+    (re.compile(r"(?:超时|timeout)", re.I), ("transient",)),
+    (re.compile(r"(?:内容)?(?:对不上|不匹配|不符)"),
+     ("version_mismatch", "method_mismatch", "input_shape_mismatch", "protocol_mismatch")),
+    (re.compile(r"(?:404|找不到端点|没有端点|无端点)"), ("no_endpoint",)),
+    (re.compile(r"(?:限流|太频繁|rate.?limit)", re.I), ("rate_limited",)),
+    (re.compile(r"(?:要授权|需要授权|要登录|需要登录|401|缺少凭证)"), ("auth_required",)),
+    (re.compile(r"(?:要付费|需要付费|要付款|需要付款|402)"), ("payment_required",)),
+)
+
+
+def _normalise(s):
+    return re.sub(r"[\s，。！？；、：,.!?;:\"'“”‘’「」『』（）()【】\[\]…—_-]+", "", str(s or "")).lower()
 
 
 def _allowed_numbers(obj):
@@ -228,7 +336,11 @@ def _allowed_numbers(obj):
             nums.update(re.findall(r"\d+", x))
             return
         if isinstance(x, dict):
-            for v in x.values():
+            for k, v in x.items():
+                # Window timestamps are bookkeeping, not facts the model may
+                # recycle into a made-up claim (16, 00, 43, ...).
+                if k in ("window_start", "window_end"):
+                    continue
                 walk(v)
         elif isinstance(x, (list, tuple)):
             for v in x:
@@ -247,20 +359,139 @@ def _numbers_ok(text, allowed):
     return all(n in allowed for n in re.findall(r"\d+", text))
 
 
-def _accept(arr, f, day):
+def _allowed_texts(f):
+    texts = []
+    for sample in (f.get("message_samples") or []) + (f.get("demand_samples") or []):
+        if isinstance(sample, dict) and sample.get("text"):
+            texts.append(sample["text"])
+    texts += list(f.get("replies") or [])
+    texts += list(f.get("new_card_names") or [])
+    return [t for t in texts if t]
+
+
+def _fact_keywords(f):
+    kws = set()
+    if f.get("visits"):
+        kws |= {"访客", "来访", "来了", "敲门", "门铃"}
+    elif not f.get("messages"):
+        kws |= {"没人", "没有人", "安静"}
+    if "messages" in f:
+        kws |= {"留言", "消息", "收到"}
+    if "new_cards" in f:
+        kws |= {"名片", "新名片"}
+    if "verifications" in f:
+        kws |= {"验真", "验证", "检查"}
+    if "laps" in f:
+        kws |= {"巡游", "圈", "路线", "走"}
+    if f.get("hellos"):
+        kws |= {"打招呼", "问候", "敲"}
+    if f.get("probed"):
+        kws |= {"探测", "地址", "节点"}
+    if "demands" in f:
+        kws |= {"需求", "需求墙"}
+    for key in ("countries", "cities"):
+        kws |= {str(x) for x in (f.get(key) or []) if x}
+    return kws
+
+
+def _grounded(sentence, f):
+    allowed_nums = _allowed_numbers(f)
+    if any(n in allowed_nums for n in re.findall(r"\d+", sentence)):
+        return True
+    sn = _normalise(sentence)
+    for text in _allowed_texts(f):
+        tn = _normalise(text)
+        if len(tn) >= 2 and (tn in sn or sn in tn):
+            return True
+    return any(k and k in sentence for k in _fact_keywords(f))
+
+
+def _bigrams(text):
+    text = _normalise(text)
+    return {text[i:i + 2] for i in range(len(text) - 1)}
+
+
+def _reply_supported(sentence, f):
+    """A paraphrase of a real reply counts when it shares meaningful text."""
+    replies = [_normalise(x) for x in (f.get("replies") or []) if _normalise(x)]
+    sn = _normalise(sentence)
+    if any(len(r) >= 2 and (r in sn or sn in r) for r in replies):
+        return True
+    sb = _bigrams(sentence)
+    return any(len(sb & _bigrams(r)) >= 1 for r in replies if len(r) >= 2)
+
+
+def _claim_errors(title, body, f, day, same_day):
+    """Check meaning, not just numbers: quotes, reported speech, causes, tone."""
+    errors = []
+    allowed_texts = [_normalise(t) for t in _allowed_texts(f) if _normalise(t)]
+
+    def quote_supported(q):
+        qn = _normalise(q)
+        if len(qn) < 2:
+            return True
+        return any(a and (a in qn or qn in a) for a in allowed_texts)
+
+    for match in list(_QUOTE_RE.finditer(body)) + list(_ASCII_QUOTE_RE.finditer(body)):
+        if not quote_supported(match.group(1)):
+            errors.append("quoted text not present in the facts")
+            break
+
+    sentences = [s for s in re.split(r"[。！？；\n]+", body) if s.strip()]
+    for sentence in sentences:
+        if _DIALOGUE_RE.search(sentence):
+            quotes = [m.group(1) for m in _QUOTE_RE.finditer(sentence)]
+            quotes += [m.group(1) for m in _ASCII_QUOTE_RE.finditer(sentence)]
+            supported = any(quote_supported(q) for q in quotes)
+            if not supported:
+                sn = _normalise(sentence)
+                supported = any(a and a in sn for a in allowed_texts)
+            if not supported:
+                supported = _reply_supported(sentence, f)
+            if not supported:
+                errors.append("reported speech without a matching reply fact")
+                break
+        if _CAUSAL_RE.search(sentence) and not _grounded(sentence, f):
+            errors.append("causal sentence without a supporting fact")
+            break
+
+    breakdown = f.get("verify_failure_breakdown") or {}
+    for sentence in sentences:
+        for pattern, keys in _CAUSE_CLAIMS:
+            if pattern.search(sentence):
+                if not any(int(breakdown.get(k) or 0) > 0 for k in keys):
+                    errors.append("verification failure cause not in the facts")
+                    break
+        else:
+            continue
+        break
+
+    if same_day:
+        cutoff = f.get("data_cutoff") or ""
+        if _FINALITY_RE.search(body):
+            errors.append("same-day entry claims the day is over")
+        if cutoff and not re.search(r"数据截至\s*" + re.escape(cutoff), body):
+            errors.append("same-day entry is missing the data cutoff")
+    return errors
+
+
+def _accept(arr, f, day, same_day=False):
     if not isinstance(arr, list) or len(arr) != 1 or not isinstance(arr[0], dict):
         return False, "", "", "not a one-item JSON array"
     title = str(arr[0].get("title") or "").strip()
     body = str(arr[0].get("body") or "").strip()
     if not title or not body:
         return False, "", "", "empty title or body"
-    if len(title) > 60:
-        return False, "", "", "title too long"
-    if not 80 <= len(body) <= 1200:
-        return False, "", "", "body length outside 80–1200"
+    if len(title) > TITLE_MAX:
+        return False, "", "", f"title longer than {TITLE_MAX} characters"
+    if not BODY_MIN <= len(body) <= BODY_MAX:
+        return False, "", "", f"body length outside {BODY_MIN}–{BODY_MAX}"
     allowed = _allowed_numbers(f) | _day_numbers(day)
     if not _numbers_ok(title, allowed) or not _numbers_ok(body, allowed):
         return False, "", "", "a number not present in the facts"
+    errors = _claim_errors(title, body, f, day, same_day)
+    if errors:
+        return False, "", "", "; ".join(dict.fromkeys(errors))
     return True, title, body, ""
 
 
@@ -288,10 +519,12 @@ def _save(con, rec):
     con.commit()
 
 
-def generate(con, day=None, force=False, llm=None, now=None):
+def generate(con, day=None, force=False, llm=None, now=None, cutoff=None, attempt=1):
     """Generate (or return) one day's entry. Raises ValueError on a bad date."""
     now = now or datetime.datetime.now(datetime.timezone.utc)
-    day = day or now.astimezone(TZ).date().isoformat()
+    local = now.astimezone(TZ)
+    day = day or (local.date().isoformat() if SAME_DAY
+                  else (local.date() - datetime.timedelta(days=1)).isoformat())
     if not DAY_RE.match(day or ""):
         raise ValueError("date must be YYYY-MM-DD")
     existing = get(con, day)
@@ -300,30 +533,49 @@ def generate(con, day=None, force=False, llm=None, now=None):
     if llm is None:
         from exchange import llm_json
         llm = llm_json
+    # An entry written for the still-running UTC+8 day must carry a cutoff, so
+    # it can never claim a 00:00–24:00 window that has not happened yet.
+    if cutoff is None and day == local.date().isoformat():
+        cutoff = now
 
-    f = facts(con, day)
+    f = facts(con, day, cutoff=cutoff)
     mode = mode_of(f)
     f["mode"] = mode
     basis = dict(f)
     meta, errors = {}, []
 
+    def failed(error):
+        b = dict(basis)
+        b["_attempts"] = max(1, int(attempt))
+        rec = {"date": day, "title": "", "body": "", "basis": b,
+               "model": meta.get("model") or meta.get("provider") or "",
+               "generated_at": _now_iso(now), "status": "failed",
+               "error": str(error)[:500], "title_en": None, "body_en": None,
+               "translated_at": None}
+        _save(con, rec)
+        return rec
+
     if mode == "full":
         title = body = ""
-        for _ in range(2):
+        draft = None
+        for attempt_no in range(2):
             meta = {}
-            arr = _call_llm(llm, PROMPT.format(facts=json.dumps(f, ensure_ascii=False)), 1, meta)
-            ok, title, body, err = _accept(arr, f, day)
+            if attempt_no == 0:
+                prompt = PROMPT.format(facts=json.dumps(f, ensure_ascii=False))
+            else:
+                prompt = REPAIR_PROMPT.format(
+                    error=errors[-1], length=len(str((draft or {}).get("body") or "")),
+                    facts=json.dumps(f, ensure_ascii=False),
+                    draft=json.dumps(draft or {}, ensure_ascii=False))
+            arr = _call_llm(llm, prompt, 1, meta)
+            ok, title, body, err = _accept(arr, f, day, same_day=cutoff is not None)
             if ok:
                 break
             errors.append(err)
+            if isinstance(arr, list) and arr and isinstance(arr[0], dict):
+                draft = arr[0]
         if not title:
-            rec = {"date": day, "title": "", "body": "", "basis": basis,
-                   "model": meta.get("model") or meta.get("provider") or "",
-                   "generated_at": _now_iso(now), "status": "failed",
-                   "error": "; ".join(errors[-2:])[:500], "title_en": None, "body_en": None,
-                   "translated_at": None}
-            _save(con, rec)
-            return rec
+            return failed("; ".join(errors[-2:]))
         model = meta.get("model") or meta.get("provider") or "llm"
     else:
         title, body = short_entry(f)
@@ -331,6 +583,8 @@ def generate(con, day=None, force=False, llm=None, now=None):
 
     title = scrub(title)[:80]
     body = scrub(body, keep_newlines=True)
+    if mode == "full" and (len(title) > TITLE_MAX or not BODY_MIN <= len(body) <= BODY_MAX):
+        return failed("title/body length outside the hard limits after scrubbing")
     title_en = body_en = translated_at = None
     if title and body:
         entry = json.dumps({"title": title, "body": body}, ensure_ascii=False)
@@ -352,15 +606,36 @@ def generate(con, day=None, force=False, llm=None, now=None):
 
 
 def maybe_generate(con, now=None, llm=None):
-    """Worker hook: generate today's entry once, after GEN_HOUR UTC+8."""
+    """Worker hook: write the previous day's entry after GEN_HOUR (UTC+8).
+
+    A failed row is retried every RETRY_MINUTES up to RETRY_MAX attempts; an ok
+    row is never rewritten by the worker.
+    """
     now = now or datetime.datetime.now(datetime.timezone.utc)
     local = now.astimezone(TZ)
     if local.hour < GEN_HOUR:
         return None
-    day = local.date().isoformat()
-    if get(con, day):
-        return None
-    return generate(con, day, llm=llm, now=now)
+    if SAME_DAY:
+        day = local.date().isoformat()
+        cutoff = now
+    else:
+        day = (local.date() - datetime.timedelta(days=1)).isoformat()
+        cutoff = None
+
+    existing = get(con, day)
+    if existing:
+        if existing.get("status") == "ok":
+            return None
+        basis = existing.get("basis") or {}
+        attempts = max(1, int(basis.get("_attempts") or 1))
+        if attempts >= RETRY_MAX:
+            return None
+        last = _parse_iso(existing.get("generated_at"))
+        if last and now - last < datetime.timedelta(minutes=RETRY_MINUTES):
+            return None
+        return generate(con, day, force=True, llm=llm, now=now, cutoff=cutoff,
+                        attempt=attempts + 1)
+    return generate(con, day, llm=llm, now=now, cutoff=cutoff, attempt=1)
 
 
 # --- persistence / API -----------------------------------------------------
@@ -492,8 +767,10 @@ def _shell(title, desc, canonical, content):
 
 def _basis_line(b):
     parts = [f"{int(b.get('visits') or 0)} 条来访",
-             f"{int(b.get('new_cards') or 0)} 张新名片",
+             f"本机巡游新收录 {int(b.get('new_cards') or 0)} 张（快照）",
              f"{int(b.get('verifications') or 0)} 次验真"]
+    if b.get("verified"):
+        parts.append(f"其中通过 {int(b['verified'])} 张")
     if b.get("messages"):
         parts.append(f"{int(b['messages'])} 条留言")
     if b.get("demands"):
@@ -502,7 +779,15 @@ def _basis_line(b):
         parts.append(f"巡游 {int(b['laps'])} 圈")
     if b.get("probed"):
         parts.append(f"探测 {int(b['probed'])} 个地址")
+    if b.get("data_cutoff"):
+        parts.append(f"数据截至 {b['data_cutoff']}")
     return "依据：" + " · ".join(parts)
+
+
+def _failure_line(b):
+    breakdown = b.get("verify_failure_breakdown") or {}
+    bits = [f"{k} {int(v)}" for k, v in sorted(breakdown.items()) if int(v or 0) > 0]
+    return "验真未通过分类：" + " · ".join(bits) if bits else ""
 
 
 def render_index(data, month="", date=""):
@@ -582,7 +867,7 @@ def render_entry(rec):
     paras_en = "".join(f"<p>{_e(p)}</p>" for p in body_en.split("\n") if p.strip()) or "<p>—</p>"
 
     cells = [("来访", "Visits", basis.get("visits")),
-             ("新名片", "New cards", basis.get("new_cards")),
+             ("本机新收录", "Local new", basis.get("new_cards")),
              ("验真", "Verifications", basis.get("verifications")),
              ("验真通过", "Verified", basis.get("verified")),
              ("留言", "Messages", basis.get("messages")),
@@ -599,8 +884,19 @@ def render_entry(rec):
         if basis.get("countries"):
             bits.append("国家/地区：" + "、".join(_e(x) for x in basis["countries"]))
         if basis.get("cities"):
-            bits.append("城市：" + "、".join(_e(x) for x in basis["cities"]))
+            bits.append("城市（同一城市至少 3 次来访才显示）：" + "、".join(_e(x) for x in basis["cities"]))
         geo = f'<p class="diary-meta">{" · ".join(bits)}</p>'
+
+    cutoff = basis.get("data_cutoff")
+    if cutoff:
+        window_note = f"UTC+8 00:00–{_e(cutoff)}（数据截至 {_e(cutoff)}，当天尚未结束）"
+    else:
+        window_note = "UTC+8 00:00–24:00（次日生成，窗口已闭合）"
+    failure_line = _failure_line(basis)
+    failure_p = f'<p class="diary-meta">{_e(failure_line)}</p>' if failure_line else ""
+    cards_note = (f"名片口径：这里的新收录指本机巡游在该窗口新收录的 "
+                  f"{int(basis.get('new_cards') or 0)} 张（快照）。公开名片库可能包含其他巡游实例和注册源"
+                  f"收录的同窗口名片，数量会更多；查询入口：/api/cards.json · /api/activity.json。")
 
     meta = f'模型 {_e(rec.get("model") or "—")} · 生成于 {_e(rec.get("generated_at") or "—")}'
     if rec.get("translated_at"):
@@ -615,7 +911,10 @@ def render_entry(rec):
 <div class="diary-basis-grid">{grid}</div>
 {geo}
 <p class="diary-meta">{_e(meta)}</p>
-<p class="diary-meta">数字来自当天数据库记录（来访/留言、名片首次收录、验真、巡游回执），UTC+8 00:00–24:00；不含来访者 IP 或内部 ID。</p>
+<p class="diary-meta">{window_note}</p>
+<p class="diary-meta">{_e(cards_note)}</p>
+{failure_p}
+<p class="diary-meta">数字来自当天数据库记录（来访/留言、名片首次收录、验真、巡游回执）；不含来访者 IP、电话、证件号、地址或内部 ID。城市只保留同一城市至少 3 次来访的记录。</p>
 <p class="diary-meta"><span class="zh">固定地址：</span><span class="en">Permalink: </span>{_e(config.absolute("/diary/" + day))}</p>
 <p style="margin:22px 0 0"><a href="/diary">← 回到日记列表</a> · <a href="/">回到巡游</a></p>"""
     return _shell(f"{title_zh} · 街溜子日记 · 龍奕·网络巡游",
@@ -628,7 +927,7 @@ def render_entry(rec):
 def main(argv=None):
     import db
     p = argparse.ArgumentParser(description="Generate one day of 街溜子日记")
-    p.add_argument("--date", help="UTC+8 date, YYYY-MM-DD (default: today)")
+    p.add_argument("--date", help="UTC+8 date, YYYY-MM-DD (default: yesterday unless DIARY_SAME_DAY=1)")
     p.add_argument("--force", action="store_true", help="regenerate even if a row exists")
     args = p.parse_args(argv)
     con = db.connect()
