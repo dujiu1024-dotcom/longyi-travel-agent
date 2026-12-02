@@ -59,9 +59,33 @@ class StatusTest(unittest.TestCase):
         self.assertEqual(status.classify_card(
             {"exchange": "no_endpoint", "exchange_note": "no usable A2A endpoint in card"}), "no_endpoint")
 
-    def test_protocol_mismatch_is_its_own_state(self):
-        for ex in ("version", "method", "needs_skill"):
-            self.assertEqual(status.classify_card({"exchange": ex}), "protocol_mismatch")
+    def test_protocol_mismatch_needs_positive_evidence(self):
+        for note in ("HTTP 200: -32009 version not supported",
+                     "message/send 200: -32601 method not found",
+                     "HTTP 200: skill id required"):
+            for ex in ("version", "method", "needs_skill"):
+                self.assertEqual(status.classify_card(
+                    {"exchange": ex, "exchange_note": note}), "protocol_mismatch")
+        # 404/405 alone must never become a protocol mismatch.
+        self.assertEqual(status.classify_card(
+            {"exchange": "version", "exchange_note": "GET 405: <html>"}), "no_endpoint")
+        self.assertEqual(status.classify_card({"exchange": "version"}), "transient")
+
+    def test_html_is_non_a2a_only_on_2xx(self):
+        self.assertEqual(status.classify_card(
+            {"exchange": "error", "exchange_note": "GET 200: <!doctype html><html>"}), "non_a2a")
+        self.assertEqual(status.classify_card(
+            {"exchange": "error", "exchange_note": "GET 404: <!doctype html><html>"}), "no_endpoint")
+        self.assertEqual(status.classify_card(
+            {"exchange": "error", "exchange_note": "GET 405: <html>"}), "no_endpoint")
+        self.assertEqual(status.classify_card(
+            {"exchange": "error", "exchange_note": "GET 401: <html>auth</html>"}), "auth_required")
+
+    def test_relative_and_mailto_are_terminal(self):
+        for url in ("/", "a/b", "mailto:someone@example.com"):
+            card = {"card_url": url, "exchange": "pending"}
+            self.assertEqual(status.classify_card(card), "invalid_endpoint")
+            self.assertEqual(status.retry_hours("invalid_endpoint"), 0)
 
     def test_note_codes_need_http_context(self):
         self.assertEqual(status._note_codes("x402Version 1 supports x402"), set())

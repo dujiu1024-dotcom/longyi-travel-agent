@@ -17,6 +17,7 @@ REASON_BASE = {
     "non_a2a": ("不是 A2A 协议", "not an A2A protocol"),
     "no_endpoint": ("没有可用的 A2A 端点", "no usable A2A endpoint"),
     "protocol_mismatch": ("协议/方法对不上", "protocol / method mismatch"),
+    "invalid_endpoint": ("地址不是绝对的 http(s) URL", "not an absolute http(s) URL"),
     "auth_required": ("端点要求认证", "endpoint requires authentication"),
     "payment_required": ("端点要求先付费", "endpoint requires payment first"),
     "rate_limited": ("被对方限流", "rate limited by the target"),
@@ -27,7 +28,11 @@ REASON_BASE = {
 
 
 def _attempt_status(a):
-    return vstatus._from_evidence(str(a.get("detail") or a.get("note") or ""), [a])
+    note = str(a.get("detail") or a.get("note") or "")
+    code = a.get("http_status")
+    if isinstance(code, int):
+        note = f"HTTP {code} {note}"
+    return vstatus._from_evidence(note, [a])
 
 
 def _attempt_line(a):

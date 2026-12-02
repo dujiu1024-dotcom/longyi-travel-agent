@@ -121,12 +121,30 @@ def probe_history(con, subject_url, limit=12):
     return [{"checked_at": r[0], "network": r[1], "status": r[2]} for r in rows]
 
 def save_cards(con, have, identity):
-    con.execute("DELETE FROM cards"); con.execute("DELETE FROM aliases")
+    """Conditional per-card merge; never DELETE the table.
+
+    A worker lap can finish after another lap already wrote fresher evidence.
+    `exchanged_at` decides: the older document keeps the newer stored fields.
+    """
     for c in have.values():
         i = identity(c)
-        con.execute("INSERT OR REPLACE INTO cards VALUES (?,?,?,?,?,?,?,?)", (i, c["card_url"], c.get("name"), c.get("endpoint"),
-                    c.get("exchange"), c.get("first_seen"), c.get("last_seen"), json.dumps(c, ensure_ascii=False)))
-        for a in c.get("aliases") or []: con.execute("INSERT OR REPLACE INTO aliases VALUES (?,?)", (a, i))
+        doc = dict(c)
+        row = con.execute("SELECT doc FROM cards WHERE card_url=?", (c["card_url"],)).fetchone()
+        if row:
+            try:
+                old = json.loads(row[0])
+            except Exception:
+                old = {}
+            old_at = str(old.get("exchanged_at") or "")
+            new_at = str(c.get("exchanged_at") or "")
+            if old_at and old_at > new_at:
+                doc = {**c, **old}  # newer sample wins
+        con.execute("INSERT OR REPLACE INTO cards VALUES (?,?,?,?,?,?,?,?)",
+                    (i, doc["card_url"], doc.get("name"), doc.get("endpoint"),
+                     doc.get("exchange"), doc.get("first_seen"), doc.get("last_seen"),
+                     json.dumps(doc, ensure_ascii=False)))
+        for a in doc.get("aliases") or []:
+            con.execute("INSERT OR REPLACE INTO aliases VALUES (?,?)", (a, i))
 
 def load_cards(con):
     return {json.loads(d)["card_url"]: json.loads(d) for (d,) in con.execute("SELECT doc FROM cards")}

@@ -328,6 +328,34 @@ class StatusMachineTests(unittest.TestCase):
         self.assertEqual(state, "transient")
         self.assertIn("last_error_class=", note)
 
+    def test_attempt_status_uses_http_code_not_only_html(self):
+        import sitegen
+        self.assertEqual(sitegen._attempt_status(
+            {"http_status": 404, "detail": "<!doctype html><html>not found"}), "no_endpoint")
+        self.assertEqual(sitegen._attempt_status(
+            {"http_status": 405, "detail": "<html>method not allowed"}), "no_endpoint")
+        self.assertEqual(sitegen._attempt_status(
+            {"http_status": 200, "detail": "<!doctype html><html>"}), "non_a2a")
+        self.assertEqual(sitegen._attempt_status(
+            {"http_status": 401, "detail": "authentication required"}), "auth_required")
+
+    def test_save_cards_keeps_newer_stored_evidence(self):
+        import db as agentdb
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE cards (identity TEXT PRIMARY KEY, card_url TEXT UNIQUE, name TEXT, "
+                    "endpoint TEXT, exchange TEXT, first_seen TEXT, last_seen TEXT, doc TEXT NOT NULL)")
+        con.execute("CREATE TABLE aliases (url TEXT PRIMARY KEY, identity TEXT NOT NULL)")
+        old = {"card_url": "https://guard.test/card", "name": "Newer", "exchange": "sent",
+               "exchanged_at": "2026-12-02T00:00:00Z", "status": "verified"}
+        con.execute("INSERT INTO cards VALUES (?,?,?,?,?,?,?,?)",
+                    ("id", old["card_url"], "Newer", "", "sent", "", "", json.dumps(old)))
+        stale = {"card_url": "https://guard.test/card", "name": "Older", "exchange": "transient",
+                 "exchanged_at": "2026-12-01T00:00:00Z", "status": "transient"}
+        agentdb.save_cards(con, {stale["card_url"]: stale}, lambda c: "id")
+        doc = json.loads(con.execute("SELECT doc FROM cards").fetchone()[0])
+        self.assertEqual(doc["exchange"], "sent")
+        self.assertEqual(doc["status"], "verified")
+
     def test_older_verification_does_not_overwrite_newer(self):
         import verification
         con = sqlite3.connect(":memory:")

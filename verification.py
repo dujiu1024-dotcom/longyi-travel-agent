@@ -139,6 +139,8 @@ def _result_of(exchange: str):
         return "not_a2a", "endpoint_answered", 0.55
     if st == "no_endpoint":
         return "no_endpoint", "endpoint_answered", 0.6
+    if st == "invalid_endpoint":
+        return "invalid_endpoint", "card_invalid", 0.9
     if st == "payment_required":
         return "payment_required", "endpoint_answered", 0.6
     if st == "rate_limited":
@@ -163,6 +165,7 @@ CLAIMS = {
     "failed": ("调用返回错误；具体原因见证据。", "The call returned an error; see the evidence for details."),
     "unreachable": ("当前网络不可达，未取得可用响应。", "Unreachable from the current network; no usable response."),
     "invalid_card": ("目标地址没有返回可解析的 Agent Card。", "The target did not return a parseable Agent Card."),
+    "invalid_endpoint": ("名片给出的地址不是绝对的 http(s) URL，无法探测；终态，不再重试。", "The card's address is not an absolute http(s) URL and cannot be probed; terminal, no retry."),
     "card_ok": ("名片可解析，但本次没有发起通话；能力仍属自述。", "The card parsed, but no handshake was made; capabilities remain self-described."),
 }
 
@@ -404,8 +407,10 @@ def verify_card(url: str, do_handshake=None, con=None):
         do_handshake = config.VERIFY_HANDSHAKE
     checked = now_iso()
     if not is_public_url(url):
-        card = {"card_url": url, "name": url, "endpoint": "", "exchange": "error",
-                "_result": "invalid_card", "_level": "card_invalid", "_confidence": 0.9}
+        # A relative path, mailto: or private target can never be probed: record
+        # a terminal state instead of retrying it every hour.
+        card = {"card_url": url, "name": url, "endpoint": "", "exchange": "invalid_endpoint",
+                "_result": "invalid_endpoint", "_level": "card_invalid", "_confidence": 0.9}
         rec = build_record(card, checked_at=checked, evidence_note="blocked: not a public HTTP(S) target")
         if con is not None:
             upsert(con, rec)

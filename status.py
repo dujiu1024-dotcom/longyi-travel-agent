@@ -8,6 +8,7 @@ here so the crawler, the verifier and the static site cannot drift apart.
     non_a2a             MCP / 非 A2A   a known non-A2A agent protocol
     no_endpoint         无 A2A 端点   404/405/410, or an answer that is not A2A
     protocol_mismatch   协议不符      it answered, but version/method/skill mismatch
+    invalid_endpoint    无效地址      not an absolute http(s) URL: terminal, no retry
     auth_required       需认证     401/403 or an auth challenge
     payment_required    需付费     402 / x402
     rate_limited        被限流     429
@@ -51,6 +52,11 @@ STATUS = {
         "连上了、也回了话，但 A2A 版本、方法或技能对不上；不是没有端点。",
         "It answered, but the A2A version, method or skill does not match; this is not a missing endpoint.",
     ),
+    "invalid_endpoint": (
+        "无效地址", "Invalid endpoint", "#7d8b94", "rgba(125,139,148,.08)", "!",
+        "名片给出的地址不是绝对的 http(s) URL（相对路径、mailto: 等），终态，不再重试。",
+        "The card gives something that is not an absolute http(s) URL (relative path, mailto:, ...); terminal, no retry.",
+    ),
     "auth_required": (
         "需认证", "Needs auth", "#ffd166", "rgba(255,209,102,.07)", "⚿",
         "端点存在，但要求凭据；本次没有带凭据去试。",
@@ -89,8 +95,8 @@ STATUS = {
 }
 
 ORDER = ("verified", "self_described", "non_a2a", "no_endpoint", "protocol_mismatch",
-         "auth_required", "payment_required", "rate_limited", "transient", "unreachable",
-         "dormant", "self_node")
+         "invalid_endpoint", "auth_required", "payment_required", "rate_limited",
+         "transient", "unreachable", "dormant", "self_node")
 
 # Old five-bucket names still appear in stored cards and cached JSON.
 LEGACY = {"ok": "verified", "self": "self_described", "down": "transient",
@@ -113,6 +119,15 @@ def is_self_url(url) -> bool:
     except Exception:
         return False
     return bool(host) and (host in SELF_HOSTS or any(host.endswith("." + h) for h in SELF_HOSTS))
+
+
+def is_http_url(url) -> bool:
+    """An absolute http(s) address is the only thing we can probe."""
+    try:
+        p = urllib.parse.urlparse(str(url or "").strip())
+        return p.scheme.lower() in ("http", "https") and bool(p.netloc)
+    except Exception:
+        return False
 
 
 def key(value) -> str:
@@ -166,30 +181,50 @@ def _note_codes(note: str) -> set:
 
 
 def _from_evidence(note: str, attempts, result=None) -> str:
-    """Classify an ambiguous failure by the recorded HTTP codes and states."""
+    """Classify an ambiguous failure by the recorded HTTP codes and states.
+
+    Status code wins over response shape: an HTML page served with 404 is an
+    error page, not a non-A2A agent.  A protocol mismatch needs positive A2A
+    evidence (a 2xx answer or an explicit -32601/-32602/-32009/skill signal).
+    """
     note = str(note or "")
     low = note.lower()
     codes = set(_codes(attempts)) | _note_codes(note)
     states = _states(attempts)
     res = str(result or "")
     core = codes - REDIRECT_CODES
+    has_2xx = any(200 <= c < 300 for c in core)
+    failing = {c for c in core if not (200 <= c < 300)}
+    blocked_only = bool(failing) and not has_2xx and failing <= {404, 405, 410}
+    html_like = any(x in low for x in ("<!doctype", "<html", "<head", "<body"))
+    signal = any(x in low for x in ("method not found", "-32601", "-32602", "-32009",
+                                    "unsupported method", "version not supported",
+                                    "skill id required", "invalid params"))
 
     if 402 in codes or "payment_required" in states or "payment required" in low or low.startswith("payment"):
         return "payment_required"
     if 429 in codes or "rate_limited" in states or "rate limit" in low or "too many requests" in low:
         return "rate_limited"
-    if any(500 <= c < 600 for c in codes) or "server_error" in states:
+    if (401 in codes or 403 in codes or "auth_required" in states
+            or "authentication" in low or "www-authenticate" in low):
+        return "auth_required"
+    if any(500 <= c < 600 for c in core) or "server_error" in states:
         return "transient"
-    if res == "not_a2a" or "not_a2a" in states:
+    # Pure 404/405/410 is a missing endpoint even when the body is HTML.
+    if blocked_only:
+        return "no_endpoint"
+    if ("no_endpoint" in states or res == "no_endpoint") and not has_2xx:
+        return "no_endpoint"
+    # A non-A2A protocol is only credible when it actually answered 2xx.
+    if (res == "not_a2a" or "not_a2a" in states) and (has_2xx or not core):
         return "non_a2a"
-    if any(x in low for x in ("<!doctype", "<html", "<head", "<body")):
-        return "non_a2a"
-    # It answered and spoke A2A, just not our version/method/skill.
-    if res == "protocol_mismatch" or states & {"version", "method", "needs_skill"}:
-        return "protocol_mismatch"
-    failing = {c for c in core if not (200 <= c < 300)}
-    if failing and failing <= {404, 405, 410}:
-        return "no_endpoint"  # 404/405/410 alongside a 200 card fetch
+    if html_like:
+        if has_2xx:
+            return "non_a2a"
+        # 4xx/5xx HTML is handled by its status code above; no code is not 2xx.
+    if res == "protocol_mismatch" or states & {"version", "method", "needs_skill"} or signal:
+        if has_2xx or (signal and not blocked_only):
+            return "protocol_mismatch"
     if codes and codes <= REDIRECT_CODES:
         return "no_endpoint"  # only redirects: no A2A endpoint at the advertised URL
     if any(x in low for x in ("no parseable agent card", "no a2a endpoint", "no usable a2a endpoint",
@@ -198,9 +233,6 @@ def _from_evidence(note: str, attempts, result=None) -> str:
         return "no_endpoint"
     if low.startswith("blocked: not a public"):
         return "no_endpoint"
-    if any(x in low for x in ("method not found", "-32601", "unsupported method",
-                              "version not supported", "-32009", "skill id required")):
-        return "protocol_mismatch"
     if failing and failing <= {400, 406, 415, 421, 422}:
         return "no_endpoint"  # it answered, but rejected every A2A shape
     if res == "invalid_card":
@@ -219,6 +251,8 @@ def status_from(card: dict) -> str:
     if not isinstance(card, dict):
         return "self_described"
     url = card.get("card_url") or card.get("endpoint") or ""
+    if url and not is_http_url(url):
+        return "invalid_endpoint"  # relative path, mailto:, bare "/": terminal
     if is_self_url(url) or is_self_url(card.get("endpoint")):
         return "self_node"
     ex = str(card.get("exchange") or "pending")
@@ -231,9 +265,14 @@ def status_from(card: dict) -> str:
         return "verified"
     if ex == "pending":
         return "self_described"
+    if ex == "invalid_endpoint":
+        return "invalid_endpoint"
     if ex in ("needs_auth", "auth_required"):
         return "auth_required"
     if ex in ("not_a2a",):
+        # A 404/405 HTML error page is not a non-A2A agent: re-check the codes.
+        if attempts or note:
+            return _from_evidence(note, attempts, result or "not_a2a")
         return "non_a2a"
     if ex in ("payment_required",):
         return "payment_required"
@@ -244,7 +283,9 @@ def status_from(card: dict) -> str:
         # shape in the stored evidence, otherwise it is a transient failure.
         return _from_evidence(note, attempts, result)
     if ex in ("version", "method", "needs_skill", "proto", "protocol_mismatch"):
-        return "protocol_mismatch"
+        # It answered, but only a 2xx A2A reply (or an explicit -326xx/skill
+        # signal) makes this a protocol mismatch rather than a missing endpoint.
+        return _from_evidence(note, attempts, "protocol_mismatch")
     if ex == "transient":
         return "transient"
     if ex in ("unreachable", "down"):
@@ -320,7 +361,8 @@ def retry_hours(value, fails: int = 1) -> int:
         return BACKOFF_HOURS[max(0, min(len(BACKOFF_HOURS) - 1, int(fails) - 1))]
     return {
         "verified": 168, "self_described": 72, "non_a2a": 168, "no_endpoint": 168,
-        "protocol_mismatch": 168, "auth_required": 720, "payment_required": 720,
+        "protocol_mismatch": 168, "invalid_endpoint": 0,
+        "auth_required": 720, "payment_required": 720,
         "unreachable": 72, "dormant": 336, "self_node": 0,
     }.get(k, 72)
 

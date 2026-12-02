@@ -655,7 +655,7 @@ def probe_endpoint(endpoint, *, timeout=6, deadline=None, text=CHECK_TEXT, metad
     if not netguard.is_public_url(endpoint):
         c = {"state": "blocked", "protocol": "unknown (blocked target)",
              "detail": "blocked: endpoint is not a public http(s) URL on an allowed port"}
-        return _verdict("failed", c, {"url": endpoint, "method": "a2a.probe.matrix"},
+        return _verdict("invalid_endpoint", c, {"url": endpoint, "method": "a2a.probe.matrix"},
                         [], started)
     plan = build_plan(endpoint, text=text, metadata=metadata, include_legacy=include_legacy)
     attempts = []
@@ -781,6 +781,7 @@ def _verdict(result, c, item, attempts, started):
         "method": (item or {}).get("method", ""),
         "endpoint_used": (item or {}).get("url", ""),
         "attempts": attempts,
+        "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)),
         "elapsed_ms": int((time.time() - started) * 1000),
     }
 
@@ -800,6 +801,16 @@ def retest(card, *, timeout=CARD_READ_TIMEOUT, card_timeout=CARD_READ_TIMEOUT, d
     started = time.time()
     deadline = started + deadline_seconds
     attempts = []
+    if not vstatus.is_http_url(url) or not netguard.is_public_url(url):
+        return {
+            "result": "invalid_endpoint", "state": "blocked",
+            "protocol": "unknown (invalid address)",
+            "blocked_step": "invalid address: not a public absolute http(s) URL: %s" % url[:200],
+            "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)),
+            "method": "card.get", "endpoint_used": "", "attempts": attempts,
+            "elapsed_ms": int((time.time() - started) * 1000), "card_refreshed": False,
+            "card_source": "",
+        }
     # Card GET has its own 30s budget (connect 5s / read 15s, two retries);
     # the endpoint probe still runs when the card URL is slow or gone.
     card_deadline = started + min(CARD_DEADLINE, max(10, deadline_seconds * 0.6))
@@ -827,6 +838,7 @@ def retest(card, *, timeout=CARD_READ_TIMEOUT, card_timeout=CARD_READ_TIMEOUT, d
             "protocol": "unknown (card has no endpoint)",
             "blocked_step": "discovery: no parseable Agent Card with an endpoint at %s" % url,
             "method": "card.get", "endpoint_used": "", "attempts": attempts,
+            "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)),
             "elapsed_ms": int((time.time() - started) * 1000), "card_refreshed": fresh is not None,
             "card_source": fresh_from,
         }
@@ -865,6 +877,7 @@ EXCHANGE_FOR_RESULT = {
     "protocol_mismatch": "version",
     "not_a2a": "not_a2a",
     "no_endpoint": "no_endpoint",
+    "invalid_endpoint": "invalid_endpoint",
     "payment_required": "payment_required",
     "rate_limited": "rate_limited",
     "transient": "transient",
@@ -875,14 +888,16 @@ EXCHANGE_FOR_RESULT = {
 RESULT_LEVEL = {
     "verified": "endpoint_answered", "auth_required": "endpoint_auth",
     "protocol_mismatch": "endpoint_answered", "not_a2a": "endpoint_answered",
-    "no_endpoint": "endpoint_answered", "payment_required": "endpoint_answered",
+    "no_endpoint": "endpoint_answered", "invalid_endpoint": "card_invalid",
+    "payment_required": "endpoint_answered",
     "rate_limited": "endpoint_answered", "transient": "endpoint_error",
     "failed": "endpoint_error",
     "unreachable": "endpoint_down", "invalid_card": "card_invalid",
 }
 RESULT_CONFIDENCE = {
     "verified": 0.8, "auth_required": 0.6, "protocol_mismatch": 0.6, "not_a2a": 0.55,
-    "no_endpoint": 0.6, "payment_required": 0.6, "rate_limited": 0.55,
+    "no_endpoint": 0.6, "invalid_endpoint": 0.9,
+    "payment_required": 0.6, "rate_limited": 0.55,
     "transient": 0.5, "failed": 0.55, "unreachable": 0.5, "invalid_card": 0.4,
 }
 
@@ -904,7 +919,9 @@ def _card_for_record(card, outcome):
         exchange = outcome["state"]
     out["exchange"] = exchange
     out["exchange_note"] = _short_note(outcome)[:1000]
-    out["exchanged_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    # The sample time (probe start), not the write time: it is the ordering key
+    # for checked_at guards and must not move later while a batch is in flight.
+    out["exchanged_at"] = outcome.get("checked_at") or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     out["protocol_actual"] = outcome.get("protocol") or "unknown"
     out["blocked_step"] = outcome.get("blocked_step") or ""
     out["probe"] = {

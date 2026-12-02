@@ -44,7 +44,7 @@ def old_verify(card):
 EXCHANGE_FOR_STATUS = {
     "verified": "sent", "self_described": "pending", "non_a2a": "not_a2a",
     "no_endpoint": "no_endpoint", "protocol_mismatch": "method",
-    "auth_required": "needs_auth",
+    "invalid_endpoint": "invalid_endpoint", "auth_required": "needs_auth",
     "payment_required": "payment_required", "rate_limited": "rate_limited",
     "transient": "transient", "unreachable": "unreachable", "dormant": "dormant",
     "self_node": "self",
@@ -73,6 +73,7 @@ def rejudge(con, apply=False):
         if is_old_down:
             old_down += 1
             down_before[new] += 1
+        orig_at = card.get("exchanged_at") or ""
         card["status"] = new
         card["next_retry"] = vstatus.next_retry_from(card, hist)
         # Derived from the stored trail, so re-running the backfill is idempotent.
@@ -90,11 +91,22 @@ def rejudge(con, apply=False):
         if is_old_down:
             card["previous_exchange"] = exchange
             card["exchange"] = EXCHANGE_FOR_STATUS.get(new, "transient")
-        changed.append((card_url, card, old, new, is_old_down))
+        changed.append((card_url, card, old, new, is_old_down, orig_at))
     if apply:
-        for card_url, card, _old, new, is_old_down in changed:
-            con.execute("UPDATE cards SET exchange=?, doc=? WHERE card_url=?",
-                        (card.get("exchange"), json.dumps(card, ensure_ascii=False), card_url))
+        for card_url, card, _old, new, is_old_down, orig_at in changed:
+            row = con.execute("SELECT doc FROM cards WHERE card_url=?", (card_url,)).fetchone()
+            if not row:
+                continue
+            try:
+                cur_at = json.loads(row[0]).get("exchanged_at") or ""
+            except Exception:
+                cur_at = ""
+            if cur_at != orig_at:
+                continue  # a newer probe wrote while this offline pass was running
+            con.execute("UPDATE cards SET exchange=?, doc=? WHERE card_url=? "
+                        "AND coalesce(json_extract(doc,'$.exchanged_at'),'')=?",
+                        (card.get("exchange"), json.dumps(card, ensure_ascii=False),
+                         card_url, orig_at))
         con.commit()
     return {
         "cards": len(rows),

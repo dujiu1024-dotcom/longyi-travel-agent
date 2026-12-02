@@ -752,8 +752,11 @@ def main():
         except Exception: return None
 
     def due_epoch(c):
-        """When this card is due again; None means never (own node)."""
+        """When this card is due again; None means never (own node / invalid address)."""
         st = c.get("exchange") or "pending"
+        if st == "invalid_endpoint": return None
+        if not vstatus.is_http_url(c.get("card_url")):
+            return None  # terminal: a relative path or mailto: can never be probed
         if is_self_url(c.get("card_url")) or is_self_url(c.get("endpoint")): return None
         if st == "pending":
             return _ts(c.get("first_seen") or "") or 0  # oldest pending first

@@ -199,13 +199,14 @@
 
   // ---- card atlas: one dot per city/country cluster, hover card info, click through ----
   var VERIFY = {verified: "#8ef0b0", self_described: "#9aa8af", non_a2a: "#7fd1e0",
-                no_endpoint: "#ff9f6b", protocol_mismatch: "#a795ff",
+                no_endpoint: "#ff9f6b", protocol_mismatch: "#a795ff", invalid_endpoint: "#7d8b94",
                 auth_required: "#ffd166", payment_required: "#e3b341",
                 rate_limited: "#e88bd0", transient: "#ffb86b", unreachable: "#ff7b72",
                 dormant: "#8b9bb4", self_node: "#5eb8ff"};
   var VNAME = {verified: ["验真通过", "Verified"], self_described: ["仅自述", "Self-described"],
                non_a2a: ["MCP / 非 A2A", "MCP / non-A2A"], no_endpoint: ["无 A2A 端点", "No A2A endpoint"],
                protocol_mismatch: ["协议不符", "Protocol mismatch"],
+               invalid_endpoint: ["无效地址", "Invalid endpoint"],
                auth_required: ["需认证", "Needs auth"], payment_required: ["需付费", "Payment required"],
                rate_limited: ["被限流", "Rate limited"], transient: ["临时故障", "Temporary failure"],
                unreachable: ["网络不可达", "Unreachable"], dormant: ["休眠", "Dormant"],
