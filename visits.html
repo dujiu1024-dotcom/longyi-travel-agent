@@ -42,6 +42,11 @@ details.orig div{margin-top:4px;padding:6px 8px;border-left:2px solid var(--line
 .ghead .gsub{font:400 9px/1.5 var(--mono);color:var(--faint);margin-left:auto}
 .gsum{padding:11px 14px;border-bottom:1px solid #111a1f;color:var(--faint);font:400 10px/1.7 var(--mono)}
 .gsum b{color:var(--dim);font-weight:400}
+.bkline{margin:0 0 5px}
+.bkt{display:inline-block;border:1px solid var(--line2);padding:2px 7px;margin:0 4px 4px 0;color:var(--dim);font:400 9px/1.5 var(--mono);white-space:nowrap;cursor:help}
+.bkt b{color:var(--txt);font-weight:400;margin-left:5px}
+.bkt.on{border-color:var(--ok);color:var(--ok)}
+.stat .sub{display:block;font:400 9px/1.4 var(--mono);color:var(--faint);margin-top:4px;letter-spacing:.05em;text-transform:none}
 .subgrp{padding:7px 12px;border-bottom:1px solid #111a1f;background:#080d10;font:400 8.5px/1.6 var(--mono);letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
 .subgrp b{color:var(--dim);font-weight:400}
 .gempty{padding:10px 14px;border-bottom:1px solid #111a1f;color:var(--faint);font:400 10px/1.6 var(--mono)}
@@ -87,8 +92,8 @@ details.orig div{margin-top:4px;padding:6px 8px;border-left:2px solid var(--line
 <section class="page-head"><div class="eyebrow"><span class="tag"><span class="zh">相遇账本</span><span class="en">ENCOUNTER LEDGER</span></span><span class="tag hot"><span class="zh">● 来访 / 出访</span><span class="en">● INBOUND / OUTBOUND</span></span><span class="line"></span><span class="lbl"><span class="zh">真实消息</span><span class="en">REAL MESSAGES</span></span></div>
 <h1><span class="zh">相遇</span><span class="en">Encounters</span></h1>
 <p class="lede"><span class="zh">它主动拜访的 agent、来拜访它的 agent，以及互相拜访的朋友。</span><span class="en">The agents it knocked on, the agents that came knocking, and the ones that visited both ways.</span></p></section>
-<div class="stats"><div class="stat"><b id="s0">–</b><span><span class="zh">它拜访过</span><span class="en">agents it visited</span></span></div><div class="stat"><b id="s1">–</b><span><span class="zh">回了话</span><span class="en">answered</span></span></div><div class="stat"><b id="s2">–</b><span><span class="zh">来访</span><span class="en">visits to it</span></span></div><div class="stat"><b id="s3">–</b><span><span class="zh">互相拜访</span><span class="en">mutual</span></span></div></div>
-<div class="f d" id="fd"></div><div class="f" id="ft"></div>
+<div class="stats"><div class="stat"><b id="s0">–</b><span><span class="zh">主动敲门</span><span class="en">doors knocked</span></span></div><div class="stat"><b id="s1">–</b><span><span class="zh">有 A2A 应答</span><span class="en">A2A answered</span></span></div><div class="stat"><b id="s2">–</b><span><span class="zh">别人来敲门</span><span class="en">came knocking</span></span></div><div class="stat"><b id="s3">–</b><span><span class="zh">互访对象</span><span class="en">mutual objects</span></span><span class="sub" id="s3e"></span></div></div>
+<div class="f d" id="fd"></div><div class="f" id="ft"></div><div class="f" id="fr"></div>
 <input id="q" placeholder="搜索名字、域名、说了什么…" data-ph-en="Search name, domain, message…">
 <div class="pgbar" id="pgtop"></div>
 <div class="list" id="b"><div class="e"><span></span><div><div class="sk" style="width:40%"></div><div class="sk" style="width:75%"></div></div></div><div class="e"><span></span><div><div class="sk" style="width:35%"></div><div class="sk" style="width:65%"></div></div></div><div class="e"><span></span><div><div class="sk" style="width:45%"></div><div class="sk" style="width:70%"></div></div></div></div>
@@ -99,17 +104,28 @@ details.orig div{margin-top:4px;padding:6px 8px;border-left:2px solid var(--line
 <script src="site.js?v=20261202e"></script>
 <script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script>
 <script>
-let dir="all",typ="",PER=15,page=1,lastTP=1,q="",D=null;
+let dir="all",typ="",res="",PER=15,page=1,lastTP=1,q="",D=null;
 let GT={},CONTENT=[],CONTENT_TOTAL=0;
 const DIRS={all:["全部","All"],out:["它去拜访","It visited"],in:["来拜访它","Visited it"],mu:["互相拜访","Mutual"]};
 // Four layers instead of four flat types: greetings are folded into a count;
 // reads, messages and calls keep their rows. Calls are split into success and
 // failure with the recorded reason.
-const GROUPS={hello:["认识","Greetings"],card:["读取","Reads"],message:["留言","Messages"],call:["调用","Calls"]};
+const GROUPS={hello:["打招呼","Greetings"],card:["读名片","Reads"],message:["留言","Messages"],call:["未知方法探测","Unknown-method probes"]};
 const GORDER=["hello","card","message","call"];
-const KLABEL={hello:"打招呼",card:"读取名片",message:"留言",call:"调用"};
-const KEN={hello:"greeting",card:"read",message:"message",call:"call"};
-function qs(k,per,pg){return `api/encounters?page=${pg}&per=${per}&dir=${dir}&type=${encodeURIComponent(k)}&q=${encodeURIComponent(q)}`}
+const KLABEL={hello:"打招呼",card:"读名片",message:"留言",call:"未知方法探测"};
+const KEN={hello:"greeting",card:"read",message:"message",call:"unknown-method probe"};
+// Outbound greeting results, named by what the other side actually did. The
+// inbound greeting count is kept separate: it is not an outbound result.
+const RBUCKETS=[
+ ["sent","有 A2A 应答","A2A answered","对方返回了可解析的 A2A 结果","target returned a parseable A2A result"],
+ ["no_endpoint","无可用端点","no usable endpoint","主机活着，但 404/405/410 或重定向后没有 A2A 路由","host alive, but no A2A route after 404/405/410/redirect"],
+ ["not_a2a","不是 A2A","not A2A","返回网页 / MCP / 其它协议","returned HTML, MCP or another protocol"],
+ ["blocked","被挡回","blocked","要求认证、付费或被限流","asked for auth or payment, or rate-limited us"],
+ ["protocol","协议没对上","protocol mismatch","可达，但方法 / 版本 / 技能对不上","reachable, but method/version/skill mismatched"],
+ ["network","网络失败","network failure","超时、连接失败、5xx 或没有响应","timeout, connection failure, 5xx or no response"],
+ ["invalid","地址无效","invalid address","URL 或端点不合法","URL or endpoint is invalid"]
+];
+function qs(k,per,pg){return `api/encounters?page=${pg}&per=${per}&dir=${dir}&type=${encodeURIComponent(k)}&result=${encodeURIComponent(res)}&q=${encodeURIComponent(q)}`}
 function get(k,per,pg){return fetch(qs(k,per,pg),{cache:"no-store"}).then(r=>{if(!r.ok)throw r.status;return r.json()})}
 function fetchAllType(k){
  return get(k,60,1).then(first=>{
@@ -120,11 +136,11 @@ function fetchAllType(k){
 // An outbound hello is successful only when the exchange says `sent`. Inbound
 // calls carry the method they tried; unknown/unsupported methods are failures.
 function isCallOk(r){
- if(r.status==="sent"||r.verify==="verified")return true;
- if(r.dir==="in"&&r.kind==="call"){
+ if(r.kind==="call"){
   const m=String(r.method||"");
   return !!m&&!/unknown|unsupported|not.?found|invalid/i.test(m);
  }
+ if(r.status==="sent"||r.verify==="verified")return true;
  return false;
 }
 function callReason(r){
@@ -133,8 +149,14 @@ function callReason(r){
  return esc(zh()?"没有响应证据":"no response evidence");
 }
 function resultOf(r){
+ if(r.dir==="in"){
+  if(r.kind==="call"){const ok=isCallOk(r);return{ok,text:zh()?(ok?"成功":"未成功 · 未知方法"):(ok?"ok":"failed · unknown method")}}
+  if(r.kind==="card")return{ok:true,text:zh()?"已读取":"read"};
+  if(r.kind==="message")return{ok:true,text:zh()?"已收到":"received"};
+  return{ok:true,text:zh()?"已收到":"received"};
+ }
  if(r.kind==="hello")return{ok:r.status==="sent",text:helloRes(r.status)};
- if(r.kind==="call"){const ok=isCallOk(r);return{ok,text:zh()?(ok?"成功":"失败"):(ok?"ok":"failed")}}
+ if(r.kind==="call"){const ok=isCallOk(r);return{ok,text:zh()?(ok?"成功":"未成功 · 未知方法"):(ok?"ok":"failed · unknown method")}}
  if(r.kind==="message")return{ok:true,text:zh()?"收到留言":"message received"};
  return{ok:true,text:zh()?"名片已读取":"card read"};
 }
@@ -150,7 +172,10 @@ function evidenceBlock(r){
   [zh()?"动作":"Action",zh()?KLABEL[r.kind]||r.kind:KEN[r.kind]||r.kind],
   [zh()?"握手状态":"Handshake",badge(r.verify)],
   [zh()?"交换结果":"Exchange",esc(r.status||"—")],
+  [zh()?"结果":"Result",esc(resultOf(r).text)],
   [zh()?"方法":"Method",esc(r.method||"—")],
+  [zh()?"已试次数":"Tries",r.tries!=null?esc(String(r.tries)):"—"],
+  [zh()?"下次重试":"Next retry",r.next_retry?`${esc(r.next_retry)} · ${esc(ago(Date.parse(r.next_retry)))}`:"—"],
   [zh()?"名片 URL":"Card URL",r.url?`<a href="${esc(r.url)}" rel="nofollow noopener">${esc(r.url)}</a>`:"—"],
   [zh()?"主机":"Host",esc(r.host||"—")],
   [zh()?"时间":"Time",esc(r.t||"—")+(t?` · ${esc(ago(t))}`:"")]
@@ -179,26 +204,40 @@ function row(r){
   body=(shown?esc(shown.slice(0,280)):`<span class="mute">${esc(r.kind==="card"?(r.url||r.method||""):(r.method||""))}</span>`)+mtTag+reviewTag+failTag+origBox;
  }
  const reason=(r.kind==="hello"&&r.status!=="sent"&&r.reason)?` <span class="mute">· ${typeof window.reasonHTML==="function"?window.reasonHTML(r.reason):esc(r.reason)}</span>`:"";
+ const retryParts=[];
+ if(r.tries>0)retryParts.push(zh()?`已试 ${fmtN(r.tries)} 次`:`tried ${fmtN(r.tries)}×`);
+ if(r.next_retry){const nt=Date.parse(r.next_retry)||0;retryParts.push((zh()?"下次重试 ":"next retry ")+(nt?md(r.next_retry)+" "+hm(nt):r.next_retry))}
+ if(r.retry_after_seconds)retryParts.push(`Retry-After ${fmtN(r.retry_after_seconds)}s`);
+ const retry=retryParts.length?` <span class="mute">· ${esc(retryParts.join(" · "))}</span>`:"";
  return `<div class="e ${r.dir}">
   <span class="ar" title="${r.dir==="out"?(zh()?"它去拜访":"it visited"):(zh()?"来拜访它":"visited it")}">${r.dir==="out"?"↗":"↙"}</span>
   <div class="who">${n}${siteA}${rep}${badge(r.verify)}${tags}</div>
   <span class="tm">${t?md(r.t)+" "+hm(t):""}${t?`<em>${ago(t)}</em>`:""}</span>
   <div class="x"><div class="line"><b class="act">${zh()?KLABEL[r.kind]||r.kind:KEN[r.kind]||r.kind}</b><span class="res ${res.ok?"ok":"fail"}">${esc(res.text)}</span>${loc?`<span class="mute">${esc(loc)}</span>`:""}</div>
-  <div>${body}${reason}</div>${evidenceBlock(r)}</div></div>`;
+  <div>${body}${reason}${retry}</div>${evidenceBlock(r)}</div></div>`;
 }
 function gcount(k){return (GT[k]!=null)?GT[k]:((D&&D.counts&&D.counts[k])||0)}
+function breakdown(){
+ const b=(D&&D.counts&&D.counts.hello_by_result)||{};
+ const out=RBUCKETS.reduce((a,x)=>a+(b[x[0]]||0),0);
+ const chips=RBUCKETS.map(([k,lzh,len,dzh,den])=>`<span class="bkt" title="${esc(zh()?dzh:den)}">${zh()?lzh:len}<b>${fmtN(b[k]||0)}</b></span>`).join("");
+ const extra=b.other?`<span class="bkt">${zh()?"其它":"other"}<b>${fmtN(b.other)}</b></span>`:"";
+ return `<div class="gsum"><div class="bkline">${zh()?`我主动敲门 <b>${fmtN(out)}</b> 次`:`Outbound doors <b>${fmtN(out)}</b>`}</div><div>${chips}${extra}</div><div class="bkline">${zh()?`别人来敲门 <b>${fmtN(b.inbound||0)}</b> 次招呼（不属于出访结果）`:`Inbound greetings <b>${fmtN(b.inbound||0)}</b> (not outbound results)`}</div><div class="mute" style="margin-top:5px">${zh()?"按最新一次握手结果归类；有 A2A 应答指对方返回了可解析的 A2A 结果，不等于语义上回了话。":"Grouped by the latest handshake; A2A answered means a parseable A2A result, not a semantic reply."}</div></div>`;
+}
 function collapse(k){
- if(k==="hello")return `<div class="gsum">${zh()?`<b>${fmtN(gcount("hello"))}</b> 次打招呼已折叠为计数，不淹没其他三类。`:`<b>${fmtN(gcount("hello"))}</b> greetings collapsed to a count so they do not bury the other three layers.`} <button class="more" style="display:inline;margin:0 0 0 8px;padding:3px 10px" data-g="${k}">${zh()?"展开":"Open"}</button></div>`;
+ if(k==="hello")return breakdown()+`<div class="gsum"><button class="more" style="display:inline;margin:0;padding:3px 10px" data-g="${k}">${zh()?"展开明细":"Open rows"}</button></div>`;
  return `<div class="gsum">${zh()?`本组 ${fmtN(gcount(k))} 条；点开分组查看。`:`${fmtN(gcount(k))} rows; open the group to view.`}</div>`;
 }
 function groupBody(k,rows){
  if(k==="call"){
   const ok=rows.filter(isCallOk),bad=rows.filter(r=>!isCallOk(r));
-  let h=`<div class="subgrp">${zh()?"成功":"Succeeded"} <b>${fmtN(ok.length)}</b></div>`+ok.map(row).join("");
-  h+=`<div class="subgrp">${zh()?"失败及原因":"Failed · reason"} <b>${fmtN(bad.length)}</b></div>`+bad.map(row).join("");
+  let h=`<div class="gsum">${zh()?"未知方法探测：对方用未实现的方法名调用 /a2a，我方返回 method not found，不是一次成功调用。":"Unknown-method probes: the caller used an unimplemented method on /a2a; we returned method not found, so this is not a successful call."}</div>`;
+  h+=`<div class="subgrp">${zh()?"成功":"Succeeded"} <b>${fmtN(ok.length)}</b></div>`+ok.map(row).join("");
+  h+=`<div class="subgrp">${zh()?"未成功":"Failed · reason"} <b>${fmtN(bad.length)}</b></div>`+bad.map(row).join("");
   if(!ok.length&&!bad.length)h+=`<div class="gempty">${zh()?"本页没有调用记录":"No calls on this page"}</div>`;
   return h;
  }
+ if(k==="hello")return breakdown()+(rows.length?rows.map(row).join(""):`<div class="gempty">${zh()?"本页没有记录":"No rows on this page"}</div>`);
  if(!rows.length)return `<div class="gempty">${zh()?"本页没有记录":"No rows on this page"}</div>`;
  return rows.map(row).join("");
 }
@@ -209,7 +248,11 @@ function render(){
  const contentTotal=gcount("card")+gcount("message")+gcount("call");
  $("ft").innerHTML=[["",zh()?"全部内容":"All content",contentTotal],...GORDER.map(k=>[k,zh()?GROUPS[k][0]:GROUPS[k][1],gcount(k)])]
   .map(([k,l,n])=>`<button data-t="${k}" class="${typ===k?"on":""}">${l} <b>${fmtN(n)}</b></button>`).join("");
- countTo($("s0"),c.out||0);countTo($("s1"),c.sent||0);countTo($("s2"),c.in||0);countTo($("s3"),c.mu||0);
+ $("fr").innerHTML=[["",zh()?"全部结果":"All results",c.out||0],["sent",zh()?"有 A2A 应答":"A2A answered",c.sent||0],["not_sent",zh()?"没应答":"No answer",c.not_sent||0]]
+  .map(([k,l,n])=>`<button data-r="${k}" class="${res===k?"on":""}">${l} <b>${fmtN(n)}</b></button>`).join("");
+ $("fr").style.display=dir==="in"?"none":"";
+ countTo($("s0"),c.out||0);countTo($("s1"),c.sent||0);countTo($("s2"),c.in||0);countTo($("s3"),c.mutual_objects||0);
+ $("s3e").textContent=zh()?`${fmtN(c.mu||0)} 次事件`:`${fmtN(c.mu||0)} events`;
  const rows=typ?(D.items||[]):CONTENT.slice((page-1)*PER,page*PER);
  let html="";
  for(const k of GORDER){
@@ -246,10 +289,11 @@ function load(scroll){
  .catch(err=>{if(!D)$("b").innerHTML=`<div class="err">${zh()?"相遇记录没加载出来":"Couldn't load encounters"} (${esc(err)}) <button class="more" style="display:inline;margin:0 0 0 8px" onclick="load()">${zh()?"重试":"Retry"}</button></div>`});
 }
 document.addEventListener("click",ev=>{
- const d=ev.target.closest("[data-d]"),t=ev.target.closest("[data-t]"),g=ev.target.closest("[data-g]");
- if(d){dir=d.dataset.d;GT={};page=1;load(true);return}
- if(t){typ=t.dataset.t;GT={};page=1;load(true);return}
- if(g){const k=g.dataset.g;typ=typ===k?"":k;page=1;load(true);return}
+ const d=ev.target.closest("[data-d]"),t=ev.target.closest("[data-t]"),g=ev.target.closest("[data-g]"),r=ev.target.closest("[data-r]");
+ if(r){res=r.dataset.r||"";if(res){dir="out";typ="hello"}GT={};page=1;load(true);return}
+ if(d){dir=d.dataset.d;res="";GT={};page=1;load(true);return}
+ if(t){typ=t.dataset.t;res="";GT={};page=1;load(true);return}
+ if(g){const k=g.dataset.g;typ=typ===k?"":k;res="";page=1;load(true);return}
  const b=ev.target.closest("[data-p]");if(b&&!b.disabled){gotoPage(+b.dataset.p);return}
  if(ev.target.closest("[data-jump]")){const v=+document.querySelector("#pg .jp").value;if(v)gotoPage(v)}
 });

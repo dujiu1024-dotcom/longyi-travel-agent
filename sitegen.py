@@ -464,6 +464,17 @@ def home_and_encounters(slim, updated, con, w):
     back = {u for u in back if not re.search(r"dujiu1024-dotcom\.github\.io|longyi-travel-agent", u)}  # not myself
     mutual = [s for s in slim if s["card_url"] in back and s.get("exchanged_at")]
     home["mutual"] = [{k: s.get(k) for k in ("name", "slug", "card_url", "verify")} for s in mutual[:12]]; home["mutual_count"] = len(mutual)
+    # Verification records are a different unit from cards: the table also keeps
+    # test/self URLs that are not in the catalogue. Expose both counts so the
+    # homepage can label coverage and records instead of conflating them.
+    try:
+        home["verify_records"] = con.execute("SELECT COUNT(*) FROM verifications").fetchone()[0] if con else 0
+        home["verify_offcatalog"] = con.execute(
+            "SELECT COUNT(*) FROM verifications v WHERE NOT EXISTS "
+            "(SELECT 1 FROM cards c WHERE json_extract(c.doc,'$.card_url')=v.subject_url)"
+        ).fetchone()[0] if con else 0
+    except Exception:
+        home["verify_records"], home["verify_offcatalog"] = 0, 0
     try:
         import citations, readers
         home["citations"] = citations.count(con) if con else 0

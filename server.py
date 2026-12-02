@@ -881,6 +881,9 @@ WITH all_rows AS (
          json_extract(doc,'$.website') AS website, json_extract(doc,'$.exchange') AS status,
          json_extract(doc,'$.status') AS verify_raw, json_extract(doc,'$.exchange') AS exchange,
          json_extract(doc,'$.exchange_note') AS exchange_note, json_extract(doc,'$.probe') AS probe,
+         json_extract(doc,'$.next_retry') AS next_retry,
+         json_extract(doc,'$.retry_after_seconds') AS retry_after_seconds,
+         json_extract(doc,'$.consecutive_failures') AS failures,
          json_extract(doc,'$.reason') AS reason, NULL AS text, NULL AS text_zh, NULL AS text_en,
          NULL AS trans, NULL AS method, NULL AS country, NULL AS city, NULL AS visits_n,
          CASE WHEN EXISTS (
@@ -896,8 +899,8 @@ WITH all_rows AS (
                   json_extract(v.nick,'$.zh'), json_extract(v.nick,'$.en'), 'an agent'),
          json_extract(p.doc,'$.name_zh'),
          COALESCE(json_extract(v.who,'$.card_url'), json_extract(v.cards,'$[0]')),
-         json_extract(p.doc,'$.endpoint'), json_extract(p.doc,'$.website'), v.kind,
-         NULL, NULL, NULL, NULL, NULL,
+         json_extract(p.doc,'$.endpoint'), json_extract(p.doc,'$.website'), NULL,
+         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
          v.text, v.text_zh, v.text_en, v.trans, v.method, v.ip_country, v.city, v.visits_n,
          CASE WHEN p.card_url IS NOT NULL THEN 1 ELSE 0 END
   FROM visits v LEFT JOIN cards p
@@ -906,11 +909,34 @@ WITH all_rows AS (
 """
 
 
+# Outbound greetings grouped by what the other side actually did. Raw `exchange`
+# states stay as the engine writes them; these buckets are the wording the
+# encounters page shows, so a row never reports a status without its object.
+_ENC_BUCKETS = (
+    ("sent", ("sent",)),
+    ("no_endpoint", ("no_endpoint",)),
+    ("not_a2a", ("not_a2a",)),
+    ("blocked", ("needs_auth", "payment_required", "rate_limited")),
+    ("protocol", ("method", "version", "needs_skill", "protocol_mismatch")),
+    ("network", ("transient", "unreachable")),
+    ("invalid", ("invalid_endpoint",)),
+)
+_ENC_BUCKETS_D = dict(_ENC_BUCKETS)
+_ENC_BUCKET_STATUS = {s: k for k, states in _ENC_BUCKETS for s in states}
+
+
+def _enc_call_ok(method):
+    """True only for an implemented A2A method; unknown-method probes are not calls."""
+    m = str(method or "")
+    return bool(m) and not re.search(r"unknown|unsupported|not.?found|invalid", m, re.I)
+
+
 def _encounters_doc(query):
     qs = urllib.parse.parse_qs(query)
     page, per = _page_args(qs, default=20, limit=60)
     direction = qs.get("dir", ["all"])[0]
     typ = qs.get("type", [""])[0]
+    res = qs.get("result", [""])[0]
     q = (qs.get("q", [""])[0] or "").strip().lower()
     where, params = [], []
     if direction in ("out", "in"):
@@ -919,6 +945,18 @@ def _encounters_doc(query):
         where.append("mu=1")
     if typ:
         where.append("kind=?"); params.append(typ)
+    if res:
+        # Result filters only describe outbound greetings; inbound rows have no
+        # reply to wait for and are excluded instead of being reported as failed.
+        where.append("dir='out' AND kind='hello'")
+        if res == "sent":
+            where.append("status='sent'")
+        elif res == "not_sent":
+            where.append("status IS NOT NULL AND status<>'sent'")
+        elif res in _ENC_BUCKETS_D:
+            states = _ENC_BUCKETS_D[res]
+            where.append("status IN (%s)" % ",".join("?" * len(states)))
+            params += list(states)
     if q:
         where.append("(lower(coalesce(name,'')) LIKE ? OR lower(coalesce(name_zh,'')) LIKE ? "
                      "OR lower(coalesce(url,'')) LIKE ? OR lower(coalesce(text,'')) LIKE ? "
@@ -931,11 +969,18 @@ def _encounters_doc(query):
         groups = con.execute(_ENC_SQL + "SELECT dir, kind, SUM(mu), "
                              "SUM(CASE WHEN dir='out' AND status='sent' THEN 1 ELSE 0 END), COUNT(*) "
                              "FROM all_rows GROUP BY dir, kind").fetchall()
+        status_rows = con.execute(_ENC_SQL + "SELECT status, COUNT(*) FROM all_rows "
+                                   "WHERE dir='out' AND kind='hello' GROUP BY status").fetchall()
+        in_hello = con.execute(_ENC_SQL + "SELECT COUNT(*) FROM all_rows "
+                                "WHERE dir='in' AND kind='hello'").fetchone()[0]
+        mutual_objects = con.execute(_ENC_SQL + "SELECT COUNT(DISTINCT url) FROM all_rows "
+                                    "WHERE mu=1").fetchone()[0]
         total = con.execute(_ENC_SQL + "SELECT COUNT(*) FROM all_rows" + where_sql, params).fetchone()[0]
         pages = max(1, (total + per - 1) // per)
         page = min(page, pages)
         raw = con.execute(_ENC_SQL + "SELECT dir,kind,t,name,name_zh,url,endpoint,website,status,"
-                          "verify_raw,exchange,exchange_note,probe,reason,text,text_zh,text_en,trans,"
+                          "verify_raw,exchange,exchange_note,probe,next_retry,retry_after_seconds,"
+                          "failures,reason,text,text_zh,text_en,trans,"
                           "method,country,city,visits_n,mu FROM all_rows" + where_sql +
                           " ORDER BY t DESC LIMIT ? OFFSET ?",
                           params + [per, (page - 1) * per]).fetchall()
@@ -950,17 +995,46 @@ def _encounters_doc(query):
         counts["sent"] += sent or 0
         if k in counts:
             counts[k] += n
+    counts["not_sent"] = max(0, counts.get("out", 0) - counts.get("sent", 0))
+    counts["mutual_objects"] = mutual_objects or 0
+    status_map = {s: n for s, n in status_rows if s}
+    hello_by_result = {k: sum(status_map.get(s, 0) for s in states)
+                       for k, states in _ENC_BUCKETS}
+    hello_by_result["inbound"] = in_hello or 0
+    other = sum(n for s, n in status_map.items() if s not in _ENC_BUCKET_STATUS)
+    if other:
+        hello_by_result["other"] = other
+    counts["hello_by_result"] = hello_by_result
+    counts["hello_by_status"] = status_map
     rows = []
     for (d, kind, t, name, name_zh, url, endpoint, website, st, verify_raw,
-         exchange, note, probe, reason, text, text_zh, text_en, trans, method,
+         exchange, note, probe, next_retry, retry_after_seconds, failures,
+         reason, text, text_zh, text_en, trans, method,
          country, city, visits_n, mu) in raw:
         if isinstance(probe, str):
             try:
                 probe = json.loads(probe)
             except Exception:
                 probe = {}
+        probe = probe or {}
         verify = (status.key(verify_raw) if verify_raw else
-                  _verify({"exchange": exchange, "exchange_note": note, "probe": probe or {}}))
+                  _verify({"exchange": exchange, "exchange_note": note, "probe": probe}))
+        tries = 0
+        if isinstance(probe, dict):
+            try:
+                tries = int(probe.get("tries") or 0)
+            except (TypeError, ValueError):
+                tries = 0
+            if not tries:
+                tries = len(probe.get("attempts") or [])
+        if d == "out":
+            result = "sent" if st == "sent" else "failed"
+        elif kind == "call":
+            result = "ok" if _enc_call_ok(method) else "unknown_method"
+        elif kind == "card":
+            result = "read"
+        else:
+            result = "received"
         rows.append({"dir": d, "kind": kind, "t": t, "name": name,
                      "name_zh": name_zh, "slug": _slug({"name": name, "card_url": url}),
                      "host": _host(endpoint or url), "url": url, "website": website,
@@ -968,6 +1042,11 @@ def _encounters_doc(query):
                      "text_zh": text_zh, "text_en": text_en, "trans": trans, "method": method,
                      "country": country, "city": city, "city_zh": geoname.city_zh(city),
                      "country_zh": geoname.country_zh(country), "visits_n": visits_n,
+                     "result": result,
+                     "tries": tries if d == "out" else None,
+                     "next_retry": next_retry,
+                     "retry_after_seconds": retry_after_seconds,
+                     "failures": failures,
                      "mu": bool(mu)})
     return {"updated": _now(), "counts": counts, "total": total, "page": page, "per": per,
             "pages": pages, "items": rows}
