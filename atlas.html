@@ -40,7 +40,7 @@
   document.getElementById("astat").textContent=
    "节点 "+fmtN(WM.total)+" · 地区 "+fmtN((WM.points||[]).length)+" · "+
    ty.map(function(t){return t.zh+" "+t.count}).join(" · ")+
-   " · 探测 "+fmtN((so.probe||{}).cards)+" · Hello "+fmtN((so.hello||{}).cards)+" · 来访 "+fmtN(so.inbound);
+   " · 探测 "+fmtN((so.probe||{}).cards)+" · 问候 "+fmtN((so.hello||{}).cards)+" · 来访 "+fmtN(so.inbound);
  }
  fetch("api/worldmap",{cache:"no-cache"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
   WM=d;paint();
