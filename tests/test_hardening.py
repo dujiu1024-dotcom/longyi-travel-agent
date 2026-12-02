@@ -168,6 +168,19 @@ class AtomicWriteTests(unittest.TestCase):
             self.assertEqual(f.read(), '{"a":2}')
         self.assertEqual([n for n in os.listdir(d) if n.startswith(".tmp-")], [])
 
+    def test_replacement_is_readable_by_other_users(self):
+        """The worker writes JSON; the web process (another user) must read it."""
+        import stat
+        d = tempfile.mkdtemp()
+        p = os.path.join(d, "visits.json")
+        os.chmod(d, 0o755)
+        fsutil.atomic_write(p, "{}")
+        self.assertEqual(stat.S_IMODE(os.stat(p).st_mode) & 0o444, 0o444)
+        # A file left 0600 by an older release is repaired on the next write.
+        os.chmod(p, 0o600)
+        fsutil.atomic_write(p, '{"a":1}')
+        self.assertEqual(stat.S_IMODE(os.stat(p).st_mode) & 0o444, 0o444)
+
 
 class AtlasRefreshTests(unittest.TestCase):
     def test_dns_failure_keeps_last_known_geo(self):
