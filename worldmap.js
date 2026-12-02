@@ -344,6 +344,7 @@
         t.setAttribute("y", (y - rr - 2.2 / k).toFixed(1));
         t.setAttribute("text-anchor", anchor);
         t.style.font = (3.4 / k).toFixed(3) + "px var(--mono)";
+        t.style.strokeWidth = (0.9 / k).toFixed(3) + "px";
         t.textContent = (p.city || p.cc || "?") + " " + fmtN(p.n || 1);
         labelG.appendChild(t);
       });
