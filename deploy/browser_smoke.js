@@ -1,0 +1,175 @@
+#!/usr/bin/env node
+/*
+ * Headless-browser smoke: every page must load without a console error or an
+ * uncaught exception. HTTP 200 alone cannot catch a ReferenceError that leaves
+ * the page blank, which is exactly how the cards page broke once.
+ *
+ *   node deploy/browser_smoke.js --base https://longyiagent.online
+ *   CHROME=/path/to/chrome node deploy/browser_smoke.js --base http://127.0.0.1:8000
+ *
+ * Runs on a workstation (or any host with Chrome + Node). deploy/smoke.sh
+ * calls it only when a browser is available; production hosts usually are not.
+ */
+const { spawn } = require("child_process");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+
+function arg(name, fallback) {
+  const i = process.argv.indexOf("--" + name);
+  return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
+}
+
+const BASE = (arg("base", "https://longyiagent.online")).replace(/\/+$/, "");
+const WAIT_MS = Number(arg("wait", "3500"));
+const PAGES = [
+  ["home", "/"],
+  ["cards", "/cards.html"],
+  ["visits", "/visits.html"],
+  ["verify", "/verify.html"],
+  ["demand", "/demand.html"],
+  ["stats", "/stats.html"],
+  ["atlas", "/atlas.html"],
+];
+
+function chromePath() {
+  const explicit = arg("chrome", process.env.CHROME || "");
+  if (explicit) return explicit;
+  const candidates = [
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
+    "/usr/bin/chromium", "/usr/bin/chromium-browser",
+  ];
+  return candidates.find((p) => fs.existsSync(p));
+}
+
+function json(url, method = "GET") {
+  return fetch(url, { method }).then((r) => r.json());
+}
+
+function connect(wsUrl) {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(wsUrl);
+    const pending = new Map();
+    const events = [];
+    let id = 0;
+    ws.onopen = () => resolve({
+      send(method, params = {}) {
+        const n = ++id;
+        ws.send(JSON.stringify({ id: n, method, params }));
+        return new Promise((res, rej) => pending.set(n, { res, rej }));
+      },
+      events,
+      close: () => ws.close(),
+    });
+    ws.onerror = (e) => reject(new Error("websocket error: " + (e.message || e.type)));
+    ws.onmessage = (raw) => {
+      const msg = JSON.parse(raw.data);
+      if (msg.id && pending.has(msg.id)) {
+        const { res, rej } = pending.get(msg.id);
+        pending.delete(msg.id);
+        msg.error ? rej(new Error(msg.error.message)) : res(msg.result);
+      } else if (msg.method) {
+        events.push(msg);
+      }
+    };
+  });
+}
+
+function describeException(e) {
+  const d = e.exceptionDetails || {};
+  const ex = d.exception || {};
+  return (d.text || "uncaught exception") + " " + (ex.description || ex.value || "") +
+    (d.url ? " @ " + d.url + ":" + (d.lineNumber + 1) : "");
+}
+
+function describeConsole(e) {
+  const args = (e.args || []).map((a) => a.value ?? a.description ?? a.unserializableValue ?? "");
+  return args.join(" ");
+}
+
+async function visit(browserWs, name, url) {
+  const target = await json("http://127.0.0.1:" + browserPort + "/json/new?about:blank", "PUT");
+  const page = await connect(target.webSocketDebuggerUrl);
+  const errors = [];
+  try {
+    await page.send("Page.enable");
+    await page.send("Runtime.enable");
+    await page.send("Log.enable");
+    await page.send("Page.navigate", { url });
+    const t0 = Date.now();
+    while (Date.now() - t0 < WAIT_MS + 6000) {
+      if (page.events.some((e) => e.method === "Page.loadEventFired")) break;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    await new Promise((r) => setTimeout(r, WAIT_MS));
+    for (const e of page.events) {
+      if (e.method === "Runtime.exceptionThrown") errors.push(describeException(e.params));
+      if (e.method === "Runtime.consoleAPICalled" && e.params.type === "error") {
+        errors.push("console.error: " + describeConsole(e.params));
+      }
+      if (e.method === "Log.entryAdded" && e.params.entry.level === "error") {
+        const entry = e.params.entry;
+        errors.push("log: " + entry.text + (entry.url ? " [" + entry.url + "]" : ""));
+      }
+    }
+    const probe = await page.send("Runtime.evaluate", {
+      expression: `JSON.stringify({text:document.body.innerText.trim().length,
+        cards:document.querySelectorAll('.c').length,
+        vrows:document.querySelectorAll('#vdist > div').length,
+        legend:document.querySelectorAll('#wmlegend .wm-lgstat').length})`,
+      returnByValue: true,
+    });
+    let shape = {};
+    try { shape = JSON.parse(probe.result.value); } catch (_) {}
+    if (!shape.text) errors.push("blank page (innerText empty)");
+    return { name, url, shape, errors };
+  } finally {
+    page.close();
+    await fetch("http://127.0.0.1:" + browserPort + "/json/close/" + target.id).catch(() => {});
+  }
+}
+
+let browserPort = 0;
+async function main() {
+  const chrome = chromePath();
+  if (!chrome) throw new Error("no Chrome found; set CHROME=/path/to/chrome");
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "longyi-smoke-"));
+  const child = spawn(chrome, [
+    "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run",
+    "--no-default-browser-check", "--remote-debugging-port=0",
+    "--user-data-dir=" + profile, "about:blank",
+  ], { stdio: ["ignore", "ignore", "pipe"] });
+  const wsUrl = await new Promise((resolve, reject) => {
+    let buf = "";
+    const timer = setTimeout(() => reject(new Error("Chrome did not expose DevTools")), 20000);
+    child.stderr.on("data", (d) => {
+      buf += d.toString();
+      const m = buf.match(/DevTools listening on (ws:\/\/[^\s]+)/);
+      if (m) { clearTimeout(timer); resolve(m[1]); }
+    });
+    child.on("exit", (c) => reject(new Error("Chrome exited early: " + c)));
+  });
+  browserPort = Number(new URL(wsUrl).port);
+  const browser = await connect(wsUrl);
+  const results = [];
+  try {
+    for (const [name, rel] of PAGES) {
+      const r = await visit(browser, name, BASE + rel);
+      results.push(r);
+      console.log(JSON.stringify(r));
+    }
+  } finally {
+    browser.close();
+    child.kill("SIGKILL");
+    try { fs.rmSync(profile, { recursive: true, force: true }); } catch (_) {}
+  }
+  const failed = results.filter((r) => r.errors.length);
+  if (failed.length) {
+    console.error("BROWSER SMOKE FAILED: " + failed.map((r) => r.name).join(", "));
+    process.exit(1);
+  }
+  console.log("browser smoke: " + results.length + " pages clean");
+}
+
+main().catch((e) => { console.error("browser smoke: " + e.message); process.exit(1); });

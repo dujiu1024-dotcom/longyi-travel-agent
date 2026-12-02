@@ -134,12 +134,20 @@ def lookup(con, text, zh=True, limit=5):
     for i, (_, c) in enumerate(ranked, 1):
         name = (c.get("name_zh") if zh and c.get("name_zh") else c.get("name")) or "agent"
         desc = (c.get("description_zh") if zh else c.get("description")) or c.get("description") or ""
-        status = {"sent": "实测回过话" if zh else "answered a hello",
+        status = {"sent": "验真通过" if zh else "verified",
                   "pending": "仅自述" if zh else "self-described",
                   "needs_auth": "需认证" if zh else "needs auth",
-                  "version": "协议不符" if zh else "protocol mismatch",
-                  "method": "协议不符" if zh else "protocol mismatch",
-                  "needs_skill": "协议不符" if zh else "protocol mismatch"}.get(c.get("exchange") or "pending", "未验证" if zh else "unverified")
+                  "not_a2a": "MCP / 非 A2A" if zh else "MCP / non-A2A",
+                  "version": "无 A2A 端点" if zh else "no A2A endpoint",
+                  "method": "无 A2A 端点" if zh else "no A2A endpoint",
+                  "needs_skill": "无 A2A 端点" if zh else "no A2A endpoint",
+                  "no_endpoint": "无 A2A 端点" if zh else "no A2A endpoint",
+                  "payment_required": "需付费" if zh else "payment required",
+                  "rate_limited": "被限流" if zh else "rate limited",
+                  "error": "临时故障" if zh else "temporary failure",
+                  "transient": "临时故障" if zh else "temporary failure",
+                  "down": "临时故障" if zh else "temporary failure",
+                  "unreachable": "临时故障" if zh else "temporary failure"}.get(c.get("exchange") or "pending", "仅自述" if zh else "self-described")
         rid = verification.record_id(c.get("card_url") or "")
         lines.append(f"{i}. **{name}** — {desc[:140]}（{status}）")
         if rid:

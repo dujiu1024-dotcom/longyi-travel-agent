@@ -120,6 +120,27 @@ if [ "$SKIP_EDGE" != 1 ]; then
   esac
 fi
 
+# Real-browser console check: catches a ReferenceError that leaves a page blank,
+# which an HTTP 200 check cannot see. It needs Node + Chrome, so it is opt-in
+# on servers (production hosts are headless and may not have either). Run it
+# from a workstation with: node deploy/browser_smoke.js --base "$BASE"
+BROWSER_JS="$(dirname "$0")/browser_smoke.js"
+CHROME_BIN=${SMOKE_CHROME:-}
+if [ -z "$CHROME_BIN" ]; then
+  for c in google-chrome google-chrome-stable chromium chromium-browser; do
+    if command -v "$c" >/dev/null 2>&1; then CHROME_BIN=$(command -v "$c"); break; fi
+  done
+fi
+if [ "${SMOKE_BROWSER:-0}" = 1 ]; then
+  if ! command -v node >/dev/null 2>&1 || [ -z "$CHROME_BIN" ] || [ ! -f "$BROWSER_JS" ]; then
+    fail "browser smoke: SMOKE_BROWSER=1 but Node/Chrome/browser_smoke.js is missing"
+  elif node "$BROWSER_JS" --base "$BASE" --chrome "$CHROME_BIN"; then
+    ok "browser console (7 pages)"
+  else
+    fail "browser smoke: console error or uncaught exception on a page"
+  fi
+fi
+
 if [ ${#failures[@]} -gt 0 ]; then
   printf '\nSMOKE FAILED (%d check(s)):\n' "${#failures[@]}" >&2
   printf '  - %s\n' "${failures[@]}" >&2

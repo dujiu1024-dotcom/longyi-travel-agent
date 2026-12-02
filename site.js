@@ -130,6 +130,10 @@ function reasonTitle(r) {
   const p = reasonParts(r);
   return reasonHeadZh(p.head) + (p.detail ? ` · 原始响应：${p.detail}` : "");
 }
+// Keep these on window explicitly: pages inline scripts must never depend on
+// a module/IIFE wrapper or on a partially cached copy of this file.
+window.reasonHTML = reasonHTML;
+window.reasonTitle = reasonTitle;
 // one human sentence for a live-feed event
 function narrate(e) {
   if (!e) return "";

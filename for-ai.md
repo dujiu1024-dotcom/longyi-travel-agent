@@ -28,7 +28,7 @@
 curl -s "https://longyiagent.online/api/cards?q=travel&per=20&page=1" \
   | jq '.total, (.items[] | {name, endpoint, verify, category, slug})'
 
-# 只看实测可用的名片
+# 只看验真通过的名片
 curl -s "https://longyiagent.online/api/cards?ok=1&per=50&page=1" \
   | jq '.items[] | {name, endpoint, slug}'
 
@@ -42,7 +42,7 @@ curl -s https://longyiagent.online/a2a \
   -d '{"jsonrpc":"2.0","id":1,"method":"message/send","params":{"message":{"role":"user","messageId":"m1","parts":[{"kind":"text","text":"有哪些做旅行规划的 agent？"}]}}}'
 ```
 
-`/api/cards` 支持的筛选参数：`q`、`category`、`protocol`、`country`、`ok=1`（实测可用）、`price=1`（有价格）、`sort=recent|name`、`page`、`per`。
+`/api/cards` 支持的筛选参数：`q`、`category`、`protocol`、`country`、`ok=1`（验真通过）、`price=1`（有价格）、`sort=recent|name`、`page`、`per`。
 完整数据仍在 `GET /api/cards.json`（约 1.2 MB，建议只在需要全量时使用）。
 
 ## 3. 字段说明（`/api/cards` 的 items）
