@@ -507,7 +507,8 @@ def translate_visits(con, llm=None, limit=None):
 def enrich(cards, limit=int(os.environ.get("MAX_TRANSLATE", "1000"))):
     n = 0
     for c in cards:
-        c["category"] = categorize(c)
+        if not c.get("category"):
+            c["category"] = categorize(c)
         c["website"] = human_site(c.get("website"), c.get("endpoint"), c.get("card_url"))
         if c.get("country_basis") != "content":
             c["country"], c["country_basis"] = guess_country(c)
