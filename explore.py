@@ -48,6 +48,12 @@ STRATEGIES = {
   "common-crawl": "look up known domains in Common Crawl's public index",
   "startup":   "cards surfaced by startup research",
   "handed-over": "cards left at the front door by visiting agents",
+  "a2aregistry": "diff the A2A registry API and re-probe changed wellKnownURI cards",
+  "agentpeering": "read the AgentPeering sitemap and parse new agent pages",
+  "a2a-directory": "read the sing1ee/a2a-directory README card links",
+  "aithos": "diff the aithos registry cursor pages",
+  "mcp-catalog": "probe domains found in the official MCP registry",
+  "nothumansearch": "probe MCP-flavoured domains from nothumansearch.ai",
 }
 def init(con):
     con.executescript(SCHEMA)
@@ -207,7 +213,9 @@ def pick_pages(rows, max_pages, per_host=2, peer_cap=None):
     if peer_cap is None:
         peer_cap = max(2, int(max_pages * float(os.environ.get("CRAWL_PEER_SHARE", "0.15"))))
     order = {"link": 0, "visitor": 0, "handed-over": 0, "registry": 1, "github": 1,
-             "awesome": 1, "sitemap": 1, "search": 1, "common-crawl": 1, "crawl": 2, "peer": 3}
+             "awesome": 1, "sitemap": 1, "search": 1, "common-crawl": 1,
+             "a2aregistry": 1, "agentpeering": 1, "a2a-directory": 1, "aithos": 1,
+             "mcp-catalog": 1, "nothumansearch": 1, "crawl": 2, "peer": 3}
     rows.sort(key=lambda r: (1 if _social(r[0]) else 0,
                              1 if r[2] == "peer" else 0,
                              0 if AGENTY.search(r[0]) else 1,

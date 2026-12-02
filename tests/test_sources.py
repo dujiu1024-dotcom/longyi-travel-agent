@@ -308,6 +308,14 @@ class ResidentCatalogueTests(unittest.TestCase):
              mock.patch.object(polite, "fetch", return_value='{"name":"A","skills":[]}'):
             self.assertEqual(sources.probe_card("https://a.test/x")[0], "valid")
 
+    def test_new_catalogue_strategy_gets_probe_budget(self):
+        con = _db()
+        explore.add(con, "https://new.test/.well-known/agent-card.json", "card",
+                    "a2aregistry.org/x", 0, "a2aregistry")
+        self.assertIn("a2aregistry", explore.weights(con))
+        found = [u for _, u, _ in explore.card_candidates(con, 10)]
+        self.assertIn("https://new.test/.well-known/agent-card.json", found)
+
     def test_sample_extrapolation(self):
         doc = {"unique_domains": 10000, "valid_rate": 0.05, "overlap_rate_of_valid": 0.5}
         out = sources._extrapolate(doc)
