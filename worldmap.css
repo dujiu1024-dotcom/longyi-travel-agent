@@ -12,4 +12,28 @@
 .wm-labels text{font:3.4px var(--mono);fill:#93aab7;letter-spacing:.02em;paint-order:stroke;stroke:#070c10;stroke-width:.9;pointer-events:none}
 .wm-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 10px var(--mono);color:var(--faint);letter-spacing:.08em;pointer-events:none}
 @keyframes wm-pulse{0%{opacity:.22}70%{opacity:.05}100%{opacity:.03}}
-@media(max-width:640px){.wm-svg{max-height:260px}.wm-labels text{font-size:5.2px}.wm-empty{font-size:9px}}
+/* card atlas (home): clustered hosting places, hover info, click through */
+.map-stage.worldmap-stage{height:auto;background:#070c10}
+.map-stage.worldmap-stage::after{display:none}
+.wm-link{outline:none}
+.wm-dot.wm-card{cursor:pointer;stroke-width:.4}
+.wm-dot.v-ok{fill:#8ef0b0;filter:drop-shadow(0 0 2px rgba(142,240,176,.65))}
+.wm-dot.v-non_a2a{fill:#7fd1e0}
+.wm-dot.v-proto{fill:#a795ff}
+.wm-dot.v-auth{fill:#ffd166}
+.wm-dot.v-self{fill:#7c8b94}
+.wm-dot.v-down{fill:#ff7b72;opacity:.72}
+.wm-link:hover .wm-card,.wm-link:focus .wm-card{stroke:#eafff2;stroke-width:.8}
+.wm-tip{position:absolute;z-index:6;display:block;max-width:240px;padding:7px 9px;border:1px solid rgba(103,211,227,.28);
+  border-radius:7px;background:rgba(6,12,16,.94);box-shadow:0 8px 26px rgba(0,0,0,.5);pointer-events:none;
+  font:400 10px/1.45 var(--mono);color:#c8dae3}
+.wm-tip[hidden]{display:none}
+.wm-tip b{display:block;font:500 10.5px/1.3 var(--mono);color:#eaf6fa;letter-spacing:.02em}
+.wm-tip span{display:block;color:#8ef0b0;font-size:9px;margin-top:2px}
+.wm-tip i{display:block;margin-top:3px;color:#9db3bf;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wm-tip em{display:block;margin-top:3px;color:#5f7682;font-style:normal;font-size:8.5px}
+.wm-legend{position:absolute;left:12px;bottom:10px;display:flex;gap:10px;flex-wrap:wrap;font:400 8.5px var(--mono);
+  color:var(--faint);letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
+.wm-legend b{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:0}
+@media(max-width:640px){.wm-svg{max-height:260px}.wm-labels text{font-size:5.2px}.wm-empty{font-size:9px}
+  .wm-legend{font-size:7.5px;gap:7px;bottom:7px;left:9px}}

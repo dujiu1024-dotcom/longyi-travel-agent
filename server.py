@@ -8,7 +8,7 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import datetime, hashlib, json, mimetypes, os, posixpath, re, sqlite3, sys, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, actions, citations, config, db, geoip, intel, intents, monitor, ratelimit, trust, verification
+import a2a_core, actions, atlas, citations, config, db, geoip, intel, intents, monitor, ratelimit, trust, verification
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -242,6 +242,7 @@ def _verify(c):
     if st == "sent": return "ok"
     if st == "pending": return "self"
     if st == "needs_auth": return "auth"
+    if st == "not_a2a": return "non_a2a"
     if st in ("version", "method", "needs_skill"): return "proto"
     return "down"
 
@@ -270,10 +271,16 @@ def _starmap_doc():
                    "verify": _verify(c), "category": c.get("category"),
                    "mutual": c.get("card_url") in back})
     sm.sort(key=lambda x: x["t"])
-    mut = [x for x in sm if x["mutual"]]
-    nodes = mut + [x for x in sm if not x["mutual"]][:max(0, 48 - len(mut))]
-    nodes.sort(key=lambda x: x["t"])
-    return {"updated": _now(), "total": len(cards), "nodes": nodes}
+    return {"updated": _now(), "total": len(cards), "nodes": sm}
+
+
+def _worldmap_doc():
+    con = db.connect()
+    try:
+        cards = [json.loads(r[0]) for r in con.execute("SELECT doc FROM cards")]
+        return atlas.worldmap_doc(con, cards)
+    finally:
+        con.close()
 
 
 def _encounters_doc(query):
@@ -480,6 +487,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._actions(parsed.query, head)
         if path == "/api/starmap":
             return self._json(200, _starmap_doc(), {"Cache-Control": "no-store"}, head)
+        if path == "/api/worldmap":
+            return self._json(200, _worldmap_doc(), {"Cache-Control": "no-store"}, head)
         if path == "/api/encounters":
             return self._json(200, _encounters_doc(parsed.query), {"Cache-Control": "no-store"}, head)
         if path == "/api/traffic":

@@ -24,6 +24,7 @@ os.environ.setdefault("PUBLIC_BASE_URL", "https://agent.test")
 
 import a2a_core  # noqa: E402
 import actions  # noqa: E402
+import atlas  # noqa: E402
 import citations  # noqa: E402
 import db  # noqa: E402
 import intel  # noqa: E402
@@ -462,6 +463,42 @@ class A2AReplyTests(unittest.TestCase):
         self.assertEqual(res["result"]["kind"], "message")
         self.assertEqual(res["result"]["role"], "agent")
         self.assertTrue(res["result"]["parts"][0]["text"])
+
+
+class AtlasTests(unittest.TestCase):
+    def setUp(self):
+        self.con = sqlite3.connect(":memory:")
+        atlas.ensure(self.con)
+
+    def _card(self, url, name, exchange="sent", country=None):
+        return {"card_url": url, "name": name, "exchange": exchange, "country": country,
+                "endpoint": "https://" + url.split("//")[1].split("/")[0] + "/a2a"}
+
+    def test_clusters_by_city_then_country_and_counts_unknown(self):
+        cards = [self._card("https://a.test/c1", "A"),
+                 self._card("https://a.test/c2", "B"),
+                 self._card("https://b.test/c3", "C", country="DE"),
+                 self._card("https://c.test/c4", "D")]
+        self.con.executemany("INSERT INTO card_geo VALUES (?,?,?,?,?,?,?,?,?)", [
+            ("https://a.test/c1", "a.test", "1.2.3.4", "US", "Ashburn", 39.0, -77.5, "ip", "2026-12-02T00:00:00Z"),
+            ("https://a.test/c2", "a.test", "1.2.3.4", "US", "Ashburn", 39.0, -77.5, "ip", "2026-12-02T00:00:00Z"),
+            ("https://b.test/c3", "b.test", None, "DE", None, 52.5, 13.4, "country", "2026-12-01T00:00:00Z"),
+        ])
+        d = atlas.worldmap_doc(self.con, cards)
+        self.assertEqual(d["total"], 4)
+        self.assertEqual(d["coverage"]["located_ip"], 2)
+        self.assertEqual(d["coverage"]["located_country"], 1)
+        self.assertEqual(d["coverage"]["unknown"], 1)
+        self.assertEqual(d["points"][0]["city"], "Ashburn")
+        self.assertEqual(d["points"][0]["n"], 2)
+        self.assertEqual(d["points"][0]["src"], "ip")
+        self.assertEqual(d["points"][0]["verify"], "ok")
+        self.assertEqual(d["coverage"]["resolved_at"], "2026-12-02T00:00:00Z")
+
+    def test_not_a2a_has_its_own_state(self):
+        self.assertEqual(atlas.verify_state({"exchange": "not_a2a"}), "non_a2a")
+        self.assertEqual(atlas.verify_state({"exchange": "version"}), "proto")
+        self.assertEqual(atlas.verify_state({"exchange": "sent"}), "ok")
 
 
 if __name__ == "__main__":

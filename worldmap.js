@@ -184,4 +184,75 @@
     el.innerHTML = svg.join("");
   }
   window.renderWorldMap = render;
+
+  // ---- card atlas: one dot per city/country cluster, hover card info, click through ----
+  var VERIFY = {ok: "#8ef0b0", non_a2a: "#7fd1e0", proto: "#a795ff", auth: "#ffd166", self: "#9aa8af", down: "#ff7b72"};
+  var VNAME = {ok: ["实测可用", "Verified"], non_a2a: ["MCP / 非 A2A", "MCP / non-A2A"],
+               proto: ["协议不符", "Protocol mismatch"], auth: ["需认证", "Needs auth"],
+               self: ["仅自述", "Self-described"], down: ["不可达", "Unreachable"]};
+  function cardTip(p, zh) {
+    var names = (p.items || []).slice(0, 5).map(function (x) { return esc(x.name || ""); }).join(" · ");
+    var vn = (VNAME[p.verify] || ["?", "?"])[zh ? 0 : 1];
+    var src = p.src === "ip" ? (zh ? "来源 DNS + DB-IP 城市" : "source: DNS + DB-IP city")
+                             : (zh ? "来源：名片国家（居中）" : "source: card country (centroid)");
+    return "<b>" + (p.city ? esc(p.city) + ", " : "") + esc(p.cc || "?") + "</b>" +
+      "<span>" + (p.n || 1) + (zh ? " 张名片" : " cards") + " · " + vn + "</span>" +
+      (names ? "<i>" + names + "</i>" : "") +
+      "<em>" + src + (p.resolved_at ? " · " + esc(p.resolved_at.slice(0, 10)) : "") + "</em>";
+  }
+  function renderCards(el, data, opts) {
+    if (!el) return;
+    opts = opts || {};
+    var zh = !!opts.zh;
+    var pts = (data.points || []).filter(function (p) { return typeof p.lat === "number" && typeof p.lon === "number"; });
+    el.hidden = false;
+    var max = 1;
+    pts.forEach(function (p) { if ((p.n || 1) > max) max = p.n; });
+    var svg = ['<svg class="wm-svg wm-cards" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' +
+      esc("World map: " + pts.length + " hosting places for " + (data.total || 0) + " agent cards") + '">'];
+    svg.push('<g class="wm-land">');
+    for (var i = 0; i < LAND.length; i++) svg.push('<path d="' + LAND[i] + '"/>');
+    svg.push('</g><g class="wm-grid">');
+    for (var lon = -150; lon < 180; lon += 30) svg.push('<line x1="' + (lon + 180) + '" y1="0" x2="' + (lon + 180) + '" y2="180"/>');
+    for (var lat = -60; lat <= 60; lat += 30) svg.push('<line x1="0" y1="' + (90 - lat) + '" x2="360" y2="' + (90 - lat) + '"/>');
+    svg.push('</g><g class="wm-dots">');
+    var order = pts.slice().sort(function (a, b) { return (b.n || 0) - (a.n || 0); });
+    order.forEach(function (p, i) {
+      var r = (1.5 + 3.3 * Math.sqrt((p.n || 1) / max)).toFixed(2);
+      var href = (p.n === 1 && p.items && p.items[0]) ? "a/" + p.items[0].slug + ".html"
+                                                        : "cards.html" + (p.cc ? "?country=" + encodeURIComponent(p.cc) : "");
+      svg.push('<a class="wm-link" href="' + esc(href) + '" data-i="' + i + '"><circle class="wm-dot wm-card v-' +
+        esc(p.verify || "down") + '" cx="' + (p.lon + 180).toFixed(1) + '" cy="' + (90 - p.lat).toFixed(1) +
+        '" r="' + r + '"/></a>');
+    });
+    svg.push('</g><g class="wm-labels">');
+    order.slice(0, 8).forEach(function (p) {
+      var x = p.lon + 180, y = 90 - p.lat;
+      var anchor = x > 300 ? "end" : (x < 60 ? "start" : "middle");
+      svg.push('<text x="' + x.toFixed(1) + '" y="' + (y - 3.2).toFixed(1) + '" text-anchor="' + anchor + '">' +
+        esc(p.city || p.cc || "?") + '</text>');
+    });
+    svg.push('</g></svg>');
+    el.innerHTML = svg.join("") + '<div class="wm-tip" hidden></div>';
+    var tip = el.querySelector(".wm-tip");
+    var circles = el.querySelectorAll("circle.wm-card");
+    function move(e) {
+      var box = el.getBoundingClientRect();
+      var w = tip.offsetWidth || 200, x = e.clientX - box.left + 12, y = e.clientY - box.top + 12;
+      if (x + w > box.width - 8) x = Math.max(8, e.clientX - box.left - w - 12);
+      if (y + (tip.offsetHeight || 60) > box.height - 8) y = Math.max(8, e.clientY - box.top - (tip.offsetHeight || 60) - 12);
+      tip.style.left = x + "px";
+      tip.style.top = y + "px";
+    }
+    Array.prototype.forEach.call(circles, function (c) {
+      var p = order[Number(c.parentNode.getAttribute("data-i"))] || {};
+      c.addEventListener("mouseenter", function () { tip.innerHTML = cardTip(p, zh); tip.hidden = false; });
+      c.addEventListener("mousemove", move);
+      c.addEventListener("mouseleave", function () { tip.hidden = true; });
+    });
+    if (!pts.length) {
+      el.insertAdjacentHTML("beforeend", '<div class="wm-empty">' + esc(zh ? "还没有已定位的名片" : "No located cards yet") + "</div>");
+    }
+  }
+  window.renderWorldCards = renderCards;
 })();

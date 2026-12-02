@@ -60,6 +60,10 @@ CREATE TABLE IF NOT EXISTS tasks (
     request TEXT, result TEXT, updated TEXT);
 CREATE TABLE IF NOT EXISTS events (
     id INTEGER PRIMARY KEY AUTOINCREMENT, t REAL NOT NULL, type TEXT NOT NULL, doc TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS card_geo (
+    card_url TEXT PRIMARY KEY, host TEXT, ip TEXT, cc TEXT, city TEXT,
+    lat REAL, lon REAL, source TEXT, resolved_at TEXT);
+CREATE INDEX IF NOT EXISTS idx_card_geo_host ON card_geo(host);
 CREATE INDEX IF NOT EXISTS idx_verifications_checked ON verifications(checked_at DESC);
 CREATE INDEX IF NOT EXISTS idx_messages_t ON messages(t DESC);
 CREATE INDEX IF NOT EXISTS idx_events_t ON events(t DESC);
@@ -70,6 +74,10 @@ def connect():
     c.execute("PRAGMA journal_mode=WAL"); c.execute("PRAGMA busy_timeout=20000")
     if not c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='cards'").fetchone():
         c.executescript(SCHEMA)
+    elif not c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='card_geo'").fetchone():
+        c.execute("CREATE TABLE IF NOT EXISTS card_geo (card_url TEXT PRIMARY KEY, host TEXT, ip TEXT, cc TEXT, "
+                  "city TEXT, lat REAL, lon REAL, source TEXT, resolved_at TEXT)")
+        c.execute("CREATE INDEX IF NOT EXISTS idx_card_geo_host ON card_geo(host)")
     return c
 
 def save_cards(con, have, identity):

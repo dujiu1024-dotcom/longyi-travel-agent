@@ -2,6 +2,7 @@
 """龍奕·网络巡游 — travels registries, fetches Agent Cards, says hello (card exchange)."""
 import live, json, os, re, sys, time, uuid, urllib.request, urllib.parse, urllib.error
 import config
+import atlas
 import db as agentdb
 import explore
 import geoip
@@ -710,6 +711,9 @@ def main():
     try: startups.bind(con, have, alias)  # a startup's card carries its company (name, stage, country, website)
     except Exception as e: print("startup bind failed:", str(e)[:200], flush=True)
     agentdb.save_cards(con, have, identity)
+    try:  # persist endpoint IP -> city for the home atlas (bounded per lap; backfill separately)
+        atlas.refresh(con, list(have.values()), limit=int(os.environ.get("ATLAS_REFRESH_PER_LAP", "250")))
+    except Exception as e: print("atlas refresh failed:", str(e)[:160], flush=True)
     try: startups.export(con, have, alias, now)
     except Exception as e: print("startup export failed:", str(e)[:200], flush=True)
     v = agentdb.recent_visits(con); v["updated"] = now; v["live"] = INBOUND + "/visits"
