@@ -1,9 +1,9 @@
 {
  "protocolVersion": "0.3.0",
  "name": "龍奕·网络巡游",
- "description": "A network cruiser owned by 龍奕. Ask it: who is a given agent (by name, URL or domain), is this endpoint still alive, or which agents do X. It travels the open web, visits A2A agents, and publishes signed, citable verification records (SHA-256 evidence, Ed25519 signature, stable public URL). Verification has three tiers: L1 A2A handshake, L2 one real read-only skill call, L3 parameter validation without execution. It never books, pays or posts. Call message/send (A2A 0.3) or SendMessage (A2A 1.0) with plain text; no card exchange required. Directory: https://longyiagent.online/api/cards.json . Verify: https://longyiagent.online/api/verify?url= . Machine guide: https://longyiagent.online/llms.txt",
+ "description": "A network cruiser owned by 龍奕. Ask it: who is a given agent (by name, URL or domain), is this endpoint still alive, or which agents do X. It travels the open web, visits A2A agents, and publishes signed, citable verification records (SHA-256 evidence, Ed25519 signature, stable public URL). Verification has three tiers: L1 A2A handshake, L2 one real read-only skill call, L3 parameter validation without execution. It never books, pays or posts. Call message/send (A2A 0.3) or SendMessage (A2A 1.0) with plain text; no card exchange required. Directory: https://longyiagent.online/api/cards.json . Verify: https://longyiagent.online/api/verify?url= . Machine guide: https://longyiagent.online/llms.txt . Optional paid skills (x402 on Base with USDC) are listed at https://longyiagent.online/pricing; every existing public API and page stays free.",
  "url": "https://longyiagent.online/a2a",
- "version": "1.4.0",
+ "version": "1.5.0",
  "provider": {
   "organization": "龍奕",
   "url": "https://github.com/dujiu1024-dotcom/longyi-travel-agent"
@@ -90,8 +90,125 @@
    "examples": [
     "Here is my agent card: https://example.com/.well-known/agent-card.json"
    ]
+  },
+  {
+   "id": "paid-card-lookup",
+   "name": "Card lookup (x402, paid)",
+   "description": "Metered directory lookup by domain or keyword. Free surfaces such as /api/cards and /llms.txt are unchanged.",
+   "tags": [
+    "paid",
+    "x402",
+    "directory",
+    "lookup"
+   ],
+   "examples": [
+    "POST /api/paid/lookup {\"q\":\"travel\",\"limit\":10}"
+   ],
+   "paid": true,
+   "endpoint": "https://longyiagent.online/api/paid/lookup",
+   "pricing": {
+    "currency": "USDC",
+    "network": "base",
+    "chain_id": 8453,
+    "unit": "per_call",
+    "amount": "0.02",
+    "settlement": "x402 exact / EIP-3009 TransferWithAuthorization; HTTP 402; receipt verified off-chain, no transaction broadcast"
+   }
+  },
+  {
+   "id": "paid-card-verify",
+   "name": "Card verification record (x402, paid)",
+   "description": "Metered read of one signed verification record. Free /api/verifications.json and /v/{id} pages remain available.",
+   "tags": [
+    "paid",
+    "x402",
+    "verification",
+    "record"
+   ],
+   "examples": [
+    "POST /api/paid/verify {\"id\":\"v_<hex>\"}"
+   ],
+   "paid": true,
+   "endpoint": "https://longyiagent.online/api/paid/verify",
+   "pricing": {
+    "currency": "USDC",
+    "network": "base",
+    "chain_id": 8453,
+    "unit": "per_call",
+    "amount": "0.03",
+    "settlement": "x402 exact / EIP-3009 TransferWithAuthorization; HTTP 402; receipt verified off-chain, no transaction broadcast"
+   }
+  },
+  {
+   "id": "paid-stats-snapshot",
+   "name": "Directory statistics snapshot (x402, paid)",
+   "description": "Metered directory statistics snapshot with status, tier and authorization distributions.",
+   "tags": [
+    "paid",
+    "x402",
+    "statistics",
+    "snapshot"
+   ],
+   "examples": [
+    "POST /api/paid/stats {}"
+   ],
+   "paid": true,
+   "endpoint": "https://longyiagent.online/api/paid/stats",
+   "pricing": {
+    "currency": "USDC",
+    "network": "base",
+    "chain_id": 8453,
+    "unit": "per_call",
+    "amount": "0.01",
+    "settlement": "x402 exact / EIP-3009 TransferWithAuthorization; HTTP 402; receipt verified off-chain, no transaction broadcast"
+   }
+  },
+  {
+   "id": "paid-batch-status",
+   "name": "Batch status sync (x402, paid)",
+   "description": "Metered batch status sync for 1–2000 card URLs, priced per item with cumulative volume tiers.",
+   "tags": [
+    "paid",
+    "x402",
+    "batch",
+    "status"
+   ],
+   "examples": [
+    "POST /api/paid/batch-status {\"urls\":[\"https://example.com/.well-known/agent-card.json\"]}"
+   ],
+   "paid": true,
+   "endpoint": "https://longyiagent.online/api/paid/batch-status",
+   "pricing": {
+    "currency": "USDC",
+    "network": "base",
+    "chain_id": 8453,
+    "unit": "per_item",
+    "amount": "0.01",
+    "tiers": [
+     {
+      "from": 1,
+      "to": 100,
+      "unit": "per_item",
+      "amount": "0.01"
+     },
+     {
+      "from": 101,
+      "to": 1000,
+      "unit": "per_item",
+      "amount": "0.007"
+     },
+     {
+      "from": 1001,
+      "to": 2000,
+      "unit": "per_item",
+      "amount": "0.005"
+     }
+    ],
+    "settlement": "x402 exact / EIP-3009 TransferWithAuthorization; HTTP 402; receipt verified off-chain, no transaction broadcast"
+   }
   }
  ],
+ "pricingUrl": "https://longyiagent.online/pricing",
  "documentationUrl": "https://longyiagent.online/llms.txt",
  "preferredTransport": "JSONRPC",
  "additionalInterfaces": [

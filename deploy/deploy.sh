@@ -49,7 +49,7 @@ SMOKE_BROWSER=${SMOKE_BROWSER:-1}
 
 WEB_FILES=(
   index.html cards.html visits.html verify.html startups.html demand.html api.html stats.html atlas.html
-  site.css site.js heartbeat.js worldmap.css worldmap.js openapi.json robots.txt llms.txt llms-full.txt ai.txt METHOD.md for-ai.md agent-card.json
+  site.css site.js heartbeat.js worldmap.css worldmap.js openapi.json robots.txt llms.txt llms-full.txt ai.txt METHOD.md for-ai.md agent-card.json pricing.html
   favicon.ico favicon-16.png favicon-32.png apple-touch-icon.png icon-192.png icon-512.png maskable-192.png maskable-512.png logo-mark.png og-image.png manifest.webmanifest
   .well-known/agent-card.json 5120e40f7bb7d33467b5018a3d6f1f7d.txt
 )
@@ -103,7 +103,7 @@ STAMP=$(date +%Y%m%d-%H%M%S)
 BK="$BACKUP_DIR/$STAMP"
 mkdir -p "$BK"
 tar -czf "$BK/static.tar.gz" -C "$STATIC_DIR" .
-( cd "$APP_DIR" && tar -czf "$BK/app-code.tar.gz" ./*.py requirements.txt DEPLOY.md )
+( cd "$APP_DIR" && tar -czf "$BK/app-code.tar.gz" ./*.py requirements.txt DEPLOY.md pricing.html 2>/dev/null || true )
 echo "backup: $BK"
 # Each release snapshot contains the whole static tree (~20MB); keep only the
 # newest few so /srv does not fill up over months of deploys.
@@ -142,7 +142,7 @@ log "english mirror (home + directory)"
 STATIC_DIR="$STATIC_DIR" "$APP_DIR/.venv/bin/python" "$SNAP/deploy/build_en_mirror.py" || true
 
 log "sync app code"
-for f in "$SNAP"/*.py "$SNAP/requirements.txt" "$SNAP/DEPLOY.md"; do
+for f in "$SNAP"/*.py "$SNAP/requirements.txt" "$SNAP/DEPLOY.md" "$SNAP/pricing.html"; do
   put "$f" "$APP_DIR/$(basename "$f")" 444
 done
 rm -rf "$APP_DIR/__pycache__"
@@ -254,7 +254,7 @@ if ! SMOKE_BASE=${SMOKE_BASE:-https://longyiagent.online} SMOKE_BROWSER="$SMOKE_
   find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chmod 444 {} + 2>/dev/null || true
   find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chown root:root {} + 2>/dev/null || true
   tar -xzf "$BK/app-code.tar.gz" -C "$APP_DIR" --overwrite >/dev/null 2>&1 || true
-  chmod 444 "$APP_DIR"/*.py "$APP_DIR/requirements.txt" "$APP_DIR/DEPLOY.md" 2>/dev/null || true
+  chmod 444 "$APP_DIR"/*.py "$APP_DIR/requirements.txt" "$APP_DIR/DEPLOY.md" "$APP_DIR/pricing.html" 2>/dev/null || true
   rm -rf "$APP_DIR/__pycache__"
   systemctl restart "$WEB_SERVICE" || true
   systemctl try-restart "$WORKER_SERVICE" >/dev/null 2>&1 || true

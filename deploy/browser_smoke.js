@@ -42,6 +42,7 @@ const PAGES = [
   ["atlas", "/atlas.html"],
   ["diary", "/diary"],
   ["policy", "/policy"],
+  ["pricing", "/pricing"],
   ["en_home", "/en/"],
   ["en_cards", "/en/cards.html"],
 ];

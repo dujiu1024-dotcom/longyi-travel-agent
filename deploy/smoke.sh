@@ -111,6 +111,40 @@ else
   done
 fi
 
+# Paid skills: pricing page is bilingual, machine price list is complete, and
+# the existing free API still needs no payment. The paid endpoint must answer
+# 402 with an accepts entry when called without a receipt.
+pricing_body=$(curl -fsS --max-time "$TIMEOUT" "$BASE/pricing" 2>/dev/null || true)
+if [ -z "$pricing_body" ]; then
+  fail "/pricing: not reachable"
+else
+  for needle in 'card_lookup' 'card_verify' 'stats_snapshot' 'batch_status' 'class="zh"' 'class="en"' 'X-PAYMENT' 'EIP-3009' 'Base'; do
+    if printf '%s' "$pricing_body" | grep -qF -- "$needle"; then
+      ok "/pricing has $needle"
+    else
+      fail "/pricing: missing $needle"
+    fi
+  done
+  for price in '$0.02' '$0.03' '$0.01'; do
+    if printf '%s' "$pricing_body" | grep -qF -- "$price"; then
+      ok "/pricing shows $price"
+    else
+      fail "/pricing: missing price $price"
+    fi
+  done
+fi
+json_check "$BASE/api/pricing.json" 'bool(d.get("pay_to")) and len(d.get("skus") or []) == 4 and "EIP-3009" in str(d.get("settlement",{}).get("mechanism",""))' "api/pricing.json"
+json_check "$BASE/api/cards?per=1" 'isinstance(d.get("items"), list)' "free api/cards unchanged"
+paid_out=$(curl -sS --max-time "$TIMEOUT" -w '\n%{http_code}' -X POST "$BASE/api/paid/stats" \
+  -H 'Content-Type: application/json' -d '{}' 2>/dev/null || true)
+paid_code=${paid_out##*$'\n'}
+paid_body=${paid_out%$'\n'*}
+if [ "$paid_code" = 402 ] && printf '%s' "$paid_body" | "$PY" -c 'import json,sys; d=json.load(sys.stdin); a=d.get("accepts") or []; assert a and a[0].get("maxAmountRequired") == "10000" and bool(a[0].get("payTo"))' 2>/dev/null; then
+  ok "paid skill returns 402 with accepts"
+else
+  fail "paid skill: expected 402 + accepts, got HTTP ${paid_code:-000}"
+fi
+
 # A representative detail page, served by the app (worker refreshes these).
 page=""
 if [ -d "$APP_DIR/a" ]; then

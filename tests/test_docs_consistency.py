@@ -158,7 +158,14 @@ class DocumentationTest(unittest.TestCase):
         ids = [s["id"] for s in card["skills"]]
         self.assertEqual(len(ids), len(set(ids)), "duplicate skill ids")
         self.assertEqual(set(ids), {"capability-inquiry", "agent-lookup", "agent-verification",
-                                    "journey-digest", "card-exchange"})
+                                    "journey-digest", "card-exchange", "paid-card-lookup",
+                                    "paid-card-verify", "paid-stats-snapshot", "paid-batch-status"})
+        paid = [s for s in card["skills"] if s.get("paid")]
+        self.assertEqual(len(paid), 4)
+        for s in paid:
+            self.assertIn(s["pricing"]["unit"], ("per_call", "per_item"))
+            self.assertIn("EIP-3009", s["pricing"]["settlement"])
+            self.assertEqual(s["pricing"]["currency"], "USDC")
         for tier in schema.TIER_ORDER:
             self.assertIn(tier, card["description"], f"agent-card.json description misses {tier}")
         versions = {i.get("protocolVersion") for i in card.get("supportedInterfaces", [])}

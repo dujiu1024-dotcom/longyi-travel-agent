@@ -51,6 +51,21 @@ VERIFY_HANDSHAKE = _env("VERIFY_HANDSHAKE", "0") == "1"
 PORT = int(os.environ.get("PORT", "8000") or 8000)
 DB_PATH = os.environ.get("AGENT_DB_PATH") or os.path.join(HERE, "data", "agent.db")
 
+# --- x402 paid skills (Base mainnet, USDC) --------------------------------
+# The receive-only address is the only public half of the collection wallet.
+# Its encrypted private key lives outside the app (see deploy/init_payment_wallet.py).
+X402_PAY_ADDRESS = _env("X402_PAY_ADDRESS")
+X402_NETWORK = _env("X402_NETWORK", "base")
+X402_CHAIN_ID = int(_env("X402_CHAIN_ID", "8453") or 8453)
+X402_ASSET = _env("X402_ASSET", "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913")
+X402_ASSET_NAME = _env("X402_ASSET_NAME", "USD Coin")
+X402_ASSET_VERSION = _env("X402_ASSET_VERSION", "2")
+X402_PAYMENTS_DB = _env("X402_PAYMENTS_DB", os.path.join(HERE, "data", "payments.db"))
+# HMAC key for X-PAYMENT-SESSION tokens.  Kept separate from every other secret.
+X402_SESSION_SECRET = _env("X402_SESSION_SECRET")
+X402_SESSION_TTL = int(_env("X402_SESSION_TTL", "86400") or 86400)
+X402_CREDIT_TTL = int(_env("X402_CREDIT_TTL", "2592000") or 2592000)
+
 # Visits that must not count as visitors: our own boxes, smoke tests and the
 # owner's browser. The browser marks itself by opening /stats.html?me=<token>
 # (or by carrying the own=1 cookie/localStorage flag); IPs and fingerprints are

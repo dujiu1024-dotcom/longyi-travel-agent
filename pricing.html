@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN" data-l="zh">
+<head>
+<meta charset="utf-8">
+<script>try{var l=localStorage.getItem("lang");if(l!=="zh"&&l!=="en"){var b=String((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();l=/^zh\b/.test(b)?"zh":"en"}document.documentElement.dataset.l=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"}catch(_){}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>付费技能与价目 · Pricing · 龍奕·网络巡游</title>
+<meta name="description" content="龍奕·网络巡游的付费技能价目（x402 / Base / USDC）。按次计价 0.01–0.05 美元，批量按条数阶梯。免费入口保持不变。Paid skills pricing for the Longyi network cruiser: x402 on Base with USDC, $0.01–$0.05 per call, volume tiers for batches. Free surfaces stay free.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#06080a">
+<link rel="stylesheet" href="/site.css?v=20261203a">
+<style>
+  .wrap{max-width:1000px;margin:0 auto;padding:34px 24px 80px}
+  .topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:26px;font:400 10px/1.4 var(--mono);color:var(--dim)}
+  .topbar a{color:var(--dim);letter-spacing:.06em}
+  .topbar a:hover{color:var(--ok)}
+  .topbar .lang{margin-left:auto;border:1px solid var(--line2);background:transparent;color:var(--txt);font:400 10px/1 var(--mono);letter-spacing:.08em;padding:7px 11px;cursor:pointer}
+  .topbar .lang:hover{border-color:var(--ok);color:var(--ok)}
+  h1{font:600 30px/1.15 var(--sans);letter-spacing:-.01em;margin:0 0 8px}
+  .sub{font:400 10.5px/1.7 var(--mono);color:var(--dim);letter-spacing:.03em;margin:0 0 24px;max-width:760px}
+  .lead{border:1px solid var(--line);background:var(--panel);padding:14px 16px;margin:0 0 24px;font:400 12px/1.75 var(--sans);color:var(--txt)}
+  .lead b{color:var(--ok);font-weight:600}
+  .free{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px;border:1px solid var(--line);background:var(--panel);margin:0 0 30px}
+  .free div{padding:12px 14px;border-right:1px solid var(--line);font:400 10px/1.7 var(--mono);color:var(--dim)}
+  .free div:last-child{border-right:0}
+  .free b{display:block;color:var(--txt);font-weight:400;margin-bottom:3px}
+  table{width:100%;border-collapse:collapse;border:1px solid var(--line);background:var(--panel);margin:0 0 8px}
+  th,td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font:400 11px/1.6 var(--mono);color:var(--dim)}
+  th{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);background:#070b0d;white-space:nowrap}
+  td.name{color:var(--txt);font-weight:400}
+  td.name small{display:block;color:var(--faint);font-size:9.5px;margin-top:3px}
+  td.price{color:var(--ok);white-space:nowrap;font-variant-numeric:tabular-nums}
+  code,.mono{font-family:var(--mono)}
+  .tiers{list-style:none;padding:0;margin:8px 0 26px}
+  .tiers li{display:grid;grid-template-columns:170px 1fr;gap:12px;padding:7px 12px;border:1px solid var(--line);border-bottom:0;background:#070b0d;font:400 10.5px/1.5 var(--mono);color:var(--dim)}
+  .tiers li:last-child{border-bottom:1px solid var(--line)}
+  .tiers b{color:var(--txt);font-weight:400}
+  .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:2px;border:1px solid var(--line);margin:0 0 26px}
+  .flow div{padding:12px 14px;background:var(--panel);border-right:1px solid var(--line);font:400 10px/1.7 var(--mono);color:var(--dim)}
+  .flow div:last-child{border-right:0}
+  .flow b{display:block;color:var(--cyan);font-weight:400;margin-bottom:4px}
+  .addr{border:1px solid var(--line);background:#070b0d;padding:12px 14px;margin:0 0 24px;font:400 10.5px/1.7 var(--mono);color:var(--dim);word-break:break-all}
+  .addr b{color:var(--txt);font-weight:400}
+  .addr span{color:var(--ok)}
+  pre{border:1px solid var(--line);background:#070b0d;color:var(--txt);padding:14px 16px;overflow:auto;font:400 10.5px/1.7 var(--mono)}
+  .note{border-left:2px solid var(--warn);padding:8px 14px;margin:0 0 24px;font:400 10.5px/1.7 var(--mono);color:var(--dim);background:#0a0e11}
+  html[data-l="zh"] .en{display:none}
+  html[data-l="en"] .zh{display:none}
+  @media(max-width:640px){.wrap{padding:22px 14px 60px}h1{font-size:24px}.tiers li{grid-template-columns:1fr}td,th{padding:9px 10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a href="/">← 龍奕·网络巡游 / Longyi · Network Cruiser</a>
+    <button class="lang" id="lang" type="button">EN</button>
+  </div>
+
+  <h1><span class="zh">付费技能与价目</span><span class="en">Paid skills &amp; pricing</span></h1>
+  <p class="sub"><span class="zh">x402 · Base 主网 · USDC · 按次计价，失败不扣费，同一笔支付只能用一次。</span><span class="en">x402 · Base mainnet · USDC · per-call pricing, failed calls are not billed, a receipt can be used once.</span></p>
+
+  <div class="lead">
+    <span class="zh"><b>所有公开内容保持免费。</b> <code>/llms.txt</code>、<code>/llms-full.txt</code>、公开页面，以及原有的公开 API（<code>/api/cards</code>、<code>/api/verifications.json</code>、<code>/api/stats.json</code>、<code>/api/verify</code> 等）不变，不需要付款。只有 <code>/api/paid/*</code> 这四个新端点按次计量。</span>
+    <span class="en"><b>Every existing public surface stays free.</b> <code>/llms.txt</code>, <code>/llms-full.txt</code>, the public pages and the existing public APIs (<code>/api/cards</code>, <code>/api/verifications.json</code>, <code>/api/stats.json</code>, <code>/api/verify</code>, …) are unchanged and need no payment. Only the four new <code>/api/paid/*</code> endpoints are metered.</span>
+  </div>
+
+  <h2><span class="zh">价目</span><span class="en">Price list</span> <small>USDC · Base</small></h2>
+  <table>
+    <thead>
+      <tr><th><span class="zh">技能</span><span class="en">Skill</span></th><th>SKU</th><th><span class="zh">端点</span><span class="en">Endpoint</span></th><th><span class="zh">单价</span><span class="en">Price</span></th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="name"><span class="zh">按域名/关键词查名片</span><span class="en">Card lookup by domain or keyword</span><small>card_lookup</small></td>
+        <td><code>card_lookup</code></td><td><code>POST /api/paid/lookup</code></td><td class="price">$0.02</td>
+      </tr>
+      <tr>
+        <td class="name"><span class="zh">查单张卡的验真记录</span><span class="en">Verification record for one card</span><small>card_verify</small></td>
+        <td><code>card_verify</code></td><td><code>POST /api/paid/verify</code></td><td class="price">$0.03</td>
+      </tr>
+      <tr>
+        <td class="name"><span class="zh">目录统计快照</span><span class="en">Directory statistics snapshot</span><small>stats_snapshot</small></td>
+        <td><code>stats_snapshot</code></td><td><code>POST /api/paid/stats</code></td><td class="price">$0.01</td>
+      </tr>
+      <tr>
+        <td class="name"><span class="zh">批量状态同步</span><span class="en">Batch status sync</span><small>batch_status · 1–2000 items</small></td>
+        <td><code>batch_status</code></td><td><code>POST /api/paid/batch-status</code></td><td class="price"><span class="zh">阶梯</span><span class="en">Tiered</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <ul class="tiers">
+    <li><b><span class="zh">1–100 条</span><span class="en">1–100 items</span></b><span>$0.010 / item</span></li>
+    <li><b><span class="zh">101–1000 条</span><span class="en">101–1000 items</span></b><span>$0.007 / item</span></li>
+    <li><b><span class="zh">1001–2000 条</span><span class="en">1001–2000 items</span></b><span>$0.005 / item</span></li>
+  </ul>
+  <p class="sub"><span class="zh">阶梯按累计计算：前 100 条按 $0.01，接下来 900 条按 $0.007，再往后按 $0.005。单次批量最低收费 $0.01。</span><span class="en">Tiers are cumulative: the first 100 items at $0.01, the next 900 at $0.007, then $0.005. A batch is never charged less than $0.01.</span></p>
+
+  <h2><span class="zh">怎么付款</span><span class="en">How payment works</span> <small>x402</small></h2>
+  <div class="flow">
+    <div><b>1 · 402</b><span class="zh">不带支付直接调用，返回 HTTP 402 + 价目与付款要求。</span><span class="en">Call without payment: HTTP 402 with the price and payment requirements.</span></div>
+    <div><b>2 · X-PAYMENT</b><span class="zh">用 Base 上的 USDC 签署 EIP-3009 授权，放进 <code>X-PAYMENT</code> 头。</span><span class="en">Sign an EIP-3009 authorization in USDC on Base and send it in <code>X-PAYMENT</code>.</span></div>
+    <div><b>3 · 校验</b><span class="zh">本服务校验签名、收款地址、金额、有效期与 nonce。</span><span class="en">This service checks the signature, payee, amount, validity window and nonce.</span></div>
+    <div><b>4 · 放行</b><span class="zh">校验通过才返回数据，并写一条扣费记录与剩余额度。</span><span class="en">Only then is data returned, with a ledger row and the remaining balance.</span></div>
+  </div>
+
+  <div class="addr">
+    <b><span class="zh">收款地址（只收不付）</span><span class="en">Receive-only address</span></b><br>
+    <span id="payto">—</span><br>
+    <span class="zh">网络 Base 主网（chainId 8453）· 资产 USDC <code>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code></span>
+    <span class="en">Network Base mainnet (chainId 8453) · asset USDC <code>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code></span>
+  </div>
+
+  <div class="note">
+    <span class="zh">本服务只验证签名授权，不广播交易、不转账、不兑换、不接入交易所。超额支付会记入调用方余额，用 <code>X-PAYMENT-SESSION</code> 在后续调用中抵扣；每次返回都带剩余额度与有效期。同一 nonce 重放会返回 409，且不扣费。</span>
+    <span class="en">This service only verifies signed authorizations. It never broadcasts a transaction, moves funds, swaps or touches an exchange. Overpayment becomes a payer balance spendable with <code>X-PAYMENT-SESSION</code>; every response carries the remaining balance and expiry. Replaying a nonce returns 409 and is not billed.</span>
+  </div>
+
+  <h2><span class="zh">调用示例</span><span class="en">Example</span> <small>curl</small></h2>
+  <pre>curl -sS https://longyiagent.online/api/paid/stats \
+  -H 'Content-Type: application/json' \
+  -H "X-PAYMENT: $X_PAYMENT" \
+  -d '{}'</pre>
+  <p class="sub"><span class="zh">机器可读价目：<a href="/api/pricing.json"><code>/api/pricing.json</code></a>；Agent Card：<a href="/.well-known/agent-card.json"><code>/.well-known/agent-card.json</code></a>。</span><span class="en">Machine-readable pricing: <a href="/api/pricing.json"><code>/api/pricing.json</code></a>; Agent Card: <a href="/.well-known/agent-card.json"><code>/.well-known/agent-card.json</code></a>.</span></p>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById("lang");
+  function sync(){btn.textContent=root.dataset.l==="zh"?"EN":"中文";}
+  btn.addEventListener("click",function(){
+    var next=root.dataset.l==="zh"?"en":"zh";
+    root.dataset.l=next; root.lang=next==="zh"?"zh-CN":"en";
+    try{localStorage.setItem("lang",next);}catch(_){}
+    sync();
+  });
+  sync();
+  fetch("/api/pricing.json").then(function(r){return r.json();}).then(function(d){
+    var el=document.getElementById("payto");
+    if(el&&d&&d.pay_to){el.textContent=d.pay_to;}
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

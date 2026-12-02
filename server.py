@@ -5,15 +5,15 @@ Routes the static travel journal, the A2A endpoint, verification pages and the
 small JSON API. It is intentionally dependency-free so it can run on the new
 server or on a laptop before the server exists. Caddy sits in front in production.
 """
-import datetime, hashlib, ipaddress, json, mimetypes, os, posixpath, re, socket, sqlite3, sys, threading, time, urllib.parse
+import base64, datetime, hashlib, ipaddress, json, mimetypes, os, posixpath, re, socket, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, actions, atlas, authorization as authz, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, mcp_tools, monitor, netguard, ratelimit, readers, status, trust, verification
+import a2a_core, actions, atlas, authorization as authz, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, mcp_tools, monitor, netguard, payments, ratelimit, readers, status, trust, verification
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
     "index.html", "cards.html", "visits.html", "startups.html", "verify.html", "demand.html", "api.html",
-    "stats.html", "for-ai.md", "atlas.html",
+    "stats.html", "for-ai.md", "atlas.html", "pricing.html",
     "site.js", "heartbeat.js", "site.css", "cards.json", "cards.md", "llms.txt", "llms-full.txt", "ai.txt", "openapi.json",
     "worldmap.js", "worldmap.css",
     "sitemap.xml", "sitemap_index.xml", "sitemap-diary.xml", "robots.txt", ".nojekyll", "agent-card.json",
@@ -1130,6 +1130,23 @@ class BoundedThreadingHTTPServer(ThreadingHTTPServer):
             self._slots.release()
 
 
+PAID_SKUS = {
+    "/api/paid/lookup": "card_lookup",
+    "/api/paid/verify": "card_verify",
+    "/api/paid/stats": "stats_snapshot",
+    "/api/paid/batch-status": "batch_status",
+}
+
+
+class PaidFail(Exception):
+    """A paid data query could not be answered; the caller is not billed."""
+
+    def __init__(self, status, message):
+        super().__init__(message)
+        self.status = status
+        self.message = message
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "LongyiNetworkCruiser/1.2"
     protocol_version = "HTTP/1.1"
@@ -1178,8 +1195,8 @@ class Handler(BaseHTTPRequestHandler):
     def _cors(self):
         return {"Access-Control-Allow-Origin": "*",
                 "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-                "Access-Control-Allow-Headers": "Content-Type, Authorization, MCP-Protocol-Version, Mcp-Session-Id",
-                "Access-Control-Expose-Headers": "MCP-Protocol-Version, Mcp-Session-Id"}
+                "Access-Control-Allow-Headers": "Content-Type, Authorization, MCP-Protocol-Version, Mcp-Session-Id, X-PAYMENT, X-PAYMENT-SESSION",
+                "Access-Control-Expose-Headers": "MCP-Protocol-Version, Mcp-Session-Id, X-PAYMENT-RESPONSE, X-PAYMENT-SESSION"}
 
     def do_OPTIONS(self):
         self._send(204, b"", "text/plain", self._cors())
@@ -1213,6 +1230,10 @@ class Handler(BaseHTTPRequestHandler):
             if not self._limited("cite"):
                 return
             return self._cite()
+        if parsed.path.startswith("/api/paid/"):
+            if not self._limited("paid"):
+                return
+            return self._paid(parsed.path)
         if parsed.path == "/api/actions":
             if not self._limited("actions"):
                 return
@@ -1315,6 +1336,32 @@ class Handler(BaseHTTPRequestHandler):
             return self._control_verify(parsed.query, head)
         if path == "/api/authorization":
             return self._authorization_api(parsed.query, head)
+        if path in ("/pricing", "/pricing/"):
+            full = os.path.join(ROOT, "pricing.html")
+            with open(full, "rb") as f:
+                body = f.read()
+            return self._send(200, body, "text/html; charset=utf-8", {"Cache-Control": "no-cache"}, head)
+        if path == "/api/pricing.json":
+            return self._json(200, payments.pricing_doc(),
+                              {"Cache-Control": "no-store", **self._cors()}, head)
+        if path == "/api/paid/balance":
+            qs = urllib.parse.parse_qs(parsed.query)
+            token = self.headers.get("X-PAYMENT-SESSION") or (qs.get("session") or [""])[0]
+            payer = payments.verify_session(token)
+            if not payer:
+                return self._json(401, {"error": "invalid or expired session",
+                                        "code": "bad_session"}, self._cors(), head)
+            con = payments.connect()
+            try:
+                bal, exp = payments.balance_of(con, payer)
+            finally:
+                con.close()
+            return self._json(200, {"payer": payer, "currency": "USDC",
+                                    "balance_units": str(bal),
+                                    "balance_usdc": payments.units_to_usdc(bal),
+                                    "credit_expires_at": exp,
+                                    "session_expires_at": payments.session_expiry(token)},
+                              {"Cache-Control": "no-store", **self._cors()}, head)
         if path == "/api/verifications.json":
             return self._verifications(head)
         if path == "/badge.svg":
@@ -1977,6 +2024,260 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             con.close()
         self._json(200, rec, self._cors())
+
+    def _paid(self, path):
+        """Metered x402 skills.  Free surfaces never pass through here."""
+        sku = PAID_SKUS.get(path.rstrip("/"))
+        if not sku:
+            self._drain_body()
+            return self._json(404, {"error": "unknown paid skill"}, self._cors())
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except (TypeError, ValueError):
+            length = 0
+        if length > 2_097_152:
+            self.close_connection = True
+            return self._json(413, {"error": "request too large"}, self._cors())
+        try:
+            payload = json.loads(self.rfile.read(length).decode("utf-8") or "{}") if length else {}
+        except Exception:
+            return self._json(400, {"error": "invalid json body"}, self._cors())
+        if not isinstance(payload, dict):
+            return self._json(400, {"error": "body must be an object"}, self._cors())
+
+        if sku == "batch_status":
+            batch_items = payload.get("urls") or payload.get("cards") or []
+            if not isinstance(batch_items, list):
+                return self._json(400, {"error": "urls must be an array"}, self._cors())
+            count = len(batch_items)
+        else:
+            count = 1
+        if sku == "batch_status" and (count < 1 or count > payments.BATCH_MAX):
+            return self._json(400, {"error": "urls must contain 1..%d items" % payments.BATCH_MAX},
+                              self._cors())
+        quote = payments.quote(sku, count)
+        units = int(quote["units"])
+        resource = config.site_base().rstrip("/") + path
+
+        session = self.headers.get("X-PAYMENT-SESSION") or str(payload.get("session") or "")
+        payment = None
+        raw_payment = self.headers.get("X-PAYMENT") or ""
+        if raw_payment:
+            try:
+                payment = payments.parse_payment_header(raw_payment)
+            except payments.PaymentError as e:
+                return self._json(e.status, payments.payment_required(sku, resource, units, e.message),
+                                  self._cors())
+        elif isinstance(payload.get("payment"), dict):
+            payment = payload["payment"]
+        elif isinstance(payload.get("payment"), str):
+            try:
+                payment = payments.parse_payment_header(payload["payment"])
+            except payments.PaymentError as e:
+                return self._json(e.status, payments.payment_required(sku, resource, units, e.message),
+                                  self._cors())
+
+        con = payments.connect()
+        try:
+            payer = payments.verify_session(session) if session else None
+            if payer:
+                bal, _exp = payments.balance_of(con, payer)
+                if bal >= units:
+                    try:
+                        data = self._paid_data(sku, payload, con)
+                    except PaidFail as e:
+                        return self._json(e.status, {"error": e.message, "charged": False,
+                                                     "sku": sku}, self._cors())
+                    rec = payments.charge_credit(con, payer, sku, units)
+                    if rec is None:
+                        return self._json(402, payments.payment_required(
+                            sku, resource, units, "credit balance is insufficient"), self._cors())
+                    billing = self._billing(sku, units, rec, token=session)
+                    return self._json(200, {"ok": True, "sku": sku, "data": data, "billing": billing},
+                                      {**self._cors(), "Cache-Control": "no-store"})
+
+            if payment is None:
+                return self._json(402, payments.payment_required(sku, resource, units),
+                                  {**self._cors(), "Cache-Control": "no-store"})
+
+            try:
+                verified = payments.verify_payment(payment, units)
+            except payments.PaymentError as e:
+                return self._json(e.status, payments.payment_required(sku, resource, units, e.message),
+                                  {**self._cors(), "Cache-Control": "no-store"})
+            if payments.nonce_used(con, verified["nonce"]):
+                return self._json(409, {"error": "payment already used", "code": "replay",
+                                        "charged": False, "sku": sku}, self._cors())
+
+            # Execute before consuming the receipt: a failed query is never billed.
+            try:
+                data = self._paid_data(sku, payload, con)
+            except PaidFail as e:
+                return self._json(e.status, {"error": e.message, "charged": False, "sku": sku},
+                                  self._cors())
+            try:
+                rec = payments.record_payment(con, verified, sku, units)
+            except payments.PaymentError as e:
+                return self._json(e.status, {"error": e.message, "code": e.code,
+                                             "charged": False, "sku": sku}, self._cors())
+
+            token = ""
+            if rec["remaining"] > 0:
+                try:
+                    token = payments.issue_session(verified["payer"])
+                except payments.PaymentError:
+                    token = ""
+            billing = self._billing(sku, units, rec, token=token,
+                                    authorization_hash=verified["authorization_hash"])
+            receipt = {
+                "success": True, "x402Version": 1, "network": config.X402_NETWORK,
+                "payer": verified["payer"], "transaction": verified["authorization_hash"],
+                "amount_usdc": payments.units_to_usdc(units),
+                "remaining_usdc": payments.units_to_usdc(rec["remaining"]),
+            }
+            extra = {**self._cors(), "Cache-Control": "no-store",
+                     "X-PAYMENT-RESPONSE": base64.b64encode(
+                         json.dumps(receipt, separators=(",", ":")).encode()).decode()}
+            if token:
+                extra["X-PAYMENT-SESSION"] = token
+            return self._json(200, {"ok": True, "sku": sku, "data": data, "billing": billing}, extra)
+        finally:
+            con.close()
+
+    def _billing(self, sku, units, rec, token="", authorization_hash=None):
+        return {
+            "currency": "USDC",
+            "network": config.X402_NETWORK,
+            "sku": sku,
+            "charged_units": str(units),
+            "charged_usdc": payments.units_to_usdc(units),
+            "remaining_units": str(rec["remaining"]),
+            "remaining_usdc": payments.units_to_usdc(rec["remaining"]),
+            "credit_expires_at": rec.get("credit_expires_at") or "",
+            "session_expires_at": payments.session_expiry(token) if token else "",
+            "payment_mode": rec.get("mode"),
+            "ledger_id": rec.get("ledger_id"),
+            "authorization_hash": authorization_hash or "",
+        }
+
+    def _paid_data(self, sku, payload, con):
+        if sku == "card_lookup":
+            return self._paid_lookup(payload)
+        if sku == "card_verify":
+            return self._paid_verify(payload, con)
+        if sku == "stats_snapshot":
+            return self._paid_stats(con)
+        if sku == "batch_status":
+            return self._paid_batch(payload)
+        raise PaidFail(404, "unknown paid skill")
+
+    def _paid_lookup(self, payload):
+        d = _grid_doc()
+        cards = d.get("cards") or []
+        q = str(payload.get("q") or payload.get("query") or "").strip().lower()
+        cat = str(payload.get("category") or "").strip()
+        country = str(payload.get("country") or "").strip()
+        status_f = str(payload.get("status") or "").strip()
+        try:
+            limit = int(payload.get("limit") or 10)
+        except (TypeError, ValueError):
+            limit = 10
+        limit = min(50, max(1, limit))
+
+        def keep(c):
+            if cat and (c.get("category") or "other") != cat:
+                return False
+            if country and c.get("country") != country:
+                return False
+            if status_f and c.get("verify") != status_f:
+                return False
+            if q:
+                hay = " ".join(str(c.get(k) or "") for k in
+                               ("name", "name_zh", "description", "description_zh", "provider",
+                                "endpoint", "card_url"))
+                hay += " " + " ".join(c.get("skills") or [])
+                if q not in hay.lower():
+                    return False
+            return True
+
+        rows = [c for c in cards if keep(c)]
+        rows.sort(key=lambda c: str(c.get("exchanged_at") or c.get("first_seen") or ""), reverse=True)
+        fields = ("name", "name_zh", "provider", "endpoint", "category", "country", "verify",
+                  "tier", "authorization", "card_url", "skills", "description")
+        items = [{k: c.get(k) for k in fields} for c in rows[:limit]]
+        return {"query": q, "total": len(rows), "returned": len(items),
+                "items": items, "as_of": d.get("updated")}
+
+    def _paid_verify(self, payload, con):
+        rid = str(payload.get("id") or payload.get("record_id") or "").strip()
+        target = str(payload.get("url") or payload.get("card_url") or payload.get("domain") or "").strip()
+        rec = None
+        if rid:
+            rec = verification.get(con, rid)
+        elif target:
+            row = con.execute("SELECT record FROM verifications WHERE subject_url=?", (target,)).fetchone()
+            if row:
+                rec = json.loads(row[0])
+            elif "://" not in target:
+                want = target.lower()
+                for (raw,) in con.execute("SELECT record FROM verifications"):
+                    try:
+                        candidate = json.loads(raw)
+                    except Exception:
+                        continue
+                    if _host(candidate.get("url")) == want:
+                        rec = candidate
+                        break
+        else:
+            raise PaidFail(400, "id or url is required")
+        if not rec:
+            raise PaidFail(404, "verification record not found")
+        out = verification.public_record(rec)
+        out["citation"] = citations.embed_for_record(out)
+        return out
+
+    def _paid_stats(self, con):
+        d = _grid_doc()
+        cards = d.get("cards") or []
+        by_verify, by_tier, by_auth, by_category = {}, {}, {}, {}
+        for c in cards:
+            for bucket, key, default in ((by_verify, c.get("verify"), "unknown"),
+                                         (by_tier, c.get("tier"), "unknown"),
+                                         (by_auth, c.get("authorization"), "unknown"),
+                                         (by_category, c.get("category"), "other")):
+                k = key or default
+                bucket[k] = bucket.get(k, 0) + 1
+        records = _verification_summaries()
+        return {"as_of": d.get("updated"), "total_cards": len(cards),
+                "total_verifications": len(records),
+                "by_verify": by_verify, "by_tier": by_tier,
+                "by_authorization": by_auth, "by_category": by_category}
+
+    def _paid_batch(self, payload):
+        items = payload.get("urls") or payload.get("cards") or []
+        if not isinstance(items, list):
+            raise PaidFail(400, "urls must be an array")
+        d = _grid_doc()
+        index = {}
+        for c in d.get("cards") or []:
+            for key in (c.get("card_url"), c.get("endpoint")):
+                if key:
+                    index.setdefault(str(key).lower(), c)
+        out = []
+        found = 0
+        for raw in items:
+            url = str(raw or "").strip()
+            hit = index.get(url.lower()) if 0 < len(url) <= 2048 else None
+            if hit:
+                found += 1
+                out.append({"url": url, "found": True, "name": hit.get("name"),
+                            "verify": hit.get("verify"), "tier": hit.get("tier"),
+                            "authorization": hit.get("authorization"),
+                            "card_url": hit.get("card_url")})
+            else:
+                out.append({"url": url, "found": False,
+                            "verify": "unknown", "tier": None, "authorization": None})
+        return {"requested": len(items), "found": found, "items": out, "as_of": d.get("updated")}
 
     def _diary_api(self, query, head):
         qs = urllib.parse.parse_qs(query)

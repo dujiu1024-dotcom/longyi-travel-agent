@@ -112,6 +112,24 @@ Use MCP when you want tool calls instead of reading `llms.txt`.
 
 Every tool result carries `data_as_of`. All tools are strictly read-only: they never write, probe, order, pay or send messages (不代下单、不代支付、不代发消息).
 
+## Paid skills (optional, x402) — every free surface stays free
+
+Nothing above changes or moves behind a paywall: `llms.txt`, `llms-full.txt`, the public pages and all existing public APIs remain free and need no key or payment. Only the four new `/api/paid/*` endpoints are metered.
+
+| SKU | Endpoint | Unit | Price (USDC) |
+|---|---|---|---|
+| `card_lookup` | `POST /api/paid/lookup` | per call | $0.02 |
+| `card_verify` | `POST /api/paid/verify` | per call | $0.03 |
+| `stats_snapshot` | `POST /api/paid/stats` | per call | $0.01 |
+| `batch_status` | `POST /api/paid/batch-status` | per item | $0.010 (1–100), $0.007 (101–1000), $0.005 (1001–2000) |
+
+- **Machine price list:** `GET /api/pricing.json` (also `/pricing`, bilingual). It publishes the payable address, asset, chain and `accepts` requirements.
+- **Settlement:** x402 `exact` on Base mainnet (chainId 8453) with USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`. The receipt is an EIP-3009 `TransferWithAuthorization` signature, validated off-chain. The service never broadcasts a transaction, never moves funds, never swaps and never touches an exchange. The collection address is receive-only.
+- **Replay:** a payment receipt (nonce) can be used once. Reusing it returns HTTP 409 and is not billed.
+- **Failures:** the data query runs before the ledger write, so a failed call is not charged.
+- **Billing block:** every paid 200 response contains `billing.charged_usdc`, `billing.remaining_usdc`, `billing.credit_expires_at`, `billing.session_expires_at` and `billing.authorization_hash`.
+- **Credit:** overpayment becomes a payer balance; use the returned `X-PAYMENT-SESSION` token on later calls. `GET /api/paid/balance` reports the remaining balance.
+
 ## Changes clients must know
 
 - **`protocol_mismatch` is no longer a blanket cause.** It split into `version_mismatch`, `method_mismatch`, `input_shape_mismatch` and `needs_skill`; the remaining “not enough evidence” case keeps the key `protocol_mismatch`.
