@@ -1,6 +1,6 @@
 """The network cruiser's own database: a SQLite file (data/agent.db) kept in its own repo.
 It is the source of truth; every JSON file the site serves is exported from it."""
-import datetime, json, os, sqlite3
+import datetime, json, os, re, sqlite3
 HERE = os.path.dirname(os.path.abspath(__file__))
 PATH = os.environ.get("AGENT_DB_PATH") or os.path.join(HERE, "data", "agent.db")
 
@@ -155,6 +155,37 @@ def save_cards(con, have, identity):
 
 def load_cards(con):
     return {json.loads(d)["card_url"]: json.loads(d) for (d,) in con.execute("SELECT doc FROM cards")}
+
+
+def terminalize_pending(con):
+    """Pending cards without a usable http(s) endpoint can never be greeted.
+
+    Move them out of the pending queue once and mark them terminal, so the hello
+    loop only spends its slots on cards that can actually be handshaked.
+    """
+    n = 0
+    for card_url, doc in con.execute("SELECT card_url, doc FROM cards").fetchall():
+        try:
+            c = json.loads(doc)
+        except Exception:
+            continue
+        if (c.get("exchange") or "pending") != "pending":
+            continue
+        ep = str(c.get("endpoint") or "").strip()
+        if ep and re.match(r"^https?://[^/\s]+", ep, re.I):
+            continue
+        c["exchange"] = "no_endpoint"
+        c["status"] = "no_endpoint"
+        c["terminal"] = True
+        c["next_retry"] = None
+        c["exchange_note"] = ("terminal: card has no A2A endpoint" if not ep
+                              else "terminal: endpoint is not an absolute http(s) URL")
+        con.execute("UPDATE cards SET exchange=?, doc=? WHERE card_url=?",
+                    ("no_endpoint", json.dumps(c, ensure_ascii=False), card_url))
+        n += 1
+    if n:
+        con.commit()
+    return n
 
 def add_visits(con, visits):
     cols = {r[1] for r in con.execute("PRAGMA table_info(visits)")}

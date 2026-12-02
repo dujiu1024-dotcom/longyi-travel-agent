@@ -165,11 +165,14 @@ def _fetch(url):
                               accept="text/html,text/markdown,application/json,*/*",
                               text_types=TEXT_TYPES, robots=True)
 
-SOCIAL = ("/visits", "/visitors", "/guestbook", "/peers", "/friends", "/network", "/agents", "/api/agents", "/directory",
-          "/.well-known/agents.json", "/.well-known/peers.json", "/feed", "/handshakes", "/connections", "/llms.txt")
+SOCIAL = ("/llms.txt", "/agents.md", "/.well-known/agents.json")
+# Paths we no longer seed (they were ~94% of crawl pages at ~7% hit rate) but
+# that still exist in the old frontier. Keep them last instead of deleting.
+NOISY = ("/visits", "/visitors", "/guestbook", "/peers", "/friends", "/network", "/agents",
+         "/api/agents", "/directory", "/feed", "/handshakes", "/connections")
 def peer_graph(con, cards, per_lap=40):
     """Agents we have shaken hands with often publish who else they talk to (visitor logs, peer lists, forums).
-    Queue those pages once per agent; the crawler reads them and every agent named there joins the frontier."""
+    Queue a small, high-signal set of pages once per agent; the crawler reads them and every agent named there joins the frontier."""
     con.execute("CREATE TABLE IF NOT EXISTS peer_seeded (host TEXT PRIMARY KEY, at REAL)")
     done = {h for (h,) in con.execute("SELECT host FROM peer_seeded")}
     n = 0
@@ -179,27 +182,56 @@ def peer_graph(con, cards, per_lap=40):
             h = _host(u)
             if not h or h in done or "longyi" in h: continue
             root = "https://" + h
-            for p in SOCIAL: add(con, root + p, "page", "peer:" + (c.get("name") or h), 0, "peer")
+            # A dozen guessed social paths per agent was the main crawl-budget
+            # sink (94% of pages, ~7% hit rate). Keep the three most reliable
+            # text indexes, and mark them depth 1 so they do not outrank links
+            # actually found inside a page.
+            for p in SOCIAL: add(con, root + p, "page", "peer:" + (c.get("name") or h), 1, "peer")
             # their reply often names other agents, forums or registries they know
             harvest(con, c.get("exchange_note") or "", "reply:" + (c.get("name") or h), 1, "peer")
             con.execute("INSERT OR IGNORE INTO peer_seeded VALUES (?,?)", (h, time.time())); done.add(h); n += 1
             if n >= per_lap: return n
     return n
 
+def _social(url):
+    path = (urllib.parse.urlparse(url).path or "/").rstrip("/") or "/"
+    return path in SOCIAL or path in NOISY
+
+
+def pick_pages(rows, max_pages, per_host=2, peer_cap=None):
+    """Choose crawl targets from [(url, depth, strategy)].
+
+    Real links and known directories come first; guessed peer social pages come
+    last and are capped, so they can no longer eat the whole lap budget.
+    """
+    if peer_cap is None:
+        peer_cap = max(2, int(max_pages * float(os.environ.get("CRAWL_PEER_SHARE", "0.15"))))
+    order = {"link": 0, "visitor": 0, "handed-over": 0, "registry": 1, "github": 1,
+             "awesome": 1, "sitemap": 1, "search": 1, "common-crawl": 1, "crawl": 2, "peer": 3}
+    rows.sort(key=lambda r: (1 if _social(r[0]) else 0,
+                             1 if r[2] == "peer" else 0,
+                             0 if AGENTY.search(r[0]) else 1,
+                             order.get(r[2], 2), r[1], r[0]))
+    picked, hosts, peers = [], {}, 0
+    for u, d, strat in rows:
+        if len(picked) >= max_pages: break
+        h = _host(u)
+        if hosts.get(h, 0) >= per_host: continue
+        if strat == "peer" and peers >= peer_cap: continue
+        hosts[h] = hosts.get(h, 0) + 1
+        if strat == "peer": peers += 1
+        picked.append((u, d))
+    return picked
+
+
 def crawl(con, seconds=60, max_pages=60):
     """Read pages from the frontier (and re-read known directories daily), mining each for links."""
     now = time.time()
     due = [u for (u,) in con.execute("SELECT url FROM pages WHERE directory=1 AND fetched_at < ?", (now - 86400,))]
-    rows = con.execute("SELECT url, depth FROM frontier WHERE kind='page' AND tried_at IS NULL ORDER BY depth, added_at DESC LIMIT ?",
-                       (max_pages * 4,)).fetchall()
-    # prefer agent-looking links, and spread over hosts
-    rows.sort(key=lambda r: (r[1], 0 if AGENTY.search(r[0]) else 1))
-    picked, hosts = [], {}
-    for u, d in rows:
-        h = _host(u)
-        if hosts.get(h, 0) >= 3: continue
-        hosts[h] = hosts.get(h, 0) + 1; picked.append((u, d))
-        if len(picked) >= max_pages: break
+    rows = con.execute("SELECT url, depth, COALESCE(strategy,'link') FROM frontier "
+                       "WHERE kind='page' AND tried_at IS NULL ORDER BY added_at DESC LIMIT ?",
+                       (max_pages * 8,)).fetchall()
+    picked = pick_pages(rows, max_pages, int(os.environ.get("CRAWL_PER_HOST", "2")))
     depth_of = dict(picked); depth_of.update({u: 0 for u in due})
     todo = due + [u for u, _ in picked]
     t0, read, added = time.time(), 0, 0
@@ -207,7 +239,7 @@ def crawl(con, seconds=60, max_pages=60):
         try:
             for url, text in ex.map(_fetch, todo, timeout=max(10, seconds + 30)):
                 con.execute("UPDATE frontier SET tried_at=?, ok=? WHERE url=?", (time.time(), 1 if text else 0, url))
-                if not text: continue
+                if not text: continue  # 404s stay negative-cached forever in frontier.tried_at
                 read += 1
                 strat = (con.execute("SELECT strategy FROM frontier WHERE url=?", (url,)).fetchone() or ["crawl"])[0]
                 n = harvest(con, text, url, depth_of.get(url, 1), "peer" if strat == "peer" else "crawl")
@@ -221,6 +253,27 @@ def crawl(con, seconds=60, max_pages=60):
         except Exception as e:
             print("crawl stopped:", type(e).__name__, str(e)[:120], flush=True)
     return {"pages_read": read, "links_found": added, "directories": con.execute("SELECT COUNT(*) FROM pages WHERE directory=1").fetchone()[0]}
+
+
+def prune(con, now=None):
+    """Drop stale untried page leads and zero-yield page history.
+
+    The 2026-11-30 import left ~90k untried page URLs that were never going to
+    be reached; keeping a two-day TTL bounds the backlog without touching cards
+    or the permanent negative cache (tried rows stay).
+    """
+    now = time.time() if now is None else now
+    page_cut = now - int(os.environ.get("FRONTIER_PAGE_TTL_HOURS", "48")) * 3600
+    zero_cut = now - int(os.environ.get("PAGE_ZERO_TTL_DAYS", "7")) * 86400
+    before = con.execute("SELECT COUNT(*) FROM frontier").fetchone()[0]
+    removed = con.execute("DELETE FROM frontier WHERE kind='page' AND tried_at IS NULL AND added_at < ?",
+                          (page_cut,)).rowcount
+    zero_pages = con.execute("DELETE FROM pages WHERE directory=0 AND yielded=0 AND fetched_at < ?",
+                             (zero_cut,)).rowcount
+    con.commit()
+    after = con.execute("SELECT COUNT(*) FROM frontier").fetchone()[0]
+    return {"frontier_before": before, "removed_pages": removed, "removed_zero_pages": zero_pages,
+            "frontier_after": after}
 
 def stats(con):
     q = lambda s: con.execute(s).fetchone()[0]

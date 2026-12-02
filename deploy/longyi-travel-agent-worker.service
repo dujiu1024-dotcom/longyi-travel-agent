@@ -17,7 +17,8 @@ Environment=LAP_INTERVAL=900
 ExecStart=/bin/sh -c 'while true; do .venv/bin/python exchange.py; rc=$?; echo "lap finished rc=$rc at $(date -Is)"; sleep ${LAP_INTERVAL:-900}; done'
 Restart=on-failure
 RestartSec=60
-TimeoutStopSec=30
+KillSignal=SIGTERM
+TimeoutStopSec=120
 MemoryHigh=384M
 MemoryMax=512M
 CPUQuota=50%

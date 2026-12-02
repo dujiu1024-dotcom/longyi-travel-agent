@@ -282,6 +282,7 @@ def search(con, budget=40, seconds=20, now=None):
     st = _state(con, "search")
     if now - st["last_run"] < SEARCH_INTERVAL:
         return {"skipped": "interval", "next_in": int(SEARCH_INTERVAL - (now - st["last_run"]))}
+    had_key = any(_env(cfg["env"]) for cfg in SEARCH_PROVIDERS.values())
     cursor, added, queries, used = st["cursor"], 0, 0, []
     t0 = time.time()
     for name, cfg in SEARCH_PROVIDERS.items():
@@ -310,7 +311,8 @@ def search(con, budget=40, seconds=20, now=None):
                 explore.harvest(con, extra, f"{name}:{query}", 1, "search")
                 added += _new(before, con)
         cursor += 1
-    _save_state(con, "search", now=now, cursor=cursor)
+    if queries or had_key:
+        _save_state(con, "search", now=now, cursor=cursor)
     return {"queries": queries, "providers": used, "candidates": added}
 
 

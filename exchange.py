@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """龍奕·网络巡游 — travels registries, fetches Agent Cards, says hello (card exchange)."""
-import live, json, os, re, sys, time, uuid, urllib.request, urllib.parse, urllib.error
+import live, json, os, re, signal, sys, time, uuid, urllib.request, urllib.parse, urllib.error
 import config
 import atlas
 import db as agentdb
@@ -35,6 +35,9 @@ DRY = os.environ.get("DRY_RUN") == "1"
 ROBOTS_PROBE = os.environ.get("ROBOTS_PROBE", "1") == "1"  # one robots.txt check per card host, cached
 HELLO_EVERY = 7 * 86400  # one hello per address per 7 days
 REVISIT = 7 * 86400      # established contacts: check in again every 7 days
+# Failed probes of never-seen URLs are not retried for a week by default: the
+# same /visits-like URLs recur across hosts and were eating the crawl budget.
+PROBE_NEGATIVE_HOURS = int(os.environ.get("PROBE_NEGATIVE_HOURS", "168"))
 # Backoff lives in status.retry_hours() so the worker and the UI cannot disagree.
 
 def get(url, timeout=15):
@@ -622,6 +625,13 @@ def recheck(con, have, limit=3, seconds=120):
 
 
 def main():
+    def _stop(signum, frame):
+        print(f"signal {signum}: finishing the current write and exiting", flush=True)
+        raise SystemExit(0)
+    # systemd sends SIGTERM on restart/stop. Turn it into a normal exit so the
+    # atexit live.flush() runs and per-card commits are already durable.
+    signal.signal(signal.SIGTERM, _stop)
+    signal.signal(signal.SIGINT, _stop)
     import netguard
     netguard.assert_production_safe()
     con = agentdb.connect()   # the agent's own database (data/agent.db); cards.json is only an export
@@ -632,7 +642,21 @@ def main():
     try: agentdb.prune_traffic(15)  # access log detail is kept for 15 days
     except Exception as e: print("traffic prune failed:", str(e)[:120], flush=True)
     explore.init(con)
+    try:
+        pr = explore.prune(con)
+        if pr["removed_pages"] or pr["removed_zero_pages"]:
+            print("frontier prune:", pr, flush=True)
+    except Exception as e:
+        print("frontier prune failed:", str(e)[:120], flush=True)
     agentdb.merge_pending(con)
+    # Cards discovered without an A2A endpoint can never be greeted; move them
+    # out of the pending queue before loading so this lap does not re-save them
+    # as pending at the end.
+    try:
+        nterm = agentdb.terminalize_pending(con)
+        if nterm: print(f"terminalized {nterm} pending cards without a usable endpoint", flush=True)
+    except Exception as e:
+        print("terminalize pending failed:", str(e)[:120], flush=True)
     if not con.execute("SELECT 1 FROM frontier LIMIT 1").fetchone():  # first run: mine everything it already knows
         for (doc,) in con.execute("SELECT doc FROM cards").fetchall(): explore.harvest(con, doc, "own-directory", 0)
         for (t,) in con.execute("SELECT text FROM visits").fetchall(): explore.harvest(con, t, "visitor", 0, "visitor")
@@ -699,8 +723,8 @@ def main():
     t0 = time.time()  # probe budget starts after discovery
     uniq = {alias.get(u, u) for _, u, _ in found} - {MY_CARD}
     n_known = sum(1 for u in uniq if u in have)
-    n_cool = sum(1 for u in uniq if u not in have and time.time() - bad.get(u, 0) < 86400)
-    print(f"addresses: {len(uniq)} unique, {n_known} known, {n_cool} failed <24h, {len(uniq)-n_known-n_cool} to probe", flush=True)
+    n_cool = sum(1 for u in uniq if u not in have and time.time() - bad.get(u, 0) < PROBE_NEGATIVE_HOURS * 3600)
+    print(f"addresses: {len(uniq)} unique, {n_known} known, {n_cool} failed <{PROBE_NEGATIVE_HOURS}h, {len(uniq)-n_known-n_cool} to probe", flush=True)
     from concurrent.futures import ThreadPoolExecutor
     if DRY:
         fetched = {}
@@ -709,7 +733,7 @@ def main():
         want = []
         for _, url, _ in found:
             url = alias.get(url, url)
-            if url in have or url == MY_CARD or is_self_url(url) or url in want or time.time() - bad.get(url, 0) < 86400: continue
+            if url in have or url == MY_CARD or is_self_url(url) or url in want or time.time() - bad.get(url, 0) < PROBE_NEGATIVE_HOURS * 3600: continue
             want.append(url)
         want = want[:PROBE_MAX]
         def _try(u):
@@ -725,7 +749,7 @@ def main():
     for source, url, check in found:
         url = alias.get(url, url)
         if url in seen or url == MY_CARD: continue
-        if url not in have and time.time() - bad.get(url, 0) < 86400: continue  # failed in last 24h
+        if url not in have and time.time() - bad.get(url, 0) < PROBE_NEGATIVE_HOURS * 3600: continue  # negative cache
         if url not in have and url not in fetched: continue  # beyond this lap's budget
         seen.add(url)
         if url in have:
@@ -750,6 +774,9 @@ def main():
             continue  # per-lap cap: the rest stays untried in the frontier for the next lap
         c["exchange"] = "pending"
         have[url] = c; ids[identity(c)] = url; new += 1
+        # Persist each accepted card immediately. The lap can take minutes and a
+        # SIGKILL used to leave the event in `events` but the card unwritten.
+        agentdb.save_cards(con, {url: c}, identity); con.commit()
         print("+", c["name"])
         live.emit("card", card={**c, "category": categorize(c)})
     # hello: at most one per address (endpoint host+path) per HELLO_EVERY; retry failures after RETRY days;
@@ -768,6 +795,7 @@ def main():
 
     def due_epoch(c):
         """When this card is due again; None means never (own node / invalid address)."""
+        if c.get("terminal"): return None
         st = c.get("exchange") or "pending"
         if st == "invalid_endpoint" or c.get("status") == "invalid_endpoint": return None
         # Both fields matter: a valid card_url with a relative / mailto endpoint
@@ -836,11 +864,13 @@ def main():
             revisits += 1; c["revisits"] = (c.get("revisits") or 0) + 1
         else:
             explore.harvest(con, c.get("exchange_note") or "", "reply:" + (c.get("name") or ""), 1, "peer")  # agents it is told about
+        # The hello result must survive a restart: save this card before commit.
+        agentdb.save_cards(con, {c["card_url"]: c}, identity)
         con.commit()  # keep write transactions short so live.emit never waits on a lock
         greeted[ep] = 0
         print("revisit" if revisit else "hello", c["name"], c["exchange"])
         live.emit("hello", name=c["name"], card_url=c["card_url"], result=c["exchange"], revisit=revisit)
-    con.execute("DELETE FROM probed"); con.executemany("INSERT INTO probed VALUES (?,?)", [(u, t) for u, t in bad.items() if time.time() - t < 86400]); con.commit()
+    con.execute("DELETE FROM probed"); con.executemany("INSERT INTO probed VALUES (?,?)", [(u, t) for u, t in bad.items() if time.time() - t < PROBE_NEGATIVE_HOURS * 3600]); con.commit()
     if os.path.exists(BAD_F): os.remove(BAD_F)
     for (t,) in con.execute("SELECT text FROM visits ORDER BY id DESC LIMIT 50").fetchall(): explore.harvest(con, t, "visitor", 0, "visitor")
     con.commit()  # release the write lock before the long crawl/network phase
