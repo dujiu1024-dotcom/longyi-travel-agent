@@ -175,6 +175,8 @@ class PageTest(unittest.TestCase):
             self.assertIn(text, page)
         self.assertIn('class="zh"', page)
         self.assertIn('class="en"', page)
+        self.assertIn('rel="icon"', page)
+        self.assertIn('rel="manifest"', page)
 
     def test_receipt_is_english_first_and_shows_revoke(self):
         page = authz.receipt_html(

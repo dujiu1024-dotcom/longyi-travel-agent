@@ -455,7 +455,13 @@ def _shell(title, body, active="", force_en=False):
         html_lang, data_l = "zh", "zh"
     return """<!doctype html><html lang="%s" data-l="%s"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>%s</title><link rel="stylesheet" href="/site.css">%s
+<title>%s</title><link rel="stylesheet" href="/site.css">
+<link rel="icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+%s
 %s
 </head><body>%s<header class="top"><div class="id">NOMAD//OPS <em>PROBE AUTHORIZATION</em></div><div class="sp"></div>
 <div class="m">UTC+8</div><div class="m">SIGNED CONTROL</div><div class="live"><span class="pulse"></span>LIVE</div>
