@@ -478,6 +478,7 @@ def _shell(title, desc, canonical, content):
     return f"""<!doctype html><html lang="zh" data-l="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{_e(title)}</title>
+<link rel="icon" href="data:,">
 <meta name="description" content="{_e(desc)}">
 {canonical_tag}
 <link rel="stylesheet" href="/site.css"><style>{_DIARY_CSS}</style>{_LANG_HEAD}</head><body>
