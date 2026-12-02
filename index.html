@@ -102,18 +102,14 @@ function renderMap(){
  if(!pts.length){box.innerHTML=`<div class="map-wait"><span class="mute">${zh()?"还没有已定位的名片":"NO LOCATED CARDS YET"}</span></div>`;return}
  window.renderWorldCards(box,WM,{zh:zh()});
  const c=WM.coverage||{},t=WM.total||0,ip=c.located_ip||0,cc=c.located_country||0,unk=c.unknown||0;
- const ty=(WM.relations&&WM.relations.types)||[],miss=ty.filter(x=>!x.edges&&!x.count).map(x=>zh()?x.zh:x.en);
  const at=c.resolved_at?new Date(c.resolved_at).toISOString().slice(5,16).replace("T"," "):"–";
  $("mhead").textContent=fmtN(t);
  $("mnode").textContent=fmtN(t);$("mplace").textContent=fmtN(pts.length);
- $("mstat").textContent=zh()
-  ?`连线 ${ty.filter(t=>t.edges).map(t=>t.zh+" "+fmtN(t.edges)).join(" · ")}`
-  :`LINKS ${ty.filter(t=>t.edges).map(t=>t.en+" "+fmtN(t.edges)).join(" · ")}`;
+ $("mstat").textContent=`${fmtN(t)} NODES / ${fmtN(pts.length)} PLACES`;
  $("mapsub").textContent=`${fmtN(ip)} IP · ${fmtN(c.cities||0)} CITIES · ${fmtN(pts.length)} PLACES`;
- $("mapnote").textContent=(zh()
+ $("mapnote").textContent=zh()
   ?`点位=端点 IP 托管城市（DB-IP），不等于运营者所在地；点位颜色=该地多数状态 · 已定位 ${fmtN(ip)} · 国家归并 ${fmtN(cc)} · 未定位 ${fmtN(unk)} / 共 ${fmtN(t)} · 最近解析 ${at}`
-  :`Dot = hosting IP city (DB-IP), not the operator's location; colour = majority status · IP ${fmtN(ip)} · country fallback ${fmtN(cc)} · unknown ${fmtN(unk)} / ${fmtN(t)} · resolved ${at}`)
-  + (miss.length ? (zh()?` · 缺少连线数据：${miss.join("、")}`:` · no link data: ${miss.join(", ")}`) : "");
+  :`Dot = hosting IP city (DB-IP), not the operator's location; colour = majority status · IP ${fmtN(ip)} · country fallback ${fmtN(cc)} · unknown ${fmtN(unk)} / ${fmtN(t)} · resolved ${at}`;
  $("mlast").textContent=c.resolved_at?ago(Date.parse(c.resolved_at)):"–";
 }
 function loadMap(){fetch("api/worldmap",{cache:"no-cache"}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{WM=d;renderMap()}).catch(()=>{const b=$("worldmap");if(b)b.innerHTML=`<div class="map-wait"><span class="mute">${zh()?"地图数据暂不可用":"Map data unavailable"}</span></div>`})}

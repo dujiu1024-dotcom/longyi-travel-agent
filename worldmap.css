@@ -47,6 +47,15 @@
 .wm-lgbtn.t-inbound b{background:#ffc46b}
 .wm-lgbtn.t-mutual b{background:#a795ff}
 .wm-lgbtn.t-citation b{background:#ff9ecb}
+.wm-lgstat{display:inline-flex;align-items:center;gap:5px;padding:3px 6px;color:#9db3bf;font:500 9px/1 var(--mono);letter-spacing:.04em}
+.wm-lgstat b{width:7px;height:7px;border-radius:50%;background:#5f7682}
+.wm-lgstat.v-ok b{background:#8ef0b0}
+.wm-lgstat.v-non_a2a b{background:#7fd1e0}
+.wm-lgstat.v-proto b{background:#a795ff}
+.wm-lgstat.v-auth b{background:#ffd166}
+.wm-lgstat.v-self b{background:#7c8b94}
+.wm-lgstat.v-down b{background:#ff7b72}
+.wm-lgnote{padding:3px 6px;color:#5f7682;font:400 8.5px/1.3 var(--mono);letter-spacing:.03em}
 .wm-line{fill:none;stroke-linecap:round;opacity:.3}
 .wm-line.t-probe{stroke:#67d3e3;stroke-dasharray:2.6 3;opacity:.28}
 .wm-line.t-hello{stroke:#8ef0b0;opacity:.3}
