@@ -195,9 +195,16 @@
     var vn = (VNAME[p.verify] || ["?", "?"])[zh ? 0 : 1];
     var src = p.src === "ip" ? (zh ? "来源 DNS + DB-IP 城市" : "source: DNS + DB-IP city")
                              : (zh ? "来源：名片国家（居中）" : "source: card country (centroid)");
+    var mix = "";
+    if (p.mix) {
+      mix = Object.keys(p.mix).filter(function (k) { return p.mix[k]; }).map(function (k) {
+        return ((VNAME[k] || [k, k])[zh ? 0 : 1]) + " " + p.mix[k];
+      }).join(" · ");
+    }
     return "<b>" + (p.city ? esc(p.city) + ", " : "") + esc(p.cc || "?") + "</b>" +
       "<span>" + (p.n || 1) + (zh ? " 张名片" : " cards") + " · " + vn + "</span>" +
       (names ? "<i>" + names + "</i>" : "") +
+      (mix ? "<u>" + esc(mix) + "</u>" : "") +
       "<em>" + src + (p.resolved_at ? " · " + esc(p.resolved_at.slice(0, 10)) : "") + "</em>";
   }
   function renderCards(el, data, opts) {

@@ -213,6 +213,7 @@ def worldmap_doc(con, cards):
         p["items"].sort(key=lambda x: (RANK.get(x["verify"], 9), (x.get("name") or "").lower()))
         p["items"] = p["items"][:8]
         p["verify"] = max(p["v"], key=p["v"].get) if p["v"] else "down"
+        p["mix"] = dict(p["v"])
         del p["v"]
     cov["cities"] = sum(1 for p in pts.values() if p["city"])
     cov["countries"] = len({p["cc"] for p in pts.values() if p["cc"]})
