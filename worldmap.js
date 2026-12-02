@@ -388,7 +388,7 @@
         Array.prototype.forEach.call(svgEl.querySelectorAll(".wm-home text"), function (t) {
           t.style.font = (3 / view.k).toFixed(3) + "px var(--mono)";
         });
-        var cap = Math.min(order.length, Math.round(12 * Math.pow(view.k, 0.9)));
+        var cap = Math.min(order.length, Math.round(40 * Math.pow(view.k, 0.55)));
         Array.prototype.forEach.call(svgEl.querySelectorAll("circle.wm-card"), function (c) {
           c.style.display = Number(c.getAttribute("data-rank")) < cap ? "" : "none";
         });
