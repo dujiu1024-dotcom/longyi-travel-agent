@@ -26,6 +26,41 @@ try {
   } else if (localStorage.getItem("own") === "1") document.cookie = "own=1; path=/; max-age=31536000; SameSite=Lax";
   else if (/(^|;\s*)own=1(;|$)/.test(document.cookie)) localStorage.setItem("own", "1");
 } catch (_) {}
+// JS heartbeat: proves a browser runtime actually executed. The server pairs it
+// with the network's ASN, so a heartbeat from a hosting ASN is still automation.
+// Only an opaque local id is sent; no page content, no cross-site id.
+function humanFp() {
+  try {
+    let v = localStorage.getItem("lfp");
+    if (!/^[a-f0-9]{16,32}$/.test(v || "")) {
+      const a = new Uint8Array(8);
+      if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+      else for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+      v = Array.from(a, b => b.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem("lfp", v);
+    }
+    return v;
+  } catch (_) { return "" }
+}
+function sendHeartbeat() {
+  try {
+    if (navigator.webdriver || document.hidden) return;
+    const fp = humanFp(); if (!fp) return;
+    const d = new Date();
+    const body = JSON.stringify({ fp, lang, tz: -d.getTimezoneOffset() });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon("/api/beacon", new Blob([body], { type: "application/json" }));
+    } else {
+      fetch("/api/beacon", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
+    }
+  } catch (_) {}
+}
+function initHeartbeat() {
+  sendHeartbeat();
+  setInterval(sendHeartbeat, 1800000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) sendHeartbeat() });
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initHeartbeat); else initHeartbeat();
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const zh = () => lang === "zh";

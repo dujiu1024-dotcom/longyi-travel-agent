@@ -7,7 +7,8 @@ restart nor a second worker, and both are acceptable for abuse damping.
 import threading, time
 
 # route: (requests, window seconds)
-RULES = {"verify": (12, 60), "a2a": (60, 60), "cite": (10, 60), "actions": (30, 60)}
+RULES = {"verify": (12, 60), "a2a": (60, 60), "cite": (10, 60), "actions": (30, 60),
+         "beacon": (120, 60)}
 
 _BUCKETS = {}
 _LOCK = threading.Lock()

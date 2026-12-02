@@ -13,6 +13,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -586,6 +587,92 @@ class IdentityTests(unittest.TestCase):
         self.assertEqual(server._identify("SomethingWeird/1.0"), "Other script")
         self.assertEqual(server._identify(""), "Unknown")
         self.assertEqual(server._identify("Mozilla/5.0 (Windows NT 10.0) Chrome/157.0"), "Human browser")
+
+    def test_ahrefs_is_a_named_crawler(self):
+        self.assertEqual(server._identify("Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)"), "Ahrefs")
+
+
+class TrafficClassificationTests(unittest.TestCase):
+    def test_asn_categories(self):
+        import geoip
+        self.assertEqual(geoip.classify_asn(16276, "OVH SAS"), "hosting")
+        self.assertEqual(geoip.classify_asn(16509, "AMAZON-02"), "hosting")
+        self.assertEqual(geoip.classify_asn(14061, "DIGITALOCEAN-ASN"), "hosting")
+        self.assertEqual(geoip.classify_asn(9808, "China Mobile"), "mobile")
+        self.assertEqual(geoip.classify_asn(21928, "T-MOBILE-AS21928"), "mobile")
+        self.assertEqual(geoip.classify_asn(7922, "Comcast Cable"), "residential")
+        self.assertEqual(geoip.classify_asn(0, ""), "unknown")
+
+    def test_timezone_and_language_must_not_contradict_geo(self):
+        with mock.patch.object(server.geoip, "locate", return_value={"cc": "CN", "lon": 116.4}):
+            self.assertTrue(server._beacon_geo_ok({"ip": "1.1.1.1", "tz": 480, "lang": "zh-CN"}))
+            self.assertFalse(server._beacon_geo_ok({"ip": "1.1.1.1", "tz": -300, "lang": "zh-CN"}))
+            self.assertFalse(server._beacon_geo_ok({"ip": "1.1.1.1", "tz": 480, "lang": "ja-JP"}))
+        with mock.patch.object(server.geoip, "locate", return_value={"cc": "US", "lon": -74.0}):
+            self.assertTrue(server._beacon_geo_ok({"ip": "2.2.2.2", "tz": -300, "lang": "zh-CN"}))
+
+    def test_client_hints_must_agree_with_the_ua(self):
+        chrome = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/157.0 Safari/537.36"
+        good = {"Sec-CH-UA": '"Google Chrome";v="157"', "Sec-CH-UA-Platform": '"macOS"'}
+        window = {"Sec-CH-UA": '"Google Chrome";v="157"', "Sec-CH-UA-Platform": '"Windows"'}
+        self.assertFalse(server._ch_mismatch(good, chrome))
+        self.assertTrue(server._ch_mismatch(window, chrome))
+        self.assertTrue(server._ch_mismatch({}, chrome))
+        safari = "Mozilla/5.0 (Macintosh) Version/17.0 Safari/605.1.15"
+        self.assertFalse(server._ch_mismatch({}, safari))
+
+    def _write(self, path, rows):
+        with open(path, "w", encoding="utf-8") as f:
+            for r in rows:
+                f.write(json.dumps(r) + "\n")
+
+    def test_doc_separates_humans_crawlers_and_hosting(self):
+        d = tempfile.mkdtemp()
+        traffic, human = os.path.join(d, "traffic.jsonl"), os.path.join(d, "human.jsonl")
+        now = server._now()
+        cats = {"1.1.1.1": "residential", "2.2.2.2": "hosting", "3.3.3.3": "residential",
+                "4.4.4.4": "hosting", "5.5.5.5": "hosting", "6.6.6.6": "residential",
+                "7.7.7.7": "unknown"}
+
+        def fp(ip):
+            return server.hashlib.sha256(ip.encode()).hexdigest()[:12]
+
+        browser = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/157.0 Safari/537.36"
+        ch = {"Sec-CH-UA": '"Google Chrome";v="157"', "Sec-CH-UA-Platform": '"macOS"',
+              "Sec-CH-UA-Mobile": "?0"}
+        rows = [{"t": now, "path": "/", "ua": browser, "ip": ip, "fp": fp(ip), "ch": ch} for ip in cats]
+        rows.append({"t": now, "path": "/", "ua": "Mozilla/5.0 (compatible; YandexBot/3.0)",
+                     "ip": "4.4.4.4", "fp": fp("4.4.4.4")})
+        rows.append({"t": now, "path": "/", "ua": "curl/8.7.1", "ip": "5.5.5.5", "fp": fp("5.5.5.5")})
+        rows.append({"t": now, "path": "/", "ua": "curl/8.7.1", "ip": "6.6.6.6", "fp": fp("6.6.6.6")})
+        self._write(traffic, rows)
+        self._write(human, [
+            {"t": now, "fp": "human0001", "ip": "1.1.1.1", "ipfp": fp("1.1.1.1")},
+            {"t": now, "fp": "human0002", "ip": "2.2.2.2", "ipfp": fp("2.2.2.2")},
+            {"t": now, "fp": "human0003", "ip": "7.7.7.7", "ipfp": fp("7.7.7.7")},
+        ])
+
+        def info(ip):
+            c = cats.get(ip)
+            return {} if not c or c == "unknown" else {"asn": 1, "org": c, "cat": c}
+
+        with mock.patch.object(server, "_traffic_path", return_value=traffic), \
+                mock.patch.object(server, "_beacon_path", return_value=human), \
+                mock.patch.object(server.geoip, "asn_info", side_effect=info), \
+                mock.patch.object(server.geoip, "asn_category",
+                                  side_effect=lambda ip: cats.get(ip, "unknown")), \
+                mock.patch.object(server, "_bot_verified", return_value=True):
+            doc = server._traffic_doc()
+        m = doc["metrics"]
+        self.assertEqual(m["unique_humans"], 1)          # only the residential heartbeat
+        self.assertEqual(m["groups"]["human"]["requests"], 1)
+        self.assertEqual(m["groups"]["crawler"]["requests"], 1)   # Yandex only
+        self.assertEqual(m["groups"]["hosting"]["requests"], 4)   # cloud browsers + cloud curl
+        self.assertEqual(m["groups"]["other"]["requests"], 4)     # unverified browser / residential curl
+        self.assertEqual(m["verified_crawlers"]["requests"], 1)
+        self.assertEqual(m["asn_coverage"]["unknown_requests"], 1)
+        groups = {p["group"] for p in doc["places"]} if doc["places"] else set()
+        self.assertEqual(groups, set())  # no geo records in this fixture
 
 
 if __name__ == "__main__":

@@ -809,6 +809,8 @@ def main():
     except Exception as e: print("geo names seed failed:", str(e)[:120], flush=True)
     try: geoip.ensure_db()    # monthly DB-IP city refresh, used for traffic geolocation
     except Exception as e: print("geoip refresh failed:", str(e)[:120], flush=True)
+    try: geoip.ensure_asn_db()  # monthly DB-IP ASN refresh, used to separate hosting from people
+    except Exception as e: print("asn refresh failed:", str(e)[:120], flush=True)
     try: agentdb.prune_traffic(15)  # access log detail is kept for 15 days
     except Exception as e: print("traffic prune failed:", str(e)[:120], flush=True)
     explore.init(con)

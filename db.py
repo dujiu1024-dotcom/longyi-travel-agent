@@ -6,37 +6,42 @@ PATH = os.environ.get("AGENT_DB_PATH") or os.path.join(HERE, "data", "agent.db")
 
 
 def prune_traffic(days=15, root=None):
-    """Drop traffic lines older than `days`; returns how many lines were kept."""
-    full = os.path.join(root or HERE, "data", "traffic.jsonl")
+    """Drop traffic and browser-beacon lines older than `days`.
+
+    Returns how many live traffic lines were kept (beacon rows are pruned with
+    the same cutoff and never surfaced separately)."""
+    base = os.path.join(root or HERE, "data")
     cutoff = (datetime.datetime.now(datetime.timezone.utc)
               - datetime.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
     kept = 0
-    for path in (full, full + ".1"):
-        try:
-            with open(path, encoding="utf-8") as f:
-                lines = f.readlines()
-        except OSError:
-            continue
-        good = []
-        for line in lines:
+    for name in ("traffic.jsonl", "human.jsonl"):
+        full = os.path.join(base, name)
+        for path in (full, full + ".1"):
             try:
-                if (json.loads(line).get("t") or "") >= cutoff:
-                    good.append(line)
-            except Exception:
-                continue
-        tmp = path + ".tmp"
-        try:
-            with open(tmp, "w", encoding="utf-8") as f:
-                f.writelines(good)
-            os.replace(tmp, path)
-        except OSError:
-            try:
-                os.unlink(tmp)
+                with open(path, encoding="utf-8") as f:
+                    lines = f.readlines()
             except OSError:
-                pass
-            continue
-        if path == full:
-            kept = len(good)
+                continue
+            good = []
+            for line in lines:
+                try:
+                    if (json.loads(line).get("t") or "") >= cutoff:
+                        good.append(line)
+                except Exception:
+                    continue
+            tmp = path + ".tmp"
+            try:
+                with open(tmp, "w", encoding="utf-8") as f:
+                    f.writelines(good)
+                os.replace(tmp, path)
+            except OSError:
+                try:
+                    os.unlink(tmp)
+                except OSError:
+                    pass
+                continue
+            if name == "traffic.jsonl" and path == full:
+                kept = len(good)
     return kept
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS cards  (identity TEXT PRIMARY KEY, card_url TEXT UNIQUE, name TEXT, endpoint TEXT,

@@ -130,6 +130,7 @@ _UA_RULES = [
     ("Amazon", ("amazonbot",)),
     ("Apple", ("applebot-extended", "applebot")),
     ("Common Crawl", ("ccbot", "commoncrawl")),
+    ("Ahrefs", ("ahrefsbot", "ahrefs")),
     ("ByteDance", ("bytespider", "tiktokspider")),
     ("Meta", ("facebookexternalhit", "meta-externalagent", "meta-externalfetcher")),
     ("Hark", ("harklinkpreview",)),
@@ -148,6 +149,7 @@ _UA_KIND = {
     "OpenAI": "ai", "Anthropic": "ai", "Perplexity": "ai", "DeepSeek": "ai", "Common Crawl": "ai",
     "Mistral": "ai", "Cohere": "ai", "You.com": "ai", "Diffbot": "ai", "AI2": "ai", "Qwen": "ai", "Moonshot": "ai",
     "Amazon": "crawler", "Apple": "crawler", "ByteDance": "crawler", "Meta": "crawler", "Hark": "crawler",
+    "Ahrefs": "crawler",
     "curl": "agent", "Python": "agent", "Go-http-client": "agent", "wget": "agent",
     "Node.js": "agent", "okhttp": "agent", "Java": "agent", "Perl": "agent",
     "Other script": "agent", "Human browser": "human", "Unknown": "other",
@@ -187,6 +189,7 @@ _BOT_DOMAINS = {
     "Amazon": ("amazon.com", "amazonaws.com"),
     "Apple": ("apple.com",),
     "Common Crawl": ("commoncrawl.org",),
+    "Ahrefs": ("ahrefs.com",),
     "ByteDance": ("bytedance.com",),
     "Meta": ("facebook.com", "meta.com", "fb.com"),
     "Hark": ("hark.com",),
@@ -267,11 +270,23 @@ def _is_self(ua, ip, cookie):
     return bool(_self_reason(ua, ip, cookie))
 
 
-def _record_hit(path, ua, ip, cookie=""):
+def _record_hit(path, ua, ip, cookie="", headers=None):
     if path.startswith(("/fonts/", "/site.css", "/site.js", "/favicon", "/apple-touch")):
         return
     rec = {"t": _now(), "path": (path or "/")[:160], "ua": (ua or "")[:300],
            "fp": hashlib.sha256((ip or "").encode()).hexdigest()[:12]}
+    # Low-entropy Client Hints only; never the full user-agent client hint set.
+    ch = {}
+    for k in ("Sec-CH-UA", "Sec-CH-UA-Platform", "Sec-CH-UA-Mobile"):
+        try:
+            v = (headers.get(k) if headers else "") or ""
+        except Exception:
+            v = ""
+        v = str(v).strip()[:200]
+        if v:
+            ch[k] = v
+    if ch:
+        rec["ch"] = ch
     why = _self_reason(ua, ip, cookie)
     if why:
         rec["self"] = 1
@@ -292,13 +307,192 @@ def _record_hit(path, ua, ip, cookie=""):
         pass
 
 
+def _beacon_path():
+    return os.path.join(ROOT, "data", "human.jsonl")
+
+
+_BEACON_FP = re.compile(r"^[a-z0-9-]{8,64}$")
+_BEACON_SEEN = {}
+_BEACON_LOCK = threading.Lock()
+
+
+def _record_beacon(fp, ip, ua, cookie="", tz=None, lang=""):
+    """A real browser just ran our JS and said hello. Store only the opaque
+    browser id, coarse timezone/language and the address used to classify the
+    network; no page content and no TLS fingerprint."""
+    fp = (fp or "").strip().lower()
+    if not _BEACON_FP.match(fp) or "mozilla/" not in (ua or "").lower():
+        return False
+    try:
+        tz = int(tz)
+        if not -840 <= tz <= 840:
+            tz = None
+    except (TypeError, ValueError):
+        tz = None
+    lang = re.sub(r"[^A-Za-z-]", "", str(lang or ""))[:20]
+    now = time.time()
+    with _BEACON_LOCK:
+        if now - _BEACON_SEEN.get(fp, 0) < 900:  # heartbeat, not a page-view counter
+            return False
+        _BEACON_SEEN[fp] = now
+        if len(_BEACON_SEEN) > 20000:
+            _BEACON_SEEN.clear()
+    rec = {"t": _now(), "fp": fp, "ip": (ip or "")[:64],
+           "ipfp": hashlib.sha256((ip or "").encode()).hexdigest()[:12],
+           "ua": (ua or "")[:300], "tz": tz, "lang": lang}
+    why = _self_reason(ua, ip, cookie)
+    if why:
+        rec["self"] = 1
+        rec["sw"] = why
+    full = _beacon_path()
+    try:
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        if os.path.exists(full) and os.path.getsize(full) > 8_000_000:
+            os.replace(full, full + ".1")
+        with open(full, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except Exception:
+        return False
+    return True
+
+
+_LANG_HOME = {
+    "zh": {"CN", "TW", "HK", "SG", "MO"},
+    "ja": {"JP"}, "ko": {"KR"},
+    "de": {"DE", "AT", "CH"}, "fr": {"FR", "BE", "CH", "CA", "LU"},
+    "it": {"IT"}, "nl": {"NL", "BE"}, "ru": {"RU", "BY", "KZ"},
+    "pt": {"PT", "BR"}, "tr": {"TR"}, "th": {"TH"}, "vi": {"VN"}, "id": {"ID"},
+    "es": {"ES", "MX", "AR", "CO", "CL", "PE", "VE", "EC", "GT", "CU", "BO", "DO",
+           "HN", "PY", "SV", "NI", "CR", "PA", "UY", "PR"},
+}
+# Places where a foreign language is ordinary rather than evidence of a proxy.
+_LANG_EXPAT = {"US", "CA", "GB", "AU", "NZ", "IE", "AE", "SG", "DE", "FR", "NL", "JP", "KR"}
+
+
+def _beacon_geo_ok(rec):
+    """Timezone/language must not contradict the IP's coarse location.
+
+    Timezone is compared with longitude (a proxy in another country almost
+    always keeps the client's clock, so the offset drifts by many hours).
+    Language only vetoes when it has a specific home region and the IP is not
+    in an ordinary expat/multilingual destination.
+    """
+    g = geoip.locate(rec.get("ip") or "")
+    tz = rec.get("tz")
+    if isinstance(tz, int) and g.get("lon") is not None:
+        if abs(tz - float(g["lon"]) * 4) > 180:
+            return False
+    cc = (g.get("cc") or "").upper()
+    lang = str(rec.get("lang") or "").lower()
+    base = lang.split("-")[0]
+    home = _LANG_HOME.get(base)
+    if cc and base and home and cc not in home and cc not in _LANG_EXPAT:
+        return False
+    return True
+
+
+def _human_today(include_self=False):
+    """Browser ids that proved JS execution from a non-datacenter network.
+
+    A UA string alone is a claim; a heartbeat is evidence that a JS runtime ran.
+    A hosting/data-centre ASN still disqualifies it (headless farms run JS too),
+    and the advertised timezone/language must not contradict the IP location.
+    """
+    full = _beacon_path()
+    today = datetime.datetime.now(datetime.timezone.utc).astimezone(_TZ).date()
+    fps, ipfps = set(), set()
+    try:
+        with open(full + ".1", encoding="utf-8") as f:
+            lines = f.readlines()[-100000:]
+    except OSError:
+        lines = []
+    try:
+        with open(full, encoding="utf-8") as f:
+            lines += f.readlines()[-100000:]
+    except OSError:
+        pass
+    for line in lines:
+        try:
+            r = json.loads(line)
+            t = datetime.datetime.strptime(r.get("t") or "", "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+        except Exception:
+            continue
+        if t.astimezone(_TZ).date() != today:
+            continue
+        if r.get("self") and not include_self:
+            continue
+        if geoip.asn_category(r.get("ip") or "") not in ("residential", "mobile"):
+            continue
+        if not _beacon_geo_ok(r):
+            continue
+        if r.get("fp"):
+            fps.add(r["fp"])
+        if r.get("ipfp"):
+            ipfps.add(r["ipfp"])
+    return fps, ipfps
+
+
+def _ua_family(ua):
+    """Coarse browser family from the UA claim (used for the distribution panel)."""
+    s = (ua or "").lower()
+    if any(k in s for k in ("edg/", "opr/", "chrome/", "crios/", "chromium")):
+        return "Chrome"
+    if any(k in s for k in ("firefox/", "fxios/")):
+        return "Firefox"
+    if "safari/" in s:
+        return "Safari"
+    return "Other" if "mozilla/" in s else "Script"
+
+
+def _ch_family(ch):
+    """Browser family claimed by low-entropy Client Hints, or '' when absent."""
+    s = (ch.get("Sec-CH-UA") or "").lower()
+    if not s:
+        return ""
+    if any(k in s for k in ("microsoft edge", '"edge"', "edge/", "google chrome",
+                            '"chromium"', "chromium;")):
+        return "Chrome"
+    return "Other"
+
+
+def _ch_mismatch(ch, ua):
+    """True when Client Hints and the UA claim cannot both be true."""
+    if not ch:
+        return _ua_family(ua) == "Chrome"  # modern Chrome always sends low-entropy hints
+    fam, cfam = _ua_family(ua), _ch_family(ch)
+    if cfam and fam in ("Chrome", "Safari", "Firefox", "Other") and cfam != fam:
+        return True
+    plat = (ch.get("Sec-CH-UA-Platform") or "").strip('" ').lower()
+    s = (ua or "").lower()
+    if plat == "windows" and "windows" not in s:
+        return True
+    if plat == "macos" and not any(k in s for k in ("mac os x", "macintosh")):
+        return True
+    if plat in ("linux", "chrome os") and not any(k in s for k in ("linux", "x11")):
+        return True
+    if plat == "android" and "android" not in s:
+        return True
+    if plat == "ios" and not any(k in s for k in ("iphone", "ipad")):
+        return True
+    if (ch.get("Sec-CH-UA-Mobile") or "").strip('" ') == "?1" and "mobile" not in s:
+        return True
+    return False
+
+
 def _traffic_doc(include_self=False):
     _rdns_left[0] = _RDNS_BUDGET
     full = _traffic_path()
     today = datetime.datetime.now(datetime.timezone.utc).astimezone(_TZ).date()
     names = geoname.mapping()
+    _human_fps, human_ips = _human_today(include_self)
     hits, self_hits, uniques, self_uniques, recent = 0, 0, set(), set(), []
     by_id, by_kind, by_path, hourly, places = {}, {}, {}, [0] * 24, {}
+    by_group = {"human": 0, "crawler": 0, "hosting": 0, "other": 0}
+    group_uniques = {k: set() for k in by_group}
+    asn_cats = {"hosting": 0, "residential": 0, "mobile": 0, "unknown": 0}
+    asn_known = 0
+    ch_present = ch_mismatch = 0
+    families = {}
     try:
         with open(full, encoding="utf-8") as f:
             lines = f.readlines()[-200000:]
@@ -328,13 +522,53 @@ def _traffic_doc(include_self=False):
         if ident in _BOT_DOMAINS and _bot_verified(ident, r.get("ip") or "") is False:
             ident = _SPOOF + ident
         kind = "spoof" if ident.startswith(_SPOOF) else _UA_KIND.get(ident, "other")
+        ip = r.get("ip") or ""
+        fp = r.get("fp") or ""
+        asn = geoip.asn_info(ip)
+        cat = asn.get("cat") or "unknown"
+        asn_cats[cat] = asn_cats.get(cat, 0) + 1
+        if asn:
+            asn_known += 1
+        ch = r.get("ch") or {}
+        ch_bad = _ch_mismatch(ch, r.get("ua") or "")
+        family = _ua_family(r.get("ua") or "")
+        if ch_bad:
+            family = "Spoof"
+        if ident == "Human browser":
+            if ch:
+                ch_present += 1
+            if ch_bad:
+                ch_mismatch += 1
+            fam = families.setdefault(family, {"hits": 0, "uniques": set()})
+            fam["hits"] += 1
+            if fp:
+                fam["uniques"].add(fp)
+        # Order matters: a reverse-DNS-verified crawler is a crawler wherever it
+        # runs; a human needs a heartbeat, a non-hosting network and no
+        # UA/Client-Hints contradiction.
+        if ident in _BOT_DOMAINS and _bot_verified(ident, ip) is True:
+            group = "crawler"
+        elif ident.startswith(_SPOOF):
+            group = "hosting" if cat == "hosting" else "other"
+        elif (ident == "Human browser" and fp and fp in human_ips and not ch_bad
+              and cat in ("residential", "mobile")):
+            group = "human"
+        elif cat == "hosting":
+            group = "hosting"
+        else:
+            group = "other"
         hits += 1
-        if r.get("fp"):
-            uniques.add(r["fp"])
-        d = by_id.setdefault(ident, {"id": ident, "kind": kind, "hits": 0, "uniques": set()})
+        if fp:
+            uniques.add(fp)
+            group_uniques[group].add(fp)
+        by_group[group] += 1
+        d = by_id.setdefault(ident, {"id": ident, "kind": kind, "hits": 0, "uniques": set(),
+                                     "groups": {}, "asn": {}})
         d["hits"] += 1
-        if r.get("fp"):
-            d["uniques"].add(r["fp"])
+        d["groups"][group] = d["groups"].get(group, 0) + 1
+        d["asn"][cat] = d["asn"].get(cat, 0) + 1
+        if fp:
+            d["uniques"].add(fp)
         by_kind[kind] = by_kind.get(kind, 0) + 1
         p = r.get("path") or "/"
         by_path[p] = by_path.get(p, 0) + 1
@@ -343,21 +577,32 @@ def _traffic_doc(include_self=False):
         if g.get("lat") is not None and g.get("lon") is not None:
             key = (g.get("cc") or "", g.get("city") or "")
             pl = places.setdefault(key, {"cc": key[0], "city": key[1], "lat": 0.0, "lon": 0.0,
-                                         "hits": 0, "uniques": set(), "ids": {}, "last": ""})
+                                         "hits": 0, "uniques": set(), "ids": {}, "last": "",
+                                         "groups": {k: {"hits": 0, "uniques": set(), "ids": {}}
+                                                    for k in by_group}})
             pl["lat"] += float(g["lat"])
             pl["lon"] += float(g["lon"])
             pl["hits"] += 1
             pl["last"] = lt.strftime("%H:%M:%S")
-            if r.get("fp"):
-                pl["uniques"].add(r["fp"])
+            if fp:
+                pl["uniques"].add(fp)
             pl["ids"][ident] = pl["ids"].get(ident, 0) + 1
-        recent.append({"t": lt.strftime("%H:%M:%S"), "path": p, "id": ident,
+            pg = pl["groups"][group]
+            pg["hits"] += 1
+            if fp:
+                pg["uniques"].add(fp)
+            pg["ids"][ident] = pg["ids"].get(ident, 0) + 1
+        recent.append({"t": lt.strftime("%H:%M:%S"), "path": p, "id": ident, "group": group,
                        "city": g.get("city") or "", "cc": g.get("cc") or "",
                        "city_zh": names.get(g.get("city") or ""),
                        "cc_zh": geoname.country_zh(g.get("cc"))})
     rows = sorted(by_id.values(), key=lambda x: -x["hits"])
     for x in rows:
         x["uniques"] = len(x["uniques"])
+        gs = x.pop("groups")
+        als = x.pop("asn")
+        x["group"] = max(gs, key=gs.get) if gs else "other"
+        x["asn_cat"] = max(als, key=als.get) if als else "unknown"
     for pl in places.values():
         pl["lat"] = round(pl["lat"] / max(1, pl["hits"]), 2)
         pl["lon"] = round(pl["lon"] / max(1, pl["hits"]), 2)
@@ -365,11 +610,50 @@ def _traffic_doc(include_self=False):
         pl["top"] = [k for k, _ in sorted(pl["ids"].items(), key=lambda kv: -kv[1])[:3]]
         pl["city_zh"] = names.get(pl.get("city") or "")
         pl["cc_zh"] = geoname.country_zh(pl.get("cc"))
+        pl["group"] = max(pl["groups"], key=lambda k: pl["groups"][k]["hits"])
+        out = []
+        for k in ("human", "crawler", "hosting", "other"):
+            pg = pl["groups"][k]
+            if not pg["hits"]:
+                continue
+            out.append({"group": k, "hits": pg["hits"], "uniques": len(pg["uniques"]),
+                        "top": [i for i, _ in sorted(pg["ids"].items(), key=lambda kv: -kv[1])[:3]]})
+        pl["groups"] = out
         del pl["ids"]
+    crawlers = [{"id": x["id"], "hits": x["hits"], "uniques": x["uniques"]}
+                for x in rows if x["kind"] in ("search", "ai", "crawler") and x["group"] == "crawler"]
+    known_pct = round(asn_known / hits * 100) if hits else 0
     return {"updated": _now(), "window_days": 1, "date": today.isoformat(),
             "hits": hits, "uniques": len(uniques), "self_hits": self_hits,
             "self_uniques": len(self_uniques), "include_self": bool(include_self),
-            "by_identity": rows, "by_kind": by_kind,
+            "by_identity": rows, "by_kind": by_kind, "by_group": by_group,
+            "metrics": {
+                "unique_humans": len(_human_fps),
+                "unique_fingerprints": len(uniques),
+                "requests": hits,
+                "groups": {k: {"requests": by_group[k], "unique_fingerprints": len(group_uniques[k])}
+                           for k in by_group},
+                "verified_crawlers": {"requests": by_group["crawler"],
+                                      "unique_ips": len(group_uniques["crawler"]),
+                                      "by_identity": crawlers},
+                "hosting_automation": {"requests": by_group["hosting"],
+                                       "unique_ips": len(group_uniques["hosting"])},
+                "unclassified": {"requests": by_group["other"],
+                                 "unique_ips": len(group_uniques["other"])},
+                "human_beacons": len(_human_fps),
+                "browser_families": [{"family": k, "requests": v["hits"],
+                                      "uniques": len(v["uniques"])}
+                                     for k, v in sorted(families.items(), key=lambda kv: -kv[1]["hits"])],
+                "client_hints": {"present": ch_present, "mismatch": ch_mismatch,
+                                 "mismatch_pct": round(ch_mismatch / ch_present * 100) if ch_present else 0},
+                "tls": {"ja3": False,
+                        "reason": "Caddy terminates TLS and proxies plain HTTP to the app, "
+                                  "so the backend never sees the TLS handshake"},
+                "asn_coverage": {"known_requests": asn_known,
+                                 "unknown_requests": hits - asn_known,
+                                 "known_pct": known_pct,
+                                 "categories": asn_cats},
+            },
             "top_paths": [{"path": p, "hits": n} for p, n in sorted(by_path.items(), key=lambda kv: -kv[1])[:12]],
             "hourly": hourly,
             "places": sorted(places.values(), key=lambda x: -x["hits"])[:200],
@@ -655,7 +939,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             ip = client_ip(self.headers, self.client_address[0])
             _record_hit(path, self.headers.get("User-Agent") or "", ip,
-                        "own=1" if own else (self.headers.get("Cookie") or ""))
+                        "own=1" if own else (self.headers.get("Cookie") or ""), self.headers)
         except Exception:
             pass
 
@@ -699,6 +983,10 @@ class Handler(BaseHTTPRequestHandler):
             if not self._limited("a2a"):
                 return
             return self._a2a()
+        if parsed.path == "/api/beacon":
+            if not self._limited("beacon"):
+                return
+            return self._beacon()
         if parsed.path == "/api/verify":
             if not self._limited("verify"):
                 return
@@ -859,6 +1147,22 @@ class Handler(BaseHTTPRequestHandler):
         if _is_self(ua, ip, self.headers.get("Cookie") or ""):
             return
         readers.observe(path, kind, subject, self.headers, query, ua, ip)
+
+    def _beacon(self):
+        """JS heartbeat from a real browser. Always 204: no probing feedback."""
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+            if 0 < length <= 4096:
+                data = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+            else:
+                data = {}
+        except Exception:
+            data = {}
+        ip = client_ip(self.headers, self.client_address[0])
+        _record_beacon(str((data or {}).get("fp") or ""), ip,
+                       self.headers.get("User-Agent") or "", self.headers.get("Cookie") or "",
+                       (data or {}).get("tz"), (data or {}).get("lang"))
+        self._send(204, b"", "text/plain; charset=utf-8")
 
     def _a2a(self):
         try:
@@ -1222,6 +1526,10 @@ def main():
             geoname.ensure(con)
         finally:
             con.close()
+    except Exception:
+        pass
+    try:
+        geoip.ensure_asn_db()  # background; traffic stats stay "unknown" until it lands
     except Exception:
         pass
     srv = BoundedThreadingHTTPServer((host, port), Handler)

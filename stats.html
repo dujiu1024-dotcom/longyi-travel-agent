@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh" data-l="zh"><head><meta charset="utf-8"><script>try{var l=localStorage.getItem("lang");if(l!=="zh"&&l!=="en"){var b=String((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();l=/^zh\b/.test(b)?"zh":"en"}document.documentElement.dataset.l=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"}catch(_){}</script><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>访问统计 · 龍奕·网络巡游</title>
-<meta name="description" content="今天的访问统计：按来源身份合并（Google、Bing、百度、OpenAI 等），展示请求量、独立来源、热门路径、分时趋势与地理位置。自家访问单独摘出，不计入访客。">
+<meta name="description" content="今天的访问统计：真人 / 已核实爬虫 / 机房自动化 / 未知 四类分列，头条只计独立真人（JS 心跳 + 时区语言一致 + 非机房 ASN）。展示请求量、独立指纹、浏览器分布、热门路径与地理位置。自家访问单独摘出。">
 <link rel="alternate" type="application/json" title="Traffic" href="api/traffic">
 <link rel="stylesheet" href="site.css?v=20261202d">
 <link rel="stylesheet" href="worldmap.css?v=20261202d">
@@ -15,6 +15,8 @@
 .kind{display:inline-block;font:400 8px/1.5 var(--mono);letter-spacing:.06em;padding:1px 5px;border:1px solid var(--line2);color:var(--faint)}
 .kind.search{color:var(--cyan);border-color:rgba(103,211,227,.4)}.kind.ai{color:var(--proto);border-color:rgba(167,149,255,.4)}
 .kind.agent{color:var(--ok);border-color:rgba(142,240,176,.4)}.kind.human{color:var(--warn);border-color:rgba(255,196,107,.4)}
+.kind.crawler{color:var(--cyan);border-color:rgba(103,211,227,.4)}.kind.hosting{color:#ff9f6b;border-color:rgba(255,159,107,.4)}
+.kind.other{color:var(--faint);border-color:var(--line2)}
 .trend{display:flex;gap:6px;align-items:flex-end;height:110px;padding:12px;border:1px solid var(--line);background:var(--panel)}
 .trend div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:100%}
 .trend i{display:block;width:100%;background:linear-gradient(180deg,rgba(103,211,227,.55),rgba(103,211,227,.12));min-height:2px}
@@ -32,6 +34,10 @@
 .ev .ev-t{display:block;margin-top:7px;font:400 9px/1.5 var(--mono);color:var(--dim)}
 .scope{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);background:#070b0d;font:400 10px/1.7 var(--mono);color:var(--dim)}
 .scope b{color:var(--txt);font-weight:400}
+.stat em{display:block;font:400 8.5px/1.5 var(--mono);color:var(--faint);font-style:normal;margin-top:4px;text-transform:none}
+.stat.main b{color:var(--ok)}
+.tbl tr.grp td{padding:12px 10px 6px;border-bottom:1px solid var(--line2);font:600 9px/1.4 var(--mono);letter-spacing:.1em;color:var(--txt);text-transform:uppercase;background:#070b0d}
+.tbl tr.grp b{color:var(--faint);font-weight:400;letter-spacing:.04em}
 .vhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .vhead b{font:400 30px/1 var(--mono);color:var(--ok)}
 .vhead a{color:var(--cyan);font:400 10px/1 var(--mono);letter-spacing:.06em}
@@ -80,7 +86,7 @@
 <section class="page-head">
   <div class="eyebrow"><span class="tag"><span class="zh">访问日志</span><span class="en">ACCESS LOG</span></span><span class="tag hot"><span class="zh">● 今日 · UTC+8</span><span class="en">● TODAY · UTC+8</span></span><span class="line"></span><span class="lbl"><span class="zh">智能体 · 爬虫 · 真人</span><span class="en">AGENTS · CRAWLERS · HUMANS</span></span></div>
   <h1><span class="zh">访问统计</span><span class="en">Traffic</span></h1>
-  <p class="lede"><span class="zh">谁在读这个站点：搜索爬虫、AI 爬虫、agent/脚本和真人浏览器。同一家的 UA 合并计数：Google 各类 bot 归为 Google，百度归为百度。IP 仅用于当天地理定位，随明细在 15 天后清理。</span><span class="en">Who reads this site: search crawlers, AI crawlers, agents and scripts, and human browsers. User agents are merged by identity: every Google bot counts as Google, every Baidu bot as Baidu. IPs are used only for same-day geolocation and are deleted with the 15-day detail.</span></p>
+  <p class="lede"><span class="zh">谁在读这个站点。头条只算「独立真人」：浏览器真的跑了 JS 心跳，时区/语言与 IP 所在国不矛盾，且所在网络不是机房 / 数据中心 ASN；UA 与 Client Hints 矛盾的标为可疑。爬虫（DNS 反查通过）、机房自动化脚本、以及无法确认网络的来源都单列，不并入真人。同一家的 UA 合并计数：Google 各类 bot 归为 Google。IP 仅用于当天地理定位与 ASN 判定，随明细在 15 天后清理。</span><span class="en">Who reads this site. The headline counts only independent humans: a browser actually ran the JS heartbeat, its timezone/language does not contradict the IP country, and its network is not a hosting/data-centre ASN; UA/Client-Hints contradictions are marked suspicious. Verified crawlers (reverse-DNS confirmed), hosting automation and sources whose network cannot be classified are listed separately and never added to the human count. Bot user agents are merged by owner: every Google bot counts as Google. IPs are used only for same-day geolocation and ASN checks, and are deleted with the 15-day detail.</span></p>
 </section>
 
 <h2><span><span class="zh">证据条</span><span class="en">Evidence bar</span></span><small id="ebsub">机器采集 · 时间未取</small></h2>
@@ -94,11 +100,16 @@
 <p class="scope" id="scope">数据口径：机器采集时间未取；巡游间隔未测；实测失败时保留上一次结论并标注，不把失败当成新结论。</p>
 
 <div class="stats">
-  <div class="stat"><b id="t0">本轮无</b><span><span class="zh">总请求</span><span class="en">requests</span></span></div>
-  <div class="stat"><b id="t1">本轮无</b><span><span class="zh">独立来源</span><span class="en">unique sources</span></span></div>
-  <div class="stat"><b id="t2">未测</b><span><span class="zh">爬虫 / Agent 占比</span><span class="en">bots + agents</span></span></div>
-  <div class="stat"><b id="t3">本轮无</b><span><span class="zh">真人浏览器</span><span class="en">human browsers</span></span></div>
+  <div class="stat main"><b id="t0">本轮无</b><span><span class="zh">独立真人</span><span class="en">independent humans</span></span><em><span class="zh">JS 心跳 + 非机房 ASN</span><span class="en">JS heartbeat + non-hosting ASN</span></em></div>
+  <div class="stat"><b id="t1">本轮无</b><span><span class="zh">总请求</span><span class="en">requests</span></span><em><span class="zh">含爬虫与机房，均不计入真人</span><span class="en">includes bots + hosting, not counted as humans</span></em></div>
+  <div class="stat"><b id="t2">本轮无</b><span><span class="zh">独立 IP / 指纹</span><span class="en">unique IP / fingerprint</span></span><em><span class="zh">网络去重，不等于真人</span><span class="en">network dedupe, not humans</span></em></div>
+  <div class="stat"><b id="t3">本轮无</b><span><span class="zh">已核实爬虫</span><span class="en">verified crawlers</span></span><em><span class="zh">DNS 反查通过，不计入真人</span><span class="en">reverse-DNS confirmed, not humans</span></em></div>
 </div>
+<p class="scope" id="trafficscope"><span class="zh">口径待加载：真人 / 已核实爬虫 / 机房自动化 / 未知 四类互斥，只有真人进入头条。</span><span class="en">Scope pending: humans / verified crawlers / hosting automation / unknown are mutually exclusive; only humans enter the headline.</span></p>
+
+<h2><span><span class="zh">浏览器分布</span><span class="en">Browser distribution</span></span><small id="browsub"><span class="zh">未取</span><span class="en">Not loaded</span></small></h2>
+<div class="panel ai-panel" id="browsers"><div class="mute"><span class="zh">还没有浏览器声明</span><span class="en">No browser claims yet</span></div></div>
+<p class="note" id="brownote"><span class="zh">识别依据：UA 声明；Client Hints 仅做一致性校验。TLS/JA3 未取：Caddy 终止 TLS，后端只见 HTTP，拿不到握手指纹。</span><span class="en">Basis: the UA claim, cross-checked against low-entropy Client Hints. TLS/JA3 is unavailable because Caddy terminates TLS and the backend only sees plain HTTP, so no handshake fingerprint reaches us.</span></p>
 
 <h2><span><span class="zh">按身份</span><span class="en">By identity</span></span><small id="since"><span class="zh">本轮未取</span><span class="en">This round not loaded</span></small></h2>
 <div class="table-wrap"><table class="tbl"><thead><tr><th><span class="zh">身份</span><span class="en">Identity</span></th><th><span class="zh">类型</span><span class="en">Type</span></th><th><span class="zh">请求</span><span class="en">Requests</span></th><th><span class="zh">独立</span><span class="en">Unique</span></th><th><span class="zh">占比</span><span class="en">Share</span></th></tr></thead><tbody id="ids"><tr><td colspan="5" class="mute"><span class="zh">本轮无访问记录</span><span class="en">No hits this round</span></td></tr></tbody></table></div>
@@ -134,7 +145,7 @@
 <h2><span><span class="zh">最近访问</span><span class="en">Recent hits</span></span></h2>
 <div class="panel recent" id="recent"><div class="mute"><span class="zh">本轮无访问记录</span><span class="en">No hits this round</span></div></div>
 
-<p class="note"><span class="zh">只统计当天（UTC+8）。本站自身与站长的访问单独摘出，不计入访客。明细保留 15 天且不进入备份。IP 定位由 DB-IP 提供（CC BY 4.0）。</span><span class="en">Today only (UTC+8). Visits from this machine and the owner are excluded from visitor numbers. Detail is kept for 15 days and is not backed up. IP geolocation by DB-IP (CC BY 4.0).</span></p>
+<p class="note"><span class="zh">只统计当天（UTC+8）。本站自身与站长的访问单独摘出。明细保留 15 天且不进入备份。IP 定位与 ASN 由 DB-IP 提供（CC BY 4.0）。隐私边界：心跳只带随机浏览器 id、时区、语言和 UA；Client Hints 只取低熵三项；不采集完整指纹，不落地原始 TLS 指纹。用途仅为区分真人 / 爬虫 / 机房自动化，不做跨站追踪。</span><span class="en">Today only (UTC+8). Visits from this machine and the owner are excluded. Detail is kept for 15 days and is not backed up. IP geolocation and ASN by DB-IP (CC BY 4.0). Privacy: the heartbeat carries only an opaque browser id, timezone, language and UA; only three low-entropy Client Hints are kept. No full fingerprint and no raw TLS fingerprint are collected or stored. The sole purpose is separating humans from crawlers and hosting automation, not cross-site tracking.</span></p>
 <footer class="site-footer"><span><span class="zh">机器视图：</span><span class="en">Machine views:</span></span><a href="api/home.json">api/home.json</a> · <a href="api/cards.json">api/cards.json</a> · <a href="api/stats.json">api/stats.json</a> · <a href="api/verifications.json">api/verifications.json</a> · <a href="api/encounters.json">api/encounters.json</a> · <a href="api/traffic">api/traffic</a> · <a href="llms.txt">llms.txt</a> · <a href="for-ai.md">for-ai.md</a></footer>
 </main>
 <script src="site.js?v=20261202d"></script>
@@ -142,6 +153,7 @@
 <script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script>
 <script>
 const K={search:[ "搜索","Search"],ai:["AI 爬虫","AI"],crawler:["站点爬虫","Crawler"],agent:["脚本工具","Agent"],human:["真人浏览器","Human"],spoof:["伪装 UA","Spoofed UA"],other:["其他","Other"]};
+const G={human:["真人","Human"],crawler:["已核实爬虫","Verified crawler"],hosting:["机房 / 自动化","Hosting / automation"],other:["未知 / 未分类","Unknown / unclassified"]};
 function renderAI(d){
  const wrap=$("ai"),sub=$("aisub");if(!wrap||!sub)return;
  if(!d||!d.by_identity){sub.textContent=zh()?"未取":"not loaded";wrap.innerHTML=`<div class="mute">${zh()?"AI 来访数据未取到":"AI visit data not loaded"}</div>`;return}
@@ -151,16 +163,35 @@ function renderAI(d){
  sub.textContent=zh()?`${ai.length} 个来源 · ${fmtN(hits)} 次请求 · ${fmtN(un)} 独立`:`${ai.length} sources · ${fmtN(hits)} requests · ${fmtN(un)} unique`;
  wrap.innerHTML=`<div class="ai-grid">${ai.map(x=>`<div class="ai-row"><b>${esc(x.id)}</b><span>${fmtN(x.hits)} ${zh()?"次":"hits"} · ${fmtN(x.uniques)} ${zh()?"独立":"unique"}</span></div>`).join("")}</div>`;
 }
+const BF={Chrome:["Chrome / Edge / Chromium","Chrome / Edge / Chromium"],Safari:["Safari","Safari"],Firefox:["Firefox","Firefox"],Other:["其他浏览器","Other browser"],Spoof:["伪装","Spoof"],Script:["脚本","Script"]};
+function renderBrowsers(d){
+ const wrap=$("browsers"),sub=$("browsub"),note=$("brownote");if(!wrap||!sub||!note)return;
+ const m=d.metrics||{},fams=m.browser_families||[],ch=m.client_hints||{};
+ if(!fams.length){sub.textContent=zh()?"本轮无":"none this round";wrap.innerHTML=`<div class="mute">${zh()?"今天还没有浏览器声明":"No browser claims yet today"}</div>`;note.textContent=zh()?"识别依据：UA；TLS/JA3 不可得（Caddy 终止 TLS，后端只见 HTTP）。":"Basis: UA; TLS/JA3 unavailable because Caddy terminates TLS and the backend only sees plain HTTP.";return}
+ const tot=fams.reduce((a,x)=>a+(x.requests||0),0);
+ sub.textContent=zh()?`${fams.length} 族 · ${fmtN(tot)} 次浏览器声明 · UA + Client Hints 校验`:`${fams.length} families · ${fmtN(tot)} browser claims · UA + Client Hints checked`;
+ wrap.innerHTML=`<div class="ai-grid">${fams.map(x=>`<div class="ai-row"><b>${esc((BF[x.family]||[x.family,x.family])[zh()?0:1])}</b><span>${fmtN(x.requests)} ${zh()?"次":"req"} · ${fmtN(x.uniques)} ${zh()?"独立":"unique"}</span></div>`).join("")}</div>`;
+ note.textContent=zh()
+  ?`识别依据：UA 声明，并用低熵 Client Hints 校验；UA 与 hints 不一致 ${fmtN(ch.mismatch||0)} / 带 hints ${fmtN(ch.present||0)}（${fmtN(ch.mismatch_pct||0)}%）。TLS/JA3 未取：Caddy 终止 TLS，后端只见 HTTP，拿不到握手指纹，因此无法做 UA/TLS 一致性比对。`
+  :`Basis: the UA claim cross-checked with low-entropy Client Hints; UA/hints mismatches ${fmtN(ch.mismatch||0)} of ${fmtN(ch.present||0)} with hints (${fmtN(ch.mismatch_pct||0)}%). TLS/JA3 is unavailable: Caddy terminates TLS and the backend only sees plain HTTP, so no handshake fingerprint can be compared with the UA.`;
+}
 function render(d){
- const hits=d.hits||0,bk=d.by_kind||{},bots=(bk.search||0)+(bk.ai||0)+(bk.crawler||0)+(bk.agent||0)+(bk.spoof||0);
- countTo($("t0"),hits);countTo($("t1"),d.uniques||0);$("t2").textContent=hits?Math.round(bots/hits*100)+"%":(zh()?"未测":"not measured");countTo($("t3"),bk.human||0);
+ const hits=d.hits||0,bk=d.by_kind||{},m=d.metrics||{},ac=m.asn_coverage||{},acat=ac.categories||{};
+ const vc=m.verified_crawlers||{},ha=m.hosting_automation||{};
+ countTo($("t0"),m.unique_humans!==undefined?m.unique_humans:(bk.human||0));
+ countTo($("t1"),m.requests!==undefined?m.requests:hits);
+ countTo($("t2"),m.unique_fingerprints!==undefined?m.unique_fingerprints:(d.uniques||0));
+ countTo($("t3"),vc.requests||0);
+ $("trafficscope").innerHTML=zh()
+  ?`口径：独立真人 <b>${fmtN(m.unique_humans||0)}</b> 位（JS 心跳 + 非机房网络）；已核实爬虫 ${fmtN(vc.requests||0)} 次 / ${fmtN(vc.unique_ips||0)} 个 IP；机房自动化 ${fmtN(ha.requests||0)} 次；未分类 ${fmtN((m.unclassified||{}).requests||0)} 次。后三者均不计入真人。ASN 覆盖 <b>${fmtN(ac.known_pct||0)}%</b>，未知 ${fmtN(ac.unknown_requests||0)} 次（hosting ${fmtN(acat.hosting||0)} / residential ${fmtN(acat.residential||0)} / mobile ${fmtN(acat.mobile||0)} / unknown ${fmtN(acat.unknown||0)}）。`
+  :`Scope: <b>${fmtN(m.unique_humans||0)}</b> independent humans (JS heartbeat + non-hosting network); verified crawlers ${fmtN(vc.requests||0)} requests / ${fmtN(vc.unique_ips||0)} IPs; hosting automation ${fmtN(ha.requests||0)} requests; unclassified ${fmtN((m.unclassified||{}).requests||0)}. None of the last three are added to humans. ASN coverage <b>${fmtN(ac.known_pct||0)}%</b>, unknown ${fmtN(ac.unknown_requests||0)} requests (hosting ${fmtN(acat.hosting||0)} / residential ${fmtN(acat.residential||0)} / mobile ${fmtN(acat.mobile||0)} / unknown ${fmtN(acat.unknown||0)}).`;
  $("since").textContent=hits?(zh()?`更新于 ${(d.updated||"").slice(5,16).replace("T"," ")}`:`UPDATED ${(d.updated||"").slice(5,16).replace("T"," ")}`):(zh()?"本轮无访问":"no hits this round");
  const rows=d.by_identity||[],max=Math.max(1,...rows.map(r=>r.hits));
  const IDN={"Human browser":["真人浏览器","Human browser"],"Other script":["其他脚本","Other script"],"Unknown":["未知","Unknown"]};
  const idn=x=>(IDN[x]||[x,x])[zh()?0:1];
- $("ids").innerHTML=rows.length?rows.map(r=>`<tr><td class="n">${esc(idn(r.id))}</td><td><span class="kind ${esc(r.kind)}">${esc((K[r.kind]||[r.kind])[zh()?0:1])}</span></td><td class="n">${fmtN(r.hits)}</td><td class="n">${fmtN(r.uniques)}</td><td><div class="bar"><i style="width:${Math.max(2,Math.round(r.hits/max*100))}%"></i></div></td></tr>`).join(""):`<tr><td colspan="5" class="mute">${zh()?"本轮无访问记录":"No hits this round"}</td></tr>`;
+ $("ids").innerHTML=rows.length?rows.map(r=>`<tr><td class="n">${esc(idn(r.id))}</td><td><span class="kind ${esc(r.group||"other")}" title="${esc((K[r.kind]||[r.kind])[zh()?0:1])}">${esc((G[r.group||"other"]||[r.group||"other",r.group||"other"])[zh()?0:1])}</span></td><td class="n">${fmtN(r.hits)}</td><td class="n">${fmtN(r.uniques)}</td><td><div class="bar"><i style="width:${Math.max(2,Math.round(r.hits/max*100))}%"></i></div></td></tr>`).join(""):`<tr><td colspan="5" class="mute">${zh()?"本轮无访问记录":"No hits this round"}</td></tr>`;
  const ai=bk.ai||0,sc=(bk.search||0)+(bk.crawler||0),an=$("ainote");
- renderAI(d);
+ renderAI(d);renderBrowsers(d);
  if(an){an.hidden=!!ai;if(!ai)an.textContent=zh()
   ?"今日尚无 AI 爬虫到达（GPTBot / ClaudeBot / PerplexityBot / CCBot 等均未出现）"+(sc?"":"；搜索与站点爬虫（Googlebot / Bingbot / Baiduspider 等）今日也未出现")+"。下表只列当日实际到达的身份。"
   :"No AI crawler has arrived today (no GPTBot / ClaudeBot / PerplexityBot / CCBot)"+(sc?"":"; search and site crawlers (Googlebot / Bingbot / Baiduspider) have not arrived either")+". The table lists only identities that actually arrived.";}
@@ -170,8 +201,16 @@ function render(d){
  $("own").textContent=sh?(zh()?`已剔除自家 ${fmtN(sh)} 次 / 独立 ${fmtN(su)}`:`excluded ${fmtN(sh)} own hits / ${fmtN(su)} unique`):(zh()?"自家访问：本轮无":"Own visits: none this round");
  const ps=d.places||[];
  if(window.renderWorldMap)renderWorldMap($("worldmap"),ps);
- $("placesub").textContent=ps.length?(zh()?`${ps.length} 个地区`:`${ps.length} places`):(zh()?"本轮无定位":"no geolocated places this round");
- $("places").innerHTML=ps.length?ps.map(x=>{const c=zh()?(x.city_zh||x.city||x.cc||"?"):(x.city||x.cc||"?");const untr=zh()&&x.city&&!x.city_zh?' <span class="mute" title="'+(zh()?"暂无中文名":"no Chinese name")+'">*</span>':"";const cc=zh()&&x.cc_zh?x.cc_zh+" "+(x.cc||""):(x.cc||"");return `<tr><td class="n">${esc(c)}${untr} <span class="mute">${esc(cc)}</span></td><td class="mute">${esc((x.top||[]).map(idn).join(" · "))}</td><td class="n">${fmtN(x.hits)}</td><td class="n">${fmtN(x.uniques)}</td><td class="n">${esc(x.last||(zh()?"本轮无":"none"))}</td></tr>`}).join(""):`<tr><td colspan="5" class="mute">${zh()?"今天还没有带定位的访客":"No geolocated visitors yet today"}</td></tr>`;
+ const gcount=g=>ps.filter(x=>(x.groups||[]).some(y=>y.group===g&&y.hits>0)).length;
+ $("placesub").textContent=ps.length?(zh()?`${ps.length} 个地区 · 真人 ${gcount("human")} / 爬虫 ${gcount("crawler")} / 机房 ${gcount("hosting")} / 其他 ${gcount("other")}`:`${ps.length} places · human ${gcount("human")} / crawler ${gcount("crawler")} / hosting ${gcount("hosting")} / other ${gcount("other")}`):(zh()?"本轮无定位":"no geolocated places this round");
+ function placeGroup(g){
+  const hit=ps.map(x=>({x,g:(x.groups||[]).find(y=>y.group===g)})).filter(o=>o.g&&o.g.hits>0);
+  if(!hit.length)return "";
+  const tot=hit.reduce((a,o)=>a+o.g.hits,0),uniq=hit.reduce((a,o)=>a+o.g.uniques,0);
+  const head=`<tr class="grp"><td colspan="5">${esc(G[g][zh()?0:1])} <b>· ${hit.length} ${zh()?"个地区":"places"} · ${fmtN(tot)} ${zh()?"次":"requests"} · ${fmtN(uniq)} ${zh()?"独立":"unique"}</b></td></tr>`;
+  return head+hit.map(({x,g:gg})=>{const c=zh()?(x.city_zh||x.city||x.cc||"?"):(x.city||x.cc||"?");const untr=zh()&&x.city&&!x.city_zh?' <span class="mute" title="'+(zh()?"暂无中文名":"no Chinese name")+'">*</span>':"";const cc=zh()&&x.cc_zh?x.cc_zh+" "+(x.cc||""):(x.cc||"");return `<tr><td class="n">${esc(c)}${untr} <span class="mute">${esc(cc)}</span></td><td class="mute">${esc((gg.top||[]).map(idn).join(" · "))}</td><td class="n">${fmtN(gg.hits)}</td><td class="n">${fmtN(gg.uniques)}</td><td class="n">${esc(x.last||(zh()?"本轮无":"none"))}</td></tr>`}).join("");
+ }
+ $("places").innerHTML=ps.length?["human","crawler","hosting","other"].map(placeGroup).join(""):`<tr><td colspan="5" class="mute">${zh()?"今天还没有带定位的访客":"No geolocated visitors yet today"}</td></tr>`;
  $("paths").innerHTML=(d.top_paths||[]).map(x=>`<tr><td class="n"><code>${esc(x.path)}</code></td><td class="n">${fmtN(x.hits)}</td></tr>`).join("")||`<tr><td colspan="2" class="mute">${zh()?"本轮无热门路径":"no top paths this round"}</td></tr>`;
  $("recent").innerHTML=(d.recent||[]).map(x=>{const loc=zh()?[x.city_zh||x.city,x.cc_zh?x.cc_zh+" "+(x.cc||""):x.cc]:[x.city,x.cc];const t=loc.filter(Boolean).join(" · ")||idn(x.id);return `<div><b>${esc(x.t||"")}</b><span>${esc(x.path)}</span><b>${esc(t)}</b></div>`}).join("")||`<div class="mute" style="padding:10px 12px">${zh()?"本轮无访问记录":"No hits this round"}</div>`;
 }
