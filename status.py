@@ -348,6 +348,10 @@ def _from_evidence(note: str, attempts, result=None) -> str:
     # 404 from one guessed path; that 404 is a shape we tried, not the target.
     if blocked_only and not strong:
         return "no_endpoint"
+    # A newer "no response" note outranks an older 200 in the attempt history.
+    if not strong and ("no response from the endpoint" in low or "timed out" in low
+                       or "timeout" in low):
+        return "transient"
     # A recognised non-A2A protocol (MCP) outranks its own -32601 rejection:
     # speaking MCP is not an A2A protocol mismatch.
     if (res == "not_a2a" or latest_state == "not_a2a") and (has_2xx or not core):
