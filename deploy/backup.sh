@@ -6,7 +6,8 @@ set -euo pipefail
 REPO=${BACKUP_REPO:-/srv/longyi-backup}
 SRC=${SRC_DIR:-/srv/longyi-travel-agent-src}
 DB=${BACKUP_DB:-/srv/longyi-travel-agent-app/data/agent.db}
-KEY=${BACKUP_KEY:-/srv/longyi-travel-agent-app/data/verification_key.pem}
+KEY=${BACKUP_KEY:-${VERIFICATION_KEY_ENC_PATH:-/srv/longyi-travel-agent-app/data/verification_key.pem}}
+KEYRING=${BACKUP_KEYRING:-/srv/longyi-travel-agent-app/data/verification_keys.json}
 KEY_PASS=${BACKUP_KEY_PASSPHRASE:-}
 PASS_FILE=${BACKUP_KEY_PASSPHRASE_FILE:-/root/.config/longyi-backup-key-pass}
 if [ -z "$KEY_PASS" ] && [ -r "$PASS_FILE" ]; then
@@ -31,15 +32,31 @@ python3 "$SRC/deploy/backup_export.py" "$REPO/export"
 git -C "$REPO" rm --cached -q keys/verification_key.pem 2>/dev/null || true
 rm -f "$REPO/keys/verification_key.pem"
 if [ -f "$KEY" ]; then
-  if [ -n "$KEY_PASS" ] && command -v openssl >/dev/null 2>&1; then
-    umask 077
-    BACKUP_KEY_PASSPHRASE="$KEY_PASS" openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
-      -in "$KEY" -out "$REPO/keys/verification_key.pem.enc" \
-      -pass env:BACKUP_KEY_PASSPHRASE
-    echo "backup key: encrypted archive keys/verification_key.pem.enc"
-  else
-    echo "WARNING: BACKUP_KEY_PASSPHRASE not set; signing key was not backed up" >&2
-  fi
+  case "$KEY" in
+    *.enc)
+      # Already encrypted with the same AES-256/PBKDF2 scheme; copy as-is.
+      umask 077
+      install -m 600 "$KEY" "$REPO/keys/verification_key.pem.enc"
+      echo "backup key: encrypted archive keys/verification_key.pem.enc"
+      ;;
+    *)
+      if [ -n "$KEY_PASS" ] && command -v openssl >/dev/null 2>&1; then
+        umask 077
+        BACKUP_KEY_PASSPHRASE="$KEY_PASS" openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
+          -in "$KEY" -out "$REPO/keys/verification_key.pem.enc" \
+          -pass env:BACKUP_KEY_PASSPHRASE
+        echo "backup key: encrypted archive keys/verification_key.pem.enc"
+      else
+        echo "WARNING: BACKUP_KEY_PASSPHRASE not set; signing key was not backed up" >&2
+      fi
+      ;;
+  esac
+else
+  echo "WARNING: signing key not found at $KEY" >&2
+fi
+if [ -f "$KEYRING" ]; then
+  install -m 644 "$KEYRING" "$REPO/keys/verification_keys.json"
+  echo "backup keyring: keys/verification_keys.json (public keys)"
 fi
 
 if git -C "$REPO" ls-files | grep -Eq '\.(db|db-wal|db-shm|sqlite|sqlite3)$'; then

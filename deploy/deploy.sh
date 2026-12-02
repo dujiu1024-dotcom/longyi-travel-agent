@@ -172,6 +172,18 @@ for u in "$WEB_SERVICE.service" "$WORKER_SERVICE.service" longyi-backup.service 
          longyi-selfcheck.service longyi-selfcheck.timer; do
   install -m 644 -o root -g root "$SNAP/deploy/$u" "/etc/systemd/system/$u"
 done
+# Encrypted signing-key credentials are a drop-in, not baked into the base
+# units: a host without /etc/longyi keys keeps starting on the legacy key, and
+# a rollback still starts. Install it only when both 0600 source files exist.
+for unit in "$WEB_SERVICE" "$WORKER_SERVICE"; do
+  dropin="/etc/systemd/system/$unit.service.d"
+  if [ -f /etc/longyi/verification_key.pem.enc ] && [ -f /etc/longyi/verification-key.pass ]; then
+    install -d -m 755 -o root -g root "$dropin"
+    put "$SNAP/deploy/signing-key.conf" "$dropin/signing-key.conf" 644
+  else
+    rm -f "$dropin/signing-key.conf"
+  fi
+done
 # The previous watchdog timer is superseded by the probe; remove it so only one runs.
 for old in longyi-watchdog.timer longyi-watchdog.service; do
   systemctl disable --now "$old" >/dev/null 2>&1 || true

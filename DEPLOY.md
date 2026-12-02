@@ -115,8 +115,15 @@ cd /srv/longyi-travel-agent-app && .venv/bin/python server.py
 
 ## 6. 首次启动：生成签名密钥并播种验真记录
 
-私钥**不在包内**，由应用自动生成到 `VERIFICATION_KEY_PATH`（默认
-`data/verification_key.pem`，权限 0600）。首次启动前先播种一次：
+私钥**不在包内**。生产推荐把活动私钥加密存放：`deploy/rotate_key.py` 用
+AES-256-CBC/PBKDF2（与 `deploy/backup.sh` 相同）写到
+`/etc/longyi/verification_key.pem.enc`，口令在
+`/etc/longyi/verification-key.pass`（均 0600 root）；`deploy.sh` 安装 systemd
+`LoadCredential` drop-in，进程只在内存里解密。旧公钥写入
+`data/verification_keys.json`，按 `signature.key_id` 继续验签旧记录。
+只在本地开发时才回退到自动生成明文 `VERIFICATION_KEY_PATH`。
+
+首次启动前先播种一次：
 
 ```bash
 sudo -u longyi bash -lc '
