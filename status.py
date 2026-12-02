@@ -329,7 +329,9 @@ def _from_evidence(note: str, attempts, result=None) -> str:
     if any(500 <= c < 600 for c in core) or (latest_state == "server_error" and not fresh):
         return "transient"
     # Pure 404/405/410 is a missing endpoint even when the body is HTML.
-    if blocked_only:
+    # An explicit protocol answer in the note (version/skill/schema) outranks a
+    # 404 from one guessed path; that 404 is a shape we tried, not the target.
+    if blocked_only and not (signal and str(note or "").strip()):
         return "no_endpoint"
     # A recognised non-A2A protocol (MCP) outranks its own -32601 rejection:
     # speaking MCP is not an A2A protocol mismatch.
@@ -340,7 +342,7 @@ def _from_evidence(note: str, attempts, result=None) -> str:
     if res == "protocol_mismatch" or latest_state in ("version", "method", "needs_skill") or signal:
         # A 2xx answer qualifies even if another guessed shape was 404/405;
         # pure error pages never do.
-        if (has_2xx or signal) and not blocked_only:
+        if (has_2xx or signal):
             return mismatch_kind(note, tries, res)
     if (latest_state == "no_endpoint" or res == "no_endpoint") and not has_2xx:
         return "no_endpoint"
