@@ -7,6 +7,7 @@ import os
 import sqlite3
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from unittest import mock
@@ -137,9 +138,16 @@ class AsyncJobTests(unittest.TestCase):
     def test_submit_runs_in_background_and_dedups(self):
         seen = []
         url = "https://jobs-%d.test/card.json" % time.time_ns()
-        with mock.patch("jobs._run", side_effect=lambda u: seen.append(u)):
+        gate = threading.Event()
+
+        def fake_run(u):
+            seen.append(u)
+            gate.wait(3)  # keep the first job in flight until both submits happen
+
+        with mock.patch("jobs._run", side_effect=fake_run):
             self.assertTrue(jobs.submit_verify(url))
             self.assertTrue(jobs.submit_verify(url))  # deduped while in flight
+            gate.set()
             self.assertTrue(jobs.wait_idle(3))
         self.assertEqual(seen, [url])
 
