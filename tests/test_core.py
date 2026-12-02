@@ -646,11 +646,16 @@ class TrafficClassificationTests(unittest.TestCase):
                      "ip": "4.4.4.4", "fp": fp("4.4.4.4")})
         rows.append({"t": now, "path": "/", "ua": "curl/8.7.1", "ip": "5.5.5.5", "fp": fp("5.5.5.5")})
         rows.append({"t": now, "path": "/", "ua": "curl/8.7.1", "ip": "6.6.6.6", "fp": fp("6.6.6.6")})
+        rows.append({"t": now, "path": "/api/stats.json", "ua": "LongyiSelfCheck/1.0",
+                     "fp": "own000000000", "self": 1, "sw": "ip"})
         self._write(traffic, rows)
         self._write(human, [
-            {"t": now, "fp": "human0001", "ip": "1.1.1.1", "ipfp": fp("1.1.1.1")},
-            {"t": now, "fp": "human0002", "ip": "2.2.2.2", "ipfp": fp("2.2.2.2")},
-            {"t": now, "fp": "human0003", "ip": "7.7.7.7", "ipfp": fp("7.7.7.7")},
+            {"t": now, "fp": "human0001", "ip": "1.1.1.1", "ipfp": fp("1.1.1.1"),
+             "tz": 480, "lang": "zh-CN"},
+            {"t": now, "fp": "human0002", "ip": "2.2.2.2", "ipfp": fp("2.2.2.2"),
+             "tz": 480, "lang": "zh-CN"},
+            {"t": now, "fp": "human0003", "ip": "7.7.7.7", "ipfp": fp("7.7.7.7"),
+             "tz": 480, "lang": "zh-CN"},
         ])
 
         def info(ip):
@@ -669,11 +674,23 @@ class TrafficClassificationTests(unittest.TestCase):
         self.assertEqual(m["groups"]["human"]["requests"], 1)
         self.assertEqual(m["groups"]["crawler"]["requests"], 1)   # Yandex only
         self.assertEqual(m["groups"]["hosting"]["requests"], 4)   # cloud browsers + cloud curl
-        self.assertEqual(m["groups"]["other"]["requests"], 4)     # unverified browser / residential curl
+        self.assertEqual(m["groups"]["unknown"]["requests"], 4)   # unverified browser / residential curl
+        reasons = {x["code"] for x in doc["unknown_reasons"]}
+        self.assertTrue({"no_heartbeat", "script", "asn_unknown"} <= reasons, reasons)
         self.assertEqual(m["verified_crawlers"]["requests"], 1)
         self.assertEqual(m["asn_coverage"]["unknown_requests"], 1)
+        self.assertEqual(m["own"]["automation"]["requests"], 1)
         groups = {p["group"] for p in doc["places"]} if doc["places"] else set()
         self.assertEqual(groups, set())  # no geo records in this fixture
+        with mock.patch.object(server, "_traffic_path", return_value=traffic), \
+                mock.patch.object(server, "_beacon_path", return_value=human), \
+                mock.patch.object(server.geoip, "asn_info", side_effect=info), \
+                mock.patch.object(server.geoip, "asn_category",
+                                  side_effect=lambda ip: cats.get(ip, "unknown")), \
+                mock.patch.object(server, "_bot_verified", return_value=True):
+            with_self = server._traffic_doc(True)
+        self.assertEqual(with_self["by_group"]["own"], 1)
+        self.assertEqual(with_self["hits"], doc["hits"] + 1)
 
 
 if __name__ == "__main__":

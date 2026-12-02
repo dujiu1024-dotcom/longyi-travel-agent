@@ -36,13 +36,14 @@ SELF_IPS = {x.strip() for x in (os.environ.get("TRAFFIC_SELF_IPS") or "").split(
     "43.130.59.73",      # this server
     "223.160.160.94",    # diagnostic machine (also the 5 fake Googlebot hits)
     "223.80.212.116",    # owner's home broadband
+    "198.135.36.164",    # owner's Shinagawa proxy: ui-preview + python polling + owner browser
 }
 # Fingerprints are sha256(ip)[:12], the same value stored in traffic.jsonl.
 SELF_FPS = {x.strip() for x in (os.environ.get("TRAFFIC_SELF_FPS") or "").split(",") if x.strip()}
 # When set, ?me=<token> (or X-Own-Token) is the only way to mint the marker.
 OWN_TOKEN = _env("TRAFFIC_OWN_TOKEN")
 SELF_UA_NEEDLES = ("headlesschrome", "playwright", "longyi-smoke", "longyi-verify",
-                   "longyinetworkcruiser")
+                   "longyinetworkcruiser", "longyiselfcheck", "ui-preview")
 
 
 def public_base() -> str:

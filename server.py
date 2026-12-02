@@ -369,8 +369,8 @@ _LANG_HOME = {
 _LANG_EXPAT = {"US", "CA", "GB", "AU", "NZ", "IE", "AE", "SG", "DE", "FR", "NL", "JP", "KR"}
 
 
-def _beacon_geo_ok(rec):
-    """Timezone/language must not contradict the IP's coarse location.
+def _beacon_geo_reason(rec):
+    """'' when timezone/language agree with the IP, else the failing evidence.
 
     Timezone is compared with longitude (a proxy in another country almost
     always keeps the client's clock, so the offset drifts by many hours).
@@ -381,14 +381,20 @@ def _beacon_geo_ok(rec):
     tz = rec.get("tz")
     if isinstance(tz, int) and g.get("lon") is not None:
         if abs(tz - float(g["lon"]) * 4) > 180:
-            return False
+            return "tz"
     cc = (g.get("cc") or "").upper()
     lang = str(rec.get("lang") or "").lower()
     base = lang.split("-")[0]
     home = _LANG_HOME.get(base)
     if cc and base and home and cc not in home and cc not in _LANG_EXPAT:
-        return False
-    return True
+        return "lang"
+    if tz is None and not lang:
+        return "no_tz_lang"
+    return ""
+
+
+def _beacon_geo_ok(rec):
+    return not _beacon_geo_reason(rec)
 
 
 def _human_today(include_self=False):
@@ -400,7 +406,8 @@ def _human_today(include_self=False):
     """
     full = _beacon_path()
     today = datetime.datetime.now(datetime.timezone.utc).astimezone(_TZ).date()
-    fps, ipfps = set(), set()
+    fps, ipfps, all_ipfps = set(), set(), set()
+    rejects = {}
     try:
         with open(full + ".1", encoding="utf-8") as f:
             lines = f.readlines()[-100000:]
@@ -421,15 +428,24 @@ def _human_today(include_self=False):
             continue
         if r.get("self") and not include_self:
             continue
-        if geoip.asn_category(r.get("ip") or "") not in ("residential", "mobile"):
+        ipfp = r.get("ipfp") or ""
+        if ipfp:
+            all_ipfps.add(ipfp)
+        cat = geoip.asn_category(r.get("ip") or "")
+        if cat not in ("residential", "mobile"):
+            if ipfp:
+                rejects[ipfp] = "hosting" if cat == "hosting" else "asn_unknown"
             continue
-        if not _beacon_geo_ok(r):
+        why = _beacon_geo_reason(r)
+        if why:
+            if ipfp:
+                rejects[ipfp] = why
             continue
         if r.get("fp"):
             fps.add(r["fp"])
-        if r.get("ipfp"):
-            ipfps.add(r["ipfp"])
-    return fps, ipfps
+        if ipfp:
+            ipfps.add(ipfp)
+    return fps, ipfps, all_ipfps, rejects
 
 
 def _ua_family(ua):
@@ -484,11 +500,15 @@ def _traffic_doc(include_self=False):
     full = _traffic_path()
     today = datetime.datetime.now(datetime.timezone.utc).astimezone(_TZ).date()
     names = geoname.mapping()
-    _human_fps, human_ips = _human_today(include_self)
+    _human_fps, human_ips, beacon_ips, human_rejects = _human_today(include_self)
     hits, self_hits, uniques, self_uniques, recent = 0, 0, set(), set(), []
     by_id, by_kind, by_path, hourly, places = {}, {}, {}, [0] * 24, {}
-    by_group = {"human": 0, "crawler": 0, "hosting": 0, "other": 0}
+    by_group = {"human": 0, "crawler": 0, "hosting": 0, "unknown": 0, "own": 0}
     group_uniques = {k: set() for k in by_group}
+    unknown = {}
+    own = {"automation": {"hits": 0, "uniques": set(), "uas": {}},
+           "browser": {"hits": 0, "uniques": set(), "uas": {}}}
+    placed_hits = 0
     asn_cats = {"hosting": 0, "residential": 0, "mobile": 0, "unknown": 0}
     asn_known = 0
     ch_present = ch_mismatch = ch_missing = 0
@@ -512,10 +532,17 @@ def _traffic_doc(include_self=False):
         lt = t.astimezone(_TZ)
         if lt.date() != today:
             continue
-        if r.get("self") or _self_reason(r.get("ua") or "", r.get("ip") or "", ""):
+        is_own = bool(r.get("self") or _self_reason(r.get("ua") or "", r.get("ip") or "", ""))
+        if is_own:
             self_hits += 1
             if r.get("fp"):
                 self_uniques.add(r["fp"])
+            oi = "browser" if _identify(r.get("ua") or "") == "Human browser" else "automation"
+            own[oi]["hits"] += 1
+            if r.get("fp"):
+                own[oi]["uniques"].add(r["fp"])
+            oid = _identify(r.get("ua") or "")
+            own[oi]["uas"][oid] = own[oi]["uas"].get(oid, 0) + 1
             if not include_self:
                 continue
         ident = _identify(r.get("ua") or "")
@@ -548,25 +575,51 @@ def _traffic_doc(include_self=False):
             fam["hits"] += 1
             if fp:
                 fam["uniques"].add(fp)
-        # Order matters: a reverse-DNS-verified crawler is a crawler wherever it
-        # runs; a human needs a heartbeat, a non-hosting network and no
-        # UA/Client-Hints contradiction.
-        if ident in _BOT_DOMAINS and _bot_verified(ident, ip) is True:
-            group = "crawler"
+        # Order matters: our own polling is never an external visitor; a
+        # reverse-DNS-verified crawler is a crawler wherever it runs; a human
+        # needs heartbeat + non-hosting ASN + no UA/Client-Hints contradiction.
+        # Anything left gets a concrete missing-evidence reason, not a bin.
+        if is_own:
+            group, reason = "own", (r.get("sw") or "self")
+        elif ident in _BOT_DOMAINS and _bot_verified(ident, ip) is True:
+            group, reason = "crawler", "ptr"
         elif ident.startswith(_SPOOF):
-            group = "hosting" if cat == "hosting" else "other"
+            group = "hosting" if cat == "hosting" else "unknown"
+            reason = "ptr_mismatch"
         elif (ident == "Human browser" and fp and fp in human_ips and not ch_bad
               and cat in ("residential", "mobile")):
-            group = "human"
+            group, reason = "human", "heartbeat"
         elif cat == "hosting":
-            group = "hosting"
+            group, reason = "hosting", "hosting"
         else:
-            group = "other"
+            group = "unknown"
+            if ident == "Human browser":
+                if fp and fp in human_ips:
+                    reason = "hints" if ch_bad else "heartbeat"
+                elif fp and fp in beacon_ips:
+                    reason = human_rejects.get(fp) or "no_heartbeat"
+                else:
+                    reason = "no_heartbeat"
+            elif ident in _BOT_DOMAINS or ident.startswith(_SPOOF):
+                reason = "ptr_mismatch"
+            elif kind == "agent":
+                reason = "script"
+            elif cat == "unknown":
+                reason = "asn_unknown"
+            elif not (r.get("ua") or "").strip():
+                reason = "no_ua"
+            else:
+                reason = "no_heartbeat"
         hits += 1
         if fp:
             uniques.add(fp)
             group_uniques[group].add(fp)
         by_group[group] += 1
+        if group == "unknown":
+            u = unknown.setdefault(reason, {"hits": 0, "uniques": set()})
+            u["hits"] += 1
+            if fp:
+                u["uniques"].add(fp)
         d = by_id.setdefault(ident, {"id": ident, "kind": kind, "hits": 0, "uniques": set(),
                                      "groups": {}, "asn": {}})
         d["hits"] += 1
@@ -583,11 +636,13 @@ def _traffic_doc(include_self=False):
             key = (g.get("cc") or "", g.get("city") or "")
             pl = places.setdefault(key, {"cc": key[0], "city": key[1], "lat": 0.0, "lon": 0.0,
                                          "hits": 0, "uniques": set(), "ids": {}, "last": "",
-                                         "groups": {k: {"hits": 0, "uniques": set(), "ids": {}}
+                                         "groups": {k: {"hits": 0, "uniques": set(), "ids": {},
+                                                        "reasons": {}, "asn": {}, "per_fp": {}}
                                                     for k in by_group}})
             pl["lat"] += float(g["lat"])
             pl["lon"] += float(g["lon"])
             pl["hits"] += 1
+            placed_hits += 1
             pl["last"] = lt.strftime("%H:%M:%S")
             if fp:
                 pl["uniques"].add(fp)
@@ -596,8 +651,14 @@ def _traffic_doc(include_self=False):
             pg["hits"] += 1
             if fp:
                 pg["uniques"].add(fp)
+                pg["per_fp"][fp] = pg["per_fp"].get(fp, 0) + 1
             pg["ids"][ident] = pg["ids"].get(ident, 0) + 1
+            pg["reasons"][reason] = pg["reasons"].get(reason, 0) + 1
+            if asn:
+                ak = "%s|%s" % (asn.get("asn"), asn.get("org") or "")
+                pg["asn"][ak] = pg["asn"].get(ak, 0) + 1
         recent.append({"t": lt.strftime("%H:%M:%S"), "path": p, "id": ident, "group": group,
+                       "reason": reason,
                        "city": g.get("city") or "", "cc": g.get("cc") or "",
                        "city_zh": names.get(g.get("city") or ""),
                        "cc_zh": geoname.country_zh(g.get("cc"))})
@@ -606,7 +667,7 @@ def _traffic_doc(include_self=False):
         x["uniques"] = len(x["uniques"])
         gs = x.pop("groups")
         als = x.pop("asn")
-        x["group"] = max(gs, key=gs.get) if gs else "other"
+        x["group"] = max(gs, key=gs.get) if gs else "unknown"
         x["asn_cat"] = max(als, key=als.get) if als else "unknown"
     for pl in places.values():
         pl["lat"] = round(pl["lat"] / max(1, pl["hits"]), 2)
@@ -617,21 +678,48 @@ def _traffic_doc(include_self=False):
         pl["cc_zh"] = geoname.country_zh(pl.get("cc"))
         pl["group"] = max(pl["groups"], key=lambda k: pl["groups"][k]["hits"])
         out = []
-        for k in ("human", "crawler", "hosting", "other"):
+        for k in ("human", "crawler", "hosting", "unknown", "own"):
             pg = pl["groups"][k]
             if not pg["hits"]:
                 continue
+            rk = max(pg["reasons"], key=pg["reasons"].get) if pg["reasons"] else "no_heartbeat"
+            ev = {"reason": rk,
+                  "ident": max(pg["ids"], key=pg["ids"].get) if pg["ids"] else "",
+                  "per_ip": max(pg["per_fp"].values()) if pg["per_fp"] else 0}
+            if k == "crawler":
+                ev["ptr"] = (_BOT_DOMAINS.get(ev["ident"]) or ("",))[0]
+            if pg["asn"]:
+                ak = max(pg["asn"], key=pg["asn"].get)
+                a, _, org = ak.partition("|")
+                try:
+                    ev["asn"] = int(a)
+                except ValueError:
+                    ev["asn"] = 0
+                ev["org"] = org
             out.append({"group": k, "hits": pg["hits"], "uniques": len(pg["uniques"]),
-                        "top": [i for i, _ in sorted(pg["ids"].items(), key=lambda kv: -kv[1])[:3]]})
+                        "top": [i for i, _ in sorted(pg["ids"].items(), key=lambda kv: -kv[1])[:3]],
+                        "evidence": ev,
+                        "reasons": [{"code": c, "requests": n}
+                                    for c, n in sorted(pg["reasons"].items(), key=lambda kv: -kv[1])]})
         pl["groups"] = out
         del pl["ids"]
     crawlers = [{"id": x["id"], "hits": x["hits"], "uniques": x["uniques"]}
                 for x in rows if x["kind"] in ("search", "ai", "crawler") and x["group"] == "crawler"]
     known_pct = round(asn_known / hits * 100) if hits else 0
+    own_out = {}
+    for k in ("automation", "browser"):
+        v = own[k]
+        own_out[k] = {"requests": v["hits"], "uniques": len(v["uniques"]),
+                      "by_identity": [{"id": i, "requests": n}
+                                      for i, n in sorted(v["uas"].items(), key=lambda kv: -kv[1])[:6]]}
+    unk_out = [{"code": k, "requests": v["hits"], "uniques": len(v["uniques"]),
+                "pct": round(v["hits"] / hits * 100) if hits else 0}
+               for k, v in sorted(unknown.items(), key=lambda kv: -kv[1]["hits"])]
     return {"updated": _now(), "window_days": 1, "date": today.isoformat(),
             "hits": hits, "uniques": len(uniques), "self_hits": self_hits,
             "self_uniques": len(self_uniques), "include_self": bool(include_self),
             "by_identity": rows, "by_kind": by_kind, "by_group": by_group,
+            "unknown_reasons": unk_out,
             "metrics": {
                 "unique_humans": len(_human_fps),
                 "unique_fingerprints": len(uniques),
@@ -643,8 +731,15 @@ def _traffic_doc(include_self=False):
                                       "by_identity": crawlers},
                 "hosting_automation": {"requests": by_group["hosting"],
                                        "unique_ips": len(group_uniques["hosting"])},
-                "unclassified": {"requests": by_group["other"],
-                                 "unique_ips": len(group_uniques["other"])},
+                "unknown": {"requests": by_group["unknown"],
+                            "unique_ips": len(group_uniques["unknown"]),
+                            "reasons": unk_out},
+                "own": {"requests": self_hits, "uniques": len(self_uniques),
+                        "automation": own_out["automation"], "browser": own_out["browser"]},
+                "reconciliation": {"total_requests": hits,
+                                   "sum_group_requests": sum(by_group.values()),
+                                   "placed_requests": placed_hits,
+                                   "unplaced_requests": hits - placed_hits},
                 "human_beacons": len(_human_fps),
                 "browser_families": [{"family": k, "requests": v["hits"],
                                       "uniques": len(v["uniques"])}

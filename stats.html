@@ -16,7 +16,9 @@
 .kind.search{color:var(--cyan);border-color:rgba(103,211,227,.4)}.kind.ai{color:var(--proto);border-color:rgba(167,149,255,.4)}
 .kind.agent{color:var(--ok);border-color:rgba(142,240,176,.4)}.kind.human{color:var(--warn);border-color:rgba(255,196,107,.4)}
 .kind.crawler{color:var(--cyan);border-color:rgba(103,211,227,.4)}.kind.hosting{color:#ff9f6b;border-color:rgba(255,159,107,.4)}
-.kind.other{color:var(--faint);border-color:var(--line2)}
+.kind.other,.kind.unknown{color:var(--faint);border-color:var(--line2)}
+.tbl td.ev{white-space:normal;min-width:180px;font-size:9px;color:var(--dim)}
+.tbl tr.grp b{text-transform:none}
 .trend{display:flex;gap:6px;align-items:flex-end;height:110px;padding:12px;border:1px solid var(--line);background:var(--panel)}
 .trend div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:100%}
 .trend i{display:block;width:100%;background:linear-gradient(180deg,rgba(103,211,227,.55),rgba(103,211,227,.12));min-height:2px}
@@ -137,7 +139,8 @@
 
 <h2><span><span class="zh">访问来源地</span><span class="en">Where they came from</span></span><small id="placesub"><span class="zh">未测</span><span class="en">Not measured</span></small></h2>
 <div class="panel" id="worldmap" aria-label="World map of visitors"></div>
-<div class="table-wrap"><table class="tbl"><thead><tr><th><span class="zh">地区</span><span class="en">Place</span></th><th><span class="zh">来源</span><span class="en">Sources</span></th><th><span class="zh">请求</span><span class="en">Requests</span></th><th><span class="zh">独立</span><span class="en">Unique</span></th><th><span class="zh">最后请求</span><span class="en">Last request</span></th></tr></thead><tbody id="places"><tr><td colspan="5" class="mute"><span class="zh">今天还没有带定位的访客</span><span class="en">No geolocated visitors yet today</span></td></tr></tbody></table></div>
+<div class="table-wrap"><table class="tbl"><thead><tr><th><span class="zh">地区</span><span class="en">Place</span></th><th><span class="zh">来源</span><span class="en">Sources</span></th><th><span class="zh">判定依据</span><span class="en">Evidence</span></th><th><span class="zh">请求</span><span class="en">Requests</span></th><th><span class="zh">独立</span><span class="en">Unique</span></th><th><span class="zh">最后请求</span><span class="en">Last request</span></th></tr></thead><tbody id="places"><tr><td colspan="6" class="mute"><span class="zh">今天还没有带定位的访客</span><span class="en">No geolocated visitors yet today</span></td></tr></tbody></table></div>
+<p class="scope" id="placescope"><span class="zh">本表与汇总对账待加载。</span><span class="en">Table reconciliation pending.</span></p>
 
 <h2><span><span class="zh">热门路径</span><span class="en">Top paths</span></span></h2>
 <div class="table-wrap"><table class="tbl"><thead><tr><th><span class="zh">路径</span><span class="en">Path</span></th><th><span class="zh">请求</span><span class="en">Requests</span></th></tr></thead><tbody id="paths"><tr><td colspan="2" class="mute"><span class="zh">本轮无热门路径</span><span class="en">No top paths this round</span></td></tr></tbody></table></div>
@@ -153,7 +156,24 @@
 <script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script>
 <script>
 const K={search:[ "搜索","Search"],ai:["AI 爬虫","AI"],crawler:["站点爬虫","Crawler"],agent:["脚本工具","Agent"],human:["真人浏览器","Human"],spoof:["伪装 UA","Spoofed UA"],other:["其他","Other"]};
-const G={human:["真人","Human"],crawler:["已核实爬虫","Verified crawler"],hosting:["机房 / 自动化","Hosting / automation"],other:["未知 / 未分类","Unknown / unclassified"]};
+const G={human:["真人","Human"],crawler:["已核实爬虫","Verified crawler"],hosting:["机房 / 自动化","Hosting / automation"],unknown:["判不出来","Indeterminate"],own:["自家监控","Own monitoring"]};
+const R={heartbeat:["JS 心跳 ✓ · ASN 非机房","JS heartbeat ✓ · non-hosting ASN"],
+ ptr:["PTR 反解通过","PTR verified"],hosting:["ASN 属机房","Hosting ASN"],
+ ptr_mismatch:["UA 声称爬虫，PTR 反解不符","Bot UA, PTR mismatch"],
+ script:["UA 为脚本工具","Script UA"],asn_unknown:["ASN 未知","ASN unknown"],
+ no_heartbeat:["无 JS 心跳","No JS heartbeat"],hints:["UA 与 Client Hints 不一致","UA / Client Hints mismatch"],
+ tz:["时区与 IP 不符","Timezone contradicts IP"],lang:["语言与 IP 不符","Language contradicts IP"],
+ no_tz_lang:["缺时区 / 语言对照","Missing timezone / language"],
+ self:["自家标记","Own marker"],cookie:["自家 cookie","Own cookie"],fp:["自家指纹","Own fingerprint"],
+ ip:["自家 IP","Own IP"],private:["内网地址","Private address"],ua:["自家 UA","Own UA"],no_ua:["无 UA","No UA"]};
+function evText(ev){
+ ev=ev||{};let t=(R[ev.reason]||[ev.reason||"?",ev.reason||"?"])[zh()?0:1];
+ if(ev.reason==="hosting"&&ev.asn)t+=` · ASN ${ev.asn}${ev.org?" "+ev.org:""}`;
+ if(ev.reason==="ptr"&&ev.ptr)t+=` · ${ev.ptr}`;
+ if(ev.reason==="script"&&ev.ident)t+=` · ${ev.ident}`;
+ if(ev.reason==="no_heartbeat"&&ev.per_ip>1)t+=zh()?` · 单 IP ${fmtN(ev.per_ip)} 次`:` · one IP ${fmtN(ev.per_ip)} hits`;
+ return t;
+}
 function renderAI(d){
  const wrap=$("ai"),sub=$("aisub");if(!wrap||!sub)return;
  if(!d||!d.by_identity){sub.textContent=zh()?"未取":"not loaded";wrap.innerHTML=`<div class="mute">${zh()?"AI 来访数据未取到":"AI visit data not loaded"}</div>`;return}
@@ -183,13 +203,13 @@ function render(d){
  countTo($("t2"),m.unique_fingerprints!==undefined?m.unique_fingerprints:(d.uniques||0));
  countTo($("t3"),vc.requests||0);
  $("trafficscope").innerHTML=zh()
-  ?`口径：独立真人 <b>${fmtN(m.unique_humans||0)}</b> 位（JS 心跳 + 非机房网络）；已核实爬虫 ${fmtN(vc.requests||0)} 次 / ${fmtN(vc.unique_ips||0)} 个 IP；机房自动化 ${fmtN(ha.requests||0)} 次；未分类 ${fmtN((m.unclassified||{}).requests||0)} 次。后三者均不计入真人。ASN 覆盖 <b>${fmtN(ac.known_pct||0)}%</b>，未知 ${fmtN(ac.unknown_requests||0)} 次（hosting ${fmtN(acat.hosting||0)} / residential ${fmtN(acat.residential||0)} / mobile ${fmtN(acat.mobile||0)} / unknown ${fmtN(acat.unknown||0)}）。`
-  :`Scope: <b>${fmtN(m.unique_humans||0)}</b> independent humans (JS heartbeat + non-hosting network); verified crawlers ${fmtN(vc.requests||0)} requests / ${fmtN(vc.unique_ips||0)} IPs; hosting automation ${fmtN(ha.requests||0)} requests; unclassified ${fmtN((m.unclassified||{}).requests||0)}. None of the last three are added to humans. ASN coverage <b>${fmtN(ac.known_pct||0)}%</b>, unknown ${fmtN(ac.unknown_requests||0)} requests (hosting ${fmtN(acat.hosting||0)} / residential ${fmtN(acat.residential||0)} / mobile ${fmtN(acat.mobile||0)} / unknown ${fmtN(acat.unknown||0)}).`;
+  ?`口径：独立真人 <b>${fmtN(m.unique_humans||0)}</b> 位（JS 心跳 + 非机房网络 + 时区语言不矛盾）；已核实爬虫 ${fmtN(vc.requests||0)} 次 / ${fmtN(vc.unique_ips||0)} 个 IP；机房自动化 ${fmtN(ha.requests||0)} 次；判不出来 ${fmtN((m.unknown||{}).requests||0)} 次（${((m.unknown||{}).reasons||[]).slice(0,3).map(x=>`${(R[x.code]||[x.code,x.code])[zh()?0:1]} ${fmtN(x.requests)}`).join(" / ")||"本轮无"}）。后三者均不计入真人。自家监控/轮询 ${fmtN((((m.own||{}).automation)||{}).requests||0)} 次，默认单独剔除。ASN 覆盖 <b>${fmtN(ac.known_pct||0)}%</b>，未知 ${fmtN(ac.unknown_requests||0)} 次（hosting ${fmtN(acat.hosting||0)} / residential ${fmtN(acat.residential||0)} / mobile ${fmtN(acat.mobile||0)} / unknown ${fmtN(acat.unknown||0)}）。`
+  :`Scope: <b>${fmtN(m.unique_humans||0)}</b> independent humans (JS heartbeat + non-hosting network + consistent timezone/language); verified crawlers ${fmtN(vc.requests||0)} requests / ${fmtN(vc.unique_ips||0)} IPs; hosting automation ${fmtN(ha.requests||0)}; indeterminate ${fmtN((m.unknown||{}).requests||0)} (${((m.unknown||{}).reasons||[]).slice(0,3).map(x=>`${(R[x.code]||[x.code,x.code])[zh()?0:1]} ${fmtN(x.requests)}`).join(" / ")||"none"}). None of the last three enter the human count. Own monitoring/polling ${fmtN((((m.own||{}).automation)||{}).requests||0)} requests, excluded by default. ASN coverage <b>${fmtN(ac.known_pct||0)}%</b>, unknown ${fmtN(ac.unknown_requests||0)} requests (hosting ${fmtN(acat.hosting||0)} / residential ${fmtN(acat.residential||0)} / mobile ${fmtN(acat.mobile||0)} / unknown ${fmtN(acat.unknown||0)}).`;
  $("since").textContent=hits?(zh()?`更新于 ${(d.updated||"").slice(5,16).replace("T"," ")}`:`UPDATED ${(d.updated||"").slice(5,16).replace("T"," ")}`):(zh()?"本轮无访问":"no hits this round");
  const rows=d.by_identity||[],max=Math.max(1,...rows.map(r=>r.hits));
  const IDN={"Human browser":["真人浏览器","Human browser"],"Other script":["其他脚本","Other script"],"Unknown":["未知","Unknown"]};
  const idn=x=>(IDN[x]||[x,x])[zh()?0:1];
- $("ids").innerHTML=rows.length?rows.map(r=>`<tr><td class="n">${esc(idn(r.id))}</td><td><span class="kind ${esc(r.group||"other")}" title="${esc((K[r.kind]||[r.kind])[zh()?0:1])}">${esc((G[r.group||"other"]||[r.group||"other",r.group||"other"])[zh()?0:1])}</span></td><td class="n">${fmtN(r.hits)}</td><td class="n">${fmtN(r.uniques)}</td><td><div class="bar"><i style="width:${Math.max(2,Math.round(r.hits/max*100))}%"></i></div></td></tr>`).join(""):`<tr><td colspan="5" class="mute">${zh()?"本轮无访问记录":"No hits this round"}</td></tr>`;
+ $("ids").innerHTML=rows.length?rows.map(r=>`<tr><td class="n">${esc(idn(r.id))}</td><td><span class="kind ${esc(r.group||"unknown")}" title="${esc((K[r.kind]||[r.kind])[zh()?0:1])}">${esc((G[r.group||"unknown"]||[r.group||"unknown",r.group||"unknown"])[zh()?0:1])}</span></td><td class="n">${fmtN(r.hits)}</td><td class="n">${fmtN(r.uniques)}</td><td><div class="bar"><i style="width:${Math.max(2,Math.round(r.hits/max*100))}%"></i></div></td></tr>`).join(""):`<tr><td colspan="5" class="mute">${zh()?"本轮无访问记录":"No hits this round"}</td></tr>`;
  const ai=bk.ai||0,sc=(bk.search||0)+(bk.crawler||0),an=$("ainote");
  renderAI(d);renderBrowsers(d);
  if(an){an.hidden=!!ai;if(!ai)an.textContent=zh()
@@ -202,15 +222,26 @@ function render(d){
  const ps=d.places||[];
  if(window.renderWorldMap)renderWorldMap($("worldmap"),ps);
  const gcount=g=>ps.filter(x=>(x.groups||[]).some(y=>y.group===g&&y.hits>0)).length;
- $("placesub").textContent=ps.length?(zh()?`${ps.length} 个地区 · 真人 ${gcount("human")} / 爬虫 ${gcount("crawler")} / 机房 ${gcount("hosting")} / 其他 ${gcount("other")}`:`${ps.length} places · human ${gcount("human")} / crawler ${gcount("crawler")} / hosting ${gcount("hosting")} / other ${gcount("other")}`):(zh()?"本轮无定位":"no geolocated places this round");
+ const placeSum=ps.reduce((a,x)=>a+(x.hits||0),0);
+ $("placesub").textContent=ps.length?(zh()?`${ps.length} 个地区 · 请求合计 ${fmtN(placeSum)} · 真人 ${gcount("human")} / 爬虫 ${gcount("crawler")} / 机房 ${gcount("hosting")} / 判不出来 ${gcount("unknown")} / 自家 ${gcount("own")}`:`${ps.length} places · ${fmtN(placeSum)} requests · human ${gcount("human")} / crawler ${gcount("crawler")} / hosting ${gcount("hosting")} / indeterminate ${gcount("unknown")} / own ${gcount("own")}`):(zh()?"本轮无定位":"no geolocated places this round");
  function placeGroup(g){
   const hit=ps.map(x=>({x,g:(x.groups||[]).find(y=>y.group===g)})).filter(o=>o.g&&o.g.hits>0);
   if(!hit.length)return "";
   const tot=hit.reduce((a,o)=>a+o.g.hits,0),uniq=hit.reduce((a,o)=>a+o.g.uniques,0);
-  const head=`<tr class="grp"><td colspan="5">${esc(G[g][zh()?0:1])} <b>· ${hit.length} ${zh()?"个地区":"places"} · ${fmtN(tot)} ${zh()?"次":"requests"} · ${fmtN(uniq)} ${zh()?"独立":"unique"}</b></td></tr>`;
-  return head+hit.map(({x,g:gg})=>{const c=zh()?(x.city_zh||x.city||x.cc||"?"):(x.city||x.cc||"?");const untr=zh()&&x.city&&!x.city_zh?' <span class="mute" title="'+(zh()?"暂无中文名":"no Chinese name")+'">*</span>':"";const cc=zh()&&x.cc_zh?x.cc_zh+" "+(x.cc||""):(x.cc||"");return `<tr><td class="n">${esc(c)}${untr} <span class="mute">${esc(cc)}</span></td><td class="mute">${esc((gg.top||[]).map(idn).join(" · "))}</td><td class="n">${fmtN(gg.hits)}</td><td class="n">${fmtN(gg.uniques)}</td><td class="n">${esc(x.last||(zh()?"本轮无":"none"))}</td></tr>`}).join("");
+  let extra="";
+  if(g==="unknown"){
+   const rc={};hit.forEach(o=>(o.g.reasons||[]).forEach(r=>rc[r.code]=(rc[r.code]||0)+r.requests));
+   const top=Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c,n])=>`${(R[c]||[c,c])[zh()?0:1]} ${fmtN(n)}`).join(" / ");
+   if(top)extra=` · ${zh()?"主因":"top reasons"} ${top}`;
+  }
+  const head=`<tr class="grp"><td colspan="6">${esc(G[g][zh()?0:1])} <b>· ${hit.length} ${zh()?"个地区":"places"} · ${fmtN(tot)} ${zh()?"次":"requests"} · ${fmtN(uniq)} ${zh()?"独立":"unique"}${extra}</b></td></tr>`;
+  return head+hit.map(({x,g:gg})=>{const c=zh()?(x.city_zh||x.city||x.cc||"?"):(x.city||x.cc||"?");const untr=zh()&&x.city&&!x.city_zh?' <span class="mute" title="'+(zh()?"暂无中文名":"no Chinese name")+'">*</span>':"";const cc=zh()&&x.cc_zh?x.cc_zh+" "+(x.cc||""):(x.cc||"");return `<tr><td class="n">${esc(c)}${untr} <span class="mute">${esc(cc)}</span></td><td class="mute">${esc((gg.top||[]).map(idn).join(" · "))}</td><td class="ev">${esc(evText(gg.evidence))}</td><td class="n">${fmtN(gg.hits)}</td><td class="n">${fmtN(gg.uniques)}</td><td class="n">${esc(x.last||(zh()?"本轮无":"none"))}</td></tr>`}).join("");
  }
- $("places").innerHTML=ps.length?["human","crawler","hosting","other"].map(placeGroup).join(""):`<tr><td colspan="5" class="mute">${zh()?"今天还没有带定位的访客":"No geolocated visitors yet today"}</td></tr>`;
+ $("places").innerHTML=ps.length?["human","crawler","hosting","unknown","own"].map(placeGroup).join(""):`<tr><td colspan="6" class="mute">${zh()?"今天还没有带定位的访客":"No geolocated visitors yet today"}</td></tr>`;
+ const rec=m.reconciliation||{},placed=rec.placed_requests!==undefined?rec.placed_requests:placeSum,totalReq=rec.total_requests!==undefined?rec.total_requests:hits;
+ $("placescope").innerHTML=zh()
+  ?`对账：本表请求合计 <b>${fmtN(placeSum)}</b>；已定位请求 ${fmtN(placed)} / 总请求 ${fmtN(totalReq)}（差 ${fmtN(Math.max(0,totalReq-placed))} 次无定位）。${placeSum===placed?"请求数与后端一致。":"请求数与后端不一致，需检查聚合。"} 独立数按地区/分组不可直接相加（同一指纹可出现在多个地区）。自家监控/轮询 ${fmtN((((m.own||{}).automation)||{}).requests||0)} 次 / ${fmtN((((m.own||{}).automation)||{}).uniques||0)} 个指纹，默认已从外部流量剔除。`
+  :`Reconciliation: table requests <b>${fmtN(placeSum)}</b>; placed ${fmtN(placed)} of ${fmtN(totalReq)} total (${fmtN(Math.max(0,totalReq-placed))} unplaced). ${placeSum===placed?"Requests match the backend.":"Requests do not match; aggregation needs a check."} Uniques are not additive across places/groups (one fingerprint can appear in several places). Own monitoring/polling ${fmtN((((m.own||{}).automation)||{}).requests||0)} requests / ${fmtN((((m.own||{}).automation)||{}).uniques||0)} fingerprints, excluded from external traffic by default.`;
  $("paths").innerHTML=(d.top_paths||[]).map(x=>`<tr><td class="n"><code>${esc(x.path)}</code></td><td class="n">${fmtN(x.hits)}</td></tr>`).join("")||`<tr><td colspan="2" class="mute">${zh()?"本轮无热门路径":"no top paths this round"}</td></tr>`;
  $("recent").innerHTML=(d.recent||[]).map(x=>{const loc=zh()?[x.city_zh||x.city,x.cc_zh?x.cc_zh+" "+(x.cc||""):x.cc]:[x.city,x.cc];const t=loc.filter(Boolean).join(" · ")||idn(x.id);return `<div><b>${esc(x.t||"")}</b><span>${esc(x.path)}</span><b>${esc(t)}</b></div>`}).join("")||`<div class="mute" style="padding:10px 12px">${zh()?"本轮无访问记录":"No hits this round"}</div>`;
 }
