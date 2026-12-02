@@ -407,6 +407,7 @@ def _human_today(include_self=False):
     full = _beacon_path()
     today = datetime.datetime.now(datetime.timezone.utc).astimezone(_TZ).date()
     fps, ipfps, all_ipfps = set(), set(), set()
+    ips_fps = {}
     rejects = {}
     try:
         with open(full + ".1", encoding="utf-8") as f:
@@ -426,7 +427,8 @@ def _human_today(include_self=False):
             continue
         if t.astimezone(_TZ).date() != today:
             continue
-        if r.get("self") and not include_self:
+        is_self = bool(r.get("self") or _self_reason(r.get("ua") or "", r.get("ip") or "", ""))
+        if is_self and not include_self:
             continue
         ipfp = r.get("ipfp") or ""
         if ipfp:
@@ -443,9 +445,11 @@ def _human_today(include_self=False):
             continue
         if r.get("fp"):
             fps.add(r["fp"])
+            if ipfp:
+                ips_fps.setdefault(ipfp, set()).add(r["fp"])
         if ipfp:
             ipfps.add(ipfp)
-    return fps, ipfps, all_ipfps, rejects
+    return fps, ipfps, all_ipfps, ips_fps, rejects
 
 
 def _ua_family(ua):
@@ -500,7 +504,8 @@ def _traffic_doc(include_self=False):
     full = _traffic_path()
     today = datetime.datetime.now(datetime.timezone.utc).astimezone(_TZ).date()
     names = geoname.mapping()
-    _human_fps, human_ips, beacon_ips, human_rejects = _human_today(include_self)
+    _human_fps, human_ips, beacon_ips, human_ips_fps, human_rejects = _human_today(include_self)
+    human_seen_fps = set()
     hits, self_hits, uniques, self_uniques, recent = 0, 0, set(), set(), []
     by_id, by_kind, by_path, hourly, places = {}, {}, {}, [0] * 24, {}
     by_group = {"human": 0, "crawler": 0, "hosting": 0, "unknown": 0, "own": 0}
@@ -512,6 +517,7 @@ def _traffic_doc(include_self=False):
     asn_cats = {"hosting": 0, "residential": 0, "mobile": 0, "unknown": 0}
     asn_known = 0
     ch_present = ch_mismatch = ch_missing = 0
+    crawler_verified = 0
     families = {}
     try:
         with open(full, encoding="utf-8") as f:
@@ -579,10 +585,16 @@ def _traffic_doc(include_self=False):
         # reverse-DNS-verified crawler is a crawler wherever it runs; a human
         # needs heartbeat + non-hosting ASN + no UA/Client-Hints contradiction.
         # Anything left gets a concrete missing-evidence reason, not a bin.
+        verified = _bot_verified(ident, ip) if ident in _BOT_DOMAINS else None
         if is_own:
             group, reason = "own", (r.get("sw") or "self")
-        elif ident in _BOT_DOMAINS and _bot_verified(ident, ip) is True:
-            group, reason = "crawler", "ptr"
+        elif ident in _BOT_DOMAINS and verified is not False:
+            # A named bot whose PTR we could not check (budget / no answer) is
+            # still a crawler claim; evidence says whether PTR confirmed it.
+            group = "crawler"
+            reason = "ptr" if verified is True else "bot_ua"
+            if verified is True:
+                crawler_verified += 1
         elif ident.startswith(_SPOOF):
             group = "hosting" if cat == "hosting" else "unknown"
             reason = "ptr_mismatch"
@@ -615,6 +627,8 @@ def _traffic_doc(include_self=False):
             uniques.add(fp)
             group_uniques[group].add(fp)
         by_group[group] += 1
+        if group == "human" and fp:
+            human_seen_fps.update(human_ips_fps.get(fp, ()))
         if group == "unknown":
             u = unknown.setdefault(reason, {"hits": 0, "uniques": set()})
             u["hits"] += 1
@@ -721,14 +735,16 @@ def _traffic_doc(include_self=False):
             "by_identity": rows, "by_kind": by_kind, "by_group": by_group,
             "unknown_reasons": unk_out,
             "metrics": {
-                "unique_humans": len(_human_fps),
+                "unique_humans": len(human_seen_fps),
                 "unique_fingerprints": len(uniques),
                 "requests": hits,
                 "groups": {k: {"requests": by_group[k], "unique_fingerprints": len(group_uniques[k])}
                            for k in by_group},
-                "verified_crawlers": {"requests": by_group["crawler"],
+                "verified_crawlers": {"requests": crawler_verified,
                                       "unique_ips": len(group_uniques["crawler"]),
                                       "by_identity": crawlers},
+                "named_crawlers": {"requests": by_group["crawler"],
+                                   "unverified": by_group["crawler"] - crawler_verified},
                 "hosting_automation": {"requests": by_group["hosting"],
                                        "unique_ips": len(group_uniques["hosting"])},
                 "unknown": {"requests": by_group["unknown"],

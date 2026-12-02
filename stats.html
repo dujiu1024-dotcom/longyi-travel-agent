@@ -156,9 +156,9 @@
 <script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script>
 <script>
 const K={search:[ "搜索","Search"],ai:["AI 爬虫","AI"],crawler:["站点爬虫","Crawler"],agent:["脚本工具","Agent"],human:["真人浏览器","Human"],spoof:["伪装 UA","Spoofed UA"],other:["其他","Other"]};
-const G={human:["真人","Human"],crawler:["已核实爬虫","Verified crawler"],hosting:["机房 / 自动化","Hosting / automation"],unknown:["判不出来","Indeterminate"],own:["自家监控","Own monitoring"]};
+const G={human:["真人","Human"],crawler:["爬虫（可命名）","Named crawler"],hosting:["机房 / 自动化","Hosting / automation"],unknown:["判不出来","Indeterminate"],own:["自家监控","Own monitoring"]};
 const R={heartbeat:["JS 心跳 ✓ · ASN 非机房","JS heartbeat ✓ · non-hosting ASN"],
- ptr:["PTR 反解通过","PTR verified"],hosting:["ASN 属机房","Hosting ASN"],
+ ptr:["PTR 反解通过","PTR verified"],bot_ua:["UA 自述爬虫 · PTR 未复核","Bot UA · PTR unchecked"],hosting:["ASN 属机房","Hosting ASN"],
  ptr_mismatch:["UA 声称爬虫，PTR 反解不符","Bot UA, PTR mismatch"],
  script:["UA 为脚本工具","Script UA"],asn_unknown:["ASN 未知","ASN unknown"],
  no_heartbeat:["无 JS 心跳","No JS heartbeat"],hints:["UA 与 Client Hints 不一致","UA / Client Hints mismatch"],
@@ -170,6 +170,7 @@ function evText(ev){
  ev=ev||{};let t=(R[ev.reason]||[ev.reason||"?",ev.reason||"?"])[zh()?0:1];
  if(ev.reason==="hosting"&&ev.asn)t+=` · ASN ${ev.asn}${ev.org?" "+ev.org:""}`;
  if(ev.reason==="ptr"&&ev.ptr)t+=` · ${ev.ptr}`;
+ if(ev.reason==="bot_ua"&&ev.ident)t+=` · ${ev.ident}`;
  if(ev.reason==="script"&&ev.ident)t+=` · ${ev.ident}`;
  if(ev.reason==="no_heartbeat"&&ev.per_ip>1)t+=zh()?` · 单 IP ${fmtN(ev.per_ip)} 次`:` · one IP ${fmtN(ev.per_ip)} hits`;
  return t;
@@ -203,8 +204,8 @@ function render(d){
  countTo($("t2"),m.unique_fingerprints!==undefined?m.unique_fingerprints:(d.uniques||0));
  countTo($("t3"),vc.requests||0);
  $("trafficscope").innerHTML=zh()
-  ?`口径：独立真人 <b>${fmtN(m.unique_humans||0)}</b> 位（JS 心跳 + 非机房网络 + 时区语言不矛盾）；已核实爬虫 ${fmtN(vc.requests||0)} 次 / ${fmtN(vc.unique_ips||0)} 个 IP；机房自动化 ${fmtN(ha.requests||0)} 次；判不出来 ${fmtN((m.unknown||{}).requests||0)} 次（${((m.unknown||{}).reasons||[]).slice(0,3).map(x=>`${(R[x.code]||[x.code,x.code])[zh()?0:1]} ${fmtN(x.requests)}`).join(" / ")||"本轮无"}）。后三者均不计入真人。自家监控/轮询 ${fmtN((((m.own||{}).automation)||{}).requests||0)} 次，默认单独剔除。ASN 覆盖 <b>${fmtN(ac.known_pct||0)}%</b>，未知 ${fmtN(ac.unknown_requests||0)} 次（hosting ${fmtN(acat.hosting||0)} / residential ${fmtN(acat.residential||0)} / mobile ${fmtN(acat.mobile||0)} / unknown ${fmtN(acat.unknown||0)}）。`
-  :`Scope: <b>${fmtN(m.unique_humans||0)}</b> independent humans (JS heartbeat + non-hosting network + consistent timezone/language); verified crawlers ${fmtN(vc.requests||0)} requests / ${fmtN(vc.unique_ips||0)} IPs; hosting automation ${fmtN(ha.requests||0)}; indeterminate ${fmtN((m.unknown||{}).requests||0)} (${((m.unknown||{}).reasons||[]).slice(0,3).map(x=>`${(R[x.code]||[x.code,x.code])[zh()?0:1]} ${fmtN(x.requests)}`).join(" / ")||"none"}). None of the last three enter the human count. Own monitoring/polling ${fmtN((((m.own||{}).automation)||{}).requests||0)} requests, excluded by default. ASN coverage <b>${fmtN(ac.known_pct||0)}%</b>, unknown ${fmtN(ac.unknown_requests||0)} requests (hosting ${fmtN(acat.hosting||0)} / residential ${fmtN(acat.residential||0)} / mobile ${fmtN(acat.mobile||0)} / unknown ${fmtN(acat.unknown||0)}).`;
+  ?`口径：独立真人 <b>${fmtN(m.unique_humans||0)}</b> 位（JS 心跳 + 非机房网络 + 时区语言不矛盾）；爬虫 ${fmtN((m.named_crawlers||{}).requests||0)} 次（PTR 核实 ${fmtN(vc.requests||0)}）/ ${fmtN(vc.unique_ips||0)} 个 IP；机房自动化 ${fmtN(ha.requests||0)} 次；判不出来 ${fmtN((m.unknown||{}).requests||0)} 次（${((m.unknown||{}).reasons||[]).slice(0,3).map(x=>`${(R[x.code]||[x.code,x.code])[zh()?0:1]} ${fmtN(x.requests)}`).join(" / ")||"本轮无"}）。后三者均不计入真人。自家监控/轮询 ${fmtN((((m.own||{}).automation)||{}).requests||0)} 次，默认单独剔除。ASN 覆盖 <b>${fmtN(ac.known_pct||0)}%</b>，未知 ${fmtN(ac.unknown_requests||0)} 次（hosting ${fmtN(acat.hosting||0)} / residential ${fmtN(acat.residential||0)} / mobile ${fmtN(acat.mobile||0)} / unknown ${fmtN(acat.unknown||0)}）。`
+  :`Scope: <b>${fmtN(m.unique_humans||0)}</b> independent humans (JS heartbeat + non-hosting network + consistent timezone/language); crawlers ${fmtN((m.named_crawlers||{}).requests||0)} requests (PTR-verified ${fmtN(vc.requests||0)}) / ${fmtN(vc.unique_ips||0)} IPs; hosting automation ${fmtN(ha.requests||0)}; indeterminate ${fmtN((m.unknown||{}).requests||0)} (${((m.unknown||{}).reasons||[]).slice(0,3).map(x=>`${(R[x.code]||[x.code,x.code])[zh()?0:1]} ${fmtN(x.requests)}`).join(" / ")||"none"}). None of the last three enter the human count. Own monitoring/polling ${fmtN((((m.own||{}).automation)||{}).requests||0)} requests, excluded by default. ASN coverage <b>${fmtN(ac.known_pct||0)}%</b>, unknown ${fmtN(ac.unknown_requests||0)} requests (hosting ${fmtN(acat.hosting||0)} / residential ${fmtN(acat.residential||0)} / mobile ${fmtN(acat.mobile||0)} / unknown ${fmtN(acat.unknown||0)}).`;
  $("since").textContent=hits?(zh()?`更新于 ${(d.updated||"").slice(5,16).replace("T"," ")}`:`UPDATED ${(d.updated||"").slice(5,16).replace("T"," ")}`):(zh()?"本轮无访问":"no hits this round");
  const rows=d.by_identity||[],max=Math.max(1,...rows.map(r=>r.hits));
  const IDN={"Human browser":["真人浏览器","Human browser"],"Other script":["其他脚本","Other script"],"Unknown":["未知","Unknown"]};
