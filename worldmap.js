@@ -399,6 +399,13 @@
       });
       el._wmZoom = function (f) { var r = el.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, f); };
       el._wmReset = function () { view.k = 1; view.cx = 180; view.cy = 90; apply(); };
+      el._wmView = function (k, lat, lon) {
+        view.k = Math.max(1, Math.min(24, Number(k) || 1));
+        view.cx = (Number(lon) || 0) + 180;
+        view.cy = 90 - (Number(lat) || 0);
+        clamp();
+        apply();
+      };
       drawLabels(1);
     } else {
       drawLabels(1);

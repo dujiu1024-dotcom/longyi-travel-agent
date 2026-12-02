@@ -43,6 +43,8 @@
  fetch("api/worldmap",{cache:"no-cache"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
   WM=d;paint();
   var box=document.getElementById("worldmap");
+  var q=new URLSearchParams(location.search);
+  if(q.get("k")&&box._wmView)box._wmView(q.get("k"),q.get("lat")||0,q.get("lon")||0);
   document.getElementById("zin").onclick=function(){if(box._wmZoom)box._wmZoom(1.5)};
   document.getElementById("zout").onclick=function(){if(box._wmZoom)box._wmZoom(1/1.5)};
   document.getElementById("zreset").onclick=function(){if(box._wmReset)box._wmReset()};
