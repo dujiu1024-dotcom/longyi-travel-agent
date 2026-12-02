@@ -371,6 +371,9 @@
         Array.prototype.forEach.call(svgEl.querySelectorAll(".wm-home text"), function (t) {
           t.style.font = (3 / view.k).toFixed(3) + "px var(--mono)";
         });
+        Array.prototype.forEach.call(svgEl.querySelectorAll(".wm-lk"), function (g) {
+          g.style.opacity = view.k > 1 ? Math.max(0.3, 1.3 / Math.sqrt(view.k)).toFixed(2) : "";
+        });
         drawLabels(view.k);
       };
       var zoomAt = function (px, py, f) {
