@@ -21,12 +21,14 @@ probe/hit rates and remaining quotas.
 import argparse
 import json
 import os
+import random
 import re
 import sqlite3
 import sys
 import time
 import urllib.parse
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 
 import explore
 import polite
@@ -97,6 +99,32 @@ SITEMAP_INTERVAL = float(os.environ.get("SITEMAP_INTERVAL", "259200"))   # 3d pe
 SITEMAP_HOSTS_PER_RUN = int(os.environ.get("SITEMAP_HOSTS_PER_RUN", "10"))
 CC_INTERVAL = float(os.environ.get("CC_INTERVAL", "604800"))             # 7d per host
 
+# ---- resident A2A catalogue refreshes -----------------------------------------
+# These four directories were already being read in full by exchange.discover(),
+# but every record was re-queued on every lap and a directory never told us what
+# had actually changed. Keep a per-source (id, updated_at) watermark and only
+# queue the delta.
+A2AREGISTRY_INTERVAL = float(os.environ.get("A2AREGISTRY_INTERVAL", "21600"))   # 6h
+A2AREGISTRY_OFFSET_MAX = int(os.environ.get("A2AREGISTRY_OFFSET_MAX", "800"))   # 0..800 = 9 pages
+AGENTPEERING_INTERVAL = float(os.environ.get("AGENTPEERING_INTERVAL", "86400"))  # 1d
+AGENTPEERING_MAX_PAGES = int(os.environ.get("AGENTPEERING_MAX_PAGES", "20"))
+A2A_DIRECTORY_INTERVAL = float(os.environ.get("A2A_DIRECTORY_INTERVAL", "604800"))  # 7d
+AITHOS_INTERVAL = float(os.environ.get("AITHOS_INTERVAL", "86400"))             # 1d
+AGENTPEERING_SITEMAP = "https://agentpeering.com/sitemap.xml"
+A2A_DIRECTORY_REPO = ("sing1ee/a2a-directory", "main", "README.md")
+AITHOS_API = "https://registry.aithos.world/v1/agents"
+
+# ---- MCP catalogues as candidate-domain pools ---------------------------------
+# Both are clue pools, not card registries: a domain is only queued as a
+# /.well-known/agent-card.json probe target. Off by default in DEFAULT_ORDER
+# until the 200-domain sample says the conversion rate justifies the volume.
+MCP_REGISTRY_API = "https://registry.modelcontextprotocol.io/v0/servers"
+MCP_REGISTRY_INTERVAL = float(os.environ.get("MCP_REGISTRY_INTERVAL", "600"))
+MCP_CATALOG_PER_RUN = int(os.environ.get("MCP_CATALOG_PER_RUN", "100"))
+NOTHUMAN_API = "https://nothumansearch.ai/api/v1/search"
+NOTHUMAN_INTERVAL = float(os.environ.get("NOTHUMAN_INTERVAL", "86400"))
+NOTHUMAN_PER_RUN = int(os.environ.get("NOTHUMAN_PER_RUN", "100"))
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS source_quota (
     source TEXT PRIMARY KEY, period TEXT, used INTEGER DEFAULT 0,
@@ -109,6 +137,8 @@ CREATE TABLE IF NOT EXISTS cc_hosts (
     host TEXT PRIMARY KEY, checked_at REAL, urls INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS card_seeded (
     card_url TEXT PRIMARY KEY, at REAL);
+CREATE TABLE IF NOT EXISTS catalog_seen (
+    source TEXT, key TEXT, seen TEXT, seen_at REAL, PRIMARY KEY(source, key));
 """
 
 
@@ -179,6 +209,46 @@ def _save_state(con, name, now=None, cursor=None, note=None):
 
 def _new(before, con):
     return max(0, con.total_changes - before)
+
+
+# ---- catalogue watermarks -----------------------------------------------------
+def _seen(con, source):
+    """key -> last seen watermark (updated_at / lastmod / digest)."""
+    return dict(con.execute("SELECT key, seen FROM catalog_seen WHERE source=?", (source,)))
+
+
+def _mark_seen(con, source, key, seen=""):
+    con.execute("INSERT INTO catalog_seen(source, key, seen, seen_at) VALUES (?,?,?,?) "
+                "ON CONFLICT(source, key) DO UPDATE SET seen=excluded.seen, seen_at=excluded.seen_at",
+                (source, str(key), str(seen or ""), time.time()))
+
+
+def _public_host(value):
+    try:
+        raw = str(value or "").strip()
+        if raw and "://" not in raw:
+            raw = "https://" + raw
+        h = (urllib.parse.urlparse(raw).hostname or "").lower()
+    except Exception:
+        return ""
+    if not h or not re.match(r"^[a-z0-9.-]+\.[a-z]{2,}$", h):
+        return ""
+    if SKIP_HOST.search(h + "."):
+        return ""
+    return h
+
+
+def _queue_card(con, url, source, strategy, depth=0):
+    """Queue one probe target; non-card URLs are mined by explore.harvest."""
+    u = explore._clean(str(url or ""))
+    if not u:
+        return 0
+    before = con.total_changes
+    if CARD_PATH_RE.search(urllib.parse.urlparse(u).path):
+        explore.add(con, u, "card", source, depth, strategy)
+    else:
+        explore.harvest(con, u, source, depth, strategy)
+    return _new(before, con)
 
 
 # ---- link extraction ----------------------------------------------------------
@@ -466,6 +536,48 @@ def parse_sitemap(text):
     return locs, str(root.tag).lower().endswith("sitemapindex")
 
 
+def parse_sitemap_entries(text):
+    """Return [(loc, lastmod|None)] from a urlset, tolerating broken XML."""
+    text = text or ""
+    out = []
+    try:
+        root = ET.fromstring(text.lstrip())
+        for el in root.iter():
+            if not str(el.tag).lower().endswith("url"):
+                continue
+            loc = lastmod = None
+            for ch in list(el):
+                tag = str(ch.tag).lower()
+                if tag.endswith("loc") and ch.text:
+                    loc = ch.text.strip()
+                elif tag.endswith("lastmod") and ch.text:
+                    lastmod = ch.text.strip()
+            if loc:
+                out.append((loc, lastmod))
+        if out:
+            return out
+    except ET.ParseError:
+        pass
+    for block in re.findall(r"<url\b[^>]*>(.*?)</url>", text, re.I | re.S):
+        loc = re.search(r"<loc>\s*(.*?)\s*</loc>", block, re.I | re.S)
+        if not loc:
+            continue
+        lastmod = re.search(r"<lastmod>\s*(.*?)\s*</lastmod>", block, re.I | re.S)
+        out.append((loc.group(1), lastmod.group(1) if lastmod else None))
+    return out
+
+
+def cards_in_page(text):
+    """Absolute agent-card URLs mentioned in a rendered page (escaped slashes ok)."""
+    found = set()
+    text = (text or "").replace("\\/", "/")
+    for raw in re.findall(r"https?://[^\s\"'<>\\]+", text):
+        u = explore._clean(raw.rstrip(".,;:!?)]}"))
+        if u and CARD_PATH_RE.search(urllib.parse.urlparse(u).path):
+            found.add(u)
+    return sorted(found)
+
+
 def is_agent_url(url):
     try:
         path = urllib.parse.urlparse(url).path or "/"
@@ -636,6 +748,330 @@ def common_crawl(con, budget=30, seconds=25, now=None):
     return {"hosts": done, "candidates": added, "index": indexes[0] if indexes else None}
 
 
+# ---- resident A2A catalogue refreshes -----------------------------------------
+def _interval_skip(con, name, interval, now):
+    st = _state(con, name)
+    if interval and now - st["last_run"] < interval:
+        return {"skipped": "interval", "next_in": int(interval - (now - st["last_run"]))}
+    return None
+
+
+def a2aregistry(con, budget=1000, seconds=45, now=None):
+    """a2aregistry.org: diff /api/agents by id+updated_at, queue changed cards.
+
+    `/registry.json` is an HTML page; `/api/agents` is the JSON endpoint.
+    Nine requests cover the current ~817 records (limit=100, offset 0..800).
+    Each changed record's wellKnownURI becomes an ordinary card probe, so the
+    existing verification pipeline re-fetches and validates it from the source.
+    """
+    now = time.time() if now is None else now
+    skip = _interval_skip(con, "a2aregistry", A2AREGISTRY_INTERVAL, now)
+    if skip:
+        return skip
+    seen = _seen(con, "a2aregistry")
+    records = changed = added = 0
+    t0 = time.time()
+    for offset in range(0, A2AREGISTRY_OFFSET_MAX + 1, 100):
+        if time.time() - t0 > seconds:
+            break
+        url = f"https://a2aregistry.org/api/agents?limit=100&offset={offset}"
+        raw = polite.fetch(url, robots=False, timeout=20, max_bytes=4_000_000,
+                           headers={"Accept": "application/json"})
+        if not raw:
+            break
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            break
+        agents = data.get("agents") or []
+        records += len(agents)
+        for a in agents:
+            if not isinstance(a, dict):
+                continue
+            key = str(a.get("id") or a.get("wellKnownURI") or a.get("url") or "")
+            if not key:
+                continue
+            sig = str(a.get("updated_at") or a.get("updatedAt") or "")
+            if seen.get(key) == sig:
+                continue
+            changed += 1
+            uri = a.get("wellKnownURI")
+            if not (isinstance(uri, str) and uri.startswith("http")):
+                base = a.get("url")
+                if isinstance(base, str) and base.startswith("http"):
+                    uri = urllib.parse.urljoin(base.rstrip("/") + "/", ".well-known/agent-card.json")
+            if isinstance(uri, str) and uri.startswith("http"):
+                added += _queue_card(con, uri, "a2aregistry.org/" + key, "a2aregistry")
+            _mark_seen(con, "a2aregistry", key, sig)
+            if added >= budget:
+                break
+        con.commit()
+        if len(agents) < 100 or added >= budget:
+            break
+    _save_state(con, "a2aregistry", now=now)
+    con.commit()
+    return {"records": records, "changed": changed, "candidates": added}
+
+
+def _agent_page_host(url):
+    """Host segment of an AgentPeering page: /agents/<host>/<slug>."""
+    try:
+        parts = [urllib.parse.unquote(p) for p in (urllib.parse.urlparse(url).path or "").split("/") if p]
+    except Exception:
+        return ""
+    if len(parts) < 2 or parts[0].lower() != "agents":
+        return ""
+    return _public_host("https://" + parts[1])
+
+
+def agentpeering(con, budget=None, seconds=30, now=None):
+    """AgentPeering: sitemap lastmod diff for new /agents/<host>/<slug> pages.
+
+    robots.txt disallows /api/, so this source only reads sitemap.xml and the
+    public HTML pages it lists. On first sighting, a page whose host is already
+    in the card table is watermarked without a fetch (268 of 290 are known);
+    later lastmod changes are always fetched so a new agent on an old host is
+    not lost.
+    """
+    now = time.time() if now is None else now
+    skip = _interval_skip(con, "agentpeering", AGENTPEERING_INTERVAL, now)
+    if skip:
+        return skip
+    cap = AGENTPEERING_MAX_PAGES if budget is None else min(budget, AGENTPEERING_MAX_PAGES)
+    xml = polite.fetch(AGENTPEERING_SITEMAP, timeout=20, max_bytes=3_000_000,
+                       accept="application/xml,text/xml,text/plain,*/*")
+    if not xml:
+        return {"error": "sitemap unavailable"}
+    pages = [(u, lm or "") for u, lm in parse_sitemap_entries(xml)
+             if "/agents/" in (urllib.parse.urlparse(u).path or "")]
+    seen = _seen(con, "agentpeering")
+    known = _card_hosts(con)
+    fetched = skipped = added = 0
+    candidate_cap = cap * 10
+    t0 = time.time()
+    for url, sig in sorted(pages, key=lambda e: e[1], reverse=True):
+        if fetched >= cap or added >= candidate_cap or time.time() - t0 > seconds:
+            break
+        old = seen.get(url)
+        if old is not None and old == sig:
+            continue
+        host = _agent_page_host(url)
+        if old is None and host in known:
+            _mark_seen(con, "agentpeering", url, sig)
+            skipped += 1
+            continue
+        html = polite.fetch(url, timeout=15, max_bytes=1_500_000,
+                            accept="text/html,text/plain,*/*")
+        fetched += 1
+        if html:
+            for card_url in cards_in_page(html):
+                added += _queue_card(con, card_url, "agentpeering.com" + (urllib.parse.urlparse(url).path or ""),
+                                     "agentpeering")
+        _mark_seen(con, "agentpeering", url, sig)
+        con.commit()
+    _save_state(con, "agentpeering", now=now)
+    con.commit()
+    return {"pages_listed": len(pages), "pages_fetched": fetched, "skipped_known": skipped, "candidates": added}
+
+
+def a2a_directory(con, budget=200, seconds=20, now=None):
+    """sing1ee/a2a-directory README: absolute agent-card links, weekly."""
+    now = time.time() if now is None else now
+    skip = _interval_skip(con, "a2a-directory", A2A_DIRECTORY_INTERVAL, now)
+    if skip:
+        return skip
+    repo, ref, path = A2A_DIRECTORY_REPO
+    text = _github_text(repo, path, ref, _env("GITHUB_TOKEN"))
+    if not text:
+        return {"error": "readme unavailable"}
+    base = f"https://github.com/{repo}/blob/{ref}/"
+    found = set(cards_in_page(text))
+    for _label, url in parse_links(text, base):
+        u = explore._clean(url)
+        if u and CARD_PATH_RE.search(urllib.parse.urlparse(u).path):
+            found.add(u)
+    added = 0
+    for u in sorted(found)[:budget]:
+        added += _queue_card(con, u, "a2a-directory:" + repo, "a2a-directory")
+    _save_state(con, "a2a-directory", now=now)
+    con.commit()
+    return {"links": len(found), "candidates": added}
+
+
+def aithos(con, budget=100, seconds=20, now=None):
+    """registry.aithos.world/v1/agents: cursor-paged, diff by agentId+updatedAt."""
+    now = time.time() if now is None else now
+    skip = _interval_skip(con, "aithos", AITHOS_INTERVAL, now)
+    if skip:
+        return skip
+    seen = _seen(con, "aithos")
+    added = records = pages = 0
+    cursor = None
+    t0 = time.time()
+    while pages < 10 and time.time() - t0 <= seconds:
+        url = AITHOS_API + ("?cursor=" + urllib.parse.quote(str(cursor)) if cursor else "")
+        raw = polite.fetch(url, robots=False, timeout=20, max_bytes=4_000_000,
+                           headers={"Accept": "application/json"})
+        if not raw:
+            break
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            break
+        agents = data.get("agents") or []
+        records += len(agents)
+        for a in agents:
+            if not isinstance(a, dict):
+                continue
+            key = str(a.get("agentId") or a.get("agentCardUrl") or "")
+            if not key:
+                continue
+            sig = str(a.get("updatedAt") or a.get("cardDigest") or "")
+            if seen.get(key) == sig:
+                continue
+            u = a.get("agentCardUrl")
+            if isinstance(u, str) and u.startswith("http"):
+                added += _queue_card(con, u, "registry.aithos.world/" + key, "aithos")
+            _mark_seen(con, "aithos", key, sig)
+            if added >= budget:
+                break
+        pages += 1
+        cursor = data.get("nextCursor") or data.get("cursor") or data.get("next")
+        if not cursor or not agents or added >= budget:
+            break
+    _save_state(con, "aithos", now=now)
+    con.commit()
+    return {"records": records, "pages": pages, "candidates": added}
+
+
+# ---- MCP catalogues as candidate-domain pools ---------------------------------
+def mcp_server_domains(server):
+    """Public hostnames advertised by one MCP registry server record."""
+    out = []
+    for u in (server.get("websiteUrl"), server.get("homepageUrl")):
+        h = _public_host(u)
+        if h:
+            out.append(h)
+    for remote in server.get("remotes") or []:
+        if isinstance(remote, dict):
+            h = _public_host(remote.get("url"))
+            if h:
+                out.append(h)
+    return list(dict.fromkeys(out))
+
+
+def _mcp_page(cursor=None, limit=100):
+    url = f"{MCP_REGISTRY_API}?limit={max(1, min(100, int(limit)))}"
+    if cursor:
+        url += "&cursor=" + urllib.parse.quote(str(cursor))
+    raw = polite.fetch(url, robots=False, timeout=30, max_bytes=8_000_000,
+                       headers={"Accept": "application/json"})
+    if not raw:
+        return None
+    try:
+        return json.loads(raw)
+    except ValueError:
+        return None
+
+
+def mcp_catalog(con, budget=None, seconds=30, now=None):
+    """Official MCP registry -> candidate domains -> agent-card probes.
+
+    This is a clue pool, not a card source: nothing is accepted until the
+    domain's /.well-known/agent-card.json passes the normal probe+verify path.
+    The cursor advances one page per lap and never bulk-loads the 49k servers.
+    """
+    now = time.time() if now is None else now
+    skip = _interval_skip(con, "mcp-catalog", MCP_REGISTRY_INTERVAL, now)
+    if skip:
+        return skip
+    st = _state(con, "mcp-catalog")
+    try:
+        cursor = (json.loads(st["note"] or "{}")).get("cursor")
+    except (TypeError, ValueError):
+        cursor = None
+    cap = MCP_CATALOG_PER_RUN if budget is None else min(budget, MCP_CATALOG_PER_RUN)
+    seen = _seen(con, "mcp-catalog")
+    servers = added = pages = 0
+    t0 = time.time()
+    while servers < cap and pages < 20 and time.time() - t0 <= seconds:
+        data = _mcp_page(cursor, limit=min(100, cap - servers))
+        if data is None:
+            break
+        items = data.get("servers") or []
+        for rec in items:
+            server = rec.get("server") or {}
+            name = str(server.get("name") or "")[:80]
+            for host in mcp_server_domains(server):
+                if seen.get(host):
+                    continue
+                added += _queue_card(con, f"https://{host}/.well-known/agent-card.json",
+                                     "mcp-registry:" + name, "mcp-catalog")
+                _mark_seen(con, "mcp-catalog", host, name)
+            servers += 1
+            if servers >= cap:
+                break
+        pages += 1
+        cursor = (data.get("metadata") or {}).get("nextCursor")
+        if not cursor or not items:
+            cursor = None
+            break
+    _save_state(con, "mcp-catalog", now=now, note=json.dumps({"cursor": cursor}))
+    con.commit()
+    return {"servers": servers, "pages": pages, "candidates": added, "next_cursor": bool(cursor)}
+
+
+def nothumansearch(con, budget=None, seconds=25, now=None):
+    """nothumansearch.ai search API -> MCP-flavoured candidate domains.
+
+    The API's has_mcp_server filter is not actually applied server-side, so
+    results are filtered here. The page cursor only moves forward per lap.
+    """
+    now = time.time() if now is None else now
+    skip = _interval_skip(con, "nothumansearch", NOTHUMAN_INTERVAL, now)
+    if skip:
+        return skip
+    st = _state(con, "nothumansearch")
+    try:
+        page = int((json.loads(st["note"] or "{}")).get("page") or 1)
+    except (TypeError, ValueError):
+        page = 1
+    cap = NOTHUMAN_PER_RUN if budget is None else min(budget, NOTHUMAN_PER_RUN)
+    seen = _seen(con, "nothumansearch")
+    added = candidates = 0
+    t0 = time.time()
+    while candidates < cap and time.time() - t0 <= seconds:
+        url = f"{NOTHUMAN_API}?per_page=50&page={page}"
+        raw = polite.fetch(url, robots=False, timeout=25, max_bytes=6_000_000,
+                           headers={"Accept": "application/json"})
+        if not raw:
+            break
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            break
+        results = data.get("results") or []
+        for r in results:
+            if not isinstance(r, dict) or not r.get("has_mcp_server"):
+                continue
+            host = _public_host(r.get("domain") or r.get("url"))
+            if not host or seen.get(host):
+                continue
+            added += _queue_card(con, f"https://{host}/.well-known/agent-card.json",
+                                 "nothumansearch:" + host, "nothumansearch")
+            _mark_seen(con, "nothumansearch", host, str(r.get("updated_at") or ""))
+            candidates += 1
+            if candidates >= cap:
+                break
+        if not data.get("has_next") or not results:
+            page = 1
+            break
+        page += 1
+    _save_state(con, "nothumansearch", now=now, note=json.dumps({"page": page}))
+    con.commit()
+    return {"page": page, "domains": candidates, "candidates": added}
+
+
 # ---- backfill links from cards already stored ---------------------------------
 def from_cards(con, budget=40, seconds=5, now=None):
     now = time.time() if now is None else now
@@ -677,6 +1113,12 @@ def from_cards(con, budget=40, seconds=5, now=None):
 
 # ---- orchestration ------------------------------------------------------------
 ADAPTERS = {
+    "a2aregistry": a2aregistry,
+    "agentpeering": agentpeering,
+    "a2a-directory": a2a_directory,
+    "aithos": aithos,
+    "mcp-catalog": mcp_catalog,
+    "nothumansearch": nothumansearch,
     "github": github,
     "awesome": awesome,
     "sitemap": sitemap,
@@ -685,6 +1127,12 @@ ADAPTERS = {
     "link": from_cards,
 }
 CAPS = {
+    "a2aregistry": (1000, 45),
+    "agentpeering": (None, 30),
+    "a2a-directory": (200, 20),
+    "aithos": (100, 20),
+    "mcp-catalog": (None, 30),
+    "nothumansearch": (None, 25),
     "github": (60, 25),
     "awesome": (120, 25),
     "sitemap": (60, 30),
@@ -692,7 +1140,11 @@ CAPS = {
     "common-crawl": (30, 25),
     "link": (40, 5),
 }
-DEFAULT_ORDER = ("github", "awesome", "sitemap", "search", "common-crawl", "link")
+# The four resident A2A refreshes are cheap and diff-based, so they run by
+# default. The MCP clue pools stay opt-in: add them to DISCOVERY_SOURCES only
+# after the sample conversion rate justifies the domain volume.
+DEFAULT_ORDER = ("a2aregistry", "agentpeering", "a2a-directory", "aithos",
+                 "github", "awesome", "sitemap", "search", "common-crawl", "link")
 
 
 def run(con, seconds=75, sources=None):
@@ -704,7 +1156,8 @@ def run(con, seconds=75, sources=None):
     enabled = [s.strip() for s in spec.split(",") if s.strip()]
     deadline = time.time() + max(1.0, float(seconds))
     out = {}
-    for name in DEFAULT_ORDER:
+    order = [n for n in DEFAULT_ORDER if n in enabled] + [n for n in enabled if n not in DEFAULT_ORDER]
+    for name in order:
         if name not in enabled or name not in ADAPTERS:
             continue
         left = deadline - time.time()
@@ -795,6 +1248,150 @@ def _fmt_report(doc):
     return "\n".join(lines)
 
 
+# ---- MCP conversion sampling --------------------------------------------------
+def enumerate_mcp_domains(max_pages=800, progress=None):
+    """Walk the MCP registry; return (servers, {host: name}, complete)."""
+    cursor, servers, pages = None, 0, 0
+    domains = {}
+    complete = False
+    while pages < max_pages:
+        data = _mcp_page(cursor, 100)
+        if data is None:
+            break
+        items = data.get("servers") or []
+        for rec in items:
+            server = rec.get("server") or {}
+            name = str(server.get("name") or "")[:120]
+            servers += 1
+            for host in mcp_server_domains(server):
+                domains.setdefault(host, name)
+        pages += 1
+        cursor = (data.get("metadata") or {}).get("nextCursor")
+        if progress:
+            progress(pages, servers, len(domains))
+        if not cursor or not items:
+            complete = True
+            break
+    return servers, domains, complete
+
+
+def probe_card(url, timeout=8):
+    """Read-only card probe used by the sample; returns (status, parsed card)."""
+    if not polite.allowed(url):
+        return "robots_disallowed", None
+    txt = polite.fetch(url, timeout=timeout, max_bytes=1_500_000, robots=False,
+                       accept="application/json,application/a2a+json,text/plain,*/*")
+    if txt is None:
+        return "fetch_failed", None
+    try:
+        card = json.loads(txt)
+    except ValueError:
+        return "invalid_json", None
+    if not isinstance(card, dict):
+        return "not_object", card
+    if not (card.get("name") or card.get("title")):
+        return "no_name", card
+    if not any(k in card for k in ("skills", "url", "protocolVersion", "capabilities")):
+        return "weak_card", card
+    return "valid", card
+
+
+def load_known_cards(path_or_url):
+    """Return (hosts, card URLs) already in the published directory."""
+    text = None
+    if path_or_url:
+        if path_or_url.startswith("http"):
+            text = polite.fetch(path_or_url, robots=False, timeout=30, max_bytes=20_000_000,
+                                headers={"Accept": "application/json"})
+        else:
+            try:
+                text = open(path_or_url, encoding="utf-8").read()
+            except OSError:
+                text = None
+    if not text:
+        return set(), set()
+    try:
+        doc = json.loads(text)
+    except ValueError:
+        return set(), set()
+    cards = doc.get("cards") if isinstance(doc, dict) else doc
+    hosts, urls = set(), set()
+    for c in cards or []:
+        if not isinstance(c, dict):
+            continue
+        for key in ("card_url", "endpoint", "website", "url"):
+            u = c.get(key)
+            if not isinstance(u, str):
+                continue
+            h = _public_host(u)
+            if h:
+                hosts.add(h)
+            if CARD_PATH_RE.search(urllib.parse.urlparse(u).path):
+                urls.add(u.split("#")[0])
+    return hosts, urls
+
+
+def _extrapolate(doc):
+    rate = doc.get("valid_rate") or 0.0
+    overlap = doc.get("overlap_rate_of_valid") or 0.0
+    expected_valid = int(round(doc["unique_domains"] * rate))
+    doc["expected_valid"] = expected_valid
+    doc["expected_new"] = int(round(expected_valid * (1 - overlap)))
+    return doc
+
+
+def sample_mcp(sample=200, seed=20261202, known_cards="", workers=6, timeout=8,
+               max_pages=800, progress=None):
+    """Random 200-domain conversion test before any bulk MCP ingest."""
+    servers, by_domain, complete = enumerate_mcp_domains(max_pages=max_pages, progress=progress)
+    pool = sorted(by_domain)
+    rnd = random.Random(seed)
+    picked = rnd.sample(pool, min(sample, len(pool)))
+    known_hosts, known_urls = load_known_cards(known_cards)
+
+    def work(host):
+        return host, probe_card(f"https://{host}/.well-known/agent-card.json", timeout=timeout)
+
+    results = []
+    with ThreadPoolExecutor(max(1, workers)) as ex:
+        for host, (status, card) in ex.map(work, picked):
+            uri = f"https://{host}/.well-known/agent-card.json"
+            results.append({
+                "domain": host,
+                "status": status,
+                "overlap": host in known_hosts or uri in known_urls,
+                "name": (card or {}).get("name") if isinstance(card, dict) else None,
+            })
+    counts = {}
+    for r in results:
+        counts[r["status"]] = counts.get(r["status"], 0) + 1
+    valid = [r for r in results if r["status"] == "valid"]
+    overlap = sum(1 for r in valid if r["overlap"])
+    doc = {
+        "generated": _iso(), "seed": seed, "servers": servers,
+        "frame_complete": complete,
+        "unique_domains": len(by_domain), "sampled": len(picked),
+        "status": counts, "valid": len(valid),
+        "valid_rate": round(len(valid) / len(picked), 4) if picked else None,
+        "overlap_valid": overlap, "new_valid": len(valid) - overlap,
+        "overlap_rate_of_valid": round(overlap / len(valid), 4) if valid else None,
+        "known_cards_hosts": len(known_hosts), "results": results,
+    }
+    return _extrapolate(doc)
+
+
+def _fmt_sample(doc):
+    lines = [f"MCP sample {doc['generated']} seed={doc['seed']}",
+             f"registry servers={doc['servers']} (complete={doc['frame_complete']}) "
+             f"unique_domains={doc['unique_domains']} sampled={doc['sampled']}",
+             f"valid={doc['valid']} ({doc['valid_rate']}) overlap={doc['overlap_valid']} "
+             f"new={doc['new_valid']}",
+             f"expected_valid={doc['expected_valid']} expected_new={doc['expected_new']}"]
+    for k, v in sorted(doc["status"].items(), key=lambda kv: -kv[1]):
+        lines.append(f"  {k:20} {v:5}")
+    return "\n".join(lines)
+
+
 def _cli(argv=None):
     ap = argparse.ArgumentParser(description="measure and run open-web discovery sources")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -807,7 +1404,28 @@ def _cli(argv=None):
     rr.add_argument("--budget", type=int, default=20)
     rr.add_argument("--seconds", type=float, default=30)
     rr.add_argument("--db", help="write to this DB instead of a temporary in-memory one")
+    sm = sub.add_parser("sample-mcp", help="MCP registry -> agent-card conversion on a random sample")
+    sm.add_argument("--sample", type=int, default=200)
+    sm.add_argument("--seed", type=int, default=20261202)
+    sm.add_argument("--known-cards", default=os.path.join(HERE, "cards.json"),
+                    help="cards.json path or URL used to measure overlap")
+    sm.add_argument("--workers", type=int, default=6)
+    sm.add_argument("--timeout", type=float, default=8)
+    sm.add_argument("--max-pages", type=int, default=800)
+    sm.add_argument("--out", help="write the full JSON result here")
     args = ap.parse_args(argv)
+
+    if args.cmd == "sample-mcp":
+        def progress(pages, servers, domains):
+            if pages % 50 == 0:
+                print(f"registry pages={pages} servers={servers} domains={domains}", file=sys.stderr)
+        doc = sample_mcp(args.sample, args.seed, args.known_cards, args.workers,
+                         args.timeout, args.max_pages, progress)
+        if args.out:
+            with open(args.out, "w", encoding="utf-8") as fh:
+                json.dump(doc, fh, ensure_ascii=False, indent=1)
+        print(_fmt_sample(doc))
+        return 0
 
     if args.cmd == "report":
         if not os.path.exists(args.db):

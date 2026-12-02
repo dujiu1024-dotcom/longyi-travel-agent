@@ -2,6 +2,7 @@
 
 Run: python3 -m unittest discover -s tests -v
 """
+import json
 import os
 import sqlite3
 import sys
@@ -178,6 +179,140 @@ class FrontierTests(unittest.TestCase):
         self.assertEqual(out["queries"], 1)
         used = con.execute("SELECT used FROM source_quota WHERE source='search:brave'").fetchone()[0]
         self.assertEqual(used, 1)
+
+
+class ResidentCatalogueTests(unittest.TestCase):
+    def test_sitemap_entries_keep_lastmod(self):
+        xml = ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+               '<url><loc>https://a.test/agents/a.test/x</loc><lastmod>2026-12-01</lastmod></url>'
+               '<url><loc>https://a.test/agents/b.test/y</loc></url></urlset>')
+        self.assertEqual(sources.parse_sitemap_entries(xml),
+                         [("https://a.test/agents/a.test/x", "2026-12-01"),
+                          ("https://a.test/agents/b.test/y", None)])
+
+    def test_cards_in_page_unescapes_slashes(self):
+        html = ('{"card":"https:\\/\\/a.test\\/.well-known\\/agent-card.json"} '
+                '<a href="https://b.test/agent-card.json">x</a> '
+                '<a href="https://c.test/about">no</a>')
+        self.assertEqual(sources.cards_in_page(html),
+                         ["https://a.test/.well-known/agent-card.json",
+                          "https://b.test/agent-card.json"])
+
+    def test_a2aregistry_diffs_by_id_and_updated_at(self):
+        con = _db()
+        page = {"agents": [{"id": "a1", "updated_at": "t1",
+                            "wellKnownURI": "https://a.test/.well-known/agent-card.json"},
+                           {"id": "a2", "updated_at": "t1",
+                            "wellKnownURI": "https://b.test/.well-known/agent-card.json"}]}
+        with mock.patch.object(polite, "fetch", return_value=json.dumps(page)):
+            first = sources.a2aregistry(con, now=30000)
+            second = sources.a2aregistry(con, now=30000 + sources.A2AREGISTRY_INTERVAL + 1)
+        self.assertEqual(first["candidates"], 2)
+        self.assertEqual(second["candidates"], 0)
+        self.assertEqual(second["changed"], 0)
+        urls = {r[0] for r in con.execute("SELECT url FROM frontier")}
+        self.assertEqual(len([u for u in urls if "agent-card.json" in u]), 2)
+
+    def test_a2aregistry_requeues_when_updated_at_changes(self):
+        con = _db()
+        v1 = {"agents": [{"id": "a1", "updated_at": "t1",
+                          "wellKnownURI": "https://a.test/.well-known/agent-card.json"}]}
+        v2 = {"agents": [{"id": "a1", "updated_at": "t2",
+                          "wellKnownURI": "https://a.test/v2/agent-card.json"}]}
+        with mock.patch.object(polite, "fetch", return_value=json.dumps(v1)):
+            sources.a2aregistry(con, now=30000)
+        with mock.patch.object(polite, "fetch", return_value=json.dumps(v2)):
+            out = sources.a2aregistry(con, now=30000 + sources.A2AREGISTRY_INTERVAL + 1)
+        self.assertEqual(out["candidates"], 1)
+        self.assertIn("https://a.test/v2/agent-card.json",
+                      {r[0] for r in con.execute("SELECT url FROM frontier")})
+
+    def test_agentpeering_skips_known_hosts_but_fetches_new_pages(self):
+        con = _db()
+        con.execute("CREATE TABLE cards (doc TEXT)")
+        con.execute("INSERT INTO cards(doc) VALUES (?)",
+                    ('{"endpoint":"https://known.test/a2a"}',))
+        sitemap = ('<urlset>'
+                   '<url><loc>https://agentpeering.com/agents/known.test/old</loc><lastmod>2026-01-01</lastmod></url>'
+                   '<url><loc>https://agentpeering.com/agents/new.test/fresh</loc><lastmod>2026-02-01</lastmod></url>'
+                   '</urlset>')
+        page = '<p>https://new.test/.well-known/agent-card.json</p>'
+
+        def fake_fetch(url, **kwargs):
+            if url == sources.AGENTPEERING_SITEMAP:
+                return sitemap
+            if "new.test" in url:
+                return page
+            raise AssertionError("known host should not be fetched: " + url)
+
+        with mock.patch.object(polite, "fetch", side_effect=fake_fetch):
+            out = sources.agentpeering(con, now=200000)
+        self.assertEqual(out["pages_fetched"], 1)
+        self.assertEqual(out["skipped_known"], 1)
+        self.assertIn("https://new.test/.well-known/agent-card.json",
+                      {r[0] for r in con.execute("SELECT url FROM frontier")})
+
+    def test_aithos_diffs_by_agent_id(self):
+        con = _db()
+        page = {"agents": [{"agentId": "id1", "updatedAt": "t1",
+                            "agentCardUrl": "https://registry.aithos.world/v1/agents/id1/agent-card.json"}]}
+        with mock.patch.object(polite, "fetch", return_value=json.dumps(page)):
+            first = sources.aithos(con, now=200000)
+            second = sources.aithos(con, now=200000 + sources.AITHOS_INTERVAL + 1)
+        self.assertEqual(first["candidates"], 1)
+        self.assertEqual(second["candidates"], 0)
+
+    def test_a2a_directory_reads_readme_links(self):
+        con = _db()
+        readme = "[A](https://a.test/.well-known/agent-card.json) [B](https://b.test/agent-card.json) [C](https://c.test/)"
+        with mock.patch.object(sources, "_github_text", return_value=readme):
+            out = sources.a2a_directory(con, now=2000000)
+        self.assertEqual(out["candidates"], 2)
+
+    def test_mcp_catalog_queues_domains_once(self):
+        con = _db()
+        page = {"servers": [{"server": {"name": "x/y", "websiteUrl": "https://a.test",
+                                        "remotes": [{"url": "https://a.test/api/mcp"}]}},
+                            {"server": {"name": "x/z", "websiteUrl": "https://b.test/x"}}],
+                "metadata": {"nextCursor": "c1"}}
+        with mock.patch.object(sources, "_mcp_page", return_value=page):
+            first = sources.mcp_catalog(con, now=30000)
+            second = sources.mcp_catalog(con, now=30000 + sources.MCP_REGISTRY_INTERVAL + 1)
+        self.assertEqual(first["candidates"], 2)
+        self.assertEqual(second["candidates"], 0)
+        urls = {r[0] for r in con.execute("SELECT url FROM frontier")}
+        self.assertIn("https://a.test/.well-known/agent-card.json", urls)
+        self.assertIn("https://b.test/.well-known/agent-card.json", urls)
+
+    def test_nothumansearch_filters_mcp_domains(self):
+        con = _db()
+        page = {"results": [{"domain": "a.test", "has_mcp_server": True},
+                            {"domain": "b.test", "has_mcp_server": False}],
+                "has_next": False}
+        with mock.patch.object(polite, "fetch", return_value=json.dumps(page)):
+            out = sources.nothumansearch(con, now=200000)
+        self.assertEqual(out["candidates"], 1)
+        self.assertIn("https://a.test/.well-known/agent-card.json",
+                      {r[0] for r in con.execute("SELECT url FROM frontier")})
+
+    def test_probe_card_classification(self):
+        with mock.patch.object(polite, "allowed", return_value=False):
+            self.assertEqual(sources.probe_card("https://a.test/x")[0], "robots_disallowed")
+        with mock.patch.object(polite, "allowed", return_value=True), \
+             mock.patch.object(polite, "fetch", return_value="not json"):
+            self.assertEqual(sources.probe_card("https://a.test/x")[0], "invalid_json")
+        with mock.patch.object(polite, "allowed", return_value=True), \
+             mock.patch.object(polite, "fetch", return_value='{"foo":1}'):
+            self.assertEqual(sources.probe_card("https://a.test/x")[0], "no_name")
+        with mock.patch.object(polite, "allowed", return_value=True), \
+             mock.patch.object(polite, "fetch", return_value='{"name":"A","skills":[]}'):
+            self.assertEqual(sources.probe_card("https://a.test/x")[0], "valid")
+
+    def test_sample_extrapolation(self):
+        doc = {"unique_domains": 10000, "valid_rate": 0.05, "overlap_rate_of_valid": 0.5}
+        out = sources._extrapolate(doc)
+        self.assertEqual(out["expected_valid"], 500)
+        self.assertEqual(out["expected_new"], 250)
 
 
 if __name__ == "__main__":
