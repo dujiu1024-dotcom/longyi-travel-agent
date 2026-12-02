@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="120">
+<title>自检 · longyiagent.online</title>
+<style>
+:root{--bg:#0b1014;--panel:#11181d;--line:#1e2a31;--text:#d7e3e8;--dim:#8b9bb4;--ok:#8ef0b0;--warn:#ffd166;--bad:#ff7b72;--skip:#8b9bb4;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 64px}
+h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--dim);font:12px/1.6 var(--mono);letter-spacing:.02em}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font:12px/1.6 var(--mono);border:1px solid var(--line);margin-left:8px}
+.badge.ok{color:var(--ok);border-color:rgba(142,240,176,.4);background:rgba(142,240,176,.07)}
+.badge.warn{color:var(--warn);border-color:rgba(255,209,102,.4);background:rgba(255,209,102,.07)}
+.badge.bad{color:var(--bad);border-color:rgba(255,123,114,.4);background:rgba(255,123,114,.07)}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;margin:16px 0 20px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.meta div{font:12px/1.5 var(--mono);color:var(--dim)}
+.meta b{color:var(--text);font-weight:500}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+th{font:11px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:#0e151a}
+tr:last-child td{border-bottom:0}
+td.num{font:12px/1.5 var(--mono);color:var(--dim);white-space:nowrap}
+td.ok{color:var(--ok)} td.bad{color:var(--bad)} td.skip{color:var(--skip)}
+.sev{font:11px/1.5 var(--mono);padding:1px 7px;border-radius:6px;border:1px solid var(--line)}
+.sev.high{color:var(--bad)} .sev.medium{color:var(--warn)} .sev.low{color:var(--dim)}
+code{font:12px/1.5 var(--mono);color:var(--dim)}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--dim);font:12px/1.5 var(--mono)}
+pre{margin:6px 0 0;padding:10px;background:#0a0f13;border:1px solid var(--line);border-radius:8px;overflow:auto;font:11px/1.5 var(--mono);color:#b9c7cf;max-height:280px}
+.heal{margin-top:6px;color:var(--warn);font:12px/1.5 var(--mono)}
+h2{font-size:15px;margin:30px 0 10px;font-weight:600}
+.note{margin-top:18px;color:var(--dim);font:12px/1.7 var(--mono);border-left:2px solid var(--line);padding-left:12px}
+a{color:#7fd1e0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>自检 / 自愈状态<span class="badge {{OVERALL_CLASS}}">{{OVERALL}}</span></h1>
+  <div class="sub">longyiagent.online · 生成于 {{GENERATED_AT}} · <span class="{{OVERALL_CLASS}}">{{DRY_RUN}}</span></div>
+  <div class="meta">
+    <div><b>汇总</b> {{SUMMARY_LINE}}</div>
+    <div><b>页面</b> /api/selfcheck.html</div>
+    <div><b>JSON</b> /api/selfcheck.json</div>
+  </div>
+
+  <h2>检查项</h2>
+  <table>
+    <thead><tr><th>检查</th><th>级别</th><th>结果</th><th>计数</th><th>摘要 / 失败样本</th></tr></thead>
+    <tbody>{{CHECK_ROWS}}</tbody>
+  </table>
+
+  <h2>最近自愈动作（最多 20 次）</h2>
+  <table>
+    <thead><tr><th>时间</th><th>检查</th><th>动作</th><th>模式</th><th>修前 → 修后</th><th>耗时</th><th>结果</th></tr></thead>
+    <tbody>{{ACTION_ROWS}}</tbody>
+  </table>
+
+  <h2>最近 dry-run 计划（未执行）</h2>
+  <table>
+    <thead><tr><th>时间</th><th>检查</th><th>动作</th><th>模式</th><th>修前 → 修后</th><th>耗时</th><th>计划</th></tr></thead>
+    <tbody>{{DRY_ACTION_ROWS}}</tbody>
+  </table>
+
+  <div class="note">{{POLICY}}</div>
+</div>
+</body>
+</html>

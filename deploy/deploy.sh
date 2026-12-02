@@ -42,6 +42,14 @@ die() { echo "$*" >&2; exit 1; }
 [ -d "$APP_DIR" ] || die "missing $APP_DIR"
 [ -x "$APP_DIR/.venv/bin/python" ] || die "missing venv python at $APP_DIR/.venv/bin/python"
 
+# One deploy at a time.  Two concurrent runs would interleave the pull, the
+# static sync and the restarts; the lock is held for the whole script.
+DEPLOY_LOCK=${DEPLOY_LOCK:-/var/lock/longyi-deploy.lock}
+mkdir -p "$(dirname "$DEPLOY_LOCK")"
+exec 9>"$DEPLOY_LOCK"
+flock -n 9 || die "another deploy holds $DEPLOY_LOCK; refusing to run concurrently"
+echo "deploy lock: $DEPLOY_LOCK"
+
 log "pull $BRANCH"
 git -C "$REPO_DIR" fetch --prune origin "$BRANCH"
 git -C "$REPO_DIR" checkout -q "$BRANCH"
@@ -117,12 +125,27 @@ for f in "$SNAP"/*.py "$SNAP/requirements.txt" "$SNAP/DEPLOY.md"; do
   put "$f" "$APP_DIR/$(basename "$f")" 444
 done
 rm -rf "$APP_DIR/__pycache__"
+# The self-check module renders its health page from this template and reuses
+# the browser smoke script; both live next to the app at runtime.
+install -d -m 555 -o root -g root "$APP_DIR/deploy"
+for f in selfcheck_page.html browser_smoke.js; do
+  put "$SNAP/deploy/$f" "$APP_DIR/deploy/$f" 444
+done
 rm -f "$APP_DIR/alert.py" "$APP_DIR/watchdog.py"   # retired in favour of deploy/alert.sh + probe.sh
 
 log "install units"
+# Narrow permission for the one self-heal action that needs root.
+if [ -f "$SNAP/deploy/longyi-selfcheck.sudoers" ]; then
+  install -m 440 -o root -g root "$SNAP/deploy/longyi-selfcheck.sudoers" /etc/sudoers.d/longyi-selfcheck
+  visudo -cf /etc/sudoers.d/longyi-selfcheck >/dev/null || {
+    rm -f /etc/sudoers.d/longyi-selfcheck
+    die "invalid selfcheck sudoers drop-in"
+  }
+fi
 for u in "$WEB_SERVICE.service" "$WORKER_SERVICE.service" longyi-backup.service longyi-backup.timer \
          longyi-alert@.service longyi-probe.service longyi-probe.timer \
-         longyi-maintenance.service longyi-maintenance.timer; do
+         longyi-maintenance.service longyi-maintenance.timer \
+         longyi-selfcheck.service longyi-selfcheck.timer; do
   install -m 644 -o root -g root "$SNAP/deploy/$u" "/etc/systemd/system/$u"
 done
 # The previous watchdog timer is superseded by the probe; remove it so only one runs.
@@ -135,6 +158,9 @@ systemctl enable "$WEB_SERVICE" "$WORKER_SERVICE" >/dev/null 2>&1 || true
 systemctl enable --now longyi-backup.timer >/dev/null 2>&1 || true
 systemctl enable --now longyi-probe.timer >/dev/null 2>&1 || true
 systemctl enable --now longyi-maintenance.timer >/dev/null 2>&1 || true
+systemctl enable --now longyi-selfcheck.timer >/dev/null 2>&1 || true
+# Produce the first health report immediately (dry-run by default).
+systemctl start longyi-selfcheck.service >/dev/null 2>&1 || true
 
 log "install caddy config"
 cp -a /etc/caddy/Caddyfile "$BK/Caddyfile"

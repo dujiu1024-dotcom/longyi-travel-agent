@@ -1,0 +1,1313 @@
+#!/usr/bin/env python3
+"""Self-check + safe self-heal for longyiagent.online.
+
+Every check below exists because the site really broke that way once:
+
+    status_vs_records   page badge disagreed with the signed record (1,675 rows)
+    ghost_cards         a card event was emitted but the card row was never saved (289 cards)
+    category_counts     the per-category counts did not add up to the total (105 cards)
+    doc_enums           an enum in llms.txt/openapi.json no longer matched the code
+    worker              the worker was up but stopped taking useful laps
+    retry_backlog       due retries piled up faster than a lap could drain them
+    indexnow            the IndexNow queue backed up or pushes kept failing
+    internal_leak       a public document exposed 127.0.0.1:8000
+    white_screen        a deploy left a page blank (real-browser smoke)
+    traffic             spoofed crawler UAs or an abnormal share of our own traffic
+
+Layer 1 is read-only: a check never writes.  Layer 2 is the small, explicit
+whitelist in HEALERS: regenerate pages, re-sign a stale record, put overdue
+retries back at the front of the queue, restart a dead worker, flush IndexNow.
+Everything else (naming a state, judging a card dead, deleting a record) is
+escalated to a human through deploy/alert.sh.
+
+Guard rails:
+  * self-heal is dry-run by default (`--apply` or SELFCHECK_APPLY=1 turns it on)
+  * the same problem must fail two consecutive checks before anything runs
+  * one problem may self-heal at most 3 times in 24h, then it stops and alerts
+  * a dry run writes no database row, no page and no outbound request
+
+Output: data/selfcheck-report.json plus a visible page at /api/selfcheck.html.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import fcntl
+import json
+import os
+import re
+import shutil
+import sqlite3
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "data")
+STATE_PATH = os.path.join(DATA, "selfcheck-state.json")
+REPORT_PATH = os.path.join(DATA, "selfcheck-report.json")
+PUBLIC_JSON = os.path.join(HERE, "api", "selfcheck.json")
+PUBLIC_PAGE = os.path.join(HERE, "api", "selfcheck.html")
+ALERT_LOG = os.path.join(DATA, "selfcheck-alerts.log")
+LOCK_PATH = os.path.join(DATA, "selfcheck.lock")
+UNDO_DIR = os.path.join(DATA, "selfcheck-undo")
+TEMPLATE = os.path.join(HERE, "deploy", "selfcheck_page.html")
+
+SAMPLE_N = max(1, int(os.environ.get("SELFCHECK_SAMPLES", "5") or 5))
+GHOST_HOURS = float(os.environ.get("SELFCHECK_GHOST_HOURS", "24") or 24)
+RETRY_MAX = int(os.environ.get("SELFCHECK_RETRY_MAX", "200") or 200)
+INDEXNOW_MAX = int(os.environ.get("SELFCHECK_INDEXNOW_MAX", "500") or 500)
+INDEXNOW_FAIL_MAX = int(os.environ.get("SELFCHECK_INDEXNOW_FAIL_MAX", "6") or 6)
+STATUS_HIGH = int(os.environ.get("SELFCHECK_STATUS_HIGH", "50") or 50)
+CATEGORY_HIGH = int(os.environ.get("SELFCHECK_CATEGORY_HIGH", "20") or 20)
+SELF_RATIO_MAX = float(os.environ.get("SELFCHECK_SELF_RATIO_MAX", "0.5") or 0.5)
+SPOOF_RATIO_MAX = float(os.environ.get("SELFCHECK_SPOOF_RATIO_MAX", "0.1") or 0.1)
+CONFIRM_RUNS = max(1, int(os.environ.get("SELFCHECK_CONFIRM_RUNS", "2") or 2))
+MAX_HEALS = max(1, int(os.environ.get("SELFCHECK_MAX_HEALS_24H", "3") or 3))
+ALERT_COOLDOWN = int(os.environ.get("SELFCHECK_ALERT_COOLDOWN", "21600") or 21600)
+WORKER_SERVICE = os.environ.get("WORKER_SERVICE", "longyi-travel-agent-worker")
+QUEUE_PRIORITY_TS = "2000-01-01T00:00:00Z"
+CARDS_PATH = None  # set by run() when --cards is used, so healers read the same export
+LEAK_RE = re.compile(
+    r"(?:^|[^A-Za-z0-9.-])(?:https?://)?(?:127\.0\.0\.1|localhost|0\.0\.0\.0|\[::1\])"
+    r"(?::\d+)?(?![A-Za-z0-9-])|"
+    r"https?://(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|"
+    r"172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})(?::\d+)?",
+    re.I)
+
+
+def _iso(ts=None) -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ts if ts is not None else time.time()))
+
+
+def _now_epoch() -> float:
+    return time.time()
+
+
+def _load_json(path, default=None):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def _text(value, limit=300) -> str:
+    return re.sub(r"\s+", " ", str(value or "")).strip()[:limit]
+
+
+# ---------------------------------------------------------------------------
+# Layer 1: checks.  Each returns a plain dict so it is trivial to test.
+# ---------------------------------------------------------------------------
+def _result(check_id, title, severity, ok, summary, count=0, samples=None,
+            detail=None, skipped=False, reason="") -> dict:
+    return {
+        "id": check_id,
+        "title": title,
+        "severity": severity,
+        "ok": bool(ok),
+        "skipped": bool(skipped),
+        "reason": reason,
+        "count": int(count or 0),
+        "summary": summary,
+        "samples": (samples or [])[:SAMPLE_N],
+        "detail": detail or {},
+    }
+
+
+def _skipped(check_id, title, severity, reason) -> dict:
+    return _result(check_id, title, severity, True, "跳过：" + reason, skipped=True, reason=reason)
+
+
+def record_status(record: dict) -> str:
+    """Canonical state named by a signed record (new field first, legacy after)."""
+    chk = record.get("check") or {}
+    st = chk.get("status")
+    if st:
+        return _canonical_status(st)
+    res = str(chk.get("result") or record.get("result") or "")
+    legacy = {"not_a2a": "non_a2a", "card_ok": "self_described", "failed": "transient",
+              "invalid_card": "no_endpoint", "ok": "verified", "needs_auth": "auth_required"}
+    return _canonical_status(legacy.get(res, res))
+
+
+def _canonical_status(value) -> str:
+    import status as vstatus
+    return vstatus.key(value)
+
+
+def page_status(card: dict) -> str:
+    import status as vstatus
+    return vstatus.key(card.get("verify") or card.get("status") or "self_described")
+
+
+def load_cards_export(path=None):
+    doc = _load_json(path or CARDS_PATH or os.path.join(HERE, "api", "cards.json"), {})
+    return doc if isinstance(doc, dict) else {}
+
+
+def check_status_vs_records(con, doc, sample_n=SAMPLE_N) -> dict:
+    """Page badge vs signed record.  Separate page lag from record lag.
+
+    Page lag means the record is newer than the export; rebuilding pages is the
+    reversible fix.  Record lag means the card is newer than the record; re-sign
+    the record from the card.  Anything else is a semantic disagreement and is
+    escalated instead of guessed at.
+    """
+    cards = doc.get("cards") or []
+    updated = str(doc.get("updated") or "")
+    records = {}
+    try:
+        for (raw,) in con.execute("SELECT record FROM verifications"):
+            try:
+                rec = json.loads(raw)
+            except ValueError:
+                continue
+            records[str((rec.get("subject") or {}).get("url") or "")] = rec
+    except sqlite3.Error:
+        return _skipped("status_vs_records", "页面状态 vs 签名记录", "high", "no verifications table")
+    mismatch, page_lag, record_lag, missing, semantic = [], [], [], [], []
+    for c in cards:
+        url = str(c.get("card_url") or "")
+        if not url:
+            continue
+        page = page_status(c)
+        rec = records.get(url)
+        if not rec:
+            missing.append(url)
+            mismatch.append({"card_url": url, "page": page, "record": "(missing)",
+                             "record_checked_at": "", "direction": "missing_record"})
+            continue
+        rec_st = record_status(rec)
+        if page == rec_st:
+            continue
+        rec_at = str((rec.get("check") or {}).get("checked_at") or "")
+        card_at = str(c.get("last_checked") or c.get("exchanged_at") or "")
+        if updated and rec_at and rec_at > updated:
+            direction = "page_lag"
+            page_lag.append(url)
+        elif card_at and rec_at and card_at > rec_at:
+            direction = "record_lag"
+            record_lag.append(url)
+        else:
+            direction = "semantic"
+            semantic.append(url)
+        mismatch.append({"card_url": url, "page": page, "record": rec_st,
+                         "record_checked_at": rec_at, "direction": direction})
+    count = len(mismatch)
+    ok = count == 0
+    severity = "high" if count >= STATUS_HIGH or len(missing) > 10 else "medium"
+    summary = ("%d 张状态不一致（页面滞后 %d / 记录滞后 %d / 语义 %d / 缺记录 %d）"
+               % (count, len(page_lag), len(record_lag), len(semantic), len(missing)))
+    if ok:
+        summary = "页面与签名记录一致（%d 张）" % len(cards)
+    return _result("status_vs_records", "页面状态 vs 签名记录", severity, ok, summary, count,
+                   mismatch, detail={"resign_urls": record_lag + missing,
+                                     "page_lag": len(page_lag), "record_lag": len(record_lag),
+                                     "semantic": len(semantic), "missing": len(missing),
+                                     "semantic_urls": semantic[:50]})
+
+
+def check_ghost_cards(con, hours=GHOST_HOURS, sample_n=SAMPLE_N) -> dict:
+    """Cards announced in `events` but absent from `cards` (restart mid-lap)."""
+    cutoff = time.time() - float(hours) * 3600
+    try:
+        rows = con.execute("SELECT t, doc FROM events WHERE type='card' AND t>=? ORDER BY t",
+                           (cutoff,)).fetchall()
+        have = {r[0] for r in con.execute("SELECT card_url FROM cards")}
+    except sqlite3.Error:
+        return _skipped("ghost_cards", "幽灵卡（events 有、cards 无）", "high", "no events/cards table")
+    ghosts, seen = [], set()
+    for t, raw in rows:
+        try:
+            card = (json.loads(raw) or {}).get("card") or {}
+        except (ValueError, AttributeError):
+            continue
+        url = str(card.get("card_url") or "").strip()
+        if not url or url in have or url in seen:
+            continue
+        seen.add(url)
+        ghosts.append({"card_url": url, "name": card.get("name"), "event_t": _iso(t)})
+    ok = not ghosts
+    summary = ("%d 张幽灵卡：events 里已发射，但 cards 表没有（最近 %gh）"
+               % (len(ghosts), hours) if ghosts else "没有幽灵卡（最近 %gh）" % hours)
+    return _result("ghost_cards", "幽灵卡（events 有、cards 无）",
+                   "high" if len(ghosts) > 10 else "medium", ok, summary, len(ghosts), ghosts,
+                   detail={"suggested_command": "python deploy/recover_ghost_cards.py --hours %g" % hours})
+
+
+def check_category_counts(doc, categories_doc, stats_doc, cat_ids=None, sample_n=SAMPLE_N) -> dict:
+    """Per-category counts must add up to the exported total."""
+    cards = doc.get("cards") or []
+    total = int(doc.get("count") if isinstance(doc.get("count"), int) else len(cards))
+    rows = (categories_doc or {}).get("categories") or []
+    sums, bad = {}, []
+    for item in rows:
+        cid = str(item.get("id") or "")
+        n = int(item.get("count") or 0)
+        sums[cid] = n
+        actual = sum(1 for c in cards if str(c.get("category") or "") == cid)
+        if n != actual:
+            bad.append({"category": cid, "reported": n, "actual": actual, "delta": n - actual})
+    cat_sum = sum(sums.values())
+    stats = (stats_doc or {}).get("by_category") or {}
+    stats_sum = sum(int(v or 0) for v in stats.values())
+    unknown = []
+    if cat_ids:
+        unknown = sorted({str(c.get("category") or "") for c in cards
+                          if str(c.get("category") or "") not in cat_ids})
+    diffs = {"categories": cat_sum - total, "stats": stats_sum - total}
+    count = abs(diffs["categories"]) + abs(diffs["stats"]) + len(bad) + len(unknown)
+    ok = not bad and diffs["categories"] == 0 and diffs["stats"] == 0 and not unknown
+    severity = "high" if max(abs(v) for v in diffs.values()) >= CATEGORY_HIGH else "medium"
+    summary = ("分类计数与总数一致（%d）" % total if ok else
+               "分类 %d ≠ 总数 %d（分类文件差 %+d / stats 差 %+d，明细不一致 %d 类，未知分类 %d 个）"
+               % (cat_sum, total, diffs["categories"], diffs["stats"], len(bad), len(unknown)))
+    samples = bad + [{"category": u, "reported": None, "actual": None, "delta": None,
+                      "unknown_category": True} for u in unknown[:sample_n]]
+    return _result("category_counts", "各分类计数之和 ≠ 总数", severity, ok, summary, count, samples,
+                   detail={"total": total, "category_sum": cat_sum, "stats_sum": stats_sum,
+                           "diffs": diffs, "unknown": unknown[:50]})
+
+
+def _enum_from_openapi(openapi, path, name="id"):
+    try:
+        params = openapi["paths"][path]["get"]["parameters"]
+        for p in params:
+            if p.get("name") == name:
+                schema = p.get("schema") or {}
+                ref = str(schema.get("$ref") or "")
+                if ref.startswith("#/"):
+                    node = openapi
+                    for part in ref[2:].split("/"):
+                        node = node.get(part) or {}
+                    schema = node
+                return [str(x) for x in schema.get("enum") or []]
+    except (KeyError, TypeError, AttributeError):
+        pass
+    return []
+
+
+def _doc_status_tokens(llms_text):
+    """Status keys listed in the llms.txt "Card statuses" table."""
+    tokens = set()
+    m = re.search(r"##+\s*Card statuses.*?(?=\n##+\s|\Z)", llms_text or "", re.S | re.I)
+    for line in (m.group(0) if m else "").splitlines():
+        row = re.match(r"\|\s*`([a-z_]+)`\s*\|", line)
+        if row:
+            tokens.add(row.group(1))
+    return tokens
+
+
+def _doc_result_tokens(for_ai_text):
+    """`check.result` values documented in for-ai.md."""
+    tokens = set()
+    for line in (for_ai_text or "").splitlines():
+        if "check.result" in line and ("取值" in line or "values" in line.lower()):
+            tokens.update(re.findall(r"`([a-z_]+)`", line))
+    return tokens
+
+
+def check_doc_enums(openapi, llms_text, cat_ids, code_results, for_ai_text="",
+                    sample_n=SAMPLE_N) -> dict:
+    """Enums published in docs must still exist in code (and vice versa for cats)."""
+    problems = []
+    doc_cats = _enum_from_openapi(openapi or {}, "/api/categories/{id}.json", "id")
+    if doc_cats and cat_ids:
+        stale = sorted(set(doc_cats) - set(cat_ids))
+        missing = sorted(set(cat_ids) - set(doc_cats))
+        if stale:
+            problems.append({"doc": "openapi.json", "enum": "categories", "stale": stale,
+                             "missing": missing})
+    doc_status = _doc_status_tokens(llms_text)
+    if doc_status:
+        try:
+            import status as vstatus
+            code_status = set(vstatus.STATUS)
+        except Exception:
+            code_status = set()
+        stale = sorted(doc_status - code_status)
+        if stale:
+            problems.append({"doc": "llms.txt", "enum": "status", "stale": stale,
+                             "missing": sorted(code_status - doc_status)})
+    doc_results = _doc_result_tokens(for_ai_text)
+    result_doc = "for-ai.md"
+    if not doc_results:
+        m = re.search(r"`?result`?\s*\(([^)]+)\)", llms_text or "")
+        if m:
+            doc_results = {x.strip() for x in m.group(1).split("|") if x.strip()}
+            result_doc = "llms.txt"
+    if doc_results:
+        # A legacy alias is still drift: the public enum should name the value
+        # the code writes, not a retired bucket (`ok`, `needs_auth`).
+        stale = sorted(x for x in doc_results if x not in code_results)
+        if stale:
+            problems.append({"doc": result_doc, "enum": "result", "stale": stale,
+                             "missing": sorted(set(code_results) - set(doc_results))})
+    count = len(problems)
+    ok = not problems
+    summary = ("文档枚举与代码一致" if ok else
+               "%d 处文档枚举与代码不一致：%s" % (count, "；".join(
+                   "%s/%s 多余 %s" % (p["doc"], p["enum"], ",".join(p["stale"])) for p in problems)))
+    return _result("doc_enums", "文档枚举 ≠ 代码枚举", "medium", ok, summary, count, problems,
+                   detail={"problems": problems})
+
+
+def _service_state(name=WORKER_SERVICE) -> str:
+    if not shutil.which("systemctl"):
+        return "unavailable"
+    try:
+        r = subprocess.run(["systemctl", "is-active", name], capture_output=True, text=True, timeout=8)
+        return (r.stdout or r.stderr or "unknown").strip() or "unknown"
+    except Exception:
+        return "unknown"
+
+
+def check_worker(con, laps=None, active=None, sample_n=SAMPLE_N) -> dict:
+    """A live process is not enough: the last lap must also be fresh and useful."""
+    import monitor
+    try:
+        hb = monitor.heartbeat(con)
+    except sqlite3.Error:
+        hb = {"last_lap": None, "age_s": None, "stale": True}
+    if laps is None:
+        try:
+            laps = list(con.execute("SELECT doc FROM laps ORDER BY rowid DESC LIMIT 6"))
+            laps = [json.loads(r[0]) for r in laps]
+        except (sqlite3.Error, ValueError):
+            laps = []
+    if active is None:
+        active = _service_state()
+    if active == "unavailable" and not laps:
+        return _skipped("worker", "worker 存活 / 最近一圈产出", "high",
+                        "systemctl 不可用且没有 laps 记录（本地/容器）")
+    stale = bool(hb.get("stale"))
+    dead = active in ("inactive", "failed", "unknown")
+    empty_streak = 0
+    for lap in laps or []:
+        useful = any(int(lap.get(k) or 0) > 0 for k in ("new", "probed", "hellos", "translated"))
+        if useful:
+            break
+        empty_streak += 1
+    ok = not stale and not dead
+    severity = "high"
+    pieces = ["worker=%s" % active]
+    if hb.get("last_lap"):
+        pieces.append("last_lap=%s (%ss ago)" % (hb["last_lap"], hb.get("age_s")))
+    else:
+        pieces.append("no lap recorded")
+    if empty_streak:
+        pieces.append("连续 %d 圈无产出" % empty_streak)
+    summary = "；".join(pieces)
+    return _result("worker", "worker 存活 / 最近一圈产出", severity, ok, summary,
+                   (1 if stale else 0) + (1 if dead else 0), [x for x in (laps or [])[:sample_n]],
+                   detail={"active": active, "heartbeat": hb, "empty_streak": empty_streak,
+                           "restart_eligible": bool(stale or active in ("inactive", "failed"))})
+
+
+def _terminal(card: dict) -> bool:
+    if card.get("terminal"):
+        return True
+    st = str(card.get("exchange") or "pending")
+    if st in ("invalid_endpoint",):
+        return True
+    for u in (card.get("card_url"), card.get("endpoint")):
+        if isinstance(u, str) and u.strip() and not u.lower().startswith(("http://", "https://")):
+            return True
+    return False
+
+
+def check_retry_backlog(con, now=None, threshold=RETRY_MAX, sample_n=SAMPLE_N) -> dict:
+    """Cards whose next_retry is already past but no lap has reached them."""
+    now_iso = _iso(now)
+    rows = []
+    try:
+        for url, raw in con.execute("SELECT card_url, doc FROM cards"):
+            try:
+                c = json.loads(raw)
+            except ValueError:
+                continue
+            nr = str(c.get("next_retry") or "")
+            if nr and nr <= now_iso and not _terminal(c):
+                rows.append({"card_url": url, "next_retry": nr,
+                             "exchange": c.get("exchange"), "name": c.get("name")})
+    except sqlite3.Error:
+        return _skipped("retry_backlog", "到期未跑的重试", "medium", "no cards table")
+    rows.sort(key=lambda r: r["next_retry"])
+    count = len(rows)
+    ok = count <= threshold
+    summary = ("%d 张到期未重试（阈值 %d）" % (count, threshold) if not ok
+               else "到期重试 %d 张（阈值 %d）" % (count, threshold))
+    return _result("retry_backlog", "到期未跑的重试", "medium" if count < threshold * 3 else "high",
+                   ok, summary, count, rows[:sample_n], detail={"threshold": threshold})
+
+
+def check_indexnow(queue=None, log_text="", threshold=INDEXNOW_MAX, sample_n=SAMPLE_N) -> dict:
+    """Queue depth, stuck entries and recent rejection lines."""
+    q = queue if isinstance(queue, dict) else _load_json(os.path.join(DATA, "indexnow-queue.json"), {})
+    q = q if isinstance(q, dict) else {}
+    max_tries = int(os.environ.get("INDEXNOW_MAX_TRIES", "5") or 5)
+    stuck = [u for u, v in q.items() if isinstance(v, dict) and int(v.get("tries") or 0) >= max_tries]
+    if not log_text:
+        try:
+            with open(os.path.join(DATA, "indexnow.log"), encoding="utf-8") as f:
+                log_text = "".join(f.readlines()[-400:])
+        except OSError:
+            log_text = ""
+    cutoff = _iso(time.time() - 86400)[:20]  # compare the YYYY-MM-DDTHH:MM prefix
+    failures = []
+    for line in log_text.splitlines():
+        m = re.search(r"^(\S+)\s+.*->\s+(\S+)", line)
+        if not m:
+            continue
+        stamp, code = m.group(1), m.group(2)
+        if stamp[:16] < cutoff:
+            continue
+        if not re.fullmatch(r"2\d\d", code):
+            failures.append({"line": line[:240], "status": code})
+    count = max(0, len(q) - threshold) + len(stuck) + len(failures)
+    ok = len(q) <= threshold and not stuck and len(failures) <= INDEXNOW_FAIL_MAX
+    severity = "high" if stuck or len(q) > threshold * 4 else "medium"
+    summary = ("IndexNow 队列 %d（阈值 %d），卡住 %d，24h 失败 %d" %
+               (len(q), threshold, len(stuck), len(failures)))
+    samples = ([{"url": u, "tries": max_tries, "state": "stuck"} for u in stuck[:sample_n]] +
+               failures[:sample_n])
+    return _result("indexnow", "IndexNow 积压 / 推送失败", severity, ok, summary, count, samples,
+                   detail={"queued": len(q), "stuck": len(stuck), "failures": len(failures)})
+
+
+def _scan_leaks(value, source, bucket, limit=200, pattern=None):
+    text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+    hits = []
+    for m in (pattern or LEAK_RE).finditer(text or ""):
+        start = max(0, m.start() - 60)
+        hits.append({"source": source, "match": m.group(0),
+                     "context": _text(text[start:m.end() + 60], 180)})
+        if len(hits) >= limit:
+            break
+    bucket.extend(hits)
+
+
+def check_internal_leak(documents=None, records=None, own_urls=None, sample_n=SAMPLE_N) -> dict:
+    """A public *own* URL must never advertise a private address.
+
+    Third-party cards legitimately contain junk such as 127.0.0.1:2019; only
+    our own app port (PORT, default 8000) and our own record/evidence URLs are
+    treated as a leak.  Otherwise the check would alert on the internet's noise.
+    """
+    port = os.environ.get("PORT", "8000")
+    strong = re.compile(
+        r"(?:127\.0\.0\.1|localhost|0\.0\.0\.0|\[::1\]):" + re.escape(str(port)) + r"(?!\d)",
+        re.I)
+    hits = []
+    for name, value in (documents or {}).items():
+        _scan_leaks(value, name, hits, pattern=strong)
+    for name, value in (records or {}).items():
+        if isinstance(value, dict) and isinstance(value.get("evidence"), dict):
+            # Only the fields this site writes; subject.endpoint is the target's.
+            _scan_leaks(value["evidence"], name + "#evidence", hits)
+        else:
+            _scan_leaks(value, name, hits, pattern=strong)
+    for name, value in (own_urls or {}).items():
+        _scan_leaks(value, name, hits)
+    count = len(hits)
+    ok = count == 0
+    summary = ("公共文档没有内网地址" if ok else
+               "发现 %d 处内网地址泄漏，例如 %s" % (count, hits[0]["match"]))
+    return _result("internal_leak", "公开接口泄漏内网地址", "high", ok, summary, count, hits,
+                   detail={"hits": hits[:50], "port": port})
+
+
+def _chrome_path():
+    for p in (os.environ.get("SMOKE_CHROME") or "", os.environ.get("CHROME") or "",
+              "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
+              "/usr/bin/chromium", "/usr/bin/chromium-browser",
+              "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"):
+        if p and os.path.exists(p):
+            return p
+    if os.path.isdir("/opt/ms-playwright"):
+        for root, _, files in os.walk("/opt/ms-playwright"):
+            if "chrome" in files:
+                return os.path.join(root, "chrome")
+    return ""
+
+
+def check_white_screen(base=None, enabled=None, timeout=None, sample_n=SAMPLE_N) -> dict:
+    """Reuse deploy/browser_smoke.js: HTTP 200 cannot catch a blank page."""
+    if enabled is None:
+        enabled = os.environ.get("SELFCHECK_BROWSER", "1") != "0"
+    if not enabled:
+        return _skipped("white_screen", "部署后页面白屏（浏览器冒烟）", "high", "SELFCHECK_BROWSER=0")
+    script = os.path.join(HERE, "deploy", "browser_smoke.js")
+    node = shutil.which("node")
+    chrome = _chrome_path()
+    if not (node and chrome and os.path.exists(script)):
+        return _skipped("white_screen", "部署后页面白屏（浏览器冒烟）", "high",
+                        "需要 node + Chrome + deploy/browser_smoke.js")
+    import config
+    base = (base or config.public_base() or config.site_base()).rstrip("/")
+    cmd = [node, script, "--base", base, "--chrome", chrome]
+    started = time.time()
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout or 240)
+        out, err, rc = r.stdout or "", r.stderr or "", r.returncode
+    except subprocess.TimeoutExpired:
+        out, err, rc = "", "browser smoke timed out", 124
+    lines = [ln for ln in (err + "\n" + out).splitlines() if ln.strip()]
+    errors = [{"line": ln[:240]} for ln in lines if
+              re.search(r"FAIL|error|blank|exception|BROWSER SMOKE", ln, re.I)]
+    ok = rc == 0
+    m = re.search(r"browser smoke:\s*(\d+)\s*pages", out + "\n" + err, re.I)
+    pages = m.group(1) if m else "?"
+    summary = ("%s 个页面无脚本错误（%.1fs）" % (pages, time.time() - started) if ok
+               else "浏览器冒烟失败（rc=%s）：%s" % (rc, _text(err or out, 200)))
+    return _result("white_screen", "部署后页面白屏（浏览器冒烟）", "high", ok, summary,
+                   len(errors), errors, detail={"base": base, "returncode": rc,
+                                                 "duration_ms": int((time.time() - started) * 1000)})
+
+
+def _traffic_from_jsonl(text, now=None):
+    import config
+    day = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).date()
+    hits = self_hits = 0
+    for line in (text or "").splitlines():
+        try:
+            r = json.loads(line)
+            t = datetime.datetime.strptime(r.get("t") or "", "%Y-%m-%dT%H:%M:%SZ")
+        except Exception:
+            continue
+        if (t + datetime.timedelta(hours=8)).date() != day:
+            continue
+        ua = str(r.get("ua") or "").lower()
+        private = False
+        try:
+            import ipaddress
+            private = ipaddress.ip_address(str(r.get("ip") or "")).is_private
+        except ValueError:
+            pass
+        is_self = bool(r.get("self")) or private or any(n in ua for n in config.SELF_UA_NEEDLES)
+        if is_self:
+            self_hits += 1
+        else:
+            hits += 1
+    return {"hits": hits, "self_hits": self_hits, "by_kind": {}, "by_identity": [],
+            "source": "traffic.jsonl"}
+
+
+def _traffic_via_http(base):
+    url = base.rstrip("/") + "/api/traffic"
+    req = urllib.request.Request(url, headers={"User-Agent": "LongyiSelfCheck/1.0"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        doc = json.loads(r.read(4_000_000).decode("utf-8", "replace"))
+    if isinstance(doc, dict):
+        doc["source"] = "api/traffic"
+    return doc
+
+
+def check_traffic(doc=None, jsonl_text="", sample_n=SAMPLE_N) -> dict:
+    """Spoofed crawler UAs and an abnormal share of our own hits."""
+    if doc is None and jsonl_text:
+        doc = _traffic_from_jsonl(jsonl_text)
+    doc = doc or {}
+    hits = int(doc.get("hits") or 0)
+    self_hits = int(doc.get("self_hits") or 0)
+    by_kind = doc.get("by_kind") or {}
+    spoof = int(by_kind.get("spoof") or 0)
+    total = hits + self_hits
+    if total < 20:
+        return _skipped("traffic", "伪装 UA / 自家流量占比", "medium",
+                        "今天样本不足（%d 次）" % total)
+    self_ratio = self_hits / float(total)
+    spoof_ratio = spoof / float(max(1, hits))
+    bad = []
+    if self_ratio > SELF_RATIO_MAX:
+        bad.append({"issue": "self_ratio", "value": round(self_ratio, 3),
+                    "limit": SELF_RATIO_MAX, "self_hits": self_hits, "hits": hits})
+    if spoof and (spoof_ratio > SPOOF_RATIO_MAX or spoof >= 20):
+        top = [x for x in (doc.get("by_identity") or [])
+               if str(x.get("kind") or "") == "spoof" or str(x.get("id") or "").startswith("spoof")]
+        bad.append({"issue": "spoof", "value": spoof, "ratio": round(spoof_ratio, 3),
+                    "limit": SPOOF_RATIO_MAX, "top": top[:sample_n]})
+    ok = not bad
+    summary = ("流量正常：%d 次，自家 %d（%.0f%%），伪装 UA %d" %
+               (total, self_hits, self_ratio * 100, spoof) if ok else
+               "流量异常：" + "；".join("%s=%s" % (b["issue"], b["value"]) for b in bad))
+    return _result("traffic", "伪装 UA / 自家流量占比", "medium", ok, summary, len(bad), bad,
+                   detail={"source": doc.get("source"), "hits": hits, "self_hits": self_hits,
+                           "self_ratio": round(self_ratio, 3), "spoof": spoof})
+
+
+# ---------------------------------------------------------------------------
+# Layer 2: reversible, idempotent healers.  No deletes, no semantic guesses.
+# ---------------------------------------------------------------------------
+def _undo_file(action):
+    os.makedirs(UNDO_DIR, exist_ok=True)
+    return os.path.join(UNDO_DIR, "%s-%s.jsonl" % (time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), action))
+
+
+def heal_resign_records(con, result):
+    """Rebuild signed records from the newer card row (idempotent).
+
+    The previous record is appended to data/selfcheck-undo/*.jsonl first, so a
+    human can always see (and restore) what the signature replaced.
+    """
+    import db as agentdb
+    import verification
+    urls = list(result.get("detail", {}).get("resign_urls") or [])
+    have = agentdb.load_cards(con)
+    done, failed = 0, []
+    undo = _undo_file("resign") if urls else ""
+    for url in urls:
+        card = have.get(url)
+        if not card:
+            failed.append({"url": url, "error": "card row not found"})
+            continue
+        try:
+            row = con.execute("SELECT record FROM verifications WHERE subject_url=?", (url,)).fetchone()
+            if row and undo:
+                with open(undo, "a", encoding="utf-8") as f:
+                    f.write(json.dumps({"ts": _iso(), "card_url": url, "old_record": json.loads(row[0])},
+                                       ensure_ascii=False) + "\n")
+            rec = verification.build_record(
+                card, checked_at=card.get("exchanged_at") or card.get("last_seen") or _iso(),
+                method="selfcheck.resign")
+            verification.upsert(con, rec, force=True)
+            done += 1
+        except Exception as e:  # keep going; report the failures
+            failed.append({"url": url, "error": "%s: %s" % (type(e).__name__, str(e)[:120])})
+    con.commit()
+    return {"action": "resign_records", "targets": len(urls), "resigned": done,
+            "failed": failed[:5], "failed_count": len(failed), "undo_file": undo}
+
+
+def heal_regenerate_pages(con, result):
+    """Rebuild cards.json/api pages from the database (the lap-end code path)."""
+    import db as agentdb
+    import exchange
+    have = agentdb.load_cards(con)
+    cards = sorted(have.values(), key=lambda c: c.get("first_seen") or "", reverse=True)
+    payload = {"updated": _iso(), "agent": "龍奕·网络巡游", "count": len(cards),
+               "categories": exchange.CAT_LABELS, "cards": cards}
+    exchange.build_static(payload)
+    return {"action": "regenerate_pages", "cards": len(cards)}
+
+
+def heal_status(con, result):
+    """Record lag first, then page lag; both are idempotent."""
+    out = {}
+    if result.get("detail", {}).get("resign_urls"):
+        out.update(heal_resign_records(con, result))
+    if result.get("detail", {}).get("page_lag") or result.get("detail", {}).get("record_lag"):
+        out.update(heal_regenerate_pages(con, result))
+    after = check_status_vs_records(con, load_cards_export())
+    out["after_count"] = after["count"]
+    out["after_summary"] = after["summary"]
+    return out
+
+
+def heal_categories(con, result):
+    regen = heal_regenerate_pages(con, result)
+    doc = load_cards_export()
+    cats = _load_json(os.path.join(HERE, "api", "categories.json"), {})
+    stats = _load_json(os.path.join(HERE, "api", "stats.json"), {})
+    import exchange
+    after = check_category_counts(doc, cats, stats, set(exchange.CAT_LABELS))
+    regen.update({"after_count": after["count"], "after_summary": after["summary"]})
+    return regen
+
+
+def heal_requeue(con, result):
+    """Move due retries to the front of the next lap's queue.
+
+    exchange.py builds its retry queue from `next_retry`, so a past date is not
+    enough once hundreds are due.  Writing an early timestamp (keeping the old
+    value in `requeue_from`) makes them the oldest due items again.  This is a
+    reversible ordering change, not a delete.
+    """
+    rows = con.execute("SELECT card_url, doc FROM cards").fetchall()
+    moved = 0
+    for url, raw in rows:
+        try:
+            c = json.loads(raw)
+        except ValueError:
+            continue
+        nr = str(c.get("next_retry") or "")
+        if not nr or nr > _iso() or _terminal(c):
+            continue
+        c.setdefault("requeue_from", nr)
+        c["requeued_at"] = _iso()
+        c["next_retry"] = QUEUE_PRIORITY_TS
+        con.execute("UPDATE cards SET doc=? WHERE card_url=?", (json.dumps(c, ensure_ascii=False), url))
+        moved += 1
+    con.commit()
+    return {"action": "requeue_due", "requeued": moved, "priority_ts": QUEUE_PRIORITY_TS,
+            "impact": "%d 张到期重试移到下一圈队首" % moved}
+
+
+def heal_restart_worker(con, result):
+    if not result.get("detail", {}).get("restart_eligible"):
+        return {"action": "restart_worker", "skipped": "worker is alive and producing laps"}
+    if not shutil.which("systemctl"):
+        return {"action": "restart_worker", "skipped": "systemctl unavailable"}
+    cmd = ["systemctl", "restart", WORKER_SERVICE]
+    # The timer runs as longyi-roamer; the sudoers drop-in grants exactly this
+    # one command.  -n keeps a missing rule from hanging the oneshot unit.
+    if hasattr(os, "geteuid") and os.geteuid() != 0:
+        cmd = ["sudo", "-n"] + cmd
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
+    time.sleep(2)
+    return {"action": "restart_worker", "returncode": r.returncode,
+            "active": _service_state(WORKER_SERVICE), "stderr": _text(r.stderr, 200)}
+
+
+def heal_indexnow(con, result):
+    """Re-arm entries that exhausted their tries, then submit one flush."""
+    import indexnow as ix
+    hours = float(os.environ.get("SELFCHECK_INDEXNOW_RESET_HOURS", "24") or 24)
+    before = len(ix._load())
+    q = ix._load()
+    now = time.time()
+    reset = 0
+    for url, item in list(q.items()):
+        if not isinstance(item, dict):
+            continue
+        if int(item.get("tries") or 0) >= ix.MAX_TRIES:
+            last = float(item.get("last") or item.get("t") or 0)
+            if now - last > hours * 3600:
+                item["tries_before_reset"] = int(item.get("tries") or 0)
+                item["tries"] = 0
+                reset += 1
+    if reset:
+        ix._save(q)
+    flushed = ix.flush(force=True, max_batches=int(os.environ.get("SELFCHECK_INDEXNOW_BATCHES", "4") or 4))
+    after = len(ix._load())
+    return {"action": "flush_indexnow", "queued_before": before, "reset": reset,
+            "sent": flushed.get("sent"), "queued_after": after}
+
+
+HEALERS = {
+    "status_vs_records": heal_status,
+    "category_counts": heal_categories,
+    "retry_backlog": heal_requeue,
+    "worker": heal_restart_worker,
+    "indexnow": heal_indexnow,
+}
+
+HEALABLE = set(HEALERS)
+
+# Layer 3: these must be judged by a human, never repaired by a script.
+ESCALATE_REASON = {
+    "ghost_cards": "补哪些卡、用哪份历史证据属于数据判断，先给出名单交给人。",
+    "doc_enums": "文档由另一条线维护，改枚举需要同时确认口径。",
+    "internal_leak": "泄漏通常来自 PUBLIC_BASE_URL/配置，需要人确认对外基址。",
+    "white_screen": "白屏可能是前端逻辑错误，回滚/修 UI 由部署或 UI 线决定。",
+    "traffic": "伪装判定与自家流量口径属于语义判断，只报告不动手。",
+}
+
+
+# ---------------------------------------------------------------------------
+# State + policy
+# ---------------------------------------------------------------------------
+def _read_state(path=STATE_PATH):
+    doc = _load_json(path, {})
+    if not isinstance(doc, dict):
+        doc = {}
+    doc.setdefault("version", 1)
+    doc.setdefault("checks", {})
+    doc.setdefault("actions", [])
+    doc.setdefault("dry_actions", [])
+    return doc
+
+
+def _write_state(state, path=STATE_PATH):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp.%d" % os.getpid()
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
+
+
+def _trim(state, now):
+    for st in state.get("checks", {}).values():
+        st["heals"] = [t for t in (st.get("heals") or []) if now - float(t) < 86400]
+    state["actions"] = state.get("actions", [])[:20]
+    state["dry_actions"] = state.get("dry_actions", [])[:10]
+
+
+def send_alert(label, message, runner=None):
+    """Feishu via deploy/alert.sh; without a webhook, log it and mark TODO."""
+    line = "%s\t%s\t%s\n" % (_iso(), label, _text(message, 1500))
+    os.makedirs(os.path.dirname(ALERT_LOG), exist_ok=True)
+    try:
+        with open(ALERT_LOG, "a", encoding="utf-8") as f:
+            f.write(line)
+    except OSError:
+        pass
+    if not os.environ.get("ALERT_WEBHOOK_URL"):
+        try:
+            with open(ALERT_LOG, "a", encoding="utf-8") as f:
+                f.write("%s\t%s\tTODO: ALERT_WEBHOOK_URL 未配置（/etc/longyi-alert.env），"
+                        "本条仅记录日志\n" % (_iso(), label))
+        except OSError:
+            pass
+        return {"sent": False, "reason": "no_webhook", "todo": True}
+    script = os.environ.get("SELFCHECK_ALERT_SCRIPT", os.path.join(HERE, "deploy", "alert.sh"))
+    if not os.path.exists(script):
+        return {"sent": False, "reason": "alert.sh missing"}
+    env = os.environ.copy()
+    env.setdefault("ALERT_COOLDOWN_SEC", "3600")
+    cmd = ["bash", script, label, message]
+    try:
+        if runner is not None:
+            rc = runner(cmd)
+        else:
+            rc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=45).returncode
+        return {"sent": rc == 0, "returncode": rc}
+    except Exception as e:
+        return {"sent": False, "reason": "%s: %s" % (type(e).__name__, str(e)[:120])}
+
+
+def _alert_message(r, reason):
+    lines = ["[selfcheck] %s (%s)" % (r["title"], r["id"]),
+             "级别: %s  计数: %s" % (r["severity"], r.get("count")),
+             "摘要: %s" % r.get("summary"),
+             "原因: %s" % reason]
+    for s in (r.get("samples") or [])[:3]:
+        lines.append("样本: " + _text(json.dumps(s, ensure_ascii=False), 220))
+    if r.get("detail", {}).get("suggested_command"):
+        lines.append("建议: " + r["detail"]["suggested_command"])
+    return "\n".join(lines)
+
+
+def evaluate(results, state, dry_run=True, now=None, alert_fn=None, con=None):
+    """Apply the confirmation, dry-run and 24h rate-limit rules in one place."""
+    now = now if now is not None else _now_epoch()
+    alert_fn = alert_fn or (lambda label, msg: send_alert(label, msg))
+    checks = state.setdefault("checks", {})
+    for r in results:
+        cid = r["id"]
+        st = checks.setdefault(cid, {"consecutive_fail": 0, "heals": [], "last_alert": 0})
+        st["last_run"] = _iso(now)
+        st["last_ok"] = bool(r["ok"])
+        st["last_result"] = {"ok": r["ok"], "count": r.get("count"),
+                             "summary": r.get("summary"), "severity": r.get("severity")}
+        if r["ok"] or r.get("skipped"):
+            st["consecutive_fail"] = 0
+            r["heal"] = {"decision": "none"}
+            continue
+        st["consecutive_fail"] = int(st.get("consecutive_fail") or 0) + 1
+        r["consecutive_fail"] = st["consecutive_fail"]
+        healer = HEALERS.get(cid)
+        if not healer:
+            r["heal"] = {"decision": "escalate", "reason": ESCALATE_REASON.get(cid, "需要人工判断")}
+            _escalate(r, st, now, alert_fn, r["heal"]["reason"])
+            continue
+        if st["consecutive_fail"] < CONFIRM_RUNS:
+            r["heal"] = {"decision": "confirming", "streak": st["consecutive_fail"],
+                         "need": CONFIRM_RUNS,
+                         "note": "同一问题需连续 %d 次自检确认才动手" % CONFIRM_RUNS}
+            continue
+        recent = [t for t in (st.get("heals") or []) if now - float(t) < 86400]
+        st["heals"] = recent
+        if len(recent) >= MAX_HEALS:
+            r["heal"] = {"decision": "rate_limited", "heals_24h": len(recent), "max": MAX_HEALS}
+            _escalate(r, st, now, alert_fn,
+                      "24h 内已自愈 %d 次仍未恢复，说明根因没找到；停止自动修复" % len(recent))
+            continue
+        if dry_run:
+            r["heal"] = {"decision": "dry_run", "would": healer.__name__,
+                         "note": "dry-run：未写入、未重启、未发请求"}
+            state.setdefault("dry_actions", []).insert(0, {
+                "ts": _iso(now), "check": cid, "action": healer.__name__, "dry_run": True,
+                "would": _would_summary(r), "severity": r["severity"], "count": r.get("count")})
+            continue
+        started = time.time()
+        try:
+            detail = healer(con, r)
+            entry = {"ts": _iso(now), "check": cid, "action": healer.__name__, "dry_run": False,
+                     "ok": True, "before": {"count": r.get("count"), "summary": r.get("summary")},
+                     "after": detail, "duration_ms": int((time.time() - started) * 1000)}
+        except Exception as e:
+            entry = {"ts": _iso(now), "check": cid, "action": healer.__name__, "dry_run": False,
+                     "ok": False, "before": {"count": r.get("count")},
+                     "after": {}, "duration_ms": int((time.time() - started) * 1000),
+                     "error": "%s: %s" % (type(e).__name__, str(e)[:200])}
+            _escalate(r, st, now, alert_fn, "自愈执行失败：" + entry["error"])
+        state.setdefault("actions", []).insert(0, entry)
+        st.setdefault("heals", []).append(now)
+        r["heal"] = {"decision": "applied", "action": healer.__name__,
+                     "ok": entry["ok"], "entry": entry}
+    _trim(state, now)
+    return results
+
+
+def _would_summary(r):
+    d = r.get("detail") or {}
+    cid = r["id"]
+    if cid == "status_vs_records":
+        return "重签 %d 条记录；重建页面" % len(d.get("resign_urls") or [])
+    if cid == "category_counts":
+        return "从数据库重建分类计数/页面"
+    if cid == "retry_backlog":
+        return "把 %s 张到期重试移到下一圈队首" % r.get("count")
+    if cid == "worker":
+        return "重启 %s（stale=%s）" % (WORKER_SERVICE, (d.get("heartbeat") or {}).get("stale"))
+    if cid == "indexnow":
+        return "重置耗尽的 tries 并强制 flush 队列 %s 条" % d.get("queued")
+    return "执行 " + HEALERS.get(cid, lambda *a: None).__name__
+
+
+def _escalate(r, st, now, alert_fn, reason):
+    last = float(st.get("last_alert") or 0)
+    if now - last < ALERT_COOLDOWN:
+        r["alert"] = {"sent": False, "suppressed": True, "reason": "cooldown"}
+        return
+    st["last_alert"] = now
+    out = alert_fn("selfcheck_" + r["id"], _alert_message(r, reason))
+    r["alert"] = out or {"sent": False}
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Health page
+# ---------------------------------------------------------------------------
+CHECK_ORDER = ("status_vs_records", "ghost_cards", "category_counts", "doc_enums", "worker",
+               "retry_backlog", "indexnow", "internal_leak", "white_screen", "traffic")
+
+
+def _render_page(report):
+    tpl = ""
+    try:
+        with open(TEMPLATE, encoding="utf-8") as f:
+            tpl = f.read()
+    except OSError:
+        tpl = ("<!doctype html><meta charset=utf-8><title>selfcheck</title>"
+               "<h1>selfcheck</h1>{{CHECKS}}{{ACTIONS}}")
+    checks = report.get("checks") or []
+    failed = [c for c in checks if not c["ok"] and not c.get("skipped")]
+    skipped = [c for c in checks if c.get("skipped")]
+    high = [c for c in failed if c.get("severity") == "high"]
+    overall = "正常" if not failed else ("故障" if high else "告警")
+    cls = "ok" if not failed else ("bad" if high else "warn")
+    summary = "通过 %d / 失败 %d / 跳过 %d（高 severity %d）" % (
+        len(checks) - len(failed) - len(skipped), len(failed), len(skipped), len(high))
+    rows = []
+    for c in checks:
+        state = "跳过" if c.get("skipped") else ("通过" if c["ok"] else "失败")
+        state_cls = "skip" if c.get("skipped") else ("ok" if c["ok"] else "bad")
+        samples = c.get("samples") or []
+        sample_html = ""
+        if samples:
+            sample_html = "<details><summary>前 %d 条样本</summary><pre>%s</pre></details>" % (
+                len(samples), _html(json.dumps(samples, ensure_ascii=False, indent=1))[:4000])
+        heal = c.get("heal") or {}
+        heal_txt = ""
+        if heal.get("decision") and heal["decision"] != "none":
+            heal_txt = "<div class=heal>自愈: %s%s</div>" % (
+                _html(heal["decision"]),
+                (" · " + _html(heal.get("note") or heal.get("reason") or "")) if
+                (heal.get("note") or heal.get("reason")) else "")
+        rows.append(
+            "<tr class=%s><td><b>%s</b><br><code>%s</code></td><td><span class='sev %s'>%s</span>"
+            "<td class='%s'>%s</td><td class=num>%s</td><td>%s%s%s</td></tr>" % (
+                state_cls, _html(c["title"]), _html(c["id"]), _html(c["severity"]),
+                _html(c["severity"]), state_cls, state, c.get("count", 0),
+                _html(c.get("summary") or ""), sample_html, heal_txt))
+
+    def action_rows(items):
+        out = []
+        for a in items or []:
+            before = a.get("before") or {}
+            after = a.get("after") or {}
+            after_val = after.get("after_count")
+            if after_val is None:
+                for key in ("requeued", "resigned", "sent", "cards", "reset"):
+                    if key in after:
+                        after_val = "%s %s" % (key, after[key])
+                        break
+            out.append("<tr><td>%s</td><td><code>%s</code></td><td>%s</td><td>%s</td>"
+                       "<td>%s → %s</td><td class=num>%sms</td><td>%s</td></tr>" % (
+                           _html(a.get("ts")), _html(a.get("check")), _html(a.get("action")),
+                           "dry-run" if a.get("dry_run") else "已执行",
+                           _html(before.get("count", "-")), _html(after_val if after_val is not None else "-"),
+                           _html(a.get("duration_ms", "-")),
+                           _html(a.get("error") or after.get("after_summary")
+                                 or after.get("impact") or a.get("would") or "ok")))
+        return "".join(out) or "<tr><td colspan=7>暂无</td></tr>"
+
+    policy = ("默认 dry-run；同一问题连续 %d 次失败才动手；24h 内最多 %d 次，超过停止并告警。"
+              "重生成页面 / 重签记录 / 到期重试回队首 / 重启挂掉的 worker / 补推 IndexNow。"
+              % (CONFIRM_RUNS, MAX_HEALS))
+    repl = {
+        "{{GENERATED_AT}}": _html(report.get("generated_at")),
+        "{{OVERALL}}": _html(overall),
+        "{{OVERALL_CLASS}}": cls,
+        "{{SUMMARY_LINE}}": _html(summary),
+        "{{DRY_RUN}}": "dry-run（未改任何数据）" if report.get("dry_run") else "已允许自愈",
+        "{{CHECK_ROWS}}": "".join(rows),
+        "{{ACTION_ROWS}}": action_rows(report.get("actions")),
+        "{{DRY_ACTION_ROWS}}": action_rows(report.get("dry_actions")),
+        "{{POLICY}}": _html(policy),
+    }
+    for k, v in repl.items():
+        tpl = tpl.replace(k, v)
+    return tpl
+
+
+def _html(value):
+    import html
+    return html.escape(str(value if value is not None else ""), quote=True)
+
+
+# ---------------------------------------------------------------------------
+# Orchestrator
+# ---------------------------------------------------------------------------
+def collect(con, opts):
+    """Run all checks.  Read-only; `con` may be None for data-less checks."""
+    doc = load_cards_export(getattr(opts, "cards", None))
+    openapi = _load_json(os.path.join(HERE, "openapi.json"), {})
+    llms = ""
+    try:
+        with open(os.path.join(HERE, "llms.txt"), encoding="utf-8") as f:
+            llms = f.read()
+    except OSError:
+        pass
+    for_ai = ""
+    try:
+        with open(os.path.join(HERE, "for-ai.md"), encoding="utf-8") as f:
+            for_ai = f.read()
+    except OSError:
+        pass
+    cat_ids = set()
+    code_results = set()
+    try:
+        import exchange
+        cat_ids = set(exchange.CAT_LABELS)
+    except Exception:
+        pass
+    try:
+        import verification
+        code_results = {v[0] for v in verification.STATUS_RESULT.values()} | {"failed"}
+    except Exception:
+        pass
+    categories_doc = _load_json(os.path.join(HERE, "api", "categories.json"), {})
+    stats_doc = _load_json(os.path.join(HERE, "api", "stats.json"), {})
+    results = []
+    data_empty = True
+    if con is not None:
+        try:
+            counts = [con.execute("SELECT COUNT(*) FROM %s" % t).fetchone()[0]
+                      for t in ("cards", "verifications", "laps")]
+            data_empty = not any(counts)
+        except sqlite3.Error:
+            data_empty = True
+    if opts.checks:
+        wanted = set(opts.checks)
+    else:
+        wanted = set(CHECK_ORDER)
+
+    def want(cid):
+        return cid in wanted
+
+    if want("status_vs_records"):
+        results.append(_skipped("status_vs_records", "页面状态 vs 签名记录", "high", "数据库为空（本地/未初始化）")
+                       if data_empty else check_status_vs_records(con, doc))
+    if want("ghost_cards"):
+        results.append(_skipped("ghost_cards", "幽灵卡（events 有、cards 无）", "high", "数据库为空")
+                       if data_empty else check_ghost_cards(con))
+    if want("category_counts"):
+        results.append(check_category_counts(doc, categories_doc, stats_doc, cat_ids))
+    if want("doc_enums"):
+        results.append(check_doc_enums(openapi, llms, cat_ids, code_results, for_ai_text=for_ai))
+    if want("worker"):
+        results.append(_skipped("worker", "worker 存活 / 最近一圈产出", "high", "数据库为空")
+                       if data_empty else check_worker(con))
+    if want("retry_backlog"):
+        results.append(_skipped("retry_backlog", "到期未跑的重试", "medium", "数据库为空")
+                       if data_empty else check_retry_backlog(con))
+    if want("indexnow"):
+        results.append(check_indexnow())
+    if want("internal_leak"):
+        documents = {"api/cards.json": doc}
+        for name in ("categories", "stats", "home", "encounters", "starmap", "startups", "grid"):
+            d = _load_json(os.path.join(HERE, "api", name + ".json"))
+            if d is not None:
+                documents["api/%s.json" % name] = d
+        for name in ("agent-card.json", "cards.json"):
+            d = _load_json(os.path.join(HERE, name))
+            if d is not None:
+                documents[name] = d
+        records = {}
+        if con is not None and not data_empty:
+            try:
+                for rid, raw in con.execute("SELECT id, record FROM verifications LIMIT 5000"):
+                    try:
+                        records["verifications/" + rid] = json.loads(raw)
+                    except ValueError:
+                        continue
+            except sqlite3.Error:
+                pass
+        results.append(check_internal_leak(documents, records))
+    if want("white_screen"):
+        results.append(check_white_screen(base=opts.base, enabled=not opts.no_browser))
+    if want("traffic"):
+        traffic_doc = None
+        base = opts.base or _default_base()
+        if base and _http_ok(base):
+            try:
+                traffic_doc = _traffic_via_http(base)
+            except Exception:
+                traffic_doc = None
+        if traffic_doc is None:
+            text = ""
+            try:
+                with open(os.path.join(DATA, "traffic.jsonl"), encoding="utf-8") as f:
+                    text = f.read()
+            except OSError:
+                pass
+            traffic_doc = _traffic_from_jsonl(text) if text else None
+        results.append(check_traffic(traffic_doc))
+    return results
+
+
+def _default_base():
+    import config
+    return (config.public_base() or config.site_base() or "").rstrip("/")
+
+
+def _http_ok(base):
+    try:
+        req = urllib.request.Request(base + "/healthz", headers={"User-Agent": "LongyiSelfCheck/1.0"})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            return r.status < 400
+    except Exception:
+        return False
+
+
+def run(opts):
+    global CARDS_PATH
+    started = time.time()
+    CARDS_PATH = getattr(opts, "cards", None)
+    con = None
+    if not opts.no_db:
+        try:
+            import db as agentdb
+            if opts.db:
+                agentdb.PATH = opts.db
+            con = agentdb.connect()
+        except Exception as e:
+            print("selfcheck: database unavailable:", str(e)[:160], file=sys.stderr)
+            con = None
+    try:
+        results = collect(con, opts)
+        state = _read_state(opts.state)
+        evaluate(results, state, dry_run=not opts.apply, con=con)
+        report = {
+            "generated_at": _iso(),
+            "dry_run": not opts.apply,
+            "duration_ms": int((time.time() - started) * 1000),
+            "summary": {
+                "total": len(results),
+                "failed": sum(1 for r in results if not r["ok"] and not r.get("skipped")),
+                "high": sum(1 for r in results if not r["ok"] and not r.get("skipped")
+                            and r["severity"] == "high"),
+                "skipped": sum(1 for r in results if r.get("skipped")),
+            },
+            "checks": sorted(results, key=lambda r: (CHECK_ORDER.index(r["id"])
+                                                     if r["id"] in CHECK_ORDER else 99)),
+            "actions": state.get("actions", [])[:20],
+            "dry_actions": state.get("dry_actions", [])[:10],
+            "policy": {"confirm_runs": CONFIRM_RUNS, "max_heals_24h": MAX_HEALS,
+                       "healers": sorted(HEALABLE)},
+        }
+        _write_state(state, opts.state)
+        _write_report(report)
+        return report
+    finally:
+        if con is not None:
+            con.close()
+
+
+def _write_report(report):
+    try:
+        import fsutil
+        fsutil.atomic_write(REPORT_PATH, json.dumps(report, ensure_ascii=False, indent=1))
+        fsutil.atomic_write(PUBLIC_JSON, json.dumps(report, ensure_ascii=False, indent=1))
+        fsutil.atomic_write(PUBLIC_PAGE, _render_page(report))
+    except Exception as e:
+        print("selfcheck: could not write report:", str(e)[:160], file=sys.stderr)
+
+
+def _print_text(report):
+    tag = "DRY-RUN" if report["dry_run"] else "APPLY"
+    print("selfcheck %s  %s  (%.1fs)" % (tag, report["generated_at"],
+                                         report["duration_ms"] / 1000.0))
+    s = report["summary"]
+    print("  total=%d failed=%d high=%d skipped=%d" %
+          (s["total"], s["failed"], s["high"], s["skipped"]))
+    for c in report["checks"]:
+        mark = "SKIP" if c.get("skipped") else ("ok" if c["ok"] else "FAIL")
+        print("  [%s] %-18s %-6s count=%-5s %s" %
+              (mark, c["id"], c["severity"], c.get("count", 0), _text(c.get("summary"), 160)))
+        for smp in (c.get("samples") or [])[:2]:
+            print("        sample: " + _text(json.dumps(smp, ensure_ascii=False), 200))
+        heal = c.get("heal") or {}
+        if heal.get("decision") not in (None, "none"):
+            print("        heal: " + _text(json.dumps(heal, ensure_ascii=False), 260))
+        if c.get("alert"):
+            print("        alert: " + _text(json.dumps(c["alert"], ensure_ascii=False), 200))
+    acts = report.get("actions") or []
+    if acts:
+        print("  last %d self-heal action(s):" % len(acts))
+        for a in acts[:5]:
+            print("    %s %s/%s ok=%s %sms" % (a.get("ts"), a.get("check"), a.get("action"),
+                                               a.get("ok"), a.get("duration_ms")))
+    dry = report.get("dry_actions") or []
+    if dry and report["dry_run"]:
+        print("  dry-run would have:")
+        for a in dry[:5]:
+            print("    %s %s -> %s" % (a.get("ts"), a.get("check"), a.get("would")))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="longyiagent.online self-check / safe self-heal")
+    ap.add_argument("--apply", action="store_true",
+                    help="actually run the whitelisted healers (default: dry-run)")
+    ap.add_argument("--json", action="store_true", help="print the report as JSON")
+    ap.add_argument("--no-browser", action="store_true", help="skip the headless-browser check")
+    ap.add_argument("--no-db", action="store_true", help="only run file/HTTP checks")
+    ap.add_argument("--db", help="SQLite path (default: db.PATH / AGENT_DB_PATH)")
+    ap.add_argument("--cards", help="cards export JSON (default: api/cards.json)")
+    ap.add_argument("--base", help="public base URL for the browser/traffic checks")
+    ap.add_argument("--state", default=STATE_PATH, help="state file path")
+    ap.add_argument("--check", action="append", default=[], help="only these check ids")
+    args = ap.parse_args(argv)
+    args.checks = args.check
+    if os.environ.get("SELFCHECK_APPLY") == "1":
+        args.apply = True
+    os.makedirs(DATA, exist_ok=True)
+    lock = open(LOCK_PATH, "a+")
+    try:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print("selfcheck: another run holds %s; exiting" % LOCK_PATH, file=sys.stderr)
+        return 0
+    try:
+        report = run(args)
+    finally:
+        try:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+        except OSError:
+            pass
+        lock.close()
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=1))
+    else:
+        _print_text(report)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

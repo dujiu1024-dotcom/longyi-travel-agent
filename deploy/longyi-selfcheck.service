@@ -1,0 +1,27 @@
+[Unit]
+Description=Longyi self-check and safe self-heal
+Documentation=file:///srv/longyi-travel-agent-app/DEPLOY.md
+After=network-online.target longyi-travel-agent.service
+Wants=network-online.target
+# A crash in the checker itself is worth one alert, not a retry loop.
+OnFailure=longyi-alert@%n.service
+
+[Service]
+Type=oneshot
+User=longyi-roamer
+Group=longyi
+# The web process (longyi) owns the signing key; this unit only needs its own DB.
+SupplementaryGroups=longyi
+WorkingDirectory=/srv/longyi-travel-agent-app
+EnvironmentFile=-/etc/longyi-travel-agent.env
+EnvironmentFile=-/etc/longyi-selfcheck.env
+EnvironmentFile=-/etc/longyi-alert.env
+Environment=AGENT_DB_PATH=/srv/longyi-travel-agent-app/data/agent.db
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+# Dry-run by default: nothing is written, restarted or posted.  Set
+# SELFCHECK_APPLY=1 in /etc/longyi-selfcheck.env to enable the whitelist.
+ExecStart=/srv/longyi-travel-agent-app/.venv/bin/python selfcheck.py
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=900

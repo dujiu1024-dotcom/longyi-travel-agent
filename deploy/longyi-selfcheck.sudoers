@@ -1,0 +1,4 @@
+# Installed to /etc/sudoers.d/longyi-selfcheck by deploy.sh (validated with visudo).
+# The self-check timer runs as longyi-roamer and may restart exactly the worker
+# it watches -- nothing else.
+longyi-roamer ALL=(root) NOPASSWD: /usr/bin/systemctl restart longyi-travel-agent-worker
