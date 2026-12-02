@@ -166,7 +166,7 @@ const STRAT = { registry: ["A2A 注册表", "a registry"], link: ["一条链接"
 const prov = c => { const s = STRAT[c.strategy]; const via = c.via ? esc(c.via) : (s ? (zh() ? s[0] : s[1]) : "");
   return zh() ? `发现于 ${md(c.first_seen)}${via ? ` · 经由 ${via}` : ""}${c.hop != null ? ` · 第 ${c.hop} 跳` : ""}`
               : `found ${md(c.first_seen)}${via ? ` · via ${via}` : ""}${c.hop != null ? ` · hop ${c.hop}` : ""}` };
-const helloRes = r => r === "sent" ? (zh() ? "对方回了话" : "they replied")
+const helloRes = r => r === "sent" ? (zh() ? "有 A2A 应答" : "A2A answered")
   : r === "needs_auth" ? (zh() ? "对方要先认证" : "they want auth first")
   : r === "payment_required" ? (zh() ? "付费墙，非 A2A" : "paywall, not A2A")
   : r === "rate_limited" ? (zh() ? "被限流，稍后再试" : "rate limited, will retry")
