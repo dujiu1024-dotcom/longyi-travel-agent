@@ -109,6 +109,15 @@ class CopyAndRedactionTest(unittest.TestCase):
         self.assertEqual(out["evidence"]["url"], "")
         self.assertEqual(out["evidence"]["page"], "")
 
+    def test_public_record_redacts_private_subject_everywhere(self):
+        rec = {"subject": {"name": "http://127.0.0.1:2019/config", "url": "https://localhost-0.ts.net/x",
+                           "endpoint": "https://127.0.0.1:8830/a2a"},
+               "check": {"attempts": [{"note": "redirect to http://10.0.0.2/x"}]}}
+        out = verification.public_record(rec)
+        self.assertNotIn("127.0.0.1", str(out))
+        self.assertNotIn("10.0.0.2", str(out))
+        self.assertNotIn("localhost", str(out))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -398,6 +398,17 @@ def _internal_host(host: str) -> bool:
         return False
 
 
+PRIVATE_RX = re.compile(
+    r"(?:127(?:\.\d{1,3}){3}|localhost|0\.0\.0\.0|\[::1\]|"
+    r"10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|"
+    r"172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})", re.I)
+
+
+def redact_text(text) -> str:
+    """Remove private hosts embedded anywhere (names, notes, query strings)."""
+    return PRIVATE_RX.sub("[internal]", str(text or ""))
+
+
 def redact_url(u: str) -> str:
     """Never publish an internal host in a public evidence URL."""
     u = str(u or "")
@@ -414,23 +425,33 @@ def redact_url(u: str) -> str:
     return u
 
 
+def _redact_walk(o):
+    if isinstance(o, dict):
+        return {k: _redact_walk(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [_redact_walk(v) for v in o]
+    if isinstance(o, str):
+        return redact_text(o)
+    return o
+
+
 def public_record(record: dict) -> dict:
-    """Copy a record with internal evidence URLs removed (old rows included)."""
+    """Copy a record with every private host removed (old rows included)."""
     import copy
     rec = copy.deepcopy(record or {})
     ev = rec.get("evidence")
     if isinstance(ev, dict):
         ev["url"] = redact_url(ev.get("url"))
         ev["page"] = redact_url(ev.get("page"))
-    return rec
+    return _redact_walk(rec)
 
 
 def summary(record: dict) -> dict:
     return {
         "id": record["id"],
-        "name": record["subject"].get("name"),
-        "url": record["subject"].get("url"),
-        "endpoint": record["subject"].get("endpoint"),
+        "name": redact_text(record["subject"].get("name")),
+        "url": redact_url(record["subject"].get("url")),
+        "endpoint": redact_url(record["subject"].get("endpoint")),
         "result": record["check"]["result"],
         "status": record["check"].get("status") or vstatus.key(record["check"]["result"]),
         "level": record["check"]["level"],

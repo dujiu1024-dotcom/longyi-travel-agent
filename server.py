@@ -60,7 +60,8 @@ def _redact_private(text):
 def _verification_summaries():
     con = db.connect()
     try:
-        return [verification.summary(r) for r in verification.list_records(con)]
+        return [verification.summary(verification.public_record(r))
+                for r in verification.list_records(con)]
     finally:
         con.close()
 
@@ -898,8 +899,9 @@ class Handler(BaseHTTPRequestHandler):
             records = verification.list_records(con)
         finally:
             con.close()
-        out = {"updated": verification.now_iso(), "count": len(records),
-               "records": [verification.summary(r) for r in records]}
+        subs = [verification.public_record(r) for r in records]
+        out = {"updated": verification.now_iso(), "count": len(subs),
+               "records": [verification.summary(r) for r in subs]}
         self._json(200, out, self._cors(), head)
 
     def _badge(self, query, head):
