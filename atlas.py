@@ -121,7 +121,7 @@ def refresh(con, cards, limit=None):
         ttl = MISS_TTL if hit and hit[1] == "unknown" else TTL
         if not hit or now - hit[2] > ttl:
             todo.append(c)
-    todo = todo[:max(0, int(limit if limit is not None else TOKEN))]
+    todo = todo[:len(todo) if limit is None else max(0, int(limit))]
     if not todo:
         return 0
     hosts = sorted({host_of(c) for c in todo if host_of(c)})
@@ -235,7 +235,7 @@ if __name__ == "__main__":
                           timeout=30)
     con.execute("PRAGMA busy_timeout=20000")
     cards = [json.loads(r[0]) for r in con.execute("SELECT doc FROM cards")]
-    n = refresh(con, cards, limit=None if not a.limit else a.limit)
+    n = refresh(con, cards, limit=a.limit or None)
     d = worldmap_doc(con, cards)
     print(json.dumps({"updated_rows": n, "coverage": d["coverage"], "points": len(d["points"])},
                      ensure_ascii=False, indent=1))
