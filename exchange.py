@@ -575,7 +575,11 @@ def build_static(db):
     db = {**db, "cards": cards}
     def w(rel, txt):
         fsutil.atomic_write(os.path.join(HERE, rel), txt)
-    for c in cards: c["category"] = categorize(c)
+    # Categories are filled once by rejudge.py --categories (both languages,
+    # holes only).  Re-scoring here would silently reshuffle cards users saw.
+    for c in cards:
+        if not c.get("category"):
+            c["category"] = categorize(c)
     slim = [{k: c.get(k) for k in ("name","name_zh","description","description_zh","category","country","country_basis","provider","endpoint","website","skills","card_url","protocol","exchange","first_seen","last_seen","source","company")} for c in cards]
     extra, changed = [], []
     try:
