@@ -425,6 +425,9 @@
       drawLabels(1);
     } else {
       drawLabels(1);
+      el.addEventListener("click", function (e) {
+        if (!e.target.closest("a")) location.href = "atlas.html";
+      });
     }
     if (!pts.length) {
       el.insertAdjacentHTML("beforeend", '<div class="wm-empty">' + esc(zh ? "还没有已定位的名片" : "No located cards yet") + "</div>");
