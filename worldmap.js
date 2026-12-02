@@ -354,40 +354,53 @@
     }
     if (full) {
       var view = {cx: 180, cy: 90, k: 1};
+      // Cache the node lists once: apply() used to run several
+      // querySelectorAll("circle.wm-card") passes on every pointermove.
+      var dots = Array.prototype.slice.call(svgEl.querySelectorAll("circle.wm-card"));
+      var lines = Array.prototype.slice.call(svgEl.querySelectorAll(".wm-line"));
+      var homes = Array.prototype.slice.call(svgEl.querySelectorAll(".wm-home-ring,.wm-home-core"));
+      var homeText = Array.prototype.slice.call(svgEl.querySelectorAll(".wm-home text"));
+      var linkGroups = Array.prototype.slice.call(svgEl.querySelectorAll(".wm-lk"));
+      var sizeFrame = 0;
+      var raf = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); };
       var clamp = function () {
         var hw = 180 / view.k, hh = 90 / view.k;
         view.cx = Math.min(360 - hw, Math.max(hw, view.cx));
         view.cy = Math.min(180 - hh, Math.max(hh, view.cy));
       };
-      var apply = function () {
+      var updateViewBox = function () {
         svgEl.setAttribute("viewBox", [view.cx - 180 / view.k, view.cy - 90 / view.k,
           360 / view.k, 180 / view.k].map(function (v) { return v.toFixed(3); }).join(" "));
-        Array.prototype.forEach.call(svgEl.querySelectorAll("circle.wm-card"), function (c) {
+      };
+      var applySizes = function () {
+        dots.forEach(function (c) {
           c.setAttribute("r", (Number(c.getAttribute("data-r")) / view.k).toFixed(3));
         });
-        Array.prototype.forEach.call(svgEl.querySelectorAll(".wm-line"), function (p) {
+        lines.forEach(function (p) {
           p.style.strokeWidth = (Number(p.getAttribute("data-w")) / view.k).toFixed(3);
         });
-        Array.prototype.forEach.call(svgEl.querySelectorAll(".wm-home-ring,.wm-home-core"), function (c) {
+        homes.forEach(function (c) {
           c.setAttribute("r", (Number(c.getAttribute("data-r")) || 2) / view.k);
         });
-        Array.prototype.forEach.call(svgEl.querySelectorAll(".wm-home text"), function (t) {
+        homeText.forEach(function (t) {
           t.style.font = (3 / view.k).toFixed(3) + "px var(--mono)";
         });
         var cap = Math.min(order.length, Math.round(40 * Math.pow(view.k, 0.55)));
-        Array.prototype.forEach.call(svgEl.querySelectorAll("circle.wm-card"), function (c) {
+        dots.forEach(function (c) {
           c.style.display = Number(c.getAttribute("data-rank")) < cap ? "" : "none";
         });
-        Array.prototype.forEach.call(svgEl.querySelectorAll('.wm-lk[data-t="probe"] .wm-line'), function (pa) {
-          pa.style.display = Number(pa.getAttribute("data-rank")) < cap ? "" : "none";
-        });
-        Array.prototype.forEach.call(svgEl.querySelectorAll(".wm-lk"), function (g) {
+        linkGroups.forEach(function (g) {
           g.style.opacity = view.k > 1 ? Math.max(0.3, 1.3 / Math.sqrt(view.k)).toFixed(2) : "";
         });
         var z = document.getElementById("azoom");
         if (z) z.textContent = "×" + view.k.toFixed(1) + " · " + cap + "/" + order.length;
         drawLabels(view.k);
       };
+      var scheduleSizes = function () {
+        if (sizeFrame) return;
+        sizeFrame = raf(function () { sizeFrame = 0; applySizes(); });
+      };
+      var apply = function () { updateViewBox(); applySizes(); };
       var zoomAt = function (px, py, f) {
         var r = el.getBoundingClientRect();
         var wx = view.cx + (px / Math.max(1, r.width) - 0.5) * 360 / view.k;
@@ -396,7 +409,8 @@
         view.cx = wx - (px / Math.max(1, r.width) - 0.5) * 360 / view.k;
         view.cy = wy - (py / Math.max(1, r.height) - 0.5) * 180 / view.k;
         clamp();
-        apply();
+        updateViewBox();
+        scheduleSizes();
       };
       el.addEventListener("wheel", function (e) {
         e.preventDefault();
@@ -420,7 +434,9 @@
         view.cx = drag.cx - (e.clientX - drag.x) * 360 / view.k / Math.max(1, r.width);
         view.cy = drag.cy - (e.clientY - drag.y) * 180 / view.k / Math.max(1, r.height);
         clamp();
-        apply();
+        // Panning only changes the viewBox; radii and labels are in world
+        // coordinates, so the O(n) work is not repeated per pointermove.
+        updateViewBox();
       });
       ["pointerup", "pointercancel"].forEach(function (ev) {
         el.addEventListener(ev, function () { drag = null; el.classList.remove("grabbing"); });

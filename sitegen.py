@@ -6,7 +6,7 @@ Kept dependency-free and fast (~2000 cards in well under 10s)."""
 import hashlib, html, json, os, re, sqlite3, time, urllib.parse
 
 import atlas
-import db, verification
+import db, fsutil, verification
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DBPATH = os.path.join(HERE, "data", "agent.db")
@@ -268,7 +268,7 @@ def write_pages(slim, cat_labels, base):
     for s in slim: bycat.setdefault(s.get("category") or "other", []).append(s)
     for v in bycat.values(): v.sort(key=lambda s: (rank.get(s["verify"], 9), s.get("first_seen") or "", s["slug"]))
     keep, written = {"style.css"}, 0
-    with open(os.path.join(d, "style.css"), "w", encoding="utf-8") as f: f.write(CSS)
+    fsutil.atomic_write(os.path.join(d, "style.css"), CSS)
     for s in slim:
         sim = [x for x in bycat.get(s.get("category") or "other", []) if x is not s][:5]
         page = detail_html({**s, "category_label_zh": (cat_labels.get(s.get("category") or "other") or {}).get("zh", "")}, sim, base)
@@ -277,7 +277,7 @@ def write_pages(slim, cat_labels, base):
             with open(p, encoding="utf-8") as f:
                 if f.read() == page: continue
         except FileNotFoundError: pass
-        with open(p, "w", encoding="utf-8") as f: f.write(page)
+        fsutil.atomic_write(p, page)
         written += 1
     for f in os.listdir(d):
         if f.endswith((".html", ".css")) and f not in keep: os.remove(os.path.join(d, f))

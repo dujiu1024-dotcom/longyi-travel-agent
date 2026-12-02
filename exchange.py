@@ -5,6 +5,7 @@ import config
 import atlas
 import db as agentdb
 import explore
+import fsutil
 import geoip
 import polite
 import probe_matrix
@@ -405,7 +406,7 @@ def build_static(db):
     cards = [c for c in db["cards"] if c.get("description_zh") or not c.get("description")]  # publish only once translated
     db = {**db, "cards": cards}
     def w(rel, txt):
-        with open(os.path.join(HERE, rel), "w", encoding="utf-8") as f: f.write(txt)
+        fsutil.atomic_write(os.path.join(HERE, rel), txt)
     for c in cards: c["category"] = categorize(c)
     slim = [{k: c.get(k) for k in ("name","name_zh","description","description_zh","category","country","country_basis","provider","endpoint","website","skills","card_url","protocol","exchange","first_seen","last_seen","source","company")} for c in cards]
     extra = []
@@ -707,7 +708,7 @@ def main():
                           "duplicates_merged": dup_skipped, "explore": ex_stats, "visits_in": nvis, "handed_over": len(inbox_cards), "reverify": rv})
     live.emit("lap", new=new, total=len(have), hellos=hellos, hello_ok=sent_now, zh=f"这一轮结束：新带回 {new} 张，打招呼 {hellos} 次，正在存档", en=f"Lap done: {new} new cards, {hellos} hellos, saving")
     os.makedirs(os.path.dirname(ACT), exist_ok=True)
-    json.dump({"updated": now, "laps": agentdb.laps(con)}, open(ACT, "w"), ensure_ascii=False)
+    fsutil.atomic_json(ACT, {"updated": now, "laps": agentdb.laps(con)})
     try: startups.bind(con, have, alias)  # a startup's card carries its company (name, stage, country, website)
     except Exception as e: print("startup bind failed:", str(e)[:200], flush=True)
     agentdb.save_cards(con, have, identity)
@@ -717,10 +718,10 @@ def main():
     try: startups.export(con, have, alias, now)
     except Exception as e: print("startup export failed:", str(e)[:200], flush=True)
     v = agentdb.recent_visits(con); v["updated"] = now; v["live"] = INBOUND + "/visits"
-    json.dump(v, open(os.path.join(HERE, "api", "visits.json"), "w"), ensure_ascii=False, indent=1)
-    con.commit(); con.execute("VACUUM"); con.close()
+    fsutil.atomic_write(os.path.join(HERE, "api", "visits.json"), json.dumps(v, ensure_ascii=False, indent=1))
+    con.commit(); con.close()  # VACUUM moved to deploy/longyi-maintenance.timer (needs an exclusive lock)
     cards = sorted(have.values(), key=lambda c: c.get("first_seen", ""), reverse=True)
-    json.dump({"updated": now, "agent": "龍奕·网络巡游", "count": len(cards), "categories": CAT_LABELS, "cards": cards}, open(DB, "w"), ensure_ascii=False, indent=1)
+    fsutil.atomic_write(DB, json.dumps({"updated": now, "agent": "龍奕·网络巡游", "count": len(cards), "categories": CAT_LABELS, "cards": cards}, ensure_ascii=False, indent=1))
     build_static(json.load(open(DB)))
     print(f"new={new} hellos={hellos} total={len(cards)}")
 

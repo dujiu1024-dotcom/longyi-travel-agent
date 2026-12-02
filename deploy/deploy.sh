@@ -73,6 +73,12 @@ mkdir -p "$BK"
 tar -czf "$BK/static.tar.gz" -C "$STATIC_DIR" .
 ( cd "$APP_DIR" && tar -czf "$BK/app-code.tar.gz" ./*.py requirements.txt DEPLOY.md )
 echo "backup: $BK"
+# Each release snapshot contains the whole static tree (~20MB); keep only the
+# newest few so /srv does not fill up over months of deploys.
+BACKUP_KEEP=${BACKUP_KEEP:-5}
+if [ -d "$BACKUP_DIR" ]; then
+  ls -1dt "$BACKUP_DIR"/*/ 2>/dev/null | tail -n +$((BACKUP_KEEP + 1)) | xargs -r rm -rf
+fi
 
 log "unit tests (deploy gate)"
 if ! ( cd "$SNAP" && PYTHONDONTWRITEBYTECODE=1 VERIFICATION_KEY_PATH="$(mktemp -d)/test_key.pem" \
@@ -105,7 +111,8 @@ rm -f "$APP_DIR/alert.py" "$APP_DIR/watchdog.py"   # retired in favour of deploy
 
 log "install units"
 for u in "$WEB_SERVICE.service" "$WORKER_SERVICE.service" longyi-backup.service longyi-backup.timer \
-         longyi-alert@.service longyi-probe.service longyi-probe.timer; do
+         longyi-alert@.service longyi-probe.service longyi-probe.timer \
+         longyi-maintenance.service longyi-maintenance.timer; do
   install -m 644 -o root -g root "$SNAP/deploy/$u" "/etc/systemd/system/$u"
 done
 # The previous watchdog timer is superseded by the probe; remove it so only one runs.
@@ -117,6 +124,7 @@ systemctl daemon-reload
 systemctl enable "$WEB_SERVICE" "$WORKER_SERVICE" >/dev/null 2>&1 || true
 systemctl enable --now longyi-backup.timer >/dev/null 2>&1 || true
 systemctl enable --now longyi-probe.timer >/dev/null 2>&1 || true
+systemctl enable --now longyi-maintenance.timer >/dev/null 2>&1 || true
 
 log "install caddy config"
 cp -a /etc/caddy/Caddyfile "$BK/Caddyfile"

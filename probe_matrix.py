@@ -29,8 +29,12 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
+import netguard
+from polite import HostGate
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 UA = "LongyiNetworkCruiser/1.3 (+verification; probe-matrix)"
+PROBE_MIN_INTERVAL = float(os.environ.get("PROBE_MIN_INTERVAL", "0.5"))
 
 # Common places an Agent Card lives. The advertised URL is always tried first.
 CARD_PATHS = (
@@ -47,19 +51,33 @@ MISMATCH_STATES = ("version", "method", "needs_skill")
 _MISMATCH_EXCHANGE = {"version", "method", "needs_skill"}
 
 
-class _OneRedirect(urllib.request.HTTPRedirectHandler):
-    """Probes must be bounded: follow at most one redirect, never a long chain."""
-    max_repeats = 1
-    max_redirections = 1
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Never follow a redirect automatically: the caller must re-validate the
+    target through netguard first, so an internal Location cannot be reached."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
 
-_OPENER = urllib.request.build_opener(_OneRedirect)
+_OPENER = urllib.request.build_opener(_NoRedirect)
+_PROBE_GATE = HostGate(interval=PROBE_MIN_INTERVAL)
 
 
 # --------------------------------------------------------------------------
 # HTTP helpers
 # --------------------------------------------------------------------------
-def _request(u, *, data=None, headers=None, timeout=7, method=None, retries=1):
+def _request(u, *, data=None, headers=None, timeout=7, method=None, retries=1, deadline=None):
+    # Re-validate at send time, not only when the URL was first accepted: a
+    # hostname may resolve differently now, and every redirect hop lands here.
+    if not netguard.is_public_url(u):
+        return None, "", "blocked: non-public or disallowed URL", {}
+    host = (urllib.parse.urlparse(u).hostname or "").lower()
+    if deadline is not None:
+        remaining = deadline - time.time()
+        if remaining <= 0:
+            return None, "", "deadline exhausted", {}
+        timeout = max(0.5, min(timeout, remaining))
+    _PROBE_GATE.wait(host, min_interval=PROBE_MIN_INTERVAL)
     h = {"User-Agent": UA, "Accept": "application/json, text/event-stream"}
     h.update(headers or {})
     req = urllib.request.Request(u, data=data, headers=h, method=method)
@@ -81,16 +99,20 @@ def _request(u, *, data=None, headers=None, timeout=7, method=None, retries=1):
     return None, "", "%s: %s" % (type(last).__name__, last), {}
 
 
-def fetch_json(u, timeout=8):
-    st, body, err, hdrs = _request(u, headers={"Accept": "application/json"}, timeout=timeout)
+def fetch_json(u, timeout=8, deadline=None):
+    st, body, err, hdrs = _request(u, headers={"Accept": "application/json"}, timeout=timeout,
+                                   retries=0, deadline=deadline)
     return st, body, err, hdrs
 
 
-def post_json(u, payload, headers, timeout=6):
+def post_json(u, payload, headers, timeout=6, deadline=None):
     h = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
     h.update(headers or {})
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    st, body, err, hdrs = _request(u, data=data, headers=h, timeout=timeout, method="POST")
+    # No retry: a duplicated handshake can repeat side effects and doubles the
+    # unsolicited traffic we send to a third-party host.
+    st, body, err, hdrs = _request(u, data=data, headers=h, timeout=timeout, method="POST",
+                                   retries=0, deadline=deadline)
     return st, body, err, hdrs
 
 
@@ -131,7 +153,15 @@ def discover_card(url, *, timeout=8, deadline=None):
             attempts.append({"phase": "card", "url": cu, "method": "GET", "http_status": None,
                              "state": "skipped", "note": "card fetch budget exhausted"})
             break
-        st, txt, err, _ = fetch_json(cu, timeout=timeout)
+        st, txt, err, hdrs = fetch_json(cu, timeout=timeout, deadline=deadline)
+        if st in netguard.REDIRECT_CODES:
+            loc = {str(k).lower(): v for k, v in (hdrs or {}).items()}.get("location", "")
+            nurl = netguard.redirect_target(cu, loc)
+            if not nurl:
+                attempts.append({"phase": "card", "url": cu, "method": "GET", "http_status": st,
+                                 "state": "blocked", "note": "redirect target is not public"})
+                continue
+            st, txt, err, hdrs = fetch_json(nurl, timeout=timeout, deadline=deadline)
         obj = None
         if st and 200 <= st < 300:
             try:
@@ -545,20 +575,26 @@ def _non_a2a(c):
 def probe_endpoint(endpoint, *, timeout=6, deadline=None, text=CHECK_TEXT, metadata=None,
                    include_legacy=True):
     """Try the matrix against one endpoint. Returns a dict with attempts + verdict."""
+    started = time.time()
+    if not netguard.is_public_url(endpoint):
+        c = {"state": "blocked", "protocol": "unknown (blocked target)",
+             "detail": "blocked: endpoint is not a public http(s) URL on an allowed port"}
+        return _verdict("failed", c, {"url": endpoint, "method": "a2a.probe.matrix"},
+                        [], started)
     plan = build_plan(endpoint, text=text, metadata=metadata, include_legacy=include_legacy)
     attempts = []
     best = None
     any_reply = False
     any_auth = False
     network_fail = 0
-    started = time.time()
     for item in plan:
         if deadline and time.time() > deadline:
             attempts.append({"phase": "handshake", "url": item["url"], "method": item["method"],
                              "variant": item.get("variant"), "http_status": None, "state": "skipped",
                              "note": "budget exhausted"})
             break
-        st, body, err, hdrs = post_json(item["url"], item["body"], item["headers"], timeout=timeout)
+        st, body, err, hdrs = post_json(item["url"], item["body"], item["headers"], timeout=timeout,
+                                        deadline=deadline)
         c = classify(st, body, variant=item.get("variant", ""), method=item["method"],
                      url=item["url"], headers=hdrs, err=err)
         attempts.append({"phase": "handshake", "url": item["url"], "method": item["method"],
@@ -575,7 +611,7 @@ def probe_endpoint(endpoint, *, timeout=6, deadline=None, text=CHECK_TEXT, metad
             any_auth = True
             for h in auth_variants():
                 st2, body2, err2, hdrs2 = post_json(item["url"], item["body"], {**item["headers"], **h},
-                                                    timeout=timeout)
+                                                    timeout=timeout, deadline=deadline)
                 c2 = classify(st2, body2, variant=item.get("variant", ""), method=item["method"],
                               url=item["url"], headers=hdrs2, err=err2)
                 label = item["method"] + " + " + next(iter(h))
@@ -585,24 +621,35 @@ def probe_endpoint(endpoint, *, timeout=6, deadline=None, text=CHECK_TEXT, metad
                 if c2["ok"]:
                     return _verdict("verified", c2, item, attempts, started)
         if c["state"] == "redirect" and c.get("location"):
-            nurl = urllib.parse.urljoin(item["url"], c["location"])
-            if nurl.startswith("http") and nurl != item["url"]:
-                st4, body4, err4, hdrs4 = post_json(nurl, item["body"], item["headers"], timeout=timeout)
+            nurl = netguard.redirect_target(item["url"], c["location"])
+            if not nurl:
+                attempts.append({"phase": "handshake", "url": item["url"],
+                                 "method": item["method"] + " + redirect", "http_status": st,
+                                 "state": "blocked",
+                                 "note": "redirect target is not a public http(s) URL on an allowed port"})
+            elif nurl != item["url"]:
+                st4, body4, err4, hdrs4 = post_json(nurl, item["body"], item["headers"], timeout=timeout,
+                                                    deadline=deadline)
                 c4 = classify(st4, body4, variant=item.get("variant", ""),
                               method=item["method"] + " + redirect", url=nurl, headers=hdrs4, err=err4)
+                # A redirect target is often the interesting internal address an
+                # attacker is probing for; never copy its response body into the
+                # public record.  State/protocol is enough evidence.
+                safe_note = "redirect target: %s (%s)" % (c4["state"], c4.get("protocol") or "unknown")
                 attempts.append({"phase": "handshake", "url": nurl, "method": item["method"] + " + redirect",
                                  "variant": item.get("variant"), "http_status": st4, "state": c4["state"],
-                                 "protocol": c4["protocol"], "note": (c4["detail"] or "")[:220]})
+                                 "protocol": c4["protocol"], "note": safe_note})
                 if c4["ok"]:
-                    return _verdict("verified", c4,
+                    return _verdict("verified", {**c4, "detail": safe_note},
                                     {**item, "url": nurl, "method": item["method"] + " + redirect"},
                                     attempts, started)
                 if best is None or _failure_score(c4) > _failure_score(best):
-                    best = c4
+                    best = {**c4, "detail": safe_note}
         if c["state"] == "method" and _shape_error(c["detail"]):
             dv = _data_variant(item, text)
             if dv:
-                st3, body3, err3, hdrs3 = post_json(dv["url"], dv["body"], dv["headers"], timeout=timeout)
+                st3, body3, err3, hdrs3 = post_json(dv["url"], dv["body"], dv["headers"], timeout=timeout,
+                                                    deadline=deadline)
                 c3 = classify(st3, body3, variant=dv["variant"], method=dv["method"],
                               url=dv["url"], headers=hdrs3, err=err3)
                 attempts.append({"phase": "handshake", "url": dv["url"], "method": dv["method"],
