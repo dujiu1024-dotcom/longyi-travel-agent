@@ -2,7 +2,9 @@
 Description=Run the Longyi self-check every 15 minutes
 
 [Timer]
-OnBootSec=5min
+# Relative to when the timer is activated, so enabling it during a deploy does
+# not race the deploy's own smoke test with a self-check run.
+OnActiveSec=5min
 OnUnitActiveSec=15min
 AccuracySec=30s
 RandomizedDelaySec=30s

@@ -159,8 +159,6 @@ systemctl enable --now longyi-backup.timer >/dev/null 2>&1 || true
 systemctl enable --now longyi-probe.timer >/dev/null 2>&1 || true
 systemctl enable --now longyi-maintenance.timer >/dev/null 2>&1 || true
 systemctl enable --now longyi-selfcheck.timer >/dev/null 2>&1 || true
-# Produce the first health report immediately (dry-run by default).
-systemctl start longyi-selfcheck.service >/dev/null 2>&1 || true
 
 log "install caddy config"
 cp -a /etc/caddy/Caddyfile "$BK/Caddyfile"
