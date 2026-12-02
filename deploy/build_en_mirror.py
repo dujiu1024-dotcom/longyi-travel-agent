@@ -14,8 +14,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.environ.get("STATIC_DIR") or os.path.join(os.path.dirname(HERE), "static")
 BASE = (os.environ.get("SMOKE_BASE") or "https://longyiagent.online").rstrip("/")
 
-EN_HEAD = ('<script>document.documentElement.dataset.l="en";'
-           'document.documentElement.lang="en"</script>')
+EN_HEAD = ('<script>'
+           'document.documentElement.dataset.l="en";document.documentElement.lang="en";'
+           'window.FORCE_EN=1;'
+           'var _fetch=window.fetch;window.fetch=function(u,o){'
+           'if(typeof u==="string"&&/^(?:api\\/|for-ai\\.md|llms\\.txt|cards\\.md|openapi\\.json|sitemap\\.xml|agent-card\\.json)/.test(u))u="/"+u;'
+           'return _fetch.call(this,u,o)};</script>')
 PREPAINT = re.compile(r'<script>try\{var l=localStorage\.getItem\("lang"\).*?</script>', re.S)
 LINK = re.compile(r'(href|src)="([^"]+)"')
 TEXT = {
@@ -45,7 +49,11 @@ def _links(html):
     out = []
     for part in re.split(r'(<script\b.*?</script>|<style\b.*?</style>)', html, flags=re.S | re.I):
         if re.match(r'<(script|style)\b', part, re.I):
-            out.append(part)
+            m = re.match(r'(<[^>]+>)(.*)', part, re.S)
+            if m:
+                out.append(LINK.sub(lambda x: '%s="%s"' % (x.group(1), local(x.group(2))), m.group(1)) + m.group(2))
+            else:
+                out.append(part)
         else:
             out.append(LINK.sub(lambda m: '%s="%s"' % (m.group(1), local(m.group(2))), part))
     return "".join(out)
@@ -76,7 +84,6 @@ def mirror(src, page):
                '<meta property="og:description" content="%s">' % html.escape(desc), s, count=1)
     s = re.sub(r'<meta name="twitter:description" content="[^"]*">',
                '<meta name="twitter:description" content="%s">' % html.escape(desc), s, count=1)
-    s = s.replace('<script src="/site.js', '<script>window.FORCE_EN=1</script><script src="/site.js', 1)
     if 'hreflang="en"' not in s:
         pair = ('<link rel="alternate" hreflang="zh-CN" href="%s/%s">'
                 '<link rel="alternate" hreflang="en" href="%s/en/%s">'
