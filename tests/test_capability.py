@@ -34,6 +34,10 @@ class SkillModeTest(unittest.TestCase):
         card = {"description": "Try our demo environment with test credentials."}
         self.assertIn("demo", cap.sandbox_evidence(card).lower())
         self.assertEqual(cap.sandbox_evidence({"description": "production agent"}), "")
+        # A skill path or model name containing "demo"/"test" is not a declaration.
+        self.assertEqual(cap.sandbox_evidence({"skills": [{"id": "ads-demo"}, {"id": "demo_match"}]}), "")
+        self.assertIn("synthetic", cap.sandbox_evidence(
+            {"description": "data_mode: demo, runs on synthetic input"}).lower())
 
     def test_authorization_defaults(self):
         self.assertEqual(cap.authorization({}), "not_requested")
@@ -48,6 +52,17 @@ class TemplateTest(unittest.TestCase):
             "type": "object", "required": ["query"],
             "properties": {"query": {"type": "string"}, "limit": {"type": "integer"}}}}
         self.assertEqual(cap.args_from_schema(skill)["query"], "test")
+
+    def test_required_array_gets_one_element(self):
+        skill = {"id": "assess", "inputSchema": {
+            "type": "object", "required": ["jurisdictions", "codes"],
+            "properties": {"jurisdictions": {"type": "array", "minItems": 1,
+                                             "items": {"type": "string"}},
+                           "codes": {"type": "array", "minItems": 1,
+                                     "items": {"type": "string", "enum": ["ATX", "BNA"]}}}}}
+        args = cap.args_from_schema(skill)
+        self.assertTrue(args["jurisdictions"])
+        self.assertEqual(args["codes"], ["ATX"])
 
     def test_l3_call_never_carries_example_arguments(self):
         skill = {"id": "send_email", "examples": [{"to": "a@b.c", "body": "hi"}]}

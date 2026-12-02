@@ -58,9 +58,11 @@ DELIVERY = re.compile(
     r"send[_ -]?|notify|email|e-mail|sms|push|webhook|broadcast|newsletter|deliver|"
     r"post_to|post to|channel|group|broadcast", re.I)
 SANDBOX = re.compile(
-    r"\b(?:sandbox|testnet|staging|demo|test[ _-]?environment|test[ _-]?mode|"
-    r"test[ _-]?(?:key|credential|credentials|token|api[ _-]?key)|"
-    r"api[ _-]?key[^.]{0,40}\btest)\b", re.I)
+    r"\b(?:sandbox|testnet|staging|"
+    r"demo[ _-]?(?:environment|mode|only|account|endpoint|server|instance|site)|"
+    r"test[ _-]?(?:environment|mode|net|network|key|credential|credentials|token|"
+    r"api[ _-]?key|server|instance)|"
+    r"synthetic[ _-]?(?:data|input)|mock[ _-]?(?:environment|mode))\b", re.I)
 VALIDATION = re.compile(
     r"invalid params|-32602|-32600|-32603|missing|required|fieldviolations?|"
     r"schema|expected|must include|provide one of|invalid_input|not recognized|"
@@ -180,6 +182,10 @@ def _placeholder(prop, name=""):
     if typ == "boolean":
         return True
     if typ == "array":
+        # A required array with minItems>0 needs one element or the call is
+        # rejected before the skill ever runs.
+        if prop.get("minItems"):
+            return [_placeholder(prop.get("items") or {}, name)]
         return []
     if typ == "object":
         return {}
