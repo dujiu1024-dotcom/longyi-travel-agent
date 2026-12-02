@@ -522,6 +522,9 @@ def build_static(db):
         "by_verify": by_verify,
         "verify_total": len(slim),
         "verify_sum": sum(by_verify.values()),
+        "price": sum(1 for c in slim if c.get("price")),
+        "last_checked": max((c.get("last_checked") or "" for c in slim), default=""),
+        "lap_interval": int(os.environ.get("LAP_INTERVAL", "900") or 900),
         "status_labels": {k: {"zh": vstatus.STATUS[k][0], "en": vstatus.STATUS[k][1],
                               "color": vstatus.STATUS[k][2], "icon": vstatus.STATUS[k][4]}
                           for k in vstatus.ORDER},
