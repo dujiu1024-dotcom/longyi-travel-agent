@@ -445,11 +445,26 @@ def check_retry_backlog(con, now=None, threshold=RETRY_MAX, sample_n=SAMPLE_N) -
 
 
 def check_indexnow(queue=None, log_text="", threshold=INDEXNOW_MAX, sample_n=SAMPLE_N) -> dict:
-    """Queue depth, stuck entries and recent rejection lines."""
+    """Stuck entries, persistent failures, or a queue item older than the TTL.
+
+    A healthy queue is refilled after every flush, so plain depth is not a
+    failure; only stuck/failed/stale work is.
+    """
     q = queue if isinstance(queue, dict) else _load_json(os.path.join(DATA, "indexnow-queue.json"), {})
     q = q if isinstance(q, dict) else {}
     max_tries = int(os.environ.get("INDEXNOW_MAX_TRIES", "5") or 5)
+    max_age_h = float(os.environ.get("INDEXNOW_MAX_AGE_H", "24") or 24)
+    now = time.time()
     stuck = [u for u, v in q.items() if isinstance(v, dict) and int(v.get("tries") or 0) >= max_tries]
+    ages = []
+    for v in q.values():
+        if isinstance(v, dict) and v.get("t"):
+            try:
+                ages.append(now - float(v["t"]))
+            except (TypeError, ValueError):
+                continue
+    oldest_h = (max(ages) / 3600.0) if ages else 0.0
+    stale = bool(q) and oldest_h > max_age_h
     if not log_text:
         try:
             with open(os.path.join(DATA, "indexnow.log"), encoding="utf-8") as f:
@@ -467,15 +482,19 @@ def check_indexnow(queue=None, log_text="", threshold=INDEXNOW_MAX, sample_n=SAM
             continue
         if not re.fullmatch(r"2\d\d", code):
             failures.append({"line": line[:240], "status": code})
-    count = max(0, len(q) - threshold) + len(stuck) + len(failures)
-    ok = len(q) <= threshold and not stuck and len(failures) <= INDEXNOW_FAIL_MAX
-    severity = "high" if stuck or len(q) > threshold * 4 else "medium"
-    summary = ("IndexNow 队列 %d（阈值 %d），卡住 %d，24h 失败 %d" %
-               (len(q), threshold, len(stuck), len(failures)))
+    count = len(stuck) + len(failures) + (1 if stale else 0)
+    ok = not stuck and len(failures) <= INDEXNOW_FAIL_MAX and not stale
+    severity = "high" if (stuck or stale or len(failures) > INDEXNOW_FAIL_MAX) else "medium"
+    summary = ("IndexNow 队列 %d（仅积压不算失败），卡住 %d，24h 失败 %d，最老 %.1fh（上限 %.0fh）" %
+               (len(q), len(stuck), len(failures), oldest_h, max_age_h))
     samples = ([{"url": u, "tries": max_tries, "state": "stuck"} for u in stuck[:sample_n]] +
                failures[:sample_n])
+    if stale:
+        samples.append({"state": "stale", "oldest_age_h": round(oldest_h, 1), "limit_h": max_age_h})
     return _result("indexnow", "IndexNow 积压 / 推送失败", severity, ok, summary, count, samples,
-                   detail={"queued": len(q), "stuck": len(stuck), "failures": len(failures)})
+                   detail={"queued": len(q), "stuck": len(stuck), "failures": len(failures),
+                           "oldest_age_h": round(oldest_h, 1), "max_age_h": max_age_h,
+                           "backlog_only": bool(len(q) > threshold and not stuck and not failures and not stale)})
 
 
 def _scan_leaks(value, source, bucket, limit=200, pattern=None):
@@ -540,14 +559,21 @@ def check_white_screen(base=None, enabled=None, timeout=None, sample_n=SAMPLE_N)
         enabled = os.environ.get("SELFCHECK_BROWSER", "1") != "0"
     if not enabled:
         return _skipped("white_screen", "部署后页面白屏（浏览器冒烟）", "high", "SELFCHECK_BROWSER=0")
+    # Never test localhost by accident.  A missing PUBLIC_BASE_URL used to fall
+    # back to http://127.0.0.1:8000 and produced a permanent false failure.
+    base = (base or os.environ.get("SELFCHECK_BASE") or os.environ.get("PUBLIC_BASE_URL") or "").strip().rstrip("/")
+    if not base:
+        return _skipped("white_screen", "部署后页面白屏（浏览器冒烟）", "high",
+                        "未配置公开基址（SELFCHECK_BASE/PUBLIC_BASE_URL），不拿 localhost 当线上测")
+    if re.match(r"^https?://(127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(?:/|$)", base, re.I):
+        return _skipped("white_screen", "部署后页面白屏（浏览器冒烟）", "high",
+                        "公开基址是 localhost（%s），视为未配置" % base)
     script = os.path.join(HERE, "deploy", "browser_smoke.js")
     node = shutil.which("node")
     chrome = _chrome_path()
     if not (node and chrome and os.path.exists(script)):
         return _skipped("white_screen", "部署后页面白屏（浏览器冒烟）", "high",
                         "需要 node + Chrome + deploy/browser_smoke.js")
-    import config
-    base = (base or config.public_base() or config.site_base()).rstrip("/")
     cmd = [node, script, "--base", base, "--chrome", chrome]
     env = os.environ.copy()
     node_path = env.get("SELFCHECK_NODE_PATH") or "/opt/browser-smoke/node_modules"

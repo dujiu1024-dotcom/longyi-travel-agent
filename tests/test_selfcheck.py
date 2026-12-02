@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -211,6 +212,32 @@ class SelfcheckTest(unittest.TestCase):
         self.assertFalse(r["ok"])
         self.assertEqual(r["detail"]["stuck"], 1)
         self.assertEqual(r["detail"]["failures"], 1)
+
+    def test_indexnow_backlog_alone_is_ok(self):
+        now = time.time()
+        queue = {"https://x/%d" % i: {"t": now, "tries": 0} for i in range(1000)}
+        r = selfcheck.check_indexnow(queue=queue, log_text="", threshold=500)
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["count"], 0)
+        self.assertTrue(r["detail"]["backlog_only"])
+
+    def test_indexnow_stale_queue_fails(self):
+        now = time.time()
+        queue = {"https://x/old": {"t": now - 25 * 3600, "tries": 0}}
+        r = selfcheck.check_indexnow(queue=queue, log_text="", threshold=500)
+        self.assertFalse(r["ok"])
+        self.assertAlmostEqual(r["detail"]["oldest_age_h"], 25, delta=1)
+
+    def test_white_screen_refuses_localhost(self):
+        r = selfcheck.check_white_screen(base="http://127.0.0.1:8000", enabled=True)
+        self.assertTrue(r["skipped"])
+        self.assertIn("localhost", r["summary"])
+
+    def test_white_screen_reports_missing_base(self):
+        with mock.patch.dict(os.environ, {"PUBLIC_BASE_URL": "", "SELFCHECK_BASE": ""}):
+            r = selfcheck.check_white_screen(base=None, enabled=True)
+        self.assertTrue(r["skipped"])
+        self.assertIn("未配置", r["summary"])
 
     def test_internal_leak(self):
         r = selfcheck.check_internal_leak(
