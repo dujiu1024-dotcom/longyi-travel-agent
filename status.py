@@ -267,8 +267,11 @@ def mismatch_kind(note: str, attempts=None, result="", exchange="") -> str:
     text = " ".join(blob)
     if str(result or "") == "not_a2a" or NON_A2A_TEXT.search(text):
         return "non_a2a"
-    # An MCP-looking path that rejects A2A methods is an MCP endpoint.
-    if any("mcp" in u.lower() for u in urls) and METHOD_SIGNAL.search(text):
+    # An MCP-looking **path** that rejects A2A methods is an MCP endpoint.  A
+    # hostname such as x402-mcp.onrender.com must not trigger this: its path
+    # still answers A2A with a skill gate.
+    paths = [urllib.parse.urlparse(u).path.lower() for u in urls]
+    if any("mcp" in p for p in paths) and METHOD_SIGNAL.search(text):
         return "non_a2a"
     if SKILL_SIGNAL.search(text) and not re.search(r"skill\s+or\s+method", text, re.I):
         return "needs_skill"
@@ -639,6 +642,11 @@ def next_retry_from(card: dict, history=None) -> str:
         except (TypeError, ValueError):
             retry_after = 0.0
         retry_after = retry_after or _note_retry_after(note)
+        if not retry_after:
+            for a in ((card.get("probe") or {}).get("attempts") or []):
+                retry_after = _note_retry_after(a.get("note"))
+                if retry_after:
+                    break
         return next_retry_at(st, _last_seen(card), fails,
                              daily=is_daily_limit(note), retry_after=retry_after)
     return next_retry_at(st, _last_seen(card), leading_failures(history))
