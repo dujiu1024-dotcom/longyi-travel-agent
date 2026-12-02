@@ -747,7 +747,9 @@ def recheck(con, have, limit=3, seconds=120):
             continue
         out["tried"] += 1
         st = rec["check"]["result"]
-        c["exchange"] = {"verified": "sent", "auth_required": "needs_auth", "protocol_mismatch": "version",
+        c["exchange"] = {"verified": "sent", "auth_required": "needs_auth", "protocol_mismatch": "protocol_mismatch",
+                         "version_mismatch": "version", "method_mismatch": "method",
+                         "input_shape_mismatch": "method", "needs_skill": "needs_skill",
                          "not_a2a": "not_a2a", "no_endpoint": "no_endpoint",
                          "payment_required": "payment_required", "rate_limited": "rate_limited",
                          "transient": "transient", "failed": "transient", "unreachable": "unreachable",
@@ -766,6 +768,8 @@ def recheck(con, have, limit=3, seconds=120):
         c["status"] = rec["check"].get("status") or vstatus.classify_card(c)
         c["next_retry"] = vstatus.next_retry_from(c)
         out[{"verified": "verified", "auth_required": "auth", "protocol_mismatch": "mismatch",
+             "version_mismatch": "version_mismatch", "method_mismatch": "method_mismatch",
+             "input_shape_mismatch": "input_shape_mismatch", "needs_skill": "needs_skill",
              "not_a2a": "not_a2a", "no_endpoint": "failed", "payment_required": "failed",
              "rate_limited": "failed", "transient": "failed", "unreachable": "failed",
              "failed": "failed"}.get(st, "failed")] += 1

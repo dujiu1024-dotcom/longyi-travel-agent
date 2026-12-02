@@ -133,7 +133,13 @@ def _result_of(exchange: str):
         return "self_described", "card_ok", 0.2
     if st in ("needs_auth", "auth_required"):
         return "auth_required", "endpoint_auth", 0.65
-    if st in ("version", "method", "needs_skill", "proto", "protocol_mismatch"):
+    if st in ("version", "version_mismatch"):
+        return "version_mismatch", "endpoint_answered", 0.6
+    if st in ("method", "method_mismatch"):
+        return "method_mismatch", "endpoint_answered", 0.6
+    if st in ("needs_skill",):
+        return "needs_skill", "endpoint_answered", 0.6
+    if st in ("proto", "protocol_mismatch"):
         return "protocol_mismatch", "endpoint_answered", 0.6
     if st == "not_a2a":
         return "not_a2a", "endpoint_answered", 0.55
@@ -160,10 +166,10 @@ STATUS_RESULT = {
     "non_a2a": ("not_a2a", "endpoint_answered", 0.55),
     "no_endpoint": ("no_endpoint", "endpoint_answered", 0.6),
     "protocol_mismatch": ("protocol_mismatch", "endpoint_answered", 0.6),
-    "version_mismatch": ("protocol_mismatch", "endpoint_answered", 0.6),
-    "method_mismatch": ("protocol_mismatch", "endpoint_answered", 0.6),
-    "input_shape_mismatch": ("protocol_mismatch", "endpoint_answered", 0.6),
-    "needs_skill": ("protocol_mismatch", "endpoint_answered", 0.6),
+    "version_mismatch": ("version_mismatch", "endpoint_answered", 0.6),
+    "method_mismatch": ("method_mismatch", "endpoint_answered", 0.6),
+    "input_shape_mismatch": ("input_shape_mismatch", "endpoint_answered", 0.6),
+    "needs_skill": ("needs_skill", "endpoint_answered", 0.6),
     "invalid_endpoint": ("invalid_endpoint", "card_invalid", 0.9),
     "auth_required": ("auth_required", "endpoint_auth", 0.65),
     "payment_required": ("payment_required", "endpoint_answered", 0.6),
@@ -180,6 +186,10 @@ CLAIMS = {
     "self_described": ("只有名片自述，尚无通话证据。", "Card self-description only; no handshake evidence."),
     "auth_required": ("端点存在，但要求认证；本次未带凭据。", "The endpoint exists but requires authentication; no credentials were sent."),
     "protocol_mismatch": ("端点有响应，但协议/方法不匹配；未完成完整调用。", "The endpoint answered, but the protocol/method did not match; the call was not completed."),
+    "version_mismatch": ("端点存在，但只接受另一个 A2A 版本（如 A2A-Version: 1.0）。", "The endpoint exists but only accepts another A2A version (for example A2A-Version: 1.0)."),
+    "method_mismatch": ("端点存在，但方法名对不上（message/send 与 tasks/send 这类方言）。", "The endpoint exists but the method name does not match (message/send vs tasks/send dialects)."),
+    "input_shape_mismatch": ("端点存在、方法能到，但请求字段/负载结构不符合它声明的输入。", "The endpoint exists and the method is recognised, but the request fields/payload do not match its declared input."),
+    "needs_skill": ("端点要求先指定技能（skill id / capabilityId / tool），未指定就拒绝。", "The endpoint requires a skill id (skill id / capabilityId / tool) and rejects calls without one."),
     "not_a2a": ("端点是一个非 A2A 的 agent 协议（如 MCP JSON-RPC）；不是协议不符。", "The endpoint speaks a non-A2A agent protocol (e.g. MCP JSON-RPC); not a protocol mismatch."),
     "no_endpoint": ("名片存在，但 404/405/410 或应答不是可用的 A2A 形状。", "The card exists, but 404/405/410 or the answer is not a usable A2A shape."),
     "payment_required": ("端点返回 HTTP 402 / x402 付费墙；未证明它是可用的 A2A 端点。", "The endpoint returned an HTTP 402 / x402 paywall; it is not shown to be a working A2A endpoint."),

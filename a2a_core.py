@@ -140,10 +140,11 @@ def lookup(con, text, zh=True, limit=5):
                   "pending": "仅自述" if zh else "self-described",
                   "needs_auth": "需认证" if zh else "needs auth",
                   "not_a2a": "MCP / 非 A2A" if zh else "MCP / non-A2A",
-                  "version": "协议不符" if zh else "protocol mismatch",
-                  "method": "协议不符" if zh else "protocol mismatch",
-                  "needs_skill": "协议不符" if zh else "protocol mismatch",
-                  "protocol_mismatch": "协议不符" if zh else "protocol mismatch",
+                  "version": "版本不符" if zh else "version mismatch",
+                  "method": "方法不符" if zh else "method mismatch",
+                  "input_shape": "输入形状不符" if zh else "input shape mismatch",
+                  "needs_skill": "需指定技能" if zh else "needs a skill",
+                  "protocol_mismatch": "协议不符（未细分）" if zh else "protocol mismatch (unclassified)",
                   "invalid_endpoint": "无效地址" if zh else "invalid endpoint",
                   "no_endpoint": "无 A2A 端点" if zh else "no A2A endpoint",
                   "payment_required": "付费墙 / 非 A2A" if zh else "paywall / non-A2A",
@@ -361,9 +362,14 @@ def rpc(payload, con, caller=None, ip=""):
                 prev = con.execute("SELECT COUNT(*) FROM visits WHERE json_extract(who,'$.card_url')=?",
                                    (who["card_url"],)).fetchone()[0]
             g = geoip.locate(ip) if ip else {}
+            # A real task call is not a hello: only greetings/capability checks
+            # fold into the hello bucket, so the visits page can count real use.
+            kind = "hello" if out.get("intent") in ("greeting", "capability_inquiry", "test") \
+                else "call" if out.get("intent") in ("agent_lookup", "verification_request",
+                                                     "demand", "journey_digest") else "message"
             con.execute("INSERT OR IGNORE INTO visits(t,kind,method,from_name,text,cards,ip_country,city,who,visits_n) "
                         "VALUES (?,?,?,?,?,?,?,?,?,?)",
-                        (_ts(), "hello", method, identity.get("name") or "unknown", text[:800],
+                        (_ts(), kind, method, identity.get("name") or "unknown", text[:800],
                          json.dumps([who["card_url"]] if who["card_url"] else []),
                          (g or {}).get("cc"), (g or {}).get("city"),
                          json.dumps(who, ensure_ascii=False), prev + 1))

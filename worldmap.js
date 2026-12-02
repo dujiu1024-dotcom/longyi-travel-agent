@@ -199,13 +199,19 @@
 
   // ---- card atlas: one dot per city/country cluster, hover card info, click through ----
   var VERIFY = {verified: "#8ef0b0", self_described: "#9aa8af", non_a2a: "#7fd1e0",
-                no_endpoint: "#ff9f6b", protocol_mismatch: "#a795ff", invalid_endpoint: "#7d8b94",
+                no_endpoint: "#ff9f6b", version_mismatch: "#b39dff", method_mismatch: "#a795ff",
+                input_shape_mismatch: "#d0a0ff", needs_skill: "#c792ea",
+                protocol_mismatch: "#8f86c9", invalid_endpoint: "#7d8b94",
                 auth_required: "#ffd166", payment_required: "#e3b341",
                 rate_limited: "#e88bd0", transient: "#ffb86b", unreachable: "#ff7b72",
                 dormant: "#8b9bb4", self_node: "#5eb8ff"};
   var VNAME = {verified: ["验真通过", "Verified"], self_described: ["仅自述", "Self-described"],
                non_a2a: ["MCP / 非 A2A", "MCP / non-A2A"], no_endpoint: ["无 A2A 端点", "No A2A endpoint"],
-               protocol_mismatch: ["协议不符", "Protocol mismatch"],
+               version_mismatch: ["版本不符", "Version mismatch"],
+               method_mismatch: ["方法不符", "Method mismatch"],
+               input_shape_mismatch: ["输入形状不符", "Input shape mismatch"],
+               needs_skill: ["需指定技能", "Needs a skill"],
+               protocol_mismatch: ["协议不符（未细分）", "Protocol mismatch (unclassified)"],
                invalid_endpoint: ["无效地址", "Invalid endpoint"],
                auth_required: ["需认证", "Needs auth"], payment_required: ["付费墙 / 非 A2A", "Paywall / non-A2A"],
                rate_limited: ["被限流", "Rate limited"], transient: ["临时故障", "Temporary failure"],

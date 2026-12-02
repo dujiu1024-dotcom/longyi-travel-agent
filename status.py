@@ -218,7 +218,8 @@ METHOD_NAME = re.compile(
     r"method not found|-32601|unsupported method|no such method|method not allowed", re.I)
 SHAPE_SIGNAL = re.compile(
     r"-32602|-32600|-32603|invalid params|invalid (?:score|message|request|input)|"
-    r"internal error|request shape|structured|data part|json object|json task object|"
+    r"invalid_input|internal error|request shape|structured|data part|json object|json task object|"
+    r"exactly_one_json_data_part_required|json_data_part_required|"
     r"action and arguments|field named|must include|provide one of|source_url|"
     r"\brequired\b|not recognized|formats?:", re.I)
 # Kept for callers that only need "some protocol signal".
@@ -281,7 +282,10 @@ def mismatch_kind(note: str, attempts=None, result="", exchange="") -> str:
         return "input_shape_mismatch"  # the server failed while parsing the payload
     if METHOD_NAME.search(text):
         return "method_mismatch"
-    return "input_shape_mismatch"
+    if SHAPE_SIGNAL.search(text):
+        return "input_shape_mismatch"
+    # Not enough evidence to separate the three; say so instead of guessing.
+    return "protocol_mismatch"
 
 
 def _from_evidence(note: str, attempts, result=None) -> str:

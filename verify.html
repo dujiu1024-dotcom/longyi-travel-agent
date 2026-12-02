@@ -122,8 +122,8 @@
 setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LABEL_ZH = {verified:'验真通过',card_ok:'仅自述',self_described:'仅自述',auth_required:'需认证',protocol_mismatch:'协议不符',invalid_endpoint:'无效地址',not_a2a:'MCP / 非 A2A',no_endpoint:'无 A2A 端点',payment_required:'付费墙 / 非 A2A',rate_limited:'被限流',transient:'临时故障',failed:'临时故障',unreachable:'网络不可达',invalid_card:'无 A2A 端点'};
-const LABEL_EN = {verified:'Verified',card_ok:'Card only',self_described:'Self-described',auth_required:'Needs auth',protocol_mismatch:'Protocol mismatch',invalid_endpoint:'Invalid endpoint',not_a2a:'MCP / non-A2A',no_endpoint:'No A2A endpoint',payment_required:'Paywall / non-A2A',rate_limited:'Rate limited',transient:'Temporary failure',failed:'Temporary failure',unreachable:'Unreachable',invalid_card:'No A2A endpoint'};
+const LABEL_ZH = {verified:'验真通过',card_ok:'仅自述',self_described:'仅自述',auth_required:'需认证',protocol_mismatch:'协议不符（未细分）',version_mismatch:'版本不符',method_mismatch:'方法不符',input_shape_mismatch:'输入形状不符',needs_skill:'需指定技能',invalid_endpoint:'无效地址',not_a2a:'MCP / 非 A2A',no_endpoint:'无 A2A 端点',payment_required:'付费墙 / 非 A2A',rate_limited:'被限流',transient:'临时故障',failed:'临时故障',unreachable:'网络不可达',invalid_card:'无 A2A 端点'};
+const LABEL_EN = {verified:'Verified',card_ok:'Card only',self_described:'Self-described',auth_required:'Needs auth',protocol_mismatch:'Protocol mismatch (unclassified)',version_mismatch:'Version mismatch',method_mismatch:'Method mismatch',input_shape_mismatch:'Input shape mismatch',needs_skill:'Needs a skill',invalid_endpoint:'Invalid endpoint',not_a2a:'MCP / non-A2A',no_endpoint:'No A2A endpoint',payment_required:'Paywall / non-A2A',rate_limited:'Rate limited',transient:'Temporary failure',failed:'Temporary failure',unreachable:'Unreachable',invalid_card:'No A2A endpoint'};
 let lang = (function(){try{var s=localStorage.getItem("lang");if(s==="zh"||s==="en")return s;var b=String((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();return /^zh\b/.test(b)?"zh":"en"}catch(_){return "zh"}})();
 const tx = (zh, en) => lang === 'zh' ? zh : en;
 const lab = k => (lang === 'zh' ? LABEL_ZH : LABEL_EN)[k] || k;
@@ -148,7 +148,7 @@ function paintPager(n, tp) {
 function gotoPage(p) { if (p >= 1 && p <= lastTP) { page = p; loadRecords(); scrollTo({ top: $('#tabs').offsetTop - 130, behavior: 'smooth' }); } }
 
 function render() {
-  const order = ['verified','card_ok','self_described','auth_required','protocol_mismatch','invalid_endpoint','not_a2a','failed','unreachable','invalid_card'];
+  const order = ['verified','card_ok','self_described','auth_required','version_mismatch','method_mismatch','input_shape_mismatch','needs_skill','protocol_mismatch','invalid_endpoint','not_a2a','failed','unreachable','invalid_card'];
   $('#tabs').innerHTML = [['',tx('全部','All'),TOTAL], ...order.filter(k => FACETS[k]).map(k => [k, lab(k), FACETS[k]])]
     .map(([k, l, n]) => `<button data-r="${esc(k)}" class="${RESULT === k ? 'on' : ''}">${esc(l)}<b>${n.toLocaleString()}</b></button>`).join('');
   const LM = {endpoint_answered:['有回答','Endpoint answered'],card_ok:['仅名片','Card only'],endpoint_auth:['需认证','Auth required'],endpoint_error:['端点错误','Endpoint error'],endpoint_down:['不可达','Unreachable'],card_invalid:['非名片','Invalid card'],invalid_card:['非名片','Invalid card']};
