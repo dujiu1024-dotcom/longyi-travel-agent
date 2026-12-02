@@ -77,6 +77,7 @@ _UA_RULES = [
     ("OpenAI", ("gptbot", "chatgpt-user", "oai-searchbot")),
     ("Anthropic", ("claudebot", "claude-web", "anthropic")),
     ("Perplexity", ("perplexitybot",)),
+    ("DeepSeek", ("deepseekbot", "deepseek")),
     ("Amazon", ("amazonbot",)),
     ("Apple", ("applebot",)),
     ("Common Crawl", ("ccbot", "commoncrawl")),
@@ -95,7 +96,7 @@ _UA_RULES = [
 ]
 _UA_KIND = {
     "Google": "search", "Bing": "search", "Baidu": "search", "Yandex": "search", "DuckDuckGo": "search",
-    "OpenAI": "ai", "Anthropic": "ai", "Perplexity": "ai", "Common Crawl": "ai",
+    "OpenAI": "ai", "Anthropic": "ai", "Perplexity": "ai", "DeepSeek": "ai", "Common Crawl": "ai",
     "Amazon": "crawler", "Apple": "crawler", "ByteDance": "crawler", "Meta": "crawler", "Hark": "crawler",
     "curl": "agent", "Python": "agent", "Go-http-client": "agent", "wget": "agent",
     "Node.js": "agent", "okhttp": "agent", "Java": "agent", "Perl": "agent",

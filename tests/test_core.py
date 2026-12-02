@@ -547,6 +547,7 @@ class IdentityTests(unittest.TestCase):
             "Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)": "Anthropic",
             "Mozilla/5.0 (compatible; Bytespider; spider-feedback@bytedance.com)": "ByteDance",
             "Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)": "Perplexity",
+            "Mozilla/5.0 (compatible; DeepSeekBot/1.0; +https://deepseek.com)": "DeepSeek",
         }
         for ua, want in cases.items():
             self.assertEqual(server._identify(ua), want, ua)
