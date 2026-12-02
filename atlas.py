@@ -11,10 +11,12 @@ so and labels each point's source (ip / country / unknown).
 import datetime
 import hashlib
 import json
+import math
 import os
 import re
 import socket
 import sqlite3
+import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
@@ -66,6 +68,28 @@ def ensure(con):
         con.executescript(GEO_SCHEMA)
     except Exception:
         pass
+
+
+_HOME = {"at": 0.0, "v": None}
+
+
+def home_point():
+    """Where our own box sits, for the probe/visit lines. Cached for an hour."""
+    now = time.time()
+    if now - _HOME["at"] < 3600:
+        return _HOME["v"]
+    p = None
+    try:
+        host = urllib.parse.urlparse(config.public_base()).hostname or ""
+        ip = socket.gethostbyname(host)
+        g = geoip.locate(ip)
+        if g and g.get("lat") is not None:
+            p = {"name": "LONGYI", "cc": g.get("cc") or "", "city": g.get("city") or "",
+                 "lat": g["lat"], "lon": g["lon"], "ip": ip}
+    except Exception:
+        pass
+    _HOME.update(at=now, v=p)
+    return p
 
 
 def verify_state(c):
@@ -199,8 +223,10 @@ def worldmap_doc(con, cards):
         p = pts.get(key)
         if not p:
             p = pts[key] = {"cc": key[0], "city": key[1], "src": src, "lat": 0.0, "lon": 0.0,
-                            "n": 0, "items": [], "v": {}, "resolved_at": at}
+                            "n": 0, "hello": 0, "items": [], "v": {}, "resolved_at": at}
         p["n"] += 1
+        if c.get("exchanged_at"):
+            p["hello"] += 1
         p["lat"] += lat
         p["lon"] += lon
         p["resolved_at"] = max(p["resolved_at"], at or "")
@@ -220,11 +246,105 @@ def worldmap_doc(con, cards):
     cov["hosts_resolved"] = len(ip_hosts)
     cov["resolved_at"] = newst
     points = sorted(pts.values(), key=lambda p: -p["n"])
+    points = _spread(points)
+    relations = _relations(con, cards, points, rows)
     return {"updated": _now(), "total": len(cards), "points": points, "coverage": cov,
+            "relations": relations,
             "basis": "point = hosting IP city (DB-IP Lite, per-card card_geo); "
                      "hosting location != operator location",
             "sources": {"ip": "DNS + DB-IP city", "country": "card country (centroid)",
                         "unknown": "no location"}}
+
+
+def _spread(points):
+    """Nudge cities that sit on top of each other (Newark/New York) so dots stay readable."""
+    placed = []
+    for p in points:
+        if p.get("city"):
+            for q in placed:
+                if abs(p["lat"] - q[0]) < 1.3 and abs(p["lon"] - q[1]) < 1.3:
+                    h = hashlib.sha1((p["cc"] + p["city"]).encode()).digest()
+                    a = (h[0] / 255.0) * 6.283
+                    d = 1.5 + (h[1] / 255.0)
+                    p["lat"] = round(p["lat"] + d * math.sin(a), 2)
+                    p["lon"] = round(p["lon"] + d * math.cos(a), 2)
+                    p["shifted"] = True
+                    break
+        placed.append((p["lat"], p["lon"]))
+    return points
+
+
+def _relations(con, cards, points, rows):
+    """Links we can honestly draw from what is stored. Missing kinds say why."""
+    home = home_point()
+    by_url = {}
+    for c in cards:
+        u = c.get("card_url") or ""
+        g = rows.get(u)
+        if g and g[3] is not None:
+            by_url[u] = (float(g[4]), float(g[3]), g[1] or "", g[2] or "")
+    probe = [{"cc": p["cc"], "city": p["city"], "lat": p["lat"], "lon": p["lon"], "n": p["n"]}
+             for p in points]
+    hello = [{"cc": p["cc"], "city": p["city"], "lat": p["lat"], "lon": p["lon"], "n": p["hello"]}
+             for p in points if p.get("hello")]
+    city_xy = {(p["cc"], p["city"]): (p["lat"], p["lon"])
+               for p in points if p.get("city") and p.get("src") == "ip"}
+    inbound = []
+    try:
+        for cc, city, n in con.execute(
+                "SELECT COALESCE(ip_country,''), COALESCE(city,''), count(*) FROM visits GROUP BY 1,2"):
+            xy = city_xy.get((cc, city))
+            src = "city"
+            if not xy:
+                xy = COUNTRY_XY.get(cc)
+                src = "country"
+            if not xy or not n:
+                continue
+            inbound.append({"cc": cc, "city": city, "lat": xy[0], "lon": xy[1], "n": n, "src": src})
+    except Exception:
+        pass
+    mutual, pairs = [], {}
+    try:
+        for raw, in con.execute("SELECT cards FROM visits"):
+            try:
+                urls = [u for u in json.loads(raw or "[]") if isinstance(u, str)]
+            except Exception:
+                continue
+            ps = [by_url[u] for u in urls if u in by_url]
+            for i in range(len(ps)):
+                for j in range(i + 1, len(ps)):
+                    a, b = ps[i], ps[j]
+                    if (a[2], a[3]) == (b[2], b[3]):
+                        continue
+                    k = tuple(sorted([(a[2], a[3]), (b[2], b[3])]))
+                    d = pairs.setdefault(k, {"a_lat": a[1], "a_lon": a[0], "b_lat": b[1], "b_lon": b[0],
+                                             "a_city": a[3], "b_city": b[3], "n": 0})
+                    d["n"] += 1
+        mutual = sorted(pairs.values(), key=lambda x: -x["n"])[:40]
+    except Exception:
+        pass
+    cites = 0
+    try:
+        cites = con.execute("SELECT count(*) FROM citation_claims WHERE verified=1").fetchone()[0]
+    except Exception:
+        pass
+    return {
+        "home": home,
+        "types": [
+            {"id": "probe", "zh": "探测", "en": "Probe", "edges": len(probe),
+             "count": sum(x["n"] for x in probe), "note": "own box -> each located place, one line per place"},
+            {"id": "hello", "zh": "Hello 送达", "en": "Hello delivered", "edges": len(hello),
+             "count": sum(x["n"] for x in hello), "note": "cards with a successful hello (card.exchanged_at)"},
+            {"id": "inbound", "zh": "来访", "en": "Inbound visits", "edges": len(inbound),
+             "count": sum(x["n"] for x in inbound), "note": "visits table, grouped by recorded city"},
+            {"id": "mutual", "zh": "名片互访", "en": "Card-to-card", "edges": len(mutual),
+             "count": sum(x["n"] for x in mutual),
+             "note": "no data yet: visits carry no counterpart card_url (visits.cards is empty)"},
+            {"id": "citation", "zh": "引用/回复", "en": "Citation / reply", "edges": 0,
+             "count": cites, "note": "citation_claims verified=0; messages carry no external identity"},
+        ],
+        "lines": {"probe": probe, "hello": hello, "inbound": inbound, "mutual": mutual, "citation": []},
+    }
 
 
 if __name__ == "__main__":

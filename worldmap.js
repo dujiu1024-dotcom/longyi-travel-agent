@@ -202,10 +202,42 @@
       }).join(" · ");
     }
     return "<b>" + (p.city ? esc(p.city) + ", " : "") + esc(p.cc || "?") + "</b>" +
-      "<span>" + (p.n || 1) + (zh ? " 张名片" : " cards") + " · " + vn + "</span>" +
+      "<span>" + (p.n || 1) + (zh ? " 张名片" : " cards") + " · " + vn +
+      (p.hello ? " · hello " + fmtN(p.hello) : "") + "</span>" +
       (names ? "<i>" + names + "</i>" : "") +
       (mix ? "<u>" + esc(mix) + "</u>" : "") +
       "<em>" + src + (p.resolved_at ? " · " + esc(p.resolved_at.slice(0, 10)) : "") + "</em>";
+  }
+  var LINKSTATE = {probe: true, hello: true, inbound: true, mutual: true, citation: false};
+  function curve(ax, ay, bx, by, bend) {
+    var mx = (ax + bx) / 2, my = (ay + by) / 2;
+    var dx = bx - ax, dy = by - ay, len = Math.sqrt(dx * dx + dy * dy) || 1;
+    return "M" + ax.toFixed(1) + " " + ay.toFixed(1) + " Q" + (mx - dy / len * bend).toFixed(1) + " " +
+      (my + dx / len * bend).toFixed(1) + " " + bx.toFixed(1) + " " + by.toFixed(1);
+  }
+  function lineW(n) { return (0.22 + Math.min(1.05, Math.log(n + 1) / Math.log(60) * 0.85)).toFixed(2); }
+  function legend(el, data, zh) {
+    var box = document.getElementById("wmlegend");
+    if (!box) return;
+    box.innerHTML = "";
+    var types = (data.relations && data.relations.types) || [];
+    types.forEach(function (t) {
+      var zero = !t.edges && !t.count;
+      if (zero) LINKSTATE[t.id] = false;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "wm-lgbtn t-" + t.id + (LINKSTATE[t.id] ? " on" : "") + (zero ? " off" : "");
+      b.innerHTML = "<b></b>" + esc(zh ? t.zh : t.en) + " <i>" + fmtN(t.count) + "</i>";
+      b.title = t.note + " · " + t.edges + " " + (zh ? "条线" : "lines");
+      if (zero) b.disabled = true;
+      b.addEventListener("click", function () {
+        LINKSTATE[t.id] = !LINKSTATE[t.id];
+        b.classList.toggle("on", LINKSTATE[t.id]);
+        var g = el.querySelector('.wm-lk[data-t="' + t.id + '"]');
+        if (g) g.style.display = LINKSTATE[t.id] ? "" : "none";
+      });
+      box.appendChild(b);
+    });
   }
   function renderCards(el, data, opts) {
     if (!el) return;
@@ -215,6 +247,8 @@
     el.hidden = false;
     var max = 1;
     pts.forEach(function (p) { if ((p.n || 1) > max) max = p.n; });
+    var rel = data.relations || {}, home = rel.home, lines = rel.lines || {};
+    var sx = function (lon) { return lon + 180; }, sy = function (lat) { return 90 - lat; };
     var svg = ['<svg class="wm-svg wm-cards" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' +
       esc("World map: " + pts.length + " hosting places for " + (data.total || 0) + " agent cards") + '">'];
     svg.push('<g class="wm-land">');
@@ -222,24 +256,65 @@
     svg.push('</g><g class="wm-grid">');
     for (var lon = -150; lon < 180; lon += 30) svg.push('<line x1="' + (lon + 180) + '" y1="0" x2="' + (lon + 180) + '" y2="180"/>');
     for (var lat = -60; lat <= 60; lat += 30) svg.push('<line x1="0" y1="' + (90 - lat) + '" x2="360" y2="' + (90 - lat) + '"/>');
+    svg.push('</g>');
+    // relation arcs, aggregated per place/city pair
+    if (home) {
+      var hx = sx(home.lon), hy = sy(home.lat);
+      svg.push('<g class="wm-lk" data-t="probe">');
+      (lines.probe || []).forEach(function (p) {
+        svg.push('<path class="wm-line t-probe" stroke-width="' + lineW(p.n) + '" d="' +
+          curve(hx, hy, sx(p.lon), sy(p.lat), 5 + Math.min(10, p.n / 260)) + '"/>');
+      });
+      svg.push('</g><g class="wm-lk" data-t="hello">');
+      (lines.hello || []).forEach(function (p) {
+        svg.push('<path class="wm-line t-hello" stroke-width="' + lineW(p.n) + '" d="' +
+          curve(hx, hy, sx(p.lon), sy(p.lat), -6 - Math.min(8, p.n / 300)) + '"/>');
+      });
+      svg.push('</g>');
+    }
+    svg.push('<g class="wm-lk" data-t="inbound">');
+    (lines.inbound || []).forEach(function (p) {
+      var h2 = home || {lat: 35, lon: 20};
+      svg.push('<path class="wm-line t-inbound" stroke-width="' + lineW(p.n) + '" d="' +
+        curve(sx(p.lon), sy(p.lat), sx(h2.lon), sy(h2.lat), 8) + '"/>');
+    });
+    svg.push('</g><g class="wm-lk" data-t="mutual">');
+    (lines.mutual || []).forEach(function (e) {
+      svg.push('<path class="wm-line t-mutual" stroke-width="' + lineW(e.n) + '" d="' +
+        curve(sx(e.a_lon), sy(e.a_lat), sx(e.b_lon), sy(e.b_lat), 6) + '"/>');
+    });
     svg.push('</g><g class="wm-dots">');
     var order = pts.slice().sort(function (a, b) { return (b.n || 0) - (a.n || 0); });
     order.forEach(function (p, i) {
-      var r = (1.5 + 3.3 * Math.sqrt((p.n || 1) / max)).toFixed(2);
+      var r = (1.8 + 4.6 * Math.sqrt((p.n || 1) / max)).toFixed(2);
       var href = (p.n === 1 && p.items && p.items[0]) ? "a/" + p.items[0].slug + ".html"
                                                         : "cards.html" + (p.cc ? "?country=" + encodeURIComponent(p.cc) : "");
       svg.push('<a class="wm-link" href="' + esc(href) + '" data-i="' + i + '"><circle class="wm-dot wm-card v-' +
-        esc(p.verify || "down") + '" cx="' + (p.lon + 180).toFixed(1) + '" cy="' + (90 - p.lat).toFixed(1) +
+        esc(p.verify || "down") + '" cx="' + sx(p.lon).toFixed(1) + '" cy="' + sy(p.lat).toFixed(1) +
         '" r="' + r + '"/></a>');
     });
     svg.push('</g><g class="wm-labels">');
-    order.slice(0, 8).forEach(function (p) {
-      var x = p.lon + 180, y = 90 - p.lat;
+    var placed = [], shown = 0;
+    order.forEach(function (p) {
+      if (shown >= 6) return;
+      var x = sx(p.lon), y = sy(p.lat);
+      for (var j = 0; j < placed.length; j++) {
+        if (Math.abs(placed[j][0] - x) < 30 && Math.abs(placed[j][1] - y) < 9) return;
+      }
+      placed.push([x, y]);
+      shown += 1;
       var anchor = x > 300 ? "end" : (x < 60 ? "start" : "middle");
-      svg.push('<text x="' + x.toFixed(1) + '" y="' + (y - 3.2).toFixed(1) + '" text-anchor="' + anchor + '">' +
-        esc(p.city || p.cc || "?") + '</text>');
+      svg.push('<text x="' + x.toFixed(1) + '" y="' + (y - 3.6).toFixed(1) + '" text-anchor="' + anchor + '">' +
+        esc(p.city || p.cc || "?") + ' <tspan class="wm-cnt">' + fmtN(p.n || 1) + '</tspan></text>');
     });
-    svg.push('</g></svg>');
+    svg.push('</g>');
+    if (home) {
+      var hx2 = sx(home.lon), hy2 = sy(home.lat);
+      svg.push('<g class="wm-home"><circle class="wm-home-ring" cx="' + hx2.toFixed(1) + '" cy="' + hy2.toFixed(1) + '" r="4.2"/>' +
+        '<circle class="wm-home-core" cx="' + hx2.toFixed(1) + '" cy="' + hy2.toFixed(1) + '" r="1.6"/>' +
+        '<text x="' + (hx2 + 5).toFixed(1) + '" y="' + (hy2 + 2.4).toFixed(1) + '">LONGYI</text></g>');
+    }
+    svg.push('</svg>');
     el.innerHTML = svg.join("") + '<div class="wm-tip" hidden></div>';
     var tip = el.querySelector(".wm-tip");
     var circles = el.querySelectorAll("circle.wm-card");
@@ -257,6 +332,10 @@
       c.addEventListener("mousemove", move);
       c.addEventListener("mouseleave", function () { tip.hidden = true; });
     });
+    Array.prototype.forEach.call(el.querySelectorAll(".wm-lk"), function (g) {
+      if (LINKSTATE[g.getAttribute("data-t")] === false) g.style.display = "none";
+    });
+    legend(el, data, zh);
     if (!pts.length) {
       el.insertAdjacentHTML("beforeend", '<div class="wm-empty">' + esc(zh ? "还没有已定位的名片" : "No located cards yet") + "</div>");
     }

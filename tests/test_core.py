@@ -500,6 +500,30 @@ class AtlasTests(unittest.TestCase):
         self.assertEqual(atlas.verify_state({"exchange": "version"}), "proto")
         self.assertEqual(atlas.verify_state({"exchange": "sent"}), "ok")
 
+    def test_relations_report_available_kinds_and_hello_count(self):
+        a = self._card("https://a.test/c1", "A")
+        a["exchanged_at"] = "2026-12-02T00:00:00Z"
+        cards = [a, self._card("https://b.test/c3", "C", country="DE")]
+        self.con.executemany("INSERT INTO card_geo VALUES (?,?,?,?,?,?,?,?,?)", [
+            ("https://a.test/c1", "a.test", "1.2.3.4", "US", "Ashburn", 39.0, -77.5, "ip", "2026-12-02T00:00:00Z"),
+            ("https://b.test/c3", "b.test", None, "DE", None, 52.5, 13.4, "country", "2026-12-01T00:00:00Z"),
+        ])
+        self.con.execute("CREATE TABLE visits (id INTEGER PRIMARY KEY, t TEXT, kind TEXT, method TEXT, "
+                         "from_name TEXT, text TEXT, cards TEXT, ip_country TEXT, city TEXT)")
+        self.con.execute("INSERT INTO visits(t,kind,cards,ip_country,city) VALUES (?,?,?,?,?)",
+                         ("2026-12-02T01:00:00Z", "card", "[]", "US", "Ashburn"))
+        d = atlas.worldmap_doc(self.con, cards)
+        rel = d["relations"]
+        ids = [t["id"] for t in rel["types"]]
+        self.assertEqual(ids, ["probe", "hello", "inbound", "mutual", "citation"])
+        kinds = {t["id"]: t for t in rel["types"]}
+        self.assertEqual(kinds["hello"]["count"], 1)
+        self.assertEqual(kinds["hello"]["edges"], 1)
+        self.assertEqual(kinds["inbound"]["count"], 1)
+        self.assertEqual(kinds["inbound"]["edges"], 1)
+        self.assertEqual(kinds["mutual"]["edges"], 0)
+        self.assertIn("no data yet", kinds["mutual"]["note"])
+
 
 if __name__ == "__main__":
     unittest.main()
