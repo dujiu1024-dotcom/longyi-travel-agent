@@ -35,14 +35,14 @@
     <a href="api.html"><b>06</b><span data-en="API">接口</span></a>
     <a href="stats.html" aria-current="page"><b>07</b><span data-en="Traffic">统计</span></a>
   </nav>
-  <div class="foot"><span class="dot"></span>TRAFFIC<br>TODAY<br>v1.4</div>
+  <div class="foot"><span class="dot"></span><span data-en="TRAFFIC">流量</span><br><span data-en="TODAY">今日</span><br>v1.4</div>
 </aside>
 <header class="top">
-  <div class="id">NOMAD//OPS <em>TRAFFIC</em></div>
+  <div class="id" data-en="NOMAD//OPS <em>TRAFFIC</em>">龍奕//巡游 <em>流量</em></div>
   <div class="sp"></div>
   <div class="m">UTC+8 <span id="clock">--:--:--</span></div>
-  <div class="m">BOTS MERGED BY IDENTITY</div>
-  <div class="live"><span class="pulse"></span>LIVE</div>
+  <div class="m" data-en="BOTS MERGED BY IDENTITY">爬虫按身份归并</div>
+  <div class="live"><span class="pulse"></span><span data-en="LIVE">实时</span></div>
   <button id="lang" class="lang">中 / EN</button>
 </header>
 <nav class="mnav" aria-label="移动导航">
@@ -50,7 +50,7 @@
 </nav>
 <main class="wrap">
 <section class="page-head">
-  <div class="eyebrow"><span class="tag">ACCESS LOG</span><span class="tag hot">● TODAY · UTC+8</span><span class="line"></span><span class="lbl">AGENTS · CRAWLERS · HUMANS</span></div>
+  <div class="eyebrow"><span class="tag" data-en="ACCESS LOG">访问日志</span><span class="tag hot" data-en="● TODAY · UTC+8">● 今日 · UTC+8</span><span class="line"></span><span class="lbl" data-en="AGENTS · CRAWLERS · HUMANS">Agent · 爬虫 · 真人</span></div>
   <h1 data-en="Traffic">访问统计</h1>
   <p class="lede" data-en="Who reads this site: search crawlers, AI crawlers, agents and scripts, and human browsers. User agents are merged by identity — every Google bot counts as Google, every Baidu bot as Baidu. IPs are used only for same-day geolocation and are deleted with the 15-day detail.">谁在读这个站点：搜索爬虫、AI 爬虫、agent/脚本和真人浏览器。同一家的 UA 合并计数——Google 各类 bot 归为 Google，百度归为百度。IP 仅用于当天地理定位，随明细在 15 天后清理。</p>
 </section>
@@ -90,9 +90,11 @@ const K={search:[ "搜索","Search"],ai:["AI 爬虫","AI"],crawler:["站点爬�
 function render(d){
  const hits=d.hits||0,bk=d.by_kind||{},bots=(bk.search||0)+(bk.ai||0)+(bk.crawler||0)+(bk.agent||0);
  countTo($("t0"),hits);countTo($("t1"),d.uniques||0);$("t2").textContent=hits?Math.round(bots/hits*100)+"%":"–";countTo($("t3"),bk.human||0);
- $("since").textContent=hits?`UPDATED ${(d.updated||"").slice(5,16).replace("T"," ")}`:"WAITING FOR FIRST HITS";
+ $("since").textContent=hits?(zh()?`更新于 ${(d.updated||"").slice(5,16).replace("T"," ")}`:`UPDATED ${(d.updated||"").slice(5,16).replace("T"," ")}`):(zh()?"等待首批访问":"WAITING FOR FIRST HITS");
  const rows=d.by_identity||[],max=Math.max(1,...rows.map(r=>r.hits));
- $("ids").innerHTML=rows.length?rows.map(r=>`<tr><td class="n">${esc(r.id)}</td><td><span class="kind ${esc(r.kind)}">${esc((K[r.kind]||[r.kind])[zh()?0:1])}</span></td><td class="n">${fmtN(r.hits)}</td><td class="n">${fmtN(r.uniques)}</td><td><div class="bar"><i style="width:${Math.max(2,Math.round(r.hits/max*100))}%"></i></div></td></tr>`).join(""):`<tr><td colspan="5" class="mute">${zh()?"还没有访问记录":"No hits recorded yet"}</td></tr>`;
+ const IDN={"Human browser":["真人浏览器","Human browser"],"Other script":["其他脚本","Other script"],"Unknown":["未知","Unknown"]};
+ const idn=x=>(IDN[x]||[x,x])[zh()?0:1];
+ $("ids").innerHTML=rows.length?rows.map(r=>`<tr><td class="n">${esc(idn(r.id))}</td><td><span class="kind ${esc(r.kind)}">${esc((K[r.kind]||[r.kind])[zh()?0:1])}</span></td><td class="n">${fmtN(r.hits)}</td><td class="n">${fmtN(r.uniques)}</td><td><div class="bar"><i style="width:${Math.max(2,Math.round(r.hits/max*100))}%"></i></div></td></tr>`).join(""):`<tr><td colspan="5" class="mute">${zh()?"还没有访问记录":"No hits recorded yet"}</td></tr>`;
  const ai=bk.ai||0,sc=(bk.search||0)+(bk.crawler||0),an=$("ainote");
  if(an){an.hidden=!!ai;if(!ai)an.textContent=zh()
   ?"今日尚无 AI 爬虫到达（GPTBot / ClaudeBot / PerplexityBot / CCBot 等均未出现）"+(sc?"":"；搜索与站点爬虫（Googlebot / Bingbot / Baiduspider 等）今日也未出现")+"。下表只列当日实际到达的身份。"
@@ -103,9 +105,9 @@ function render(d){
  const ps=d.places||[];
  if(window.renderWorldMap)renderWorldMap($("worldmap"),ps);
  $("placesub").textContent=ps.length?(zh()?`${ps.length} 个地区`:`${ps.length} places`):"";
- $("places").innerHTML=ps.length?ps.map(x=>`<tr><td class="n">${esc(x.city||x.cc||"?")} <span class="mute">${esc(x.cc)}</span></td><td class="mute">${esc((x.top||[]).join(" · "))}</td><td class="n">${fmtN(x.hits)}</td><td class="n">${fmtN(x.uniques)}</td></tr>`).join(""):`<tr><td colspan="4" class="mute">${zh()?"今天还没有带定位的访客":"No geolocated visitors yet today"}</td></tr>`;
+ $("places").innerHTML=ps.length?ps.map(x=>`<tr><td class="n">${esc(x.city||x.cc||"?")} <span class="mute">${esc(x.cc)}</span></td><td class="mute">${esc((x.top||[]).map(idn).join(" · "))}</td><td class="n">${fmtN(x.hits)}</td><td class="n">${fmtN(x.uniques)}</td></tr>`).join(""):`<tr><td colspan="4" class="mute">${zh()?"今天还没有带定位的访客":"No geolocated visitors yet today"}</td></tr>`;
  $("paths").innerHTML=(d.top_paths||[]).map(x=>`<tr><td class="n"><code>${esc(x.path)}</code></td><td class="n">${fmtN(x.hits)}</td></tr>`).join("")||`<tr><td colspan="2" class="mute">—</td></tr>`;
- $("recent").innerHTML=(d.recent||[]).map(x=>`<div><b>${esc(x.t||"")}</b><span>${esc(x.path)}</span><b>${esc([x.city,x.cc].filter(Boolean).join(" · ")||x.id)}</b></div>`).join("")||`<div class="mute">—</div>`;
+ $("recent").innerHTML=(d.recent||[]).map(x=>`<div><b>${esc(x.t||"")}</b><span>${esc(x.path)}</span><b>${esc([x.city,x.cc].filter(Boolean).join(" · ")||idn(x.id))}</b></div>`).join("")||`<div class="mute">—</div>`;
 }
 function load(){fetch("api/traffic",{cache:"no-store"}).then(r=>r.json()).then(render).catch(()=>{$("ids").innerHTML=`<tr><td colspan="5" class="mute">${zh()?"统计加载失败":"Traffic unavailable"}</td></tr>`})}
 initLang(()=>load());load();setInterval(load,30000);

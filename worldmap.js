@@ -136,6 +136,7 @@
               "Human browser":"human","curl":"agent","Python":"agent","Go-http-client":"agent",
               "wget":"agent","Node.js":"agent","okhttp":"agent","Java":"agent","Perl":"agent",
               "Other script":"agent","Unknown":"other"};
+  var IDZH = {"Human browser":"真人浏览器","Other script":"其他脚本","Unknown":"未知"};
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
@@ -152,8 +153,11 @@
     var max = Math.max(1, Math.max.apply(null, places.map(function (p) { return p.hits || 0; })));
     var dots = places.map(function (p) {
       var r = 1.1 + 2.4 * Math.sqrt((p.hits || 0) / max);
-      var tip = [p.city || p.cc || "?", p.cc, (p.top || []).join(" · "),
-                 (p.hits || 0) + " hits", (p.uniques || 0) + " uniques"].filter(Boolean).join(" — ");
+      var zhMode = typeof zh === "function" && zh();
+      var tip = [p.city || p.cc || "?", p.cc,
+                 (p.top || []).map(function (n) { return zhMode && IDZH[n] ? IDZH[n] : n; }).join(" · "),
+                 (p.hits || 0) + (zhMode ? " 次请求" : " hits"),
+                 (p.uniques || 0) + (zhMode ? " 个独立来源" : " uniques")].filter(Boolean).join(" — ");
       return {x: p.lon + 180, y: 90 - p.lat, r: r, k: kindOf(p), tip: tip, p: p, u: p.uniques || 0};
     });
     var order = dots.slice().sort(function (a, b) { return (b.u - a.u) || ((b.p.hits || 0) - (a.p.hits || 0)); });

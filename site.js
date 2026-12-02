@@ -23,7 +23,7 @@ function countTo(el, n) {
 // top-bar A2A latency sparkline (decorative live telemetry)
 function initSpark() {
   const top = document.querySelector(".top"); if (!top || top.querySelector(".lat")) return;
-  const el = document.createElement("span"); el.className = "lat"; el.title = "A2A latency (rolling)";
+  const el = document.createElement("span"); el.className = "lat"; el.title = zh() ? "A2A 延迟（滚动）" : "A2A latency (rolling)";
   el.innerHTML = '<svg viewBox="0 0 76 16" aria-hidden="true"><polyline points=""></polyline><circle r="1.7"></circle></svg><b>--</b><i>ms</i>';
   const live = top.querySelector(".live"); top.insertBefore(el, live || null);
   const pts = Array.from({ length: 22 }, () => 26 + Math.random() * 34), poly = el.querySelector("polyline"), dot = el.querySelector("circle"), out = el.querySelector("b");

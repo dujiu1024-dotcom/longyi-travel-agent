@@ -11,7 +11,7 @@
 </head>
 <body class="atlas">
 <header class="atlas-bar">
- <a href="./">← 首页</a><span>NETWORK ATLAS</span>
+ <a href="./">← 首页</a><span>网络地图</span>
  <span class="sp"></span>
  <span class="hint">滚轮缩放 · 拖拽平移 · 双击放大 · 仅画互信连线</span>
  <span id="azoom" class="hint"></span>
@@ -20,7 +20,7 @@
  <button id="zreset" type="button">复位</button>
 </header>
 <main id="atlasstage">
- <div id="worldmap"><div class="map-wait"><span class="mute">LOADING…</span></div></div>
+ <div id="worldmap"><div class="map-wait"><span class="mute">加载中…</span></div></div>
  <div class="wm-legend" id="wmlegend" aria-label="连线开关"></div>
 </main>
 <footer id="atlasnote"><span id="anote">…</span><span class="sp"></span><span id="astat"></span></footer>
@@ -38,7 +38,7 @@
    "点位=端点 IP 托管城市（DB-IP），不等于运营者所在地；点位颜色=该地多数状态；只画互信联系（我方验过且对方主动回访），探测/Hello/来访只作统计 · 已定位 "+
    fmtN(c.located_ip)+" · 国家归并 "+fmtN(c.located_country)+" · 未定位 "+fmtN(c.unknown)+" / 共 "+fmtN(WM.total);
   document.getElementById("astat").textContent=
-   "NODES "+fmtN(WM.total)+" · PLACES "+fmtN((WM.points||[]).length)+" · "+
+   "节点 "+fmtN(WM.total)+" · 地区 "+fmtN((WM.points||[]).length)+" · "+
    ty.map(function(t){return t.zh+" "+t.count}).join(" · ")+
    " · 探测 "+fmtN((so.probe||{}).cards)+" · Hello "+fmtN((so.hello||{}).cards)+" · 来访 "+fmtN(so.inbound);
  }

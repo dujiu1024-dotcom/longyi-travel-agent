@@ -50,21 +50,21 @@
     <a href="api.html"><b>06</b><span data-en="API">接口</span></a>
     <a href="stats.html"><b>07</b><span data-en="Traffic">统计</span></a>
   </nav>
-  <div class="foot"><span class="dot"></span>SIGNED<br>ED25519<br>v1.2.2</div>
+  <div class="foot"><span class="dot"></span>已签名<br>ED25519<br>v1.2.2</div>
 </aside>
 <header class="top">
-  <div class="id">NOMAD//OPS <em>VERIFICATION LEDGER</em></div>
+  <div class="id">龍奕//巡游 <em>验真账本</em></div>
   <div class="sp"></div>
   <div class="m">UTC+8 <span id="clock">--:--:--</span></div>
-  <div class="m">EVIDENCE + SIGNATURE</div>
-  <div class="live"><span class="pulse"></span>LIVE</div>
+  <div class="m">证据 + 签名</div>
+  <div class="live"><span class="pulse"></span>实时</div>
 </header>
 <nav class="mnav" aria-label="移动导航">
   <a href="./" data-en="01 Journey">01 巡游</a><a href="verify.html" aria-current="page" data-en="02 Verification">02 验真</a><a href="demand.html" data-en="03 Demand wall">03 需求墙</a><a href="cards.html" data-en="04 Index">04 名片夹</a><a href="visits.html" data-en="05 Encounters">05 相遇</a><a href="api.html" data-en="06 API">06 接口</a><a href="stats.html" data-en="07 Traffic">07 统计</a>
 </nav>
 <main class="wrap">
   <section class="page-head">
-    <div class="eyebrow"><span class="tag">SIGNED VERIFICATION RECORD</span><span class="tag hot">● ED25519</span><span class="line"></span><span class="lbl">CITABLE EVIDENCE</span></div>
+    <div class="eyebrow"><span class="tag">签名验真记录</span><span class="tag hot">● ED25519</span><span class="line"></span><span class="lbl">可引用证据</span></div>
     <h1>验真记录</h1>
     <p class="lede">每条记录对应一次只读检查：名片是否可解析、端点是否应答、检查时间、证据哈希与签名。记录可被引用，也可用公钥自行校验。</p>
   </section>
@@ -144,7 +144,7 @@ function render() {
     const cite = `[龍奕·网络巡游 ${x.id}](${location.origin}/v/${x.id}) — ${x.name || x.url}, ${x.checked_at || ''}`;
     return `
     <article class="rec">
-      <div class="meta"><span class="pill ${esc(x.result)}">${esc(LABEL[x.result] || x.result)}</span><span class="cite">如何引用 · CITABLE</span><span>${esc((x.checked_at||'').slice(0,10))}</span></div>
+      <div class="meta"><span class="pill ${esc(x.result)}">${esc(LABEL[x.result] || x.result)}</span><span class="cite">如何引用 · 可引用记录</span><span>${esc((x.checked_at||'').slice(0,10))}</span></div>
       <h3>${esc(x.name || x.url)}</h3>
       <p>${esc(((x.claim||{}).zh || '').slice(0, 110))}</p>
       <div class="meta"><span>置信度 ${esc(x.confidence)}</span><span class="key">${esc(x.id)}</span></div>
