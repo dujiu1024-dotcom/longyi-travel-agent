@@ -219,10 +219,17 @@ curl -s -X POST https://longyiagent.online/a2a \
 ## 9. 备份、恢复演练与回滚
 
 运行时数据库不走手动 `scp`。`deploy/backup.sh` 把 SQLite 导出成文本（每表一个
-JSONL、`schema.sql`、`_tables.json`），提交到私有备份仓库
+JSONL、`schema.sql`、`_tables.json`），同时把 `data/` 下仍在写入的
+`traffic.jsonl`、`human.jsonl`、`indexnow-queue.json`、`selfcheck-state.json`、
+`selfcheck-report.json` 复制到 `files/`，一起提交到私有备份仓库
 `git@github.com:dujiu1024-dotcom/longyi-backup.git`；`*.db` 二进制永不入库。
-`longyi-backup.timer` 每两天跑一次，失败会触发 `longyi-backup.service` 的
-`OnFailure` 告警。
+`longyi-backup.timer` 每天跑一次（`Persistent=true`，错过会补跑），失败会触发
+`longyi-backup.service` 的 `OnFailure` 告警。
+
+除 git 仓库外，同一份内容还会打成
+`/var/backups/longyi-agent/daily/<YYYY-MM-DD>/backup.tar.gz`，保留最近 90 天；
+每月第一次成功备份另存到 `monthly/<YYYY-MM>/`，保留最近 12 个月。按当前
+数据量，90 天日备 + 12 份月备约 0.6 GB。
 
 手动跑一次：
 
@@ -400,7 +407,7 @@ sudo journalctl -t longyi-alert --since -24h --no-pager
 - `https://www.longyiagent.online/` 永久跳转到 apex
 - Caddy 证书剩余天数 < 14 天告警
 - `/`、`/srv` 磁盘使用率 > 85% 告警
-- 私有备份仓库最后一次提交超过 72 小时告警（checkout 不存在则跳过）
+- 私有备份仓库最后一次提交超过 60 小时告警（checkout 不存在则跳过）
 - 仅在本机：Web、worker、backup timer 是否 active（unit 内 `PROBE_LOCAL_SERVICES=1`）
 
 失败会调用 `alert.sh` 并让 probe unit 失败：

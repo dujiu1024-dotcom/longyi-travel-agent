@@ -1,8 +1,9 @@
 [Unit]
-Description=Run the Longyi agent text backup every two days
+Description=Run the Longyi agent text backup daily
 
 [Timer]
-OnCalendar=*-*-1/2 04:15:00
+OnCalendar=*-*-* 04:15:00
+Persistent=true
 RandomizedDelaySec=900
 
 [Install]

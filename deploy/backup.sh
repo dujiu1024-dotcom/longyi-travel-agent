@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Incremental text backup of the agent database into a private git repository.
+# Incremental text backup of the agent database into a private git repository,
+# plus a local daily/monthly archive with retention.
 # Text (JSONL) only: no .db binary is copied or committed.
 set -euo pipefail
 
 REPO=${BACKUP_REPO:-/srv/longyi-backup}
 SRC=${SRC_DIR:-/srv/longyi-travel-agent-src}
 DB=${BACKUP_DB:-/srv/longyi-travel-agent-app/data/agent.db}
+DATA=${BACKUP_DATA:-$(dirname "$DB")}
 if [ -n "${BACKUP_KEY:-}" ]; then
   KEY=$BACKUP_KEY
 elif [ -f "${VERIFICATION_KEY_ENC_PATH:-/etc/longyi/verification_key.pem.enc}" ]; then
@@ -22,8 +24,19 @@ fi
 REMOTE=${BACKUP_REMOTE:-git@github.com:dujiu1024-dotcom/longyi-backup.git}
 BRANCH=${BACKUP_BRANCH:-main}
 SSH_KEY=${BACKUP_SSH_KEY:-/root/.ssh/longyi_backup}
+ARCHIVE_ROOT=${BACKUP_ARCHIVE_ROOT:-/var/backups/longyi-agent}
+DAILY_KEEP=${BACKUP_DAILY_KEEP:-90}
+MONTHLY_KEEP=${BACKUP_MONTHLY_KEEP:-12}
 
-mkdir -p "$REPO/export" "$REPO/keys"
+# Every run leaves one journal line with the real exit code, so timer-triggered
+# executions are auditable even when journald rotates the rest.
+finish() {
+  rc=$?
+  printf 'backup finished at %s exit=%s\n' "$(date -Is)" "$rc"
+}
+trap finish EXIT
+
+mkdir -p "$REPO/export" "$REPO/keys" "$REPO/files"
 if [ ! -d "$REPO/.git" ]; then
   git -C "$REPO" init -q -b "$BRANCH"
   git -C "$REPO" remote add origin "$REMOTE"
@@ -31,6 +44,15 @@ fi
 printf '*.db\n*.db-wal\n*.db-shm\n*.sqlite\n*.sqlite3\nkeys/verification_key.pem\n' >"$REPO/.gitignore"
 
 python3 "$SRC/deploy/backup_export.py" "$REPO/export"
+
+# Runtime state that lives outside SQLite but still changes every day.  These
+# used to be left out of the backup entirely.
+for f in traffic.jsonl human.jsonl indexnow-queue.json selfcheck-state.json selfcheck-report.json; do
+  if [ -f "$DATA/$f" ]; then
+    install -m 0640 "$DATA/$f" "$REPO/files/$f"
+  fi
+done
+echo "state files: $(ls -1 "$REPO/files" 2>/dev/null | tr '\n' ' ')"
 
 # Never commit the signing key in plaintext.  With BACKUP_KEY_PASSPHRASE set,
 # keep an AES-256 archive; without it, skip the key entirely.  The restore
@@ -70,14 +92,39 @@ if git -C "$REPO" ls-files | grep -Eq '\.(db|db-wal|db-shm|sqlite|sqlite3)$'; th
   exit 1
 fi
 
+# Local archive on the same host: 90 daily snapshots plus one per month for a
+# year.  Written before the git push so a push failure cannot erase the local
+# copy.  The daily directory is keyed by date, so repeated runs in one day
+# replace that day's snapshot instead of growing the count.
+day=$(date +%F)
+month=$(date +%Y-%m)
+daily_dir="$ARCHIVE_ROOT/daily/$day"
+monthly_dir="$ARCHIVE_ROOT/monthly/$month"
+mkdir -p "$daily_dir"
+tmp="$daily_dir/backup.tar.gz.tmp"
+tar -czf "$tmp" -C "$REPO" export files keys
+mv -f "$tmp" "$daily_dir/backup.tar.gz"
+if [ ! -d "$monthly_dir" ]; then
+  mkdir -p "$monthly_dir"
+  cp -a "$daily_dir/." "$monthly_dir/"
+fi
+# Directory names are YYYY-MM-DD / YYYY-MM, so lexical order is chronological.
+ls -1d "$ARCHIVE_ROOT"/daily/*/ 2>/dev/null | sort | head -n -"$DAILY_KEEP" | xargs -r rm -rf || true
+ls -1d "$ARCHIVE_ROOT"/monthly/*/ 2>/dev/null | sort | head -n -"$MONTHLY_KEEP" | xargs -r rm -rf || true
+echo "local archive: $daily_dir ($(du -sh "$daily_dir" | cut -f1)); daily=$(ls -1d "$ARCHIVE_ROOT"/daily/*/ 2>/dev/null | wc -l) monthly=$(ls -1d "$ARCHIVE_ROOT"/monthly/*/ 2>/dev/null | wc -l)"
+
 git -C "$REPO" add -A
 if git -C "$REPO" diff --cached --quiet; then
-  echo "no changes to back up"
-  exit 0
+  # Keep an empty commit so "last backup" freshness reflects the run itself,
+  # not whether the text export happened to change.
+  git -C "$REPO" -c user.name="longyi-backup" \
+    -c user.email="backup@longyiagent.online" \
+    commit -q --allow-empty -m "backup $(date -u +%Y-%m-%dT%H:%M:%SZ) (no data change)"
+else
+  git -C "$REPO" -c user.name="longyi-backup" \
+    -c user.email="backup@longyiagent.online" \
+    commit -q -m "backup $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 fi
-git -C "$REPO" -c user.name="longyi-backup" \
-  -c user.email="backup@longyiagent.online" \
-  commit -q -m "backup $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 GIT_SSH_COMMAND="ssh -i $SSH_KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
   git -C "$REPO" push -q -u origin "$BRANCH"
 echo "backup pushed: $(git -C "$REPO" rev-parse --short HEAD)"
