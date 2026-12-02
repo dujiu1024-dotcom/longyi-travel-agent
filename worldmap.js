@@ -207,7 +207,7 @@
                non_a2a: ["MCP / 非 A2A", "MCP / non-A2A"], no_endpoint: ["无 A2A 端点", "No A2A endpoint"],
                protocol_mismatch: ["协议不符", "Protocol mismatch"],
                invalid_endpoint: ["无效地址", "Invalid endpoint"],
-               auth_required: ["需认证", "Needs auth"], payment_required: ["需付费", "Payment required"],
+               auth_required: ["需认证", "Needs auth"], payment_required: ["付费墙 / 非 A2A", "Paywall / non-A2A"],
                rate_limited: ["被限流", "Rate limited"], transient: ["临时故障", "Temporary failure"],
                unreachable: ["网络不可达", "Unreachable"], dormant: ["休眠", "Dormant"],
                self_node: ["自家节点", "Our own node"]};

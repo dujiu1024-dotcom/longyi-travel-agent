@@ -10,7 +10,7 @@ here so the crawler, the verifier and the static site cannot drift apart.
     protocol_mismatch   协议不符      it answered, but version/method/skill mismatch
     invalid_endpoint    无效地址      not an absolute http(s) URL: terminal, no retry
     auth_required       需认证     401/403 or an auth challenge
-    payment_required    需付费     402 / x402
+    payment_required    付费墙/非 A2A  402 / x402, not shown to be A2A
     rate_limited        被限流     429
     transient           临时故障   5xx or a timeout, but the host was alive
     unreachable         网络不可达 2-3 consecutive failures across time points,
@@ -63,9 +63,9 @@ STATUS = {
         "The endpoint exists but asks for credentials; the probe did not send any.",
     ),
     "payment_required": (
-        "需付费", "Payment required", "#e3b341", "rgba(227,179,65,.08)", "¤",
-        "端点要求先付款（HTTP 402 / x402），只读握手被计费门槛挡住。",
-        "The endpoint asks for payment first (HTTP 402 / x402); billing blocks the read-only handshake.",
+        "付费墙 / 非 A2A", "Paywall / non-A2A", "#e3b341", "rgba(227,179,65,.08)", "¤",
+        "返回了 HTTP 402 / x402 付费墙；这不等于它是一个可用的 A2A 端点。",
+        "It returned an HTTP 402 / x402 paywall; that does not show it is a working A2A endpoint.",
     ),
     "rate_limited": (
         "被限流", "Rate limited", "#e88bd0", "rgba(232,139,208,.08)", "⏱",
@@ -200,9 +200,11 @@ def _from_evidence(note: str, attempts, result=None) -> str:
     failing = {c for c in core if not (200 <= c < 300)}
     blocked_only = bool(failing) and not has_2xx and failing <= {404, 405, 410}
     html_like = any(x in low for x in ("<!doctype", "<html", "<head", "<body"))
-    signal = any(x in low for x in ("method not found", "-32601", "-32602", "-32009",
+    signal = any(x in low for x in ("method not found", "-32601", "-32602", "-32009", "-32001",
                                     "unsupported method", "version not supported",
-                                    "skill id required", "invalid params"))
+                                    "skill id required", "invalid params",
+                                    "exactly_one_json_data_part_required", "json_data_part_required",
+                                    "data part carrying", "requires a structured"))
 
     if 402 in codes or "payment_required" in states or "payment required" in low or low.startswith("payment"):
         return "payment_required"
@@ -216,20 +218,23 @@ def _from_evidence(note: str, attempts, result=None) -> str:
     # Pure 404/405/410 is a missing endpoint even when the body is HTML.
     if blocked_only:
         return "no_endpoint"
-    if ("no_endpoint" in states or res == "no_endpoint") and not has_2xx:
-        return "no_endpoint"
-    # A non-A2A protocol is only credible when it actually answered 2xx.
+    # A recognised non-A2A protocol (MCP) outranks its own -32601 rejection:
+    # speaking MCP is not an A2A protocol mismatch.
     if (res == "not_a2a" or "not_a2a" in states) and (has_2xx or not core):
         return "non_a2a"
-    if html_like:
-        if has_2xx:
-            return "non_a2a"
-        # 4xx/5xx HTML is handled by its status code above; no code is not 2xx.
+    # A protocol signal (400 + -32602/-32009/skill) outranks a guessed path that
+    # only returned no_endpoint.  Otherwise a real A2A answer is swallowed by 404.
     if res == "protocol_mismatch" or states & {"version", "method", "needs_skill"} or signal:
         # A 2xx answer qualifies even if another guessed shape was 404/405;
         # pure error pages never do.
         if (has_2xx or signal) and not blocked_only:
             return "protocol_mismatch"
+    if ("no_endpoint" in states or res == "no_endpoint") and not has_2xx:
+        return "no_endpoint"
+    if html_like:
+        if has_2xx:
+            return "non_a2a"
+        # 4xx/5xx HTML is handled by its status code above; no code is not 2xx.
     if codes and codes <= REDIRECT_CODES:
         return "no_endpoint"  # only redirects: no A2A endpoint at the advertised URL
     if any(x in low for x in ("no parseable agent card", "no a2a endpoint", "no usable a2a endpoint",
@@ -256,8 +261,11 @@ def status_from(card: dict) -> str:
     if not isinstance(card, dict):
         return "self_described"
     url = card.get("card_url") or card.get("endpoint") or ""
-    if url and not is_http_url(url):
-        return "invalid_endpoint"  # relative path, mailto:, bare "/": terminal
+    # Check both fields: a valid card_url with a relative / mailto endpoint is
+    # still unprobeable and must not be retried every hour.
+    for candidate in (card.get("card_url"), card.get("endpoint")):
+        if isinstance(candidate, str) and candidate.strip() and not is_http_url(candidate):
+            return "invalid_endpoint"
     if is_self_url(url) or is_self_url(card.get("endpoint")):
         return "self_node"
     ex = str(card.get("exchange") or "pending")

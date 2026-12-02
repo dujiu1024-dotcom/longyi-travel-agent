@@ -196,6 +196,23 @@ class VerificationTests(unittest.TestCase):
                 base64.b64decode(rec["signature"]["value"]), verification.canonical(unsigned)
             )
 
+    def test_page_status_equals_signed_record_status(self):
+        for st, (result, _level, _confidence) in verification.STATUS_RESULT.items():
+            card = _card(status=st, exchange={
+                "protocol_mismatch": "version", "non_a2a": "not_a2a", "no_endpoint": "no_endpoint",
+                "auth_required": "needs_auth", "payment_required": "payment_required",
+                "rate_limited": "rate_limited", "invalid_endpoint": "invalid_endpoint",
+            }.get(st, "pending"))
+            rec = verification.build_record(card, checked_at="2026-12-02T00:00:00Z")
+            self.assertEqual(rec["check"]["status"], st)
+            self.assertEqual(rec["check"]["result"], result)
+
+    def test_old_result_cannot_override_status(self):
+        card = _card(status="no_endpoint", exchange="not_a2a", _result="verified")
+        rec = verification.build_record(card)
+        self.assertEqual(rec["check"]["status"], "no_endpoint")
+        self.assertEqual(rec["check"]["result"], "no_endpoint")
+
     def test_private_targets_are_rejected(self):
         os.environ.pop("VERIFY_ALLOW_LOCAL", None)
         for url in ("http://127.0.0.1:8080/x", "http://localhost/x", "http://10.0.0.5/x"):

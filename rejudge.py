@@ -19,6 +19,7 @@ import time
 import db as agentdb
 import fsutil
 import status as vstatus
+import verification
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -64,6 +65,7 @@ def rejudge(con, apply=False):
             card = json.loads(doc)
         except Exception:
             continue
+        prev_status = vstatus.key(card.get("status")) if card.get("status") else ""
         old = old_verify(card)
         hist = agentdb.probe_history(con, card_url)
         new = vstatus.classify_card(card, hist)
@@ -74,6 +76,17 @@ def rejudge(con, apply=False):
             old_down += 1
             down_before[new] += 1
         orig_at = card.get("exchanged_at") or ""
+        status_changed = prev_status != new
+        if status_changed:
+            # exchange/_result must move with the badge, otherwise the signed
+            # record (and every "previous" label) keeps the old verdict.
+            card["previous_exchange"] = exchange
+            if new == "protocol_mismatch" and exchange in ("version", "method", "needs_skill", "proto"):
+                pass  # keep the specific mismatch reason
+            else:
+                card["exchange"] = EXCHANGE_FOR_STATUS.get(new, "transient")
+            for k in ("_result", "_level", "_confidence"):
+                card.pop(k, None)
         card["status"] = new
         card["next_retry"] = vstatus.next_retry_from(card, hist)
         # Derived from the stored trail, so re-running the backfill is idempotent.
@@ -88,25 +101,39 @@ def rejudge(con, apply=False):
             card["last_error_class"] = ec
         card["last_checked"] = card.get("exchanged_at") or card.get("last_seen")
         card["status_checked_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-        if is_old_down:
-            card["previous_exchange"] = exchange
-            card["exchange"] = EXCHANGE_FOR_STATUS.get(new, "transient")
-        changed.append((card_url, card, old, new, is_old_down, orig_at))
+        changed.append((card_url, card, old, new, status_changed, doc))
     if apply:
-        for card_url, card, _old, new, is_old_down, orig_at in changed:
+        for card_url, card, _old, new, status_changed, orig_doc in changed:
             row = con.execute("SELECT doc FROM cards WHERE card_url=?", (card_url,)).fetchone()
             if not row:
                 continue
-            try:
-                cur_at = json.loads(row[0]).get("exchanged_at") or ""
-            except Exception:
-                cur_at = ""
-            if cur_at != orig_at:
-                continue  # a newer probe wrote while this offline pass was running
-            con.execute("UPDATE cards SET exchange=?, doc=? WHERE card_url=? "
-                        "AND coalesce(json_extract(doc,'$.exchanged_at'),'')=?",
+            # Full-document compare closes the same-second race that an
+            # exchanged_at-only guard lets through.
+            if row[0] != orig_doc:
+                continue
+            con.execute("UPDATE cards SET exchange=?, doc=? WHERE card_url=? AND doc=?",
                         (card.get("exchange"), json.dumps(card, ensure_ascii=False),
-                         card_url, orig_at))
+                         card_url, orig_doc))
+            old_rec = verification.get(con, verification.record_id(card_url))
+            want_result = verification.STATUS_RESULT.get(new, ("self_described",))[0]
+            if old_rec and (status_changed
+                            or vstatus.key((old_rec.get("check") or {}).get("status")) != new
+                            or (old_rec.get("check") or {}).get("result") != want_result):
+                chk = old_rec.get("check") or {}
+                at = chk.get("checked_at") or card.get("exchanged_at") or card.get("last_seen")
+                rec = verification.build_record(
+                    card, checked_at=at,
+                    method=chk.get("method") or "a2a.message/send",
+                    http_status=chk.get("http_status"),
+                    response_state=card.get("exchange"),
+                    latency_ms=chk.get("latency_ms"),
+                    evidence_note=card.get("exchange_note"),
+                    attempts=chk.get("attempts") or (card.get("probe") or {}).get("attempts"),
+                    endpoint_used=chk.get("endpoint_used"),
+                    protocol=chk.get("protocol"),
+                    blocked_step=chk.get("blocked_step") or "",
+                )
+                verification.upsert(con, rec, force=True)
         con.commit()
     return {
         "cards": len(rows),
@@ -116,6 +143,25 @@ def rejudge(con, apply=False):
         "old_down_after": dict(down_before),
         "applied": bool(apply),
     }
+
+
+def consistency(con):
+    """Page status must equal the signed record's status, for every card."""
+    cards = {json.loads(d).get("card_url"): json.loads(d)
+             for (d,) in con.execute("SELECT doc FROM cards")}
+    recs = {url: json.loads(doc) for url, doc in
+            con.execute("SELECT subject_url, record FROM verifications")}
+    bad = []
+    for url, card in cards.items():
+        rec = recs.get(url)
+        if not rec:
+            continue
+        page = vstatus.key(card.get("status"))
+        signed = vstatus.key((rec.get("check") or {}).get("status"))
+        if page != signed:
+            bad.append({"card_url": url, "page": page, "signed": signed})
+    return {"signed_records": len(recs), "cards": len(cards),
+            "status_record_mismatches": len(bad), "examples": bad[:10]}
 
 
 def rebuild(con):
@@ -140,6 +186,7 @@ def main(argv=None):
     con = agentdb.connect()
     try:
         rep = rejudge(con, apply=args.apply)
+        rep["consistency"] = consistency(con)
         if args.rebuild:
             rebuild(con)
     finally:
@@ -150,6 +197,10 @@ def main(argv=None):
     print("after: ", json.dumps(rep["after"], ensure_ascii=False))
     print("old down -> new:", json.dumps(
         {labels.get(k, k): v for k, v in rep["old_down_after"].items()}, ensure_ascii=False))
+    cs = rep["consistency"]
+    print("signed records:", cs["signed_records"], "· page/record mismatches:", cs["status_record_mismatches"])
+    if cs["examples"]:
+        print("mismatch examples:", json.dumps(cs["examples"], ensure_ascii=False))
     if args.json:
         with open(args.json, "w", encoding="utf-8") as f:
             json.dump(rep, f, ensure_ascii=False, indent=1)

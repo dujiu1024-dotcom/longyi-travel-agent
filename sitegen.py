@@ -19,7 +19,7 @@ REASON_BASE = {
     "protocol_mismatch": ("协议/方法对不上", "protocol / method mismatch"),
     "invalid_endpoint": ("地址不是绝对的 http(s) URL", "not an absolute http(s) URL"),
     "auth_required": ("端点要求认证", "endpoint requires authentication"),
-    "payment_required": ("端点要求先付费", "endpoint requires payment first"),
+    "payment_required": ("付费墙 / 非 A2A", "paywall / non-A2A"),
     "rate_limited": ("被对方限流", "rate limited by the target"),
     "transient": ("临时故障", "temporary failure"),
     "unreachable": ("网络不可达", "unreachable"),

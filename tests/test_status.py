@@ -86,6 +86,19 @@ class StatusTest(unittest.TestCase):
             card = {"card_url": url, "exchange": "pending"}
             self.assertEqual(status.classify_card(card), "invalid_endpoint")
             self.assertEqual(status.retry_hours("invalid_endpoint"), 0)
+        # A valid card_url must not hide an unprobeable endpoint.
+        self.assertEqual(status.classify_card(
+            {"card_url": "https://ok.test/card.json", "endpoint": "/a2a", "exchange": "pending"}),
+            "invalid_endpoint")
+        self.assertEqual(status.classify_card(
+            {"card_url": "https://ok.test/card.json", "endpoint": "mailto:a@ok.test", "exchange": "pending"}),
+            "invalid_endpoint")
+
+    def test_400_protocol_signal_beats_404_no_endpoint(self):
+        note = ("message/send 400: -32602 invalid params | "
+                "REST → HTTP 404: <html>not found</html>")
+        card = {"exchange": "no_endpoint", "exchange_note": note}
+        self.assertEqual(status.classify_card(card), "protocol_mismatch")
 
     def test_note_codes_need_http_context(self):
         self.assertEqual(status._note_codes("x402Version 1 supports x402"), set())

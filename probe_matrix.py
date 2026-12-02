@@ -957,21 +957,8 @@ def apply_outcome(con, card, outcome):
         except Exception:
             current = {}
         old_at = str(current.get("exchanged_at") or "")
-        if old_at and old_at > new_at:
-            return current, None  # newer evidence already stored
-    record = verification.build_record(
-        rec_card,
-        checked_at=rec_card["exchanged_at"],
-        method=outcome.get("method") or "a2a.probe.matrix",
-        http_status=None,
-        response_state=rec_card["exchange"],
-        latency_ms=outcome.get("elapsed_ms"),
-        evidence_note=rec_card["exchange_note"],
-        attempts=outcome.get("attempts"),
-        endpoint_used=outcome.get("endpoint_used"),
-        protocol=outcome.get("protocol"),
-        blocked_step=outcome.get("blocked_step") or "",
-    )
+        if old_at and old_at >= new_at:
+            return current, None  # newer (or same-second) evidence already stored
     hist = []
     try:
         import db as _db
@@ -990,6 +977,21 @@ def apply_outcome(con, card, outcome):
     con.execute(
         "UPDATE cards SET exchange=?, doc=? WHERE card_url=?",
         (rec_card["exchange"], json.dumps(stored, ensure_ascii=False), url),
+    )
+    # Sign only after the canonical status is final: the record must never
+    # disagree with the page.
+    record = verification.build_record(
+        rec_card,
+        checked_at=rec_card["exchanged_at"],
+        method=outcome.get("method") or "a2a.probe.matrix",
+        http_status=None,
+        response_state=rec_card["exchange"],
+        latency_ms=outcome.get("elapsed_ms"),
+        evidence_note=rec_card["exchange_note"],
+        attempts=outcome.get("attempts"),
+        endpoint_used=outcome.get("endpoint_used"),
+        protocol=outcome.get("protocol"),
+        blocked_step=outcome.get("blocked_step") or "",
     )
     try:
         import db as _db

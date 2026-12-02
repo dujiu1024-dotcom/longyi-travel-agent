@@ -53,7 +53,7 @@ const VB = {
   protocol_mismatch: ["协议不符", "Protocol mismatch", "protocol_mismatch", "≠"],
   invalid_endpoint: ["无效地址", "Invalid endpoint", "invalid_endpoint", "!"],
   auth_required: ["需认证", "Needs auth", "auth_required", "⚿"],
-  payment_required: ["需付费", "Payment required", "payment_required", "¤"],
+  payment_required: ["付费墙 / 非 A2A", "Paywall / non-A2A", "payment_required", "¤"],
   rate_limited: ["被限流", "Rate limited", "rate_limited", "⏱"],
   transient: ["临时故障", "Temporary failure", "transient", "△"],
   unreachable: ["网络不可达", "Unreachable", "unreachable", "✕"],
@@ -68,7 +68,7 @@ const VEXPLAIN = {
   protocol_mismatch: ["连上了也回了话，但 A2A 版本、方法或技能对不上。", "It answered, but the A2A version, method or skill does not match."],
   invalid_endpoint: ["地址不是绝对的 http(s) URL，无法探测；终态，不再重试。", "Not an absolute http(s) URL; cannot be probed, so it is terminal and not retried."],
   auth_required: ["端点存在，但要求凭据。", "The endpoint exists but asks for credentials."],
-  payment_required: ["端点要求先付款（HTTP 402 / x402）。", "The endpoint requires payment first (HTTP 402 / x402)."],
+  payment_required: ["返回 402 / x402 付费墙；未证明是可用的 A2A 端点。", "It returned a 402 / x402 paywall; not shown to be a working A2A endpoint."],
   rate_limited: ["对方返回 429；按 Retry-After 和退避稍后再试。", "It returned 429; retry later using Retry-After and backoff."],
   transient: ["5xx、超时或连接中断；之前还活着，先退避重试。", "5xx, a timeout or a broken connection; retry with backoff."],
   unreachable: ["连续 2–3 次、跨时间点、至少一次生产网络都失败。", "2–3 consecutive failures at different times, at least one from production."],
@@ -94,7 +94,7 @@ const prov = c => { const s = STRAT[c.strategy]; const via = c.via ? esc(c.via) 
               : `found ${md(c.first_seen)}${via ? ` · via ${via}` : ""}${c.hop != null ? ` · hop ${c.hop}` : ""}` };
 const helloRes = r => r === "sent" ? (zh() ? "对方回了话" : "they replied")
   : r === "needs_auth" ? (zh() ? "对方要先认证" : "they want auth first")
-  : r === "payment_required" ? (zh() ? "对方要先付费" : "they want payment first")
+  : r === "payment_required" ? (zh() ? "付费墙，非 A2A" : "paywall, not A2A")
   : r === "rate_limited" ? (zh() ? "被限流，稍后再试" : "rate limited, will retry")
   : r === "no_endpoint" ? (zh() ? "没有可用的 A2A 端点" : "no usable A2A endpoint")
   : ["version", "method", "needs_skill", "protocol_mismatch"].includes(r) ? (zh() ? "协议没对上" : "we didn't speak the same protocol")
@@ -104,7 +104,7 @@ const helloRes = r => r === "sent" ? (zh() ? "对方回了话" : "they replied")
 const RHEAD = [
   [/^non-A2A response/i, "非 A2A 响应"],
   [/^HTML page \(non-A2A\)/i, "HTML 页面（非 A2A）"],
-  [/^A2A \(payment required\)/i, "A2A（需要付费）"],
+  [/^A2A \(payment required\)/i, "A2A（付费墙）"],
   [/^A2A \(rate limited\)/i, "A2A（被限流）"],
   [/^A2A \(([^)]*)\)/i, "A2A（$1）"],
   [/^HTTP (\d{3}) \(temporary failure\)/i, "HTTP $1（临时故障）"],

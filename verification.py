@@ -152,6 +152,25 @@ def _result_of(exchange: str):
     return "unreachable", "endpoint_down", 0.5
 
 
+# The canonical status owns the record's result.  `_result` from an older probe
+# must never override a newer exchange/status (that produced 178 contradictions).
+STATUS_RESULT = {
+    "verified": ("verified", "endpoint_answered", 0.75),
+    "self_described": ("self_described", "card_ok", 0.2),
+    "non_a2a": ("not_a2a", "endpoint_answered", 0.55),
+    "no_endpoint": ("no_endpoint", "endpoint_answered", 0.6),
+    "protocol_mismatch": ("protocol_mismatch", "endpoint_answered", 0.6),
+    "invalid_endpoint": ("invalid_endpoint", "card_invalid", 0.9),
+    "auth_required": ("auth_required", "endpoint_auth", 0.65),
+    "payment_required": ("payment_required", "endpoint_answered", 0.6),
+    "rate_limited": ("rate_limited", "endpoint_answered", 0.55),
+    "transient": ("transient", "endpoint_error", 0.5),
+    "unreachable": ("unreachable", "endpoint_down", 0.5),
+    "dormant": ("self_described", "card_ok", 0.2),
+    "self_node": ("self_described", "card_ok", 0.2),
+}
+
+
 CLAIMS = {
     "verified": ("对方在 A2A message/send 上回了话；未验证其任务输出质量。", "It answered an A2A message/send; output quality was not assessed."),
     "self_described": ("只有名片自述，尚无通话证据。", "Card self-description only; no handshake evidence."),
@@ -159,7 +178,7 @@ CLAIMS = {
     "protocol_mismatch": ("端点有响应，但协议/方法不匹配；未完成完整调用。", "The endpoint answered, but the protocol/method did not match; the call was not completed."),
     "not_a2a": ("端点是一个非 A2A 的 agent 协议（如 MCP JSON-RPC）；不是协议不符。", "The endpoint speaks a non-A2A agent protocol (e.g. MCP JSON-RPC); not a protocol mismatch."),
     "no_endpoint": ("名片存在，但 404/405/410 或应答不是可用的 A2A 形状。", "The card exists, but 404/405/410 or the answer is not a usable A2A shape."),
-    "payment_required": ("端点要求先付款（HTTP 402 / x402）。", "The endpoint requires payment first (HTTP 402 / x402)."),
+    "payment_required": ("端点返回 HTTP 402 / x402 付费墙；未证明它是可用的 A2A 端点。", "The endpoint returned an HTTP 402 / x402 paywall; it is not shown to be a working A2A endpoint."),
     "rate_limited": ("对方返回 429；按 Retry-After 和退避稍后再试。", "It returned 429; retry later using Retry-After and backoff."),
     "transient": ("5xx、超时或连接中断；先按临时故障退避重试。", "5xx, timeout or connection reset; retry with backoff."),
     "failed": ("调用返回错误；具体原因见证据。", "The call returned an error; see the evidence for details."),
@@ -175,11 +194,11 @@ def build_record(card: dict, *, checked_at=None, method="a2a.message/send", http
                  attempts=None, endpoint_used=None, protocol=None, blocked_step=None) -> dict:
     url = (card.get("card_url") or card.get("url") or "").strip()
     rid = record_id(url)
-    result, level, confidence = _result_of(card.get("exchange"))
-    if card.get("_result"):
-        result = card["_result"]
-        level = card.get("_level") or level
-        confidence = card.get("_confidence", confidence)
+    if card.get("status"):
+        result, level, confidence = STATUS_RESULT.get(vstatus.key(card["status"]),
+                                                      _result_of(card.get("exchange")))
+    else:
+        result, level, confidence = _result_of(card.get("exchange"))
     checked_at = checked_at or card.get("exchanged_at") or card.get("last_seen") or card.get("first_seen") or now_iso()
     note = evidence_note if evidence_note is not None else (card.get("exchange_note") or "")
     claim_zh, claim_en = CLAIMS.get(result, CLAIMS["self_described"])
@@ -263,14 +282,15 @@ def _record_check(con, record):
         pass
 
 
-def upsert(con: sqlite3.Connection, record: dict):
+def upsert(con: sqlite3.Connection, record: dict, force=False):
     # checked_at is the ordering guard: an older batch must not replace a record
-    # that was written from fresher evidence.
+    # that was written from fresher evidence.  Equal timestamps are ambiguous
+    # (same-second race), so only an explicit authoritative re-sign replaces them.
     at = str((record.get("check") or {}).get("checked_at") or "")
     row = con.execute("SELECT checked_at FROM verifications WHERE subject_url=? "
                       "ORDER BY checked_at DESC LIMIT 1",
                       (record["subject"]["url"],)).fetchone()
-    if row and row[0] and str(row[0]) > at:
+    if row and row[0] and (str(row[0]) > at or (str(row[0]) == at and not force)):
         return False
     sql = """INSERT OR REPLACE INTO verifications
            (id, subject_url, subject_name, result, level, confidence, checked_at,
@@ -410,7 +430,7 @@ def verify_card(url: str, do_handshake=None, con=None):
         # A relative path, mailto: or private target can never be probed: record
         # a terminal state instead of retrying it every hour.
         card = {"card_url": url, "name": url, "endpoint": "", "exchange": "invalid_endpoint",
-                "_result": "invalid_endpoint", "_level": "card_invalid", "_confidence": 0.9}
+                "status": "invalid_endpoint"}
         rec = build_record(card, checked_at=checked, evidence_note="blocked: not a public HTTP(S) target")
         if con is not None:
             upsert(con, rec)
@@ -429,13 +449,11 @@ def verify_card(url: str, do_handshake=None, con=None):
         else:
             result, exchange = "no_endpoint", "no_endpoint"
         card = {"card_url": url, "name": url, "endpoint": "", "exchange": exchange,
-                "exchange_note": "no parseable Agent Card at " + " , ".join(a["url"] for a in attempts),
-                "_result": result, "_level": "endpoint_down" if result == "transient" else "endpoint_answered",
-                "_confidence": 0.5 if result == "transient" else 0.6}
+                "exchange_note": "no parseable Agent Card at " + " , ".join(a["url"] for a in attempts)}
+        card["status"] = vstatus.classify_card(card)
         rec = build_record(card, checked_at=checked, http_status=http_status,
                            evidence_note=card["exchange_note"],
                            raw_evidence=raw, attempts=attempts)
-        rec["check"]["status"] = vstatus.classify_card(card)
         if con is not None:
             upsert(con, rec)
             _record_check(con, rec)

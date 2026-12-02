@@ -137,8 +137,8 @@ def save_cards(con, have, identity):
                 old = {}
             old_at = str(old.get("exchanged_at") or "")
             new_at = str(c.get("exchanged_at") or "")
-            if old_at and old_at > new_at:
-                doc = {**c, **old}  # newer sample wins
+            if old_at and old_at >= new_at:
+                doc = {**c, **old}  # newer (or same-second) sample wins
         con.execute("INSERT OR REPLACE INTO cards VALUES (?,?,?,?,?,?,?,?)",
                     (i, doc["card_url"], doc.get("name"), doc.get("endpoint"),
                      doc.get("exchange"), doc.get("first_seen"), doc.get("last_seen"),

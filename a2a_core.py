@@ -144,7 +144,7 @@ def lookup(con, text, zh=True, limit=5):
                   "protocol_mismatch": "协议不符" if zh else "protocol mismatch",
                   "invalid_endpoint": "无效地址" if zh else "invalid endpoint",
                   "no_endpoint": "无 A2A 端点" if zh else "no A2A endpoint",
-                  "payment_required": "需付费" if zh else "payment required",
+                  "payment_required": "付费墙 / 非 A2A" if zh else "paywall / non-A2A",
                   "rate_limited": "被限流" if zh else "rate limited",
                   "error": "临时故障" if zh else "temporary failure",
                   "transient": "临时故障" if zh else "temporary failure",
