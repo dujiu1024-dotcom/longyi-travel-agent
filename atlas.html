@@ -35,7 +35,7 @@
   window.renderWorldCards(box,WM,{zh:true,full:true});
   var c=WM.coverage||{},ty=(WM.relations&&WM.relations.types)||[];
   document.getElementById("anote").textContent=
-   "点位=端点 IP 托管城市（DB-IP），不等于运营者所在地；点位颜色=该地多数状态；默认显示前 12 个地点、仅探测线，缩放逐步展开，其余连线在图例里开启 · 已定位 "+
+   "点位=端点 IP 托管城市（DB-IP），不等于运营者所在地；点位颜色=该地多数状态；默认显示前 40 个地点、仅探测线，缩放逐步展开，其余连线在图例里开启 · 已定位 "+
    fmtN(c.located_ip)+" · 国家归并 "+fmtN(c.located_country)+" · 未定位 "+fmtN(c.unknown)+" / 共 "+fmtN(WM.total);
   document.getElementById("astat").textContent=
    "NODES "+fmtN(WM.total)+" · PLACES "+fmtN((WM.points||[]).length)+" · "+

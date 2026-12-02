@@ -341,8 +341,8 @@
     function drawLabels(k) {
       k = k || 1;
       labelG.innerHTML = "";
-      var rankCap = full ? Math.min(pts.length, Math.round(12 * Math.pow(k, 0.9))) : pts.length;
-      var cap = full ? Math.min(pts.length, 3 + Math.round(k * 2)) : 4;
+      var rankCap = full ? Math.min(pts.length, Math.round(40 * Math.pow(k, 0.55))) : pts.length;
+      var cap = full ? Math.min(pts.length, 3 + Math.round(k * 3)) : 4;
       var placed = [], shown = 0;
       var dxMin = (full ? 36 : 44) / k, dyMin = (full ? 10 : 11) / k, geoMin = 4.5 / Math.sqrt(k);
       order.forEach(function (p, idx) {
