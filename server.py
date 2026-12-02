@@ -313,7 +313,7 @@ def _map_cards(con, only_dated=False):
 def _starmap_doc():
     con = db.connect()
     try:
-        cards = _map_cards(con, only_dated=True)
+        cards = _map_cards(con)
         visits = []
         for who, cs in con.execute("SELECT who, cards FROM visits"):
             try:
