@@ -289,7 +289,7 @@ def detail_html(c, sim, base):
 <link rel="alternate" type="application/json" href="{e(c['card_url'])}"><script type="application/ld+json">{ld_json}</script>
 <link rel="stylesheet" href="../site.css"><link rel="stylesheet" href="style.css"><script>try{{var l=localStorage.getItem("lang");if(l!=="zh"&&l!=="en"){{var b=String((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();l=/^zh\\b/.test(b)?"zh":"en"}}document.documentElement.dataset.l=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"}}catch(_){{}}</script></head><body>
 <aside class="rail">
-  <a class="mark" href="../">龍<i>LONGYI</i></a>
+  <a class="mark" href="../"><img class="logo" src="/logo-mark.png" alt="龍奕"><i>LONGYI</i></a>
   <nav aria-label="主导航">
     <a href="../"><b>01</b><span>{L("巡游","Journey")}</span></a>
     <a href="../verify.html"><b>02</b><span>{L("验真","Verify")}</span></a>
@@ -301,7 +301,7 @@ def detail_html(c, sim, base):
   <div class="foot"><span class="dot"></span>CARD<br>A2A NODE<br>v1.2.2</div>
 </aside>
 <header class="top">
-  <div class="id">NOMAD//OPS <em>AGENT CARD</em></div>
+  <div class="id"><img class="brandmark" src="/logo-mark.png" alt="">NOMAD//OPS <em>AGENT CARD</em></div>
   <div class="sp"></div>
   <div class="m">UTC+8</div>
   <div class="m">A2A NODE</div>

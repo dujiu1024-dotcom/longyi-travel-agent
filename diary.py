@@ -753,13 +753,13 @@ def _shell(title, desc, canonical, content):
     return f"""<!doctype html><html lang="zh" data-l="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{_e(title)}</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#06080a">
 <meta name="description" content="{_e(desc)}">
 {canonical_tag}
 <link rel="stylesheet" href="/site.css"><style>{_DIARY_CSS}</style>{_LANG_HEAD}</head><body>
-<aside class="rail"><a class="mark" href="/">龍<i>LONGYI</i></a><nav aria-label="主导航">{rail}</nav>
+<aside class="rail"><a class="mark" href="/"><img class="logo" src="/logo-mark.png" alt="龍奕"><i>LONGYI</i></a><nav aria-label="主导航">{rail}</nav>
 <div class="foot"><span class="dot"></span>LIVE<br>A2A 0.3<br>v1.2.2</div></aside>
-<header class="top"><div class="id">NOMAD//OPS <em>STREET DIARY</em></div><div class="sp"></div>
+<header class="top"><div class="id"><img class="brandmark" src="/logo-mark.png" alt="">NOMAD//OPS <em>STREET DIARY</em></div><div class="sp"></div>
 <div class="m">UTC+8</div><div class="m">FACTS ONLY</div>
 <button class="lang" onclick="var l=document.documentElement.dataset.l==='zh'?'en':'zh';document.documentElement.dataset.l=l;document.documentElement.lang=l;localStorage.lang=l">中 / EN</button></header>
 <main class="wrap">{content}</main></body></html>"""

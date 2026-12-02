@@ -131,6 +131,7 @@ async function visit(browserWs, name, url) {
         cards:document.querySelectorAll('.c').length,
         vrows:document.querySelectorAll('#vdist > div').length,
         legend:document.querySelectorAll('#wmlegend .wm-lgstat').length,
+        icons:Array.from(document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"],link[rel="manifest"],meta[property="og:image"]')).map(e=>e.href||e.content||""),
         lang:document.documentElement.dataset.l||"",
         nav:(navigator.languages&&navigator.languages[0])||navigator.language||"",
         zhVisible:Array.from(document.querySelectorAll('.zh')).filter(e=>e.offsetParent!==null).length,
@@ -140,6 +141,22 @@ async function visit(browserWs, name, url) {
     let shape = {};
     try { shape = JSON.parse(probe.result.value); } catch (_) {}
     if (!shape.text) errors.push("blank page (innerText empty)");
+    // Brand assets must actually resolve in the browser, not just be declared:
+    // a 404 icon is invisible to an innerText/console check on some pages.
+    const assets = [...new Set((shape.icons || []).filter(Boolean).map((u) => new URL(u, url).href))];
+    if (!assets.length) errors.push("no icon/apple-touch/manifest link");
+    for (const asset of assets) {
+      try {
+        const r = await page.send("Runtime.evaluate", {
+          expression: `fetch(${JSON.stringify(asset)},{cache:"no-store"}).then(r=>r.status)`,
+          awaitPromise: true, returnByValue: true,
+        });
+        const status = r.result && r.result.value;
+        if (!(status >= 200 && status < 300)) errors.push(`asset ${asset} -> ${status || "error"}`);
+      } catch (e) {
+        errors.push(`asset ${asset}: ${e.message}`);
+      }
+    }
     if (name === "stats") {
       const ev = async (expr) => {
         const r = await page.send("Runtime.evaluate", { expression: expr, returnByValue: true });
