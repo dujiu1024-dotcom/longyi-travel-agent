@@ -30,7 +30,7 @@ SMOKE_BROWSER=${SMOKE_BROWSER:-1}
 WEB_FILES=(
   index.html cards.html visits.html verify.html startups.html demand.html api.html stats.html atlas.html
   site.css site.js worldmap.css worldmap.js openapi.json robots.txt llms.txt METHOD.md for-ai.md agent-card.json
-  .well-known/agent-card.json
+  .well-known/agent-card.json 5120e40f7bb7d33467b5018a3d6f1f7d.txt
 )
 
 log() { printf '\n== %s\n' "$*"; }
@@ -104,6 +104,10 @@ rsync -a "$SNAP/fonts/" "$STATIC_DIR/fonts/"
 find "$STATIC_DIR" -type d -exec chmod 555 {} +
 find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chmod 444 {} +
 find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chown root:root {} +
+
+log "static card index"
+APP_DIR="$APP_DIR" STATIC_DIR="$STATIC_DIR" "$APP_DIR/.venv/bin/python" "$SNAP/deploy/build_cards_index.py" || true
+chmod 444 "$STATIC_DIR/cards.html"
 
 log "sync app code"
 for f in "$SNAP"/*.py "$SNAP/requirements.txt" "$SNAP/DEPLOY.md"; do
@@ -192,5 +196,9 @@ fi
 printf '%s\n' "$APP_HASH" > "$APP_HASH_FILE"
 chmod 644 "$APP_HASH_FILE"
 chown root:root "$APP_HASH_FILE"
+
+log "indexnow"
+"$APP_DIR/.venv/bin/python" "$SNAP/deploy/indexnow.py" \
+  --sitemap "$APP_DIR/sitemap.xml" --sitemap "$APP_DIR/sitemap-diary.xml" || true
 
 echo "deployed $REV at $(date -Is)"

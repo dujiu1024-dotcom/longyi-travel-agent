@@ -541,7 +541,58 @@ def build_static(db):
                 d = (c.get("description") or "").replace("\n", " ")[:220]
                 md.append(f"- **{c['name']}** — {d} Card: {c['card_url']}")
     w("cards.md", "\n".join(md) + "\n")
-    w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{db['updated'][:10]}</lastmod></url>" for p in ("", "llms.txt", "cards.md", "api/cards.json", "api/categories.json", "api/discovery.json", "openapi.json", "agent-card.json", "visits.html", "api/visits.json", "demand.html", "api.html", *extra)) + "</urlset>\n")
+    diary_rows = []
+    try:
+        dcon = agentdb.connect()
+        try:
+            diary_rows = list(dcon.execute("SELECT date, generated_at, status FROM diary ORDER BY date DESC"))
+        finally:
+            dcon.close()
+    except Exception as e:
+        print("diary sitemap skipped:", str(e)[:120], flush=True)
+    main_xml, diary_xml, index_xml = _sitemap_docs(db, slim, extra, diary_rows, BASE)
+    w("sitemap.xml", main_xml)
+    w("sitemap-diary.xml", diary_xml)
+    w("sitemap_index.xml", index_xml)
+
+
+def _sitemap_docs(db, slim, extra, diary_rows, base):
+    """Main URL set with per-card lastmod, a diary set, and an index of both."""
+    updated = (db.get("updated") or "")[:10] or time.strftime("%Y-%m-%d")
+    last = {}
+    for p in ("", "llms.txt", "cards.md", "api/cards.json", "api/categories.json", "api/discovery.json",
+              "openapi.json", "agent-card.json", "visits.html", "api/visits.json", "demand.html", "api.html",
+              "stats.html", "diary"):
+        last[p] = updated
+    for p in extra:
+        last[p] = updated
+    for s in slim:
+        slug = s.get("slug")
+        if slug:
+            last["a/%s.html" % slug] = (s.get("last_checked") or s.get("exchanged_at")
+                                        or s.get("first_seen") or updated)[:10]
+    main = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            + "".join('<url><loc>%s%s</loc><lastmod>%s</lastmod></url>' % (base, p, lm)
+                      for p, lm in last.items())
+            + "</urlset>\n")
+    diary_last = updated
+    diary = []
+    for date, generated_at, _status in diary_rows:
+        if not date:
+            continue
+        lm = (generated_at or updated)[:10]
+        diary_last = max(diary_last, lm)
+        diary.append('<url><loc>%sdiary/%s</loc><lastmod>%s</lastmod></url>' % (base, date, lm))
+    diary_xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                 + "".join(diary) + "</urlset>\n")
+    index_xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+                 '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                 '<sitemap><loc>%ssitemap.xml</loc><lastmod>%s</lastmod></sitemap>'
+                 '<sitemap><loc>%ssitemap-diary.xml</loc><lastmod>%s</lastmod></sitemap>'
+                 "</sitemapindex>\n" % (base, updated, base, diary_last))
+    return main, diary_xml, index_xml
 
 def _norm(u):
     u = str(u or "").strip().lower().split("#")[0].rstrip("/")

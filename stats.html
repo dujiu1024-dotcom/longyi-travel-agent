@@ -36,6 +36,11 @@
 .vhead b{font:400 30px/1 var(--mono);color:var(--ok)}
 .vhead a{color:var(--cyan);font:400 10px/1 var(--mono);letter-spacing:.06em}
 .vnote{font:400 9.5px/1.6 var(--mono);color:var(--faint);margin:8px 0 12px}
+.ai-panel{padding:12px 14px}
+.ai-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px 18px}
+.ai-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #10181d;font:400 10px/1.5 var(--mono)}
+.ai-row b{font-weight:400;color:var(--txt)}
+.ai-row span{color:var(--dim);white-space:nowrap}
 .stack{display:flex;height:8px;background:#121b21;margin:0 0 14px;overflow:hidden}
 .stack i{display:block;height:8px}
 .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px 18px}
@@ -97,6 +102,9 @@
 <div class="table-wrap"><table class="tbl"><thead><tr><th data-en="Identity">身份</th><th data-en="Type">类型</th><th data-en="Requests">请求</th><th data-en="Unique">独立</th><th data-en="Share">占比</th></tr></thead><tbody id="ids"><tr><td colspan="5" class="mute" data-en="No hits this round">本轮无访问记录</td></tr></tbody></table></div>
 <p class="note" id="ainote" hidden></p>
 
+<h2><span data-en="AI visitors today">今日 AI 来访</span><small id="aisub" data-en="Not measured">未测</small></h2>
+<div class="panel ai-panel" id="ai"><div class="mute" data-en="No AI crawlers yet today">今天还没有 AI 爬虫来访</div></div>
+
 <h2><span data-en="Card verification status">名片验真分布</span><small id="vsub" data-en="Not measured">未测</small></h2>
 <div class="panel" style="padding:14px">
   <div class="vhead"><b id="vmain">未取</b><span data-en="verified by real A2A handshake">真实 A2A 握手通过</span><a href="cards.html?ok=1" data-en="open filtered cards →">打开筛选 →</a></div>
@@ -126,6 +134,15 @@
 <script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script>
 <script>
 const K={search:[ "搜索","Search"],ai:["AI 爬虫","AI"],crawler:["站点爬虫","Crawler"],agent:["脚本工具","Agent"],human:["真人浏览器","Human"],other:["其他","Other"]};
+function renderAI(d){
+ const wrap=$("ai"),sub=$("aisub");if(!wrap||!sub)return;
+ if(!d||!d.by_identity){sub.textContent=zh()?"未取":"not loaded";wrap.innerHTML=`<div class="mute">${zh()?"AI 来访数据未取到":"AI visit data not loaded"}</div>`;return}
+ const ai=d.by_identity.filter(x=>x.kind==="ai");
+ if(!ai.length){sub.textContent=zh()?"本轮无":"none this round";wrap.innerHTML=`<div class="mute">${zh()?"今天还没有 AI 爬虫来访":"No AI crawlers yet today"}</div>`;return}
+ const hits=ai.reduce((a,x)=>a+(x.hits||0),0),un=ai.reduce((a,x)=>a+(x.uniques||0),0);
+ sub.textContent=zh()?`${ai.length} 个来源 · ${fmtN(hits)} 次请求 · ${fmtN(un)} 独立`:`${ai.length} sources · ${fmtN(hits)} requests · ${fmtN(un)} unique`;
+ wrap.innerHTML=`<div class="ai-grid">${ai.map(x=>`<div class="ai-row"><b>${esc(x.id)}</b><span>${fmtN(x.hits)} ${zh()?"次":"hits"} · ${fmtN(x.uniques)} ${zh()?"独立":"unique"}</span></div>`).join("")}</div>`;
+}
 function render(d){
  const hits=d.hits||0,bk=d.by_kind||{},bots=(bk.search||0)+(bk.ai||0)+(bk.crawler||0)+(bk.agent||0);
  countTo($("t0"),hits);countTo($("t1"),d.uniques||0);$("t2").textContent=hits?Math.round(bots/hits*100)+"%":(zh()?"未测":"not measured");countTo($("t3"),bk.human||0);
@@ -135,6 +152,7 @@ function render(d){
  const idn=x=>(IDN[x]||[x,x])[zh()?0:1];
  $("ids").innerHTML=rows.length?rows.map(r=>`<tr><td class="n">${esc(idn(r.id))}</td><td><span class="kind ${esc(r.kind)}">${esc((K[r.kind]||[r.kind])[zh()?0:1])}</span></td><td class="n">${fmtN(r.hits)}</td><td class="n">${fmtN(r.uniques)}</td><td><div class="bar"><i style="width:${Math.max(2,Math.round(r.hits/max*100))}%"></i></div></td></tr>`).join(""):`<tr><td colspan="5" class="mute">${zh()?"本轮无访问记录":"No hits this round"}</td></tr>`;
  const ai=bk.ai||0,sc=(bk.search||0)+(bk.crawler||0),an=$("ainote");
+ renderAI(d);
  if(an){an.hidden=!!ai;if(!ai)an.textContent=zh()
   ?"今日尚无 AI 爬虫到达（GPTBot / ClaudeBot / PerplexityBot / CCBot 等均未出现）"+(sc?"":"；搜索与站点爬虫（Googlebot / Bingbot / Baiduspider 等）今日也未出现")+"。下表只列当日实际到达的身份。"
   :"No AI crawler has arrived today (no GPTBot / ClaudeBot / PerplexityBot / CCBot)"+(sc?"":"; search and site crawlers (Googlebot / Bingbot / Baiduspider) have not arrived either")+". The table lists only identities that actually arrived.";}
@@ -148,7 +166,7 @@ function render(d){
  $("paths").innerHTML=(d.top_paths||[]).map(x=>`<tr><td class="n"><code>${esc(x.path)}</code></td><td class="n">${fmtN(x.hits)}</td></tr>`).join("")||`<tr><td colspan="2" class="mute">${zh()?"本轮无热门路径":"no top paths this round"}</td></tr>`;
  $("recent").innerHTML=(d.recent||[]).map(x=>{const loc=zh()?[x.city_zh||x.city,x.cc_zh?x.cc_zh+" "+(x.cc||""):x.cc]:[x.city,x.cc];const t=loc.filter(Boolean).join(" · ")||idn(x.id);return `<div><b>${esc(x.t||"")}</b><span>${esc(x.path)}</span><b>${esc(t)}</b></div>`}).join("")||`<div class="mute" style="padding:10px 12px">${zh()?"本轮无访问记录":"No hits this round"}</div>`;
 }
-function load(){fetch("api/traffic",{cache:"no-store"}).then(r=>r.json()).then(render).catch(()=>{$("ids").innerHTML=`<tr><td colspan="5" class="mute">${zh()?"统计加载失败":"Traffic unavailable"}</td></tr>`})}
+function load(){fetch("api/traffic",{cache:"no-store"}).then(r=>r.json()).then(render).catch(()=>{renderAI(null);$("ids").innerHTML=`<tr><td colspan="5" class="mute">${zh()?"统计加载失败":"Traffic unavailable"}</td></tr>`})}
 
 const VORDER=["verified","self_described","non_a2a","no_endpoint","protocol_mismatch","invalid_endpoint","auth_required","payment_required","rate_limited","transient","unreachable","dormant","self_node"];
 const VLABEL={verified:["验真通过","Verified"],self_described:["仅自述","Self-described"],non_a2a:["MCP / 非 A2A","MCP / non-A2A"],no_endpoint:["无 A2A 端点","No A2A endpoint"],protocol_mismatch:["协议不符","Protocol mismatch"],invalid_endpoint:["无效地址","Invalid endpoint"],auth_required:["需认证","Needs auth"],payment_required:["付费墙 / 非 A2A","Paywall / non-A2A"],rate_limited:["被限流","Rate limited"],transient:["临时故障","Temporary failure"],unreachable:["网络不可达","Unreachable"],dormant:["休眠","Dormant"],self_node:["自家节点","Our own node"]};

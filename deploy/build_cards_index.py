@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Fill cards.html with real links to every detail page.
+
+The directory grid is rendered by JavaScript, so a crawler that does not run JS
+sees no card links at all.  This runs as part of deploy and replaces the marked
+block with a static, collapsible index of ``a/<slug>.html`` links from the
+worker's own api/grid.json.  It is idempotent: the markers stay in the file.
+"""
+import html
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+APP_DIR = os.environ.get("APP_DIR") or os.path.join(os.path.dirname(HERE), "app")
+STATIC_DIR = os.environ.get("STATIC_DIR") or os.path.join(os.path.dirname(HERE), "static")
+MARK = re.compile(r"<!--STATIC_CARDS_START-->.*?<!--STATIC_CARDS_END-->", re.S)
+
+
+def rows_from_grid(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError) as e:
+        print("cards index: grid unavailable:", e, file=sys.stderr)
+        return []
+    fields = d.get("fields") or []
+    if fields:
+        return [dict(zip(fields, r)) for r in d.get("rows") or []]
+    return d.get("cards") or []
+
+
+def render_links(rows):
+    items = []
+    for c in rows:
+        slug = str(c.get("slug") or "").strip()
+        if not slug or "/" in slug or slug.startswith("."):
+            continue
+        name = str(c.get("name") or c.get("name_zh") or c.get("card_url") or slug).strip()
+        items.append((name.lower(), slug, name))
+    items.sort()
+    return "".join('<li><a href="a/%s.html">%s</a></li>' % (html.escape(slug), html.escape(name))
+                   for _, slug, name in items), len(items)
+
+
+def build(template, rows):
+    links, n = render_links(rows)
+    block = "<!--STATIC_CARDS_START-->%s<!--STATIC_CARDS_END-->" % links
+    if not MARK.search(template):
+        return template, 0
+    return MARK.sub(lambda _: block, template, count=1), n
+
+
+def main():
+    grid = os.path.join(APP_DIR, "api", "grid.json")
+    page = os.path.join(STATIC_DIR, "cards.html")
+    rows = rows_from_grid(grid)
+    if not rows:
+        print("cards index: no cards, template left unchanged")
+        return 0
+    try:
+        with open(page, encoding="utf-8") as f:
+            template = f.read()
+    except OSError as e:
+        print("cards index: cannot read", page, e, file=sys.stderr)
+        return 1
+    out, n = build(template, rows)
+    tmp = page + ".idx.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(out)
+    os.chmod(tmp, 0o444)
+    try:
+        os.chown(tmp, 0, 0)  # deploy runs as root; static files are root:root
+    except (AttributeError, PermissionError):
+        pass
+    os.replace(tmp, page)
+    print("cards index: %d static detail links written to %s" % (n, page))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

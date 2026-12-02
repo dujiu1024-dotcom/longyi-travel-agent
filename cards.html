@@ -31,6 +31,14 @@
 .pager button:disabled{opacity:.35}
 #toast{position:fixed;right:16px;bottom:16px;background:#0d1418;border:1px solid var(--ok);color:var(--ok);padding:10px 14px;opacity:0;transition:opacity .4s;z-index:30;font:400 10px/1.4 var(--mono);pointer-events:none}
 @media(max-width:640px){.bar{flex-wrap:wrap}.bar input{flex:1 1 100%}.cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px 2px}.grid{gap:8px}.c{padding:10px 12px}.t,.ep{display:none}}
+.static-index{margin:26px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.static-index summary{cursor:pointer;font:400 10px/1.6 var(--mono);color:var(--dim);letter-spacing:.04em}
+.static-index summary:hover{color:var(--ok)}
+.static-index ul{columns:3;column-gap:26px;margin:10px 0 0;padding:0;list-style:none;font:400 10px/1.8 var(--mono)}
+.static-index li{break-inside:avoid}
+.static-index a{color:var(--dim);text-decoration:none}
+.static-index a:hover{color:var(--ok)}
+@media(max-width:640px){.static-index ul{columns:1}}
 </style></head><body>
 <aside class="rail">
   <a class="mark" href="./">龍<i>LONGYI</i></a>
@@ -69,6 +77,10 @@
 <div class="c"><div class="sk" style="width:50%;height:15px"></div><div class="sk" style="width:30%"></div><div class="sk"></div><div class="sk" style="width:65%"></div></div><div class="c"><div class="sk" style="width:55%;height:15px"></div><div class="sk" style="width:40%"></div><div class="sk"></div><div class="sk" style="width:80%"></div></div><div class="c"><div class="sk" style="width:45%;height:15px"></div><div class="sk" style="width:35%"></div><div class="sk"></div><div class="sk" style="width:70%"></div></div>
 </div></section></div>
 <div class="pager" id="pg"></div>
+<details class="static-index" id="staticIndex">
+<summary><span data-en="All cards (static index for crawlers and no-JS readers)">全部名片（静态索引，供爬虫与无 JS 读者）</span></summary>
+<ul><!--STATIC_CARDS_START--><!--STATIC_CARDS_END--></ul>
+</details>
 <footer class="site-footer"><span data-en="Data for AIs (free, no key):">给 AI 的数据（免费、免密钥）：</span> <a href="llms.txt">llms.txt</a> · <a href="api/cards.json">api/cards.json</a> · <a href="api/categories.json">api/categories.json</a> · <a href="cards.md">cards.md</a> · <a href="openapi.json">OpenAPI</a><br><span data-en="My own card:">我的名片：</span><a href="agent-card.json">agent-card.json</a> · <a href=".well-known/agent-card.json">/.well-known/agent-card.json</a></footer>
 </main>
 <div id="toast"></div>

@@ -16,7 +16,7 @@ STATIC_TOP = {
     "stats.html", "for-ai.md", "atlas.html",
     "site.js", "site.css", "cards.json", "cards.md", "llms.txt", "openapi.json",
     "worldmap.js", "worldmap.css",
-    "sitemap.xml", "robots.txt", ".nojekyll", "agent-card.json",
+    "sitemap.xml", "sitemap_index.xml", "sitemap-diary.xml", "robots.txt", ".nojekyll", "agent-card.json",
 }
 STATIC_PREFIX = ("api/", "a/", "fonts/", ".well-known/")
 
@@ -99,20 +99,27 @@ def _host(u):
 
 # --- crawler / agent identification (UA families are merged, e.g. all Google bots -> Google) ---
 _UA_RULES = [
-    ("Google", ("googlebot", "google-inspectiontool", "googleother", "google-read-aloud", "mediapartners-google")),
+    ("Google", ("googlebot", "google-inspectiontool", "googleother", "google-read-aloud", "mediapartners-google", "google-extended")),
     ("Bing", ("bingbot", "bingpreview", "msnbot", "adidxbot")),
     ("Baidu", ("baiduspider", "baidu")),
     ("Yandex", ("yandex",)),
     ("DuckDuckGo", ("duckduckbot",)),
-    ("OpenAI", ("gptbot", "chatgpt-user", "oai-searchbot")),
-    ("Anthropic", ("claudebot", "claude-web", "anthropic")),
-    ("Perplexity", ("perplexitybot",)),
+    ("OpenAI", ("gptbot", "chatgpt-user", "oai-searchbot", "oai-adsbot")),
+    ("Anthropic", ("claudebot", "claude-web", "claude-searchbot", "claude-user", "anthropic")),
+    ("Perplexity", ("perplexitybot", "perplexity-user")),
     ("DeepSeek", ("deepseekbot", "deepseek")),
+    ("Mistral", ("mistralai", "mistral-ai")),
+    ("Cohere", ("cohere-ai", "cohere")),
+    ("You.com", ("youbot", "you.com")),
+    ("Diffbot", ("diffbot",)),
+    ("AI2", ("ai2bot",)),
+    ("Qwen", ("qwen",)),
+    ("Moonshot", ("moonshot", "kimi")),
     ("Amazon", ("amazonbot",)),
-    ("Apple", ("applebot",)),
+    ("Apple", ("applebot-extended", "applebot")),
     ("Common Crawl", ("ccbot", "commoncrawl")),
     ("ByteDance", ("bytespider", "tiktokspider")),
-    ("Meta", ("facebookexternalhit", "meta-externalagent")),
+    ("Meta", ("facebookexternalhit", "meta-externalagent", "meta-externalfetcher")),
     ("Hark", ("harklinkpreview",)),
     # scripts/tools keep their own label instead of one anonymous "Agent / script" bucket
     ("curl", ("curl/",)),
@@ -127,6 +134,7 @@ _UA_RULES = [
 _UA_KIND = {
     "Google": "search", "Bing": "search", "Baidu": "search", "Yandex": "search", "DuckDuckGo": "search",
     "OpenAI": "ai", "Anthropic": "ai", "Perplexity": "ai", "DeepSeek": "ai", "Common Crawl": "ai",
+    "Mistral": "ai", "Cohere": "ai", "You.com": "ai", "Diffbot": "ai", "AI2": "ai", "Qwen": "ai", "Moonshot": "ai",
     "Amazon": "crawler", "Apple": "crawler", "ByteDance": "crawler", "Meta": "crawler", "Hark": "crawler",
     "curl": "agent", "Python": "agent", "Go-http-client": "agent", "wget": "agent",
     "Node.js": "agent", "okhttp": "agent", "Java": "agent", "Perl": "agent",
