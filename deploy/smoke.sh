@@ -105,6 +105,52 @@ if [ -n "${page:-}" ]; then
   fi
 fi
 
+# Brand assets: every icon/manifest the pages reference must be served, not 404.
+asset_check() {
+  local path=$1 want=$2 code ctype
+  code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time "$TIMEOUT" "$BASE$path" 2>/dev/null || true)
+  if [ "$code" != 200 ]; then
+    fail "asset $path: HTTP ${code:-000}"
+    return 0
+  fi
+  ctype=$(curl -sSI --max-time "$TIMEOUT" "$BASE$path" 2>/dev/null | tr -d '\r' | awk -F': ' 'tolower($1)=="content-type"{print $2; exit}')
+  case "$ctype" in
+    $want*) ok "asset $path" ;;
+    *) fail "asset $path: unexpected content-type ${ctype:-<empty>}" ;;
+  esac
+}
+for pair in \
+  "/favicon.ico image/" \
+  "/favicon-16.png image/png" \
+  "/favicon-32.png image/png" \
+  "/apple-touch-icon.png image/png" \
+  "/icon-192.png image/png" \
+  "/icon-512.png image/png" \
+  "/maskable-192.png image/png" \
+  "/maskable-512.png image/png" \
+  "/logo-mark.png image/png" \
+  "/og-image.png image/png" \
+  "/manifest.webmanifest application/manifest+json"; do
+  asset_check $pair
+done
+# The HTML must declare the brand assets, including the English mirror.
+for page in "/" "/en/"; do
+  body=$(curl -fsS --max-time "$TIMEOUT" "$BASE$page" 2>/dev/null || true)
+  for needle in 'rel="icon"' 'apple-touch-icon' 'rel="manifest"' '/logo-mark.png'; do
+    if printf '%s' "$body" | grep -q "$needle"; then
+      ok "brand refs $page ($needle)"
+    else
+      fail "brand refs $page: missing $needle"
+    fi
+  done
+done
+home=$(curl -fsS --max-time "$TIMEOUT" "$BASE/" 2>/dev/null || true)
+if printf '%s' "$home" | grep -q 'property="og:image" content="https://longyiagent.online/og-image.png"'; then
+  ok "og:image"
+else
+  fail "og:image missing on home"
+fi
+
 if [ "$SKIP_EDGE" != 1 ]; then
   # atlas host: the Caddy-local Bing verification file is deterministic.
   xml=$(curl -fsS --max-time "$TIMEOUT" "$ATLAS/BingSiteAuth.xml" 2>/dev/null || true)
