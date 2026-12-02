@@ -274,78 +274,106 @@ def _spread(points):
     return points
 
 
-def _relations(con, cards, points, rows):
-    """Links we can honestly draw from what is stored. Missing kinds say why."""
-    home = home_point()
-    by_url = {}
+TRUST_RULE = ("trusted = we verified the card (signed verification result 'verified') "
+              "AND the counterpart left an attributable signal (inbound visit/message carrying its card_url, "
+              "or a recorded hello reply). One-way probe/hello deliveries are not trust.")
+
+TRUST_MISSING = ("inbound attribution is not collected: visits.who / visits.cards are empty for all rows "
+                 "(A2A calls do not record a caller card URL), tasks has no caller field, and hello replies "
+                 "are never recorded")
+
+
+def trusted_cards(verified_urls, attributed_urls, cards):
+    """Pure rule: cards we verified AND that touched us back, keyed by card_url."""
+    out = []
     for c in cards:
         u = c.get("card_url") or ""
-        g = rows.get(u)
-        if g and g[3] is not None:
-            by_url[u] = (float(g[4]), float(g[3]), g[1] or "", g[2] or "")
-    probe = [{"cc": p["cc"], "city": p["city"], "lat": p["lat"], "lon": p["lon"], "n": p["n"]}
-             for p in points]
-    hello = [{"cc": p["cc"], "city": p["city"], "lat": p["lat"], "lon": p["lon"], "n": p["hello"]}
-             for p in points if p.get("hello")]
-    city_xy = {(p["cc"], p["city"]): (p["lat"], p["lon"])
-               for p in points if p.get("city") and p.get("src") == "ip"}
-    inbound = []
+        if u and u in verified_urls and u in attributed_urls:
+            out.append(c)
+    return out
+
+
+def _trust_signals(con, cards):
+    """Our verification set + inbound attribution, straight from the tables."""
+    cards_by_url = {c.get("card_url"): c for c in cards if c.get("card_url")}
+    ends = {c.get("endpoint"): c.get("card_url") for c in cards if c.get("endpoint")}
+    verified = set()
     try:
-        for cc, city, n in con.execute(
-                "SELECT COALESCE(ip_country,''), COALESCE(city,''), count(*) FROM visits GROUP BY 1,2"):
-            xy = city_xy.get((cc, city))
-            src = "city"
-            if not xy:
-                xy = COUNTRY_XY.get(cc)
-                src = "country"
-            if not xy or not n:
+        for subj, res in con.execute("SELECT subject_url, result FROM verifications"):
+            if res != "verified":
                 continue
-            inbound.append({"cc": cc, "city": city if src == "city" else "",
-                            "lat": xy[0], "lon": xy[1], "n": n, "src": src})
+            u = subj if subj in cards_by_url else ends.get(subj)
+            if u:
+                verified.add(u)
     except Exception:
         pass
-    mutual, pairs = [], {}
+    attributed = set()
     try:
-        for raw, in con.execute("SELECT cards FROM visits"):
+        for who, cs in con.execute("SELECT who, cards FROM visits"):
             try:
-                urls = [u for u in json.loads(raw or "[]") if isinstance(u, str)]
+                urls = []
+                if who:
+                    w = json.loads(who)
+                    if isinstance(w, dict) and w.get("card_url"):
+                        urls.append(w["card_url"])
+                if cs:
+                    urls += [u for u in json.loads(cs) if isinstance(u, str)]
             except Exception:
                 continue
-            ps = [by_url[u] for u in urls if u in by_url]
-            for i in range(len(ps)):
-                for j in range(i + 1, len(ps)):
-                    a, b = ps[i], ps[j]
-                    if (a[2], a[3]) == (b[2], b[3]):
-                        continue
-                    k = tuple(sorted([(a[2], a[3]), (b[2], b[3])]))
-                    d = pairs.setdefault(k, {"a_lat": a[1], "a_lon": a[0], "b_lat": b[1], "b_lon": b[0],
-                                             "a_city": a[3], "b_city": b[3], "n": 0})
-                    d["n"] += 1
-        mutual = sorted(pairs.values(), key=lambda x: -x["n"])[:40]
+            attributed.update(u for u in urls if u in cards_by_url)
     except Exception:
         pass
-    cites = 0
-    try:
-        cites = con.execute("SELECT count(*) FROM citation_claims WHERE verified=1").fetchone()[0]
-    except Exception:
-        pass
+    return verified, attributed, cards_by_url
+
+
+def _relations(con, cards, points, rows):
+    """Only mutual-trust links are drawable; one-way traffic stays a statistic."""
+    home = home_point()
+    verified, attributed, by_url = _trust_signals(con, cards)
+    trusted = trusted_cards(verified, attributed, cards)
+    # group trusted cards by their hosting point so a busy city is one line, not 300
+    city_xy = {(p["cc"], p["city"]): (p["lat"], p["lon"]) for p in points
+               if p.get("city") and p.get("src") == "ip"}
+    grouped = {}
+    for c in trusted:
+        g = rows.get(c.get("card_url") or "")
+        if not g or g[3] is None:
+            continue
+        xy = city_xy.get((g[1] or "", g[2] or "")) or (float(g[4]), float(g[3]))
+        key = (g[1] or "", g[2] or "")
+        d = grouped.setdefault(key, {"cc": key[0], "city": key[1], "lat": xy[0], "lon": xy[1],
+                                     "n": 0, "names": []})
+        d["n"] += 1
+        if len(d["names"]) < 3:
+            d["names"].append(c.get("name"))
+    mutual = sorted(grouped.values(), key=lambda x: -x["n"])
+    stats = {"we_verified": len(verified), "they_contacted_us": len(attributed),
+             "they_verified_us": 0, "trusted": len(trusted)}
     return {
         "home": home,
+        "rule": TRUST_RULE,
+        "missing": TRUST_MISSING,
+        "stats": stats,
         "types": [
-            {"id": "probe", "zh": "探测", "en": "Probe", "edges": len(probe),
-             "count": sum(x["n"] for x in probe), "note": "own box -> each located place, one line per place"},
-            {"id": "hello", "zh": "Hello 送达", "en": "Hello delivered", "edges": len(hello),
-             "count": sum(x["n"] for x in hello), "note": "cards with a successful hello (card.exchanged_at)"},
-            {"id": "inbound", "zh": "来访", "en": "Inbound visits", "edges": len(inbound),
-             "count": sum(x["n"] for x in inbound), "note": "visits table, grouped by recorded city"},
-            {"id": "mutual", "zh": "名片互访", "en": "Card-to-card", "edges": len(mutual),
-             "count": sum(x["n"] for x in mutual),
-             "note": "no data yet: visits carry no counterpart card_url (visits.cards is empty)"},
-            {"id": "citation", "zh": "引用/回复", "en": "Citation / reply", "edges": 0,
-             "count": cites, "note": "citation_claims verified=0; messages carry no external identity"},
+            {"id": "mutual", "zh": "互信联系", "en": "Mutual trust", "edges": len(mutual),
+             "count": len(trusted), "note": TRUST_RULE},
         ],
-        "lines": {"probe": probe, "hello": hello, "inbound": inbound, "mutual": mutual, "citation": []},
+        "lines": {"mutual": mutual},
+        "stat_only": {
+            "probe": {"places": len(points), "cards": sum(p["n"] for p in points)},
+            "hello": {"places": sum(1 for p in points if p.get("hello")),
+                      "cards": sum(p.get("hello", 0) for p in points)},
+            "inbound": _inbound_count(con),
+        },
     }
+
+
+def _inbound_count(con):
+    try:
+        return con.execute("SELECT count(*) FROM visits").fetchone()[0]
+    except Exception:
+        return 0
+
 
 
 if __name__ == "__main__":

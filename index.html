@@ -108,8 +108,8 @@ function renderMap(){
  $("mstat").textContent=`${fmtN(t)} NODES / ${fmtN(pts.length)} PLACES`;
  $("mapsub").textContent=`${fmtN(ip)} IP · ${fmtN(c.cities||0)} CITIES · ${fmtN(pts.length)} PLACES`;
  $("mapnote").textContent=zh()
-  ?`点位=端点 IP 托管城市（DB-IP），不等于运营者所在地；点位颜色=该地多数状态 · 已定位 ${fmtN(ip)} · 国家归并 ${fmtN(cc)} · 未定位 ${fmtN(unk)} / 共 ${fmtN(t)} · 最近解析 ${at}`
-  :`Dot = hosting IP city (DB-IP), not the operator's location; colour = majority status · IP ${fmtN(ip)} · country fallback ${fmtN(cc)} · unknown ${fmtN(unk)} / ${fmtN(t)} · resolved ${at}`;
+  ?`点位=端点 IP 托管城市（DB-IP），不等于运营者所在地；点位颜色=该地多数状态；连线仅画互信联系（我方验过且对方主动回访）· 已定位 ${fmtN(ip)} · 国家归并 ${fmtN(cc)} · 未定位 ${fmtN(unk)} / 共 ${fmtN(t)} · 最近解析 ${at}`
+  :`Dot = hosting IP city (DB-IP), not the operator's location; colour = majority status; links = mutual trust only (verified by us + they came back) · IP ${fmtN(ip)} · country fallback ${fmtN(cc)} · unknown ${fmtN(unk)} / ${fmtN(t)} · resolved ${at}`;
  $("mlast").textContent=c.resolved_at?ago(Date.parse(c.resolved_at)):"–";
 }
 function loadMap(){fetch("api/worldmap",{cache:"no-cache"}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{WM=d;renderMap()}).catch(()=>{const b=$("worldmap");if(b)b.innerHTML=`<div class="map-wait"><span class="mute">${zh()?"地图数据暂不可用":"Map data unavailable"}</span></div>`})}

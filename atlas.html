@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>世界地图 · 龍奕·网络巡游</title>
-<meta name="description" content="Full-screen card world map: every located agent endpoint as a hosting-IP city, with probe, hello and visit links. 龍奕·网络巡游 / Longyi Network Cruiser.">
+<meta name="description" content="Full-screen card world map: every located agent endpoint as a hosting-IP city; only mutual-trust links are drawn, one-way probe/hello/visit traffic is shown as statistics. 龍奕·网络巡游 / Longyi Network Cruiser.">
 <link rel="alternate" type="application/json" title="World map data" href="api/worldmap">
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="worldmap.css">
@@ -13,7 +13,7 @@
 <header class="atlas-bar">
  <a href="./">← 首页</a><span>NETWORK ATLAS</span>
  <span class="sp"></span>
- <span class="hint">滚轮缩放 · 拖拽平移 · 双击放大 · 默认仅显示探测线</span>
+ <span class="hint">滚轮缩放 · 拖拽平移 · 双击放大 · 仅画互信连线</span>
  <span id="azoom" class="hint"></span>
  <button id="zout" type="button" aria-label="缩小">－</button>
  <button id="zin" type="button" aria-label="放大">＋</button>
@@ -33,13 +33,14 @@
   var box=document.getElementById("worldmap");
   if(!WM)return;
   window.renderWorldCards(box,WM,{zh:true,full:true});
-  var c=WM.coverage||{},ty=(WM.relations&&WM.relations.types)||[];
+  var c=WM.coverage||{},ty=(WM.relations&&WM.relations.types)||[],so=(WM.relations&&WM.relations.stat_only)||{};
   document.getElementById("anote").textContent=
-   "点位=端点 IP 托管城市（DB-IP），不等于运营者所在地；点位颜色=该地多数状态；默认显示前 40 个地点、仅探测线，缩放逐步展开，其余连线在图例里开启 · 已定位 "+
+   "点位=端点 IP 托管城市（DB-IP），不等于运营者所在地；点位颜色=该地多数状态；只画互信联系（我方验过且对方主动回访），探测/Hello/来访只作统计 · 已定位 "+
    fmtN(c.located_ip)+" · 国家归并 "+fmtN(c.located_country)+" · 未定位 "+fmtN(c.unknown)+" / 共 "+fmtN(WM.total);
   document.getElementById("astat").textContent=
    "NODES "+fmtN(WM.total)+" · PLACES "+fmtN((WM.points||[]).length)+" · "+
-   ty.filter(function(t){return t.edges}).map(function(t){return t.zh+" "+t.edges}).join(" · ");
+   ty.map(function(t){return t.zh+" "+t.count}).join(" · ")+
+   " · 探测 "+fmtN((so.probe||{}).cards)+" · Hello "+fmtN((so.hello||{}).cards)+" · 来访 "+fmtN(so.inbound);
  }
  fetch("api/worldmap",{cache:"no-cache"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
   WM=d;paint();

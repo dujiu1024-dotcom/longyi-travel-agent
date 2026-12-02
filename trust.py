@@ -84,6 +84,16 @@ def metrics(con):
 
     cite_count = citations.count(con)
 
+    # Mutual trust: we verified the card AND the counterpart left an attributable
+    # signal (inbound visit/message carrying its card_url). One-way probes don't count.
+    endpoints = {c.get("endpoint"): c.get("card_url") for c in cards if c.get("endpoint")}
+    verified_cards = set()
+    for u in verified_urls:
+        v = u if u in urls else endpoints.get(u)
+        if v:
+            verified_cards.add(v)
+    trusted = verified_cards & linked
+
     coverage = verified / total if total else 0.0
     fresh_ratio = fresh / verified if verified else 0.0
     reply = hello_ok / hellos if hellos else 0.0
@@ -135,6 +145,14 @@ def metrics(con):
         "mutual": {
             "cards": len(linked), "ratio": round(mutual, 4),
             "definition": "remote cards that called or linked back / remote cards",
+        },
+        "mutual_trust": {
+            "we_verified": len(verified_cards),
+            "they_contacted_us": len(linked),
+            "they_verified_us": 0,
+            "trusted": len(trusted),
+            "definition": "trusted = we verified the card AND an inbound contact is attributable "
+                          "to its card_url; inbound attribution / they-verified-us are not collected yet",
         },
         "citations": {"count": cite_count},
         "verification_results": by_result,

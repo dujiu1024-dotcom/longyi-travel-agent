@@ -208,7 +208,7 @@
       (mix ? "<u>" + esc(mix) + "</u>" : "") +
       "<em>" + src + (p.resolved_at ? " · " + esc(p.resolved_at.slice(0, 10)) : "") + "</em>";
   }
-  var LINKSTATE = {probe: true, hello: false, inbound: false, mutual: false, citation: false};
+  var LINKSTATE = {mutual: true};
   function curve(ax, ay, bx, by, bend) {
     var mx = (ax + bx) / 2, my = (ay + by) / 2;
     var dx = bx - ax, dy = by - ay, len = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -229,7 +229,7 @@
       });
       return;
     }
-    var types = ((data.relations && data.relations.types) || []).filter(function (t) { return t.edges; });
+    var types = ((data.relations && data.relations.types) || []);
     types.forEach(function (t) {
       var zero = !t.edges && !t.count;
       if (zero) LINKSTATE[t.id] = false;
@@ -247,12 +247,14 @@
       });
       box.appendChild(b);
     });
-    if (((data.relations && data.relations.types) || []).some(function (t) { return !t.edges; })) {
-      var note = document.createElement("span");
-      note.className = "wm-lgnote";
-      note.textContent = zh ? "互访/引用：暂无数据" : "mutual/citation: no data";
-      box.appendChild(note);
-    }
+    var st = (data.relations && data.relations.stats) || {};
+    var note = document.createElement("span");
+    note.className = "wm-lgnote";
+    note.textContent = (zh ? "互信=双方验真且互有往来 · 我方已验 " : "Mutual = both verified + contact · we verified ") +
+      fmtN(st.we_verified || 0) + (zh ? " · 对方验我们 " : " · they verified us ") + fmtN(st.they_verified_us || 0) +
+      (zh ? "（未采集）· 对方主动联系 " : " (not collected) · they contacted us ") + fmtN(st.they_contacted_us || 0);
+    note.title = (data.relations && data.relations.missing) || "";
+    box.appendChild(note);
   }
   function renderCards(el, data, opts) {
     if (!el) return;
@@ -270,32 +272,13 @@
     svg.push('<g class="wm-land">');
     for (var i = 0; i < LAND.length; i++) svg.push('<path d="' + LAND[i] + '"/>');
     svg.push('</g>');
-    // relation arcs, aggregated per place/city pair (full map only; overview stays dots+legend)
+    // only mutual-trust links are drawn; probe/hello/visit counts live in the legend/footer
     if (full) {
-      if (home) {
-        var hx = sx(home.lon), hy = sy(home.lat);
-        svg.push('<g class="wm-lk" data-t="probe">');
-        (lines.probe || []).forEach(function (p, i) {
-          svg.push('<path class="wm-line t-probe" data-rank="' + i + '" data-w="' + lineW(p.n) + '" stroke-width="' + lineW(p.n) + '" d="' +
-            curve(hx, hy, sx(p.lon), sy(p.lat), 5 + Math.min(10, p.n / 260)) + '"/>');
-        });
-        svg.push('</g><g class="wm-lk" data-t="hello">');
-        (lines.hello || []).forEach(function (p) {
-          svg.push('<path class="wm-line t-hello" data-w="' + lineW(p.n) + '" stroke-width="' + lineW(p.n) + '" d="' +
-            curve(hx, hy, sx(p.lon), sy(p.lat), -6 - Math.min(8, p.n / 300)) + '"/>');
-        });
-        svg.push('</g>');
-      }
-      svg.push('<g class="wm-lk" data-t="inbound">');
-      (lines.inbound || []).forEach(function (p) {
-        var h2 = home || {lat: 35, lon: 20};
-        svg.push('<path class="wm-line t-inbound" data-w="' + lineW(p.n) + '" stroke-width="' + lineW(p.n) + '" d="' +
-          curve(sx(p.lon), sy(p.lat), sx(h2.lon), sy(h2.lat), 8) + '"/>');
-      });
-      svg.push('</g><g class="wm-lk" data-t="mutual">');
+      svg.push('<g class="wm-lk" data-t="mutual">');
       (lines.mutual || []).forEach(function (e) {
+        if (!home) return;
         svg.push('<path class="wm-line t-mutual" data-w="' + lineW(e.n) + '" stroke-width="' + lineW(e.n) + '" d="' +
-          curve(sx(e.a_lon), sy(e.a_lat), sx(e.b_lon), sy(e.b_lat), 6) + '"/>');
+          curve(sx(home.lon), sy(home.lat), sx(e.lon), sy(e.lat), 6) + '"/>');
       });
       svg.push('</g>');
     }

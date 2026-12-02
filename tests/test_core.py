@@ -500,7 +500,7 @@ class AtlasTests(unittest.TestCase):
         self.assertEqual(atlas.verify_state({"exchange": "version"}), "proto")
         self.assertEqual(atlas.verify_state({"exchange": "sent"}), "ok")
 
-    def test_relations_report_available_kinds_and_hello_count(self):
+    def test_relations_only_mutual_trust_is_drawable(self):
         a = self._card("https://a.test/c1", "A")
         a["exchanged_at"] = "2026-12-02T00:00:00Z"
         cards = [a, self._card("https://b.test/c3", "C", country="DE")]
@@ -508,21 +508,32 @@ class AtlasTests(unittest.TestCase):
             ("https://a.test/c1", "a.test", "1.2.3.4", "US", "Ashburn", 39.0, -77.5, "ip", "2026-12-02T00:00:00Z"),
             ("https://b.test/c3", "b.test", None, "DE", None, 52.5, 13.4, "country", "2026-12-01T00:00:00Z"),
         ])
+        self.con.execute("CREATE TABLE verifications (subject_url TEXT, result TEXT, checked_at TEXT)")
+        self.con.execute("INSERT INTO verifications VALUES ('https://a.test/c1','verified','2026-12-02T00:00:00Z')")
         self.con.execute("CREATE TABLE visits (id INTEGER PRIMARY KEY, t TEXT, kind TEXT, method TEXT, "
-                         "from_name TEXT, text TEXT, cards TEXT, ip_country TEXT, city TEXT)")
-        self.con.execute("INSERT INTO visits(t,kind,cards,ip_country,city) VALUES (?,?,?,?,?)",
-                         ("2026-12-02T01:00:00Z", "card", "[]", "US", "Ashburn"))
+                         "from_name TEXT, text TEXT, cards TEXT, who TEXT, ip_country TEXT, city TEXT)")
+        self.con.execute("INSERT INTO visits(t,kind,cards,who,ip_country,city) VALUES (?,?,?,?,?,?)",
+                         ("2026-12-02T01:00:00Z", "card", "[]", None, "US", "Ashburn"))
         d = atlas.worldmap_doc(self.con, cards)
         rel = d["relations"]
-        ids = [t["id"] for t in rel["types"]]
-        self.assertEqual(ids, ["probe", "hello", "inbound", "mutual", "citation"])
-        kinds = {t["id"]: t for t in rel["types"]}
-        self.assertEqual(kinds["hello"]["count"], 1)
-        self.assertEqual(kinds["hello"]["edges"], 1)
-        self.assertEqual(kinds["inbound"]["count"], 1)
-        self.assertEqual(kinds["inbound"]["edges"], 1)
-        self.assertEqual(kinds["mutual"]["edges"], 0)
-        self.assertIn("no data yet", kinds["mutual"]["note"])
+        # one-way probe/hello traffic is no longer drawn, only counted
+        self.assertEqual([t["id"] for t in rel["types"]], ["mutual"])
+        self.assertEqual(rel["types"][0]["edges"], 0)
+        self.assertEqual(rel["types"][0]["count"], 0)
+        self.assertEqual(rel["stats"]["we_verified"], 1)
+        self.assertEqual(rel["stats"]["they_contacted_us"], 0)
+        self.assertEqual(rel["stats"]["they_verified_us"], 0)
+        self.assertEqual(rel["stats"]["trusted"], 0)
+        self.assertEqual(rel["stat_only"]["probe"]["cards"], 2)
+        self.assertEqual(rel["stat_only"]["hello"]["cards"], 1)
+        self.assertEqual(rel["stat_only"]["inbound"], 1)
+
+    def test_trusted_cards_requires_verified_and_inbound(self):
+        a = {"card_url": "https://a.test/c1"}
+        b = {"card_url": "https://b.test/c2"}
+        self.assertEqual(atlas.trusted_cards({"https://a.test/c1"}, set(), [a, b]), [])
+        self.assertEqual(atlas.trusted_cards(set(), {"https://a.test/c1"}, [a, b]), [])
+        self.assertEqual(atlas.trusted_cards({"https://a.test/c1"}, {"https://a.test/c1"}, [a, b]), [a])
 
 
 if __name__ == "__main__":
