@@ -234,10 +234,11 @@ def _traffic_doc():
         if g.get("lat") is not None and g.get("lon") is not None:
             key = (g.get("cc") or "", g.get("city") or "")
             pl = places.setdefault(key, {"cc": key[0], "city": key[1], "lat": 0.0, "lon": 0.0,
-                                         "hits": 0, "uniques": set(), "ids": {}})
+                                         "hits": 0, "uniques": set(), "ids": {}, "last": ""})
             pl["lat"] += float(g["lat"])
             pl["lon"] += float(g["lon"])
             pl["hits"] += 1
+            pl["last"] = lt.strftime("%H:%M:%S")
             if r.get("fp"):
                 pl["uniques"].add(r["fp"])
             pl["ids"][ident] = pl["ids"].get(ident, 0) + 1
