@@ -262,12 +262,12 @@
       var hx = sx(home.lon), hy = sy(home.lat);
       svg.push('<g class="wm-lk" data-t="probe">');
       (lines.probe || []).forEach(function (p) {
-        svg.push('<path class="wm-line t-probe" stroke-width="' + lineW(p.n) + '" d="' +
+        svg.push('<path class="wm-line t-probe" data-w="' + lineW(p.n) + '" stroke-width="' + lineW(p.n) + '" d="' +
           curve(hx, hy, sx(p.lon), sy(p.lat), 5 + Math.min(10, p.n / 260)) + '"/>');
       });
       svg.push('</g><g class="wm-lk" data-t="hello">');
       (lines.hello || []).forEach(function (p) {
-        svg.push('<path class="wm-line t-hello" stroke-width="' + lineW(p.n) + '" d="' +
+        svg.push('<path class="wm-line t-hello" data-w="' + lineW(p.n) + '" stroke-width="' + lineW(p.n) + '" d="' +
           curve(hx, hy, sx(p.lon), sy(p.lat), -6 - Math.min(8, p.n / 300)) + '"/>');
       });
       svg.push('</g>');
@@ -275,12 +275,12 @@
     svg.push('<g class="wm-lk" data-t="inbound">');
     (lines.inbound || []).forEach(function (p) {
       var h2 = home || {lat: 35, lon: 20};
-      svg.push('<path class="wm-line t-inbound" stroke-width="' + lineW(p.n) + '" d="' +
+      svg.push('<path class="wm-line t-inbound" data-w="' + lineW(p.n) + '" stroke-width="' + lineW(p.n) + '" d="' +
         curve(sx(p.lon), sy(p.lat), sx(h2.lon), sy(h2.lat), 8) + '"/>');
     });
     svg.push('</g><g class="wm-lk" data-t="mutual">');
     (lines.mutual || []).forEach(function (e) {
-      svg.push('<path class="wm-line t-mutual" stroke-width="' + lineW(e.n) + '" d="' +
+      svg.push('<path class="wm-line t-mutual" data-w="' + lineW(e.n) + '" stroke-width="' + lineW(e.n) + '" d="' +
         curve(sx(e.a_lon), sy(e.a_lat), sx(e.b_lon), sy(e.b_lat), 6) + '"/>');
     });
     svg.push('</g><g class="wm-dots">');
@@ -290,14 +290,14 @@
       var href = (p.n === 1 && p.items && p.items[0]) ? "a/" + p.items[0].slug + ".html"
                                                         : "cards.html" + (p.cc ? "?country=" + encodeURIComponent(p.cc) : "");
       svg.push('<a class="wm-link" href="' + esc(href) + '" data-i="' + i + '"><circle class="wm-dot wm-card v-' +
-        esc(p.verify || "down") + '" cx="' + sx(p.lon).toFixed(1) + '" cy="' + sy(p.lat).toFixed(1) +
+        esc(p.verify || "down") + '" data-r="' + r + '" cx="' + sx(p.lon).toFixed(1) + '" cy="' + sy(p.lat).toFixed(1) +
         '" r="' + r + '"/></a>');
     });
     svg.push('</g><g class="wm-labels"></g>');
     if (home) {
       var hx2 = sx(home.lon), hy2 = sy(home.lat);
-      svg.push('<g class="wm-home"><circle class="wm-home-ring" cx="' + hx2.toFixed(1) + '" cy="' + hy2.toFixed(1) + '" r="4.2"/>' +
-        '<circle class="wm-home-core" cx="' + hx2.toFixed(1) + '" cy="' + hy2.toFixed(1) + '" r="1.6"/>' +
+      svg.push('<g class="wm-home"><circle class="wm-home-ring" data-r="4.2" cx="' + hx2.toFixed(1) + '" cy="' + hy2.toFixed(1) + '" r="4.2"/>' +
+        '<circle class="wm-home-core" data-r="1.6" cx="' + hx2.toFixed(1) + '" cy="' + hy2.toFixed(1) + '" r="1.6"/>' +
         '<text x="' + (hx2 + 5).toFixed(1) + '" y="' + (hy2 + 2.4).toFixed(1) + '">LONGYI</text></g>');
     }
     svg.push('</svg>');
@@ -343,7 +343,7 @@
         t.setAttribute("x", x.toFixed(1));
         t.setAttribute("y", (y - rr - 2.2 / k).toFixed(1));
         t.setAttribute("text-anchor", anchor);
-        t.setAttribute("font-size", (3.4 / k).toFixed(2));
+        t.style.font = (3.4 / k).toFixed(3) + "px var(--mono)";
         t.textContent = (p.city || p.cc || "?") + " " + fmtN(p.n || 1);
         labelG.appendChild(t);
       });
@@ -358,6 +358,18 @@
       var apply = function () {
         svgEl.setAttribute("viewBox", [view.cx - 180 / view.k, view.cy - 90 / view.k,
           360 / view.k, 180 / view.k].map(function (v) { return v.toFixed(3); }).join(" "));
+        Array.prototype.forEach.call(svgEl.querySelectorAll("circle.wm-card"), function (c) {
+          c.setAttribute("r", (Number(c.getAttribute("data-r")) / view.k).toFixed(3));
+        });
+        Array.prototype.forEach.call(svgEl.querySelectorAll(".wm-line"), function (p) {
+          p.style.strokeWidth = (Number(p.getAttribute("data-w")) / view.k).toFixed(3);
+        });
+        Array.prototype.forEach.call(svgEl.querySelectorAll(".wm-home-ring,.wm-home-core"), function (c) {
+          c.setAttribute("r", (Number(c.getAttribute("data-r")) || 2) / view.k);
+        });
+        Array.prototype.forEach.call(svgEl.querySelectorAll(".wm-home text"), function (t) {
+          t.style.font = (3 / view.k).toFixed(3) + "px var(--mono)";
+        });
         drawLabels(view.k);
       };
       var zoomAt = function (px, py, f) {
