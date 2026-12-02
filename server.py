@@ -201,16 +201,23 @@ _RDNS_OK_TTL, _RDNS_FAIL_TTL, _RDNS_BUDGET = 6 * 3600, 1800, 120
 _rdns_left = [0]
 
 
-def _rdns_ok(ip):
-    """PTR name for ip, only when forward DNS confirms the same address."""
+def _rdns_check(ip):
+    """(name, checked): name only when forward DNS confirms the same address.
+
+    checked is False when DNS itself failed, so a transient resolver error is
+    not cached as "this is not a real bot" (which would move it to hosting)."""
     try:
         name = socket.gethostbyaddr(ip)[0].rstrip(".").lower()
         if not name:
-            return None
+            return None, True
         ips = {x.lower() for x in socket.gethostbyname_ex(name)[2]}
-        return name if str(ip).lower() in ips else None
+        return (name if str(ip).lower() in ips else None), True
     except (OSError, ValueError):
-        return None
+        return None, False
+
+
+def _rdns_ok(ip):
+    return _rdns_check(ip)[0]
 
 
 def _bot_verified(ident, ip):
@@ -228,7 +235,9 @@ def _bot_verified(ident, ip):
     if _rdns_left[0] <= 0:
         return None
     _rdns_left[0] -= 1
-    name = _rdns_ok(ip)
+    name, checked = _rdns_check(ip)
+    if not checked:
+        return None  # do not cache a resolver failure as a spoof verdict
     ok = bool(name and any(name == d or name.endswith("." + d) for d in domains))
     if len(_RDNS) > 20000:
         _RDNS.clear()

@@ -227,13 +227,17 @@ function render(d){
  $("placesub").textContent=ps.length?(zh()?`${ps.length} 个地区 · 请求合计 ${fmtN(placeSum)} · 真人 ${gcount("human")} / 爬虫 ${gcount("crawler")} / 机房 ${gcount("hosting")} / 判不出来 ${gcount("unknown")} / 自家 ${gcount("own")}`:`${ps.length} places · ${fmtN(placeSum)} requests · human ${gcount("human")} / crawler ${gcount("crawler")} / hosting ${gcount("hosting")} / indeterminate ${gcount("unknown")} / own ${gcount("own")}`):(zh()?"本轮无定位":"no geolocated places this round");
  function placeGroup(g){
   const hit=ps.map(x=>({x,g:(x.groups||[]).find(y=>y.group===g)})).filter(o=>o.g&&o.g.hits>0);
-  if(!hit.length)return "";
+  if(!hit.length){
+   if(g==="own")return "";
+   return `<tr class="grp"><td colspan="6">${esc(G[g][zh()?0:1])} <b>· 0 ${zh()?"个地区 · 0 次 · 0 独立":"places · 0 requests · 0 unique"}</b></td></tr>`;
+  }
   const tot=hit.reduce((a,o)=>a+o.g.hits,0),uniq=hit.reduce((a,o)=>a+o.g.uniques,0);
   let extra="";
   if(g==="unknown"){
    const rc={};hit.forEach(o=>(o.g.reasons||[]).forEach(r=>rc[r.code]=(rc[r.code]||0)+r.requests));
    const top=Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c,n])=>`${(R[c]||[c,c])[zh()?0:1]} ${fmtN(n)}`).join(" / ");
    if(top)extra=` · ${zh()?"主因":"top reasons"} ${top}`;
+   extra+=` · ${hits?Math.round(tot/hits*100):0}%`;
   }
   const head=`<tr class="grp"><td colspan="6">${esc(G[g][zh()?0:1])} <b>· ${hit.length} ${zh()?"个地区":"places"} · ${fmtN(tot)} ${zh()?"次":"requests"} · ${fmtN(uniq)} ${zh()?"独立":"unique"}${extra}</b></td></tr>`;
   return head+hit.map(({x,g:gg})=>{const c=zh()?(x.city_zh||x.city||x.cc||"?"):(x.city||x.cc||"?");const untr=zh()&&x.city&&!x.city_zh?' <span class="mute" title="'+(zh()?"暂无中文名":"no Chinese name")+'">*</span>':"";const cc=zh()&&x.cc_zh?x.cc_zh+" "+(x.cc||""):(x.cc||"");return `<tr><td class="n">${esc(c)}${untr} <span class="mute">${esc(cc)}</span></td><td class="mute">${esc((gg.top||[]).map(idn).join(" · "))}</td><td class="ev">${esc(evText(gg.evidence))}</td><td class="n">${fmtN(gg.hits)}</td><td class="n">${fmtN(gg.uniques)}</td><td class="n">${esc(x.last||(zh()?"本轮无":"none"))}</td></tr>`}).join("");

@@ -112,11 +112,12 @@ class BotVerificationTests(unittest.TestCase):
         from unittest import mock
         server._RDNS.clear()
         server._rdns_left[0] = 10
-        with mock.patch.object(server, "_rdns_ok", return_value=None):
+        with mock.patch.object(server, "_rdns_check", return_value=(None, True)):
             self.assertFalse(server._bot_verified("Google", "203.0.113.9"))
         server._RDNS.clear()
         server._rdns_left[0] = 10
-        with mock.patch.object(server, "_rdns_ok", return_value="crawl-1.googlebot.com"):
+        with mock.patch.object(server, "_rdns_check",
+                               return_value=("crawl-1.googlebot.com", True)):
             self.assertTrue(server._bot_verified("Google", "203.0.113.9"))
 
 
