@@ -114,7 +114,15 @@ if [ "$SKIP_EDGE" != 1 ]; then
     fail "atlas: /BingSiteAuth.xml missing or has the wrong user id"
   fi
 
-  code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time "$TIMEOUT" "$ATLAS/" 2>/dev/null || true)
+  # The atlas upstream can take a moment to reconnect after a restart; retry
+  # 5xx/000 before treating it as a real failure.
+  for _ in 1 2 3; do
+    code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time "$TIMEOUT" "$ATLAS/" 2>/dev/null || true)
+    case "$code" in
+      2??|3??|4??) break ;;
+      *) sleep 2 ;;
+    esac
+  done
   case "$code" in
     2??|3??|4??) ok "atlas host responds (HTTP $code)" ;;
     *) fail "atlas: host did not respond (HTTP ${code:-000})" ;;
