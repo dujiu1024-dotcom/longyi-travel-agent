@@ -1,0 +1,99 @@
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import capability as cap
+import status as vstatus
+import verification
+
+
+class SkillModeTest(unittest.TestCase):
+    def test_read_only_skills(self):
+        for name in ("search_agents", "get_status", "price_quote", "lookup_card"):
+            self.assertEqual(cap.skill_mode({"id": name, "name": name}), "read_only", name)
+
+    def test_side_effect_skills(self):
+        for name in ("send_email", "notify_user", "create_order", "delete_card", "pay_invoice"):
+            self.assertEqual(cap.skill_mode({"id": name, "name": name}), "side_effect", name)
+
+    def test_unknown_is_conservative(self):
+        self.assertEqual(cap.skill_mode({"id": "thing", "name": "thing"}), "unknown")
+        self.assertEqual(cap.skill_mode({}), "unknown")
+
+    def test_both_read_and_write_prefers_side_effect(self):
+        self.assertEqual(cap.skill_mode({"id": "search_and_delete"}), "side_effect")
+
+    def test_delivery_reason_is_specific(self):
+        reason = cap.side_effect_reason({"id": "send_email"})
+        self.assertIn("对外投递", reason)
+        self.assertIn("收不回来", reason)
+
+    def test_sandbox_evidence_keeps_quote(self):
+        card = {"description": "Try our demo environment with test credentials."}
+        self.assertIn("demo", cap.sandbox_evidence(card).lower())
+        self.assertEqual(cap.sandbox_evidence({"description": "production agent"}), "")
+
+    def test_authorization_defaults(self):
+        self.assertEqual(cap.authorization({}), "not_requested")
+        self.assertEqual(cap.authorization({}, "demo"), "sandbox")
+        self.assertEqual(cap.authorization({"probe_authorization": "authorized"}), "authorized")
+        self.assertEqual(cap.authorization({"probe_authorization": "denied"}, "demo"), "denied")
+
+
+class TemplateTest(unittest.TestCase):
+    def test_schema_args(self):
+        skill = {"id": "search", "inputSchema": {
+            "type": "object", "required": ["query"],
+            "properties": {"query": {"type": "string"}, "limit": {"type": "integer"}}}}
+        self.assertEqual(cap.args_from_schema(skill)["query"], "test")
+
+    def test_l3_call_never_carries_example_arguments(self):
+        skill = {"id": "send_email", "examples": [{"to": "a@b.c", "body": "hi"}]}
+        call = cap.build_skill_calls("https://x.test/a2a", skill, "L3")[0]
+        data = call["body"]["params"]["message"]["parts"][0]["data"]
+        self.assertEqual(data["arguments"], {})
+
+    def test_l2_call_uses_example(self):
+        skill = {"id": "search", "examples": [{"query": "agents"}]}
+        call = cap.build_skill_calls("https://x.test/a2a", skill, "L2")[0]
+        data = call["body"]["params"]["message"]["parts"][0]["data"]
+        self.assertEqual(data["arguments"], {"query": "agents"})
+
+    def test_validation_classification(self):
+        body = ('{"jsonrpc":"2.0","id":1,"error":{"code":-32602,'
+                '"message":"Invalid params: missing required field query"}}')
+        out, summary, _ = cap.classify_skill_response(400, body, tier="L3")
+        self.assertEqual(out, "validation")
+        self.assertIn("Invalid params", summary)
+
+    def test_l3_success_is_flagged(self):
+        body = '{"jsonrpc":"2.0","id":1,"result":{"kind":"task","id":"t1"}}'
+        out, _, _ = cap.classify_skill_response(200, body, tier="L3")
+        self.assertEqual(out, "unexpected_success")
+
+
+class CopyAndRedactionTest(unittest.TestCase):
+    def test_mismatch_labels_are_attribution_safe(self):
+        for key in ("protocol_mismatch", "version_mismatch", "method_mismatch",
+                    "input_shape_mismatch", "needs_skill"):
+            self.assertIn("可达", vstatus.STATUS[key][0])
+            self.assertIn("Reachable", vstatus.STATUS[key][1])
+        self.assertNotIn("协议不符", vstatus.STATUS["protocol_mismatch"][0])
+
+    def test_private_evidence_url_removed(self):
+        self.assertEqual(verification.redact_url("http://127.0.0.1:8000/v/v_1"), "")
+        self.assertEqual(verification.redact_url("http://192.168.1.9/x"), "")
+        self.assertEqual(verification.redact_url("https://example.com/v/v_1"),
+                         "https://example.com/v/v_1")
+
+    def test_public_record_strips_page_and_url(self):
+        rec = {"evidence": {"url": "http://127.0.0.1:8000/a", "page": "http://localhost/v"}}
+        out = verification.public_record(rec)
+        self.assertEqual(out["evidence"]["url"], "")
+        self.assertEqual(out["evidence"]["page"], "")
+
+
+if __name__ == "__main__":
+    unittest.main()

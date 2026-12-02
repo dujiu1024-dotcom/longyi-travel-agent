@@ -211,6 +211,44 @@ def recategorize(con, apply=False):
             "changed": changed, "applied": bool(apply)}
 
 
+def resign_all(con):
+    """Re-sign every stored credential from its card, keeping the check time.
+
+    Claim text and the new tier/authorization fields changed, so old signatures
+    no longer describe what the page now says.  Forcing the upsert keeps the
+    page and the signed record byte-for-byte consistent.
+    """
+    n = 0
+    rows = con.execute("SELECT card_url, doc FROM cards").fetchall()
+    for card_url, doc in rows:
+        try:
+            card = json.loads(doc)
+        except Exception:
+            continue
+        rid = verification.record_id(card_url)
+        old = verification.get(con, rid)
+        if not old:
+            continue
+        chk = old.get("check") or {}
+        rec = verification.build_record(
+            card,
+            checked_at=chk.get("checked_at") or card.get("exchanged_at") or card.get("last_seen"),
+            method=chk.get("method") or "a2a.probe.matrix",
+            http_status=chk.get("http_status"),
+            response_state=card.get("exchange"),
+            latency_ms=chk.get("latency_ms"),
+            evidence_note=card.get("exchange_note"),
+            attempts=chk.get("attempts") or (card.get("probe") or {}).get("attempts"),
+            endpoint_used=chk.get("endpoint_used"),
+            protocol=chk.get("protocol"),
+            blocked_step=chk.get("blocked_step") or "",
+        )
+        verification.upsert(con, rec, force=True)
+        n += 1
+    con.commit()
+    return n
+
+
 def consistency(con):
     """Page status must equal the signed record's status, for every card."""
     cards = {json.loads(d).get("card_url"): json.loads(d)
@@ -249,6 +287,8 @@ def main(argv=None):
     ap.add_argument("--rebuild", action="store_true", help="also rebuild cards.json and static pages")
     ap.add_argument("--categories", action="store_true",
                     help="recompute every card's domain from both languages, then report before/after")
+    ap.add_argument("--resign", action="store_true",
+                    help="re-sign every credential from its card (new claim/tier wording)")
     ap.add_argument("--json", help="write the report JSON here")
     args = ap.parse_args(argv)
     con = agentdb.connect()
@@ -256,6 +296,7 @@ def main(argv=None):
         cat_rep = recategorize(con, apply=args.apply) if args.categories else None
         rep = rejudge(con, apply=args.apply)
         rep["categories"] = cat_rep
+        rep["resigned"] = resign_all(con) if (args.resign and args.apply) else 0
         rep["consistency"] = consistency(con)
         if args.rebuild:
             rebuild(con)
@@ -273,6 +314,8 @@ def main(argv=None):
     print("after: ", json.dumps(rep["after"], ensure_ascii=False))
     print("old down -> new:", json.dumps(
         {labels.get(k, k): v for k, v in rep["old_down_after"].items()}, ensure_ascii=False))
+    if rep.get("resigned"):
+        print("re-signed records:", rep["resigned"])
     cs = rep["consistency"]
     print("signed records:", cs["signed_records"], "· page/record mismatches:", cs["status_record_mismatches"])
     if cs["examples"]:

@@ -7,7 +7,8 @@ here so the crawler, the verifier and the static site cannot drift apart.
     self_described      仅自述     only a card, no handshake evidence
     non_a2a             MCP / 非 A2A   a known non-A2A agent protocol
     no_endpoint         无 A2A 端点   404/405/410, or an answer that is not A2A
-    protocol_mismatch   协议不符      it answered, but version/method/skill mismatch
+    protocol_mismatch   未完成握手    it answered, but our call shape did not match
+                                  (version/method/skill); the target is reachable
     invalid_endpoint    无效地址      not an absolute http(s) URL: terminal, no retry
     auth_required       需认证     401/403 or an auth challenge
     payment_required    付费墙/非 A2A  402 / x402, not shown to be A2A
@@ -48,29 +49,29 @@ STATUS = {
         "Backed by 404/405/410 or a non-A2A shape: the card exists but no callable A2A endpoint does.",
     ),
     "version_mismatch": (
-        "版本不符", "Version mismatch", "#b39dff", "rgba(179,157,255,.08)", "⇄",
-        "端点存在，但对方只收另一个 A2A 版本（如只认 A2A-Version: 1.0）；是版本对不上，不是没有端点。",
-        "The endpoint exists but only accepts another A2A version (for example A2A-Version: 1.0); the versions disagree, the endpoint is not missing.",
+        "可达·版本未对上", "Reachable · version not matched", "#b39dff", "rgba(179,157,255,.08)", "⇄",
+        "对方是活的 A2A，只接受另一个 A2A 版本（如只认 A2A-Version: 1.0）；是我们没敲对门，不代表对方坏了。",
+        "The target is a live A2A agent that only accepts another A2A version (for example A2A-Version: 1.0); our call did not match its door, not that the target is broken.",
     ),
     "method_mismatch": (
-        "方法不符", "Method mismatch", "#a795ff", "rgba(167,149,255,.08)", "≠",
-        "端点存在，但方法名对不上（message/send、tasks/send 这类方言）；不是没有端点。",
-        "The endpoint exists but the method name does not match (message/send vs tasks/send dialects); the endpoint is not missing.",
+        "可达·方法未对上", "Reachable · method not matched", "#a795ff", "rgba(167,149,255,.08)", "≠",
+        "对方是活的 A2A，只是方法名属于另一种方言（message/send 与 tasks/send）；我们没敲对门。",
+        "The target is a live A2A agent; its method name is simply another dialect (message/send vs tasks/send). Our call did not match its door.",
     ),
     "input_shape_mismatch": (
-        "输入形状不符", "Input shape mismatch", "#d0a0ff", "rgba(208,160,255,.08)", "⌁",
-        "端点存在且方法能到，但请求的字段/负载结构不符合它声明的输入（缺 data part、缺 action、schema 被拒）。",
-        "The endpoint exists and the method is recognised, but the request fields/payload do not match its declared input (missing data part, action, or schema).",
+        "可达·入参未对上", "Reachable · input shape not matched", "#d0a0ff", "rgba(208,160,255,.08)", "⌁",
+        "对方是活的 A2A，只要求按它声明的字段/负载调用（如 data part、action）；我们没敲对门。",
+        "The target is a live A2A agent that requires the fields/payload it declares (for example a data part or action). Our call did not match its door.",
     ),
     "needs_skill": (
-        "需指定技能", "Needs a skill", "#c792ea", "rgba(199,146,234,.08)", "⌘",
-        "端点要求先指定技能（skill id / capabilityId / tool）；不指定就拒绝，接口本身是 A2A。",
-        "The endpoint requires a skill id (skill id / capabilityId / tool) and rejects calls without one; the endpoint itself speaks A2A.",
+        "可达·需指定技能", "Reachable · needs a skill", "#c792ea", "rgba(199,146,234,.08)", "⌘",
+        "对方是活的 A2A，只是要求先指定技能 id（skill id / capabilityId / tool）；接口本身正常。",
+        "The target is a live A2A agent that only asks for a skill id (skill id / capabilityId / tool); the endpoint itself is healthy.",
     ),
     "protocol_mismatch": (
-        "协议不符（未细分）", "Protocol mismatch (unclassified)", "#8f86c9", "rgba(143,134,201,.08)", "≠",
-        "连上了、也回了话，但还没有足够证据分清是版本、方法还是技能。",
-        "It answered, but there is not yet enough evidence to tell version, method or skill apart.",
+        "可达·未完成握手", "Reachable · handshake not completed", "#8f86c9", "rgba(143,134,201,.08)", "≠",
+        "对方有正常应答（2xx / JSON-RPC），只是这次调用没按它的入口或格式对上；责任在我们这边，不代表对方不可用。只有「验真通过」才表示握手成功。",
+        "The target answered normally (2xx / JSON-RPC); our call simply did not match its entry or format. The gap is on our side and does not mean the target is unusable. Only Verified means a completed handshake.",
     ),
     "invalid_endpoint": (
         "无效地址", "Invalid endpoint", "#7d8b94", "rgba(125,139,148,.08)", "!",

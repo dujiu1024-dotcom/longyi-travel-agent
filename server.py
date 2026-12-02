@@ -46,6 +46,17 @@ def _ttl(key, seconds, build):
     return value
 
 
+_PRIVATE_RX = re.compile(
+    r"(?:https?://)?(?:localhost|127(?:\.\d{1,3}){3}|0\.0\.0\.0|\[::1\]|"
+    r"10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|"
+    r"172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})(?::\d+)?", re.I)
+
+
+def _redact_private(text):
+    """Remove internal hosts/private IPs from any public text field."""
+    return _PRIVATE_RX.sub("[internal]", str(text or ""))
+
+
 def _verification_summaries():
     con = db.connect()
     try:
@@ -1102,6 +1113,7 @@ class Handler(BaseHTTPRequestHandler):
             con.close()
         if not rec:
             return self._json(404, {"error": "not found"}, self._cors(), head)
+        rec = verification.public_record(rec)
         rec["citation"] = citations.embed_for_record(rec)
         self._json(200, rec, self._cors(), head)
 
@@ -1113,7 +1125,7 @@ class Handler(BaseHTTPRequestHandler):
             con.close()
         if not rec:
             return self._send(404, b"verification not found", "text/plain; charset=utf-8", head=head)
-        body = verification.render_page(rec).encode("utf-8")
+        body = verification.render_page(verification.public_record(rec)).encode("utf-8")
         self._send(200, body, "text/html; charset=utf-8", {"Cache-Control": "no-cache"}, head)
 
     def _verify(self, url):
@@ -1186,8 +1198,14 @@ class Handler(BaseHTTPRequestHandler):
             recent = con.execute("SELECT t,intent,text,reply FROM messages ORDER BY id DESC LIMIT 20").fetchall()
         finally:
             con.close()
+        # Probe/test traffic keeps only its type; its raw request text can carry
+        # internal addresses and is not needed by any public client.
+        probe_like = {"test", "verification_request"}
         self._json(200, {"counts": {k: v for k, v in rows},
-                         "recent": [{"t": t, "intent": i, "text": x[:300], "reply": r[:500]}
+                         "recent": [{"t": t, "intent": i,
+                                     "text": "" if i in probe_like else _redact_private(x[:300]),
+                                     "reply": "" if i in probe_like else _redact_private(r[:500]),
+                                     "redacted": i in probe_like}
                                     for t, i, x, r in recent]}, self._cors(), head)
 
 

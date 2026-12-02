@@ -581,7 +581,7 @@ def build_static(db):
     for c in cards:
         if not c.get("category"):
             c["category"] = categorize(c)
-    slim = [{k: c.get(k) for k in ("name","name_zh","description","description_zh","category","country","country_basis","provider","endpoint","website","skills","card_url","protocol","exchange","first_seen","last_seen","source","company")} for c in cards]
+    slim = [{k: c.get(k) for k in ("name","name_zh","description","description_zh","category","country","country_basis","provider","endpoint","website","skills","card_url","protocol","exchange","first_seen","last_seen","source","company","verify_tier","skill_checked","skill_executed","skill_summary","probe_authorization","capability")} for c in cards]
     extra, changed = [], []
     try:
         import sitegen  # verification badges, provenance, detail pages a/<slug>.html, api/home.json, api/encounters.json, api/grid.json
@@ -596,11 +596,19 @@ def build_static(db):
         idx.append({"id": k, "label": lab, "count": len(items), "url": BASE + f"api/categories/{k}.json"})
     w("api/categories.json", json.dumps({"updated": db["updated"], "categories": idx}, ensure_ascii=False, indent=1))
     by_verify = {k: sum(1 for c in slim if c.get("verify") == k) for k in vstatus.ORDER}
+    by_tier = {t: sum(1 for c in slim if c.get("verify") == "verified"
+                      and (c.get("verify_tier") or "L1") == t) for t in ("L1", "L2", "L3")}
+    by_auth = {a: sum(1 for c in slim
+                      if (c.get("probe_authorization") or
+                          ("sandbox" if (c.get("capability") or {}).get("sandbox") else "not_requested")) == a)
+               for a in ("not_requested", "requested", "authorized", "denied", "sandbox")}
     w("api/stats.json", json.dumps({
         "updated": db["updated"], "cards": len(slim),
         "exchanged": sum(1 for c in slim if c.get("exchange") == "sent"),
         "by_category": {i["id"]: i["count"] for i in idx},
         "by_verify": by_verify,
+        "by_tier": by_tier,
+        "by_authorization": by_auth,
         "verify_total": len(slim),
         "verify_sum": sum(by_verify.values()),
         "price": sum(1 for c in slim if c.get("price")),

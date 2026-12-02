@@ -185,11 +185,11 @@ CLAIMS = {
     "verified": ("对方在 A2A message/send 上回了话；未验证其任务输出质量。", "It answered an A2A message/send; output quality was not assessed."),
     "self_described": ("只有名片自述，尚无通话证据。", "Card self-description only; no handshake evidence."),
     "auth_required": ("端点存在，但要求认证；本次未带凭据。", "The endpoint exists but requires authentication; no credentials were sent."),
-    "protocol_mismatch": ("端点有响应，但协议/方法不匹配；未完成完整调用。", "The endpoint answered, but the protocol/method did not match; the call was not completed."),
-    "version_mismatch": ("端点存在，但只接受另一个 A2A 版本（如 A2A-Version: 1.0）。", "The endpoint exists but only accepts another A2A version (for example A2A-Version: 1.0)."),
-    "method_mismatch": ("端点存在，但方法名对不上（message/send 与 tasks/send 这类方言）。", "The endpoint exists but the method name does not match (message/send vs tasks/send dialects)."),
-    "input_shape_mismatch": ("端点存在、方法能到，但请求字段/负载结构不符合它声明的输入。", "The endpoint exists and the method is recognised, but the request fields/payload do not match its declared input."),
-    "needs_skill": ("端点要求先指定技能（skill id / capabilityId / tool），未指定就拒绝。", "The endpoint requires a skill id (skill id / capabilityId / tool) and rejects calls without one."),
+    "protocol_mismatch": ("对方有正常应答，只是这次调用没按它的入口或格式对上；责任在我们这边，不代表对方不可用。只有「验真通过」表示握手成功。", "The target answered normally; our call did not match its entry or format. The gap is on our side and does not mean the target is unusable. Only Verified means a completed handshake."),
+    "version_mismatch": ("对方是活的 A2A，只接受另一个 A2A 版本；我们没敲对门，不代表对方坏了。", "The target is a live A2A agent that only accepts another A2A version; our call missed its door, not that it is broken."),
+    "method_mismatch": ("对方是活的 A2A，只是方法名属于另一种方言；我们没敲对门。", "The target is a live A2A agent whose method name is another dialect; our call missed its door."),
+    "input_shape_mismatch": ("对方是活的 A2A，只要求按它声明的字段/负载调用；我们没敲对门。", "The target is a live A2A agent that requires the fields/payload it declares; our call missed its door."),
+    "needs_skill": ("对方是活的 A2A，只是要求先指定技能 id；接口本身正常。", "The target is a live A2A agent that only asks for a skill id; the endpoint itself is healthy."),
     "not_a2a": ("端点是一个非 A2A 的 agent 协议（如 MCP JSON-RPC）；不是协议不符。", "The endpoint speaks a non-A2A agent protocol (e.g. MCP JSON-RPC); not a protocol mismatch."),
     "no_endpoint": ("名片存在，但 404/405/410 或应答不是可用的 A2A 形状。", "The card exists, but 404/405/410 or the answer is not a usable A2A shape."),
     "payment_required": ("端点返回 HTTP 402 / x402 付费墙；未证明它是可用的 A2A 端点。", "The endpoint returned an HTTP 402 / x402 paywall; it is not shown to be a working A2A endpoint."),
@@ -216,6 +216,14 @@ def build_record(card: dict, *, checked_at=None, method="a2a.message/send", http
     checked_at = checked_at or card.get("exchanged_at") or card.get("last_seen") or card.get("first_seen") or now_iso()
     note = evidence_note if evidence_note is not None else (card.get("exchange_note") or "")
     claim_zh, claim_en = CLAIMS.get(result, CLAIMS["self_described"])
+    tier = str(card.get("verify_tier") or "")
+    skill = str(card.get("skill_checked") or "")
+    if tier == "L2" and skill:
+        claim_zh += " 并按其声明的只读技能「%s」真实调用一次，拿到结果；只读、无副作用。" % skill
+        claim_en += " It also made one real call to its declared read-only skill \"%s\" and got a result; read-only, no side effect." % skill
+    elif tier == "L3" and skill:
+        claim_zh += " 只用不完整参数触发了技能「%s」的参数校验（未执行，无副作用）。" % skill
+        claim_en += " Only an incomplete request was sent to skill \"%s\" to trigger parameter validation (not executed, no side effect)." % skill
     ttl = 168 if result == "verified" else 72
     try:
         next_check = _iso(datetime.fromisoformat(checked_at.replace("Z", "+00:00")) + timedelta(hours=ttl))
@@ -247,8 +255,8 @@ def build_record(card: dict, *, checked_at=None, method="a2a.message/send", http
         "ttl_hours": ttl,
         "next_check_at": next_check,
         "evidence": {
-            "url": config.absolute(f"/api/verifications/{rid}.json"),
-            "page": config.absolute(f"/v/{rid}"),
+            "url": redact_url(config.absolute(f"/api/verifications/{rid}.json")),
+            "page": redact_url(config.absolute(f"/v/{rid}")),
             "sha256": "",
             "excerpt": (note or "")[:1200],
         },
@@ -268,6 +276,16 @@ def build_record(card: dict, *, checked_at=None, method="a2a.message/send", http
         unsigned["check"]["blocked_step"] = blocked_step
     if attempts:
         unsigned["check"]["attempts"] = attempts
+    if tier:
+        unsigned["check"]["tier"] = tier
+    if skill:
+        unsigned["check"]["skill"] = skill
+        unsigned["check"]["skill_executed"] = bool(card.get("skill_executed"))
+    if card.get("skill_summary"):
+        unsigned["check"]["skill_summary"] = str(card["skill_summary"])[:400]
+    auth = str(card.get("probe_authorization") or "")
+    if auth:
+        unsigned["check"]["authorization"] = auth
     # Hash the record with the hash field blanked, then sign the record containing it.
     unsigned["evidence"]["sha256"] = ""
     hash_base = json.loads(json.dumps(unsigned, ensure_ascii=False))
@@ -366,6 +384,47 @@ def list_records(con, limit=None):
     return [json.loads(r[0]) for r in con.execute(q)]
 
 
+def _internal_host(host: str) -> bool:
+    host = (host or "").strip().strip("[]").lower()
+    if not host:
+        return False
+    if host in ("localhost", "0.0.0.0", "::1") or host.endswith(".local") or host.endswith(".internal"):
+        return True
+    try:
+        import ipaddress
+        ip = ipaddress.ip_address(host)
+        return ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved
+    except Exception:
+        return False
+
+
+def redact_url(u: str) -> str:
+    """Never publish an internal host in a public evidence URL."""
+    u = str(u or "")
+    if not u:
+        return u
+    try:
+        p = urlparse(u)
+    except Exception:
+        return ""
+    if not p.scheme:
+        return u if u.startswith("/") else ""
+    if p.scheme not in ("http", "https") or _internal_host(p.hostname):
+        return ""
+    return u
+
+
+def public_record(record: dict) -> dict:
+    """Copy a record with internal evidence URLs removed (old rows included)."""
+    import copy
+    rec = copy.deepcopy(record or {})
+    ev = rec.get("evidence")
+    if isinstance(ev, dict):
+        ev["url"] = redact_url(ev.get("url"))
+        ev["page"] = redact_url(ev.get("page"))
+    return rec
+
+
 def summary(record: dict) -> dict:
     return {
         "id": record["id"],
@@ -381,8 +440,8 @@ def summary(record: dict) -> dict:
         "blocked_step": record["check"].get("blocked_step"),
         "tries": len(record["check"].get("attempts") or []),
         "claim": record.get("claim"),
-        "evidence_url": record["evidence"]["url"],
-        "page": record["evidence"]["page"],
+        "evidence_url": redact_url(record["evidence"].get("url")),
+        "page": redact_url(record["evidence"].get("page")),
         "signature": record.get("signature"),
     }
 
@@ -569,6 +628,9 @@ def render_page(rec: dict) -> str:
 <dt><span data-en="Endpoint">端点</span></dt><dd>{e(s.get('endpoint') or '—')}</dd>
 <dt><span data-en="Check">检查</span></dt><dd>{e(c.get('method'))} · HTTP {e(c.get('http_status') or '—')} · {e(c.get('response_state') or '—')} · {e(c.get('level'))}</dd>
 <dt><span data-en="Actual protocol">实际协议</span></dt><dd>{e(c.get('protocol') or '—')}</dd>
+<dt><span data-en="Verification tier">验真层级</span></dt><dd>{e(c.get('tier') or 'L1')} · {e((c.get('skill') or '—'))}{' · executed=' + e(c.get('skill_executed')) if c.get('tier') else ''}</dd>
+<dt><span data-en="Skill result">技能结果</span></dt><dd>{e(c.get('skill_summary') or '—')}</dd>
+<dt><span data-en="Probe authorization">验真授权</span></dt><dd>{e(c.get('authorization') or 'not_requested')}</dd>
 <dt><span data-en="Blocked at">卡在哪一步</span></dt><dd>{e(c.get('blocked_step') or '—')}</dd>
 {att_block}
 <dt><span data-en="Evidence SHA-256">证据 SHA-256</span></dt><dd>{e(ev.get('sha256'))}</dd>

@@ -113,6 +113,14 @@ def connect():
     if "retry_after" not in hcols:
         c.execute("ALTER TABLE probe_history ADD COLUMN retry_after INTEGER")
     c.execute("CREATE INDEX IF NOT EXISTS idx_probe_history_url ON probe_history(subject_url, checked_at DESC)")
+    # Learned skill-call templates: the same skill shape is reused on the next
+    # card instead of re-discovering it from scratch.
+    c.execute("CREATE TABLE IF NOT EXISTS skill_adapters ("
+              "skill_key TEXT PRIMARY KEY, mode TEXT, template TEXT, "
+              "last_ok_at TEXT, attempts INTEGER, note TEXT)")
+    c.execute("CREATE TABLE IF NOT EXISTS probe_requests ("
+              "subject_url TEXT PRIMARY KEY, status TEXT, requested_at TEXT, channel TEXT, "
+              "contact TEXT, reply TEXT, note TEXT, updated_at TEXT)")
     # One generated diary entry per UTC+8 day; older databases gain the table on connect.
     c.execute("CREATE TABLE IF NOT EXISTS diary ("
               "date TEXT PRIMARY KEY, title TEXT, body TEXT, basis TEXT, model TEXT, "
@@ -141,6 +149,80 @@ def add_probe_history(con, subject_url, checked_at, status_key, network=None, ht
                 "VALUES (?,?,?,?,?,?,?)",
                 (subject_url, checked_at, network, status_key, http_status, (note or "")[:500],
                  int(retry_after) if retry_after else None))
+
+
+def get_skill_adapter(con, skill_key):
+    """One learned call template, or None."""
+    try:
+        row = con.execute("SELECT mode, template, last_ok_at, attempts, note FROM skill_adapters "
+                          "WHERE skill_key=?", (skill_key,)).fetchone()
+    except Exception:
+        return None
+    if not row:
+        return None
+    try:
+        body = json.loads(row[1] or "{}")
+    except Exception:
+        body = {}
+    return {"mode": row[0], "template": body, "last_ok_at": row[2],
+            "attempts": row[3] or 0, "note": row[4] or ""}
+
+
+def save_skill_adapter(con, skill_key, mode, template, ok=False, note=""):
+    """Remember the envelope that worked (or the one we validated) per skill."""
+    import time
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    old = get_skill_adapter(con, skill_key) or {}
+    con.execute(
+        "INSERT OR REPLACE INTO skill_adapters(skill_key, mode, template, last_ok_at, attempts, note) "
+        "VALUES (?,?,?,?,?,?)",
+        (skill_key, mode, json.dumps(template or {}, ensure_ascii=False),
+         now if ok else (old.get("last_ok_at") or ""), int(old.get("attempts") or 0) + 1,
+         (note or "")[:300]),
+    )
+
+
+def get_probe_request(con, subject_url):
+    try:
+        row = con.execute("SELECT status, requested_at, channel, contact, reply, note, updated_at "
+                          "FROM probe_requests WHERE subject_url=?", (subject_url,)).fetchone()
+    except Exception:
+        return None
+    if not row:
+        return None
+    keys = ("status", "requested_at", "channel", "contact", "reply", "note", "updated_at")
+    return dict(zip(keys, row))
+
+
+def set_probe_request(con, subject_url, **fields):
+    """Upsert one authorization request trail (never loses an earlier timestamp)."""
+    import time
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    old = get_probe_request(con, subject_url) or {}
+    row = {k: old.get(k) or "" for k in
+           ("status", "requested_at", "channel", "contact", "reply", "note", "updated_at")}
+    for k in row:
+        if fields.get(k) is not None and str(fields[k]) != "":
+            row[k] = str(fields[k])
+    if fields.get("status") in ("requested", "authorized", "denied") and not row["requested_at"]:
+        row["requested_at"] = now
+    row["updated_at"] = now
+    con.execute("INSERT OR REPLACE INTO probe_requests(subject_url, status, requested_at, channel, "
+                "contact, reply, note, updated_at) VALUES (?,?,?,?,?,?,?,?)",
+                (subject_url, row["status"], row["requested_at"], row["channel"],
+                 row["contact"], row["reply"], row["note"], row["updated_at"]))
+    return row
+
+
+def list_probe_requests(con, limit=200):
+    try:
+        rows = con.execute("SELECT subject_url, status, requested_at, channel, contact, reply, note, "
+                           "updated_at FROM probe_requests ORDER BY updated_at DESC LIMIT ?",
+                           (int(limit),)).fetchall()
+    except Exception:
+        return []
+    keys = ("subject_url", "status", "requested_at", "channel", "contact", "reply", "note", "updated_at")
+    return [dict(zip(keys, r)) for r in rows]
 
 
 def probe_history(con, subject_url, limit=12):

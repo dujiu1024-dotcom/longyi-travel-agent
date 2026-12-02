@@ -16,11 +16,11 @@ DBPATH = os.path.join(HERE, "data", "agent.db")
 REASON_BASE = {
     "non_a2a": ("不是 A2A 协议", "not an A2A protocol"),
     "no_endpoint": ("没有可用的 A2A 端点", "no usable A2A endpoint"),
-    "protocol_mismatch": ("协议/方法对不上（未细分）", "protocol / method mismatch (unclassified)"),
-    "version_mismatch": ("A2A 版本对不上", "A2A version mismatch"),
-    "method_mismatch": ("A2A 方法名对不上", "A2A method name mismatch"),
-    "input_shape_mismatch": ("请求字段/负载结构不符", "request fields / payload shape mismatch"),
-    "needs_skill": ("需要指定技能", "needs a skill id"),
+    "protocol_mismatch": ("可达，但这次没敲对门（需按其接口调用）", "reachable, but our call missed its door"),
+    "version_mismatch": ("可达，只是版本没对上", "reachable, only the version did not match"),
+    "method_mismatch": ("可达，只是方法名没对上", "reachable, only the method name did not match"),
+    "input_shape_mismatch": ("可达，只是入参没对上", "reachable, only the input shape did not match"),
+    "needs_skill": ("可达，只需指定技能", "reachable, only needs a skill id"),
     "invalid_endpoint": ("地址不是绝对的 http(s) URL", "not an absolute http(s) URL"),
     "auth_required": ("端点要求认证", "endpoint requires authentication"),
     "payment_required": ("付费墙 / 非 A2A", "paywall / non-A2A"),
@@ -156,6 +156,12 @@ def enrich_slim(cards, slim):
                   "protocol_actual": c.get("protocol_actual"), "blocked_step": c.get("blocked_step"),
                   "tries": (c.get("probe") or {}).get("tries"), "probe": c.get("probe"),
                   "exchange_reply": c.get("exchange_reply"),
+                  "tier": c.get("verify_tier") or ("L1" if st == "verified" else ""),
+                  "skill_checked": c.get("skill_checked") or "",
+                  "skill_executed": c.get("skill_executed"),
+                  "skill_summary": c.get("skill_summary") or "",
+                  "authorization": c.get("probe_authorization") or
+                                   ("sandbox" if (c.get("capability") or {}).get("sandbox") else "not_requested"),
                   "vid": verification.record_id(c.get("card_url") or "")})
     return con
 
@@ -170,6 +176,14 @@ STRAT = {"registry": ("A2A 注册表", "an A2A registry"), "link": ("别处的�
          "handed-over": ("别的 agent 递来", "handed over by an agent"), "roaming": ("沿途漫游", "roaming")}
 VB = {k: (v[0], v[1], v[2], v[3]) for k, v in
       {key: vstatus.STATUS[key] for key in vstatus.ORDER}.items()}
+TIER = {"L1": ("L1 握手通过", "L1 handshake"),
+        "L2": ("L2 只读调用成功", "L2 read-only call succeeded"),
+        "L3": ("L3 仅参数校验（未执行）", "L3 parameter check only (not executed)")}
+AUTH = {"not_requested": ("未申请", "Not requested"),
+        "requested": ("已申请", "Requested"),
+        "authorized": ("已授权", "Authorized"),
+        "denied": ("已拒绝", "Denied"),
+        "sandbox": ("对方声明沙盒", "Declared sandbox")}
 e = lambda x: html.escape(str(x if x is not None else ""), quote=True)
 def L(zh, en): return f'<span class="zh">{zh}</span><span class="en">{en}</span>'
 
@@ -256,7 +270,13 @@ def detail_html(c, sim, base):
     via = c.get("via")
     why_zh = "它为什么被收录：" + (f"从 {e(via)} " if via else "") + (f"经「{st[0]}」" if st else "") + (f"，第 {hop} 跳发现" if hop is not None else "发现") + f"，{e((c.get('first_seen') or '')[:10])} 收进名片夹。"
     why_en = "Why it's here: found " + (f"via {e(st[1])} " if st else "") + (f"from {e(via)} " if via else "") + (f"at hop {hop}" if hop is not None else "") + f", collected {e((c.get('first_seen') or '')[:10])}."
-    skills = "".join(f'<span class="pill">{e(s)}</span>' for s in (c.get("skills") or [])) or '<span class="sub">—</span>'
+    skill_names = [str(s) for s in (c.get("skills") or []) if s]
+    skills = "".join(f'<span class="pill">{e(s)}</span>' for s in skill_names) or '<span class="sub">—</span>'
+    tier = c.get("tier") or ("L1" if c.get("verify") == "verified" else "")
+    auth = c.get("authorization") or "not_requested"
+    tier_zh, tier_en = TIER.get(tier, ("—", "—"))
+    auth_zh, auth_en = AUTH.get(auth, (auth, auth))
+    skill_used = c.get("skill_checked") or (skill_names[0] if skill_names else "")
     sims = "".join(f'<li><a href="{e(s["slug"])}.html">{e(s["name"])}</a> <span class="b" style="color:{VB[s["verify"]][2]};background:{VB[s["verify"]][3]}">{L(VB[s["verify"]][0], VB[s["verify"]][1])}</span></li>' for s in sim)
     desc_en, desc_zh = c.get("description") or "", c.get("description_zh") or c.get("description") or ""
     name = c.get("name") or "agent"
@@ -298,6 +318,7 @@ def detail_html(c, sim, base):
 <h1>{e(name)}</h1>
 <div class="credline"><span class="b" style="color:{vb[2]};background:{vb[3]}" title="{e(vstatus.meta(c['verify'])['explain_zh'])}">{e(vstatus.meta(c['verify'])['icon'])} {L(vb[0], vb[1])}</span><span class="sub">{L(c.get('category_label_zh',''), c.get('category_label_en',''))}{' · A2A ' + e(c['protocol']) if c.get('protocol') else ''}{' · ' + e(c['provider']) if c.get('provider') else ''}</span></div>
 <div class="sub" style="margin-top:4px">{L(vstatus.meta(c['verify'])['explain_zh'], vstatus.meta(c['verify'])['explain_en'])}</div>
+<div class="sub" style="margin-top:4px">{L("验真层级：","Tier: ")}<b>{L(tier_zh, tier_en)}</b> · {L("授权：","Authorization: ")}<b>{L(auth_zh, auth_en)}</b>{(' · ' + L("技能：","Skill: ") + e(skill_used)) if skill_used else ''}{(' · ' + L("结果：","Result: ") + e(c.get('skill_summary') or '')) if c.get('skill_summary') else ''}</div>
 {f'<div class="sub" style="margin-top:4px">{L("同时还有：","Also: ")}<span class="b" style="color:{VB[c["secondary_status"]][2]};background:{VB[c["secondary_status"]][3]}">{e(vstatus.meta(c["secondary_status"])["icon"])} {L(VB[c["secondary_status"]][0], VB[c["secondary_status"]][1])}</span></div>' if c.get("secondary_status") in VB else ''}
 {f'<div class="sub" style="margin-top:4px">{L("原因：","Reason: ")}{e(c["reason"])}</div>' if c.get("reason") else ''}
 </section>
