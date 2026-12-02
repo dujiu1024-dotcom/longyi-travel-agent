@@ -131,10 +131,14 @@ if [ -z "$CHROME_BIN" ]; then
     if command -v "$c" >/dev/null 2>&1; then CHROME_BIN=$(command -v "$c"); break; fi
   done
 fi
+if [ -z "$CHROME_BIN" ] && [ -d /opt/ms-playwright ]; then
+  CHROME_BIN=$(find /opt/ms-playwright -maxdepth 4 -type f -name chrome -perm -u+x 2>/dev/null | head -1)
+fi
 if [ "${SMOKE_BROWSER:-0}" = 1 ]; then
   if ! command -v node >/dev/null 2>&1 || [ -z "$CHROME_BIN" ] || [ ! -f "$BROWSER_JS" ]; then
     fail "browser smoke: SMOKE_BROWSER=1 but Node/Chrome/browser_smoke.js is missing"
-  elif node "$BROWSER_JS" --base "$BASE" --chrome "$CHROME_BIN"; then
+  elif NODE_PATH="${NODE_PATH:-/opt/browser-smoke/node_modules}" \
+       node "$BROWSER_JS" --base "$BASE" --chrome "$CHROME_BIN"; then
     ok "browser console (7 pages)"
   else
     fail "browser smoke: console error or uncaught exception on a page"

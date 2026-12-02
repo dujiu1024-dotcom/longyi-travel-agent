@@ -15,6 +15,13 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 
+// Node 22 has a global WebSocket; Node 20 needs `ws` from /opt/browser-smoke.
+const WebSocketImpl = globalThis.WebSocket || (() => {
+  try { return require("ws"); } catch (_) {
+    throw new Error("WebSocket unavailable: use Node 22 or install ws");
+  }
+})();
+
 function arg(name, fallback) {
   const i = process.argv.indexOf("--" + name);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
@@ -49,7 +56,7 @@ function json(url, method = "GET") {
 
 function connect(wsUrl) {
   return new Promise((resolve, reject) => {
-    const ws = new WebSocket(wsUrl);
+    const ws = new WebSocketImpl(wsUrl);
     const pending = new Map();
     const events = [];
     let id = 0;
@@ -136,8 +143,8 @@ async function main() {
   if (!chrome) throw new Error("no Chrome found; set CHROME=/path/to/chrome");
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "longyi-smoke-"));
   const child = spawn(chrome, [
-    "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run",
-    "--no-default-browser-check", "--remote-debugging-port=0",
+    "--headless=new", "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage",
+    "--no-first-run", "--no-default-browser-check", "--remote-debugging-port=0",
     "--user-data-dir=" + profile, "about:blank",
   ], { stdio: ["ignore", "ignore", "pipe"] });
   const wsUrl = await new Promise((resolve, reject) => {

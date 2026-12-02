@@ -134,6 +134,13 @@ function reasonTitle(r) {
 // a module/IIFE wrapper or on a partially cached copy of this file.
 window.reasonHTML = reasonHTML;
 window.reasonTitle = reasonTitle;
+// A human homepage, never an A2A/MCP endpoint, a card JSON or our detail page.
+window.siteURL = u => {
+  u = String(u || "").trim();
+  if (!/^https?:\/\//i.test(u)) return "";
+  if (/(\/\.well-known|\/a2a\b|\/api\/|\/mcp\b|\.(json|md|txt|ya?ml)(\?|$))/i.test(u)) return "";
+  return u;
+};
 // one human sentence for a live-feed event
 function narrate(e) {
   if (!e) return "";

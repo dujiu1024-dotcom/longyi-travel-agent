@@ -23,6 +23,9 @@ BACKUP_DIR=${BACKUP_DIR:-/srv/backups}
 RESTART_LOG=${RESTART_LOG:-/var/lib/longyi-deploy/restarts.log}
 WEB_SERVICE=longyi-travel-agent
 WORKER_SERVICE=longyi-travel-agent-worker
+# Real-browser console smoke is part of the gate by default. Set
+# SMOKE_BROWSER=0 only for a host deliberately without Node/Chromium.
+SMOKE_BROWSER=${SMOKE_BROWSER:-1}
 
 WEB_FILES=(
   index.html cards.html visits.html verify.html startups.html demand.html api.html stats.html atlas.html
@@ -165,8 +168,22 @@ fi
 systemctl reload caddy
 
 log "post-deploy smoke tests"
-SMOKE_BASE=${SMOKE_BASE:-https://longyiagent.online} APP_DIR="$APP_DIR" REPO_DIR="$REPO_DIR" \
-  bash "$SNAP/deploy/smoke.sh"
+if ! SMOKE_BASE=${SMOKE_BASE:-https://longyiagent.online} SMOKE_BROWSER="$SMOKE_BROWSER" \
+       APP_DIR="$APP_DIR" REPO_DIR="$REPO_DIR" bash "$SNAP/deploy/smoke.sh"; then
+  log "smoke failed; rolling back static and app code"
+  # The backup was taken before install, so this restores the last serving release.
+  tar -xzf "$BK/static.tar.gz" -C "$STATIC_DIR" --overwrite >/dev/null 2>&1 || true
+  find "$STATIC_DIR" -type d -exec chmod 555 {} + 2>/dev/null || true
+  find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chmod 444 {} + 2>/dev/null || true
+  find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chown root:root {} + 2>/dev/null || true
+  tar -xzf "$BK/app-code.tar.gz" -C "$APP_DIR" --overwrite >/dev/null 2>&1 || true
+  chmod 444 "$APP_DIR"/*.py "$APP_DIR/requirements.txt" "$APP_DIR/DEPLOY.md" 2>/dev/null || true
+  rm -rf "$APP_DIR/__pycache__"
+  systemctl restart "$WEB_SERVICE" || true
+  systemctl try-restart "$WORKER_SERVICE" >/dev/null 2>&1 || true
+  systemctl reload caddy >/dev/null 2>&1 || true
+  die "smoke failed; rolled back to the previous release (new revision $REV was not activated)"
+fi
 
 printf '%s\n' "$APP_HASH" > "$APP_HASH_FILE"
 chmod 644 "$APP_HASH_FILE"

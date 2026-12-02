@@ -25,6 +25,8 @@ input:focus{outline:1px solid rgba(142,240,176,.45);border-color:rgba(142,240,17
 .tag.mu{color:var(--ok);border-color:rgba(142,240,176,.4)}
 .tag.mt{color:var(--proto);border-color:rgba(167,149,255,.4)}
 .tag.tr-fail{color:var(--warn);border-color:rgba(255,196,107,.4)}
+.tag.tr-review{color:var(--auth);border-color:rgba(255,209,102,.45)}
+.who .site{font-weight:400;font-size:10px;color:var(--dim);white-space:nowrap}
 details.orig{margin-top:5px}
 details.orig summary{cursor:pointer;color:var(--faint);font:400 9px/1.5 var(--mono);letter-spacing:.05em}
 details.orig div{margin-top:4px;padding:6px 8px;border-left:2px solid var(--line2);color:var(--faint);font-size:10px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
@@ -81,10 +83,12 @@ function row(r){
  const tags=`<span class="tag ${r.kind}">${zh()?KLABEL[r.kind]||r.kind:r.kind}</span>${r.mu?`<span class="tag mu">${zh()?"互访":"mutual"}</span>`:""}`;
  if(r.dir==="out"){
   const n=r.slug?`<a href="a/${esc(r.slug)}.html">${esc(nm)}</a>`:esc(nm);
-  return `<div class="e out"><span class="ar" title="${zh()?"它去拜访":"it visited"}">↗</span><div class="who">${n}${badge(r.verify)}${tags}</div><span class="tm">${t?md(r.t)+" "+hm(t):""}</span>
+  const site=window.siteURL(r.website), siteA=site&&site!==r.url?` <a class="site" href="${esc(site)}" target="_blank" rel="noopener">${zh()?"官网 ↗":"website ↗"}</a>`:"";
+  return `<div class="e out"><span class="ar" title="${zh()?"它去拜访":"it visited"}">↗</span><div class="who">${n}${siteA}${badge(r.verify)}${tags}</div><span class="tm">${t?md(r.t)+" "+hm(t):""}</span>
   <div class="x">${zh()?`去 ${esc(r.host)} 打了招呼，${helloRes(r.status)}`:`Said hello at ${esc(r.host)} — ${helloRes(r.status)}`}${r.status!=="sent"&&r.reason?` <span class="mute">· ${typeof window.reasonHTML==="function"?window.reasonHTML(r.reason):esc(r.reason)}</span>`:""}</div></div>`;
  }
  const n=r.slug?`<a href="a/${esc(r.slug)}.html">${esc(nm)}</a>`:r.url?`<a href="${esc(r.url)}" rel="nofollow noopener">${esc(nm)}</a>`:esc(nm);
+ const site=window.siteURL(r.website), siteA=site&&site!==r.url?` <a class="site" href="${esc(site)}" target="_blank" rel="noopener">${zh()?"官网 ↗":"website ↗"}</a>`:"";
  const rep=r.visits_n>1?` <span class="mute" style="font-weight:400">${zh()?"第 "+r.visits_n+" 次来":"visit #"+r.visits_n}</span>`:"";
  const orig=String(r.text||"").trim();
  const tr=zh()?r.text_zh:r.text_en;
@@ -92,12 +96,13 @@ function row(r){
  const shown=mt?tr:orig;
  const mtTag=mt?`<span class="tag mt">${zh()?"机器翻译":"machine translation"}</span>`:"";
  const failTag=(!mt&&orig&&r.trans==="failed")?`<span class="tag tr-fail">${zh()?"翻译失败 · 原文":"translation failed · original"}</span>`:"";
+ const reviewTag=r.trans==="review"?`<span class="tag tr-review" title="${esc(r.quality_note||"")}">${zh()?"翻译待人工复核":"translation needs review"}</span>`:"";
  const origBox=mt?`<details class="orig"><summary>${zh()?"原文":"Original"}</summary><div>${esc(orig.slice(0,1200))}</div></details>`:"";
  const cityTxt=zh()?(r.city_zh||r.city||""):(r.city||"");
  const cityUn=zh()&&r.city&&!r.city_zh?(zh()?"（未译）":" (untranslated)"):"";
  const loc=[zh()?(r.country_zh?`${r.country_zh} ${r.country||""}`:r.country):r.country,cityTxt?cityTxt+cityUn:""].filter(Boolean).join(" · ");
- return `<div class="e in"><span class="ar" title="${zh()?"来拜访它":"visited it"}">↙</span><div class="who">${n}${rep}${tags}</div><span class="tm">${t?md(r.t)+" "+hm(t):""}</span>
- <div class="x">${shown?esc(shown.slice(0,280)):`<span class="mute">${esc(r.method||"")}</span>`}${mtTag}${failTag}${origBox}<div class="mute">${esc(loc)}</div></div></div>`;
+ return `<div class="e in"><span class="ar" title="${zh()?"来拜访它":"visited it"}">↙</span><div class="who">${n}${siteA}${rep}${tags}</div><span class="tm">${t?md(r.t)+" "+hm(t):""}</span>
+ <div class="x">${shown?esc(shown.slice(0,280)):`<span class="mute">${esc(r.method||"")}</span>`}${mtTag}${reviewTag}${failTag}${origBox}<div class="mute">${esc(loc)}</div></div></div>`;
 }
 function render(){
  if(!D)return;

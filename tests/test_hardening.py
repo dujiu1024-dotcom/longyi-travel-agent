@@ -267,7 +267,8 @@ class VisitTranslationTests(unittest.TestCase):
     def _con(self, texts):
         con = sqlite3.connect(":memory:")
         con.execute("CREATE TABLE visits (id INTEGER PRIMARY KEY AUTOINCREMENT, t TEXT, text TEXT, "
-                    "text_zh TEXT, text_en TEXT, trans TEXT, trans_at TEXT)")
+                    "text_zh TEXT, text_en TEXT, trans TEXT, trans_at TEXT, "
+                    "quality TEXT, quality_note TEXT, quality_at TEXT)")
         for i, text in enumerate(texts):
             con.execute("INSERT INTO visits(t,text) VALUES (?,?)",
                         ("2026-12-02T00:00:%02dZ" % i, text))

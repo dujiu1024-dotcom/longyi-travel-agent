@@ -13,6 +13,7 @@ import probe_matrix
 import sources
 import startups
 import status as vstatus
+import translation_quality as tq
 INBOUND = config.INBOUND_URL
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "cards.json")
@@ -381,13 +382,20 @@ def translate_visits(con, llm=None, limit=None):
                   + json.dumps(texts, ensure_ascii=False))
         arr = llm(prompt, len(batch))
         good = isinstance(arr, list) and len(arr) == len(batch)
-        for (rid, _text), item in (zip(batch, arr) if good else []):
+        for (rid, text), item in (zip(batch, arr) if good else []):
             zh = item.get("zh") if isinstance(item, dict) else None
             en = item.get("en") if isinstance(item, dict) else None
             if isinstance(zh, str) and isinstance(en, str) and zh.strip() and en.strip():
-                con.execute("UPDATE visits SET text_zh=?, text_en=?, trans='ok', trans_at=? WHERE id=?",
-                            (zh.strip(), en.strip(), stamp, rid))
-                ok += 1
+                q = tq.check(text, zh.strip(), en.strip())
+                if q["ok"]:
+                    con.execute("UPDATE visits SET text_zh=?, text_en=?, trans='ok', trans_at=?, "
+                                "quality='ok', quality_note=NULL, quality_at=? WHERE id=?",
+                                (zh.strip(), en.strip(), stamp, stamp, rid))
+                    ok += 1
+                else:
+                    con.execute("UPDATE visits SET text_zh=?, text_en=?, trans='review', trans_at=?, "
+                                "quality='review', quality_note=?, quality_at=? WHERE id=?",
+                                (zh.strip(), en.strip(), stamp, tq.note(q)[:500], stamp, rid))
             else:
                 con.execute("UPDATE visits SET trans='failed', trans_at=? WHERE id=?", (stamp, rid))
         if not good:

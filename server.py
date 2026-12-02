@@ -335,17 +335,17 @@ def _encounters_doc(query):
     try:
         cards = [json.loads(r[0]) for r in con.execute("SELECT doc FROM cards")]
         raw = con.execute("SELECT t,kind,method,from_name,text,cards,ip_country,city,nick,who,visits_n,"
-                          "text_zh,text_en,trans FROM visits ORDER BY t DESC").fetchall()
+                          "text_zh,text_en,trans,quality_note FROM visits ORDER BY t DESC").fetchall()
     finally:
         con.close()
     visits = []
-    for t, kind, method, frm, text, cs, country, city, nick, who, vn, zh_txt, en_txt, trans in raw:
+    for t, kind, method, frm, text, cs, country, city, nick, who, vn, zh_txt, en_txt, trans, qnote in raw:
         try: cards_l = json.loads(cs) if cs else []
         except Exception: cards_l = []
         try: who_d = json.loads(who) if who else None
         except Exception: who_d = None
         visits.append({"t": t, "kind": kind, "method": method, "from": frm, "text": text,
-                       "text_zh": zh_txt, "text_en": en_txt, "trans": trans,
+                       "text_zh": zh_txt, "text_en": en_txt, "trans": trans, "quality_note": qnote,
                        "cards": cards_l, "country": country, "city": city, "who": who_d,
                        "city_zh": geoname.city_zh(city), "country_zh": geoname.country_zh(country),
                        "nick": nick, "visits_n": vn})
@@ -358,7 +358,7 @@ def _encounters_doc(query):
         rows.append({"dir": "out", "kind": "hello", "t": t, "name": c.get("name"),
                      "name_zh": c.get("name_zh"), "slug": _slug(c),
                      "host": _host(c.get("endpoint") or c.get("card_url")),
-                     "url": c.get("card_url"), "status": c.get("exchange"),
+                     "url": c.get("card_url"), "website": c.get("website"), "status": c.get("exchange"),
                      "verify": _verify(c), "reason": c.get("reason"),
                      "mu": c.get("card_url") in back})
     for v in visits:
@@ -374,7 +374,7 @@ def _encounters_doc(query):
         rows.append({"dir": "in", "kind": v.get("kind") or "message", "t": v.get("t"),
                      "name": name or "an agent", "name_zh": (peer or {}).get("name_zh"),
                      "slug": _slug(peer) if peer else None, "host": _host(url),
-                     "url": url, "status": v.get("kind"), "text": v.get("text"),
+                     "url": url, "website": (peer or {}).get("website"), "status": v.get("kind"), "text": v.get("text"),
                      "text_zh": v.get("text_zh"), "text_en": v.get("text_en"), "trans": v.get("trans"),
                      "method": v.get("method"), "country": v.get("country"), "city": v.get("city"),
                      "city_zh": v.get("city_zh"), "country_zh": v.get("country_zh"),
