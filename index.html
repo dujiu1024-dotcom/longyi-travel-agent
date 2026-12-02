@@ -163,10 +163,11 @@ let SS=null;
 function fitFor(x){const b=(zh()?x.business_zh:x.business_en)||"";
  const k=/客服|customer|contact|support/i.test(b)?"客服分流 / 工单质检 agent":/销售|sales|lead|营销|market/i.test(b)?"线索挖掘 / 销售跟进 agent":/数据|data|api|检索|search/i.test(b)?"数据检索 / 报告生成 agent":/旅行|travel|booking|预订/i.test(b)?"行程编排 / 预订 agent":"流程自动化 / 知识检索 agent";
  return zh()?`建议接入：${k}`:`Suggested: ${k}`}
+function ctry(cc){try{return new Intl.DisplayNames([zh()?"zh-CN":"en"],{type:"region"}).of(cc)}catch(_){return cc}}
 function renderStartups(){if(!SS)return;const S=[...SS.startups||[]].sort((a,b)=>((a.agent_card?1:0)-(b.agent_card?1:0))||(Date.parse(b.announced||0)-Date.parse(a.announced||0)));
  $("hstartups").innerHTML=S.slice(0,4).map(x=>{const st=SS&&({angel:"天使轮",A:"A轮",B:"B轮",C:"C轮",D:"D轮"}[x.stage]||x.stage),b=(zh()?x.business_zh:x.business_en)||"";
   return `<a class="sc" href="startups.html"><div class="sct"><span class="stage">${esc(st||"未知")}</span><span class="ag ${x.agent_card?"on":""}">${x.agent_card?(zh()?"已有 agent":"Has agent"):(zh()?"尚无 agent":"No agent yet")}</span></div>
-  <h3>${esc(x.name)}${x.country?` <em>${esc(x.country)}</em>`:""}</h3>
+  <h3>${esc(x.name)}${x.country?` <em>${esc(zh()?ctry(x.country)+" "+x.country:x.country)}</em>`:""}</h3>
   <div class="meta">${x.amount?esc(x.amount):(zh()?"金额未知":"Amount unknown")} · ${x.announced?esc(String(x.announced).slice(4,16)):"时间未知"}</div>
   <p>${esc(b.slice(0,88))}${b.length>88?"…":""}</p><div class="fit">${esc(fitFor(x))}</div></a>`}).join("")||`<div class="empty"><span>${zh()?"暂无融资信号":"No funding signals yet"}</span></div>`}
 function loadStartups(){fetch("api/startups.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{startups:[]}).then(d=>{SS=d;renderStartups()}).catch(()=>{})}
