@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="zh" data-l="zh"><head><meta charset="utf-8"><script>try{var l=localStorage.getItem("lang");if(l!=="zh"&&l!=="en"){var b=String((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();l=/^zh\b/.test(b)?"zh":"en"}document.documentElement.dataset.l=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"}catch(_){}</script><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>创业公司 · 资本信号 × 玩法剖析 · 龍奕·网络巡游</title>
 <meta name="description" content="Funded startups with two layers: funding signals (stage, amount, lead, time, direction, tech, agent status) and a gameplay read (how it makes money, acquires customers, where it is stuck). Missing data is marked unknown. JSON: api/startups.json">
 <link rel="alternate" type="application/json" title="Startups" href="api/startups.json">
@@ -28,13 +28,13 @@
 <aside class="rail">
   <a class="mark" href="./">龍<i>LONGYI</i></a>
   <nav aria-label="主导航">
-    <a href="./"><b>01</b><span data-en="Journey">巡游</span></a>
-    <a href="verify.html"><b>02</b><span data-en="Verification">验真</span></a>
-    <a href="demand.html"><b>03</b><span data-en="Demand wall">需求墙</span></a>
-    <a href="cards.html"><b>04</b><span data-en="Index">名片夹</span></a>
-    <a href="visits.html"><b>05</b><span data-en="Encounters">相遇</span></a>
-    <a href="api.html"><b>06</b><span data-en="API">接口</span></a>
-    <a href="stats.html"><b>07</b><span data-en="Traffic">统计</span></a>
+    <a href="./"><b>01</b><span><span class="zh">巡游</span><span class="en">Journey</span></span></a>
+    <a href="verify.html"><b>02</b><span><span class="zh">验真</span><span class="en">Verification</span></span></a>
+    <a href="demand.html"><b>03</b><span><span class="zh">需求墙</span><span class="en">Demand wall</span></span></a>
+    <a href="cards.html"><b>04</b><span><span class="zh">名片夹</span><span class="en">Index</span></span></a>
+    <a href="visits.html"><b>05</b><span><span class="zh">相遇</span><span class="en">Encounters</span></span></a>
+    <a href="api.html"><b>06</b><span><span class="zh">接口</span><span class="en">API</span></span></a>
+    <a href="stats.html"><b>07</b><span><span class="zh">统计</span><span class="en">Traffic</span></span></a>
   </nav>
   <div class="foot"><span class="dot"></span>RADAR<br>FUNDING<br>v1.2.2</div>
 </aside>
@@ -47,7 +47,7 @@
   <div class="lang-switch"><button id="lzh" class="lang on">中文</button><button id="len" class="lang">EN</button></div>
 </header>
 <nav class="mnav" aria-label="移动导航">
-  <a href="./" data-en="01 Journey">01 巡游</a><a href="verify.html" data-en="02 Verification">02 验真</a><a href="demand.html" data-en="03 Demand wall">03 需求墙</a><a href="cards.html" data-en="04 Index">04 名片夹</a><a href="visits.html" data-en="05 Encounters">05 相遇</a><a href="api.html" data-en="06 API">06 接口</a><a href="stats.html" data-en="07 Traffic">07 统计</a>
+  <a href="./"><span class="zh">01 巡游</span><span class="en">01 Journey</span></a><a href="verify.html"><span class="zh">02 验真</span><span class="en">02 Verification</span></a><a href="demand.html"><span class="zh">03 需求墙</span><span class="en">03 Demand wall</span></a><a href="cards.html"><span class="zh">04 名片夹</span><span class="en">04 Index</span></a><a href="visits.html"><span class="zh">05 相遇</span><span class="en">05 Encounters</span></a><a href="api.html"><span class="zh">06 接口</span><span class="en">06 API</span></a><a href="stats.html"><span class="zh">07 统计</span><span class="en">07 Traffic</span></a>
 </nav>
 <main class="wrap">
 <section class="page-head">
@@ -75,7 +75,7 @@ const T={zh:{h:"创业公司",s:"先看资本信号，再看它怎么做生意�
  st:{angel:"Angel/Seed",A:"Series A",B:"Series B",C:"Series C",D:"Series D"},stageL:"Stage",lead:"Lead",amount:"Amount",tech:"Tech",time:"Announced",dir:"Direction",agentL:"Agent",money:"How it earns",grow:"Acquisition",stuck:"Stuck at",unknown:"Unknown",noagent:"No agent yet",hasagent:"Has agent",
  ft:"Funding fields come from public news; business/partnership/acquisition are model summaries and may be inferred. Missing fields are marked unknown."}};
 const STAGES=["angel","A","B","C","D"];
-let lang=localStorage.getItem("lang")||"zh",D={startups:[]},fc="",stage="",fa=false,q="",PAGE=1,PER=4,LASTT=1;
+let lang=(function(){try{var s=localStorage.getItem("lang");if(s==="zh"||s==="en")return s;var b=String((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();return /^zh\b/.test(b)?"zh":"en"}catch(_){return "zh"}})(),D={startups:[]},fc="",stage="",fa=false,q="",PAGE=1,PER=4,LASTT=1;
 const e=x=>String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=id=>document.getElementById(id);
 const cname=cc=>{if(!cc||cc==="??")return lang==="zh"?"未知":"Unknown";try{return new Intl.DisplayNames([lang==="zh"?"zh-CN":"en"],{type:"region"}).of(cc)}catch(_){return cc}};
@@ -86,7 +86,7 @@ const hasAgent=x=>!!(x.agent_card||x.agent);
 const fit=x=>{const b=(lang==="zh"?x.business_zh:x.business_en)||"";
  const k=/客服|customer|contact|support/i.test(b)?(lang==="zh"?"客服分流 / 工单质检":"customer triage / ticket QA"):/销售|sales|lead|营销|market/i.test(b)?(lang==="zh"?"线索挖掘 / 销售跟进":"lead mining / sales follow-up"):/数据|data|api|检索|search/i.test(b)?(lang==="zh"?"数据检索 / 报告生成":"data lookup / report generation"):/旅行|travel|booking|预订/i.test(b)?(lang==="zh"?"行程编排 / 预订":"itinerary / booking"):(lang==="zh"?"流程自动化 / 知识检索":"workflow automation / knowledge lookup");
  return lang==="zh"?`建议接入：${k} agent`:`Suggested: ${k} agent`};
-function render(){const t=T[lang];document.documentElement.lang=lang;
+function render(){const t=T[lang];document.documentElement.lang=lang==="zh"?"zh-CN":"en";document.documentElement.dataset.l=lang;
  $("h").textContent=t.h;$("s").textContent=t.s;t.l.forEach((x,i)=>$("l"+i).textContent=x);
  $("lzh").classList.toggle("on",lang==="zh");$("len").classList.toggle("on",lang==="en");
  const S=D.startups||[];

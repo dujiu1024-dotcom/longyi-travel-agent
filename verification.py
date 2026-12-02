@@ -529,44 +529,45 @@ def render_page(rec: dict) -> str:
         att_html += f"<div>{e(a.get('method'))} {e(a.get('url'))} → {e(a.get('state'))}{e(st)}{e(pr)}{e(nt)}</div>"
     att_block = f'<dt>尝试</dt><dd class="tries">{att_html}</dd>' if att_html else ""
     cite = f"[龍奕·网络巡游 {rec['id']}]({ev.get('page')}) — {s.get('name') or s.get('url')}, {c.get('checked_at')}"
-    return f"""<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    return f"""<!doctype html><html lang="zh" data-l="zh"><head><meta charset="utf-8"><script>try{{var l=localStorage.getItem("lang");if(l!=="zh"&&l!=="en"){{var b=String((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();l=/^zh\\b/.test(b)?"zh":"en"}}document.documentElement.dataset.l=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"}}catch(_){{}}</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(s.get('name') or 'Agent')} · 验真凭证 · 龍奕·网络巡游</title>
 <meta name="description" content="Signed verification credential for {e(s.get('url'))}">
 <link rel="canonical" href="{e(ev.get('page'))}"><link rel="stylesheet" href="/site.css">
 <style>.cred{{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 16px;padding:12px 14px;font-size:11.5px}}.cred dt{{font:400 9px/1.8 var(--mono);letter-spacing:.06em;color:var(--faint);text-transform:uppercase}}.cred dd{{margin:0;word-break:break-all;color:var(--txt)}}.cred a{{color:var(--cyan)}}.cred pre{{grid-column:1/-1;margin:8px 0 0;background:#070b0d;border:1px solid var(--line);color:var(--dim);padding:10px;overflow:auto;font:400 9.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-all}}.tries div{{font:400 9.5px/1.7 var(--mono);color:var(--dim);border-top:1px solid #111a1f;padding:4px 0}}.cite{{font:400 10px/1.7 var(--mono);color:var(--dim);background:#070b0d;border:1px solid var(--line);padding:10px;word-break:break-all}}@media(max-width:720px){{.cred{{grid-template-columns:1fr}}}}</style></head>
 <body>
 <aside class="rail"><a class="mark" href="/">龍<i>LONGYI</i></a><nav aria-label="主导航">
-<a href="/"><b>01</b><span>巡游</span></a><a href="/verify.html" aria-current="page"><b>02</b><span>验真</span></a><a href="/demand.html"><b>03</b><span>需求墙</span></a><a href="/cards.html"><b>04</b><span>名片夹</span></a><a href="/visits.html"><b>05</b><span>相遇</span></a><a href="/api.html"><b>06</b><span>接口</span></a></nav>
+<a href="/"><b>01</b><span data-en="Journey">巡游</span></a><a href="/verify.html" aria-current="page"><b>02</b><span data-en="Verification">验真</span></a><a href="/demand.html"><b>03</b><span data-en="Demand wall">需求墙</span></a><a href="/cards.html"><b>04</b><span data-en="Index">名片夹</span></a><a href="/visits.html"><b>05</b><span data-en="Encounters">相遇</span></a><a href="/api.html"><b>06</b><span data-en="API">接口</span></a></nav>
 <div class="foot"><span class="dot"></span>SIGNED<br>ED25519<br>v1.2.2</div></aside>
-<header class="top"><div class="id">NOMAD//OPS <em>SIGNED CREDENTIAL</em></div><div class="sp"></div><div class="m">UTC+8</div><div class="m">EVIDENCE + SIGNATURE</div><div class="live"><span class="pulse"></span>LIVE</div></header>
+<header class="top"><div class="id">NOMAD//OPS <em>SIGNED CREDENTIAL</em></div><div class="sp"></div><div class="m">UTC+8</div><div class="m">EVIDENCE + SIGNATURE</div><div class="live"><span class="pulse"></span>LIVE</div><button id="lang" class="lang">中 / EN</button></header>
 <main class="wrap">
 <section class="page-head"><div class="eyebrow"><span class="tag">CITABLE CREDENTIAL</span><span class="tag hot">● {e(sig.get('alg') or 'SIGNED')}</span><span class="line"></span><span class="lbl">{e(rec['id'])}</span></div>
 <h1>{e(s.get('name') or 'Agent')}</h1>
-<p class="lede">{e(claim.get('zh') or '')}<br><span class="mute">{e(claim.get('en') or '')}</span></p></section>
+<p class="lede"><span class="zh">{e(claim.get('zh') or '')}</span><span class="en">{e(claim.get('en') or '')}</span></p></section>
 
-<div class="stats"><div class="stat"><b>{e(smeta['zh'])}</b><span>{e(smeta['key'])}</span></div><div class="stat"><b>{e((c.get('checked_at') or '')[:10])}</b><span>最近检测</span></div><div class="stat"><b>{e(c.get('next_retry') or vstatus.next_retry_at(status, c.get('checked_at')))}</b><span>下次重试</span></div><div class="stat"><b>{e(c.get('latency_ms') if c.get('latency_ms') is not None else '—')}</b><span>延迟 ms</span></div></div>
-<p class="lede" style="font-size:12px">{e(smeta['explain_zh'])}<br><span class="mute">{e(smeta['explain_en'])}</span></p>
+<div class="stats"><div class="stat"><b>{e(smeta['zh'])}</b><span data-en="{e(smeta['key'])}">{e(smeta['key'])}</span></div><div class="stat"><b>{e((c.get('checked_at') or '')[:10])}</b><span data-en="Last check">最近检测</span></div><div class="stat"><b>{e(c.get('next_retry') or vstatus.next_retry_at(status, c.get('checked_at')))}</b><span data-en="Next retry">下次重试</span></div><div class="stat"><b>{e(c.get('latency_ms') if c.get('latency_ms') is not None else '—')}</b><span data-en="Latency ms">延迟 ms</span></div></div>
+<p class="lede" style="font-size:12px"><span class="zh">{e(smeta['explain_zh'])}</span><span class="en">{e(smeta['explain_en'])}</span></p>
 
-<h2>凭证</h2><div class="panel"><dl class="cred">
-<dt>主体</dt><dd><a href="{e(s.get('url'))}" rel="nofollow noopener">{e(s.get('url'))}</a></dd>
-<dt>端点</dt><dd>{e(s.get('endpoint') or '—')}</dd>
-<dt>检查</dt><dd>{e(c.get('method'))} · HTTP {e(c.get('http_status') or '—')} · {e(c.get('response_state') or '—')} · {e(c.get('level'))}</dd>
-<dt>实际协议</dt><dd>{e(c.get('protocol') or '—')}</dd>
-<dt>卡在哪一步</dt><dd>{e(c.get('blocked_step') or '—')}</dd>
+<h2><span data-en="Credential">凭证</span></h2><div class="panel"><dl class="cred">
+<dt><span data-en="Subject">主体</span></dt><dd><a href="{e(s.get('url'))}" rel="nofollow noopener">{e(s.get('url'))}</a></dd>
+<dt><span data-en="Endpoint">端点</span></dt><dd>{e(s.get('endpoint') or '—')}</dd>
+<dt><span data-en="Check">检查</span></dt><dd>{e(c.get('method'))} · HTTP {e(c.get('http_status') or '—')} · {e(c.get('response_state') or '—')} · {e(c.get('level'))}</dd>
+<dt><span data-en="Actual protocol">实际协议</span></dt><dd>{e(c.get('protocol') or '—')}</dd>
+<dt><span data-en="Blocked at">卡在哪一步</span></dt><dd>{e(c.get('blocked_step') or '—')}</dd>
 {att_block}
-<dt>证据 SHA-256</dt><dd>{e(ev.get('sha256'))}</dd>
-<dt>证据 JSON</dt><dd><a href="/api/verifications/{e(rec['id'])}.json">/api/verifications/{e(rec['id'])}.json</a></dd>
-<dt>签名</dt><dd>{e(sig.get('alg'))} · key {e(sig.get('key_id'))}</dd>
-<dt>签名值</dt><dd>{e(sig.get('value'))}</dd>
-<dt>公钥</dt><dd><a href="/.well-known/verification-key.json">/.well-known/verification-key.json</a></dd>
+<dt><span data-en="Evidence SHA-256">证据 SHA-256</span></dt><dd>{e(ev.get('sha256'))}</dd>
+<dt><span data-en="Evidence JSON">证据 JSON</span></dt><dd><a href="/api/verifications/{e(rec['id'])}.json">/api/verifications/{e(rec['id'])}.json</a></dd>
+<dt><span data-en="Signature">签名</span></dt><dd>{e(sig.get('alg'))} · key {e(sig.get('key_id'))}</dd>
+<dt><span data-en="Signature value">签名值</span></dt><dd>{e(sig.get('value'))}</dd>
+<dt><span data-en="Public key">公钥</span></dt><dd><a href="/.well-known/verification-key.json">/.well-known/verification-key.json</a></dd>
 </dl></div>
 
-<h2>如何验签</h2><div class="panel"><div class="cred" style="grid-template-columns:1fr">
-<p style="margin:0">Ed25519。取本页 JSON 的 <code>check</code>、<code>claim</code>、<code>evidence</code>、<code>source</code>；移除 <code>signature</code> 字段后按规范化 JSON 计算 SHA-256，应与 <code>evidence.sha256</code> 一致；再用公钥验证 <code>signature.value</code>。记录只读。</p>
+<h2><span data-en="How to verify">如何验签</span></h2><div class="panel"><div class="cred" style="grid-template-columns:1fr">
+<p class="zh" style="margin:0">Ed25519。取本页 JSON 的 <code>check</code>、<code>claim</code>、<code>evidence</code>、<code>source</code>；移除 <code>signature</code> 字段后按规范化 JSON 计算 SHA-256，应与 <code>evidence.sha256</code> 一致；再用公钥验证 <code>signature.value</code>。记录只读。</p>
+<p class="en" style="margin:0">Ed25519. Take <code>check</code>, <code>claim</code>, <code>evidence</code>, <code>source</code> from the JSON on this page; remove <code>signature</code>, canonicalise, SHA-256 it and compare with <code>evidence.sha256</code>; then verify <code>signature.value</code> with the public key. Records are read-only.</p>
 <pre>{e(body)}</pre></div></div>
 
-<h2>如何引用</h2><div class="panel"><div class="cred" style="grid-template-columns:1fr"><div class="cite">{e(cite)}</div>
-<p style="margin:0;font-size:11.5px;color:var(--dim)">稳定页面：<a href="{e(ev.get('page'))}">{e(ev.get('page'))}</a> · JSON：<a href="/api/verifications/{e(rec['id'])}.json">/api/verifications/{e(rec['id'])}.json</a></p></div></div>
+<h2><span data-en="How to cite">如何引用</span></h2><div class="panel"><div class="cred" style="grid-template-columns:1fr"><div class="cite">{e(cite)}</div>
+<p style="margin:0;font-size:11.5px;color:var(--dim)"><span data-en="Stable page:">稳定页面：</span><a href="{e(ev.get('page'))}">{e(ev.get('page'))}</a> · JSON：<a href="/api/verifications/{e(rec['id'])}.json">/api/verifications/{e(rec['id'])}.json</a></p></div></div>
 
-<p style="margin:18px 0 0"><a href="/verify.html">← 回到验真列表</a></p>
-</main><script src="/site.js"></script></body></html>"""
+<p style="margin:18px 0 0"><a href="/verify.html">← <span data-en="Back to all verification records">回到验真列表</span></a></p>
+</main><script src="/site.js"></script><script>initLang()</script></body></html>"""

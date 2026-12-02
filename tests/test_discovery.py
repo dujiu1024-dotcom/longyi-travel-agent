@@ -63,6 +63,83 @@ class HomeMetadataTests(unittest.TestCase):
         self.assertIn('name="twitter:card"', html)
 
 
+class EnglishMirrorTests(unittest.TestCase):
+    def test_home_and_cards_list_english_alternates(self):
+        with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
+            home = f.read()
+        with open(os.path.join(ROOT, "cards.html"), encoding="utf-8") as f:
+            cards = f.read()
+        for page, zh, en in ((home, "https://longyiagent.online/", "https://longyiagent.online/en/"),
+                             (cards, "https://longyiagent.online/cards.html",
+                              "https://longyiagent.online/en/cards.html")):
+            self.assertIn('hreflang="zh-CN" href="%s"' % zh, page)
+            self.assertIn('hreflang="en" href="%s"' % en, page)
+
+    def test_sitemap_has_en_urls_and_alternates(self):
+        db = {"updated": "2026-12-02T10:00:00Z"}
+        slim = [{"slug": "a", "last_checked": "2026-12-01T08:00:00Z"}]
+        main, _, _ = exchange._sitemap_docs(db, slim, ["cards.html", "a/a.html"], [], "https://x/")
+        self.assertIn("<loc>https://x/en/</loc>", main)
+        self.assertIn("<loc>https://x/en/cards.html</loc>", main)
+        self.assertIn("<loc>https://x/en/a/a.html</loc>", main)
+        self.assertIn('hreflang="en" href="https://x/en/a/a.html"', main)
+        self.assertIn('xmlns:xhtml=', main)
+
+    def test_build_en_mirror_sends_unmirrored_links_to_root(self):
+        import build_en_mirror
+        src = ('<html lang="zh" data-l="zh"><head><title>x</title>'
+               '<script>try{var l=localStorage.getItem("lang")}</script></head><body>'
+               '<a href="verify.html">v</a><a href="a/s.html">d</a><a href="cards.html">c</a>'
+               '<script src="site.js?v=1"></script></body></html>')
+        out = build_en_mirror.mirror(src, "index.html")
+        self.assertIn('<html lang="en" data-l="en">', out)
+        self.assertIn('href="/verify.html"', out)
+        self.assertIn('href="a/s.html"', out)
+        self.assertIn('href="cards.html"', out)
+        self.assertIn('src="/site.js?v=1"', out)
+
+
+class BotVerificationTests(unittest.TestCase):
+    def test_reverse_dns_must_match_forward_lookup(self):
+        from unittest import mock
+        with mock.patch.object(server.socket, "gethostbyaddr", return_value=("crawl-1.googlebot.com", [], ["1.2.3.4"])):
+            with mock.patch.object(server.socket, "gethostbyname_ex", return_value=("crawl-1.googlebot.com", [], ["1.2.3.4"])):
+                self.assertEqual(server._rdns_ok("1.2.3.4"), "crawl-1.googlebot.com")
+            with mock.patch.object(server.socket, "gethostbyname_ex", return_value=("crawl-1.googlebot.com", [], ["9.9.9.9"])):
+                self.assertIsNone(server._rdns_ok("1.2.3.4"))
+
+    def test_spoofed_bot_is_not_counted_as_that_bot(self):
+        from unittest import mock
+        server._RDNS.clear()
+        server._rdns_left[0] = 10
+        with mock.patch.object(server, "_rdns_ok", return_value=None):
+            self.assertFalse(server._bot_verified("Google", "203.0.113.9"))
+        server._RDNS.clear()
+        server._rdns_left[0] = 10
+        with mock.patch.object(server, "_rdns_ok", return_value="crawl-1.googlebot.com"):
+            self.assertTrue(server._bot_verified("Google", "203.0.113.9"))
+
+
+class OwnVisitTests(unittest.TestCase):
+    def test_marker_fingerprint_and_ip_priority(self):
+        self.assertEqual(server._self_reason("curl/8", "1.2.3.4", "own=1"), "cookie")
+        fp = server.hashlib.sha256(b"203.0.113.7").hexdigest()[:12]
+        old = server.config.SELF_FPS
+        try:
+            server.config.SELF_FPS = {fp}
+            self.assertEqual(server._self_reason("curl/8", "203.0.113.7", ""), "fp")
+        finally:
+            server.config.SELF_FPS = old
+        self.assertEqual(server._self_reason("Mozilla/5.0 (compatible; Googlebot/2.1)",
+                                             "223.160.160.94", ""), "ip")
+
+    def test_fake_googlebot_from_diagnostic_machine_is_own(self):
+        for _ in range(5):
+            self.assertTrue(server._is_self(
+                "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+                "223.160.160.94", ""))
+
+
 class AICrawlerIdentityTests(unittest.TestCase):
     def test_new_ai_crawlers_are_identified_as_ai(self):
         cases = {

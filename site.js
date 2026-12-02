@@ -1,6 +1,21 @@
 // Shared bits for the roamer's pages: language toggle, live-feed narrative, badges.
 const LIVEAPI = "/api/live", LIVEHOST = "";
-let lang = (() => { try { return localStorage.lang || "zh" } catch (_) { return "zh" } })();
+// Manual choice (localStorage.lang) always wins. Otherwise follow the browser's
+// first preferred language. The auto-detected result is never persisted, so a
+// later manual choice is not undone by a stale stored value.
+let lang = window.FORCE_EN ? "en" : (() => {
+  try { const s = localStorage.getItem("lang"); if (s === "zh" || s === "en") return s } catch (_) {}
+  try {
+    const b = String((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+    return /^zh\b/.test(b) ? "zh" : "en";
+  } catch (_) { return "zh" }
+})();
+// Owner marker: the server mints own=1 only with the admin token; once a
+// browser has it, keep a localStorage copy so it re-applies after cookie loss.
+try {
+  if (localStorage.getItem("own") === "1") document.cookie = "own=1; path=/; max-age=31536000; SameSite=Lax";
+  else if (/(^|;\s*)own=1(;|$)/.test(document.cookie)) localStorage.setItem("own", "1");
+} catch (_) {}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const zh = () => lang === "zh";
@@ -154,15 +169,40 @@ function narrate(e) {
   let t = (zh() ? e.zh : e.en) || "";
   return t.replace(/个新地址/g, "个陌生地址").replace(/new addresses/g, "unfamiliar doors");
 }
-// static text: element's Chinese text is in the HTML; data-en holds English
+// Bilingual pages carry both languages in the DOM (.zh / .en); CSS shows one.
+// data-en remains only as a fallback for any older fragment written at runtime.
 function applyLang() {
-  document.documentElement.lang = zh() ? "zh" : "en";
+  const root = document.documentElement;
+  root.dataset.l = lang; root.lang = zh() ? "zh-CN" : "en";
   document.querySelectorAll("[data-en]").forEach(el => { if (el.dataset.zh == null) el.dataset.zh = el.innerHTML; el.innerHTML = zh() ? el.dataset.zh : el.dataset.en });
   document.querySelectorAll("[data-ph-en]").forEach(el => { if (el.dataset.phZh == null) el.dataset.phZh = el.placeholder; el.placeholder = zh() ? el.dataset.phZh : el.dataset.phEn });
 }
+// /en/ mirrors are English by URL; switching there goes back to the Chinese page.
+function zhCounterpart() {
+  const p = location.pathname;
+  if (p === "/en" || p === "/en/" || p === "/en/index.html") return "/";
+  if (p === "/en/cards.html") return "/cards.html";
+  const m = /^\/en\/a\/([^/]+)$/.exec(p);
+  return m ? "/a/" + m[1] : "/";
+}
+// /en/ mirrors only mirror home, the directory and card pages. Links the page
+// builds at runtime must not resolve as /en/verify.html and 404.
+if (window.FORCE_EN) {
+  const fix = () => document.querySelectorAll("a[href]").forEach(a => {
+    const h = a.getAttribute("href") || "";
+    if (/^(?:verify|demand|visits|api|stats|startups|atlas)\.html(?:[?#]|$)/.test(h)) a.setAttribute("href", "/" + h);
+  });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fix); else fix();
+  try { new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true }); } catch (_) {}
+}
 function initLang(onChange) {
   applyLang();
-  const b = $("lang"); if (b) b.onclick = () => { lang = zh() ? "en" : "zh"; try { localStorage.lang = lang } catch (_) {} applyLang(); onChange && onChange() };
+  const b = $("lang");
+  if (!b) return;
+  b.onclick = () => {
+    if (window.FORCE_EN) { try { localStorage.lang = "zh" } catch (_) {} location.href = zhCounterpart(); return }
+    lang = zh() ? "en" : "zh"; try { localStorage.lang = lang } catch (_) {} applyLang(); onChange && onChange();
+  };
 }
 // live feed: calls onEvents(events) with new events; keeps cursor; returns state
 const LIVE = { cursor: Date.now() - 6 * 3600 * 1000, last: null, lastPush: 0, events: [] };

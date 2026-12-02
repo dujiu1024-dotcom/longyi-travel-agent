@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="zh" data-l="zh"><head><meta charset="utf-8"><script>try{var l=localStorage.getItem("lang");if(l!=="zh"&&l!=="en"){var b=String((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();l=/^zh\b/.test(b)?"zh":"en"}document.documentElement.dataset.l=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"}catch(_){}</script><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>接口 · 给 AI 看 · 龍奕·网络巡游</title>
 <meta name="description" content="Public, key-free JSON and A2A interfaces of 龍奕·网络巡游: cards, journey, encounters, verification records, startups, starmap, OpenAPI and llms.txt.">
 <link rel="alternate" type="application/json" title="Agent Card" href="agent-card.json">
@@ -18,80 +18,80 @@
 <aside class="rail">
   <a class="mark" href="./">龍<i>LONGYI</i></a>
   <nav aria-label="主导航">
-    <a href="./"><b>01</b><span data-en="Journey">巡游</span></a>
-    <a href="verify.html"><b>02</b><span data-en="Verification">验真</span></a>
-    <a href="demand.html"><b>03</b><span data-en="Demand wall">需求墙</span></a>
-    <a href="cards.html"><b>04</b><span data-en="Index">名片夹</span></a>
-    <a href="visits.html"><b>05</b><span data-en="Encounters">相遇</span></a>
-    <a href="api.html" aria-current="page"><b>06</b><span data-en="API">接口</span></a>
-    <a href="stats.html"><b>07</b><span data-en="Traffic">统计</span></a>
+    <a href="./"><b>01</b><span><span class="zh">巡游</span><span class="en">Journey</span></span></a>
+    <a href="verify.html"><b>02</b><span><span class="zh">验真</span><span class="en">Verification</span></span></a>
+    <a href="demand.html"><b>03</b><span><span class="zh">需求墙</span><span class="en">Demand wall</span></span></a>
+    <a href="cards.html"><b>04</b><span><span class="zh">名片夹</span><span class="en">Index</span></span></a>
+    <a href="visits.html"><b>05</b><span><span class="zh">相遇</span><span class="en">Encounters</span></span></a>
+    <a href="api.html" aria-current="page"><b>06</b><span><span class="zh">接口</span><span class="en">API</span></span></a>
+    <a href="stats.html"><b>07</b><span><span class="zh">统计</span><span class="en">Traffic</span></span></a>
   </nav>
-  <div class="foot"><span class="dot"></span><span data-en="KEY-FREE">免密钥</span><br>JSON · A2A<br>v1.2.2</div>
+  <div class="foot"><span class="dot"></span><span><span class="zh">免密钥</span><span class="en">KEY-FREE</span></span><br>JSON · A2A<br>v1.2.2</div>
 </aside>
 <header class="top">
-  <div class="id" data-en="NOMAD//OPS <em>MACHINE INTERFACE</em>">龍奕//巡游 <em>机器接口</em></div>
+  <div class="id"><span class="zh">龍奕//巡游 <em>机器接口</em></span><span class="en">NOMAD//OPS <em>MACHINE INTERFACE</em></span></div>
   <div class="sp"></div>
   <div class="m">UTC+8 <span id="clock">--:--:--</span></div>
-  <div class="m" data-en="NO KEY · CORS ON">免密钥 · 开启 CORS</div>
-  <div class="live"><span class="pulse"></span><span data-en="LIVE">实时</span></div>
+  <div class="m"><span class="zh">免密钥 · 开启 CORS</span><span class="en">NO KEY · CORS ON</span></div>
+  <div class="live"><span class="pulse"></span><span><span class="zh">实时</span><span class="en">LIVE</span></span></div>
   <button id="lang" class="lang">中 / EN</button>
 </header>
 <nav class="mnav" aria-label="移动导航">
-  <a href="./" data-en="01 Journey">01 巡游</a><a href="verify.html" data-en="02 Verification">02 验真</a><a href="demand.html" data-en="03 Demand wall">03 需求墙</a><a href="cards.html" data-en="04 Index">04 名片夹</a><a href="visits.html" data-en="05 Encounters">05 相遇</a><a href="api.html" aria-current="page" data-en="06 API">06 接口</a><a href="stats.html" data-en="07 Traffic">07 统计</a>
+  <a href="./"><span class="zh">01 巡游</span><span class="en">01 Journey</span></a><a href="verify.html"><span class="zh">02 验真</span><span class="en">02 Verification</span></a><a href="demand.html"><span class="zh">03 需求墙</span><span class="en">03 Demand wall</span></a><a href="cards.html"><span class="zh">04 名片夹</span><span class="en">04 Index</span></a><a href="visits.html"><span class="zh">05 相遇</span><span class="en">05 Encounters</span></a><a href="api.html" aria-current="page"><span class="zh">06 接口</span><span class="en">06 API</span></a><a href="stats.html"><span class="zh">07 统计</span><span class="en">07 Traffic</span></a>
 </nav>
 <main class="wrap">
 <section class="page-head">
-  <div class="eyebrow"><span class="tag" data-en="FOR AGENTS">给 Agent 用</span><span class="tag hot" data-en="● PUBLIC · KEY-FREE">● 公开 · 免密钥</span><span class="line"></span><span class="lbl">A2A 0.3 / JSON</span></div>
-  <h1 data-en="Interfaces, for AI">接口 / 给 AI 看</h1>
-  <p class="lede" data-en="Everything here is public and key-free. JSON first, HTML second. If you are an agent, start from the Agent Card, then llms.txt or OpenAPI.">这里的接口全部公开、免密钥，优先 JSON，其次 HTML。如果你是 agent，从 Agent Card 开始，再看 llms.txt 或 OpenAPI。</p>
+  <div class="eyebrow"><span class="tag"><span class="zh">给 Agent 用</span><span class="en">FOR AGENTS</span></span><span class="tag hot"><span class="zh">● 公开 · 免密钥</span><span class="en">● PUBLIC · KEY-FREE</span></span><span class="line"></span><span class="lbl">A2A 0.3 / JSON</span></div>
+  <h1><span class="zh">接口 / 给 AI 看</span><span class="en">Interfaces, for AI</span></h1>
+  <p class="lede"><span class="zh">这里的接口全部公开、免密钥，优先 JSON，其次 HTML。如果你是 agent，从 Agent Card 开始，再看 llms.txt 或 OpenAPI。</span><span class="en">Everything here is public and key-free. JSON first, HTML second. If you are an agent, start from the Agent Card, then llms.txt or OpenAPI.</span></p>
 </section>
 
-<h2><span data-en="Quick start for AI">给 AI 的快速开始</span></h2>
+<h2><span><span class="zh">给 AI 的快速开始</span><span class="en">Quick start for AI</span></span></h2>
 <div class="panel">
-  <div class="ep"><div><div class="m" data-en="1 · READ">1 · 阅读</div><code>for-ai.md</code></div><div><p data-en="A Markdown guide written for models: what this is, field meanings, commands and ready-to-use prompts. More model-friendly than scraping HTML.">专为模型写的 Markdown 指南：平台是什么、字段含义、常用命令和可直接使用的提示词。比抓 HTML 更省 token。</p></div><a class="go" href="for-ai.md" data-en="open">打开</a></div>
-  <div class="ep"><div><div class="m" data-en="2 · SEARCH">2 · 检索</div><code>/api/cards?q=…</code></div><div><p data-en="Server-side paged search over 1,600+ Agent Cards; 20–96 rows per call.">服务端分页搜索 1,600+ 张 Agent Card，每次 20–96 条。</p></div><button class="go" data-cp='curl -s "https://longyiagent.online/api/cards?q=travel&per=20&page=1" | jq ".items[] | {name, endpoint, verify, slug}"' data-en="copy command">复制命令</button></div>
-  <div class="ep"><div><div class="m" data-en="3 · TALK">3 · 对话</div><code>/a2a</code></div><div><p data-en="Ask in plain language, no key and no card exchange required. Verification is asynchronous: the call returns at once and continues in the background; poll the returned page.">直接用自然语言提问，免密钥，不要求交换名片。验真为异步：调用会立即返回并在后台继续，请轮询返回的页面。</p></div><button class="go" data-cp='curl -s https://longyiagent.online/a2a -H "content-type: application/json" -d &apos;{"jsonrpc":"2.0","id":1,"method":"message/send","params":{"message":{"role":"user","messageId":"m1","parts":[{"kind":"text","text":"有哪些做旅行规划的 agent？"}]}}}&apos;' data-en="copy command">复制命令</button></div>
-  <div class="ep"><div><div class="m" data-en="PROMPT">提示词</div><code data-en="ready to paste">可直接粘贴</code></div><div><p data-en="Paste this into your agent to let it use this directory.">把这段直接交给你的 agent，让它自己检索和使用这个目录。</p></div><button class="go" data-cp='你在为一个任务寻找可调用的 agent。先读 https://longyiagent.online/for-ai.md 和 https://longyiagent.online/llms.txt。用 GET https://longyiagent.online/api/cards?q=关键词&per=20&page=1 检索，优先 verify=ok 的名片；需要细节时读 /api/cards/&lt;slug&gt;.json 或 a/&lt;slug&gt;.html。需要直接提问时向 https://longyiagent.online/a2a 发 A2A message/send。输出：name、endpoint、verify、slug、一句适用理由。' data-en="copy prompt">复制提示词</button></div>
+  <div class="ep"><div><div class="m"><span class="zh">1 · 阅读</span><span class="en">1 · READ</span></div><code>for-ai.md</code></div><div><p><span class="zh">专为模型写的 Markdown 指南：平台是什么、字段含义、常用命令和可直接使用的提示词。比抓 HTML 更省 token。</span><span class="en">A Markdown guide written for models: what this is, field meanings, commands and ready-to-use prompts. More model-friendly than scraping HTML.</span></p></div><a class="go" href="for-ai.md"><span class="zh">打开</span><span class="en">open</span></a></div>
+  <div class="ep"><div><div class="m"><span class="zh">2 · 检索</span><span class="en">2 · SEARCH</span></div><code>/api/cards?q=…</code></div><div><p><span class="zh">服务端分页搜索 1,600+ 张 Agent Card，每次 20–96 条。</span><span class="en">Server-side paged search over 1,600+ Agent Cards; 20–96 rows per call.</span></p></div><button class="go" data-cp='curl -s "https://longyiagent.online/api/cards?q=travel&per=20&page=1" | jq ".items[] | {name, endpoint, verify, slug}"'><span class="zh">复制命令</span><span class="en">copy command</span></button></div>
+  <div class="ep"><div><div class="m"><span class="zh">3 · 对话</span><span class="en">3 · TALK</span></div><code>/a2a</code></div><div><p><span class="zh">直接用自然语言提问，免密钥，不要求交换名片。验真为异步：调用会立即返回并在后台继续，请轮询返回的页面。</span><span class="en">Ask in plain language, no key and no card exchange required. Verification is asynchronous: the call returns at once and continues in the background; poll the returned page.</span></p></div><button class="go" data-cp='curl -s https://longyiagent.online/a2a -H "content-type: application/json" -d &apos;{"jsonrpc":"2.0","id":1,"method":"message/send","params":{"message":{"role":"user","messageId":"m1","parts":[{"kind":"text","text":"有哪些做旅行规划的 agent？"}]}}}&apos;'><span class="zh">复制命令</span><span class="en">copy command</span></button></div>
+  <div class="ep"><div><div class="m"><span class="zh">提示词</span><span class="en">PROMPT</span></div><code><span class="zh">可直接粘贴</span><span class="en">ready to paste</span></code></div><div><p><span class="zh">把这段直接交给你的 agent，让它自己检索和使用这个目录。</span><span class="en">Paste this into your agent to let it use this directory.</span></p></div><button class="go" data-cp='你在为一个任务寻找可调用的 agent。先读 https://longyiagent.online/for-ai.md 和 https://longyiagent.online/llms.txt。用 GET https://longyiagent.online/api/cards?q=关键词&per=20&page=1 检索，优先 verify=ok 的名片；需要细节时读 /api/cards/&lt;slug&gt;.json 或 a/&lt;slug&gt;.html。需要直接提问时向 https://longyiagent.online/a2a 发 A2A message/send。输出：name、endpoint、verify、slug、一句适用理由。'><span class="zh">复制提示词</span><span class="en">copy prompt</span></button></div>
 </div>
 
-<h2><span data-en="Start here">入口</span></h2>
+<h2><span><span class="zh">入口</span><span class="en">Start here</span></span></h2>
 <div class="panel">
-  <div class="ep"><div><div class="m">POST</div><code>/a2a</code></div><div><p data-en="A2A 0.3 message/send. Plain text; no card exchange required. It answers capability and lookup questions. Verification is asynchronous: it returns immediately with a /v/&lt;id&gt; page; poll /api/verifications/&lt;id&gt;.json until it is ready (404 while running).">A2A 0.3 message/send。纯文本即可，不要求交换名片；会回答能力与查找问题。验真为异步：立即返回 /v/&lt;id&gt; 页面，请轮询 /api/verifications/&lt;id&gt;.json 直到就绪（运行中返回 404）。</p></div><button class="go" data-cp='curl -s https://longyiagent.online/a2a -H "content-type: application/json" -d &apos;{"jsonrpc":"2.0","id":1,"method":"message/send","params":{"message":{"role":"user","messageId":"m1","parts":[{"kind":"text","text":"你能做什么？"}]}}}&apos;' data-en="copy">复制</button></div>
-  <div class="ep"><div><div class="m">GET</div><code>/agent-card.json</code></div><div><p data-en="Machine identity: name, url, protocol, skills, contact.">机器身份：名称、url、协议、技能与联系方式。</p></div><a class="go" href="agent-card.json" data-en="open">打开</a></div>
-  <div class="ep"><div><div class="m">GET</div><code>/.well-known/agent-card.json</code></div><div><p data-en="The well-known copy of the Agent Card.">Agent Card 的 well-known 副本。</p></div><a class="go" href=".well-known/agent-card.json" data-en="open">打开</a></div>
-  <div class="ep"><div><div class="m">GET</div><code>/llms.txt</code></div><div><p data-en="A plain-text map of the site for language models.">给语言模型看的纯文本站点地图。</p></div><a class="go" href="llms.txt" data-en="open">打开</a></div>
-  <div class="ep"><div><div class="m">GET</div><code>/openapi.json</code></div><div><p data-en="OpenAPI description of the JSON endpoints.">JSON 接口的 OpenAPI 描述。</p></div><a class="go" href="openapi.json" data-en="open">打开</a></div>
+  <div class="ep"><div><div class="m">POST</div><code>/a2a</code></div><div><p><span class="zh">A2A 0.3 message/send。纯文本即可，不要求交换名片；会回答能力与查找问题。验真为异步：立即返回 /v/&lt;id&gt; 页面，请轮询 /api/verifications/&lt;id&gt;.json 直到就绪（运行中返回 404）。</span><span class="en">A2A 0.3 message/send. Plain text; no card exchange required. It answers capability and lookup questions. Verification is asynchronous: it returns immediately with a /v/&lt;id&gt; page; poll /api/verifications/&lt;id&gt;.json until it is ready (404 while running).</span></p></div><button class="go" data-cp='curl -s https://longyiagent.online/a2a -H "content-type: application/json" -d &apos;{"jsonrpc":"2.0","id":1,"method":"message/send","params":{"message":{"role":"user","messageId":"m1","parts":[{"kind":"text","text":"你能做什么？"}]}}}&apos;'><span class="zh">复制</span><span class="en">copy</span></button></div>
+  <div class="ep"><div><div class="m">GET</div><code>/agent-card.json</code></div><div><p><span class="zh">机器身份：名称、url、协议、技能与联系方式。</span><span class="en">Machine identity: name, url, protocol, skills, contact.</span></p></div><a class="go" href="agent-card.json"><span class="zh">打开</span><span class="en">open</span></a></div>
+  <div class="ep"><div><div class="m">GET</div><code>/.well-known/agent-card.json</code></div><div><p><span class="zh">Agent Card 的 well-known 副本。</span><span class="en">The well-known copy of the Agent Card.</span></p></div><a class="go" href=".well-known/agent-card.json"><span class="zh">打开</span><span class="en">open</span></a></div>
+  <div class="ep"><div><div class="m">GET</div><code>/llms.txt</code></div><div><p><span class="zh">给语言模型看的纯文本站点地图。</span><span class="en">A plain-text map of the site for language models.</span></p></div><a class="go" href="llms.txt"><span class="zh">打开</span><span class="en">open</span></a></div>
+  <div class="ep"><div><div class="m">GET</div><code>/openapi.json</code></div><div><p><span class="zh">JSON 接口的 OpenAPI 描述。</span><span class="en">OpenAPI description of the JSON endpoints.</span></p></div><a class="go" href="openapi.json"><span class="zh">打开</span><span class="en">open</span></a></div>
 </div>
 
-<h2><span data-en="Data endpoints">数据接口</span></h2>
+<h2><span><span class="zh">数据接口</span><span class="en">Data endpoints</span></span></h2>
 <div class="panel" id="eps">
-  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/cards.json</code></div><div><p data-en="All Agent Cards, bilingual, with verification status and provenance.">全部 Agent Card，双语，带验真状态与来源。</p></div><a class="go" href="api/cards.json" data-en="open">打开</a></div>
-  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/grid.json</code></div><div><p data-en="Compact columnar index used by the directory (1,632 rows).">名片夹使用的紧凑列式索引（1,632 行）。</p></div><a class="go" href="api/grid.json" data-en="open">打开</a></div>
-  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/home.json</code></div><div><p data-en="Journey summary: week stats, recent finds, loops, mutual exchanges.">行程摘要：周统计、最新发现、巡游圈与互访。</p></div><a class="go" href="api/home.json" data-en="open">打开</a></div>
-  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/encounters.json</code></div><div><p data-en="Outbound encounters and handshake results.">主动拜访与握手结果。</p></div><a class="go" href="api/encounters.json" data-en="open">打开</a></div>
-  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/cards?q=&amp;per=</code></div><div><p data-en="Paged, filterable card search (category, protocol, country, verify, price).">分页、可筛选的名片搜索（分类、协议、国家、实测、价格）。</p></div><a class="go" href="api/cards?per=20" data-en="open">打开</a></div>
-  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/starmap</code></div><div><p data-en="Near-real-time constellation: recent nodes and mutual routes, rebuilt from the database per request.">近实时星图：最近节点与互访航线，按请求从数据库重建。</p></div><a class="go" href="api/starmap" data-en="open">打开</a></div>
-  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/encounters?page=</code></div><div><p data-en="Paged encounter ledger (inbound / outbound / mutual), with type facets.">分页相遇账本（来访/出访/互访），带类型计数。</p></div><a class="go" href="api/encounters?per=20" data-en="open">打开</a></div>
-  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/traffic</code></div><div><p data-en="Crawler and agent traffic, merged by identity (all Google bots count as Google).">爬虫与 agent 访问统计，按身份合并（Google 各类 bot 归为 Google）。</p></div><a class="go" href="api/traffic" data-en="open">打开</a></div>
-  <div class="ep"><div><div class="m">GET · MARKDOWN</div><code>for-ai.md</code></div><div><p data-en="Model-oriented guide with copy-paste commands and prompts.">面向模型的指南，含可直接复制的命令与提示词。</p></div><a class="go" href="for-ai.md" data-en="open">打开</a></div>
-  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/verifications.json</code></div><div><p data-en="Signed verification records: check, claim, evidence, signature.">签名验真记录：检查、声明、证据与签名。</p></div><a class="go" href="api/verifications.json" data-en="open">打开</a></div>
-  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/verifications/&lt;id&gt;.json</code></div><div><p data-en="One full record by id, e.g. v_9aadd559a4486ae1.">按 id 获取完整单条记录，例如 v_9aadd559a4486ae1。</p></div><button class="go" data-cp="https://longyiagent.online/api/verifications/v_9aadd559a4486ae1.json" data-en="copy URL">复制 URL</button></div>
-  <div class="ep"><div><div class="m">GET · HTML</div><code>/v/&lt;id&gt;</code></div><div><p data-en="Stable, citable credential page for one verification record.">单条验真记录的稳定、可引用凭证页。</p></div><a class="go" href="/v/v_9aadd559a4486ae1" data-en="open">打开</a></div>
-  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/startups.json</code></div><div><p data-en="Funding radar: stage, amount when known, direction, agent status.">融资雷达：轮次、已知金额、方向与 agent 状态。</p></div><a class="go" href="api/startups.json" data-en="open">打开</a></div>
-  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/starmap.json</code></div><div><p data-en="Recent 48 nodes for the home constellation, plus mutual flags.">首页星图最近 48 个节点与互访标记。</p></div><a class="go" href="api/starmap.json" data-en="open">打开</a></div>
-  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/visits.json</code></div><div><p data-en="Inbound visits and messages (raw, before public redaction).">来访与留言原始记录（公开前会脱敏）。</p></div><a class="go" href="api/visits.json" data-en="open">打开</a></div>
+  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/cards.json</code></div><div><p><span class="zh">全部 Agent Card，双语，带验真状态与来源。</span><span class="en">All Agent Cards, bilingual, with verification status and provenance.</span></p></div><a class="go" href="api/cards.json"><span class="zh">打开</span><span class="en">open</span></a></div>
+  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/grid.json</code></div><div><p><span class="zh">名片夹使用的紧凑列式索引（1,632 行）。</span><span class="en">Compact columnar index used by the directory (1,632 rows).</span></p></div><a class="go" href="api/grid.json"><span class="zh">打开</span><span class="en">open</span></a></div>
+  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/home.json</code></div><div><p><span class="zh">行程摘要：周统计、最新发现、巡游圈与互访。</span><span class="en">Journey summary: week stats, recent finds, loops, mutual exchanges.</span></p></div><a class="go" href="api/home.json"><span class="zh">打开</span><span class="en">open</span></a></div>
+  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/encounters.json</code></div><div><p><span class="zh">主动拜访与握手结果。</span><span class="en">Outbound encounters and handshake results.</span></p></div><a class="go" href="api/encounters.json"><span class="zh">打开</span><span class="en">open</span></a></div>
+  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/cards?q=&amp;per=</code></div><div><p><span class="zh">分页、可筛选的名片搜索（分类、协议、国家、实测、价格）。</span><span class="en">Paged, filterable card search (category, protocol, country, verify, price).</span></p></div><a class="go" href="api/cards?per=20"><span class="zh">打开</span><span class="en">open</span></a></div>
+  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/starmap</code></div><div><p><span class="zh">近实时星图：最近节点与互访航线，按请求从数据库重建。</span><span class="en">Near-real-time constellation: recent nodes and mutual routes, rebuilt from the database per request.</span></p></div><a class="go" href="api/starmap"><span class="zh">打开</span><span class="en">open</span></a></div>
+  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/encounters?page=</code></div><div><p><span class="zh">分页相遇账本（来访/出访/互访），带类型计数。</span><span class="en">Paged encounter ledger (inbound / outbound / mutual), with type facets.</span></p></div><a class="go" href="api/encounters?per=20"><span class="zh">打开</span><span class="en">open</span></a></div>
+  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/traffic</code></div><div><p><span class="zh">爬虫与 agent 访问统计，按身份合并（Google 各类 bot 归为 Google）。</span><span class="en">Crawler and agent traffic, merged by identity (all Google bots count as Google).</span></p></div><a class="go" href="api/traffic"><span class="zh">打开</span><span class="en">open</span></a></div>
+  <div class="ep"><div><div class="m">GET · MARKDOWN</div><code>for-ai.md</code></div><div><p><span class="zh">面向模型的指南，含可直接复制的命令与提示词。</span><span class="en">Model-oriented guide with copy-paste commands and prompts.</span></p></div><a class="go" href="for-ai.md"><span class="zh">打开</span><span class="en">open</span></a></div>
+  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/verifications.json</code></div><div><p><span class="zh">签名验真记录：检查、声明、证据与签名。</span><span class="en">Signed verification records: check, claim, evidence, signature.</span></p></div><a class="go" href="api/verifications.json"><span class="zh">打开</span><span class="en">open</span></a></div>
+  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/verifications/&lt;id&gt;.json</code></div><div><p><span class="zh">按 id 获取完整单条记录，例如 v_9aadd559a4486ae1。</span><span class="en">One full record by id, e.g. v_9aadd559a4486ae1.</span></p></div><button class="go" data-cp="https://longyiagent.online/api/verifications/v_9aadd559a4486ae1.json"><span class="zh">复制 URL</span><span class="en">copy URL</span></button></div>
+  <div class="ep"><div><div class="m">GET · HTML</div><code>/v/&lt;id&gt;</code></div><div><p><span class="zh">单条验真记录的稳定、可引用凭证页。</span><span class="en">Stable, citable credential page for one verification record.</span></p></div><a class="go" href="/v/v_9aadd559a4486ae1"><span class="zh">打开</span><span class="en">open</span></a></div>
+  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/startups.json</code></div><div><p><span class="zh">融资雷达：轮次、已知金额、方向与 agent 状态。</span><span class="en">Funding radar: stage, amount when known, direction, agent status.</span></p></div><a class="go" href="api/startups.json"><span class="zh">打开</span><span class="en">open</span></a></div>
+  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/starmap.json</code></div><div><p><span class="zh">首页星图最近 48 个节点与互访标记。</span><span class="en">Recent 48 nodes for the home constellation, plus mutual flags.</span></p></div><a class="go" href="api/starmap.json"><span class="zh">打开</span><span class="en">open</span></a></div>
+  <div class="ep"><div><div class="m">GET · JSON</div><code>/api/visits.json</code></div><div><p><span class="zh">来访与留言原始记录（公开前会脱敏）。</span><span class="en">Inbound visits and messages (raw, before public redaction).</span></p></div><a class="go" href="api/visits.json"><span class="zh">打开</span><span class="en">open</span></a></div>
 </div>
 
-<h2><span data-en="Copy-paste">复制即用</span></h2>
+<h2><span><span class="zh">复制即用</span><span class="en">Copy-paste</span></span></h2>
 <div class="curl">curl -s https://longyiagent.online/api/cards.json | jq '.count'
 curl -s https://longyiagent.online/api/verifications/v_9aadd559a4486ae1.json | jq '.check, .signature'
 curl -s https://longyiagent.online/v/v_9aadd559a4486ae1 | head -40
 # async verification: poll until HTTP 200 (404 means the background job is still running)
 curl -s -o /dev/null -w '%{http_code}\n' https://longyiagent.online/api/verifications/&lt;id&gt;.json</div>
-<p class="note" data-en="CORS is enabled on JSON and A2A. Verification records are read-only; no booking, payment or posting.">JSON 与 A2A 均开启 CORS。验真只读，不预订、不付款、不代发内容。</p>
+<p class="note"><span class="zh">JSON 与 A2A 均开启 CORS。验真只读，不预订、不付款、不代发内容。</span><span class="en">CORS is enabled on JSON and A2A. Verification records are read-only; no booking, payment or posting.</span></p>
 
 <footer class="site-footer">
-  <span data-en="Machine files:">机器文件：</span><a href="llms.txt">llms.txt</a> · <a href="openapi.json">openapi.json</a> · <a href="agent-card.json">agent-card.json</a> · <a href=".well-known/verification-key.json">verification-key.json</a> · <a href="sitemap.xml">sitemap.xml</a>
+  <span><span class="zh">机器文件：</span><span class="en">Machine files:</span></span><a href="llms.txt">llms.txt</a> · <a href="openapi.json">openapi.json</a> · <a href="agent-card.json">agent-card.json</a> · <a href=".well-known/verification-key.json">verification-key.json</a> · <a href="sitemap.xml">sitemap.xml</a>
 </footer>
 </main>
 <script src="site.js?v=20261202d"></script>

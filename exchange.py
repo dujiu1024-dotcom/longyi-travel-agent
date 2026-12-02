@@ -571,11 +571,30 @@ def _sitemap_docs(db, slim, extra, diary_rows, base):
         if slug:
             last["a/%s.html" % slug] = (s.get("last_checked") or s.get("exchanged_at")
                                         or s.get("first_seen") or updated)[:10]
+    # Home, the directory and every card page have an /en/ mirror. List both
+    # URLs and point them at each other with hreflang alternates.
+    def alt(zh, en):
+        return ('<xhtml:link rel="alternate" hreflang="zh-CN" href="%s"/>'
+                '<xhtml:link rel="alternate" hreflang="en" href="%s"/>'
+                '<xhtml:link rel="alternate" hreflang="x-default" href="%s"/>') % (zh, en, en)
+    entries = []
+    for p, lm in last.items():
+        zh = en = None
+        if p == "":
+            zh, en = base, base + "en/"
+        elif p == "cards.html":
+            zh, en = base + "cards.html", base + "en/cards.html"
+        elif p.startswith("a/") and p.endswith(".html"):
+            zh, en = base + p, base + "en/" + p
+        if zh:
+            entries.append('<url><loc>%s</loc><lastmod>%s</lastmod>%s</url>' % (zh, lm, alt(zh, en)))
+            entries.append('<url><loc>%s</loc><lastmod>%s</lastmod>%s</url>' % (en, lm, alt(zh, en)))
+        else:
+            entries.append('<url><loc>%s%s</loc><lastmod>%s</lastmod></url>' % (base, p, lm))
     main = ('<?xml version="1.0" encoding="UTF-8"?>\n'
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            + "".join('<url><loc>%s%s</loc><lastmod>%s</lastmod></url>' % (base, p, lm)
-                      for p, lm in last.items())
-            + "</urlset>\n")
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:xhtml="http://www.w3.org/1999/xhtml">'
+            + "".join(entries) + "</urlset>\n")
     diary_last = updated
     diary = []
     for date, generated_at, _status in diary_rows:

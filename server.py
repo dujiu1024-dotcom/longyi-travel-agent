@@ -5,7 +5,7 @@ Routes the static travel journal, the A2A endpoint, verification pages and the
 small JSON API. It is intentionally dependency-free so it can run on the new
 server or on a laptop before the server exists. Caddy sits in front in production.
 """
-import datetime, hashlib, ipaddress, json, mimetypes, os, posixpath, re, sqlite3, sys, threading, time, urllib.parse
+import datetime, hashlib, ipaddress, json, mimetypes, os, posixpath, re, socket, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import a2a_core, actions, atlas, citations, config, db, diary, geoip, geoname, intel, intents, monitor, netguard, ratelimit, status, trust, verification
@@ -18,7 +18,7 @@ STATIC_TOP = {
     "worldmap.js", "worldmap.css",
     "sitemap.xml", "sitemap_index.xml", "sitemap-diary.xml", "robots.txt", ".nojekyll", "agent-card.json",
 }
-STATIC_PREFIX = ("api/", "a/", "fonts/", ".well-known/")
+STATIC_PREFIX = ("api/", "a/", "en/a/", "fonts/", ".well-known/")
 
 # Small in-process cache for the generated JSON used by the paged APIs.
 _CACHE = {}
@@ -152,6 +152,76 @@ def _identify(ua):
     return "Other script" if s.strip() else "Unknown"
 
 
+# A UA is only a claim. Search/AI crawlers are confirmed by reverse DNS: the PTR
+# must end in the operator's domain *and* resolve forward to the same address.
+# Anything else is labelled as a spoofed UA instead of being counted as that bot.
+_BOT_DOMAINS = {
+    "Google": ("googlebot.com", "google.com"),
+    "Bing": ("search.msn.com",),
+    "Baidu": ("baidu.com", "baidu.jp"),
+    "Yandex": ("yandex.com", "yandex.ru", "yandex.net"),
+    "DuckDuckGo": ("duckduckgo.com",),
+    "OpenAI": ("openai.com",),
+    "Anthropic": ("anthropic.com",),
+    "Perplexity": ("perplexity.ai",),
+    "DeepSeek": ("deepseek.com",),
+    "Mistral": ("mistral.ai",),
+    "Cohere": ("cohere.com", "cohere.ai"),
+    "You.com": ("you.com",),
+    "Diffbot": ("diffbot.com",),
+    "AI2": ("allenai.org",),
+    "Qwen": ("alibaba.com", "aliyun.com", "alibabacloud.com"),
+    "Moonshot": ("moonshot.cn", "moonshot.ai"),
+    "Amazon": ("amazon.com", "amazonaws.com"),
+    "Apple": ("apple.com",),
+    "Common Crawl": ("commoncrawl.org",),
+    "ByteDance": ("bytedance.com",),
+    "Meta": ("facebook.com", "meta.com", "fb.com"),
+    "Hark": ("hark.com",),
+}
+_SPOOF = "伪装 UA · "
+_RDNS = {}
+_RDNS_LOCK = threading.Lock()
+_RDNS_OK_TTL, _RDNS_FAIL_TTL, _RDNS_BUDGET = 6 * 3600, 1800, 120
+_rdns_left = [0]
+
+
+def _rdns_ok(ip):
+    """PTR name for ip, only when forward DNS confirms the same address."""
+    try:
+        name = socket.gethostbyaddr(ip)[0].rstrip(".").lower()
+        if not name:
+            return None
+        ips = {x.lower() for x in socket.gethostbyname_ex(name)[2]}
+        return name if str(ip).lower() in ips else None
+    except (OSError, ValueError):
+        return None
+
+
+def _bot_verified(ident, ip):
+    """True/False when the identity is checkable, None when it is not (no IP,
+    unknown operator, or the per-request DNS budget is exhausted)."""
+    domains = _BOT_DOMAINS.get(ident)
+    if not domains or not ip:
+        return None
+    key = (ident, ip)
+    now = time.time()
+    with _RDNS_LOCK:
+        hit = _RDNS.get(key)
+    if hit and hit[1] > now:
+        return hit[0]
+    if _rdns_left[0] <= 0:
+        return None
+    _rdns_left[0] -= 1
+    name = _rdns_ok(ip)
+    ok = bool(name and any(name == d or name.endswith("." + d) for d in domains))
+    if len(_RDNS) > 20000:
+        _RDNS.clear()
+    with _RDNS_LOCK:
+        _RDNS[key] = (ok, now + (_RDNS_OK_TTL if ok else _RDNS_FAIL_TTL))
+    return ok
+
+
 def _traffic_path():
     return os.path.join(ROOT, "data", "traffic.jsonl")
 
@@ -159,20 +229,30 @@ def _traffic_path():
 _TZ = datetime.timezone(datetime.timedelta(hours=8))
 
 
-def _is_self(ua, ip, cookie):
-    """Hits from our own boxes/tests or the owner's marked browser."""
+def _self_reason(ua, ip, cookie):
+    """Why a hit is ours, in priority order: marker > fingerprint > IP list."""
     if "own=1" in (cookie or ""):
-        return True
+        return "cookie"
+    fp = hashlib.sha256((ip or "").encode()).hexdigest()[:12]
+    if fp in config.SELF_FPS:
+        return "fp"
     if ip in config.SELF_IPS:
-        return True
+        return "ip"
     if any(n in (ua or "").lower() for n in config.SELF_UA_NEEDLES):
-        return True
+        return "ua"
     try:
         import ipaddress
         a = ipaddress.ip_address(ip)
-        return a.is_private or a.is_loopback or a.is_link_local
+        if a.is_private or a.is_loopback or a.is_link_local:
+            return "private"
     except ValueError:
-        return False
+        pass
+    return ""
+
+
+def _is_self(ua, ip, cookie):
+    """Hits from our own boxes/tests or the owner's marked browser."""
+    return bool(_self_reason(ua, ip, cookie))
 
 
 def _record_hit(path, ua, ip, cookie=""):
@@ -180,8 +260,10 @@ def _record_hit(path, ua, ip, cookie=""):
         return
     rec = {"t": _now(), "path": (path or "/")[:160], "ua": (ua or "")[:300],
            "fp": hashlib.sha256((ip or "").encode()).hexdigest()[:12]}
-    if _is_self(ua, ip, cookie):
+    why = _self_reason(ua, ip, cookie)
+    if why:
         rec["self"] = 1
+        rec["sw"] = why
     else:
         rec["ip"] = (ip or "")[:64]
         g = geoip.locate(ip)
@@ -198,11 +280,12 @@ def _record_hit(path, ua, ip, cookie=""):
         pass
 
 
-def _traffic_doc():
+def _traffic_doc(include_self=False):
+    _rdns_left[0] = _RDNS_BUDGET
     full = _traffic_path()
     today = datetime.datetime.now(datetime.timezone.utc).astimezone(_TZ).date()
     names = geoname.mapping()
-    hits, self_hits, uniques, recent = 0, 0, set(), []
+    hits, self_hits, uniques, self_uniques, recent = 0, 0, set(), set(), []
     by_id, by_kind, by_path, hourly, places = {}, {}, {}, [0] * 24, {}
     try:
         with open(full, encoding="utf-8") as f:
@@ -223,11 +306,16 @@ def _traffic_doc():
         lt = t.astimezone(_TZ)
         if lt.date() != today:
             continue
-        if r.get("self") or _is_self(r.get("ua") or "", r.get("ip") or "", ""):
+        if r.get("self") or _self_reason(r.get("ua") or "", r.get("ip") or "", ""):
             self_hits += 1
-            continue
+            if r.get("fp"):
+                self_uniques.add(r["fp"])
+            if not include_self:
+                continue
         ident = _identify(r.get("ua") or "")
-        kind = _UA_KIND.get(ident, "other")
+        if ident in _BOT_DOMAINS and _bot_verified(ident, r.get("ip") or "") is False:
+            ident = _SPOOF + ident
+        kind = "spoof" if ident.startswith(_SPOOF) else _UA_KIND.get(ident, "other")
         hits += 1
         if r.get("fp"):
             uniques.add(r["fp"])
@@ -268,6 +356,7 @@ def _traffic_doc():
         del pl["ids"]
     return {"updated": _now(), "window_days": 1, "date": today.isoformat(),
             "hits": hits, "uniques": len(uniques), "self_hits": self_hits,
+            "self_uniques": len(self_uniques), "include_self": bool(include_self),
             "by_identity": rows, "by_kind": by_kind,
             "top_paths": [{"path": p, "hits": n} for p, n in sorted(by_path.items(), key=lambda kv: -kv[1])[:12]],
             "hourly": hourly,
@@ -543,7 +632,11 @@ class Handler(BaseHTTPRequestHandler):
     def _hit(self, path):
         try:
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
-            own = q.get("me") == ["1"]
+            me = (q.get("me") or [""])[0]
+            token = config.OWN_TOKEN
+            own = bool(me) and ((token and me == token) or (not token and me == "1"))
+            if self.headers.get("X-Own-Token") and self.headers.get("X-Own-Token") == token:
+                own = True
             if own:
                 self._own = True
             ip = client_ip(self.headers, self.client_address[0])
@@ -664,7 +757,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, _ttl(("encounters", parsed.query), 30, lambda: _encounters_doc(parsed.query)),
                               {"Cache-Control": "no-store"}, head)
         if path == "/api/traffic":
-            return self._json(200, _ttl("traffic", 15, _traffic_doc), {"Cache-Control": "no-store"}, head)
+            inc = (urllib.parse.parse_qs(parsed.query).get("self") or [""])[0].lower() in ("1", "true", "yes")
+            return self._json(200, _ttl(("traffic", inc), 15, lambda: _traffic_doc(inc)),
+                              {"Cache-Control": "no-store"}, head)
         if path == "/api/geo.json":
             return self._json(200, _ttl("geo", 300, lambda: {
                 "updated": _now(), "cities": geoname.mapping(),

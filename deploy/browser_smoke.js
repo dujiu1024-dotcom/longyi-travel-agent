@@ -35,9 +35,13 @@ const PAGES = [
   ["visits", "/visits.html"],
   ["verify", "/verify.html"],
   ["demand", "/demand.html"],
+  ["api", "/api.html"],
   ["stats", "/stats.html"],
+  ["startups", "/startups.html"],
   ["atlas", "/atlas.html"],
   ["diary", "/diary"],
+  ["en_home", "/en/"],
+  ["en_cards", "/en/cards.html"],
 ];
 
 function chromePath() {
@@ -125,12 +129,22 @@ async function visit(browserWs, name, url) {
       expression: `JSON.stringify({text:document.body.innerText.trim().length,
         cards:document.querySelectorAll('.c').length,
         vrows:document.querySelectorAll('#vdist > div').length,
-        legend:document.querySelectorAll('#wmlegend .wm-lgstat').length})`,
+        legend:document.querySelectorAll('#wmlegend .wm-lgstat').length,
+        lang:document.documentElement.dataset.l||"",
+        nav:(navigator.languages&&navigator.languages[0])||navigator.language||"",
+        zhVisible:Array.from(document.querySelectorAll('.zh')).filter(e=>e.offsetParent!==null).length,
+        enVisible:Array.from(document.querySelectorAll('.en')).filter(e=>e.offsetParent!==null).length})`,
       returnByValue: true,
     });
     let shape = {};
     try { shape = JSON.parse(probe.result.value); } catch (_) {}
     if (!shape.text) errors.push("blank page (innerText empty)");
+    if (name !== "atlas") {
+      const expected = /^zh\b/i.test(shape.nav || "") ? "zh" : "en";
+      if (shape.lang !== expected) errors.push(`language ${shape.lang || "(unset)"} but browser wants ${expected}`);
+      if (expected === "en" && shape.zhVisible) errors.push(`Chinese visible in English mode (${shape.zhVisible} nodes)`);
+      if (expected === "zh" && shape.enVisible) errors.push(`English visible in Chinese mode (${shape.enVisible} nodes)`);
+    }
     return { name, url, shape, errors };
   } finally {
     page.close();

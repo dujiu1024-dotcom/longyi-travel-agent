@@ -464,7 +464,7 @@ _DIARY_CSS = """
 html[data-l=zh] .en,html[data-l=en] .zh{display:none}
 """
 
-_LANG_HEAD = """<script>try{var l=localStorage.lang||"zh";document.documentElement.dataset.l=l;document.documentElement.lang=l}catch(_){}</script>"""
+_LANG_HEAD = """<script>try{var l=localStorage.getItem("lang");if(l!=="zh"&&l!=="en"){var b=String((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();l=/^zh\\b/.test(b)?"zh":"en"}document.documentElement.dataset.l=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"}catch(_){}</script>"""
 
 
 def _shell(title, desc, canonical, content):

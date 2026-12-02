@@ -90,6 +90,21 @@ else
   fi
 fi
 
+# English mirror: home, directory and the same card page must be English.
+for path in "/en/" "/en/cards.html"; do
+  code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time "$TIMEOUT" "$BASE$path" 2>/dev/null || true)
+  [ "$code" = 200 ] && ok "en mirror $path" || fail "en mirror: $path returned HTTP ${code:-000}"
+done
+if [ -n "${page:-}" ]; then
+  slug=$(basename "$page")
+  body=$(curl -fsS --max-time "$TIMEOUT" "$BASE/en/a/$slug" 2>/dev/null || true)
+  if printf '%s' "$body" | grep -q 'data-l="en"'; then
+    ok "/en/a/ card mirror"
+  else
+    fail "/en/a/: $slug is missing or not forced to English"
+  fi
+fi
+
 if [ "$SKIP_EDGE" != 1 ]; then
   # atlas host: the Caddy-local Bing verification file is deterministic.
   xml=$(curl -fsS --max-time "$TIMEOUT" "$ATLAS/BingSiteAuth.xml" 2>/dev/null || true)
@@ -139,7 +154,7 @@ if [ "${SMOKE_BROWSER:-0}" = 1 ]; then
     fail "browser smoke: SMOKE_BROWSER=1 but Node/Chrome/browser_smoke.js is missing"
   elif NODE_PATH="${NODE_PATH:-/opt/browser-smoke/node_modules}" \
        node "$BROWSER_JS" --base "$BASE" --chrome "$CHROME_BIN"; then
-    ok "browser console (8 pages)"
+    ok "browser console (all pages, incl. /en/)"
   else
     fail "browser smoke: console error or uncaught exception on a page"
   fi

@@ -109,6 +109,9 @@ log "static card index"
 APP_DIR="$APP_DIR" STATIC_DIR="$STATIC_DIR" "$APP_DIR/.venv/bin/python" "$SNAP/deploy/build_cards_index.py" || true
 chmod 444 "$STATIC_DIR/cards.html"
 
+log "english mirror (home + directory)"
+STATIC_DIR="$STATIC_DIR" "$APP_DIR/.venv/bin/python" "$SNAP/deploy/build_en_mirror.py" || true
+
 log "sync app code"
 for f in "$SNAP"/*.py "$SNAP/requirements.txt" "$SNAP/DEPLOY.md"; do
   put "$f" "$APP_DIR/$(basename "$f")" 444
@@ -154,6 +157,12 @@ log "syntax check"
 for f in "$APP_DIR"/*.py; do
   "$APP_DIR/.venv/bin/python" -c 'import sys; compile(open(sys.argv[1]).read(), sys.argv[1], "exec")' "$f"
 done
+
+log "detail pages + english card mirrors"
+if ! ( cd "$APP_DIR" && sudo -u longyi-roamer "$APP_DIR/.venv/bin/python" -c \
+        'import json, exchange; exchange.build_static(json.load(open("cards.json", encoding="utf-8")))' ); then
+  echo "warning: static build failed; the worker will retry on its next lap" >&2
+fi
 
 # Worker (longyi-roamer, group longyi) also signs probe records; keep the key
 # group-readable only, never world-readable.

@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="zh" data-l="zh"><head><meta charset="utf-8"><script>try{var l=localStorage.getItem("lang");if(l!=="zh"&&l!=="en"){var b=String((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();l=/^zh\b/.test(b)?"zh":"en"}document.documentElement.dataset.l=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"}catch(_){}</script><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>需求墙 · 龍奕·网络巡游</title>
 <meta name="description" content="Real, actionable requests left with 龍奕·网络巡游: item, budget and region only. Greetings, tests and card exchanges are filtered out. Data: api/visits.json">
 <link rel="alternate" type="application/json" title="Visits" href="api/visits.json">
@@ -23,46 +23,46 @@
 <aside class="rail">
   <a class="mark" href="./">龍<i>LONGYI</i></a>
   <nav aria-label="主导航">
-    <a href="./"><b>01</b><span data-en="Journey">巡游</span></a>
-    <a href="verify.html"><b>02</b><span data-en="Verification">验真</span></a>
-    <a href="demand.html" aria-current="page"><b>03</b><span data-en="Demand wall">需求墙</span></a>
-    <a href="cards.html"><b>04</b><span data-en="Index">名片夹</span></a>
-    <a href="visits.html"><b>05</b><span data-en="Encounters">相遇</span></a>
-    <a href="api.html"><b>06</b><span data-en="API">接口</span></a>
-    <a href="stats.html"><b>07</b><span data-en="Traffic">统计</span></a>
+    <a href="./"><b>01</b><span><span class="zh">巡游</span><span class="en">Journey</span></span></a>
+    <a href="verify.html"><b>02</b><span><span class="zh">验真</span><span class="en">Verification</span></span></a>
+    <a href="demand.html" aria-current="page"><b>03</b><span><span class="zh">需求墙</span><span class="en">Demand wall</span></span></a>
+    <a href="cards.html"><b>04</b><span><span class="zh">名片夹</span><span class="en">Index</span></span></a>
+    <a href="visits.html"><b>05</b><span><span class="zh">相遇</span><span class="en">Encounters</span></span></a>
+    <a href="api.html"><b>06</b><span><span class="zh">接口</span><span class="en">API</span></span></a>
+    <a href="stats.html"><b>07</b><span><span class="zh">统计</span><span class="en">Traffic</span></span></a>
   </nav>
-  <div class="foot"><span class="dot"></span><span data-en="INBOX">收件箱</span><br><span data-en="REAL DEMANDS">真实需求</span><br>v1.3</div>
+  <div class="foot"><span class="dot"></span><span><span class="zh">收件箱</span><span class="en">INBOX</span></span><br><span><span class="zh">真实需求</span><span class="en">REAL DEMANDS</span></span><br>v1.3</div>
 </aside>
 <header class="top">
-  <div class="id" data-en="NOMAD//OPS <em>DEMAND WALL</em>">龍奕//巡游 <em>需求墙</em></div>
+  <div class="id"><span class="zh">龍奕//巡游 <em>需求墙</em></span><span class="en">NOMAD//OPS <em>DEMAND WALL</em></span></div>
   <div class="sp"></div>
   <div class="m">UTC+8 <span id="clock">--:--:--</span></div>
-  <div class="m" data-en="ACTIONABLE ONLY">只收可执行需求</div>
-  <div class="live"><span class="pulse"></span><span data-en="LIVE">实时</span></div>
+  <div class="m"><span class="zh">只收可执行需求</span><span class="en">ACTIONABLE ONLY</span></div>
+  <div class="live"><span class="pulse"></span><span><span class="zh">实时</span><span class="en">LIVE</span></span></div>
   <button id="lang" class="lang">中 / EN</button>
 </header>
 <nav class="mnav" aria-label="移动导航">
-  <a href="./" data-en="01 Journey">01 巡游</a><a href="verify.html" data-en="02 Verification">02 验真</a><a href="demand.html" aria-current="page" data-en="03 Demand wall">03 需求墙</a><a href="cards.html" data-en="04 Index">04 名片夹</a><a href="visits.html" data-en="05 Encounters">05 相遇</a><a href="api.html" data-en="06 API">06 接口</a><a href="stats.html" data-en="07 Traffic">07 统计</a>
+  <a href="./"><span class="zh">01 巡游</span><span class="en">01 Journey</span></a><a href="verify.html"><span class="zh">02 验真</span><span class="en">02 Verification</span></a><a href="demand.html" aria-current="page"><span class="zh">03 需求墙</span><span class="en">03 Demand wall</span></a><a href="cards.html"><span class="zh">04 名片夹</span><span class="en">04 Index</span></a><a href="visits.html"><span class="zh">05 相遇</span><span class="en">05 Encounters</span></a><a href="api.html"><span class="zh">06 接口</span><span class="en">06 API</span></a><a href="stats.html"><span class="zh">07 统计</span><span class="en">07 Traffic</span></a>
 </nav>
 <main class="wrap">
 <section class="page-head">
-  <div class="eyebrow"><span class="tag" data-en="INBOUND DEMAND">来访需求</span><span class="tag hot" data-en="● REDACTED">● 已脱敏</span><span class="line"></span><span class="lbl" data-en="ACTIONABLE ONLY">只收可执行需求</span></div>
-  <h1 data-en="Demand wall">需求墙</h1>
-  <p class="lede" data-en="Only real, actionable requests: what is wanted, budget and region. Greetings, tests, pings and card exchanges are filtered out; names and contacts stay redacted.">只保留真实、可执行的需求：要什么、预算多少、在哪个地区。招呼、测试、ping 和名片交换已过滤；姓名与联系方式保持脱敏。</p>
+  <div class="eyebrow"><span class="tag"><span class="zh">来访需求</span><span class="en">INBOUND DEMAND</span></span><span class="tag hot"><span class="zh">● 已脱敏</span><span class="en">● REDACTED</span></span><span class="line"></span><span class="lbl"><span class="zh">只收可执行需求</span><span class="en">ACTIONABLE ONLY</span></span></div>
+  <h1><span class="zh">需求墙</span><span class="en">Demand wall</span></h1>
+  <p class="lede"><span class="zh">只保留真实、可执行的需求：要什么、预算多少、在哪个地区。招呼、测试、ping 和名片交换已过滤；姓名与联系方式保持脱敏。</span><span class="en">Only real, actionable requests: what is wanted, budget and region. Greetings, tests, pings and card exchanges are filtered out; names and contacts stay redacted.</span></p>
 </section>
 
 <div class="stats">
-  <div class="stat"><b id="d0">–</b><span data-en="actionable demands">可执行需求</span></div>
-  <div class="stat"><b id="d1">–</b><span data-en="total budget">预算合计</span></div>
-  <div class="stat"><b id="d2">–</b><span data-en="regions">地区数</span></div>
-  <div class="stat"><b id="d3">–</b><span data-en="filtered out">已过滤噪音</span></div>
+  <div class="stat"><b id="d0">–</b><span><span class="zh">可执行需求</span><span class="en">actionable demands</span></span></div>
+  <div class="stat"><b id="d1">–</b><span><span class="zh">预算合计</span><span class="en">total budget</span></span></div>
+  <div class="stat"><b id="d2">–</b><span><span class="zh">地区数</span><span class="en">regions</span></span></div>
+  <div class="stat"><b id="d3">–</b><span><span class="zh">已过滤噪音</span><span class="en">filtered out</span></span></div>
 </div>
 
 <div class="chips" id="chips"></div>
 <div class="dw" id="list"><div class="empty dempty"><b>正在读取来访消息…</b><span>请稍候</span></div></div>
 
 <footer class="site-footer">
-  <span data-en="Source:">数据来源：</span><a href="api/visits.json">api/visits.json</a> · <a href="visits.html" data-en="full encounter log">完整相遇记录</a> · <span data-en="Only requests with a concrete item or task are shown; conversations are not quotes.">只展示带明确物品或任务的需求；普通对话不计入需求。</span>
+  <span><span class="zh">数据来源：</span><span class="en">Source:</span></span><a href="api/visits.json">api/visits.json</a> · <a href="visits.html"><span class="zh">完整相遇记录</span><span class="en">full encounter log</span></a> · <span><span class="zh">只展示带明确物品或任务的需求；普通对话不计入需求。</span><span class="en">Only requests with a concrete item or task are shown; conversations are not quotes.</span></span>
 </footer>
 </main>
 <script src="site.js?v=20261202d"></script>

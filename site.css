@@ -466,4 +466,9 @@ td a{color:var(--txt)}td a:hover{color:var(--ok)}
 .probe-pop .probe-x{float:right;border:1px solid var(--line2);background:none;color:var(--dim);cursor:pointer;font:400 12px/1 var(--mono);padding:2px 7px}
 .probe-pop .probe-x:hover{color:var(--ok);border-color:rgba(142,240,176,.4)}
 .vb.proto{cursor:pointer}
+/* Bilingual pages: both languages are in the DOM; show only the active one from
+   the first paint (data-l is set by an inline head script before CSS applies). */
+html[data-l=zh] .en,html[data-l=en] .zh{display:none}
+.own-toggle{display:inline-flex;align-items:center;gap:5px;margin-left:10px;font:400 9px/1 var(--mono);color:var(--faint);cursor:pointer;text-transform:none;letter-spacing:.04em}
+.own-toggle input{accent-color:#8ef0b0;margin:0}
 @media(max-width:640px){.probe-meta{grid-template-columns:1fr}}

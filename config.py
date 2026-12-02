@@ -29,8 +29,18 @@ PORT = int(os.environ.get("PORT", "8000") or 8000)
 DB_PATH = os.environ.get("AGENT_DB_PATH") or os.path.join(HERE, "data", "agent.db")
 
 # Visits that must not count as visitors: our own boxes, smoke tests and the
-# owner's browser (the latter marks itself once by opening /stats.html?me=1).
-SELF_IPS = {x.strip() for x in (os.environ.get("TRAFFIC_SELF_IPS") or "").split(",") if x.strip()}
+# owner's browser. The browser marks itself by opening /stats.html?me=<token>
+# (or by carrying the own=1 cookie/localStorage flag); IPs and fingerprints are
+# the fallback for requests that arrive before the marker is set.
+SELF_IPS = {x.strip() for x in (os.environ.get("TRAFFIC_SELF_IPS") or "").split(",") if x.strip()} | {
+    "43.130.59.73",      # this server
+    "223.160.160.94",    # diagnostic machine (also the 5 fake Googlebot hits)
+    "223.80.212.116",    # owner's home broadband
+}
+# Fingerprints are sha256(ip)[:12], the same value stored in traffic.jsonl.
+SELF_FPS = {x.strip() for x in (os.environ.get("TRAFFIC_SELF_FPS") or "").split(",") if x.strip()}
+# When set, ?me=<token> (or X-Own-Token) is the only way to mint the marker.
+OWN_TOKEN = _env("TRAFFIC_OWN_TOKEN")
 SELF_UA_NEEDLES = ("headlesschrome", "playwright", "longyi-smoke", "longyi-verify")
 
 

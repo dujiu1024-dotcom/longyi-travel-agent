@@ -236,8 +236,9 @@ def detail_html(c, sim, base):
     ld_json = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
     return f"""<!doctype html><html lang="zh" data-l="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc_en[:180])}"><link rel="canonical" href="{base}a/{e(c['slug'])}.html">
+<link rel="alternate" hreflang="zh-CN" href="{base}a/{e(c['slug'])}.html"><link rel="alternate" hreflang="en" href="{base}en/a/{e(c['slug'])}.html"><link rel="alternate" hreflang="x-default" href="{base}en/a/{e(c['slug'])}.html">
 <link rel="alternate" type="application/json" href="{e(c['card_url'])}"><script type="application/ld+json">{ld_json}</script>
-<link rel="stylesheet" href="../site.css"><link rel="stylesheet" href="style.css"><script>try{{var l=localStorage.lang||"zh";document.documentElement.dataset.l=l;document.documentElement.lang=l}}catch(_){{}}</script></head><body>
+<link rel="stylesheet" href="../site.css"><link rel="stylesheet" href="style.css"><script>try{{var l=localStorage.getItem("lang");if(l!=="zh"&&l!=="en"){{var b=String((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();l=/^zh\\b/.test(b)?"zh":"en"}}document.documentElement.dataset.l=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"}}catch(_){{}}</script></head><body>
 <aside class="rail">
   <a class="mark" href="../">龍<i>LONGYI</i></a>
   <nav aria-label="主导航">
@@ -264,9 +265,9 @@ def detail_html(c, sim, base):
 <main class="wrap detail">
 <div class="crumb"><b>LONGYI /</b><i>/</i>CREDENTIAL<i>/</i>{e(c['slug'])}</div>
 <section class="page-head">
-<div class="eyebrow"><span class="tag">SIGNED CREDENTIAL</span><span class="tag hot">● {L("可引用","CITABLE")}</span><span class="line"></span><span class="lbl">{e(c.get('category_label_zh',''))}{' · A2A ' + e(c['protocol']) if c.get('protocol') else ''}</span></div>
+<div class="eyebrow"><span class="tag">SIGNED CREDENTIAL</span><span class="tag hot">● {L("可引用","CITABLE")}</span><span class="line"></span><span class="lbl">{L(c.get('category_label_zh',''), c.get('category_label_en',''))}{' · A2A ' + e(c['protocol']) if c.get('protocol') else ''}</span></div>
 <h1>{e(name)}</h1>
-<div class="credline"><span class="b" style="color:{vb[2]};background:{vb[3]}" title="{e(vstatus.meta(c['verify'])['explain_zh'])}">{e(vstatus.meta(c['verify'])['icon'])} {L(vb[0], vb[1])}</span><span class="sub">{e(c.get('category_label_zh',''))}{' · A2A ' + e(c['protocol']) if c.get('protocol') else ''}{' · ' + e(c['provider']) if c.get('provider') else ''}</span></div>
+<div class="credline"><span class="b" style="color:{vb[2]};background:{vb[3]}" title="{e(vstatus.meta(c['verify'])['explain_zh'])}">{e(vstatus.meta(c['verify'])['icon'])} {L(vb[0], vb[1])}</span><span class="sub">{L(c.get('category_label_zh',''), c.get('category_label_en',''))}{' · A2A ' + e(c['protocol']) if c.get('protocol') else ''}{' · ' + e(c['provider']) if c.get('provider') else ''}</span></div>
 <div class="sub" style="margin-top:4px">{L(vstatus.meta(c['verify'])['explain_zh'], vstatus.meta(c['verify'])['explain_en'])}</div>
 {f'<div class="sub" style="margin-top:4px">{L("原因：","Reason: ")}{e(c["reason"])}</div>' if c.get("reason") else ''}
 </section>
@@ -305,27 +306,58 @@ def detail_html(c, sim, base):
 </main><script src="../site.js"></script></body></html>
 """
 
+def _en_mirror(page, slug, base):
+    """The same card page under /en/, forced to English, with self-canonical URLs.
+
+    Only home, the directory and card pages have an English mirror; links that
+    would otherwise resolve under /en/ (verify, demand, CSS) are pointed at the
+    root so nothing 404s.
+    """
+    p = page.replace('<html lang="zh" data-l="zh">', '<html lang="en" data-l="en">', 1)
+    p = p.replace('<link rel="canonical" href="%sa/%s.html">' % (base, slug),
+                  '<link rel="canonical" href="%sen/a/%s.html">' % (base, slug), 1)
+    p = p.replace(' · 龍奕·网络巡游</title>', ' · Longyi · Network Cruiser</title>', 1)
+    p = re.sub(r'<script>try\{var l=localStorage\.getItem\("lang"\).*?</script>',
+               '<script>document.documentElement.dataset.l="en";document.documentElement.lang="en"</script>', p, count=1)
+    p = p.replace('href="../site.css"', 'href="/site.css"')
+    p = p.replace('href="style.css"', 'href="/a/style.css"')
+    p = p.replace('src="../site.js"', 'src="/site.js"')
+    for pg in ("verify.html", "demand.html", "visits.html", "api.html"):
+        p = p.replace('href="../%s"' % pg, 'href="/%s"' % pg)
+    p = p.replace('href="../.well-known/', 'href="/.well-known/')
+    toggle = ('<button class="lang" onclick="try{localStorage.lang=\'zh\'}catch(_){};'
+              'location.href=\'/a/%s.html\'">中 / EN</button>' % slug)
+    p = re.sub(r'<button class="lang"[^>]*>中 / EN</button>', toggle, p, count=1)
+    return p
+
+
 def write_pages(slim, cat_labels, base):
-    """a/<slug>.html for every card; returns the list of slugs. Files are only rewritten when changed."""
+    """a/<slug>.html (and the /en/a/ mirror) for every card; unchanged files are left alone."""
     d = os.path.join(HERE, "a"); os.makedirs(d, exist_ok=True)
+    ed = os.path.join(HERE, "en", "a"); os.makedirs(ed, exist_ok=True)
     rank = {k: i for i, k in enumerate(vstatus.ORDER)}
     bycat = {}
     for s in slim: bycat.setdefault(s.get("category") or "other", []).append(s)
     for v in bycat.values(): v.sort(key=lambda s: (rank.get(s["verify"], 9), s.get("first_seen") or "", s["slug"]))
-    keep, written = {"style.css"}, 0
+    keep, keep_en, written = {"style.css"}, set(), 0
     fsutil.atomic_write(os.path.join(d, "style.css"), CSS)
     for s in slim:
         sim = [x for x in bycat.get(s.get("category") or "other", []) if x is not s][:5]
-        page = detail_html({**s, "category_label_zh": (cat_labels.get(s.get("category") or "other") or {}).get("zh", "")}, sim, base)
-        p = os.path.join(d, s["slug"] + ".html"); keep.add(s["slug"] + ".html")
-        try:
-            with open(p, encoding="utf-8") as f:
-                if f.read() == page: continue
-        except FileNotFoundError: pass
-        fsutil.atomic_write(p, page)
-        written += 1
+        labels = cat_labels.get(s.get("category") or "other") or {}
+        page = detail_html({**s, "category_label_zh": labels.get("zh", ""),
+                            "category_label_en": labels.get("en", "")}, sim, base)
+        for folder, body, names in ((d, page, keep), (ed, _en_mirror(page, s["slug"], base), keep_en)):
+            p = os.path.join(folder, s["slug"] + ".html"); names.add(s["slug"] + ".html")
+            try:
+                with open(p, encoding="utf-8") as f:
+                    if f.read() == body: continue
+            except FileNotFoundError: pass
+            fsutil.atomic_write(p, body)
+            written += 1
     for f in os.listdir(d):
         if f.endswith((".html", ".css")) and f not in keep: os.remove(os.path.join(d, f))
+    for f in os.listdir(ed):
+        if f.endswith(".html") and f not in keep_en: os.remove(os.path.join(ed, f))
     return written
 
 # ---------- home + encounters ----------
