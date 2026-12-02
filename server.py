@@ -13,7 +13,7 @@ import a2a_core, actions, atlas, citations, config, db, geoip, intel, intents, m
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
     "index.html", "cards.html", "visits.html", "startups.html", "verify.html", "demand.html", "api.html",
-    "stats.html", "for-ai.md",
+    "stats.html", "for-ai.md", "atlas.html",
     "site.js", "site.css", "cards.json", "cards.md", "llms.txt", "openapi.json",
     "worldmap.js", "worldmap.css",
     "sitemap.xml", "robots.txt", ".nojekyll", "agent-card.json",

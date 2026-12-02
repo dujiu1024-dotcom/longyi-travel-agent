@@ -242,7 +242,7 @@
   function renderCards(el, data, opts) {
     if (!el) return;
     opts = opts || {};
-    var zh = !!opts.zh;
+    var zh = !!opts.zh, full = !!opts.full;
     var pts = (data.points || []).filter(function (p) { return typeof p.lat === "number" && typeof p.lon === "number"; });
     el.hidden = false;
     var max = 1;
@@ -293,23 +293,7 @@
         esc(p.verify || "down") + '" cx="' + sx(p.lon).toFixed(1) + '" cy="' + sy(p.lat).toFixed(1) +
         '" r="' + r + '"/></a>');
     });
-    svg.push('</g><g class="wm-labels">');
-    var placed = [], shown = 0;
-    order.forEach(function (p) {
-      if (shown >= 5) return;
-      var x = sx(p.lon), y = sy(p.lat);
-      for (var j = 0; j < placed.length; j++) {
-        if (Math.abs(placed[j][0] - x) < 42 && Math.abs(placed[j][1] - y) < 11) return;
-        if (Math.abs(placed[j][2] - p.lat) < 4.5 && Math.abs(placed[j][3] - p.lon) < 4.5) return;
-      }
-      placed.push([x, y, p.lat, p.lon]);
-      shown += 1;
-      var anchor = x > 300 ? "end" : (x < 60 ? "start" : "middle");
-      var rr = 1.8 + 4.6 * Math.sqrt((p.n || 1) / max);
-      svg.push('<text x="' + x.toFixed(1) + '" y="' + (y - rr - 2.2).toFixed(1) + '" text-anchor="' + anchor + '">' +
-        esc(p.city || p.cc || "?") + ' <tspan class="wm-cnt">' + fmtN(p.n || 1) + '</tspan></text>');
-    });
-    svg.push('</g>');
+    svg.push('</g><g class="wm-labels"></g>');
     if (home) {
       var hx2 = sx(home.lon), hy2 = sy(home.lat);
       svg.push('<g class="wm-home"><circle class="wm-home-ring" cx="' + hx2.toFixed(1) + '" cy="' + hy2.toFixed(1) + '" r="4.2"/>' +
@@ -338,6 +322,87 @@
       if (LINKSTATE[g.getAttribute("data-t")] === false) g.style.display = "none";
     });
     legend(el, data, zh);
+    var svgEl = el.querySelector("svg.wm-cards"), labelG = el.querySelector(".wm-labels");
+    function drawLabels(k) {
+      k = k || 1;
+      labelG.innerHTML = "";
+      var placed = [], shown = 0, cap = full ? Math.min(pts.length, 6 + Math.round(k * 26)) : 5;
+      var dxMin = (full ? 36 : 44) / k, dyMin = (full ? 10 : 11) / k, geoMin = 4.5 / Math.sqrt(k);
+      order.forEach(function (p) {
+        if (shown >= cap) return;
+        var x = sx(p.lon), y = sy(p.lat);
+        for (var j = 0; j < placed.length; j++) {
+          if (Math.abs(placed[j][0] - x) < dxMin && Math.abs(placed[j][1] - y) < dyMin) return;
+          if (Math.abs(placed[j][2] - p.lat) < geoMin && Math.abs(placed[j][3] - p.lon) < geoMin) return;
+        }
+        placed.push([x, y, p.lat, p.lon]);
+        shown += 1;
+        var anchor = x > 300 ? "end" : (x < 60 ? "start" : "middle");
+        var rr = 1.8 + 4.6 * Math.sqrt((p.n || 1) / max);
+        var t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", x.toFixed(1));
+        t.setAttribute("y", (y - rr - 2.2 / k).toFixed(1));
+        t.setAttribute("text-anchor", anchor);
+        t.setAttribute("font-size", (3.4 / k).toFixed(2));
+        t.textContent = (p.city || p.cc || "?") + " " + fmtN(p.n || 1);
+        labelG.appendChild(t);
+      });
+    }
+    if (full) {
+      var view = {cx: 180, cy: 90, k: 1};
+      var clamp = function () {
+        var hw = 180 / view.k, hh = 90 / view.k;
+        view.cx = Math.min(360 - hw, Math.max(hw, view.cx));
+        view.cy = Math.min(180 - hh, Math.max(hh, view.cy));
+      };
+      var apply = function () {
+        svgEl.setAttribute("viewBox", [view.cx - 180 / view.k, view.cy - 90 / view.k,
+          360 / view.k, 180 / view.k].map(function (v) { return v.toFixed(3); }).join(" "));
+        drawLabels(view.k);
+      };
+      var zoomAt = function (px, py, f) {
+        var r = el.getBoundingClientRect();
+        var wx = view.cx + (px / Math.max(1, r.width) - 0.5) * 360 / view.k;
+        var wy = view.cy + (py / Math.max(1, r.height) - 0.5) * 180 / view.k;
+        view.k = Math.max(1, Math.min(24, view.k * f));
+        view.cx = wx - (px / Math.max(1, r.width) - 0.5) * 360 / view.k;
+        view.cy = wy - (py / Math.max(1, r.height) - 0.5) * 180 / view.k;
+        clamp();
+        apply();
+      };
+      el.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        var r = el.getBoundingClientRect();
+        zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.2 : 1 / 1.2);
+      }, {passive: false});
+      el.addEventListener("dblclick", function (e) {
+        var r = el.getBoundingClientRect();
+        zoomAt(e.clientX - r.left, e.clientY - r.top, 1.8);
+      });
+      var drag = null;
+      el.addEventListener("pointerdown", function (e) {
+        if (e.target.closest("a")) return;
+        drag = {x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy};
+        el.classList.add("grabbing");
+        try { el.setPointerCapture(e.pointerId); } catch (x) {}
+      });
+      el.addEventListener("pointermove", function (e) {
+        if (!drag) return;
+        var r = el.getBoundingClientRect();
+        view.cx = drag.cx - (e.clientX - drag.x) * 360 / view.k / Math.max(1, r.width);
+        view.cy = drag.cy - (e.clientY - drag.y) * 180 / view.k / Math.max(1, r.height);
+        clamp();
+        apply();
+      });
+      ["pointerup", "pointercancel"].forEach(function (ev) {
+        el.addEventListener(ev, function () { drag = null; el.classList.remove("grabbing"); });
+      });
+      el._wmZoom = function (f) { var r = el.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, f); };
+      el._wmReset = function () { view.k = 1; view.cx = 180; view.cy = 90; apply(); };
+      drawLabels(1);
+    } else {
+      drawLabels(1);
+    }
     if (!pts.length) {
       el.insertAdjacentHTML("beforeend", '<div class="wm-empty">' + esc(zh ? "还没有已定位的名片" : "No located cards yet") + "</div>");
     }
