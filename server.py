@@ -639,6 +639,8 @@ class Handler(BaseHTTPRequestHandler):
                 own = True
             if own:
                 self._own = True
+            if path == "/api/own":
+                return
             ip = client_ip(self.headers, self.client_address[0])
             _record_hit(path, self.headers.get("User-Agent") or "", ip,
                         "own=1" if own else (self.headers.get("Cookie") or ""))
@@ -731,6 +733,14 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         self._hit(path)
+        if path == "/api/own":
+            q = urllib.parse.parse_qs(parsed.query)
+            me = (q.get("me") or [""])[0]
+            token = config.OWN_TOKEN
+            ok = bool(me) and ((token and me == token) or (not token and me == "1"))
+            if ok:
+                self._own = True
+            return self._json(200 if ok else 403, {"own": ok}, {"Cache-Control": "no-store"}, head)
         if path in ("/a2a", "/a2a/", "/a2a/v1", "/a2a/v1/"):
             return self._json(200, {"agent": "longyi-travel-agent",
                                     "methods": ["message/send", "SendMessage", "tasks/get"],

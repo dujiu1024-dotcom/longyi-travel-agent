@@ -29,6 +29,7 @@ function arg(name, fallback) {
 
 const BASE = (arg("base", "https://longyiagent.online")).replace(/\/+$/, "");
 const WAIT_MS = Number(arg("wait", "3500"));
+const LANG = arg("lang", "");
 const PAGES = [
   ["home", "/"],
   ["cards", "/cards.html"],
@@ -140,7 +141,7 @@ async function visit(browserWs, name, url) {
     try { shape = JSON.parse(probe.result.value); } catch (_) {}
     if (!shape.text) errors.push("blank page (innerText empty)");
     if (name !== "atlas") {
-      const expected = /^zh\b/i.test(shape.nav || "") ? "zh" : "en";
+      const expected = name.startsWith("en_") ? "en" : (/^zh\b/i.test(shape.nav || "") ? "zh" : "en");
       if (shape.lang !== expected) errors.push(`language ${shape.lang || "(unset)"} but browser wants ${expected}`);
       if (expected === "en" && shape.zhVisible) errors.push(`Chinese visible in English mode (${shape.zhVisible} nodes)`);
       if (expected === "zh" && shape.enVisible) errors.push(`English visible in Chinese mode (${shape.enVisible} nodes)`);
@@ -160,6 +161,7 @@ async function main() {
   const child = spawn(chrome, [
     "--headless=new", "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage",
     "--no-first-run", "--no-default-browser-check", "--remote-debugging-port=0",
+    ...(LANG ? ["--lang=" + LANG, "--accept-lang=" + LANG] : []),
     "--user-data-dir=" + profile, "about:blank",
   ], { stdio: ["ignore", "ignore", "pipe"] });
   const wsUrl = await new Promise((resolve, reject) => {

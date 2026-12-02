@@ -13,7 +13,17 @@ let lang = window.FORCE_EN ? "en" : (() => {
 // Owner marker: the server mints own=1 only with the admin token; once a
 // browser has it, keep a localStorage copy so it re-applies after cookie loss.
 try {
-  if (localStorage.getItem("own") === "1") document.cookie = "own=1; path=/; max-age=31536000; SameSite=Lax";
+  const me = new URLSearchParams(location.search).get("me");
+  if (me) {
+    fetch("/api/own?me=" + encodeURIComponent(me), { credentials: "same-origin" }).then(r => {
+      if (r.ok) {
+        try { localStorage.setItem("own", "1") } catch (_) {}
+        document.cookie = "own=1; path=/; max-age=31536000; SameSite=Lax";
+      }
+      const u = new URL(location.href); u.searchParams.delete("me");
+      history.replaceState(null, "", u.pathname + u.search + u.hash);
+    }).catch(() => {});
+  } else if (localStorage.getItem("own") === "1") document.cookie = "own=1; path=/; max-age=31536000; SameSite=Lax";
   else if (/(^|;\s*)own=1(;|$)/.test(document.cookie)) localStorage.setItem("own", "1");
 } catch (_) {}
 const $ = id => document.getElementById(id);
