@@ -24,6 +24,29 @@ SITE_BASE_URL = _env("SITE_BASE_URL", "https://longyiagent.online")
 SIGNING_KEY_PATH = _env(
     "VERIFICATION_KEY_PATH", os.path.join(HERE, "data", "verification_key.pem")
 )
+# The active signing key is stored encrypted (AES-256-CBC + PBKDF2, same format as
+# deploy/backup.sh) and is only decrypted in memory.  Under systemd the encrypted
+# key and its passphrase are exposed through LoadCredential; CREDENTIALS_DIRECTORY
+# is then set by systemd and both files stay 0600 root at rest.
+_CREDENTIALS_DIR = os.environ.get("CREDENTIALS_DIRECTORY") or ""
+SIGNING_KEY_ENC_PATH = _env(
+    "VERIFICATION_KEY_ENC_PATH",
+    os.path.join(_CREDENTIALS_DIR, "verification-key.pem.enc") if _CREDENTIALS_DIR
+    else os.path.join(HERE, "data", "verification_key.pem.enc"),
+)
+SIGNING_KEY_PASSPHRASE_FILE = _env(
+    "VERIFICATION_KEY_PASSPHRASE_FILE",
+    os.path.join(_CREDENTIALS_DIR, "verification-key.pass") if _CREDENTIALS_DIR else "",
+)
+SIGNING_KEYRING_PATH = _env(
+    "VERIFICATION_KEYRING_PATH", os.path.join(HERE, "data", "verification_keys.json")
+)
+# True when the process was told (explicitly or by systemd) to use an encrypted
+# key.  In that mode a missing key is fatal instead of silently generating a new
+# plaintext one and invalidating every existing record.
+SIGNING_KEY_ENCRYPTED = bool(
+    os.environ.get("VERIFICATION_KEY_ENC_PATH") or _CREDENTIALS_DIR
+)
 VERIFY_HANDSHAKE = _env("VERIFY_HANDSHAKE", "0") == "1"
 PORT = int(os.environ.get("PORT", "8000") or 8000)
 DB_PATH = os.environ.get("AGENT_DB_PATH") or os.path.join(HERE, "data", "agent.db")

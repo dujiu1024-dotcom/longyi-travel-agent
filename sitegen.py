@@ -343,7 +343,7 @@ def detail_html(c, sim, base):
 <div><span class="lbl">{L("证据文件","Evidence file")}</span><b>{f'<a href="/api/verifications/{e(c["vid"])}.json">/api/verifications/{e(c["vid"])}.json</a>' if c.get("vid") else '—'}</b></div>
 <div><span class="lbl">{L("公钥","Public key")}</span><b><a href="../.well-known/verification-key.json">/.well-known/verification-key.json</a></b></div>
 </div>
-<div class="crednote">{L("验签：取记录 JSON，移除 signature 字段后按规范化 JSON 计算 SHA-256，与 evidence.sha256 比对，再用公钥验证 signature.value。记录只读，不构成交易承诺。","Verify: take the record JSON, remove signature, canonicalise and SHA-256 it, compare with evidence.sha256, then verify signature.value with the public key. Records are read-only.")}</div></div>
+<div class="crednote">{L("验签：取记录 JSON，移除 signature 字段后按规范化 JSON 计算 SHA-256，与 evidence.sha256 比对，再按 signature.key_id 从密钥环取对应公钥验证 signature.value。旧记录用已退役公钥仍可验。记录只读，不构成交易承诺。","Verify: take the record JSON, remove signature, canonicalise and SHA-256 it, compare with evidence.sha256, then pick the key matching signature.key_id from the keyring and verify signature.value. Retired-key records remain verifiable. Records are read-only.")}</div></div>
 
 {probe_block(c)}
 {reply_block(c)}

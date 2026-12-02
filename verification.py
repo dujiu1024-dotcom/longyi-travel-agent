@@ -9,7 +9,8 @@ Signing is Ed25519 when `cryptography` is available; otherwise the code falls
 back to HMAC-SHA256 so local development still works. The public key is served
 at /.well-known/verification-key.json.
 """
-import base64, hashlib, html, json, os, re, sqlite3, time, urllib.error, urllib.request
+import base64, copy, hashlib, html, json, os, re, sqlite3, subprocess, tempfile, time
+import urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
@@ -54,40 +55,191 @@ def is_public_url(url: str) -> bool:
     return netguard.is_public_url(url)
 
 
+def key_id_for(public_raw: bytes) -> str:
+    return sha256_hex(public_raw)[:16]
+
+
+def _decrypt_with_openssl(path: str, pass_file: str) -> bytes:
+    """Decrypt the AES-256-CBC/PBKDF2 archive produced by deploy/backup.sh."""
+    if not pass_file or not os.path.isfile(pass_file):
+        raise RuntimeError("encrypted signing key requires a readable passphrase file")
+    cmd = ["openssl", "enc", "-d", "-aes-256-cbc", "-pbkdf2", "-iter", "200000",
+           "-in", path, "-pass", "file:" + pass_file]
+    try:
+        proc = subprocess.run(cmd, check=True, capture_output=True)
+    except FileNotFoundError:
+        raise RuntimeError("openssl is required to decrypt the signing key")
+    except subprocess.CalledProcessError as e:
+        msg = (e.stderr or b"").decode("utf-8", "replace").strip()[:200]
+        raise RuntimeError("cannot decrypt signing key: " + msg)
+    return proc.stdout
+
+
+def encrypt_private_pem(pem: bytes, out_path: str, pass_file: str) -> str:
+    """Encrypt a PEM key with the same scheme as deploy/backup.sh (no new format)."""
+    if not pass_file or not os.path.isfile(pass_file):
+        raise RuntimeError("passphrase file not found: %s" % pass_file)
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    fd, tmp_in = tempfile.mkstemp(prefix=".key-plain-")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(pem)
+        os.chmod(tmp_in, 0o600)
+        tmp_out = out_path + ".tmp"
+        cmd = ["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-salt",
+               "-in", tmp_in, "-out", tmp_out, "-pass", "file:" + pass_file]
+        subprocess.run(cmd, check=True, capture_output=True)
+        os.chmod(tmp_out, 0o600)
+        os.replace(tmp_out, out_path)
+    finally:
+        try:
+            os.unlink(tmp_in)
+        except OSError:
+            pass
+    return out_path
+
+
+def _load_private_key():
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    if config.SIGNING_KEY_ENCRYPTED:
+        path = config.SIGNING_KEY_ENC_PATH
+        if not path or not os.path.isfile(path):
+            raise RuntimeError("encrypted signing key not found: %s" % (path or "<unset>"))
+        pem = _decrypt_with_openssl(path, config.SIGNING_KEY_PASSPHRASE_FILE)
+        return serialization.load_pem_private_key(pem, password=None)
+
+    path = config.SIGNING_KEY_PATH
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            return serialization.load_pem_private_key(f.read(), password=None)
+
+    private = Ed25519PrivateKey.generate()
+    pem = private.private_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PrivateFormat.PKCS8,
+        encryption_algorithm=serialization.NoEncryption(),
+    )
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "wb") as f:
+        f.write(pem)
+    return private
+
+
 def _load_key():
     """Return (private_key, public_raw, alg, key_id) or an HMAC fallback."""
     if "key" in _KEY_CACHE:
         return _KEY_CACHE["key"]
     try:
-        from cryptography.hazmat.primitives import serialization
-        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.hazmat.primitives import serialization  # noqa: F401
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: F401
     except Exception:
         secret = (os.environ.get("VERIFICATION_HMAC_KEY") or "local-dev-only").encode()
         key = (None, None, "HMAC-SHA256", sha256_hex(secret)[:16])
         _KEY_CACHE["key"] = key
         return key
 
-    path = config.SIGNING_KEY_PATH
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    if os.path.exists(path):
-        with open(path, "rb") as f:
-            private = serialization.load_pem_private_key(f.read(), password=None)
-    else:
-        private = Ed25519PrivateKey.generate()
-        pem = private.private_bytes(
-            encoding=serialization.Encoding.PEM,
-            format=serialization.PrivateFormat.PKCS8,
-            encryption_algorithm=serialization.NoEncryption(),
-        )
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd, "wb") as f:
-            f.write(pem)
+    private = _load_private_key()
     public_raw = private.public_key().public_bytes(
         encoding=serialization.Encoding.Raw, format=serialization.PublicFormat.Raw
     )
-    key = (private, public_raw, "Ed25519", sha256_hex(public_raw)[:16])
+    key = (private, public_raw, "Ed25519", key_id_for(public_raw))
     _KEY_CACHE["key"] = key
     return key
+
+
+def read_keyring(path=None) -> dict:
+    """Read the public-key ring: every key id ever used to sign a record."""
+    path = path or config.SIGNING_KEYRING_PATH
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+    except Exception:
+        return {}
+    keys = doc.get("keys")
+    out = {}
+    if isinstance(keys, list):
+        for entry in keys:
+            if isinstance(entry, dict) and entry.get("key_id") and entry.get("public_key_b64"):
+                out[str(entry["key_id"])] = entry
+    elif isinstance(keys, dict):
+        for kid, entry in keys.items():
+            if isinstance(entry, dict) and entry.get("public_key_b64"):
+                entry = dict(entry)
+                entry.setdefault("key_id", str(kid))
+                out[str(kid)] = entry
+    return out
+
+
+def write_keyring(keys: dict, path=None) -> str:
+    path = path or config.SIGNING_KEYRING_PATH
+    entries = [e for e in keys.values() if isinstance(e, dict) and e.get("key_id")]
+    entries.sort(key=lambda e: (e.get("status") != "active", e.get("created_at") or ""))
+    doc = {"schema": "longyi.verification-keyring/v1", "keys": entries}
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(doc, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, path)
+    return path
+
+
+def all_public_keys(public_raw: bytes = None) -> dict:
+    """Keyring plus the currently active key, so retired records still verify."""
+    keys = read_keyring()
+    if public_raw is None:
+        try:
+            _, public_raw, alg, _ = _load_key()
+        except Exception:
+            return keys
+        if alg != "Ed25519" or not public_raw:
+            return keys
+    entry = dict(keys.get(key_id_for(public_raw)) or {})
+    entry.update({
+        "alg": "Ed25519",
+        "key_id": key_id_for(public_raw),
+        "public_key_b64": base64.b64encode(public_raw).decode(),
+        "public_key_hex": public_raw.hex(),
+        "status": "active",
+    })
+    entry.setdefault("created_at", "")
+    keys[entry["key_id"]] = entry
+    return keys
+
+
+def verify_record(record: dict, keys: dict = None) -> dict:
+    """Verify one record against the key id it names, not just the active key."""
+    sig = record.get("signature") or {}
+    kid = str(sig.get("key_id") or "")
+    if sig.get("alg") != "Ed25519":
+        return {"ok": False, "key_id": kid, "reason": "unsupported algorithm: %s" % sig.get("alg")}
+    keys = all_public_keys() if keys is None else keys
+    entry = keys.get(kid)
+    if not entry:
+        return {"ok": False, "key_id": kid, "reason": "unknown key_id"}
+    try:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+        public = Ed25519PublicKey.from_public_bytes(base64.b64decode(entry["public_key_b64"]))
+        signed = copy.deepcopy(record)
+        signed.pop("signature", None)
+        if isinstance(signed.get("evidence"), dict):
+            signed["evidence"].pop("raw", None)  # raw is attached after signing
+        hashed = copy.deepcopy(signed)
+        if isinstance(hashed.get("evidence"), dict):
+            hashed["evidence"].pop("sha256", None)
+        want = sha256_hex(canonical(hashed))
+        got = (record.get("evidence") or {}).get("sha256")
+        if want != got:
+            return {"ok": False, "key_id": kid, "reason": "evidence sha256 mismatch"}
+        public.verify(base64.b64decode(sig.get("value") or ""), canonical(signed))
+    except Exception as e:
+        return {"ok": False, "key_id": kid, "reason": "%s: %s" % (type(e).__name__, str(e)[:120])}
+    return {"ok": True, "key_id": kid, "status": entry.get("status") or "active"}
 
 
 def sign(unsigned: dict) -> dict:
@@ -115,6 +267,14 @@ def public_key_doc() -> dict:
         doc["public_key_b64"] = base64.b64encode(public_raw).decode()
         doc["public_key_hex"] = public_raw.hex()
         doc["format"] = "Ed25519 raw public key, base64 and hex"
+        keys = all_public_keys(public_raw)
+        doc["keys"] = [
+            {k: e.get(k) for k in ("key_id", "alg", "public_key_b64", "public_key_hex",
+                                   "status", "created_at", "retired_at")}
+            for e in keys.values()
+        ]
+        doc["retired_key_ids"] = [e["key_id"] for e in keys.values()
+                                  if e.get("status") == "retired"]
     else:
         doc["note"] = "HMAC fallback: verification requires the shared key; set up Ed25519 for public verification."
     return doc
@@ -662,8 +822,8 @@ def render_page(rec: dict) -> str:
 </dl></div>
 
 <h2><span data-en="How to verify">如何验签</span></h2><div class="panel"><div class="cred" style="grid-template-columns:1fr">
-<p class="zh" style="margin:0">Ed25519。取本页 JSON 的 <code>check</code>、<code>claim</code>、<code>evidence</code>、<code>source</code>；移除 <code>signature</code> 字段后按规范化 JSON 计算 SHA-256，应与 <code>evidence.sha256</code> 一致；再用公钥验证 <code>signature.value</code>。记录只读。</p>
-<p class="en" style="margin:0">Ed25519. Take <code>check</code>, <code>claim</code>, <code>evidence</code>, <code>source</code> from the JSON on this page; remove <code>signature</code>, canonicalise, SHA-256 it and compare with <code>evidence.sha256</code>; then verify <code>signature.value</code> with the public key. Records are read-only.</p>
+<p class="zh" style="margin:0">Ed25519。取本页 JSON 的 <code>check</code>、<code>claim</code>、<code>evidence</code>、<code>source</code>；移除 <code>signature</code> 字段后按规范化 JSON 计算 SHA-256，应与 <code>evidence.sha256</code> 一致；再按 <code>signature.key_id</code> 从 <code>/.well-known/verification-key.json</code> 的 <code>keys</code> 中取对应公钥验证 <code>signature.value</code>。旧记录使用已退役的公钥，仍可验证。记录只读。</p>
+<p class="en" style="margin:0">Ed25519. Take <code>check</code>, <code>claim</code>, <code>evidence</code>, <code>source</code> from the JSON on this page; remove <code>signature</code>, canonicalise, SHA-256 it and compare with <code>evidence.sha256</code>; then pick the key matching <code>signature.key_id</code> from <code>keys</code> at <code>/.well-known/verification-key.json</code> and verify <code>signature.value</code>. Records signed with a retired key remain verifiable. Records are read-only.</p>
 <pre>{e(body)}</pre></div></div>
 
 <h2><span data-en="How to cite">如何引用</span></h2><div class="panel"><div class="cred" style="grid-template-columns:1fr"><div class="cite">{e(cite)}</div>
