@@ -255,13 +255,20 @@ def mismatch_kind(note: str, attempts=None, result="", exchange="") -> str:
     blob = [_response_text(note)]
     urls = []
     for a in attempts or []:
-        blob.append(_response_text(str(a.get("note") or "")))
         urls.append(str(a.get("url") or ""))
+    # The note is the probe's chosen summary of the latest round.  Only when it
+    # carries no signal at all do we fall back to the last attempt; older shapes
+    # (tasks/send 404 etc.) must not re-label a newer answer.
+    base = " ".join(blob)
+    if not (SKILL_SIGNAL.search(base) or VERSION_SIGNAL.search(base) or METHOD_SIGNAL.search(base)):
+        tail = [a for a in (attempts or []) if a.get("note")]
+        if tail:
+            blob.append(_response_text(str(tail[-1].get("note") or "")))
     text = " ".join(blob)
     if str(result or "") == "not_a2a" or NON_A2A_TEXT.search(text):
         return "non_a2a"
     # An MCP-looking path that rejects A2A methods is an MCP endpoint.
-    if any("/mcp" in u.lower() for u in urls) and METHOD_SIGNAL.search(text):
+    if any("mcp" in u.lower() for u in urls) and METHOD_SIGNAL.search(text):
         return "non_a2a"
     if SKILL_SIGNAL.search(text) and not re.search(r"skill\s+or\s+method", text, re.I):
         return "needs_skill"
