@@ -626,6 +626,10 @@ def recheck(con, have, limit=3, seconds=120):
 
 def main():
     def _stop(signum, frame):
+        # Restore the default first so a second SIGTERM during interpreter
+        # shutdown cannot re-enter this handler.
+        signal.signal(signal.SIGTERM, signal.SIG_DFL)
+        signal.signal(signal.SIGINT, signal.SIG_DFL)
         print(f"signal {signum}: finishing the current write and exiting", flush=True)
         raise SystemExit(0)
     # systemd sends SIGTERM on restart/stop. Turn it into a normal exit so the

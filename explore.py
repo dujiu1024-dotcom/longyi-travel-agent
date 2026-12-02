@@ -259,11 +259,11 @@ def prune(con, now=None):
     """Drop stale untried page leads and zero-yield page history.
 
     The 2026-11-30 import left ~90k untried page URLs that were never going to
-    be reached; keeping a two-day TTL bounds the backlog without touching cards
+    be reached; keeping a 36-hour TTL bounds the backlog without touching cards
     or the permanent negative cache (tried rows stay).
     """
     now = time.time() if now is None else now
-    page_cut = now - int(os.environ.get("FRONTIER_PAGE_TTL_HOURS", "48")) * 3600
+    page_cut = now - int(os.environ.get("FRONTIER_PAGE_TTL_HOURS", "36")) * 3600
     zero_cut = now - int(os.environ.get("PAGE_ZERO_TTL_DAYS", "7")) * 86400
     before = con.execute("SELECT COUNT(*) FROM frontier").fetchone()[0]
     removed = con.execute("DELETE FROM frontier WHERE kind='page' AND tried_at IS NULL AND added_at < ?",
