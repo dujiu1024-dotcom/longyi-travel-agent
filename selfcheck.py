@@ -549,9 +549,13 @@ def check_white_screen(base=None, enabled=None, timeout=None, sample_n=SAMPLE_N)
     import config
     base = (base or config.public_base() or config.site_base()).rstrip("/")
     cmd = [node, script, "--base", base, "--chrome", chrome]
+    env = os.environ.copy()
+    node_path = env.get("SELFCHECK_NODE_PATH") or "/opt/browser-smoke/node_modules"
+    if os.path.isdir(node_path):
+        env["NODE_PATH"] = (env["NODE_PATH"] + ":" + node_path) if env.get("NODE_PATH") else node_path
     started = time.time()
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout or 240)
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout or 240, env=env)
         out, err, rc = r.stdout or "", r.stderr or "", r.returncode
     except subprocess.TimeoutExpired:
         out, err, rc = "", "browser smoke timed out", 124
@@ -966,9 +970,17 @@ def evaluate(results, state, dry_run=True, now=None, alert_fn=None, con=None):
         st["consecutive_fail"] = int(st.get("consecutive_fail") or 0) + 1
         r["consecutive_fail"] = st["consecutive_fail"]
         healer = HEALERS.get(cid)
+        reason = ESCALATE_REASON.get(cid, "需要人工判断")
+        if healer and cid == "status_vs_records":
+            d = r.get("detail") or {}
+            if not (d.get("resign_urls") or d.get("page_lag") or d.get("record_lag")):
+                # Only semantic disagreements are left: which side is right is
+                # a human call, and rebuilding pages would just hide it.
+                healer = None
+                reason = "页面与记录状态语义不一致，需要人判断哪边是对的（不自动重建/重签）"
         if not healer:
-            r["heal"] = {"decision": "escalate", "reason": ESCALATE_REASON.get(cid, "需要人工判断")}
-            _escalate(r, st, now, alert_fn, r["heal"]["reason"])
+            r["heal"] = {"decision": "escalate", "reason": reason}
+            _escalate(r, st, now, alert_fn, reason)
             continue
         if st["consecutive_fail"] < CONFIRM_RUNS:
             r["heal"] = {"decision": "confirming", "streak": st["consecutive_fail"],
@@ -1212,9 +1224,14 @@ def collect(con, opts):
             try:
                 for rid, raw in con.execute("SELECT id, record FROM verifications LIMIT 5000"):
                     try:
-                        records["verifications/" + rid] = json.loads(raw)
+                        rec = json.loads(raw)
                     except ValueError:
                         continue
+                    # Only our own fields.  Free-text evidence often quotes a
+                    # third-party redirect such as httpbin -> 127.0.0.1:2019;
+                    # that is not a leak of our internal base.
+                    records["verifications/" + rid] = {"subject": rec.get("subject") or {},
+                                                       "check": rec.get("check") or {}}
             except sqlite3.Error:
                 pass
         results.append(check_internal_leak(documents, records))

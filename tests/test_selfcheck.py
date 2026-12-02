@@ -108,6 +108,23 @@ class SelfcheckTest(unittest.TestCase):
         self.assertEqual(r["detail"]["page_lag"], 1)
         self.assertEqual(len(r["samples"]), 2)
 
+    def test_semantic_status_escalates_without_page_rebuild(self):
+        url = "https://semantic.example/card.json"
+        self.add_card(card_doc(url, status="no_endpoint", exchanged_at="2026-12-02T12:00:00Z"))
+        self.add_record(url, result="verified", status="verified",
+                        checked_at="2026-12-02T12:00:00Z")
+        doc = {"updated": "2026-12-02T12:30:00Z", "count": 1,
+               "cards": [{"card_url": url, "verify": "no_endpoint",
+                          "last_checked": "2026-12-02T12:00:00Z"}]}
+        r = selfcheck.check_status_vs_records(self.con, doc)
+        self.assertEqual(r["detail"]["semantic"], 1)
+        state = {}
+        selfcheck.evaluate([r], state, dry_run=False, con=self.con,
+                           alert_fn=lambda *a: None)
+        self.assertEqual(r["heal"]["decision"], "escalate")
+        self.assertEqual(state.get("actions", []), [])
+        self.assertEqual(state.get("dry_actions", []), [])
+
     def test_missing_record_is_flagged(self):
         self.add_card(card_doc("https://d.example/card.json"))
         doc = {"updated": "2026-12-02T12:30:00Z", "count": 1,
