@@ -339,7 +339,7 @@ def write_pages(slim, cat_labels, base):
     bycat = {}
     for s in slim: bycat.setdefault(s.get("category") or "other", []).append(s)
     for v in bycat.values(): v.sort(key=lambda s: (rank.get(s["verify"], 9), s.get("first_seen") or "", s["slug"]))
-    keep, keep_en, written = {"style.css"}, set(), 0
+    keep, keep_en, written, changed = {"style.css"}, set(), 0, set()
     fsutil.atomic_write(os.path.join(d, "style.css"), CSS)
     for s in slim:
         sim = [x for x in bycat.get(s.get("category") or "other", []) if x is not s][:5]
@@ -354,11 +354,12 @@ def write_pages(slim, cat_labels, base):
             except FileNotFoundError: pass
             fsutil.atomic_write(p, body)
             written += 1
+            changed.add(s["slug"])
     for f in os.listdir(d):
         if f.endswith((".html", ".css")) and f not in keep: os.remove(os.path.join(d, f))
     for f in os.listdir(ed):
         if f.endswith(".html") and f not in keep_en: os.remove(os.path.join(ed, f))
-    return written
+    return written, sorted(changed)
 
 # ---------- home + encounters ----------
 def _ts(s):
@@ -434,8 +435,9 @@ def build(cards, slim, updated, cat_labels, base, w):
     """Entry point from build_static: enrich slim in place, write detail pages + home/encounters JSON. Returns extra sitemap paths."""
     t0 = time.time()
     con = enrich_slim(cards, slim)
+    changed = []
     try:
-        n = write_pages(slim, cat_labels, base)
+        n, changed = write_pages(slim, cat_labels, base)
         # api/worldmap.json: home atlas — cards clustered by persisted endpoint-IP city.
         try:
             w("api/worldmap.json", json.dumps(atlas.worldmap_doc(con, cards), ensure_ascii=False, separators=(",", ":")))
@@ -453,4 +455,4 @@ def build(cards, slim, updated, cat_labels, base, w):
     finally:
         if con: con.close()
     print(f"sitegen: {len(slim)} cards, {n} detail pages rewritten in {time.time()-t0:.1f}s", flush=True)
-    return ["cards.html", "startups.html", "verify.html"] + [f"a/{s['slug']}.html" for s in slim]
+    return ["cards.html", "startups.html", "verify.html"] + [f"a/{s['slug']}.html" for s in slim], changed

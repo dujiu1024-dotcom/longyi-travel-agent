@@ -504,10 +504,10 @@ def build_static(db):
         fsutil.atomic_write(os.path.join(HERE, rel), txt)
     for c in cards: c["category"] = categorize(c)
     slim = [{k: c.get(k) for k in ("name","name_zh","description","description_zh","category","country","country_basis","provider","endpoint","website","skills","card_url","protocol","exchange","first_seen","last_seen","source","company")} for c in cards]
-    extra = []
+    extra, changed = [], []
     try:
         import sitegen  # verification badges, provenance, detail pages a/<slug>.html, api/home.json, api/encounters.json, api/grid.json
-        extra = sitegen.build(cards, slim, db["updated"], CAT_LABELS, BASE, w)
+        extra, changed = sitegen.build(cards, slim, db["updated"], CAT_LABELS, BASE, w)
     except Exception as e: print("sitegen failed:", str(e)[:200], flush=True)
     w("api/cards.json", json.dumps({"updated": db["updated"], "count": len(slim), "categories": CAT_LABELS, "cards": slim}, ensure_ascii=False, indent=1))
     w("api/cards.ndjson", "\n".join(json.dumps(c, ensure_ascii=False) for c in slim) + "\n")
@@ -554,6 +554,12 @@ def build_static(db):
     w("sitemap.xml", main_xml)
     w("sitemap-diary.xml", diary_xml)
     w("sitemap_index.xml", index_xml)
+    if changed:
+        try:
+            import indexnow
+            indexnow.enqueue(["a/%s.html" % s for s in changed])
+        except Exception as e:
+            print("indexnow enqueue failed (non-fatal):", str(e)[:160], flush=True)
 
 
 def _sitemap_docs(db, slim, extra, diary_rows, base):
@@ -769,6 +775,7 @@ def main():
     import datetime
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     new = hellos = revisits = 0
+    vchg = set()  # verification record ids created or updated this lap
     lap_start = now
     seen = set()
     BAD_F = os.path.join(HERE, "probed.json")
@@ -932,6 +939,8 @@ def main():
                 evidence_note=c.get("exchange_note"),
                 attempts=(c.get("probe") or {}).get("attempts"))
             verification.upsert(con, rec)
+            if rec.get("id"):
+                vchg.add(rec["id"])
         except Exception as e:
             print("status record failed:", str(e)[:120], flush=True)
         if revisit:
@@ -1002,6 +1011,12 @@ def main():
             import diary
             drec = diary.maybe_generate(con, llm=llm_json)
             if drec: print("diary:", drec.get("date"), drec.get("status"), drec.get("model"), flush=True)
+            if drec and drec.get("status") == "ok":
+                try:
+                    import indexnow
+                    indexnow.enqueue(["diary/%s" % drec["date"], "diary"])
+                except Exception as e:
+                    print("indexnow diary enqueue failed (non-fatal):", str(e)[:160], flush=True)
         except Exception as e:
             print("diary generation failed:", str(e)[:160], flush=True)
     v = agentdb.recent_visits(con); v["updated"] = now; v["live"] = INBOUND + "/visits"
@@ -1014,6 +1029,13 @@ def main():
     cards = sorted(have.values(), key=lambda c: c.get("first_seen", ""), reverse=True)
     fsutil.atomic_write(DB, json.dumps({"updated": now, "agent": "龍奕·网络巡游", "count": len(cards), "categories": CAT_LABELS, "cards": cards}, ensure_ascii=False, indent=1))
     build_static(json.load(open(DB)))
+    try:
+        import indexnow
+        if vchg:
+            indexnow.enqueue(["v/%s" % i for i in vchg])
+        indexnow.flush_async()
+    except Exception as e:
+        print("indexnow failed (non-fatal):", str(e)[:160], flush=True)
     print(f"new={new} hellos={hellos} total={len(cards)}")
 
 if __name__ == "__main__": main()
