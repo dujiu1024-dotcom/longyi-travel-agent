@@ -783,6 +783,10 @@ def main():
     try: startups.export(con, have, alias, now)
     except Exception as e: print("startup export failed:", str(e)[:200], flush=True)
     v = agentdb.recent_visits(con); v["updated"] = now; v["live"] = INBOUND + "/visits"
+    try:
+        v["city_names"] = geoname.mapping()
+    except Exception:
+        pass
     fsutil.atomic_write(os.path.join(HERE, "api", "visits.json"), json.dumps(v, ensure_ascii=False, indent=1))
     con.commit(); con.close()  # VACUUM moved to deploy/longyi-maintenance.timer (needs an exclusive lock)
     cards = sorted(have.values(), key=lambda c: c.get("first_seen", ""), reverse=True)

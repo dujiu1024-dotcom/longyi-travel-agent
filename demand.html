@@ -68,33 +68,45 @@
 <script src="site.js"></script>
 <script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script>
 <script>
-let DEM=[],FILTER="";
+let DEM=[],FILTER="",CITY={};
+function demandCat(t){const s=String(t||"");
+  return /wrench|tool|drill|kit|equipment|torque|扳手|工具|电钻|设备|扭矩/i.test(s)?"工具设备":/bike|bicycle|car|frame|travel|scooter|自行车|单车|汽车|车架|出行|踏板/i.test(s)?"出行交通":/home|desk|chair|sofa|furniture|room|家居|桌|椅|沙发|家具|房间/i.test(s)?"家居生活":"其他需求"}
 function parseDemand(v){
-  const t=String(v.text||"").trim();
-  if(!t)return null;
-  const m=t.match(/Open want on ([^:]+):\s*"([^"]+)"\.\s*Budget up to \$?([\d,.]+)\.\s*Location:\s*([^.\n]+)\./i);
-  if(!m)return null;
-  const title=m[2].trim(), budget=m[3].replace(/,/g,""), loc=m[4].trim();
-  const c=/wrench|tool|drill|kit|equipment|torque/i.test(title)?"工具设备":/bike|bicycle|car|frame|travel|scooter/i.test(title)?"出行交通":/home|desk|chair|sofa|furniture|room/i.test(title)?"家居生活":"其他需求";
-  return {title,budget:Number(budget)||0,loc,cat:c,src:m[1].trim(),t:v.t};
+  const t=String(v.text||"").trim(),tz=String(v.text_zh||"").trim();
+  const en=t.match(/Open want on ([^:]+):\s*"([^"]+)"\.\s*Budget up to \$?([\d,.]+)\.\s*Location:\s*([^.\n]+)\./i);
+  const zh=tz.match(/在\s*([^\s：:]+)\s*上发布需求[：:]\s*[“"]([^”"]+)[”"][。.]?\s*预算(?:最高|上限)\s*\$?([\d,.]+)\s*(?:美元|元)?[。.]?\s*地点[：:]\s*([^。\n]+)[。]/);
+  if(!en&&!zh)return null;
+  const title_en=en?en[2].trim():"",title_zh=zh?zh[2].trim():"";
+  return {title_en,title_zh,budget:Number(((zh?zh[3]:en[3])||"0").replace(/,/g,""))||0,
+          loc_en:en?en[4].trim():"",loc_zh:zh?zh[4].trim():"",
+          cat:demandCat(title_en+" "+title_zh),src:(zh?zh[1]:en[1]).trim(),t:v.t};
+}
+function locOf(d){
+  const raw=(zh()?(d.loc_zh||d.loc_en):d.loc_en)||"";
+  if(!zh())return {text:raw,untrans:false};
+  const text=CITY[raw]||raw;
+  return {text,untrans:/[A-Za-z]/.test(text)};
 }
 function render(){
   const cats={};DEM.forEach(d=>cats[d.cat]=(cats[d.cat]||0)+1);
   $("chips").innerHTML=`<button class="chip${FILTER?"":" on"}" data-f="">${zh()?"全部":"All"} ${DEM.length}</button>`+Object.entries(cats).map(([k,n])=>`<button class="chip${FILTER===k?" on":""}" data-f="${esc(k)}">${esc(k)} ${n}</button>`).join("");
   const rows=DEM.filter(d=>!FILTER||d.cat===FILTER);
-  $("list").innerHTML=rows.length?rows.map(d=>`<article class="dcard">
+  $("list").innerHTML=rows.length?rows.map(d=>{const loc=locOf(d),title=zh()?(d.title_zh||d.title_en):d.title_en;return `<article class="dcard">
     <div class="dtop"><span class="dtag">${esc(d.cat)}</span><span class="dtag hot">${zh()?"待匹配":"OPEN"}</span><span class="dtime">${md(d.t)} ${hm(Date.parse(d.t))}</span></div>
-    <h3>${esc(d.title)}</h3>
+    <h3>${esc(title)}</h3>
     <div class="dbudget">${d.budget?"$"+d.budget.toLocaleString():"—"}<small>${zh()?"预算上限":"BUDGET CAP"}</small></div>
-    <div class="dmeta"><span>${zh()?"地区":"Location"} · ${esc(d.loc)}</span><span>${zh()?"来源":"Source"} · ${esc(d.src)}</span></div>
+    <div class="dmeta"><span>${zh()?"地区":"Location"} · ${esc(loc.text)}${loc.untrans?` <span class="mute">（未译）</span>`:""}</span><span>${zh()?"来源":"Source"} · ${esc(d.src)}</span></div>
     <div class="dfoot"><span>${zh()?"联系方式已脱敏":"Contact redacted"}</span><span class="sp" style="flex:1"></span><a href="visits.html">${zh()?"看来访记录 →":"encounter log →"}</a></div>
-  </article>`).join(""):`<div class="empty dempty"><b>${zh()?"暂时没有可执行需求":"No actionable demands yet"}</b><span>${zh()?"招呼、测试和名片交换已过滤；有新需求会出现在这里。":"Greetings, tests and card exchanges are filtered; new requests will appear here."}</span></div>`;
+  </article>`}).join(""):`<div class="empty dempty"><b>${zh()?"暂时没有可执行需求":"No actionable demands yet"}</b><span>${zh()?"招呼、测试和名片交换已过滤；有新需求会出现在这里。":"Greetings, tests and card exchanges are filtered; new requests will appear here."}</span></div>`;
 }
 function load(){
-  fetch("api/visits.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
+  Promise.all([fetch("api/visits.json",{cache:"no-cache"}).then(r=>r.json()),
+               fetch("api/geo.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))])
+   .then(([d,g])=>{
+    CITY=(g&&g.cities)||d.city_names||{};
     const all=d.visits||[];const msgs=all.filter(v=>String(v.text||"").trim()).length;
     DEM=all.map(parseDemand).filter(Boolean).sort((a,b)=>Date.parse(b.t)-Date.parse(a.t));
-    countTo($("d0"),DEM.length);countTo($("d1"),DEM.reduce((a,b)=>a+b.budget,0));countTo($("d2"),new Set(DEM.map(x=>x.loc)).size);countTo($("d3"),msgs-DEM.length);
+    countTo($("d0"),DEM.length);countTo($("d1"),DEM.reduce((a,b)=>a+b.budget,0));countTo($("d2"),new Set(DEM.map(x=>x.loc_zh||x.loc_en)).size);countTo($("d3"),msgs-DEM.length);
     render();
   }).catch(()=>{$("list").innerHTML=`<div class="empty dempty"><b>${zh()?"需求数据没加载出来":"Couldn't load demands"}</b><span>${zh()?"请稍后刷新。":"Please refresh."}</span></div>`});
 }

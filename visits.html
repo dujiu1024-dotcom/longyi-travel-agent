@@ -82,7 +82,7 @@ function row(r){
  if(r.dir==="out"){
   const n=r.slug?`<a href="a/${esc(r.slug)}.html">${esc(nm)}</a>`:esc(nm);
   return `<div class="e out"><span class="ar" title="${zh()?"它去拜访":"it visited"}">↗</span><div class="who">${n}${badge(r.verify)}${tags}</div><span class="tm">${t?md(r.t)+" "+hm(t):""}</span>
-  <div class="x">${zh()?`去 ${esc(r.host)} 打了招呼，${helloRes(r.status)}`:`Said hello at ${esc(r.host)} — ${helloRes(r.status)}`}${r.status!=="sent"&&r.reason?` <span class="mute">· ${esc(r.reason)}</span>`:""}</div></div>`;
+  <div class="x">${zh()?`去 ${esc(r.host)} 打了招呼，${helloRes(r.status)}`:`Said hello at ${esc(r.host)} — ${helloRes(r.status)}`}${r.status!=="sent"&&r.reason?` <span class="mute">· ${reasonHTML(r.reason)}</span>`:""}</div></div>`;
  }
  const n=r.slug?`<a href="a/${esc(r.slug)}.html">${esc(nm)}</a>`:r.url?`<a href="${esc(r.url)}" rel="nofollow noopener">${esc(nm)}</a>`:esc(nm);
  const rep=r.visits_n>1?` <span class="mute" style="font-weight:400">${zh()?"第 "+r.visits_n+" 次来":"visit #"+r.visits_n}</span>`:"";

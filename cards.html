@@ -102,9 +102,9 @@ function counts(){
 }
 function card(c){const nm=zh()&&c.name_zh?c.name_zh:c.name,ds=zh()?(c.description_zh||c.description):c.description,href=c.slug?`a/${esc(c.slug)}.html`:esc(c.card_url);
  const chk=c.exchanged_at?(zh()?`测于 ${md(c.exchanged_at)}`:`checked ${md(c.exchanged_at)}`):(zh()?"尚未握手":"not tested yet");
- const why=c.verify!=="ok"&&c.reason?` · ${esc(c.reason)}`:"";
+ const why=c.verify!=="ok"&&c.reason?` · ${reasonHTML(c.reason)}`:"";
  const cname=zh()&&c.country_zh?`${c.country_zh} ${c.country}`:c.country;
- return `<article class="c"><h3><a href="${href}" title="${esc(c.name)}">${esc(nm)}${FRESH.has(c.card_url)?`<span class="new">${zh()?"新":"NEW"}</span>`:""}</a>${badge(c.verify,c.reason)}</h3>
+ return `<article class="c"><h3><a href="${href}" title="${esc(c.name)}">${esc(nm)}${FRESH.has(c.card_url)?`<span class="new">${zh()?"新":"NEW"}</span>`:""}</a>${badge(c.verify,reasonTitle(c.reason))}</h3>
  <div class="mt"><span class="cat">${esc(cl(c.category||"other"))}</span>${cname?` · ${flag(c.country)} ${esc(cname)}`:""}${c.provider?` · ${esc(c.provider)}`:""}${c.protocol?` · A2A ${esc(c.protocol)}`:""}${c.price?` · 💲${esc(c.price)}`:""}</div>
  <div class="d">${esc(ds)}</div><div class="t">${(c.skills||[]).slice(0,4).map(s=>`<span>${esc(s)}</span>`).join("")}</div>
  ${c.endpoint?`<div class="ep"><code title="${esc(c.endpoint)}">${esc(c.endpoint)}</code><button data-cp="${esc(c.endpoint)}">${zh()?"复制":"Copy"}</button></div>`:""}

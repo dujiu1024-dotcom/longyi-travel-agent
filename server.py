@@ -624,6 +624,11 @@ class Handler(BaseHTTPRequestHandler):
                               {"Cache-Control": "no-store"}, head)
         if path == "/api/traffic":
             return self._json(200, _ttl("traffic", 15, _traffic_doc), {"Cache-Control": "no-store"}, head)
+        if path == "/api/geo.json":
+            return self._json(200, _ttl("geo", 300, lambda: {
+                "updated": _now(), "cities": geoname.mapping(),
+                "countries": {cc: zh for cc, zh in geoname.COUNTRY_ZH.items()}}),
+                {"Cache-Control": "public, max-age=600"}, head)
         if path == "/api/cards":
             return self._cards_page(parsed.query, head)
         if path == "/api/verifications":

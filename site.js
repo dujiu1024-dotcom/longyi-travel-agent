@@ -55,6 +55,39 @@ const prov = c => { const s = STRAT[c.strategy]; const via = c.via ? esc(c.via) 
               : `found ${md(c.first_seen)}${via ? ` · via ${via}` : ""}${c.hop != null ? ` · hop ${c.hop}` : ""}` };
 const helloRes = r => r === "sent" ? (zh() ? "对方回了话" : "they replied") : r === "needs_auth" ? (zh() ? "对方要先认证" : "they want auth first")
   : ["version", "method", "needs_skill"].includes(r) ? (zh() ? "协议没对上" : "we didn't speak the same protocol") : (zh() ? "门没敲开" : "nobody answered");
+// Failure reasons arrive as "category · raw server response". Translate the
+// category, keep the raw response verbatim and label it as the original.
+const RHEAD = [
+  [/^non-A2A response/i, "非 A2A 响应"],
+  [/^HTML page \(non-A2A\)/i, "HTML 页面（非 A2A）"],
+  [/^A2A \(payment required\)/i, "A2A（需要付费）"],
+  [/^A2A \(([^)]*)\)/i, "A2A（$1）"],
+  [/^REST → HTTP (\d+)/i, "REST 接口 → HTTP $1"],
+  [/^HTTP (\d{3}) redirect/i, "HTTP $1 重定向"],
+  [/^HTTP (\d{3}) \(server error\)/i, "HTTP $1（服务器错误）"],
+  [/^HTTP (\d{3})/i, "HTTP $1"],
+  [/^missing /i, "缺少 "],
+];
+function reasonParts(r) {
+  const s = String(r || "").trim(), i = s.indexOf(" · ");
+  return i < 0 ? { head: s, detail: "" } : { head: s.slice(0, i), detail: s.slice(i + 3) };
+}
+function reasonHeadZh(head) {
+  for (const [re, rep] of RHEAD) if (re.test(head)) return head.replace(re, rep);
+  return head;
+}
+function reasonHTML(r) {
+  if (!r) return "";
+  if (!zh()) return esc(r);
+  const p = reasonParts(r), d = p.detail.length > 220 ? p.detail.slice(0, 220) + "…" : p.detail;
+  return esc(reasonHeadZh(p.head)) + (d ? ` · <span class="raw" title="服务器原始响应">原始响应：${esc(d)}</span>` : "");
+}
+function reasonTitle(r) {
+  if (!r) return "";
+  if (!zh()) return r;
+  const p = reasonParts(r);
+  return reasonHeadZh(p.head) + (p.detail ? ` · 原始响应：${p.detail}` : "");
+}
 // one human sentence for a live-feed event
 function narrate(e) {
   if (!e) return "";
