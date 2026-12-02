@@ -272,7 +272,18 @@
     svg.push('<g class="wm-land">');
     for (var i = 0; i < LAND.length; i++) svg.push('<path d="' + LAND[i] + '"/>');
     svg.push('</g>');
-    // only mutual-trust links are drawn; probe/hello/visit counts live in the legend/footer
+    svg.push('<g class="wm-dots">');
+    order.forEach(function (p, i) {
+      var r = (1.8 + 4.6 * Math.sqrt((p.n || 1) / max)).toFixed(2);
+      var href = (p.n === 1 && p.items && p.items[0]) ? "a/" + p.items[0].slug + ".html"
+                                                        : "cards.html" + (p.cc ? "?country=" + encodeURIComponent(p.cc) : "");
+      svg.push('<a class="wm-link" href="' + esc(href) + '" data-i="' + i + '"><circle class="wm-dot wm-card v-' +
+        esc(p.verify || "down") + '" data-rank="' + i + '" data-r="' + r + '" cx="' + sx(p.lon).toFixed(1) + '" cy="' + sy(p.lat).toFixed(1) +
+        '" r="' + r + '"/></a>');
+    });
+    svg.push('</g>');
+    // only mutual-trust links are drawn (over the dots, under the labels);
+    // one-way probe/hello/visit traffic lives in the legend/footer as numbers
     if (full) {
       svg.push('<g class="wm-lk" data-t="mutual">');
       (lines.mutual || []).forEach(function (e) {
@@ -283,16 +294,7 @@
       });
       svg.push('</g>');
     }
-    svg.push('<g class="wm-dots">');
-    order.forEach(function (p, i) {
-      var r = (1.8 + 4.6 * Math.sqrt((p.n || 1) / max)).toFixed(2);
-      var href = (p.n === 1 && p.items && p.items[0]) ? "a/" + p.items[0].slug + ".html"
-                                                        : "cards.html" + (p.cc ? "?country=" + encodeURIComponent(p.cc) : "");
-      svg.push('<a class="wm-link" href="' + esc(href) + '" data-i="' + i + '"><circle class="wm-dot wm-card v-' +
-        esc(p.verify || "down") + '" data-rank="' + i + '" data-r="' + r + '" cx="' + sx(p.lon).toFixed(1) + '" cy="' + sy(p.lat).toFixed(1) +
-        '" r="' + r + '"/></a>');
-    });
-    svg.push('</g><g class="wm-labels"></g>');
+    svg.push('<g class="wm-labels"></g>');
     if (home) {
       var hx2 = sx(home.lon), hy2 = sy(home.lat);
       svg.push('<g class="wm-home"><circle class="wm-home-ring" data-r="4.2" cx="' + hx2.toFixed(1) + '" cy="' + hy2.toFixed(1) + '" r="4.2"/>' +
