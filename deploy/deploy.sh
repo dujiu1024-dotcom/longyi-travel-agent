@@ -151,6 +151,10 @@ for f in "$APP_DIR"/*.py; do
   "$APP_DIR/.venv/bin/python" -c 'import sys; compile(open(sys.argv[1]).read(), sys.argv[1], "exec")' "$f"
 done
 
+# Worker (longyi-roamer, group longyi) also signs probe records; keep the key
+# group-readable only, never world-readable.
+chmod 640 "$APP_DIR/data/verification_key.pem" 2>/dev/null || true
+
 if [ "$APP_CHANGED" = 1 ]; then
   log "restart services (application code changed)"
   systemctl restart "$WEB_SERVICE"

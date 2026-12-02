@@ -14,6 +14,7 @@ import sources
 import startups
 import status as vstatus
 import translation_quality as tq
+import verification
 INBOUND = config.INBOUND_URL
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "cards.json")
@@ -812,6 +813,11 @@ def main():
             agentdb.add_probe_history(con, c.get("card_url") or "", now, c["status"],
                                       network=vstatus.network_name(),
                                       note=c.get("exchange_note"))
+            rec = verification.build_record(
+                c, checked_at=now, method="a2a.hello", response_state=c.get("exchange"),
+                evidence_note=c.get("exchange_note"),
+                attempts=(c.get("probe") or {}).get("attempts"))
+            verification.upsert(con, rec)
         except Exception as e:
             print("status record failed:", str(e)[:120], flush=True)
         if revisit:
