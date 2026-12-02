@@ -306,6 +306,10 @@ def llm_translate_batch(items):
               + json.dumps([{"name": n, "description": d[:600]} for n, d in items], ensure_ascii=False))
     return llm_json(prompt, len(items))
 
+LLM_KEY_ENVS = ("SENSENOVA_API_KEY", "GITHUB_TOKEN", "KILO_API_KEY", "OPENROUTER_API_KEY", "GROQ_API_KEY",
+                "CEREBRAS_API_KEY", "GEMINI_API_KEY", "SAMBANOVA_API_KEY", "COHERE_API_KEY", "NVIDIA_API_KEY")
+
+
 def llm_json(prompt, n):
     """Run prompt through the free-model chain; return a JSON array of length n, or None."""
     for key_env, url, model_env, default_model in (
@@ -335,6 +339,58 @@ def llm_json(prompt, n):
             DEAD[key_env] = DEAD.get(key_env, 0) + 1
             print(key_env, "translate failed:", str(e)[:120], flush=True)
     return None
+
+
+def translate_visits(con, llm=None, limit=None):
+    """Translate visitor messages into zh+en once, in batches, outside the request path.
+
+    The original stays in visits.text; translations land in visits.text_zh/text_en.
+    A provider failure marks the row trans='failed' and keeps the original, so the
+    page can still show it with a clear "translation failed" note. Failures are
+    retried after a day; rows are processed newest-first.
+    """
+    import datetime
+    limit = int(os.environ.get("MESSAGE_TRANSLATE_PER_LAP", "40")) if limit is None else int(limit)
+    if limit <= 0:
+        return 0
+    if llm is None:
+        if not any(os.environ.get(k) for k in LLM_KEY_ENVS):
+            return 0
+        llm = llm_json
+    now = datetime.datetime.now(datetime.timezone.utc)
+    retry = (now - datetime.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    rows = con.execute(
+        "SELECT id,text FROM visits WHERE length(trim(coalesce(text,'')))>0 "
+        "AND (trans IS NULL OR (trans='failed' AND (trans_at IS NULL OR trans_at < ?))) "
+        "ORDER BY t DESC LIMIT ?", (retry, limit)).fetchall()
+    if not rows:
+        return 0
+    stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    ok = 0
+    for i in range(0, len(rows), 10):
+        batch = rows[i:i + 10]
+        texts = [str(r[1])[:2000] for r in batch]
+        prompt = ("Translate each visitor message into natural Simplified Chinese (zh) and English (en). "
+                  "Keep names, URLs, numbers and quotes unchanged; do not add commentary. "
+                  "Return ONLY a JSON array of objects {\"zh\": ..., \"en\": ...} in the same order.\n\n"
+                  + json.dumps(texts, ensure_ascii=False))
+        arr = llm(prompt, len(batch))
+        good = isinstance(arr, list) and len(arr) == len(batch)
+        for (rid, _text), item in (zip(batch, arr) if good else []):
+            zh = item.get("zh") if isinstance(item, dict) else None
+            en = item.get("en") if isinstance(item, dict) else None
+            if isinstance(zh, str) and isinstance(en, str) and zh.strip() and en.strip():
+                con.execute("UPDATE visits SET text_zh=?, text_en=?, trans='ok', trans_at=? WHERE id=?",
+                            (zh.strip(), en.strip(), stamp, rid))
+                ok += 1
+            else:
+                con.execute("UPDATE visits SET trans='failed', trans_at=? WHERE id=?", (stamp, rid))
+        if not good:
+            for rid, _text in batch:
+                con.execute("UPDATE visits SET trans='failed', trans_at=? WHERE id=?", (stamp, rid))
+        con.commit()
+    return ok
+
 
 def enrich(cards, limit=int(os.environ.get("MAX_TRANSLATE", "1000"))):
     n = 0
@@ -545,6 +601,12 @@ def main():
             urllib.request.urlopen(urllib.request.Request(INBOUND + "/drain?ack=1", headers={**auth, **UA}), timeout=20)
             print(f"front door: {nvis} visits, {len(inbox_cards)} cards handed over", flush=True)
         except Exception as e: print("drain failed:", str(e)[:120], flush=True)
+    # Translate visitor messages in the background, in batches; pages never call the model.
+    try:
+        ntr = translate_visits(con)
+        if ntr: print(f"translated visitor messages: {ntr}", flush=True)
+    except Exception as e:
+        print("message translation failed:", str(e)[:160], flush=True)
     ids = {identity(c): u for u, c in have.items()}
     dup_skipped = 0
     import datetime

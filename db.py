@@ -43,7 +43,9 @@ CREATE TABLE IF NOT EXISTS cards  (identity TEXT PRIMARY KEY, card_url TEXT UNIQ
                                    exchange TEXT, first_seen TEXT, last_seen TEXT, doc TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS aliases(url TEXT PRIMARY KEY, identity TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS visits (id INTEGER PRIMARY KEY AUTOINCREMENT, t TEXT, kind TEXT, method TEXT, from_name TEXT,
-                                   text TEXT, cards TEXT, ip_country TEXT, city TEXT, UNIQUE(t, kind, text));
+                                   text TEXT, cards TEXT, ip_country TEXT, city TEXT,
+                                   text_zh TEXT, text_en TEXT, trans TEXT, trans_at TEXT,
+                                   UNIQUE(t, kind, text));
 CREATE TABLE IF NOT EXISTS laps   (t TEXT PRIMARY KEY, doc TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS probed (url TEXT PRIMARY KEY, failed_at REAL);
 CREATE TABLE IF NOT EXISTS verifications (
@@ -78,6 +80,11 @@ def connect():
         c.execute("CREATE TABLE IF NOT EXISTS card_geo (card_url TEXT PRIMARY KEY, host TEXT, ip TEXT, cc TEXT, "
                   "city TEXT, lat REAL, lon REAL, source TEXT, resolved_at TEXT)")
         c.execute("CREATE INDEX IF NOT EXISTS idx_card_geo_host ON card_geo(host)")
+    # Message translations are filled in by the worker; older databases need the columns.
+    cols = {r[1] for r in c.execute("PRAGMA table_info(visits)")}
+    for col in ("text_zh", "text_en", "trans", "trans_at"):
+        if col not in cols:
+            c.execute(f"ALTER TABLE visits ADD COLUMN {col} TEXT")
     return c
 
 def save_cards(con, have, identity):
@@ -108,11 +115,13 @@ def add_visits(con, visits):
 
 def recent_visits(con, n=300):
     add_visits(con, [])  # make sure the identity columns exist
-    rows = con.execute("SELECT t,kind,method,from_name,text,cards,ip_country,city,nick,who,visits_n FROM visits ORDER BY t DESC LIMIT ?", (n,)).fetchall()
+    rows = con.execute("SELECT t,kind,method,from_name,text,cards,ip_country,city,nick,who,visits_n,"
+                       "text_zh,text_en,trans FROM visits ORDER BY t DESC LIMIT ?", (n,)).fetchall()
     total = con.execute("SELECT COUNT(*) FROM visits").fetchone()[0]
     by = dict(con.execute("SELECT kind, COUNT(*) FROM visits GROUP BY kind").fetchall())
     return {"total": total, "by_kind": by, "visits": [dict(t=r[0], kind=r[1], method=r[2], **{"from": r[3]}, text=r[4], cards=json.loads(r[5] or "[]"), ip_country=r[6], city=r[7],
-                   nick=json.loads(r[8]) if r[8] else None, who=json.loads(r[9]) if r[9] else None, visits_n=r[10]) for r in rows]}
+                   nick=json.loads(r[8]) if r[8] else None, who=json.loads(r[9]) if r[9] else None, visits_n=r[10],
+                   text_zh=r[11], text_en=r[12], trans=r[13]) for r in rows]}
 
 def add_lap(con, lap):
     lap.setdefault("src", "local")

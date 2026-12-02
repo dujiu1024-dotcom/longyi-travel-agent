@@ -255,5 +255,60 @@ class ConfigRegressionTests(unittest.TestCase):
         self.assertNotIn("apply()", move)
 
 
+class VisitTranslationTests(unittest.TestCase):
+    def _con(self, texts):
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE visits (id INTEGER PRIMARY KEY AUTOINCREMENT, t TEXT, text TEXT, "
+                    "text_zh TEXT, text_en TEXT, trans TEXT, trans_at TEXT)")
+        for i, text in enumerate(texts):
+            con.execute("INSERT INTO visits(t,text) VALUES (?,?)",
+                        ("2026-12-02T00:00:%02dZ" % i, text))
+        con.commit()
+        return con
+
+    def test_batch_translates_and_keeps_original(self):
+        import exchange
+        con = self._con(["你好，来打个招呼", "Open want: road bike", ""])
+        calls = []
+
+        def fake(prompt, n):
+            calls.append(n)
+            texts = json.loads(prompt.rsplit("\n\n", 1)[1])
+            table = {"你好，来打个招呼": ("你好，来打个招呼", "Hi, just saying hello"),
+                     "Open want: road bike": ("公开需求：公路车", "Open want: road bike")}
+            return [{"zh": table[t][0], "en": table[t][1]} for t in texts]
+
+        self.assertEqual(exchange.translate_visits(con, llm=fake), 2)
+        rows = con.execute("SELECT text,text_zh,text_en,trans FROM visits ORDER BY id").fetchall()
+        self.assertEqual(rows[0][0], "你好，来打个招呼")  # original untouched
+        self.assertEqual(rows[0][2], "Hi, just saying hello")
+        self.assertEqual(rows[1][1], "公开需求：公路车")
+        self.assertTrue(all(r[3] == "ok" for r in rows[:2]))
+        self.assertEqual(calls, [2])
+
+    def test_failure_marks_row_and_keeps_original(self):
+        import exchange
+        con = self._con(["Bonjour, je viens visiter"])
+        self.assertEqual(exchange.translate_visits(con, llm=lambda prompt, n: None), 0)
+        text, zh, en, trans = con.execute(
+            "SELECT text,text_zh,text_en,trans FROM visits").fetchone()
+        self.assertEqual(text, "Bonjour, je viens visiter")
+        self.assertIsNone(zh)
+        self.assertIsNone(en)
+        self.assertEqual(trans, "failed")
+
+    def test_no_provider_key_is_a_no_op(self):
+        import exchange
+        con = self._con(["hello"])
+        old = {k: os.environ.pop(k, None) for k in exchange.LLM_KEY_ENVS}
+        try:
+            self.assertEqual(exchange.translate_visits(con), 0)
+            self.assertIsNone(con.execute("SELECT trans FROM visits").fetchone()[0])
+        finally:
+            for k, v in old.items():
+                if v is not None:
+                    os.environ[k] = v
+
+
 if __name__ == "__main__":
     unittest.main()

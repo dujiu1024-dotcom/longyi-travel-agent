@@ -23,6 +23,11 @@ input:focus{outline:1px solid rgba(142,240,176,.45);border-color:rgba(142,240,17
 .tag.test{color:var(--faint)}
 .tag.read{color:var(--proto);border-color:rgba(167,149,255,.4)}
 .tag.mu{color:var(--ok);border-color:rgba(142,240,176,.4)}
+.tag.mt{color:var(--proto);border-color:rgba(167,149,255,.4)}
+.tag.tr-fail{color:var(--warn);border-color:rgba(255,196,107,.4)}
+details.orig{margin-top:5px}
+details.orig summary{cursor:pointer;color:var(--faint);font:400 9px/1.5 var(--mono);letter-spacing:.05em}
+details.orig div{margin-top:4px;padding:6px 8px;border-left:2px solid var(--line2);color:var(--faint);font-size:10px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
 .more{display:block;margin:14px auto 0;border:1px solid var(--line2);background:none;color:var(--dim);padding:7px 18px;cursor:pointer;font:400 9.5px/1 var(--mono);letter-spacing:.08em}
 .me{margin:26px 0 0;padding:12px 16px;border:1px dashed var(--line2);background:var(--panel);font-size:11px;color:var(--dim);line-height:1.8}
 .me code{background:#070b0d;border:1px solid var(--line);padding:1px 5px;color:var(--cyan);font-size:10px}
@@ -81,8 +86,15 @@ function row(r){
  }
  const n=r.slug?`<a href="a/${esc(r.slug)}.html">${esc(nm)}</a>`:r.url?`<a href="${esc(r.url)}" rel="nofollow noopener">${esc(nm)}</a>`:esc(nm);
  const rep=r.visits_n>1?` <span class="mute" style="font-weight:400">${zh()?"第 "+r.visits_n+" 次来":"visit #"+r.visits_n}</span>`:"";
+ const orig=String(r.text||"").trim();
+ const tr=zh()?r.text_zh:r.text_en;
+ const mt=!!(tr&&orig&&tr.trim()!==orig);
+ const shown=mt?tr:orig;
+ const mtTag=mt?`<span class="tag mt">${zh()?"机器翻译":"machine translation"}</span>`:"";
+ const failTag=(!mt&&orig&&r.trans==="failed")?`<span class="tag tr-fail">${zh()?"翻译失败 · 原文":"translation failed · original"}</span>`:"";
+ const origBox=mt?`<details class="orig"><summary>${zh()?"原文":"Original"}</summary><div>${esc(orig.slice(0,1200))}</div></details>`:"";
  return `<div class="e in"><span class="ar" title="${zh()?"来拜访它":"visited it"}">↙</span><div class="who">${n}${rep}${tags}</div><span class="tm">${t?md(r.t)+" "+hm(t):""}</span>
- <div class="x">${r.text?esc(String(r.text).slice(0,280)):`<span class="mute">${esc(r.method||"")}</span>`}<div class="mute">${esc([r.country,r.city].filter(Boolean).join(" · "))}</div></div></div>`;
+ <div class="x">${shown?esc(shown.slice(0,280)):`<span class="mute">${esc(r.method||"")}</span>`}${mtTag}${failTag}${origBox}<div class="mute">${esc([r.country,r.city].filter(Boolean).join(" · "))}</div></div></div>`;
 }
 function render(){
  if(!D)return;

@@ -332,17 +332,18 @@ def _encounters_doc(query):
     con = db.connect()
     try:
         cards = [json.loads(r[0]) for r in con.execute("SELECT doc FROM cards")]
-        raw = con.execute("SELECT t,kind,method,from_name,text,cards,ip_country,city,nick,who,visits_n "
-                          "FROM visits ORDER BY t DESC").fetchall()
+        raw = con.execute("SELECT t,kind,method,from_name,text,cards,ip_country,city,nick,who,visits_n,"
+                          "text_zh,text_en,trans FROM visits ORDER BY t DESC").fetchall()
     finally:
         con.close()
     visits = []
-    for t, kind, method, frm, text, cs, country, city, nick, who, vn in raw:
+    for t, kind, method, frm, text, cs, country, city, nick, who, vn, zh_txt, en_txt, trans in raw:
         try: cards_l = json.loads(cs) if cs else []
         except Exception: cards_l = []
         try: who_d = json.loads(who) if who else None
         except Exception: who_d = None
         visits.append({"t": t, "kind": kind, "method": method, "from": frm, "text": text,
+                       "text_zh": zh_txt, "text_en": en_txt, "trans": trans,
                        "cards": cards_l, "country": country, "city": city, "who": who_d,
                        "nick": nick, "visits_n": vn})
     back = _mutual_urls(cards, visits)
@@ -371,6 +372,7 @@ def _encounters_doc(query):
                      "name": name or "an agent", "name_zh": (peer or {}).get("name_zh"),
                      "slug": _slug(peer) if peer else None, "host": _host(url),
                      "url": url, "status": v.get("kind"), "text": v.get("text"),
+                     "text_zh": v.get("text_zh"), "text_en": v.get("text_en"), "trans": v.get("trans"),
                      "method": v.get("method"), "country": v.get("country"), "city": v.get("city"),
                      "visits_n": v.get("visits_n"), "mu": bool(peer) or bool(url in back)})
     counts = {"all": len(rows), "out": 0, "in": 0, "mu": 0, "sent": 0,
@@ -543,6 +545,7 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/verify":
             if not self._limited("verify"):
                 return
+            self._drain_body()
             qs = urllib.parse.parse_qs(parsed.query)
             return self._verify(qs.get("url", [""])[0])
         if parsed.path == "/api/cite":
@@ -553,14 +556,33 @@ class Handler(BaseHTTPRequestHandler):
             if not self._limited("actions"):
                 return
             return self._action_post()
+        self._drain_body()
         return self._json(405, {"error": "method not allowed"}, self._cors())
+
+    def _drain_body(self):
+        """Consume a small unread body so keep-alive cannot parse it as the next request."""
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except (TypeError, ValueError):
+            n = 0
+        if 0 < n <= 65536:
+            try:
+                self.rfile.read(n)
+            except Exception:
+                self.close_connection = True
+        elif n > 65536:
+            self.close_connection = True
 
     def _limited(self, route):
         ip = client_ip(self.headers, self.client_address[0])
         ok, retry = ratelimit.allow(route, ip)
         if not ok:
+            # A 429 leaves the POST body unread; drain it and close the upstream
+            # connection so the next request on it is not parsed from leftovers.
+            self._drain_body()
+            self.close_connection = True
             self._json(429, {"error": "rate limited", "route": route, "retry_after": retry},
-                       {**self._cors(), "Retry-After": str(retry)})
+                       {**self._cors(), "Retry-After": str(retry), "Connection": "close"})
         return ok
 
     def _handle(self, head=False):
