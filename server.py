@@ -8,7 +8,7 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import datetime, hashlib, ipaddress, json, mimetypes, os, posixpath, re, socket, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, actions, atlas, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, monitor, netguard, ratelimit, readers, status, trust, verification
+import a2a_core, actions, atlas, authorization as authz, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, monitor, netguard, ratelimit, readers, status, trust, verification
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -1214,6 +1214,14 @@ class Handler(BaseHTTPRequestHandler):
             if not self._limited("actions"):
                 return
             return self._action_post()
+        if parsed.path in ("/authorize", "/deny", "/stop"):
+            if not self._limited("authorize"):
+                return
+            return self._authorization_post(parsed.path[1:])
+        if parsed.path == "/control/verify":
+            if not self._limited("control"):
+                return
+            return self._control_verify(parsed.query)
         self._drain_body()
         return self._json(405, {"error": "method not allowed"}, self._cors())
 
@@ -1263,6 +1271,16 @@ class Handler(BaseHTTPRequestHandler):
                                     "card": "/.well-known/agent-card.json"}, self._cors(), head)
         if path == "/healthz":
             return self._health(head)
+        if path in ("/policy", "/policy/"):
+            return self._policy_page(head)
+        if path in ("/authorize", "/deny", "/stop"):
+            return self._authorization_page(path[1:], parsed.query, head)
+        if path == "/control":
+            return self._control_page(parsed.query, head)
+        if path == "/control/verify":
+            return self._control_verify(parsed.query, head)
+        if path == "/api/authorization":
+            return self._authorization_api(parsed.query, head)
         if path == "/api/verifications.json":
             return self._verifications(head)
         if path == "/badge.svg":
@@ -1395,6 +1413,272 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             con.close()
         self._json(200, out, self._cors())
+
+    def _policy_page(self, head):
+        body = authz.policy_html().encode("utf-8")
+        self._send(200, body, "text/html; charset=utf-8", {"Cache-Control": "no-cache"}, head)
+
+    def _auth_page_error(self, code, head=False):
+        return self._send(400, authz.error_html(
+            "签名链接不可用", "Signed link unavailable",
+            "缺少或无效的签名 token。请使用我们发给你的完整链接。",
+            "Missing or invalid signed token. Use the complete link we issued.").encode("utf-8"),
+            "text/html; charset=utf-8", {"Cache-Control": "no-cache"}, head)
+
+    def _token_error_page(self, code, action, head=False):
+        messages = {
+            "expired": ("链接已过期", "Link expired",
+                        "这条链接已超过 24 小时有效期，请重新获取。",
+                        "This link is older than 24 hours. Please request a new one."),
+            "bad_signature": ("签名不对", "Signature mismatch",
+                              "这条链接的签名校验没有通过，可能被改动过。",
+                              "The signature check failed; the link may have been edited."),
+            "wrong_action": ("动作不匹配", "Wrong action",
+                             "这条链接不是用于 /%s 的。" % action,
+                             "This link was not issued for /%s." % action),
+            "wrong_card": ("卡号对不上", "Card mismatch",
+                           "链接里的卡号与记录不一致。", "The card in the link does not match our record."),
+            "wrong_domain": ("域名对不上", "Domain mismatch",
+                             "链接里的域名与记录不一致。", "The domain in the link does not match our record."),
+            "bad_nonce": ("链接不完整", "Incomplete link",
+                          "链接缺少一次性 nonce，请重新获取。", "The link has no one-time nonce; request a new one."),
+            "used": ("链接已使用", "Link already used",
+                     "每条签名链接只能执行一次，请重新获取。", "Each signed link can be used once; request a new one."),
+            "domain_stopped": ("域名已停止", "Domain is stopped",
+                               "这个域名已整站停止，请先用域名级 /authorize 恢复。",
+                               "This domain is stopped; resume it with the domain-level /authorize link first."),
+        }
+        zh, en, why_zh, why_en = messages.get(code, (
+            "链接不可用", "Link unavailable", "签名无效或格式不对。", "Invalid or malformed signature."))
+        body = authz.error_html(zh, en, why_zh, why_en)
+        return self._send(400, body.encode("utf-8"), "text/html; charset=utf-8",
+                          {"Cache-Control": "no-cache"}, head)
+
+    def _token_error_post(self, action, code):
+        if self._wants_json():
+            return self._json(400, {"error": "invalid token", "code": code}, self._cors())
+        return self._token_error_page(code, action, False)
+
+    def _token_subject(self, con, payload, action):
+        """Validate card/domain consistency and return (kind, subject)."""
+        kind, value = authz.subject_of(payload)
+        if kind == "card":
+            url = authz.find_card(con, value)
+            if not url or url != value:
+                raise authz.TokenError("wrong_card", "unknown or changed card URL")
+            expected = db.domain_of(url)
+            if str(payload.get("domain") or "") and payload.get("domain") != expected:
+                raise authz.TokenError("wrong_domain", "card and domain do not match")
+            if action == "authorize":
+                stop = db.get_authorization_stop(con, "domain", expected)
+                if stop and int(stop.get("active") or 0) == 1:
+                    raise authz.TokenError("domain_stopped", "the domain is stopped")
+            return "card", url
+        if action == "deny":
+            raise authz.TokenError("wrong_action", "deny is per card")
+        if str(payload.get("card") or ""):
+            raise authz.TokenError("wrong_card", "domain token must not carry a card")
+        domain = authz.normalize_subject("domain", value)
+        if payload.get("domain") != domain:
+            raise authz.TokenError("wrong_domain", "domain does not match")
+        return "domain", domain
+
+    def _authorization_page(self, action, query, head=False):
+        qs = urllib.parse.parse_qs(query)
+        token = (qs.get("token") or [""])[0].strip()
+        if not token:
+            return self._auth_page_error(400, head)
+        try:
+            payload = authz.verify(token, action=action)
+        except authz.TokenError as e:
+            return self._token_error_page(e.code, action, head)
+        con = db.connect()
+        try:
+            if db.authorization_nonce_used(con, payload.get("nonce") or ""):
+                return self._token_error_page("used", action, head)
+            kind, subject = self._token_subject(con, payload, action)
+            current = (authz.card_status(con, subject) if kind == "card"
+                       else (authz.domain_status(con, subject).get("authorization") or "not_requested"))
+        except authz.TokenError as e:
+            return self._token_error_page(e.code, action, head)
+        finally:
+            con.close()
+        return self._send(200, authz.action_html(
+            action, token, payload, current=current,
+            expiry=payload.get("exp") or 0).encode("utf-8"),
+            "text/html; charset=utf-8", {"Cache-Control": "no-cache"}, head)
+
+    def _authorization_post(self, action):
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except (TypeError, ValueError):
+            length = 0
+        if length > 16384:
+            return self._json(413, {"error": "request too large"}, self._cors())
+        raw = self.rfile.read(length).decode("utf-8", "replace") if length else ""
+        form = urllib.parse.parse_qs(raw)
+        token = (form.get("token") or [""])[0].strip()
+        if not token:
+            return self._token_error_post(action, "malformed")
+        try:
+            payload = authz.verify(token, action=action)
+        except authz.TokenError as e:
+            return self._token_error_post(action, e.code)
+        actor = ((form.get("actor") or [""])[0] or "").strip()[:120]
+        note = ((form.get("note") or [""])[0] or "").strip()[:500]
+        ip = client_ip(self.headers, self.client_address[0])
+        ua = self.headers.get("User-Agent") or ""
+        con = db.connect()
+        try:
+            try:
+                kind, subject = self._token_subject(con, payload, action)
+            except authz.TokenError as e:
+                return self._token_error_post(action, e.code)
+            if not db.consume_authorization_nonce(con, payload.get("nonce") or "",
+                                                  action=action, subject=subject):
+                return self._token_error_post(action, "used")
+            if kind == "card":
+                result = authz.apply_card_action(
+                    con, action, subject, actor=actor, ip=ip, user_agent=ua, token=token,
+                    method="POST", note=note)
+            elif action == "stop":
+                result = authz.stop_domain(
+                    con, subject, actor=actor, ip=ip, user_agent=ua, token=token,
+                    method="POST", note=note)
+            elif action == "authorize":
+                result = authz.resume_domain(
+                    con, subject, actor=actor, ip=ip, user_agent=ua, token=token,
+                    method="POST", note=note)
+            else:
+                return self._json(400, {"error": "deny is per card"}, self._cors())
+            events = [r["id"] for r in db.list_authorization_events(con, result.get("subject") or "", 1)]
+        finally:
+            con.close()
+        base = config.site_base().rstrip("/")
+        revoke = ""
+        if kind == "card":
+            if action == "authorize":
+                revoke = base + "/deny?token=" + urllib.parse.quote(
+                    authz.mint("deny", card=subject, domain=db.domain_of(subject)))
+            else:
+                revoke = base + "/authorize?token=" + urllib.parse.quote(
+                    authz.mint("authorize", card=subject, domain=db.domain_of(subject)))
+        else:
+            if action == "stop":
+                revoke = base + "/authorize?token=" + urllib.parse.quote(
+                    authz.mint("authorize", card="", domain=subject))
+            else:
+                revoke = base + "/stop?token=" + urllib.parse.quote(
+                    authz.mint("stop", card="", domain=subject))
+        if self._wants_json():
+            out = {k: v for k, v in result.items() if k not in ("doc", "record")}
+            out.update({"ip": ip, "actor": actor, "audit_ids": events, "revoke_url": revoke})
+            return self._json(200, out, {"Cache-Control": "no-store", **self._cors()})
+        body = authz.receipt_html(result, ip=ip, actor=actor, events=events,
+                                  revoke_url=revoke,
+                                  expires=payload.get("exp") or 0).encode("utf-8")
+        self._send(200, body, "text/html; charset=utf-8", {"Cache-Control": "no-cache"})
+
+    def _wants_json(self):
+        qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        if (qs.get("format") or [""])[0].lower() == "json":
+            return True
+        return "application/json" in (self.headers.get("Accept") or "")
+
+    def _control_page(self, query, head=False):
+        qs = urllib.parse.parse_qs(query)
+        kind = ((qs.get("kind") or ["card"])[0] or "card").lower()
+        subject = (qs.get("subject") or [""])[0]
+        if kind not in ("card", "domain"):
+            body = authz.error_html("对象类型不对", "Bad subject kind",
+                                    "只支持 card 或 domain。", "Only card or domain is supported.")
+            return self._send(400, body.encode("utf-8"), "text/html; charset=utf-8",
+                              {"Cache-Control": "no-cache"}, head)
+        try:
+            subject = authz.normalize_subject(kind, subject)
+        except authz.TokenError as e:
+            body = authz.error_html("地址无效", "Invalid subject",
+                                    "请填写完整的卡片 URL 或域名。", "Enter a full card URL or domain.")
+            return self._send(400, body.encode("utf-8"), "text/html; charset=utf-8",
+                              {"Cache-Control": "no-cache"}, head)
+        con = db.connect()
+        try:
+            if kind == "card":
+                url = authz.find_card(con, subject)
+                if not url:
+                    body = authz.error_html(
+                        "还没收录这张卡", "This card is not in our directory",
+                        "我们没有探测过这张卡，因此没有需要停止的探测。你也可以直接停止整个域名。",
+                        "We have not probed this card, so there is nothing to stop. You can stop the whole domain instead.")
+                    return self._send(404, body.encode("utf-8"), "text/html; charset=utf-8",
+                                      {"Cache-Control": "no-cache"}, head)
+                subject = url
+        finally:
+            con.close()
+        token, nonce = authz.issue_challenge(kind, subject)
+        if kind == "card":
+            con = db.connect()
+            try:
+                authz.note_requested(con, subject, ip=client_ip(self.headers, self.client_address[0]),
+                                     user_agent=self.headers.get("User-Agent") or "",
+                                     token=token, method="GET")
+            finally:
+                con.close()
+        body = authz.challenge_html(kind, subject, authz.control_url(kind, subject), nonce, token)
+        self._send(200, body.encode("utf-8"), "text/html; charset=utf-8",
+                   {"Cache-Control": "no-cache"}, head)
+
+    def _control_verify(self, query, head=False):
+        qs = urllib.parse.parse_qs(query)
+        token = (qs.get("token") or [""])[0].strip()
+        if not token:
+            body = authz.error_html("缺少挑战", "Missing challenge",
+                                    "请从政策页重新发起。", "Start again from the policy page.")
+            return self._send(400, body.encode("utf-8"), "text/html; charset=utf-8",
+                              {"Cache-Control": "no-cache"}, head)
+        try:
+            verified = authz.verify_challenge(token)
+        except authz.TokenError as e:
+            body = authz.error_html(
+                "控制权验证失败", "Control check failed",
+                "挑战文件没取到或不匹配：%s。确认文件已公开可读，然后再试一次。" % e.code,
+                "Could not fetch the challenge file or it does not match: %s. Make sure it is public and try again." % e.code)
+            return self._send(400, body.encode("utf-8"), "text/html; charset=utf-8",
+                              {"Cache-Control": "no-cache"}, head)
+        kind, subject = verified["kind"], verified["subject"]
+        con = db.connect()
+        try:
+            if kind == "card":
+                url = authz.find_card(con, subject)
+                if not url:
+                    body = authz.error_html("名片不存在", "Card not found",
+                                            "这张卡已不在目录里。", "This card is no longer in the directory.")
+                    return self._send(404, body.encode("utf-8"), "text/html; charset=utf-8",
+                                      {"Cache-Control": "no-cache"}, head)
+                subject = url
+            else:
+                subject = authz.normalize_subject("domain", subject)
+        finally:
+            con.close()
+        actions = ("authorize", "deny", "stop") if kind == "card" else ("authorize", "stop")
+        if kind == "card":
+            links = {a: authz.mint(a, card=subject, domain=db.domain_of(subject)) for a in actions}
+        else:
+            links = {a: authz.mint(a, card="", domain=subject) for a in actions}
+        body = authz.links_html(kind, subject, links, expires=int(time.time()) + authz.DEFAULT_TTL)
+        self._send(200, body.encode("utf-8"), "text/html; charset=utf-8",
+                   {"Cache-Control": "no-cache"}, head)
+
+    def _authorization_api(self, query, head=False):
+        qs = urllib.parse.parse_qs(query)
+        card = (qs.get("card") or [""])[0].strip()
+        domain = (qs.get("domain") or [""])[0].strip()
+        con = db.connect()
+        try:
+            payload = authz.status_payload(con, card=card, domain=domain)
+        finally:
+            con.close()
+        self._json(200, payload, {"Cache-Control": "no-store", **self._cors()}, head)
 
     def _health(self, head):
         con = db.connect()

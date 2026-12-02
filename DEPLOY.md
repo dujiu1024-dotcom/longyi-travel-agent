@@ -80,6 +80,7 @@ AGENT_DB_PATH=/srv/longyi-travel-agent-app/data/agent.db
 HOST=127.0.0.1
 PORT=8000
 VERIFY_HANDSHAKE=0
+PROBE_AUTH_SECRET=<shared-secret-for-/authorize-/deny-/stop>
 ```
 
 ```bash

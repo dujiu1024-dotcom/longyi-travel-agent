@@ -225,7 +225,29 @@
         "summary": "Our A2A Agent Card",
         "responses": {"200": {"description": "Agent Card", "content": {"application/json": {"schema": {"type": "object"}}}}}
       }
-    }
+    },
+    "/authorize": {
+      "get": {"operationId": "authorizePage", "summary": "Confirm read-only probing for one card", "parameters": [{"name": "token", "in": "query", "required": true, "schema": {"type": "string"}, "description": "b64url(payload).b64url(HMAC-SHA256(secret, b64url(payload)))"}], "responses": {"200": {"description": "HTML confirmation"}, "400": {"description": "Invalid, expired, mismatched or used token"}}},
+      "post": {"operationId": "authorize", "summary": "Apply read-only probing for one card", "requestBody": {"required": true, "content": {"application/x-www-form-urlencoded": {"schema": {"type": "object", "required": ["token"], "properties": {"token": {"type": "string"}, "actor": {"type": "string"}, "note": {"type": "string"}}}}}}, "responses": {"200": {"description": "HTML receipt or JSON result"}, "400": {"description": "Invalid token"}, "409": {"description": "Nonce already used"}}}
+    },
+    "/deny": {
+      "get": {"operationId": "denyPage", "summary": "Confirm a denial for one card", "parameters": [{"name": "token", "in": "query", "required": true, "schema": {"type": "string"}, "description": "b64url(payload).b64url(HMAC-SHA256(secret, b64url(payload)))"}], "responses": {"200": {"description": "HTML confirmation"}, "400": {"description": "Invalid, expired, mismatched or used token"}}},
+      "post": {"operationId": "deny", "summary": "Apply a denial for one card", "requestBody": {"required": true, "content": {"application/x-www-form-urlencoded": {"schema": {"type": "object", "required": ["token"], "properties": {"token": {"type": "string"}, "actor": {"type": "string"}, "note": {"type": "string"}}}}}}, "responses": {"200": {"description": "HTML receipt or JSON result"}, "400": {"description": "Invalid token"}, "409": {"description": "Nonce already used"}}}
+    },
+    "/stop": {
+      "get": {"operationId": "stopPage", "summary": "Confirm a stop for one card or a whole domain", "parameters": [{"name": "token", "in": "query", "required": true, "schema": {"type": "string"}, "description": "b64url(payload).b64url(HMAC-SHA256(secret, b64url(payload)))"}], "responses": {"200": {"description": "HTML confirmation"}, "400": {"description": "Invalid, expired, mismatched or used token"}}},
+      "post": {"operationId": "stop", "summary": "Apply a stop for one card or a whole domain", "requestBody": {"required": true, "content": {"application/x-www-form-urlencoded": {"schema": {"type": "object", "required": ["token"], "properties": {"token": {"type": "string"}, "actor": {"type": "string"}, "note": {"type": "string"}}}}}}, "responses": {"200": {"description": "HTML receipt or JSON result"}, "400": {"description": "Invalid token"}, "409": {"description": "Nonce already used"}}}
+    },
+    "/policy": {
+      "get": {"operationId": "policy", "summary": "Bilingual probe-authorization policy and self-service control entry", "responses": {"200": {"description": "HTML policy page"}}}
+    },
+    "/control": {
+      "get": {"operationId": "controlChallenge", "summary": "Start a control-proof challenge", "parameters": [{"name": "kind", "in": "query", "schema": {"type": "string", "enum": ["card", "domain"]}}, {"name": "subject", "in": "query", "required": true, "schema": {"type": "string"}}], "responses": {"200": {"description": "HTML challenge instructions"}}}
+    },
+    "/control/verify": {
+      "get": {"operationId": "controlVerify", "summary": "Verify the control file and issue signed links", "parameters": [{"name": "token", "in": "query", "required": true, "schema": {"type": "string"}}], "responses": {"200": {"description": "HTML signed links"}, "400": {"description": "Control check failed"}}}
+    },
+    "/api/authorization": {"get":{"operationId":"authorizationState","summary":"Public five-state authorization","parameters":[{"name":"card","in":"query","schema":{"type":"string"}},{"name":"domain","in":"query","schema":{"type":"string"}}],"responses":{"200":{"description":"Current authorization and domain-stop status","content":{"application/json":{"schema":{"type":"object","properties":{"states":{"type":"array","items":{"type":"string"}},"authorization":{"type":"string","enum":["not_requested","requested","authorized","denied","sandbox"]},"domain_stopped":{"type":"boolean"}}}}}}}}}
   },
   "components": {
     "responses": {

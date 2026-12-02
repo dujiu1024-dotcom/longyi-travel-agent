@@ -531,18 +531,36 @@ def apply_capability(con, card, out):
     return doc, rec
 
 
-def set_authorization(con, url, status, *, channel="", contact="", reply="", note=""):
-    """Record an authorization decision and re-sign the card's credential."""
+def set_authorization(con, url, status, *, channel="", contact="", reply="", note="",
+                      action="", actor="", ip="", user_agent="", token_id="", method="",
+                      domain=""):
+    """Record an authorization decision and re-sign the card's credential.
+
+    This is the single write path for the five public authorization states:
+    /authorize, /deny and /stop all land here, as does the CLI.
+    """
     if status not in AUTH_STATUSES:
         raise SystemExit("bad status: %s (want %s)" % (status, ", ".join(AUTH_STATUSES)))
     row = con.execute("SELECT doc FROM cards WHERE card_url=?", (url,)).fetchone()
     if not row:
         raise SystemExit("unknown card: " + url)
     doc = json.loads(row[0])
+    before = authorization(doc)
     doc["probe_authorization"] = status
     doc["authorization_updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    doc["authorization_source"] = (action or channel or "manual")[:32]
+    if domain:
+        doc["authorization_domain"] = domain
+    if status == "denied":
+        # A denied card is terminal for the roamer (no L1 handshake either)
+        # until an explicit /authorize clears the pause.
+        doc["auth_paused"] = True
+        doc["terminal"] = True
+    elif doc.get("auth_paused"):
+        doc.pop("auth_paused", None)
+        doc.pop("terminal", None)
     con.execute("UPDATE cards SET doc=? WHERE card_url=?", (json.dumps(doc, ensure_ascii=False), url))
-    agentdb.set_probe_request(con, url, status=status, channel=channel, contact=contact,
+    agentdb.set_probe_request(con, url, status=status, channel=channel or method, contact=contact,
                               reply=reply, note=note)
     rec = verification.build_record(
         doc, checked_at=doc.get("exchanged_at") or doc.get("last_seen") or doc.get("first_seen"),
@@ -551,6 +569,13 @@ def set_authorization(con, url, status, *, channel="", contact="", reply="", not
                       (" | authorization=%s channel=%s reply=%s" % (status, channel, reply))[:300],
         attempts=(doc.get("probe") or {}).get("attempts"))
     verification.upsert(con, rec, force=True)
+    try:
+        agentdb.add_authorization_event(
+            con, action=(action or status), subject_type="card", subject=url, card_url=url,
+            domain=domain or agentdb.domain_of(url), status_before=before, status_after=status,
+            actor=actor, ip=ip, user_agent=user_agent, token_id=token_id, method=method, note=note)
+    except Exception:
+        pass
     con.commit()
     return doc, rec
 

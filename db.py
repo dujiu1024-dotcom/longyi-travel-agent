@@ -1,6 +1,6 @@
 """The network cruiser's own database: a SQLite file (data/agent.db) kept in its own repo.
 It is the source of truth; every JSON file the site serves is exported from it."""
-import datetime, json, os, re, sqlite3
+import datetime, json, os, re, sqlite3, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__))
 PATH = os.environ.get("AGENT_DB_PATH") or os.path.join(HERE, "data", "agent.db")
 
@@ -81,6 +81,19 @@ CREATE TABLE IF NOT EXISTS geo_names (city TEXT PRIMARY KEY, zh TEXT NOT NULL, c
 CREATE TABLE IF NOT EXISTS probe_history (
     id INTEGER PRIMARY KEY AUTOINCREMENT, subject_url TEXT NOT NULL, checked_at TEXT NOT NULL,
     network TEXT, status TEXT, http_status INTEGER, note TEXT, retry_after INTEGER);
+CREATE TABLE IF NOT EXISTS authorization_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, action TEXT NOT NULL,
+    subject_type TEXT NOT NULL, subject TEXT NOT NULL, card_url TEXT, domain TEXT,
+    status_before TEXT, status_after TEXT, actor TEXT, ip TEXT, user_agent TEXT,
+    token_id TEXT, method TEXT, note TEXT);
+CREATE INDEX IF NOT EXISTS idx_authorization_events_at ON authorization_events(at DESC);
+CREATE INDEX IF NOT EXISTS idx_authorization_events_subject ON authorization_events(subject, at DESC);
+CREATE TABLE IF NOT EXISTS authorization_stops (
+    subject_type TEXT NOT NULL, subject TEXT NOT NULL, active INTEGER DEFAULT 1,
+    created_at TEXT, updated_at TEXT, actor TEXT, ip TEXT, note TEXT, prior TEXT,
+    PRIMARY KEY(subject_type, subject));
+CREATE TABLE IF NOT EXISTS authorization_nonces (
+    nonce TEXT PRIMARY KEY, used_at TEXT NOT NULL, action TEXT, subject TEXT);
 CREATE TABLE IF NOT EXISTS diary (
     date TEXT PRIMARY KEY, title TEXT, body TEXT, basis TEXT, model TEXT,
     generated_at TEXT, status TEXT, error TEXT, title_en TEXT, body_en TEXT, translated_at TEXT);
@@ -126,6 +139,22 @@ def connect():
     c.execute("CREATE TABLE IF NOT EXISTS probe_requests ("
               "subject_url TEXT PRIMARY KEY, status TEXT, requested_at TEXT, channel TEXT, "
               "contact TEXT, reply TEXT, note TEXT, updated_at TEXT)")
+    # Public authorization actions are append-only: who did what, to which
+    # card/domain, from which IP.  Domain stops survive new card discovery.
+    c.execute("CREATE TABLE IF NOT EXISTS authorization_events ("
+              "id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, action TEXT NOT NULL, "
+              "subject_type TEXT NOT NULL, subject TEXT NOT NULL, card_url TEXT, domain TEXT, "
+              "status_before TEXT, status_after TEXT, actor TEXT, ip TEXT, user_agent TEXT, "
+              "token_id TEXT, method TEXT, note TEXT)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_authorization_events_at ON authorization_events(at DESC)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_authorization_events_subject "
+              "ON authorization_events(subject, at DESC)")
+    c.execute("CREATE TABLE IF NOT EXISTS authorization_stops ("
+              "subject_type TEXT NOT NULL, subject TEXT NOT NULL, active INTEGER DEFAULT 1, "
+              "created_at TEXT, updated_at TEXT, actor TEXT, ip TEXT, note TEXT, prior TEXT, "
+              "PRIMARY KEY(subject_type, subject))")
+    c.execute("CREATE TABLE IF NOT EXISTS authorization_nonces ("
+              "nonce TEXT PRIMARY KEY, used_at TEXT NOT NULL, action TEXT, subject TEXT)")
     # One generated diary entry per UTC+8 day; older databases gain the table on connect.
     c.execute("CREATE TABLE IF NOT EXISTS diary ("
               "date TEXT PRIMARY KEY, title TEXT, body TEXT, basis TEXT, model TEXT, "
@@ -230,6 +259,110 @@ def list_probe_requests(con, limit=200):
     return [dict(zip(keys, r)) for r in rows]
 
 
+def add_authorization_event(con, *, action, subject_type, subject, card_url="", domain="",
+                            status_before="", status_after="", actor="", ip="", user_agent="",
+                            token_id="", method="", note=""):
+    """Append one public-action audit row; returns its id."""
+    import time
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    cur = con.execute(
+        "INSERT INTO authorization_events(at, action, subject_type, subject, card_url, domain, "
+        "status_before, status_after, actor, ip, user_agent, token_id, method, note) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (now, action, subject_type, subject, card_url, domain, status_before, status_after,
+         actor[:160], ip[:64], (user_agent or "")[:300], token_id[:32], method[:16], (note or "")[:500]))
+    return cur.lastrowid
+
+
+def list_authorization_events(con, subject="", limit=200):
+    sql = ("SELECT id, at, action, subject_type, subject, card_url, domain, status_before, "
+           "status_after, actor, ip, user_agent, token_id, method, note FROM authorization_events")
+    args = []
+    if subject:
+        sql += " WHERE subject=?"
+        args.append(subject)
+    sql += " ORDER BY id DESC LIMIT ?"
+    args.append(int(limit))
+    try:
+        rows = con.execute(sql, args).fetchall()
+    except Exception:
+        return []
+    keys = ("id", "at", "action", "subject_type", "subject", "card_url", "domain", "status_before",
+            "status_after", "actor", "ip", "user_agent", "token_id", "method", "note")
+    return [dict(zip(keys, r)) for r in rows]
+
+
+def get_authorization_stop(con, subject_type, subject):
+    try:
+        row = con.execute("SELECT subject_type, subject, active, created_at, updated_at, actor, ip, "
+                          "note, prior FROM authorization_stops WHERE subject_type=? AND subject=?",
+                          (subject_type, subject)).fetchone()
+    except Exception:
+        return None
+    if not row:
+        return None
+    keys = ("subject_type", "subject", "active", "created_at", "updated_at", "actor", "ip", "note", "prior")
+    return dict(zip(keys, row))
+
+
+def set_authorization_stop(con, subject_type, subject, *, active=True, actor="", ip="", note="", prior=""):
+    import time
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    old = get_authorization_stop(con, subject_type, subject) or {}
+    con.execute("INSERT OR REPLACE INTO authorization_stops(subject_type, subject, active, created_at, "
+                "updated_at, actor, ip, note, prior) VALUES (?,?,?,?,?,?,?,?,?)",
+                (subject_type, subject, 1 if active else 0, old.get("created_at") or now, now,
+                 actor[:160], ip[:64], (note or "")[:500], prior or old.get("prior") or ""))
+    return get_authorization_stop(con, subject_type, subject)
+
+
+def clear_authorization_stop(con, subject_type, subject):
+    return set_authorization_stop(con, subject_type, subject, active=False)
+
+
+def consume_authorization_nonce(con, nonce, *, action="", subject=""):
+    """One-shot nonce: True the first time, False on replay."""
+    import time
+    if not nonce:
+        return False
+    try:
+        con.execute("INSERT INTO authorization_nonces(nonce, used_at, action, subject) VALUES (?,?,?,?)",
+                    (nonce, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), action, subject))
+        return True
+    except sqlite3.IntegrityError:
+        return False
+
+
+def authorization_nonce_used(con, nonce):
+    try:
+        return bool(con.execute("SELECT 1 FROM authorization_nonces WHERE nonce=?", (nonce,)).fetchone())
+    except Exception:
+        return False
+
+
+def active_stops(con, subject_type="domain"):
+    try:
+        return [r[0] for r in con.execute(
+            "SELECT subject FROM authorization_stops WHERE subject_type=? AND active=1",
+            (subject_type,))]
+    except Exception:
+        return []
+
+
+def domain_of(url):
+    try:
+        return (urllib.parse.urlparse(str(url or "")).hostname or "").lower().strip(".")
+    except Exception:
+        return ""
+
+
+def host_matches_domain(host, domain):
+    host = (host or "").lower().strip(".")
+    domain = (domain or "").lower().strip(".")
+    return bool(host and domain) and (host == domain or host.endswith("." + domain))
+
+
+
 def probe_history(con, subject_url, limit=12):
     """Newest-first trail for one subject, ready for status.network_unreachable()."""
     try:
@@ -246,6 +379,12 @@ def save_cards(con, have, identity):
     A worker lap can finish after another lap already wrote fresher evidence.
     `exchanged_at` decides: the older document keeps the newer stored fields.
     """
+    # A domain-level stop already recorded through /stop applies to cards
+    # discovered later too, without a second authorization state.
+    try:
+        stopped = active_stops(con, "domain")
+    except Exception:
+        stopped = []
     for c in have.values():
         i = identity(c)
         doc = dict(c)
@@ -259,6 +398,17 @@ def save_cards(con, have, identity):
             new_at = str(c.get("exchanged_at") or "")
             if old_at and old_at >= new_at:
                 doc = {**c, **old}  # newer (or same-second) sample wins
+        if stopped:
+            host = domain_of(doc.get("card_url"))
+            for domain in stopped:
+                if host_matches_domain(host, domain):
+                    import time
+                    doc["probe_authorization"] = "denied"
+                    doc["authorization_updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+                    doc["authorization_source"] = "domain_stop"
+                    doc["auth_paused"] = True
+                    doc["terminal"] = True
+                    break
         con.execute("INSERT OR REPLACE INTO cards VALUES (?,?,?,?,?,?,?,?)",
                     (i, doc["card_url"], doc.get("name"), doc.get("endpoint"),
                      doc.get("exchange"), doc.get("first_seen"), doc.get("last_seen"),

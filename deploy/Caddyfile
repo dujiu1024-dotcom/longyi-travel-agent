@@ -28,7 +28,7 @@ longyiagent.online {
 
 	# A2A, verification API/pages, detail pages and worker-generated metadata
 	# (sitemap/cards.md) go to the Python app; everything else is static.
-	@app path /a2a /a2a/* /api/* /v/* /a/* /en/a/* /badge.svg /cite/* /sitemap.xml /sitemap_index.xml /sitemap-diary.xml /cards.md /.well-known/verification-key.json /healthz /diary /diary/*
+	@app path /a2a /a2a/* /api/* /v/* /a/* /en/a/* /badge.svg /cite/* /sitemap.xml /sitemap_index.xml /sitemap-diary.xml /cards.md /.well-known/verification-key.json /healthz /diary /diary/* /policy /policy/ /authorize /deny /stop /control /control/*
 	reverse_proxy @app 127.0.0.1:8000 {
 		# Overwrite, never append: the app takes the right-most hop for per-IP quotas.
 		header_up X-Forwarded-For {remote_host}

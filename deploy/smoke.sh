@@ -68,6 +68,22 @@ json_check "$BASE/api/intel.json" 'isinstance(d.get("candidates"), list)' "api/i
 json_check "$BASE/.well-known/verification-key.json" 'd.get("alg") in ("Ed25519", "HMAC-SHA256") and bool(d.get("key_id"))' "verification-key.json"
 json_check "$BASE/agent-card.json" 'isinstance(d.get("url"), str) and d["url"].endswith("/a2a")' "agent-card.json"
 json_check "$BASE/a2a" 'isinstance(d.get("methods"), list) and bool(d["methods"])' "a2a"
+json_check "$BASE/api/authorization" 'set(d.get("states") or []) == {"not_requested","requested","authorized","denied","sandbox"} and str(d.get("policy") or "").endswith("/policy")' "api/authorization"
+
+# The policy page is a working entry, not prose: both languages and the
+# control/link forms must be present in the served HTML.
+policy_body=$(curl -fsS --max-time "$TIMEOUT" "$BASE/policy" 2>/dev/null || true)
+if [ -z "$policy_body" ]; then
+  fail "/policy: not reachable"
+else
+  for needle in 'class="zh"' 'class="en"' 'not_requested' 'requested' 'authorized' 'denied' 'sandbox' 'L1' 'L2' 'L3' '/control' '/authorize' '/deny' '/stop'; do
+    if printf '%s' "$policy_body" | grep -q "$needle"; then
+      ok "/policy has $needle"
+    else
+      fail "/policy: missing $needle"
+    fi
+  done
+fi
 
 # A representative detail page, served by the app (worker refreshes these).
 page=""
@@ -209,11 +225,18 @@ if [ "${SMOKE_BROWSER:-0}" = 1 ]; then
   curl -sS --max-time 90 "$BASE/api/traffic" >/dev/null 2>&1 || true
   if ! command -v node >/dev/null 2>&1 || [ -z "$CHROME_BIN" ] || [ ! -f "$BROWSER_JS" ]; then
     fail "browser smoke: SMOKE_BROWSER=1 but Node/Chrome/browser_smoke.js is missing"
-  elif NODE_PATH="${NODE_PATH:-/opt/browser-smoke/node_modules}" \
-       node "$BROWSER_JS" --base "$BASE" --chrome "$CHROME_BIN"; then
-    ok "browser console (all pages, incl. /en/)"
   else
-    fail "browser smoke: console error or uncaught exception on a page"
+    browser_ok=1
+    # Both languages: the policy and every page must render cleanly when the
+    # browser asks for Chinese and when it asks for English.
+    for smoke_lang in zh-CN en-US; do
+      if ! NODE_PATH="${NODE_PATH:-/opt/browser-smoke/node_modules}" \
+           node "$BROWSER_JS" --base "$BASE" --chrome "$CHROME_BIN" --lang "$smoke_lang"; then
+        browser_ok=0
+        fail "browser smoke ($smoke_lang): console error or uncaught exception on a page"
+      fi
+    done
+    [ "$browser_ok" = 1 ] && ok "browser console (all pages, zh-CN + en-US, incl. /policy and /en/)"
   fi
 fi
 
