@@ -73,12 +73,12 @@ function demandCat(t){const s=String(t||"");
   return /wrench|tool|drill|kit|equipment|torque|扳手|工具|电钻|设备|扭矩/i.test(s)?"工具设备":/bike|bicycle|car|frame|travel|scooter|自行车|单车|汽车|车架|出行|踏板/i.test(s)?"出行交通":/home|desk|chair|sofa|furniture|room|家居|桌|椅|沙发|家具|房间/i.test(s)?"家居生活":"其他需求"}
 function parseDemand(v){
   const t=String(v.text||"").trim(),tz=String(v.text_zh||"").trim();
-  const en=t.match(/Open want on ([^:]+):\s*"([^"]+)"\.\s*Budget up to \$?([\d,.]+)\.\s*Location:\s*([^.\n]+)\./i);
-  const zh=tz.match(/在\s*([^\s：:]+)\s*上发布需求[：:]\s*[“"]([^”"]+)[”"][。.]?\s*预算(?:最高|上限)\s*\$?([\d,.]+)\s*(?:美元|元)?[。.]?\s*地点[：:]\s*([^。\n]+)[。]/);
+  const en=t.match(/Open want on ([^:]+):\s*"(.*?)"\.\s*Budget up to \$?([\d,.]+)\.\s*Location:\s*([^.\n]+)\./i);
+  const zh=tz.match(/在\s*([^\s：:]+)\s*上发布需求[：:]\s*[“"](.*?)[”"][。.]?\s*预算(?:最高|上限)\s*\$?([\d,.]+)\s*(?:美元|元)?[。.]?\s*地点[：:]\s*([^。\n]+)[。]/);
   if(!en&&!zh)return null;
-  const title_en=en?en[2].trim():"",title_zh=zh?zh[2].trim():"";
+  const title_en=en?en[2].trim():(zh?zh[2].trim():""),title_zh=zh?zh[2].trim():(en?en[2].trim():"");
   return {title_en,title_zh,budget:Number(((zh?zh[3]:en[3])||"0").replace(/,/g,""))||0,
-          loc_en:en?en[4].trim():"",loc_zh:zh?zh[4].trim():"",
+          loc_en:en?en[4].trim():(zh?zh[4].trim():""),loc_zh:zh?zh[4].trim():(en?en[4].trim():""),
           cat:demandCat(title_en+" "+title_zh),src:(zh?zh[1]:en[1]).trim(),t:v.t};
 }
 function locOf(d){
