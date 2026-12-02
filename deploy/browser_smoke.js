@@ -165,14 +165,20 @@ async function visit(browserWs, name, url) {
       const num = async (limit) => {
         const t0 = Date.now(); let v = "";
         while (Date.now() - t0 < limit) {
-          v = await ev('document.getElementById("t1").textContent');
+          v = await ev('document.getElementById("trtotal") && document.getElementById("trtotal").textContent');
           if (/\d/.test(v || "")) return v;
           await new Promise((r) => setTimeout(r, 500));
         }
         return v;
       };
+      const tabs = await ev('Array.from(document.querySelectorAll("#statTabs [data-tab]")).map(a=>a.dataset.tab).join(",")');
+      if (tabs !== "overview,verify,traffic,cards") errors.push("stats tabs missing: " + tabs);
+      await ev('document.querySelector(\'#statTabs [data-tab="traffic"]\').click()');
+      await new Promise((r) => setTimeout(r, 300));
+      const hash = await ev("location.hash");
+      if (hash !== "#traffic") errors.push("stats tab hash not updated: " + hash);
       const before = await num(30000);
-      const hitsBefore = await ev('document.getElementById("t0").textContent');
+      const hitsBefore = await ev('document.getElementById("trtotal").textContent');
       shape.ownToggle = [before];
       // The first /api/traffic aggregation after a restart can be slow; the
       // page is covered by the blank-page and console checks either way. Only
@@ -182,8 +188,8 @@ async function visit(browserWs, name, url) {
         const started = Date.now(); let after = before, hitsAfter = hitsBefore;
         while (Date.now() - started < 20000 && after === before && hitsAfter === hitsBefore) {
           await new Promise((r) => setTimeout(r, 500));
-          after = await ev('document.getElementById("t1").textContent');
-          hitsAfter = await ev('document.getElementById("t0").textContent');
+          after = await ev('document.getElementById("trtotal").textContent');
+          hitsAfter = await ev('document.getElementById("trtotal").textContent');
         }
         shape.ownToggle.push(after);
         shape.ownHits = [hitsBefore, hitsAfter];

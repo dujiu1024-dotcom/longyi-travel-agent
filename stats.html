@@ -16,9 +16,7 @@
 .kind.search{color:var(--cyan);border-color:rgba(103,211,227,.4)}.kind.ai{color:var(--proto);border-color:rgba(167,149,255,.4)}
 .kind.agent{color:var(--ok);border-color:rgba(142,240,176,.4)}.kind.human{color:var(--warn);border-color:rgba(255,196,107,.4)}
 .kind.crawler{color:var(--cyan);border-color:rgba(103,211,227,.4)}.kind.hosting{color:#ff9f6b;border-color:rgba(255,159,107,.4)}
-.kind.other,.kind.unknown{color:var(--faint);border-color:var(--line2)}
-.tbl td.ev{white-space:normal;min-width:180px;font-size:9px;color:var(--dim)}
-.tbl tr.grp b{text-transform:none}
+.kind.other{color:var(--faint);border-color:var(--line2)}
 .trend{display:flex;gap:6px;align-items:flex-end;height:110px;padding:12px;border:1px solid var(--line);background:var(--panel)}
 .trend div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:100%}
 .trend i{display:block;width:100%;background:linear-gradient(180deg,rgba(103,211,227,.55),rgba(103,211,227,.12));min-height:2px}
@@ -60,6 +58,86 @@
 .lg b{font:400 10px/1.5 var(--mono);color:var(--txt);text-align:right}
 .lg em{font:400 9px/1.5 var(--mono);color:var(--faint);text-align:right;font-style:normal}
 @media(max-width:720px){.evbar{grid-template-columns:1fr}.ev{border-right:0;border-bottom:1px solid var(--line)}.ev:last-child{border-bottom:0}.tbl{font-size:9px}.recent div{grid-template-columns:60px minmax(0,1fr)}.recent b:last-child{display:none}}
+/* Four-section stats page: overview / verify / traffic / cards. */
+.stat-tabs{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;position:sticky;top:0;z-index:30;margin:18px 0 0;padding:6px 0;background:#050a0d;border-bottom:1px solid var(--line)}
+.stat-tabs::-webkit-scrollbar{display:none}
+.stat-tabs a{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border:1px solid transparent;border-bottom:0;font:600 11px/1 var(--sans);letter-spacing:.02em;color:var(--faint);white-space:nowrap}
+.stat-tabs a em{font:400 9px/1 var(--mono);font-style:normal;color:var(--faint);padding:2px 5px;border:1px solid var(--line2)}
+.stat-tabs a:hover{color:var(--txt)}
+.stat-tabs a.on{color:var(--txt);background:var(--panel);border-color:var(--line)}
+.stat-tabs a.on em{color:var(--ok);border-color:rgba(142,240,176,.35)}
+.stat-panel{display:none}
+.stat-panel.on{display:block;animation:sfade .16s ease}
+@keyframes sfade{from{opacity:.4}to{opacity:1}}
+.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 0;align-items:stretch}
+.stat-grid .span2{grid-column:1/-1}
+.scard{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);background:var(--panel);min-height:250px;max-height:470px}
+.scard-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+.scard-h h2{margin:0;padding:0;border:0;font:600 12px/1.3 var(--sans);letter-spacing:.02em;color:var(--txt)}
+.scard-h h2:before{content:none}
+.scard-h small{margin-left:auto;font:400 9px/1.5 var(--mono);color:var(--faint);text-align:right}
+.scard-b{padding:12px 14px;overflow:auto;min-height:0;flex:1;scrollbar-width:thin;scrollbar-color:#1c2a33 transparent}
+.scard-b::-webkit-scrollbar{width:6px;height:6px}
+.scard-b::-webkit-scrollbar-thumb{background:#1c2a33;border-radius:3px}
+.scard-b::-webkit-scrollbar-track{background:transparent}
+.fold-b{scrollbar-width:thin;scrollbar-color:#1c2a33 transparent}
+.fold-b::-webkit-scrollbar{width:6px;height:6px}
+.fold-b::-webkit-scrollbar-thumb{background:#1c2a33;border-radius:3px}
+.scard-b .note{margin:10px 0 0}
+.ovhero{grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0 0}
+.ovhero .ev{border-bottom:0}
+.tierstack{display:flex;height:10px;background:#121b21;overflow:hidden;margin:4px 0 14px}
+.tierstack i{display:block;height:10px;min-width:2px}
+.tierlegend{display:flex;flex-direction:column;gap:1px}
+.tierrow{display:grid;grid-template-columns:10px minmax(0,1fr) 72px 46px;gap:9px;align-items:center;padding:8px 0;border-bottom:1px solid #10181d}
+.tierrow i{width:9px;height:9px;display:block}
+.tierrow b{font:400 22px/1 var(--mono);color:var(--txt)}
+.tierrow span{display:block;margin-top:3px;font:400 9px/1.4 var(--mono);color:var(--faint)}
+.tierrow em{font:400 9px/1.4 var(--mono);color:var(--dim);font-style:normal;text-align:right}
+.ovrow{display:grid;grid-template-columns:108px minmax(0,1fr) 96px;gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid #10181d}
+.ovrow b{font:500 10px/1.45 var(--sans);color:var(--faint)}
+.ovrow span{font:400 10px/1.45 var(--mono);color:var(--txt);overflow-wrap:anywhere}
+.ovrow em{font:400 9px/1.5 var(--mono);color:var(--dim);font-style:normal;text-align:right}
+.ovrow em i{display:block;color:var(--faint);font-style:normal;font-size:8.5px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid #10181d}
+.frow b{display:block;font:500 10.5px/1.45 var(--sans);color:var(--txt)}
+.frow span{display:block;margin-top:3px;font:400 9px/1.55 var(--mono);color:var(--faint)}
+.frow em{font:400 15px/1 var(--mono);color:var(--warn);font-style:normal;text-align:right}
+.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.four .fcard{border:1px solid #10181d;padding:11px 12px;background:#070d10}
+.four .fcard b{display:block;font:400 24px/1 var(--mono);color:var(--txt);word-break:break-all}
+.four .fcard span{display:block;margin-top:5px;font:600 10px/1.3 var(--sans);color:var(--txt)}
+.four .fcard em{display:block;margin-top:3px;font:400 9px/1.4 var(--mono);color:var(--faint);font-style:normal}
+.traffic-tools{position:sticky;top:45px;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 0;padding:8px 12px;border:1px solid var(--line);background:#070b0d}
+.traffic-tools .own-toggle{margin:0}
+.traffic-tools #own{font:400 9.5px/1.4 var(--mono);color:var(--dim)}
+.traffic-tools small{margin-left:auto;font:400 9px/1.4 var(--mono);color:var(--faint)}
+.fold{margin:14px 0 0;border:1px solid var(--line);background:var(--panel)}
+.fold>summary{cursor:pointer;padding:10px 14px;font:500 10.5px/1.4 var(--sans);color:var(--txt);list-style:none;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary:before{content:"▸";color:var(--faint);font-size:9px}
+.fold[open]>summary:before{content:"▾"}
+.fold>summary small{margin-left:auto;font:400 9px/1.4 var(--mono);color:var(--faint)}
+.fold-b{padding:0 14px 14px;overflow:auto;max-height:380px}
+.catrow{display:grid;grid-template-columns:minmax(90px,1.2fr) minmax(40px,2fr) 52px 42px;gap:9px;align-items:center;padding:5px 0;border-bottom:1px solid #10181d}
+.catrow span{font:400 10px/1.4 var(--mono);color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.catrow .cbar{height:5px;background:#121b21;min-width:20px}
+.catrow .cbar i{display:block;height:5px;background:var(--cyan);opacity:.7}
+.catrow b{font:400 10px/1.4 var(--mono);color:var(--txt);text-align:right}
+.catrow em{font:400 9px/1.4 var(--mono);color:var(--faint);font-style:normal;text-align:right}
+.srcrow{display:grid;grid-template-columns:minmax(90px,1.1fr) minmax(40px,2fr) 54px 44px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #10181d}
+.srcrow span{font:600 11px/1.3 var(--sans);color:var(--txt)}
+.srcrow .cbar{height:7px;background:#121b21}
+.srcrow .cbar i{display:block;height:7px;background:var(--ok);opacity:.7}
+.srcrow b{font:400 13px/1.2 var(--mono);color:var(--txt);text-align:right}
+.srcrow em{font:400 9px/1.4 var(--mono);color:var(--faint);font-style:normal;text-align:right}
+.uncrow{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #10181d}
+.uncrow b{font:500 11px/1.3 var(--sans);color:var(--txt)}
+.uncrow span{display:block;margin-top:3px;font:400 9px/1.5 var(--mono);color:var(--faint)}
+.uncrow em{font:400 20px/1 var(--mono);color:var(--txt);font-style:normal;text-align:right}
+.loading{padding:24px 4px;font:400 10px/1.6 var(--mono);color:var(--faint)}
+@media(max-width:860px){.stat-grid{grid-template-columns:1fr}.stat-grid .span2{grid-column:auto}.ovhero{grid-template-columns:repeat(2,minmax(0,1fr))}.scard{max-height:none}.traffic-tools{top:41px}}
+@media(max-width:720px){.ovhero{grid-template-columns:repeat(2,minmax(0,1fr))}.ovhero .ev:nth-child(2n){border-right:0}.ovhero .ev b{font-size:19px;word-break:normal}.four{grid-template-columns:1fr}.stat-tabs a{padding:9px 11px}.scard-h small{margin-left:0;text-align:left}}
 </style></head><body>
 <aside class="rail">
   <a class="mark" href="./"><img class="logo" src="/logo-mark.png" alt="龍奕"><i>LONGYI</i></a>
@@ -93,64 +171,155 @@
   <p class="lede"><span class="zh">谁在读这个站点。头条只算「独立真人」：浏览器真的跑了 JS 心跳，时区/语言与 IP 所在国不矛盾，且所在网络不是机房 / 数据中心 ASN；UA 与 Client Hints 矛盾的标为可疑。爬虫（DNS 反查通过）、机房自动化脚本、以及无法确认网络的来源都单列，不并入真人。同一家的 UA 合并计数：Google 各类 bot 归为 Google。IP 仅用于当天地理定位与 ASN 判定，随明细在 15 天后清理。</span><span class="en">Who reads this site. The headline counts only independent humans: a browser actually ran the JS heartbeat, its timezone/language does not contradict the IP country, and its network is not a hosting/data-centre ASN; UA/Client-Hints contradictions are marked suspicious. Verified crawlers (reverse-DNS confirmed), hosting automation and sources whose network cannot be classified are listed separately and never added to the human count. Bot user agents are merged by owner: every Google bot counts as Google. IPs are used only for same-day geolocation and ASN checks, and are deleted with the 15-day detail.</span></p>
 </section>
 
-<h2><span><span class="zh">证据条</span><span class="en">Evidence bar</span></span><small id="ebsub">机器采集 · 时间未取</small></h2>
-<div class="evbar" id="evbar">
-  <a class="ev" href="cards.html?tier=verified"><b id="e0">未取</b><span class="ev-l"><span class="zh">验真通过</span><span class="en">Verified</span></span><span class="ev-s"><span class="zh">真调通过 · 握手或只读调用成功</span><span class="en">real handshake or read-only call passed</span></span><span class="ev-t" id="e0t">截至时间未取</span></a>
-  <a class="ev" href="cards.html?tier=observed"><b id="e1">未取</b><span class="ev-l"><span class="zh">已观测</span><span class="en">Observed</span></span><span class="ev-s"><span class="zh">拿到过卡片原文，最近握手未成功</span><span class="en">card source seen; latest handshake failed</span></span><span class="ev-t" id="e1t">截至时间未取</span></a>
-  <a class="ev" href="cards.html?tier=unconfirmed"><b id="e2">未取</b><span class="ev-l"><span class="zh">未确认</span><span class="en">Unconfirmed</span></span><span class="ev-s"><span class="zh">来自目录/快照，我方未取到原文</span><span class="en">directory/snapshot; source not fetched by us</span></span><span class="ev-t" id="e2t">截至时间未取</span></a>
-  <a class="ev" href="cards.html"><b id="e3">未取</b><span class="ev-l"><span class="zh">名片总数</span><span class="en">Cards collected</span></span><span class="ev-s"><span class="zh">累计巡游带回</span><span class="en">cumulative, all laps</span></span><span class="ev-t" id="e3t">截至时间未取</span></a>
-  <a class="ev" href="#readers"><b id="e4">未取</b><span class="ev-l"><span class="zh">被引用 / 读取</span><span class="en">Cited / read</span></span><span class="ev-s"><span class="zh">外部可识别 agent，按身份去重</span><span class="en">identifiable external agents, deduped</span></span><span class="ev-t" id="e4t">截至时间未取</span></a>
-  <a class="ev" href="verify.html"><b id="e5">未测</b><span class="ev-l"><span class="zh">最近实测</span><span class="en">Last measured</span></span><span class="ev-s"><span class="zh">最近一次 A2A 实测</span><span class="en">latest A2A check</span></span><span class="ev-t" id="e5t">UTC+8</span></a>
-  <a class="ev" href="cards.html?price=1"><b id="e6">未取</b><span class="ev-l"><span class="zh">公开报价</span><span class="en">Public prices</span></span><span class="ev-s"><span class="zh">名片描述里的公开价格</span><span class="en">public prices found in card text</span></span><span class="ev-t" id="e6t">截至时间未取</span></a>
-</div>
-<p class="scope" id="scope">数据口径：机器采集时间未取；巡游间隔未测；实测失败时保留上一次结论并标注，不把失败当成新结论。</p>
+<nav class="stat-tabs" id="statTabs" role="tablist" aria-label="统计分区 / Stats sections">
+  <a href="#overview" data-tab="overview" class="on" role="tab" aria-selected="true"><span class="zh">概览</span><span class="en">Overview</span><em id="tabOv">—</em></a>
+  <a href="#verify" data-tab="verify" role="tab" aria-selected="false"><span class="zh">验真</span><span class="en">Verification</span><em id="tabVerify">—</em></a>
+  <a href="#traffic" data-tab="traffic" role="tab" aria-selected="false"><span class="zh">流量</span><span class="en">Traffic</span><em id="tabTraffic">—</em></a>
+  <a href="#cards" data-tab="cards" role="tab" aria-selected="false"><span class="zh">名片</span><span class="en">Cards</span><em id="tabCards">—</em></a>
+</nav>
 
-<div class="stats">
-  <div class="stat main"><b id="t0">本轮无</b><span><span class="zh">独立真人</span><span class="en">independent humans</span></span><em><span class="zh">JS 心跳 + 非机房 ASN</span><span class="en">JS heartbeat + non-hosting ASN</span></em></div>
-  <div class="stat"><b id="t1">本轮无</b><span><span class="zh">总请求</span><span class="en">requests</span></span><em><span class="zh">含爬虫与机房，均不计入真人</span><span class="en">includes bots + hosting, not counted as humans</span></em></div>
-  <div class="stat"><b id="t2">本轮无</b><span><span class="zh">独立 IP / 指纹</span><span class="en">unique IP / fingerprint</span></span><em><span class="zh">网络去重，不等于真人</span><span class="en">network dedupe, not humans</span></em></div>
-  <div class="stat"><b id="t3">本轮无</b><span><span class="zh">已核实爬虫</span><span class="en">verified crawlers</span></span><em><span class="zh">DNS 反查通过，不计入真人</span><span class="en">reverse-DNS confirmed, not humans</span></em></div>
-</div>
-<p class="scope" id="trafficscope"><span class="zh">口径待加载：真人 / 已核实爬虫 / 机房自动化 / 未知 四类互斥，只有真人进入头条。</span><span class="en">Scope pending: humans / verified crawlers / hosting automation / unknown are mutually exclusive; only humans enter the headline.</span></p>
+<section class="stat-panel on" id="panel-overview" data-panel="overview" role="tabpanel" aria-labelledby="tab-overview">
+  <div class="evbar ovhero" id="evbar">
+    <a class="ev" href="cards.html"><b id="e0">未取</b><span class="ev-l"><span class="zh">名片总数</span><span class="en">Cards collected</span></span><span class="ev-s"><span class="zh">累计巡游带回</span><span class="en">cumulative, all laps</span></span><span class="ev-t" id="e0t">截至时间未取</span></a>
+    <a class="ev" href="cards.html?tier=verified"><b id="e1">未取</b><span class="ev-l"><span class="zh">验真通过</span><span class="en">Verified</span></span><span class="ev-s"><span class="zh">真调通过 · 握手或只读调用成功</span><span class="en">real handshake or read-only call passed</span></span><span class="ev-t" id="e1t">截至时间未取</span></a>
+    <a class="ev" href="cards.html?price=1"><b id="e2">未取</b><span class="ev-l"><span class="zh">公开报价</span><span class="en">Public prices</span></span><span class="ev-s"><span class="zh">名片描述里的公开价格</span><span class="en">public prices found in card text</span></span><span class="ev-t" id="e2t">截至时间未取</span></a>
+    <a class="ev" href="verify.html"><b id="e3">未测</b><span class="ev-l"><span class="zh">最近实测</span><span class="en">Last measured</span></span><span class="ev-s"><span class="zh">最近一次 A2A 实测</span><span class="en">latest A2A check</span></span><span class="ev-t" id="e3t">UTC+8</span></a>
+  </div>
+  <p class="scope" id="scope">数据口径：机器采集时间未取；巡游间隔未测；实测失败时保留上一次结论并标注，不把失败当成新结论。</p>
+  <div class="stat-grid">
+    <div class="scard">
+      <div class="scard-h"><h2><span class="zh">验真分层</span><span class="en">Trust tiers</span></h2><small><span class="zh">三类互斥 · 回答「多少是真的」</span><span class="en">mutually exclusive · how much is real</span></small></div>
+      <div class="scard-b">
+        <div class="tierstack" id="tierstack"><span class="mute"><span class="zh">分层未取到</span><span class="en">Tiers not loaded</span></span></div>
+        <div class="tierlegend">
+          <div class="tierrow"><i style="background:#8ef0b0"></i><div><b id="vt0">—</b><span><span class="zh">验真通过</span><span class="en">Verified</span></span></div><em id="vp0">—</em></div>
+          <div class="tierrow"><i style="background:#ffd166"></i><div><b id="vt1">—</b><span><span class="zh">已观测</span><span class="en">Observed</span></span></div><em id="vp1">—</em></div>
+          <div class="tierrow"><i style="background:#ff9f6b"></i><div><b id="vt2">—</b><span><span class="zh">未确认</span><span class="en">Unconfirmed</span></span></div><em id="vp2">—</em></div>
+        </div>
+        <p class="note" id="tiernote"><span class="zh">验真通过 = 真调成功；已观测 = 拿到过原文但最近握手未成功；未确认 = 来自目录/快照，我方未取到原文。</span><span class="en">Verified = a real call passed; observed = source seen but the latest handshake failed; unconfirmed = directory/snapshot, source not fetched by us.</span></p>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="scard-h"><h2><span class="zh">最近活动</span><span class="en">Latest activity</span></h2><small id="ovsub"><span class="zh">未取</span><span class="en">Not loaded</span></small></div>
+      <div class="scard-b" id="ovrecent"><div class="loading"><span class="zh">正在取最近活动…</span><span class="en">Loading latest activity…</span></div></div>
+    </div>
+  </div>
+</section>
 
-<h2><span><span class="zh">浏览器分布</span><span class="en">Browser distribution</span></span><small id="browsub"><span class="zh">未取</span><span class="en">Not loaded</span></small></h2>
-<div class="panel ai-panel" id="browsers"><div class="mute"><span class="zh">还没有浏览器声明</span><span class="en">No browser claims yet</span></div></div>
-<p class="note" id="brownote"><span class="zh">识别依据：UA 声明；Client Hints 仅做一致性校验。TLS/JA3 未取：Caddy 终止 TLS，后端只见 HTTP，拿不到握手指纹。</span><span class="en">Basis: the UA claim, cross-checked against low-entropy Client Hints. TLS/JA3 is unavailable because Caddy terminates TLS and the backend only sees plain HTTP, so no handshake fingerprint reaches us.</span></p>
+<section class="stat-panel" id="panel-verify" data-panel="verify" role="tabpanel" aria-labelledby="tab-verify">
+  <div class="stat-grid">
+    <div class="scard">
+      <div class="scard-h"><h2><span class="zh">各状态分布</span><span class="en">Status distribution</span></h2><small id="vsub"><span class="zh">未测</span><span class="en">Not measured</span></small></div>
+      <div class="scard-b">
+        <div class="vhead"><b id="vmain">未取</b><span><span class="zh">真实 A2A 握手通过</span><span class="en">verified by real A2A handshake</span></span><a href="cards.html?ok=1"><span class="zh">打开筛选 →</span><span class="en">open filtered cards →</span></a></div>
+        <p class="vnote"><span class="zh">主数字只计真实 A2A 握手；其余 16 类单列，不计入。</span><span class="en">The headline counts only real A2A handshakes; the other 16 states are listed separately and are not added to it.</span></p>
+        <div class="stack" id="vstack"><span class="mute"><span class="zh">分布未取到</span><span class="en">Distribution not loaded</span></span></div>
+        <div class="legend" id="vdist"><div class="mute"><span class="zh">分布未取到</span><span class="en">Distribution not loaded</span></div></div>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="scard-h"><h2><span class="zh">失败原因</span><span class="en">Failure reasons</span></h2><small id="vrsub"><span class="zh">未取</span><span class="en">Not loaded</span></small></div>
+      <div class="scard-b" id="vreasons"><div class="loading"><span class="zh">正在取失败原因…</span><span class="en">Loading failure reasons…</span></div></div>
+    </div>
+    <div class="scard">
+      <div class="scard-h"><h2><span class="zh">验真三层</span><span class="en">Verification levels</span></h2><small id="tiersub"><span class="zh">未取</span><span class="en">Not loaded</span></small></div>
+      <div class="scard-b">
+        <div class="stack" id="tierlevels"><span class="mute"><span class="zh">层级未取到</span><span class="en">Levels not loaded</span></span></div>
+        <div class="legend" id="tierlegend"></div>
+        <p class="note"><span class="zh">L1 = 只完成一次只读握手；L2 = 对只读技能真实调用并拿到结果；L3 = 只触发参数校验、未执行任务。分层只覆盖已握手名片。</span><span class="en">L1 = one read-only handshake; L2 = a real read-only skill call returned a result; L3 = parameter validation only, no task executed. Levels cover handshaken cards only.</span></p>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="scard-h"><h2><span class="zh">授权状态</span><span class="en">Authorization</span></h2><small id="authsub"><span class="zh">未取</span><span class="en">Not loaded</span></small></div>
+      <div class="scard-b">
+        <div class="stack" id="authstack"><span class="mute"><span class="zh">授权分布未取到</span><span class="en">Authorization not loaded</span></span></div>
+        <div class="legend" id="authlegend"></div>
+        <p class="note"><span class="zh">未申请是默认状态；只有「已授权」或对方声明沙盒时才做 L2 只读调用。</span><span class="en">Not requested is the default; L2 read-only calls happen only when authorized or when the peer declares a sandbox.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
 
-<h2><span><span class="zh">按身份</span><span class="en">By identity</span></span><small id="since"><span class="zh">本轮未取</span><span class="en">This round not loaded</span></small></h2>
-<div class="table-wrap"><table class="tbl"><thead><tr><th><span class="zh">身份</span><span class="en">Identity</span></th><th><span class="zh">类型</span><span class="en">Type</span></th><th><span class="zh">请求</span><span class="en">Requests</span></th><th><span class="zh">独立</span><span class="en">Unique</span></th><th><span class="zh">占比</span><span class="en">Share</span></th></tr></thead><tbody id="ids"><tr><td colspan="5" class="mute"><span class="zh">本轮无访问记录</span><span class="en">No hits this round</span></td></tr></tbody></table></div>
-<p class="note" id="ainote" hidden></p>
+<section class="stat-panel" id="panel-traffic" data-panel="traffic" role="tabpanel" aria-labelledby="tab-traffic">
+  <div class="traffic-tools">
+    <label class="own-toggle"><input type="checkbox" id="incself"> <span class="zh">包含自家流量</span><span class="en">Include own traffic</span></label>
+    <span id="own">自家访问：本轮无</span>
+    <small id="trafficupd"><span class="zh">统计未取</span><span class="en">Not loaded</span></small>
+  </div>
+  <div class="stat-grid">
+    <div class="scard">
+      <div class="scard-h"><h2><span class="zh">四类流量</span><span class="en">Four traffic classes</span></h2><small id="trtotal"><span class="zh">统计未取</span><span class="en">Not loaded</span></small></div>
+      <div class="scard-b">
+        <div class="four" id="four"><div class="loading"><span class="zh">正在取流量分类…</span><span class="en">Loading traffic classes…</span></div></div>
+        <p class="scope" id="trafficscope"><span class="zh">口径待加载：真人 / 已核实爬虫 / 机房自动化 / 未知 四类互斥，只有真人进入头条。</span><span class="en">Scope pending: humans / verified crawlers / hosting automation / unknown are mutually exclusive; only humans enter the headline.</span></p>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="scard-h"><h2><span class="zh">浏览器族分布</span><span class="en">Browser families</span></h2><small id="browsub"><span class="zh">未取</span><span class="en">Not loaded</span></small></div>
+      <div class="scard-b">
+        <div class="panel ai-panel" id="browsers"><div class="mute"><span class="zh">还没有浏览器声明</span><span class="en">No browser claims yet</span></div></div>
+        <p class="note" id="brownote"><span class="zh">识别依据：UA 声明；Client Hints 仅做一致性校验。TLS/JA3 未取：Caddy 终止 TLS，后端只见 HTTP，拿不到握手指纹。</span><span class="en">Basis: the UA claim, cross-checked against low-entropy Client Hints. TLS/JA3 is unavailable because Caddy terminates TLS and the backend only sees plain HTTP, so no handshake fingerprint reaches us.</span></p>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="scard-h"><h2><span class="zh">访问来源地</span><span class="en">Where they came from</span></h2><small id="placesub"><span class="zh">未测</span><span class="en">Not measured</span></small></div>
+      <div class="scard-b">
+        <div id="worldmap" aria-label="World map of visitors"></div>
+        <div class="table-wrap"><table class="tbl"><thead><tr><th><span class="zh">地区</span><span class="en">Place</span></th><th><span class="zh">来源</span><span class="en">Sources</span></th><th><span class="zh">判定依据</span><span class="en">Evidence</span></th><th><span class="zh">请求</span><span class="en">Requests</span></th><th><span class="zh">独立</span><span class="en">Unique</span></th><th><span class="zh">最后请求</span><span class="en">Last request</span></th></tr></thead><tbody id="places"><tr><td colspan="6" class="mute"><span class="zh">今天还没有带定位的访客</span><span class="en">No geolocated visitors yet today</span></td></tr></tbody></table></div>
+        <p class="scope" id="placescope"><span class="zh">对账口径待加载。</span><span class="en">Reconciliation pending.</span></p>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="scard-h"><h2><span class="zh">今天分时</span><span class="en">Today by hour</span></h2><small><span class="zh">UTC+8 · 请求次数</span><span class="en">UTC+8 · requests</span></small></div>
+      <div class="scard-b">
+        <div class="trend" id="trend"><div class="mute"><span class="zh">今天还没有分时数据</span><span class="en">No hourly data yet</span></div></div>
+      </div>
+    </div>
+  </div>
 
-<h2><span><span class="zh">今日 AI 来访</span><span class="en">AI visitors today</span></span><small id="aisub"><span class="zh">未测</span><span class="en">Not measured</span></small></h2>
-<div class="panel ai-panel" id="ai"><div class="mute"><span class="zh">今天还没有 AI 爬虫来访</span><span class="en">No AI crawlers yet today</span></div></div>
+  <details class="fold">
+    <summary><span class="zh">按身份 / 今日 AI 来访</span><span class="en">By identity / AI visitors today</span><small id="since"><span class="zh">本轮未取</span><span class="en">This round not loaded</span></small></summary>
+    <div class="fold-b">
+      <div class="table-wrap"><table class="tbl"><thead><tr><th><span class="zh">身份</span><span class="en">Identity</span></th><th><span class="zh">类型</span><span class="en">Type</span></th><th><span class="zh">请求</span><span class="en">Requests</span></th><th><span class="zh">独立</span><span class="en">Unique</span></th><th><span class="zh">占比</span><span class="en">Share</span></th></tr></thead><tbody id="ids"><tr><td colspan="5" class="mute"><span class="zh">本轮无访问记录</span><span class="en">No hits this round</span></td></tr></tbody></table></div>
+      <p class="note" id="ainote" hidden></p>
+      <h2 style="font-size:11px;margin:16px 0 8px"><span class="zh">今日 AI 来访</span><span class="en">AI visitors today</span> <small id="aisub" style="margin-left:8px;color:var(--faint);font:400 9px/1.4 var(--mono)"><span class="zh">未测</span><span class="en">Not measured</span></small></h2>
+      <div class="panel ai-panel" id="ai"><div class="mute"><span class="zh">今天还没有 AI 爬虫来访</span><span class="en">No AI crawlers yet today</span></div></div>
+    </div>
+  </details>
 
-<h2 id="readers"><span><span class="zh">谁在读我们</span><span class="en">Who reads us</span></span><small id="rdsub"><span class="zh">未取</span><span class="en">Not loaded</span></small></h2>
-<div class="panel" style="padding:0">
-  <div class="table-wrap"><table class="tbl"><thead><tr><th><span class="zh">对方身份</span><span class="en">Reader</span></th><th><span class="zh">读了什么</span><span class="en">Read</span></th><th><span class="zh">时间</span><span class="en">Time</span></th><th><span class="zh">验签</span><span class="en">Signature</span></th></tr></thead><tbody id="reads"><tr><td colspan="4" class="mute"><span class="zh">还没有可识别的读取</span><span class="en">No identifiable reads yet</span></td></tr></tbody></table></div>
-</div>
-<p class="note" id="rdnote"><span class="zh">口径：只统计能识别出身份的读取（AgentCard URL、签名或我们已验证过的名片）；匿名读取不猜、不计入。被引用 = 远端名片明确提到我们 + 可识别的外部读取，按身份去重。</span><span class="en">Scope: only reads with an explicit identity (AgentCard URL, signature, or a card we already verified); anonymous reads are neither guessed nor counted. Cited/read = remote cards that mention us + identifiable external reads, deduped by identity.</span></p>
+  <details class="fold" id="readsFold">
+    <summary><span class="zh">谁在读我们</span><span class="en">Who reads us</span><small id="rdsub"><span class="zh">未取</span><span class="en">Not loaded</span></small><span class="mute" style="margin-left:auto;font:400 10px/1.4 var(--mono)"><b id="e4">—</b> <span id="e4t">截至时间未取</span></span></summary>
+    <div class="fold-b">
+      <div class="table-wrap"><table class="tbl"><thead><tr><th><span class="zh">对方身份</span><span class="en">Reader</span></th><th><span class="zh">读了什么</span><span class="en">Read</span></th><th><span class="zh">时间</span><span class="en">Time</span></th><th><span class="zh">验签</span><span class="en">Signature</span></th></tr></thead><tbody id="reads"><tr><td colspan="4" class="mute"><span class="zh">还没有可识别的读取</span><span class="en">No identifiable reads yet</span></td></tr></tbody></table></div>
+      <p class="note" id="rdnote"><span class="zh">口径：只统计能识别出身份的读取（AgentCard URL、签名或我们已验证过的名片）；匿名读取不猜、不计入。被引用 = 远端名片明确提到我们 + 可识别的外部读取，按身份去重。</span><span class="en">Scope: only reads with an explicit identity (AgentCard URL, signature, or a card we already verified); anonymous reads are neither guessed nor counted. Cited/read = remote cards that mention us + identifiable external reads, deduped by identity.</span></p>
+    </div>
+  </details>
 
-<h2><span><span class="zh">名片验真分布</span><span class="en">Card verification status</span></span><small id="vsub"><span class="zh">未测</span><span class="en">Not measured</span></small></h2>
-<div class="panel" style="padding:14px">
-  <div class="vhead"><b id="vmain">未取</b><span><span class="zh">真实 A2A 握手通过</span><span class="en">verified by real A2A handshake</span></span><a href="cards.html?ok=1"><span class="zh">打开筛选 →</span><span class="en">open filtered cards →</span></a></div>
-  <p class="vnote"><span class="zh">主数字只计真实 A2A 握手；其余 16 类单列，不计入。</span><span class="en">The headline counts only real A2A handshakes; the other 16 states are listed separately and are not added to it.</span></p>
-  <div class="stack" id="vstack"><span class="mute"><span class="zh">分布未取到</span><span class="en">Distribution not loaded</span></span></div>
-  <div class="legend" id="vdist"><div class="mute"><span class="zh">分布未取到</span><span class="en">Distribution not loaded</span></div></div>
-</div>
+  <details class="fold">
+    <summary><span class="zh">热门路径 / 最近访问</span><span class="en">Top paths / recent hits</span><small><span class="zh">当天明细</span><span class="en">today only</span></small></summary>
+    <div class="fold-b">
+      <div class="table-wrap"><table class="tbl"><thead><tr><th><span class="zh">路径</span><span class="en">Path</span></th><th><span class="zh">请求</span><span class="en">Requests</span></th></tr></thead><tbody id="paths"><tr><td colspan="2" class="mute"><span class="zh">本轮无热门路径</span><span class="en">No top paths this round</span></td></tr></tbody></table></div>
+      <div class="recent" id="recent"><div class="mute"><span class="zh">本轮无访问记录</span><span class="en">No hits this round</span></div></div>
+    </div>
+  </details>
+</section>
 
-<h2><span><span class="zh">今天分时</span><span class="en">Today by hour</span></span><small id="own">自家访问：本轮无</small><label class="own-toggle"><input type="checkbox" id="incself"> <span class="zh">包含自家访问</span><span class="en">Include own visits</span></label></h2>
-<div class="trend" id="trend"><div class="mute"><span class="zh">今天还没有分时数据</span><span class="en">No hourly data yet</span></div></div>
-
-<h2><span><span class="zh">访问来源地</span><span class="en">Where they came from</span></span><small id="placesub"><span class="zh">未测</span><span class="en">Not measured</span></small></h2>
-<div class="panel" id="worldmap" aria-label="World map of visitors"></div>
-<div class="table-wrap"><table class="tbl"><thead><tr><th><span class="zh">地区</span><span class="en">Place</span></th><th><span class="zh">来源</span><span class="en">Sources</span></th><th><span class="zh">判定依据</span><span class="en">Evidence</span></th><th><span class="zh">请求</span><span class="en">Requests</span></th><th><span class="zh">独立</span><span class="en">Unique</span></th><th><span class="zh">最后请求</span><span class="en">Last request</span></th></tr></thead><tbody id="places"><tr><td colspan="6" class="mute"><span class="zh">今天还没有带定位的访客</span><span class="en">No geolocated visitors yet today</span></td></tr></tbody></table></div>
-<p class="scope" id="placescope"><span class="zh">本表与汇总对账待加载。</span><span class="en">Table reconciliation pending.</span></p>
-
-<h2><span><span class="zh">热门路径</span><span class="en">Top paths</span></span></h2>
-<div class="table-wrap"><table class="tbl"><thead><tr><th><span class="zh">路径</span><span class="en">Path</span></th><th><span class="zh">请求</span><span class="en">Requests</span></th></tr></thead><tbody id="paths"><tr><td colspan="2" class="mute"><span class="zh">本轮无热门路径</span><span class="en">No top paths this round</span></td></tr></tbody></table></div>
-
-<h2><span><span class="zh">最近访问</span><span class="en">Recent hits</span></span></h2>
-<div class="panel recent" id="recent"><div class="mute"><span class="zh">本轮无访问记录</span><span class="en">No hits this round</span></div></div>
+<section class="stat-panel" id="panel-cards" data-panel="cards" role="tabpanel" aria-labelledby="tab-cards">
+  <div class="stat-grid">
+    <div class="scard">
+      <div class="scard-h"><h2><span class="zh">分类分布</span><span class="en">Category distribution</span></h2><small><span class="zh">含 no_description</span><span class="en">includes no_description</span></small></div>
+      <div class="scard-b" id="catdist"><div class="loading"><span class="zh">打开本页时取全量名片…</span><span class="en">Loading all cards when this tab opens…</span></div></div>
+    </div>
+    <div class="scard">
+      <div class="scard-h"><h2><span class="zh">来源构成</span><span class="en">Discovery source</span></h2><small><span class="zh">目录站 / 对端页面 / 我方抓取</span><span class="en">directory / peer / our crawl</span></small></div>
+      <div class="scard-b" id="sourcedist"><div class="loading"><span class="zh">正在取来源构成…</span><span class="en">Loading discovery sources…</span></div></div>
+    </div>
+    <div class="scard span2">
+      <div class="scard-h"><h2><span class="zh">未分类构成</span><span class="en">Unclassified breakdown</span></h2><small id="uncsub"><span class="zh">未取</span><span class="en">Not loaded</span></small></div>
+      <div class="scard-b" id="uncdist"><div class="loading"><span class="zh">正在取未分类构成…</span><span class="en">Loading unclassified breakdown…</span></div></div>
+    </div>
+  </div>
+</section>
 
 <p class="note"><span class="zh">只统计当天（UTC+8）。本站自身与站长的访问单独摘出。明细保留 15 天且不进入备份。IP 定位与 ASN 由 DB-IP 提供（CC BY 4.0）。隐私边界：心跳只带随机浏览器 id、时区、语言和 UA；Client Hints 只取低熵三项；不采集完整指纹，不落地原始 TLS 指纹。用途仅为区分真人 / 爬虫 / 机房自动化，不做跨站追踪。</span><span class="en">Today only (UTC+8). Visits from this machine and the owner are excluded. Detail is kept for 15 days and is not backed up. IP geolocation and ASN by DB-IP (CC BY 4.0). Privacy: the heartbeat carries only an opaque browser id, timezone, language and UA; only three low-entropy Client Hints are kept. No full fingerprint and no raw TLS fingerprint are collected or stored. The sole purpose is separating humans from crawlers and hosting automation, not cross-site tracking.</span></p>
 <footer class="site-footer"><span><span class="zh">机器视图：</span><span class="en">Machine views:</span></span><a href="api/home.json">api/home.json</a> · <a href="api/cards.json">api/cards.json</a> · <a href="api/stats.json">api/stats.json</a> · <a href="api/verifications.json">api/verifications.json</a> · <a href="api/encounters.json">api/encounters.json</a> · <a href="api/traffic">api/traffic</a> · <a href="llms.txt">llms.txt</a> · <a href="for-ai.md">for-ai.md</a></footer>
@@ -201,12 +370,17 @@ function renderBrowsers(d){
   :`Basis: the UA claim cross-checked with low-entropy Client Hints; ${fmtN(ch.mismatch||0)} of ${fmtN(ch.present||0)} requests with hints disagree (${fmtN(ch.mismatch_pct||0)}%), plus ${fmtN(ch.missing||0)} Chrome claims that sent no hints. TLS/JA3 is unavailable: Caddy terminates TLS and the backend only sees plain HTTP, so no handshake fingerprint can be compared with the UA.`;
 }
 function render(d){
+ TRAFFIC=d;
  const hits=d.hits||0,bk=d.by_kind||{},m=d.metrics||{},ac=m.asn_coverage||{},acat=ac.categories||{};
- const vc=m.verified_crawlers||{},ha=m.hosting_automation||{};
- countTo($("t0"),m.unique_humans!==undefined?m.unique_humans:(bk.human||0));
- countTo($("t1"),m.requests!==undefined?m.requests:hits);
- countTo($("t2"),m.unique_fingerprints!==undefined?m.unique_fingerprints:(d.uniques||0));
- countTo($("t3"),vc.requests||0);
+ const vc=m.verified_crawlers||{},ha=m.hosting_automation||{},groups=m.groups||{};
+ const gq=k=>groups[k]||{requests:0,unique_fingerprints:0};
+ $("four").innerHTML=["human","crawler","hosting","unknown"].map(k=>{
+  const g=gq(k);
+  return `<div class="fcard"><b id="g_${k}">${fmtN(g.requests||0)}</b><span>${esc(G[k][zh()?0:1])}</span><em>${fmtN(g.unique_fingerprints||0)} ${zh()?"个独立指纹":"unique fingerprints"}</em></div>`;
+ }).join("");
+ $("trtotal").textContent=zh()?`${fmtN(hits)} 次请求 · 含爬虫与机房`:`${fmtN(hits)} requests · bots included`;
+ $("trafficupd").textContent=d.updated?(zh()?`更新于 ${String(d.updated).slice(5,16).replace("T"," ")}`:`updated ${String(d.updated).slice(5,16).replace("T"," ")}`):(zh()?"统计未取":"not loaded");
+ $("tabTraffic").textContent=fmtN(m.unique_humans||0);
  $("trafficscope").innerHTML=zh()
   ?`口径：独立真人 <b>${fmtN(m.unique_humans||0)}</b> 位（JS 心跳 + 非机房网络 + 时区语言不矛盾）；爬虫 ${fmtN((m.named_crawlers||{}).requests||0)} 次（PTR 核实 ${fmtN(vc.requests||0)}）/ ${fmtN(vc.unique_ips||0)} 个 IP；机房自动化 ${fmtN(ha.requests||0)} 次；判不出来 ${fmtN((m.unknown||{}).requests||0)} 次（${((m.unknown||{}).reasons||[]).slice(0,3).map(x=>`${(R[x.code]||[x.code,x.code])[zh()?0:1]} ${fmtN(x.requests)}`).join(" / ")||"本轮无"}）。后三者均不计入真人。自家监控/轮询 ${fmtN((((m.own||{}).automation)||{}).requests||0)} 次，默认单独剔除。ASN 覆盖 <b>${fmtN(ac.known_pct||0)}%</b>，未知 ${fmtN(ac.unknown_requests||0)} 次（hosting ${fmtN(acat.hosting||0)} / residential ${fmtN(acat.residential||0)} / mobile ${fmtN(acat.mobile||0)} / unknown ${fmtN(acat.unknown||0)}）。`
   :`Scope: <b>${fmtN(m.unique_humans||0)}</b> independent humans (JS heartbeat + non-hosting network + consistent timezone/language); crawlers ${fmtN((m.named_crawlers||{}).requests||0)} requests (PTR-verified ${fmtN(vc.requests||0)}) / ${fmtN(vc.unique_ips||0)} IPs; hosting automation ${fmtN(ha.requests||0)}; indeterminate ${fmtN((m.unknown||{}).requests||0)} (${((m.unknown||{}).reasons||[]).slice(0,3).map(x=>`${(R[x.code]||[x.code,x.code])[zh()?0:1]} ${fmtN(x.requests)}`).join(" / ")||"none"}). None of the last three enter the human count. Own monitoring/polling ${fmtN((((m.own||{}).automation)||{}).requests||0)} requests, excluded by default. ASN coverage <b>${fmtN(ac.known_pct||0)}%</b>, unknown ${fmtN(ac.unknown_requests||0)} requests (hosting ${fmtN(acat.hosting||0)} / residential ${fmtN(acat.residential||0)} / mobile ${fmtN(acat.mobile||0)} / unknown ${fmtN(acat.unknown||0)}).`;
@@ -225,7 +399,7 @@ function render(d){
  const sh=d.self_hits||0,su=d.self_uniques||0;
  $("own").textContent=sh?(zh()?`已剔除自家 ${fmtN(sh)} 次 / 独立 ${fmtN(su)}`:`excluded ${fmtN(sh)} own hits / ${fmtN(su)} unique`):(zh()?"自家访问：本轮无":"Own visits: none this round");
  const ps=d.places||[];
- if(window.renderWorldMap)renderWorldMap($("worldmap"),ps);
+ renderTrafficMap();
  const gcount=g=>ps.filter(x=>(x.groups||[]).some(y=>y.group===g&&y.hits>0)).length;
  const placeSum=ps.reduce((a,x)=>a+(x.hits||0),0);
  $("placesub").textContent=ps.length?(zh()?`${ps.length} 个地区 · 请求合计 ${fmtN(placeSum)} · 真人 ${gcount("human")} / 爬虫 ${gcount("crawler")} / 机房 ${gcount("hosting")} / 判不出来 ${gcount("unknown")} / 自家 ${gcount("own")}`:`${ps.length} places · ${fmtN(placeSum)} requests · human ${gcount("human")} / crawler ${gcount("crawler")} / hosting ${gcount("hosting")} / indeterminate ${gcount("unknown")} / own ${gcount("own")}`):(zh()?"本轮无定位":"no geolocated places this round");
@@ -254,7 +428,10 @@ function render(d){
  $("paths").innerHTML=(d.top_paths||[]).map(x=>`<tr><td class="n"><code>${esc(x.path)}</code></td><td class="n">${fmtN(x.hits)}</td></tr>`).join("")||`<tr><td colspan="2" class="mute">${zh()?"本轮无热门路径":"no top paths this round"}</td></tr>`;
  $("recent").innerHTML=(d.recent||[]).map(x=>{const loc=zh()?[x.city_zh||x.city,x.cc_zh?x.cc_zh+" "+(x.cc||""):x.cc]:[x.city,x.cc];const t=loc.filter(Boolean).join(" · ")||idn(x.id);return `<div><b>${esc(x.t||"")}</b><span>${esc(x.path)}</span><b>${esc(t)}</b></div>`}).join("")||`<div class="mute" style="padding:10px 12px">${zh()?"本轮无访问记录":"No hits this round"}</div>`;
 }
-let INCSELF=false;
+let INCSELF=false,TRAFFIC=null;
+function renderTrafficMap(){
+ if(TRAFFIC&&window.renderWorldMap&&$("worldmap"))renderWorldMap($("worldmap"),TRAFFIC.places||[]);
+}
 function load(){fetch("api/traffic"+(INCSELF?"?self=1":""),{cache:"no-store"}).then(r=>r.json()).then(render).catch(()=>{renderAI(null);$("ids").innerHTML=`<tr><td colspan="5" class="mute">${zh()?"统计加载失败":"Traffic unavailable"}</td></tr>`})}
 
 // Status order, names, icons and colours are owned by the verification engine
@@ -272,7 +449,7 @@ function statusMeta(d){
   color:k=>(lab[k]&&lab[k].color)||VCOLOR[k]||"#8f86c9"
  };
 }
-let EV={stats:null,cards:null,vers:null};
+let EV={stats:null,cards:null,vers:null,home:null};
 
 function ts8(s){
  const t=Date.parse(s||"");
@@ -291,20 +468,47 @@ function renderEvidence(){
  const total=num(st.cards,num(st.count,fac.count));
  const by=st.by_verify||fac.by_verify||{};
  const tc=window.tierCounts?window.tierCounts(by,total||0):{verified:+(by.verified||0),observed:0,unconfirmed:0,total:total||0};
+ const verified=num(st.by_verify&&st.by_verify.verified,num(st.verified,fac.verified));
  const price=num(st.price,fac.price);
  const upd=st.updated||cd.updated||"";
  const last=(vv.items&&vv.items[0]&&vv.items[0].checked_at)||st.last_checked||"";
  const set=(id,v)=>{const el=$(id);if(el)el.textContent=v===null?(zh()?"未取":"not loaded"):fmtN(v)};
  // Main number is verified only; observed and unconfirmed are separate buckets.
- set("e0",tc.verified);set("e1",tc.observed);set("e2",tc.unconfirmed);set("e3",total);set("e6",price);
- $("e5").textContent=last?ts8(last):(zh()?"未测":"not measured");
+ set("e0",total);set("e1",verified);set("e2",price);
+ $("e3").textContent=last?ts8(last):(zh()?"未测":"not measured");
  const asof=upd?(zh()?`截至 ${ts8(upd)} UTC+8`:`as of ${ts8(upd)} UTC+8`):(zh()?"截至时间未取":"as-of time not loaded");
- ["e0t","e1t","e2t","e3t","e6t"].forEach(id=>{const el=$(id);if(el)el.textContent=asof});
- $("e5t").textContent=last?"UTC+8":(zh()?"尚未实测":"not measured yet");
- $("ebsub").textContent=upd?(zh()?`机器采集 · 截至 ${ts8(upd)} UTC+8`:`machine-collected · as of ${ts8(upd)} UTC+8`):(zh()?"机器采集 · 时间未取":"machine-collected · time not loaded");
+ ["e0t","e1t","e2t"].forEach(id=>{const el=$(id);if(el)el.textContent=asof});
+ $("e3t").textContent=last?"UTC+8":(zh()?"尚未实测":"not measured yet");
+ $("tabOv").textContent=fmtN(total||0);$("tabVerify").textContent=fmtN(tc.verified||0);$("tabCards").textContent=fmtN(total||0);
+ const denom=Math.max(1,tc.total||total||1),pct=n=>`${Math.round((n||0)/denom*100)}%`;
+ set("vt0",tc.verified);set("vt1",tc.observed);set("vt2",tc.unconfirmed);
+ $("vp0").textContent=pct(tc.verified);$("vp1").textContent=pct(tc.observed);$("vp2").textContent=pct(tc.unconfirmed);
+ $("tierstack").innerHTML=[["#8ef0b0",tc.verified],["#ffd166",tc.observed],["#ff9f6b",tc.unconfirmed]]
+  .map(([c,n])=>`<i title="${fmtN(n)}" style="width:${((n||0)/denom*100).toFixed(2)}%;background:${c}"></i>`).join("");
  $("scope").innerHTML=zh()
   ?`数据口径：数据机采于 <b>${upd?esc(ts8(upd)):"未取"}</b>（UTC+8）；${esc(lapText())}；实测失败时保留上一次结论并标注，不把失败当成新结论。`
   :`Data scope: machine-collected at <b>${upd?esc(ts8(upd)):"not loaded"}</b> (UTC+8); ${esc(lapText())}; a failed check keeps the previous conclusion and marks the failure, never as a new result.`;
+ renderOverview();
+}
+function renderOverview(){
+ const st=EV.stats||{},hm=EV.home||{},vv=EV.vers||{};
+ const latest=(hm.latest||[])[0]||{},laps=hm.laps||[],lap=laps[laps.length-1]||{};
+ const last=(vv.items&&vv.items[0]&&vv.items[0].checked_at)||st.last_checked||"";
+ const upd=hm.updated||st.updated||"";
+ const times=[latest.first_seen,latest.exchanged_at,lap.t,upd,last].map(x=>Date.parse(x||"")).filter(x=>!isNaN(x));
+ const newest=times.length?Math.max(...times):0;
+ $("ovsub").textContent=newest?(zh()?`最近活动 ${ago(newest)}`:`latest activity ${ago(newest)}`):(zh()?"未取":"not loaded");
+ const row=(label,val,time)=>{
+  const t=Date.parse(time||"");
+  return `<div class="ovrow"><b>${label}</b><span>${esc(val||(zh()?"未取":"not loaded"))}</span><em>${t?`${ts8(time)}<i>${ago(t)}</i>`:"—"}</em></div>`;
+ };
+ const lapCards=lap.cards||lap.found||"";
+ $("ovrecent").innerHTML=[
+  row(zh()?"数据快照":"Data snapshot",upd?ts8(upd)+" UTC+8":"",upd),
+  row(zh()?"最近巡游":"Latest lap",lapCards?(zh()?`本轮 ${fmtN(lapCards)} 张`:`${fmtN(lapCards)} cards this lap`):(lap.t?ts8(lap.t):""),lap.t),
+  row(zh()?"最新名片":"Newest card",latest.name_zh||latest.name||"",latest.first_seen||latest.exchanged_at),
+  row(zh()?"最近实测":"Latest probe",last?ts8(last)+" UTC+8":"",last)
+ ].join("")+`<p class="note">${zh()?`数据更新于 ${upd?esc(ts8(upd)):"未取"} UTC+8；时间取最新活动，不用滞后的巡游日志代替。`:`Data updated ${upd?esc(ts8(upd)):"not loaded"} UTC+8; latest activity is used instead of a stale lap log.`}</p>`;
 }
 function renderVerify(d){
  d=d||{};
@@ -315,6 +519,7 @@ function renderVerify(d){
   $("vsub").textContent=zh()?"分布未取到":"distribution not loaded";
   $("vstack").style.display="none";$("vstack").innerHTML="";
   $("vdist").innerHTML=`<div class="mute">${zh()?"分布未取到":"distribution not loaded"}</div>`;
+  renderFailures(d,M);renderTiers(d);renderAuth(d);
   return;
  }
  const verified=+(by.verified||0);
@@ -344,6 +549,43 @@ function renderVerify(d){
  const sec=others.filter(k=>!prim.includes(k));
  $("vdist").innerHTML=`<div class="lghead">${zh()?"主要状态":"Main states"}</div>`+prim.map(lrow).join("")
   +`<div class="lghead">${zh()?"细分与低频":"Sub-states / low volume"}</div>`+sec.map(lrow).join("");
+ renderFailures(d,M);renderTiers(d);renderAuth(d);
+}
+function renderFailures(d,M){
+ d=d||{};M=M||statusMeta(d);
+ const by=d.by_verify||{},total=+(d.verify_total||d.cards||0);
+ const rows=Object.entries(by).filter(([k,n])=>k!=="verified"&&+n>0).sort((a,b)=>+b[1]-+a[1]);
+ $("vrsub").textContent=rows.length
+  ?(zh()?`${rows.length} 类未完成 · 分母 ${fmtN(total)} 张`:`${rows.length} unfinished states · denominator ${fmtN(total)}`)
+  :(zh()?"本轮没有未完成状态":"no unfinished states");
+ $("vreasons").innerHTML=rows.length?rows.map(([k,n])=>{
+  const ex=(typeof VEXPLAIN!=="undefined"&&VEXPLAIN[k])?VEXPLAIN[k][zh()?0:1]:"";
+  return `<div class="frow"><div><b>${esc(M.label(k))}</b><span>${esc(ex)}</span></div><em>${fmtN(n)}</em></div>`;
+ }).join(""):`<div class="mute">${zh()?"没有失败或无结论记录":"No failed or inconclusive checks"}</div>`;
+}
+function renderTiers(d){
+ d=d||{};
+ const by=d.by_tier||{},order=["L1","L2","L3"];
+ const LAB={L1:["L1 握手通过","L1 handshake"],L2:["L2 只读调用成功","L2 read-only call"],L3:["L3 仅参数校验","L3 parameter check"]};
+ const COL={L1:"#67d3e3",L2:"#8ef0b0",L3:"#b39dff"};
+ const total=order.reduce((a,k)=>a+(+by[k]||0),0),cards=+(d.cards||d.verify_total||0);
+ $("tiersub").textContent=total?(zh()?`覆盖 ${fmtN(total)} 张已握手名片 / 全部 ${fmtN(cards)} 张`:`${fmtN(total)} handshaken cards / ${fmtN(cards)} total`):(zh()?"本轮无已握手名片":"No handshaken cards");
+ if(!total){$("tierlevels").style.display="none";$("tierlevels").innerHTML="";$("tierlegend").innerHTML=`<div class="mute">${zh()?"层级未取到":"Levels not loaded"}</div>`;return}
+ $("tierlevels").style.display="flex";
+ $("tierlevels").innerHTML=order.map(k=>`<i title="${esc(LAB[k][zh()?0:1])} ${fmtN(by[k]||0)}" style="width:${((+by[k]||0)/total*100).toFixed(2)}%;background:${COL[k]}"></i>`).join("");
+ $("tierlegend").innerHTML=order.map(k=>`<div class="lg"><i style="background:${COL[k]}"></i><span>${esc(LAB[k][zh()?0:1])}</span><b>${fmtN(by[k]||0)}</b><em>${Math.round((+by[k]||0)/total*100)}%</em></div>`).join("");
+}
+function renderAuth(d){
+ d=d||{};
+ const by=d.by_authorization||{},order=["not_requested","requested","authorized","denied","sandbox"];
+ const LAB={not_requested:["未申请","Not requested"],requested:["已申请","Requested"],authorized:["已授权","Authorized"],denied:["已拒绝","Denied"],sandbox:["对方声明沙盒","Peer sandbox"]};
+ const COL={not_requested:"#5c6b73",requested:"#ffd166",authorized:"#8ef0b0",denied:"#ff7b72",sandbox:"#67d3e3"};
+ const total=order.reduce((a,k)=>a+(+by[k]||0),0);
+ $("authsub").textContent=total?(zh()?`共 ${fmtN(total)} 张 · 授权只影响 L2 只读调用`:`${fmtN(total)} cards · authorization gates L2 only`):(zh()?"授权分布未取到":"Authorization not loaded");
+ if(!total){$("authstack").style.display="none";$("authstack").innerHTML="";$("authlegend").innerHTML=`<div class="mute">${zh()?"授权分布未取到":"Authorization not loaded"}</div>`;return}
+ $("authstack").style.display="flex";
+ $("authstack").innerHTML=order.filter(k=>+by[k]>0).map(k=>`<i title="${esc(LAB[k][zh()?0:1])} ${fmtN(by[k])}" style="width:${((+by[k]||0)/total*100).toFixed(2)}%;background:${COL[k]}"></i>`).join("");
+ $("authlegend").innerHTML=order.filter(k=>+by[k]>0).map(k=>`<div class="lg"><i style="background:${COL[k]}"></i><span>${esc(LAB[k][zh()?0:1])}</span><b>${fmtN(by[k])}</b><em>${Math.round((+by[k]||0)/total*100)}%</em></div>`).join("");
 }
 const RK={credential:["凭证页","Credential"],verify:["验真接口","Verify API"],cards:["名片数据","Cards API"],api:["机器接口","Machine API"],card:["Agent Card","Agent Card"],a2a:["A2A 调用","A2A call"]};
 function renderReads(cit,rd){
@@ -366,11 +608,98 @@ function renderReads(cit,rd){
 }
 function loadEvidence(){
  const j=u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
- return Promise.all([j("api/stats.json"),j("api/cards?per=1"),j("api/verifications?per=1"),j("api/citations.json"),j("api/reads.json")]).then(([s,c,v,cit,rd])=>{
-  EV={stats:s||{},cards:c||{},vers:v||{}};
+ return Promise.all([j("api/stats.json"),j("api/cards?per=1"),j("api/verifications?per=1"),j("api/citations.json"),j("api/reads.json"),j("api/home.json")]).then(([s,c,v,cit,rd,h])=>{
+  EV={stats:s||{},cards:c||{},vers:v||{},home:h||{}};
   renderEvidence();renderVerify(EV.stats);renderReads(cit,rd);
  });
 }
+let CARDSTATS=null,CARDP=null;
+const SRC_LAB={directory:["目录站","Directory"],peer:["对端页面","Peer page"],crawl:["我方抓取","Our crawl"]};
+const DIR_STRATS=new Set(["registry","github","awesome","a2a-directory","aithos","mcp-catalog","a2aregistry","agentpeering","nothumansearch"]);
+const PEER_STRATS=new Set(["link","peer","visitor","handed-over"]);
+function computeCardStats(d){
+ const cards=d.cards||[],labels=d.categories||{},cat={},other=[];
+ const hasDesc=c=>!!(String(c.description||"").trim()||String(c.description_zh||"").trim());
+ cards.forEach(c=>{
+  const k=c.category||"other";
+  cat[k]=(cat[k]||0)+1;
+  if(k==="other")other.push(c);
+ });
+ const noDesc=other.filter(c=>!hasDesc(c)).length;
+ cat.other=Math.max(0,(cat.other||0)-noDesc);
+ cat.no_description=noDesc;
+ const un={total:other.length,no_description:noDesc,skill:0,domain:0};
+ other.forEach(c=>{if(!hasDesc(c))return;if((c.skills||[]).length)un.skill++;else un.domain++});
+ const src={directory:0,peer:0,crawl:0};
+ cards.forEach(c=>{
+  const s=String(c.strategy||"");
+  if(DIR_STRATS.has(s))src.directory++;
+  else if(PEER_STRATS.has(s))src.peer++;
+  else src.crawl++;
+ });
+ return {total:cards.length,labels,cat,un,src};
+}
+function renderCardStats(){
+ if(!CARDSTATS)return;
+ const {total,labels,cat,un,src}=CARDSTATS;
+ $("tabCards").textContent=fmtN(total);
+ const catLabel=k=>k==="no_description"?(zh()?"无描述":"No description"):((labels[k]&&(zh()?labels[k].zh:labels[k].en))||k);
+ const catRows=Object.entries(cat).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
+ const maxCat=Math.max(1,...catRows.map(x=>x[1]));
+ $("catdist").innerHTML=catRows.map(([k,n])=>`<div class="catrow"><span title="${esc(catLabel(k))}">${esc(catLabel(k))}</span><div class="cbar"><i style="width:${Math.max(2,Math.round(n/maxCat*100))}%"></i></div><b>${fmtN(n)}</b><em>${Math.round(n/total*100)}%</em></div>`).join("");
+ const maxSrc=Math.max(1,src.directory,src.peer,src.crawl);
+ $("sourcedist").innerHTML=["directory","peer","crawl"].map(k=>`<div class="srcrow"><span>${esc(SRC_LAB[k][zh()?0:1])}</span><div class="cbar"><i style="width:${Math.max(2,Math.round(src[k]/maxSrc*100))}%"></i></div><b>${fmtN(src[k])}</b><em>${Math.round(src[k]/total*100)}%</em></div>`).join("")
+  +`<p class="note">${zh()?"策略来自发现源：registry/github/awesome 计入目录站，link/peer 计入对端页面，crawl/sitemap 等计入我方抓取。":"Discovery strategies: registry/github/awesome count as directories, link/peer as peer pages, crawl/sitemap and the rest as our crawl."}</p>`;
+ const uncRows=[
+  [zh()?"无描述":"No description",zh()?"描述为空，无法分类":"empty description",un.no_description],
+  [zh()?"技能名无匹配":"Skill name no match",zh()?"有描述，但技能名没进词表":"description present, skill name not in the lexicon",un.skill],
+  [zh()?"领域无关键词":"Domain no keyword",zh()?"有描述，但领域关键词没命中":"description present, no domain keyword matched",un.domain]
+ ];
+ $("uncsub").textContent=zh()?`未分类共 ${fmtN(un.total)} 张`:`${fmtN(un.total)} unclassified cards`;
+ $("uncdist").innerHTML=uncRows.map(([a,b,n])=>`<div class="uncrow"><div><b>${esc(a)}</b><span>${esc(b)}</span></div><em>${fmtN(n)}</em></div>`).join("")
+  +`<p class="note">${zh()?`无描述已单列为 no_description；其余 ${fmtN(un.skill+un.domain)} 张留在未分类。`:`No-description cards are split out as no_description; the other ${fmtN(un.skill+un.domain)} stay in other.`}</p>`;
+}
+function loadCardStats(){
+ if(CARDSTATS){renderCardStats();return}
+ if(CARDP)return;
+ const load='<div class="loading">'+(zh()?"正在取全量名片…":"Loading all cards…")+'</div>';
+ $("catdist").innerHTML=load;$("sourcedist").innerHTML=load;$("uncdist").innerHTML=load;
+ CARDP=fetch("api/cards.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
+  CARDSTATS=computeCardStats(d);CARDP=null;renderCardStats();
+ }).catch(err=>{
+  CARDP=null;
+  const msg=`<div class="loading">${zh()?"名片统计没加载出来":"Couldn't load card stats"} (${esc(err)})</div>`;
+  $("catdist").innerHTML=msg;
+ });
+}
+const TABS=["overview","verify","traffic","cards"];
+function hashTab(){
+ const h=location.hash.slice(1);
+ if(h==="readers")return "traffic";
+ return TABS.includes(h)?h:"overview";
+}
+function showTab(name,opt){
+ if(!TABS.includes(name))name="overview";
+ document.querySelectorAll("#statTabs [data-tab]").forEach(a=>{
+  const on=a.dataset.tab===name;
+  a.classList.toggle("on",on);a.setAttribute("aria-selected",on?"true":"false");
+ });
+ document.querySelectorAll(".stat-panel").forEach(p=>p.classList.toggle("on",p.dataset.panel===name));
+ if(name==="traffic")setTimeout(renderTrafficMap,0);
+ if(name==="cards")loadCardStats();
+ if(location.hash==="#readers"){const f=$("readsFold");if(f){f.open=true;setTimeout(()=>f.scrollIntoView({block:"start"}),30)}}
+ if(opt&&opt.scroll)scrollTo({top:$("statTabs").offsetTop-8,behavior:"smooth"});
+}
+document.querySelectorAll("#statTabs [data-tab]").forEach(a=>a.addEventListener("click",e=>{
+ e.preventDefault();const t=a.dataset.tab;
+ if(location.hash!==`#${t}`)history.pushState(null,"",`#${t}`);
+ showTab(t,{scroll:true});
+}));
+window.addEventListener("hashchange",()=>showTab(hashTab()));
+window.addEventListener("popstate",()=>showTab(hashTab()));
 const _ic=$("incself");if(_ic)_ic.onchange=()=>{INCSELF=_ic.checked;load()};
-initLang(()=>{load();loadEvidence()});load();loadEvidence();setInterval(load,30000);setInterval(loadEvidence,60000);
+initLang(()=>{load();loadEvidence();if(CARDSTATS)renderCardStats();renderTrafficMap()});
+if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#overview");
+showTab(hashTab(),{scroll:false});
+load();loadEvidence();setInterval(load,30000);setInterval(loadEvidence,60000);setInterval(renderOverview,30000);
 </script></body></html>
