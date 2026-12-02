@@ -17,6 +17,7 @@ import contextlib
 import gzip
 import os
 import re
+import socket
 import threading
 import time
 import urllib.error
@@ -44,6 +45,41 @@ MIN_INTERVAL = {"index.commoncrawl.org": 5.0}
 _robots = {}
 _robots_lock = threading.Lock()
 _sem = threading.Semaphore(CONCURRENCY)
+
+# Last wire outcome per requested URL, so the discovery layer can tell a 404
+# from robots/timeout/5xx without a second request.
+_outcomes = {}
+_outcomes_lock = threading.Lock()
+_OUTCOME_MAX = 20000
+_requests = [0]
+_requests_lock = threading.Lock()
+
+
+def _count_request():
+    with _requests_lock:
+        _requests[0] += 1
+
+
+def request_count():
+    with _requests_lock:
+        return _requests[0]
+
+
+def reset_request_count():
+    with _requests_lock:
+        _requests[0] = 0
+
+
+def _remember(url, kind, status=None):
+    with _outcomes_lock:
+        if len(_outcomes) >= _OUTCOME_MAX:
+            _outcomes.clear()
+        _outcomes[url] = (kind, status, time.time())
+
+
+def last_outcome(url):
+    with _outcomes_lock:
+        return _outcomes.get(url)
 
 
 class HostGate:
@@ -296,17 +332,22 @@ def fetch(url, timeout=10, max_bytes=400_000, accept=None, text_types=None, robo
     file) must pass netguard, otherwise the worker could be steered at
     localhost or cloud metadata.
     """
+    requested = url
     current = url
     for _hop in range(3):
         try:
             parsed = urllib.parse.urlparse(current)
         except Exception:
+            _remember(requested, "blocked")
             return None
         if parsed.scheme not in ("http", "https") or not parsed.hostname:
+            _remember(requested, "blocked")
             return None
         if not netguard.is_public_url(current, pin_address=True):
+            _remember(requested, "blocked")
             return None
         if robots and not allowed(current):
+            _remember(requested, "robots")
             return None
         host = (parsed.hostname or "").lower()
         interval = MIN_INTERVAL.get(host)
@@ -318,25 +359,34 @@ def fetch(url, timeout=10, max_bytes=400_000, accept=None, text_types=None, robo
         if headers:
             hdrs.update({k: v for k, v in headers.items() if v is not None})
         req = urllib.request.Request(current, data=data, headers=hdrs, method=method)
+        status = None
+        _count_request()
         try:
             with _sem:
                 with _NO_REDIRECT.open(req, timeout=timeout) as resp:
+                    status = getattr(resp, "status", None)
                     ctype = resp.headers.get("Content-Type", "")
                     if text_types and not any(t in ctype for t in text_types):
+                        _remember(requested, "content_type", status)
                         return None
                     raw = resp.read(max_bytes + 1)
         except urllib.error.HTTPError as exc:
             if exc.code in (429, 503):
                 _gate.cool(host, _retry_after(exc.headers.get("Retry-After")))
+                _remember(requested, "http", exc.code)
                 return None
             if exc.code in netguard.REDIRECT_CODES:
                 target = netguard.redirect_target(current, exc.headers.get("Location", ""))
                 if not target:
+                    _remember(requested, "redirect")
                     return None
                 current, method, data = target, "GET", None
                 continue
+            _remember(requested, "http", exc.code)
             return None
-        except Exception:
+        except Exception as exc:
+            kind = "timeout" if isinstance(exc, (TimeoutError, socket.timeout)) else "error"
+            _remember(requested, kind)
             return None
         if len(raw) > max_bytes:
             raw = raw[:max_bytes]
@@ -344,6 +394,9 @@ def fetch(url, timeout=10, max_bytes=400_000, accept=None, text_types=None, robo
             try:
                 raw = gzip.decompress(raw)[:max_bytes]
             except Exception:
+                _remember(requested, "decode")
                 return None
+        _remember(requested, "ok", status)
         return raw.decode("utf-8", "replace")
+    _remember(requested, "redirect")
     return None

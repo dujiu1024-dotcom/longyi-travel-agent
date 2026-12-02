@@ -28,6 +28,7 @@ import sys
 import time
 import urllib.parse
 import xml.etree.ElementTree as ET
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
 import explore
@@ -207,10 +208,6 @@ def _save_state(con, name, now=None, cursor=None, note=None):
     con.commit()
 
 
-def _new(before, con):
-    return max(0, con.total_changes - before)
-
-
 # ---- catalogue watermarks -----------------------------------------------------
 def _seen(con, source):
     """key -> last seen watermark (updated_at / lastmod / digest)."""
@@ -224,31 +221,17 @@ def _mark_seen(con, source, key, seen=""):
 
 
 def _public_host(value):
-    try:
-        raw = str(value or "").strip()
-        if raw and "://" not in raw:
-            raw = "https://" + raw
-        h = (urllib.parse.urlparse(raw).hostname or "").lower()
-    except Exception:
-        return ""
-    if not h or not re.match(r"^[a-z0-9.-]+\.[a-z]{2,}$", h):
-        return ""
-    if SKIP_HOST.search(h + "."):
-        return ""
-    return h
+    return explore.normalize_host(value)
 
 
-def _queue_card(con, url, source, strategy, depth=0):
+def _queue_card(con, url, source, strategy, depth=0, refresh=False):
     """Queue one probe target; non-card URLs are mined by explore.harvest."""
     u = explore._clean(str(url or ""))
     if not u:
         return 0
-    before = con.total_changes
     if CARD_PATH_RE.search(urllib.parse.urlparse(u).path):
-        explore.add(con, u, "card", source, depth, strategy)
-    else:
-        explore.harvest(con, u, source, depth, strategy)
-    return _new(before, con)
+        return explore.add(con, u, "card", source, depth, strategy, refresh=refresh)
+    return explore.harvest(con, u, source, depth, strategy)
 
 
 # ---- link extraction ----------------------------------------------------------
@@ -285,9 +268,7 @@ def _harvest_links(con, text, source, limit, strategy, base=""):
             # A card file linked as a GitHub blob page is fetched from raw instead;
             # ordinary repository pages are skipped (the code search covers them).
             if "/blob/" in path0 and CARD_PATH_RE.search(path0):
-                before = con.total_changes
-                explore.add(con, _github_raw(url), "card", source, 0, strategy)
-                added += _new(before, con)
+                added += explore.add(con, _github_raw(url), "card", source, 0, strategy)
             continue
         u = explore._clean(url)
         if not u:
@@ -298,12 +279,10 @@ def _harvest_links(con, text, source, limit, strategy, base=""):
             else:
                 continue
         path = urllib.parse.urlparse(u).path
-        before = con.total_changes
         if CARD_PATH_RE.search(path):
-            explore.add(con, u, "card", source, 0, strategy)
+            added += explore.add(con, u, "card", source, 0, strategy)
         elif _relevant(label, u):
-            explore.harvest(con, u, source, 1, strategy)
-        added += _new(before, con)
+            added += explore.harvest(con, u, source, 1, strategy)
     return added
 
 
@@ -372,14 +351,10 @@ def search(con, budget=40, seconds=20, now=None):
         queries += 1
         used.append(name)
         for url, title, snippet in parse_search_results(name, data)[:budget]:
-            before = con.total_changes
-            explore.harvest(con, url, f"{name}:{query}", 1, "search")
-            added += _new(before, con)
+            added += explore.harvest(con, url, f"{name}:{query}", 1, "search")
             # a snippet occasionally carries a second endpoint
             for _, extra in parse_links(snippet):
-                before = con.total_changes
-                explore.harvest(con, extra, f"{name}:{query}", 1, "search")
-                added += _new(before, con)
+                added += explore.harvest(con, extra, f"{name}:{query}", 1, "search")
         cursor += 1
     if queries or had_key:
         _save_state(con, "search", now=now, cursor=cursor)
@@ -443,18 +418,14 @@ def github(con, budget=60, seconds=25, now=None):
         if not raw_url.startswith("https://raw.githubusercontent.com/"):
             continue
         name = it.get("name") or urllib.parse.urlparse(raw_url).path.rsplit("/", 1)[-1]
-        before = con.total_changes
         if CARD_FILE_RE.search(name or ""):
-            explore.add(con, raw_url, "card", "github:" + (repo or _host(raw_url)), 0, "github")
+            added += explore.add(con, raw_url, "card", "github:" + (repo or _host(raw_url)), 0, "github")
             direct += 1
         elif content < 8:  # a README/blog hit: mine it for card links
             text = polite.fetch(raw_url, robots=False, timeout=10, max_bytes=200_000)
             if text:
-                extra = _harvest_links(con, text, "github:" + (repo or _host(raw_url)), 8, "github")
+                added += _harvest_links(con, text, "github:" + (repo or _host(raw_url)), 8, "github")
                 content += 1
-                added += extra
-                continue
-        added += _new(before, con)
     _save_state(con, "github", now=now, cursor=cursor + 1)
     return {"query": query, "page": page, "items": len(items), "candidates": added, "card_files": direct}
 
@@ -647,12 +618,10 @@ def sitemap(con, budget=60, seconds=30, now=None):
             if not u or not is_agent_url(u):
                 continue
             path = urllib.parse.urlparse(u).path
-            before = con.total_changes
             if CARD_PATH_RE.search(path):
-                explore.add(con, u, "card", f"sitemap:{host}", 0, "sitemap")
+                n = explore.add(con, u, "card", f"sitemap:{host}", 0, "sitemap")
             else:
-                explore.add(con, u, "page", f"sitemap:{host}", 1, "sitemap")
-            n = _new(before, con)
+                n = explore.add(con, u, "page", f"sitemap:{host}", 1, "sitemap")
             added += n
             host_added += n
         _mark_sitemap(con, host, found, host_added)
@@ -732,13 +701,11 @@ def common_crawl(con, budget=30, seconds=25, now=None):
                 u = explore._clean(u)
                 if not u:
                     continue
-                before = con.total_changes
                 path = urllib.parse.urlparse(u).path
                 if CARD_PATH_RE.search(path):
-                    explore.add(con, u, "card", f"cc:{idx}", 0, "common-crawl")
+                    n = explore.add(con, u, "card", f"cc:{idx}", 0, "common-crawl")
                 else:
-                    explore.add(con, u, "page", f"cc:{idx}", 1, "common-crawl")
-                n = _new(before, con)
+                    n = explore.add(con, u, "page", f"cc:{idx}", 1, "common-crawl")
                 added += n
                 host_added += n
         con.execute("INSERT OR REPLACE INTO cc_hosts(host, checked_at, urls) VALUES (?,?,?)",
@@ -801,7 +768,7 @@ def a2aregistry(con, budget=1000, seconds=45, now=None):
                 if isinstance(base, str) and base.startswith("http"):
                     uri = urllib.parse.urljoin(base.rstrip("/") + "/", ".well-known/agent-card.json")
             if isinstance(uri, str) and uri.startswith("http"):
-                added += _queue_card(con, uri, "a2aregistry.org/" + key, "a2aregistry")
+                added += _queue_card(con, uri, "a2aregistry.org/" + key, "a2aregistry", refresh=True)
             _mark_seen(con, "a2aregistry", key, sig)
             if added >= budget:
                 break
@@ -845,7 +812,7 @@ def agentpeering(con, budget=None, seconds=30, now=None):
     pages = [(u, lm or "") for u, lm in parse_sitemap_entries(xml)
              if "/agents/" in (urllib.parse.urlparse(u).path or "")]
     seen = _seen(con, "agentpeering")
-    known = _card_hosts(con)
+    known = {h for h in (explore.normalize_host(x) for x in _card_hosts(con)) if h}
     fetched = skipped = added = 0
     candidate_cap = cap * 10
     t0 = time.time()
@@ -866,7 +833,7 @@ def agentpeering(con, budget=None, seconds=30, now=None):
         if html:
             for card_url in cards_in_page(html):
                 added += _queue_card(con, card_url, "agentpeering.com" + (urllib.parse.urlparse(url).path or ""),
-                                     "agentpeering")
+                                     "agentpeering", refresh=True)
         _mark_seen(con, "agentpeering", url, sig)
         con.commit()
     _save_state(con, "agentpeering", now=now)
@@ -890,12 +857,17 @@ def a2a_directory(con, budget=200, seconds=20, now=None):
         u = explore._clean(url)
         if u and CARD_PATH_RE.search(urllib.parse.urlparse(u).path):
             found.add(u)
-    added = 0
+    seen = _seen(con, "a2a-directory")
+    added = fresh = 0
     for u in sorted(found)[:budget]:
-        added += _queue_card(con, u, "a2a-directory:" + repo, "a2a-directory")
+        if u in seen:
+            continue
+        fresh += 1
+        added += _queue_card(con, u, "a2a-directory:" + repo, "a2a-directory", refresh=True)
+        _mark_seen(con, "a2a-directory", u, "")
     _save_state(con, "a2a-directory", now=now)
     con.commit()
-    return {"links": len(found), "candidates": added}
+    return {"links": len(found), "new_links": fresh, "candidates": added}
 
 
 def aithos(con, budget=100, seconds=20, now=None):
@@ -931,7 +903,7 @@ def aithos(con, budget=100, seconds=20, now=None):
                 continue
             u = a.get("agentCardUrl")
             if isinstance(u, str) and u.startswith("http"):
-                added += _queue_card(con, u, "registry.aithos.world/" + key, "aithos")
+                added += _queue_card(con, u, "registry.aithos.world/" + key, "aithos", refresh=True)
             _mark_seen(con, "aithos", key, sig)
             if added >= budget:
                 break
@@ -960,12 +932,17 @@ def mcp_server_domains(server):
     return list(dict.fromkeys(out))
 
 
-def _mcp_page(cursor=None, limit=100):
+def _mcp_page(cursor=None, limit=100, tries=3):
     url = f"{MCP_REGISTRY_API}?limit={max(1, min(100, int(limit)))}"
     if cursor:
         url += "&cursor=" + urllib.parse.quote(str(cursor))
-    raw = polite.fetch(url, robots=False, timeout=30, max_bytes=8_000_000,
-                       headers={"Accept": "application/json"})
+    raw = None
+    for attempt in range(max(1, tries)):
+        raw = polite.fetch(url, robots=False, timeout=30, max_bytes=8_000_000,
+                           headers={"Accept": "application/json"})
+        if raw:
+            break
+        time.sleep(0.5 * (attempt + 1))
     if not raw:
         return None
     try:
@@ -1099,12 +1076,10 @@ def from_cards(con, budget=40, seconds=5, now=None):
         for iface in c.get("supportedInterfaces") or []:
             if isinstance(iface, dict):
                 vals.append(iface.get("url"))
-        before = con.total_changes
         for u in vals:
             if isinstance(u, str) and u.startswith("http"):
-                explore.harvest(con, u, source, 1, "link")
-        explore.harvest(con, doc, source, 1, "link")
-        added += _new(before, con)
+                added += explore.harvest(con, u, source, 1, "link")
+        added += explore.harvest(con, doc, source, 1, "link")
         con.execute("INSERT OR IGNORE INTO card_seeded(card_url, at) VALUES (?,?)", (card_url, now))
         seeded += 1
     con.commit()
@@ -1248,6 +1223,107 @@ def _fmt_report(doc):
     return "\n".join(lines)
 
 
+def clear_probed_file(host):
+    """Drop a manually activated host from the legacy probed.json fallback."""
+    path = os.path.join(HERE, "probed.json")
+    if not os.path.exists(path):
+        return 0
+    try:
+        data = json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        return 0
+    if not isinstance(data, dict):
+        return 0
+    urls = {f"https://{host}/.well-known/agent-card.json",
+            f"https://{host}/.well-known/agent.json",
+            f"https://{host}/agent-card.json"}
+    removed = [u for u in urls if u in data]
+    for u in removed:
+        del data[u]
+    if removed:
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, ensure_ascii=False)
+        os.replace(tmp, path)
+    return len(removed)
+
+
+# ---- frontier diagnostics -----------------------------------------------------
+def frontier_duplicates(con, top=10):
+    """Normalised-host duplication in the current frontier, plus path breakdown."""
+    try:
+        rows = con.execute("SELECT url, kind, COALESCE(strategy,'link') FROM frontier").fetchall()
+    except sqlite3.Error:
+        return {"error": "frontier table not found"}
+    all_c, card_c, page_c = Counter(), Counter(), Counter()
+    strat_c = defaultdict(Counter)
+    canon_c, legacy_c = Counter(), Counter()
+    other_n = 0
+    for url, kind, strategy in rows:
+        host = explore.normalize_host(url) or "(invalid)"
+        all_c[host] += 1
+        if kind == "card":
+            card_c[host] += 1
+            strat_c[strategy][host] += 1
+            path = urllib.parse.urlparse(url).path or "/"
+            if path == "/.well-known/agent-card.json":
+                canon_c[host] += 1
+            elif path == "/.well-known/agent.json":
+                legacy_c[host] += 1
+            else:
+                other_n += 1
+        elif kind == "page":
+            page_c[host] += 1
+
+    def block(counter):
+        total = sum(counter.values())
+        hosts = len(counter)
+        dup = total - hosts
+        return {"entries": total, "hosts": hosts, "duplicate_entries": dup,
+                "duplicate_rate": round(dup / total, 4) if total else None}
+
+    dual = set(canon_c) & set(legacy_c)
+    doc = {
+        "total": block(all_c),
+        "card": block(card_c),
+        "page": block(page_c),
+        "canonical_entries": sum(canon_c.values()),
+        "legacy_agent_json_entries": sum(legacy_c.values()),
+        "other_card_path_entries": other_n,
+        "hosts_with_both_well_known_paths": len(dual),
+        "legacy_entries_on_dual_path_hosts": sum(legacy_c[h] for h in dual),
+        "top": [{"host": h, "all": n, "card": card_c.get(h, 0), "page": page_c.get(h, 0)}
+                for h, n in all_c.most_common(top)],
+        "top_card": [{"host": h, "card": n, "all": all_c.get(h, 0)}
+                     for h, n in card_c.most_common(top)],
+        "by_strategy": {s: block(c) for s, c in sorted(strat_c.items(),
+                                                        key=lambda kv: -sum(kv[1].values()))},
+    }
+    return doc
+
+
+def _fmt_duplicates(doc):
+    if "error" in doc:
+        return doc["error"]
+    t, c, p = doc["total"], doc["card"], doc["page"]
+    lines = [
+        f"frontier total entries={t['entries']} hosts={t['hosts']} duplicates={t['duplicate_entries']} "
+        f"rate={t['duplicate_rate']}",
+        f"card   entries={c['entries']} hosts={c['hosts']} duplicates={c['duplicate_entries']} "
+        f"rate={c['duplicate_rate']}",
+        f"page   entries={p['entries']} hosts={p['hosts']} duplicates={p['duplicate_entries']} "
+        f"rate={p['duplicate_rate']}",
+        f"canonical={doc['canonical_entries']} legacy_agent.json={doc['legacy_agent_json_entries']} "
+        f"other_paths={doc['other_card_path_entries']}",
+        f"dual_well_known_hosts={doc['hosts_with_both_well_known_paths']} "
+        f"skippable_legacy_entries={doc['legacy_entries_on_dual_path_hosts']}",
+        "top hosts:",
+    ]
+    for row in doc["top"]:
+        lines.append(f"  {row['host']:<45} all={row['all']:6} card={row['card']:6} page={row['page']:6}")
+    return "\n".join(lines)
+
+
 # ---- MCP conversion sampling --------------------------------------------------
 def enumerate_mcp_domains(max_pages=800, progress=None):
     """Walk the MCP registry; return (servers, {host: name}, complete)."""
@@ -1353,6 +1429,7 @@ def sample_mcp(sample=200, seed=20261202, known_cards="", workers=6, timeout=8,
         return host, probe_card(f"https://{host}/.well-known/agent-card.json", timeout=timeout)
 
     results = []
+    polite.reset_request_count()
     with ThreadPoolExecutor(max(1, workers)) as ex:
         for host, (status, card) in ex.map(work, picked):
             uri = f"https://{host}/.well-known/agent-card.json"
@@ -1371,6 +1448,7 @@ def sample_mcp(sample=200, seed=20261202, known_cards="", workers=6, timeout=8,
         "generated": _iso(), "seed": seed, "servers": servers,
         "frame_complete": complete,
         "unique_domains": len(by_domain), "sampled": len(picked),
+        "card_probes": len(picked), "http_requests": polite.request_count(),
         "status": counts, "valid": len(valid),
         "valid_rate": round(len(valid) / len(picked), 4) if picked else None,
         "overlap_valid": overlap, "new_valid": len(valid) - overlap,
@@ -1383,7 +1461,8 @@ def sample_mcp(sample=200, seed=20261202, known_cards="", workers=6, timeout=8,
 def _fmt_sample(doc):
     lines = [f"MCP sample {doc['generated']} seed={doc['seed']}",
              f"registry servers={doc['servers']} (complete={doc['frame_complete']}) "
-             f"unique_domains={doc['unique_domains']} sampled={doc['sampled']}",
+             f"unique_domains={doc['unique_domains']} sampled={doc['sampled']} "
+             f"card_probes={doc['card_probes']} http_requests={doc['http_requests']}",
              f"valid={doc['valid']} ({doc['valid_rate']}) overlap={doc['overlap_valid']} "
              f"new={doc['new_valid']}",
              f"expected_valid={doc['expected_valid']} expected_new={doc['expected_new']}"]
@@ -1413,7 +1492,39 @@ def _cli(argv=None):
     sm.add_argument("--timeout", type=float, default=8)
     sm.add_argument("--max-pages", type=int, default=800)
     sm.add_argument("--out", help="write the full JSON result here")
+    dp = sub.add_parser("duplicates", help="normalised-host duplication in the current frontier")
+    dp.add_argument("--db", default=os.path.join(HERE, "data", "agent.db"))
+    dp.add_argument("--top", type=int, default=10)
+    dp.add_argument("--json", action="store_true")
+    rp2 = sub.add_parser("reprobe", help="force one normalised host back into the probe queue")
+    rp2.add_argument("--host", required=True)
+    rp2.add_argument("--by", required=True, help="operator name / trigger identity")
+    rp2.add_argument("--reason", required=True)
+    rp2.add_argument("--db", default=os.path.join(HERE, "data", "agent.db"))
     args = ap.parse_args(argv)
+
+    if args.cmd == "duplicates":
+        if not os.path.exists(args.db):
+            print(f"no database at {args.db}", file=sys.stderr)
+            return 2
+        con = sqlite3.connect(args.db)
+        doc = frontier_duplicates(con, args.top)
+        print(json.dumps(doc, ensure_ascii=False, indent=1) if args.json else _fmt_duplicates(doc))
+        return 0
+
+    if args.cmd == "reprobe":
+        if not os.path.exists(args.db):
+            print(f"no database at {args.db}", file=sys.stderr)
+            return 2
+        con = sqlite3.connect(args.db)
+        explore.init(con)
+        init(con)
+        out = explore.activate_host(con, args.host, args.by, args.reason)
+        con.commit()
+        if "error" not in out:
+            out["probed_json_cleared"] = clear_probed_file(out["host"])
+        print(json.dumps(out, ensure_ascii=False, indent=1))
+        return 0 if "error" not in out else 1
 
     if args.cmd == "sample-mcp":
         def progress(pages, servers, domains):

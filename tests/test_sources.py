@@ -6,6 +6,7 @@ import json
 import os
 import sqlite3
 import sys
+import time
 import unittest
 from unittest import mock
 
@@ -161,9 +162,10 @@ class FrontierTests(unittest.TestCase):
              mock.patch.object(polite, "fetch", side_effect=fake_fetch):
             out = sources.sitemap(con, budget=10, seconds=5)
         urls = {r[0] for r in con.execute("SELECT url FROM frontier")}
-        self.assertIn("https://agent.test/.well-known/agent-card.json", urls)
+        # agent.test already has a card, so the host is skipped entirely.
+        self.assertNotIn("https://agent.test/.well-known/agent-card.json", urls)
         self.assertIn("https://other.test/.well-known/agent-card.json", urls)
-        self.assertGreaterEqual(out["candidates"], 2)
+        self.assertGreaterEqual(out["candidates"], 1)
         self.assertEqual(con.execute("SELECT COUNT(*) FROM sitemap_hosts").fetchone()[0], 1)
 
     def test_search_flow_spends_quota_and_queues(self):
@@ -179,6 +181,119 @@ class FrontierTests(unittest.TestCase):
         self.assertEqual(out["queries"], 1)
         used = con.execute("SELECT used FROM source_quota WHERE source='search:brave'").fetchone()[0]
         self.assertEqual(used, 1)
+
+
+class HostDedupeTests(unittest.TestCase):
+    def test_normalize_host_case_www_port_idna(self):
+        self.assertEqual(explore.normalize_host("HTTPS://WWW.Shop.TEST:443/x"), "shop.test")
+        self.assertEqual(explore.normalize_host("https://shop.test:8443"), "shop.test")
+        self.assertEqual(explore.normalize_host("https://bücher.de/"), "xn--bcher-kva.de")
+        self.assertEqual(explore.normalize_host("10.0.0.1"), "")
+
+    def test_well_known_variants_collapse_to_one_entry(self):
+        con = _db()
+        added = explore.add(con, "https://a.test/.well-known/agent-card.json", "card", "s1", 0, "link")
+        added += explore.add(con, "https://a.test/.well-known/agent.json", "card", "s2", 0, "link")
+        added += explore.add(con, "https://a.test/agent-card.json", "card", "s3", 0, "link")
+        self.assertEqual(added, 1)
+        urls = [r[0] for r in con.execute("SELECT url FROM frontier")]
+        self.assertEqual(urls, ["https://a.test/.well-known/agent-card.json"])
+        sources = json.loads(con.execute(
+            "SELECT sources FROM host_probe WHERE host='a.test'").fetchone()[0])
+        self.assertEqual(sorted(sources), ["s1", "s2", "s3"])
+
+    def test_multi_tenant_card_paths_are_not_collapsed(self):
+        con = _db()
+        self.assertEqual(explore.add(con, "https://reg.test/v1/agents/1/agent-card.json", "card", "aithos", 0, "aithos"), 1)
+        self.assertEqual(explore.add(con, "https://reg.test/v1/agents/2/agent-card.json", "card", "aithos", 0, "aithos"), 1)
+        self.assertEqual(con.execute("SELECT COUNT(*) FROM frontier").fetchone()[0], 2)
+
+    def test_404_negative_cache_is_180_days_and_blocks_repeat(self):
+        con = _db()
+        explore.add(con, "https://a.test/.well-known/agent-card.json", "card", "mcp", 0, "mcp-catalog")
+        with mock.patch.object(polite, "last_outcome", return_value=("http", 404, 0)):
+            explore.mark(con, "https://a.test/.well-known/agent-card.json", False)
+        state, retry_at = con.execute(
+            "SELECT state, retry_at FROM host_probe WHERE host='a.test'").fetchone()
+        self.assertEqual(state, "no_card")
+        self.assertAlmostEqual(retry_at - time.time(), 180 * 86400, delta=5)
+        # same directory entry re-appearing without an update does not re-queue
+        self.assertEqual(explore.add(con, "https://a.test/.well-known/agent-card.json", "card", "mcp", 0, "mcp-catalog"), 0)
+        # an updated directory entry may re-activate it early
+        self.assertEqual(explore.add(con, "https://a.test/.well-known/agent-card.json", "card", "mcp", 0, "mcp-catalog", refresh=True), 1)
+        self.assertIsNone(con.execute("SELECT tried_at FROM frontier WHERE url='https://a.test/.well-known/agent-card.json'").fetchone()[0])
+
+    def test_robots_and_transient_ttls(self):
+        con = _db()
+        for host, outcome, want, days in (
+            ("r.test", ("robots", None, 0), "robots", None),
+            ("t.test", ("timeout", None, 0), "transient", 7),
+            ("e.test", ("http", 503, 0), "transient", 7),
+        ):
+            url = f"https://{host}/.well-known/agent-card.json"
+            explore.add(con, url, "card", "mcp", 0, "mcp-catalog")
+            with mock.patch.object(polite, "last_outcome", return_value=outcome):
+                explore.mark(con, url, False)
+            state, retry_at = con.execute("SELECT state, retry_at FROM host_probe WHERE host=?", (host,)).fetchone()
+            self.assertEqual(state, want)
+            if days is None:
+                self.assertIsNone(retry_at)
+            else:
+                self.assertAlmostEqual(retry_at - time.time(), days * 86400, delta=5)
+
+    def test_manual_activation_records_operator_and_refuses_robots(self):
+        con = _db()
+        con.execute("CREATE TABLE probed (url TEXT PRIMARY KEY, failed_at REAL)")
+        url = "https://a.test/.well-known/agent-card.json"
+        explore.add(con, url, "card", "mcp", 0, "mcp-catalog")
+        con.execute("UPDATE frontier SET tried_at=1, ok=0 WHERE url=?", (url,))
+        con.execute("INSERT INTO probed VALUES (?,?)", (url, time.time()))
+        con.execute("UPDATE host_probe SET state='no_card', retry_at=? WHERE host='a.test'", (time.time() + 1000,))
+        out = explore.activate_host(con, "WWW.A.test", "alice", "customer report")
+        self.assertTrue(out["queued"])
+        self.assertEqual(out["host"], "a.test")
+        row = con.execute("SELECT state, activated_by, activation_reason, activated_at FROM host_probe WHERE host='a.test'").fetchone()
+        self.assertEqual(row[0], "pending")
+        self.assertEqual(row[1], "alice")
+        self.assertEqual(row[2], "customer report")
+        self.assertIsNotNone(row[3])
+        self.assertIsNone(con.execute("SELECT tried_at FROM frontier WHERE url=?", (url,)).fetchone()[0])
+        self.assertEqual(con.execute("SELECT COUNT(*) FROM probed WHERE url=?", (url,)).fetchone()[0], 0)
+        con.execute("UPDATE host_probe SET state='robots' WHERE host='a.test'")
+        self.assertEqual(explore.activate_host(con, "a.test", "alice", "again")["error"], "robots_disallowed")
+
+    def test_probe_selection_collapses_legacy_paths_and_known_hosts(self):
+        con = _db()
+        con.executemany(
+            "INSERT INTO frontier(url, kind, source, depth, added_at, strategy) VALUES (?,?,?,?,?,?)",
+            [("https://a.test/.well-known/agent.json", "card", "legacy", 0, 1, "link"),
+             ("https://a.test/.well-known/agent-card.json", "card", "legacy", 0, 2, "link")],
+        )
+        found = explore.card_candidates(con, 10)
+        self.assertEqual([u for _, u, _ in found], ["https://a.test/.well-known/agent-card.json"])
+        con.execute("CREATE TABLE cards (doc TEXT)")
+        con.execute("INSERT INTO cards(doc) VALUES (?)", ('{"endpoint":"https://a.test/a2a"}',))
+        con.execute("UPDATE host_probe SET state='known' WHERE host='a.test'")
+        self.assertEqual(explore.card_candidates(con, 10), [])
+
+    def test_frontier_duplicate_diagnostic(self):
+        con = _db()
+        con.executemany(
+            "INSERT INTO frontier(url, kind, strategy) VALUES (?,?,?)",
+            [("https://a.test/.well-known/agent-card.json", "card", "link"),
+             ("https://a.test/.well-known/agent.json", "card", "crawl"),
+             ("https://a.test/api/a2a/x", "card", "link"),
+             ("https://b.test/.well-known/agent-card.json", "card", "link"),
+             ("https://a.test/about", "page", "crawl")],
+        )
+        doc = sources.frontier_duplicates(con, top=2)
+        self.assertEqual(doc["card"]["entries"], 4)
+        self.assertEqual(doc["card"]["hosts"], 2)
+        self.assertEqual(doc["card"]["duplicate_entries"], 2)
+        self.assertEqual(doc["hosts_with_both_well_known_paths"], 1)
+        self.assertEqual(doc["legacy_entries_on_dual_path_hosts"], 1)
+        self.assertEqual(doc["top"][0]["host"], "a.test")
+        self.assertEqual(doc["top"][0]["all"], 4)
 
 
 class ResidentCatalogueTests(unittest.TestCase):
@@ -251,6 +366,38 @@ class ResidentCatalogueTests(unittest.TestCase):
         self.assertEqual(out["skipped_known"], 1)
         self.assertIn("https://new.test/.well-known/agent-card.json",
                       {r[0] for r in con.execute("SELECT url FROM frontier")})
+
+    def test_directory_update_reopens_negative_cache_only_when_changed(self):
+        con = _db()
+        uri = "https://a.test/.well-known/agent-card.json"
+        v1 = {"agents": [{"id": "a1", "updated_at": "t1", "wellKnownURI": uri}]}
+        with mock.patch.object(polite, "fetch", return_value=json.dumps(v1)):
+            sources.a2aregistry(con, now=30000)
+        with mock.patch.object(polite, "last_outcome", return_value=("http", 404, 0)):
+            explore.mark(con, uri, False)
+        self.assertEqual(con.execute("SELECT state FROM host_probe WHERE host='a.test'").fetchone()[0], "no_card")
+        # identical pull: no new candidate, TTL untouched
+        before = con.execute("SELECT retry_at FROM host_probe WHERE host='a.test'").fetchone()[0]
+        with mock.patch.object(polite, "fetch", return_value=json.dumps(v1)):
+            out = sources.a2aregistry(con, now=30000 + sources.A2AREGISTRY_INTERVAL + 1)
+        self.assertEqual(out["candidates"], 0)
+        self.assertEqual(con.execute("SELECT retry_at FROM host_probe WHERE host='a.test'").fetchone()[0], before)
+        # updated entry: early re-probe despite the 180d negative cache
+        v2 = {"agents": [{"id": "a1", "updated_at": "t2", "wellKnownURI": uri}]}
+        with mock.patch.object(polite, "fetch", return_value=json.dumps(v2)):
+            out = sources.a2aregistry(con, now=30000 + 2 * sources.A2AREGISTRY_INTERVAL + 2)
+        self.assertEqual(out["candidates"], 1)
+        self.assertEqual(con.execute("SELECT state FROM host_probe WHERE host='a.test'").fetchone()[0], "pending")
+
+    def test_a2a_directory_does_not_requeue_an_identical_readme(self):
+        con = _db()
+        readme = "[A](https://a.test/.well-known/agent-card.json)"
+        with mock.patch.object(sources, "_github_text", return_value=readme):
+            first = sources.a2a_directory(con, now=2000000)
+            second = sources.a2a_directory(con, now=2000000 + sources.A2A_DIRECTORY_INTERVAL + 1)
+        self.assertEqual(first["candidates"], 1)
+        self.assertEqual(second["candidates"], 0)
+        self.assertEqual(second["new_links"], 0)
 
     def test_aithos_diffs_by_agent_id(self):
         con = _db()
