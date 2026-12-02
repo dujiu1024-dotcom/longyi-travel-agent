@@ -150,6 +150,9 @@ if [ -z "$CHROME_BIN" ] && [ -d /opt/ms-playwright ]; then
   CHROME_BIN=$(find /opt/ms-playwright -maxdepth 4 -type f -name chrome -perm -u+x 2>/dev/null | head -1)
 fi
 if [ "${SMOKE_BROWSER:-0}" = 1 ]; then
+  # Warm the traffic aggregation: its first run after a restart can take tens
+  # of seconds, and the stats page fetches it on load.
+  curl -sS --max-time 90 "$BASE/api/traffic" >/dev/null 2>&1 || true
   if ! command -v node >/dev/null 2>&1 || [ -z "$CHROME_BIN" ] || [ ! -f "$BROWSER_JS" ]; then
     fail "browser smoke: SMOKE_BROWSER=1 but Node/Chrome/browser_smoke.js is missing"
   elif NODE_PATH="${NODE_PATH:-/opt/browser-smoke/node_modules}" \
