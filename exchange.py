@@ -736,7 +736,7 @@ def main():
             if age(c.get("exchanged_at", "")) < REVISIT: continue
         elif st != "pending":
             hist = agentdb.probe_history(con, c.get("card_url") or "")
-            fails = 1
+            fails = 0
             for row in hist:
                 if vstatus.key(row.get("status")) in ("transient", "unreachable"):
                     fails += 1

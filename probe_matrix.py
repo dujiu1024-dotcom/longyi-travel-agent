@@ -948,7 +948,10 @@ def apply_outcome(con, card, outcome):
     except Exception:
         hist = []
     rec_card["status"] = vstatus.classify_card(rec_card, hist)
-    rec_card["next_retry"] = vstatus.next_retry_from(rec_card, hist)
+    trail = [{"checked_at": rec_card["exchanged_at"], "network": vstatus.network_name(),
+              "status": rec_card["status"]}] + hist
+    rec_card["status"] = vstatus.classify_card(rec_card, trail)
+    rec_card["next_retry"] = vstatus.next_retry_from(rec_card, trail)
     stored = {k: v for k, v in rec_card.items() if not k.startswith("_")}
     con.execute(
         "UPDATE cards SET exchange=?, doc=? WHERE card_url=?",

@@ -318,9 +318,9 @@ def next_retry_at(value, checked_at, fails: int = 1) -> str:
 
 
 def next_retry_from(card: dict, history=None) -> str:
-    """Next check time for a card, counting the current failure streak."""
+    """Next check time. `history` should include the attempt just recorded."""
     st = classify_card(card, history)
-    fails = 1
+    fails = 0
     for row in history or []:
         if key(row.get("status") or row.get("outcome") or "") in ("transient", "unreachable"):
             fails += 1
