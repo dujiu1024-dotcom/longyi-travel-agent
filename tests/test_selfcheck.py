@@ -260,6 +260,29 @@ class SelfcheckTest(unittest.TestCase):
         self.assertEqual(len(state["dry_actions"]), 1)
         self.assertEqual(before["next_retry"], "2026-01-01T00:00:00Z")
 
+    def test_send_alert_delegates_without_webhook(self):
+        d = tempfile.mkdtemp()
+        script = os.path.join(d, "alert.sh")
+        out = os.path.join(d, "called")
+        with open(script, "w", encoding="utf-8") as f:
+            f.write('#!/bin/sh\nprintf "%s" "$1" > "$ALERT_OUT"\nexit 0\n')
+        old_log = selfcheck.ALERT_LOG
+        try:
+            selfcheck.ALERT_LOG = os.path.join(d, "alerts.log")
+            os.environ["SELFCHECK_ALERT_SCRIPT"] = script
+            os.environ["ALERT_OUT"] = out
+            os.environ.pop("ALERT_WEBHOOK_URL", None)
+            res = selfcheck.send_alert("unit.test", "message")
+            self.assertTrue(res["sent"])
+            with open(out, encoding="utf-8") as f:
+                self.assertEqual(f.read(), "unit.test")
+            with open(selfcheck.ALERT_LOG, encoding="utf-8") as f:
+                self.assertNotIn("TODO", f.read())
+        finally:
+            selfcheck.ALERT_LOG = old_log
+            os.environ.pop("SELFCHECK_ALERT_SCRIPT", None)
+            os.environ.pop("ALERT_OUT", None)
+
     def test_rate_limit_after_three_heals(self):
         self.add_card(card_doc("https://q.example/card.json", exchange="transient",
                                next_retry="2026-01-01T00:00:00Z"))

@@ -155,19 +155,26 @@ async function visit(browserWs, name, url) {
         return v;
       };
       const before = await num(30000);
+      const hitsBefore = await ev('document.getElementById("t0").textContent');
       shape.ownToggle = [before];
       // The first /api/traffic aggregation after a restart can be slow; the
       // page is covered by the blank-page and console checks either way. Only
       // assert the toggle when the number actually arrived.
       if (/\d/.test(before || "")) {
         await ev('document.getElementById("incself").click()');
-        const t0 = Date.now(); let after = before;
-        while (Date.now() - t0 < 20000 && after === before) {
+        const started = Date.now(); let after = before, hitsAfter = hitsBefore;
+        while (Date.now() - started < 20000 && after === before && hitsAfter === hitsBefore) {
           await new Promise((r) => setTimeout(r, 500));
           after = await ev('document.getElementById("t1").textContent');
+          hitsAfter = await ev('document.getElementById("t0").textContent');
         }
         shape.ownToggle.push(after);
-        if (after === before) errors.push(`include-own toggle did not change uniques (${before})`);
+        shape.ownHits = [hitsBefore, hitsAfter];
+        // Including own visits always changes hits; uniques can legitimately
+        // stay the same when every self fingerprint was already seen.
+        if (after === before && hitsAfter === hitsBefore) {
+          errors.push(`include-own toggle changed neither hits nor uniques (${hitsBefore}/${before})`);
+        }
       }
     }
     if (name !== "atlas") {

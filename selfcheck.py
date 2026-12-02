@@ -837,7 +837,7 @@ def _trim(state, now):
 
 
 def send_alert(label, message, runner=None):
-    """Feishu via deploy/alert.sh; without a webhook, log it and mark TODO."""
+    """Send via deploy/alert.sh (Feishu app bot, then webhook, then journal only)."""
     line = "%s\t%s\t%s\n" % (_iso(), label, _text(message, 1500))
     os.makedirs(os.path.dirname(ALERT_LOG), exist_ok=True)
     try:
@@ -845,14 +845,6 @@ def send_alert(label, message, runner=None):
             f.write(line)
     except OSError:
         pass
-    if not os.environ.get("ALERT_WEBHOOK_URL"):
-        try:
-            with open(ALERT_LOG, "a", encoding="utf-8") as f:
-                f.write("%s\t%s\tTODO: ALERT_WEBHOOK_URL 未配置（/etc/longyi-alert.env），"
-                        "本条仅记录日志\n" % (_iso(), label))
-        except OSError:
-            pass
-        return {"sent": False, "reason": "no_webhook", "todo": True}
     script = os.environ.get("SELFCHECK_ALERT_SCRIPT", os.path.join(HERE, "deploy", "alert.sh"))
     if not os.path.exists(script):
         return {"sent": False, "reason": "alert.sh missing"}

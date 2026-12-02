@@ -128,12 +128,15 @@ rm -rf "$APP_DIR/__pycache__"
 # The self-check module renders its health page from this template and reuses
 # the browser smoke script; both live next to the app at runtime.
 install -d -m 555 -o root -g root "$APP_DIR/deploy"
-for f in selfcheck_page.html browser_smoke.js; do
+for f in selfcheck_page.html browser_smoke.js alert.sh feishu_alert.py; do
   put "$SNAP/deploy/$f" "$APP_DIR/deploy/$f" 444
 done
 rm -f "$APP_DIR/alert.py" "$APP_DIR/watchdog.py"   # retired in favour of deploy/alert.sh + probe.sh
 
 log "install units"
+# Root creates the cooldown dir; group longyi (web + worker) must be able to
+# write stamps, and setgid keeps new stamps in the same group.
+install -d -m 2775 -o root -g longyi /var/lib/longyi-alert
 # Narrow permission for the one self-heal action that needs root.
 if [ -f "$SNAP/deploy/longyi-selfcheck.sudoers" ]; then
   install -m 440 -o root -g root "$SNAP/deploy/longyi-selfcheck.sudoers" /etc/sudoers.d/longyi-selfcheck
