@@ -300,6 +300,13 @@ def _from_evidence(note: str, attempts, result=None) -> str:
                   or any(x in low for x in ("-32601", "-32602", "-32603", "-32009", "-32001", "-32004", "-32005",
                                             "exactly_one_json_data_part_required", "json_data_part_required",
                                             "data part carrying", "requires a structured")))
+    # A real protocol answer names a JSON-RPC code or a version/skill gate; a
+    # 405 HTML page that happens to contain "method not allowed" does not.
+    strong = bool(SKILL_SIGNAL.search(note) or VERSION_SIGNAL.search(note)
+                  or re.search(r"-32\d{3}", note)
+                  or re.search(r"structured data|data part|invalid params|no field named|invalid_input|"
+                               r"exactly_one_json_data_part_required|json_data_part_required|"
+                               r"action and arguments|provide one of", note, re.I))
     latest = next((a for a in reversed(tries) if a.get("http_status") is not None), None)
     fresh = any(200 <= c < 300 for c in note_codes) and signal
     # A fresh 2xx that answered with a protocol error outranks an older 429.
@@ -331,7 +338,7 @@ def _from_evidence(note: str, attempts, result=None) -> str:
     # Pure 404/405/410 is a missing endpoint even when the body is HTML.
     # An explicit protocol answer in the note (version/skill/schema) outranks a
     # 404 from one guessed path; that 404 is a shape we tried, not the target.
-    if blocked_only and not (signal and str(note or "").strip()):
+    if blocked_only and not strong:
         return "no_endpoint"
     # A recognised non-A2A protocol (MCP) outranks its own -32601 rejection:
     # speaking MCP is not an A2A protocol mismatch.
@@ -342,7 +349,7 @@ def _from_evidence(note: str, attempts, result=None) -> str:
     if res == "protocol_mismatch" or latest_state in ("version", "method", "needs_skill") or signal:
         # A 2xx answer qualifies even if another guessed shape was 404/405;
         # pure error pages never do.
-        if (has_2xx or signal):
+        if (has_2xx or strong or signal):
             return mismatch_kind(note, tries, res)
     if (latest_state == "no_endpoint" or res == "no_endpoint") and not has_2xx:
         return "no_endpoint"
