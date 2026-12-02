@@ -4,6 +4,26 @@
 # Restarts are gated by an application-code hash: static/Caddy-only deploys restart nothing.
 set -euo pipefail
 
+# --- one deploy lock, one path ---------------------------------------------
+# Two different lock filenames do not exclude each other.  A caller that still
+# uses a second path would deploy concurrently and overwrite this release, so
+# refuse anything except the canonical path.
+CANONICAL_DEPLOY_LOCK=/var/lock/longyi-deploy.lock
+DEPLOY_LOCK=${DEPLOY_LOCK:-$CANONICAL_DEPLOY_LOCK}
+if [ "$DEPLOY_LOCK" != "$CANONICAL_DEPLOY_LOCK" ]; then
+  echo "refusing to deploy: DEPLOY_LOCK=$DEPLOY_LOCK; the only supported path is $CANONICAL_DEPLOY_LOCK" >&2
+  echo "two lock paths do not exclude each other; remove the alternate lock from the caller." >&2
+  exit 1
+fi
+other_lock=$(env | sed 's/^[^=]*=//' \
+  | grep -oE '/[^[:space:]]*deploy[^[:space:]]*\.lock' \
+  | grep -vx "$CANONICAL_DEPLOY_LOCK" | head -1 || true)
+if [ -n "$other_lock" ]; then
+  echo "refusing to deploy: environment references another deploy lock: $other_lock" >&2
+  echo "the only supported path is $CANONICAL_DEPLOY_LOCK" >&2
+  exit 1
+fi
+
 # --- pin the running script -------------------------------------------------
 # `git reset --hard` rewrites the working tree while bash is still reading this
 # file. Re-exec from a private copy first so a deploy can never edit itself.
@@ -44,11 +64,11 @@ die() { echo "$*" >&2; exit 1; }
 
 # One deploy at a time.  Two concurrent runs would interleave the pull, the
 # static sync and the restarts; the lock is held for the whole script.
-DEPLOY_LOCK=${DEPLOY_LOCK:-/var/lock/longyi-deploy.lock}
 mkdir -p "$(dirname "$DEPLOY_LOCK")"
 exec 9>"$DEPLOY_LOCK"
 flock -n 9 || die "another deploy holds $DEPLOY_LOCK; refusing to run concurrently"
-echo "deploy lock: $DEPLOY_LOCK"
+LOCK_INODE=$(stat -c %i "$DEPLOY_LOCK" 2>/dev/null || echo "?")
+echo "deploy lock: $DEPLOY_LOCK (inode $LOCK_INODE, pid $$)"
 
 log "pull $BRANCH"
 git -C "$REPO_DIR" fetch --prune origin "$BRANCH"
