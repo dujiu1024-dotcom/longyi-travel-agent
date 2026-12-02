@@ -640,7 +640,8 @@ class TrafficClassificationTests(unittest.TestCase):
         browser = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/157.0 Safari/537.36"
         ch = {"Sec-CH-UA": '"Google Chrome";v="157"', "Sec-CH-UA-Platform": '"macOS"',
               "Sec-CH-UA-Mobile": "?0"}
-        rows = [{"t": now, "path": "/", "ua": browser, "ip": ip, "fp": fp(ip), "ch": ch} for ip in cats]
+        rows = [{"t": now, "path": "/", "ua": browser, "ip": ip, "fp": fp(ip), "ch": ch, "chv": 1}
+                for ip in cats]
         rows.append({"t": now, "path": "/", "ua": "Mozilla/5.0 (compatible; YandexBot/3.0)",
                      "ip": "4.4.4.4", "fp": fp("4.4.4.4")})
         rows.append({"t": now, "path": "/", "ua": "curl/8.7.1", "ip": "5.5.5.5", "fp": fp("5.5.5.5")})

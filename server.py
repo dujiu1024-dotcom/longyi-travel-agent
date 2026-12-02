@@ -274,7 +274,7 @@ def _record_hit(path, ua, ip, cookie="", headers=None):
     if path.startswith(("/fonts/", "/site.css", "/site.js", "/favicon", "/apple-touch")):
         return
     rec = {"t": _now(), "path": (path or "/")[:160], "ua": (ua or "")[:300],
-           "fp": hashlib.sha256((ip or "").encode()).hexdigest()[:12]}
+           "fp": hashlib.sha256((ip or "").encode()).hexdigest()[:12], "chv": 1}
     # Low-entropy Client Hints only; never the full user-agent client hint set.
     ch = {}
     for k in ("Sec-CH-UA", "Sec-CH-UA-Platform", "Sec-CH-UA-Mobile"):
@@ -491,7 +491,7 @@ def _traffic_doc(include_self=False):
     group_uniques = {k: set() for k in by_group}
     asn_cats = {"hosting": 0, "residential": 0, "mobile": 0, "unknown": 0}
     asn_known = 0
-    ch_present = ch_mismatch = 0
+    ch_present = ch_mismatch = ch_missing = 0
     families = {}
     try:
         with open(full, encoding="utf-8") as f:
@@ -530,7 +530,9 @@ def _traffic_doc(include_self=False):
         if asn:
             asn_known += 1
         ch = r.get("ch") or {}
-        ch_bad = _ch_mismatch(ch, r.get("ua") or "")
+        # Only records written after the hints check have chv; older rows must
+        # not be called spoofed just because they never carried the headers.
+        ch_bad = _ch_mismatch(ch, r.get("ua") or "") if r.get("chv") else False
         family = _ua_family(r.get("ua") or "")
         if ch_bad:
             family = "Spoof"
@@ -538,7 +540,10 @@ def _traffic_doc(include_self=False):
             if ch:
                 ch_present += 1
             if ch_bad:
-                ch_mismatch += 1
+                if ch:
+                    ch_mismatch += 1
+                else:
+                    ch_missing += 1
             fam = families.setdefault(family, {"hits": 0, "uniques": set()})
             fam["hits"] += 1
             if fp:
@@ -645,7 +650,9 @@ def _traffic_doc(include_self=False):
                                       "uniques": len(v["uniques"])}
                                      for k, v in sorted(families.items(), key=lambda kv: -kv[1]["hits"])],
                 "client_hints": {"present": ch_present, "mismatch": ch_mismatch,
-                                 "mismatch_pct": round(ch_mismatch / ch_present * 100) if ch_present else 0},
+                                 "missing": ch_missing,
+                                 "mismatch_pct": round(ch_mismatch / ch_present * 100) if ch_present else 0,
+                                 "suspicious": ch_mismatch + ch_missing},
                 "tls": {"ja3": False,
                         "reason": "Caddy terminates TLS and proxies plain HTTP to the app, "
                                   "so the backend never sees the TLS handshake"},

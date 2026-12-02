@@ -172,8 +172,8 @@ function renderBrowsers(d){
  sub.textContent=zh()?`${fams.length} 族 · ${fmtN(tot)} 次浏览器声明 · UA + Client Hints 校验`:`${fams.length} families · ${fmtN(tot)} browser claims · UA + Client Hints checked`;
  wrap.innerHTML=`<div class="ai-grid">${fams.map(x=>`<div class="ai-row"><b>${esc((BF[x.family]||[x.family,x.family])[zh()?0:1])}</b><span>${fmtN(x.requests)} ${zh()?"次":"req"} · ${fmtN(x.uniques)} ${zh()?"独立":"unique"}</span></div>`).join("")}</div>`;
  note.textContent=zh()
-  ?`识别依据：UA 声明，并用低熵 Client Hints 校验；UA 与 hints 不一致 ${fmtN(ch.mismatch||0)} / 带 hints ${fmtN(ch.present||0)}（${fmtN(ch.mismatch_pct||0)}%）。TLS/JA3 未取：Caddy 终止 TLS，后端只见 HTTP，拿不到握手指纹，因此无法做 UA/TLS 一致性比对。`
-  :`Basis: the UA claim cross-checked with low-entropy Client Hints; UA/hints mismatches ${fmtN(ch.mismatch||0)} of ${fmtN(ch.present||0)} with hints (${fmtN(ch.mismatch_pct||0)}%). TLS/JA3 is unavailable: Caddy terminates TLS and the backend only sees plain HTTP, so no handshake fingerprint can be compared with the UA.`;
+  ?`识别依据：UA 声明，并用低熵 Client Hints 校验；带 hints 的请求中不一致 ${fmtN(ch.mismatch||0)} / ${fmtN(ch.present||0)}（${fmtN(ch.mismatch_pct||0)}%），另有 ${fmtN(ch.missing||0)} 次声称 Chrome 却不发 hints。TLS/JA3 未取：Caddy 终止 TLS，后端只见 HTTP，拿不到握手指纹，因此无法做 UA/TLS 一致性比对。`
+  :`Basis: the UA claim cross-checked with low-entropy Client Hints; ${fmtN(ch.mismatch||0)} of ${fmtN(ch.present||0)} requests with hints disagree (${fmtN(ch.mismatch_pct||0)}%), plus ${fmtN(ch.missing||0)} Chrome claims that sent no hints. TLS/JA3 is unavailable: Caddy terminates TLS and the backend only sees plain HTTP, so no handshake fingerprint can be compared with the UA.`;
 }
 function render(d){
  const hits=d.hits||0,bk=d.by_kind||{},m=d.metrics||{},ac=m.asn_coverage||{},acat=ac.categories||{};
