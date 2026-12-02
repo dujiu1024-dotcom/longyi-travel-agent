@@ -160,6 +160,10 @@ STATUS_RESULT = {
     "non_a2a": ("not_a2a", "endpoint_answered", 0.55),
     "no_endpoint": ("no_endpoint", "endpoint_answered", 0.6),
     "protocol_mismatch": ("protocol_mismatch", "endpoint_answered", 0.6),
+    "version_mismatch": ("protocol_mismatch", "endpoint_answered", 0.6),
+    "method_mismatch": ("protocol_mismatch", "endpoint_answered", 0.6),
+    "input_shape_mismatch": ("protocol_mismatch", "endpoint_answered", 0.6),
+    "needs_skill": ("protocol_mismatch", "endpoint_answered", 0.6),
     "invalid_endpoint": ("invalid_endpoint", "card_invalid", 0.9),
     "auth_required": ("auth_required", "endpoint_auth", 0.65),
     "payment_required": ("payment_required", "endpoint_answered", 0.6),
@@ -248,6 +252,8 @@ def build_record(card: dict, *, checked_at=None, method="a2a.message/send", http
         unsigned["check"]["endpoint_used"] = endpoint_used
     if protocol:
         unsigned["check"]["protocol"] = protocol
+    if card.get("retry_after_seconds"):
+        unsigned["check"]["retry_after"] = int(card["retry_after_seconds"])
     if blocked_step:
         unsigned["check"]["blocked_step"] = blocked_step
     if attempts:
@@ -277,7 +283,8 @@ def _record_check(con, record):
         agentdb.add_probe_history(con, url,
                                   chk.get("checked_at"), chk.get("status"),
                                   network=chk.get("network"), http_status=chk.get("http_status"),
-                                  note=(record.get("evidence") or {}).get("excerpt"))
+                                  note=(record.get("evidence") or {}).get("excerpt"),
+                                  retry_after=chk.get("retry_after"))
     except Exception:
         pass
 

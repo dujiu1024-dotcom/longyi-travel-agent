@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """龍奕·网络巡游 — travels registries, fetches Agent Cards, says hello (card exchange)."""
-import live, json, os, re, signal, sys, time, uuid, urllib.request, urllib.parse, urllib.error
+import live, json, os, re, signal, sys, threading, time, uuid, urllib.request, urllib.parse, urllib.error
 import config
 import atlas
 import db as agentdb
@@ -138,10 +138,23 @@ def summarize(card, card_url, source):
             "card_url": card_url, "source": source,
             "website": human_site(prov.get("url") if isinstance(prov, dict) else None, card.get("documentationUrl"), iface, card_url)}
 
+_LAST = threading.local()
+
 def post_any(url, body, headers=None, timeout=15):
     """POST through the shared HostGate: one in flight per host, 2s spacing."""
     st, resp, err, _hdrs = probe_matrix.post_json(url, body, headers or {}, timeout=timeout)
+    _LAST.headers = _hdrs or {}
     return st, resp, err
+
+def last_retry_after():
+    """Retry-After (seconds) from the most recent exchange POST, if any."""
+    try:
+        v = getattr(_LAST, "exchange_retry_after", None)
+        if v is not None:
+            return float(v)
+        return probe_matrix._retry_after(getattr(_LAST, "headers", {}) or {})
+    except Exception:
+        return 0.0
 
 def interfaces(card):
     """Every (url, binding, version) the card advertises, JSON-RPC first."""
@@ -193,6 +206,11 @@ def hello(card, endpoint=None, card_url=None, revisit=False, total=None, trace=N
     ifs = interfaces(card) if card else []
     if not ifs and endpoint: ifs = [(endpoint, "JSONRPC", "")]
     attempts, notes, t0 = [], [], time.time()
+    best_ra = 0.0
+    try:
+        del _LAST.exchange_retry_after
+    except Exception:
+        pass
     plain = ("Hi again — 龍奕·网络巡游 (Longyi · Network Cruiser), checking back in. " if revisit else
              "Hi! I'm 龍奕·网络巡游 (Longyi · Network Cruiser), an A2A agent run by 龍奕. ")
     plain += (f"I find agents by capability across {n} cards, verify any card or endpoint and publish signed, citable verification records, "
@@ -259,6 +277,8 @@ def hello(card, endpoint=None, card_url=None, revisit=False, total=None, trace=N
             continue
         answered = True
         state = classify(st, resp)
+        if st == 429:
+            best_ra = max(best_ra, last_retry_after(), probe_matrix._retry_after_body(resp))
         replies.append({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                         "url": url, "method": body.get("method", "REST"),
                         "http": st, "state": state, "text": (resp or "")[:500]})
@@ -275,6 +295,7 @@ def hello(card, endpoint=None, card_url=None, revisit=False, total=None, trace=N
     note = " | ".join(notes)[:400] or "no reachable interface"
     if last_error:
         note += " | last_error_class=" + last_error
+    _LAST.exchange_retry_after = best_ra
     _trace(worst)
     return worst, note
 
@@ -301,20 +322,56 @@ CATS2 = [
  ("health", "医疗健康", "Health", r"health\w*|clinical|medic\w*|pharma|drugs?|hospital|patients?|fda"),
 ]
 CAT_LABELS = {k: {"zh": zh, "en": en} for k, zh, en, _ in CATS + CATS2}
-CAT_LABELS["other"] = {"zh": "其他", "en": "Other"}
+CAT_LABELS["other"] = {"zh": "未分类", "en": "Uncategorized"}
 
-def categorize(c):
+# The English regexes above never matched a Chinese-only card.  These are the
+# same fields in Chinese; `categorize()` reads both name/description languages
+# plus the skill names, so a card is no longer dumped into "other" just because
+# its text is Chinese.
+CAT_ZH = {
+ "travel": r"旅行|旅游|酒店|民宿|航班|机票|行程|度假|餐厅|景点|住宿|导游|出行|签证|租车|旅馆|目的地",
+ "social": r"社交|社区|论坛|留言|聊天|群组|广场|邻里|教会|热线|故事|交友|社群|聚会",
+ "jobs": r"招聘|雇佣|求职|职位|自由职业|外包|市场|商店|接单|赏金|用工|人才|面试",
+ "directory": r"目录|索引|发现|注册表|名录|导航|查找|收录|清单",
+ "payments": r"支付|结算|付款|收款|发票|账单|稳定币|托管|计价|按次|转账|钱包",
+ "finance": r"加密|金融|链上|区块链|代币|交易|股票|行情|期权|期货|资产|投资|量化|理财|基金",
+ "trust": r"信任|安全|验证|验真|审计|合规|认证|声誉|治理|凭证|风险|担保|保险",
+ "dev": r"开发|代码|数据库|浏览器|网页|测试|扫描|网络设备|编程|接口|部署|开源|爬虫|前端|后端",
+ "data": r"数据|研究|搜索|知识|记忆|问答|档案|法院|公司|企业信息|统计|情报|资料|数据集|检索",
+ "news": r"新闻|资讯|追踪|监控|简报|头条|快讯|监测|信号|动态|日报|周报",
+ "ai": r"人工智能|模型|大模型|生成|算力|芯片|机器人|具身|量子|提示词|智能体|推理|训练|神经网络",
+ "business": r"企业|商务|房产|地产|咨询|自动化|客户|销售|线索|办公|运营|服务|商业|公司",
+ "fun": r"游戏|娱乐|音乐|乐队|艺术|创意|诗歌|时尚|婚礼|棋|趣味|电影|动漫",
+ "personal": r"个人|简历|作品集|博客|关于我|主页|档案|自述|自我介绍",
+ "tools": r"工具|语音|邮件|截图|天气|汇率|二维码|翻译|订阅|实用|图片|文件|转换",
+ "health": r"健康|医疗|临床|药物|医院|患者|医药|诊断|心理|医生|卫生",
+}
+
+def _zh_hits(k, text):
+    rx = CAT_ZH.get(k)
+    return len(re.findall(rx, text)) if rx and text else 0
+
+def categorize(c, english_only=False):
+    """Pick one domain from both languages, the description and the skills.
+
+    `english_only` reproduces the old classifier, so the backfill can report
+    exactly which cards were only invisible because their text was Chinese.
+    """
     import re
-    txt = (c.get("name", "") + " " + c.get("description", "")).lower()
+    en = (str(c.get("name") or "") + " " + str(c.get("description") or "")).lower()
+    zh = "" if english_only else (str(c.get("name_zh") or "") + " " + str(c.get("description_zh") or ""))
+    skills = " ".join(str(s) for s in (c.get("skills") or []) if s)
+    txt = (en + " " + skills).lower()
     best, score = "other", 0
-    hits = {k: len(re.findall(r"\b(?:" + rx + r")\b", re.sub(r"\b(?:corporate|business)[- ]travel\b", " ", txt) if k == "travel" else txt)) for k, _, _, rx in CATS}
+    hits = {k: len(re.findall(r"\b(?:" + rx + r")\b", re.sub(r"\b(?:corporate|business)[- ]travel\b", " ", txt) if k == "travel" else txt))
+            + _zh_hits(k, zh) for k, _, _, rx in CATS}
     # travel needs real travel terms: a single passing mention loses to any other fit
     if hits["travel"] == 1 and any(n for k, n in hits.items() if k != "travel"): hits["travel"] = 0
     for k, _, _, _ in CATS:
         if hits[k] > score: best, score = k, hits[k]
     if best == "other":
         for k, _, _, rx in CATS2:
-            n = len(re.findall(r"\b(?:" + rx + r")\b", txt))
+            n = len(re.findall(r"\b(?:" + rx + r")\b", txt)) + _zh_hits(k, zh)
             if n > score: best, score = k, n
     return best
 
@@ -941,6 +998,11 @@ def main():
         trace = {}
         c["exchange"], c["exchange_note"] = hello(card, ep, c["card_url"], revisit=revisit,
                                                    total=len(have), trace=trace)
+        ra = last_retry_after()
+        if ra:
+            c["retry_after_seconds"] = int(ra)
+        else:
+            c.pop("retry_after_seconds", None)
         if trace.get("count"):
             c["exchange_reply"] = trace
         c["exchanged_at"] = now; hellos += 1
@@ -950,10 +1012,17 @@ def main():
             tail = [{"checked_at": now, "network": vstatus.network_name(), "status": c["status"]}] + hist
             c["status"] = vstatus.classify_card(c, tail)
             c["next_retry"] = vstatus.next_retry_from(c, tail)
+            sec = vstatus.secondary_cause(c.get("exchange_note"),
+                                          (c.get("probe") or {}).get("attempts"), c["status"])
+            if sec:
+                c["secondary_status"] = sec
+            else:
+                c.pop("secondary_status", None)
             vstatus.apply_health(c, c["status"], now, c.get("exchange_note"))
             agentdb.add_probe_history(con, c.get("card_url") or "", now, c["status"],
                                       network=vstatus.network_name(),
-                                      note=c.get("exchange_note"))
+                                      note=c.get("exchange_note"),
+                                      retry_after=c.get("retry_after_seconds"))
             rec = verification.build_record(
                 c, checked_at=now, method="a2a.hello", response_state=c.get("exchange"),
                 evidence_note=c.get("exchange_note"),

@@ -60,12 +60,13 @@ class StatusTest(unittest.TestCase):
             {"exchange": "no_endpoint", "exchange_note": "no usable A2A endpoint in card"}), "no_endpoint")
 
     def test_protocol_mismatch_needs_positive_evidence(self):
-        for note in ("HTTP 200: -32009 version not supported",
-                     "message/send 200: -32601 method not found",
-                     "HTTP 200: skill id required"):
+        cases = (("HTTP 200: -32009 version not supported", "version_mismatch"),
+                 ("message/send 200: -32601 method not found", "method_mismatch"),
+                 ("HTTP 200: skill id required", "needs_skill"))
+        for note, want in cases:
             for ex in ("version", "method", "needs_skill"):
                 self.assertEqual(status.classify_card(
-                    {"exchange": ex, "exchange_note": note}), "protocol_mismatch")
+                    {"exchange": ex, "exchange_note": note}), want)
         # 404/405 alone must never become a protocol mismatch.
         self.assertEqual(status.classify_card(
             {"exchange": "version", "exchange_note": "GET 405: <html>"}), "no_endpoint")
@@ -98,7 +99,7 @@ class StatusTest(unittest.TestCase):
         note = ("message/send 400: -32602 invalid params | "
                 "REST → HTTP 404: <html>not found</html>")
         card = {"exchange": "no_endpoint", "exchange_note": note}
-        self.assertEqual(status.classify_card(card), "protocol_mismatch")
+        self.assertEqual(status.classify_card(card), "input_shape_mismatch")
 
     def test_note_codes_need_http_context(self):
         self.assertEqual(status._note_codes("x402Version 1 supports x402"), set())
@@ -118,6 +119,34 @@ class StatusTest(unittest.TestCase):
         card = status.apply_health(card, "verified", "2026-12-03T00:00:00Z", "")
         self.assertEqual(card["consecutive_failures"], 0)
         self.assertEqual(card["last_success_at"], "2026-12-03T00:00:00Z")
+
+    def test_latest_protocol_answer_outranks_an_old_429(self):
+        card = {"exchange": "needs_skill",
+                "exchange_note": "SendMessage 200: -32602 Unknown skill 'Hi!'",
+                "probe": {"attempts": [
+                    {"phase": "handshake", "http_status": 429, "state": "rate_limited",
+                     "note": "rate limit: HTTP 429"}]}}
+        self.assertEqual(status.classify_card(card), "needs_skill")
+
+    def test_latest_429_keeps_rate_limit_and_marks_the_second_cause(self):
+        card = {"exchange": "rate_limited",
+                "exchange_note": "message/send 400: Provide one of: data (array), csv (string), or source_url (string)",
+                "probe": {"attempts": [
+                    {"phase": "handshake", "http_status": 400, "state": "error",
+                     "note": "Provide one of: data, csv, source_url"},
+                    {"phase": "handshake", "http_status": 429, "state": "rate_limited",
+                     "note": "rate limit: HTTP 429"}]}}
+        self.assertEqual(status.classify_card(card), "rate_limited")
+        self.assertEqual(status.causes(card), ["rate_limited", "input_shape_mismatch"])
+
+    def test_daily_backoff_and_retry_after(self):
+        self.assertEqual([status.retry_hours("rate_limited", n, daily=True) for n in (1, 2, 3, 9)],
+                         [6, 12, 24, 24])
+        self.assertEqual(status.retry_hours("rate_limited", 1, daily=True, retry_after=7200), 2)
+        card = {"exchange": "rate_limited", "exchanged_at": "2026-12-02T00:00:00Z",
+                "exchange_note": "429 daily limit reached", "retry_after_seconds": 7200}
+        hist = [{"checked_at": "2026-12-02T00:00:00Z", "network": "production", "status": "rate_limited"}]
+        self.assertEqual(status.next_retry_from(card, hist), "2026-12-02T02:00:00Z")
 
 
 if __name__ == "__main__":

@@ -54,7 +54,8 @@ CHECK_TEXT = "What can you do? Reply briefly; do not make changes."
 
 # A protocol mismatch is only interesting when the target actually answered.
 MISMATCH_STATES = ("version", "method", "needs_skill")
-_MISMATCH_EXCHANGE = {"version", "method", "needs_skill", "protocol_mismatch"}
+_MISMATCH_EXCHANGE = {"version", "method", "needs_skill", "proto", "protocol_mismatch",
+                      "version_mismatch", "method_mismatch", "input_shape_mismatch"}
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -107,6 +108,26 @@ _PROBE_GATE = HostGate(interval=PROBE_MIN_INTERVAL, concurrency=1)
 # --------------------------------------------------------------------------
 # HTTP helpers
 # --------------------------------------------------------------------------
+def _retry_after_body(body) -> float:
+    """Some 429s put the wait in the JSON body (`retry_after_seconds`)."""
+    try:
+        d = json.loads(str(body or ""))
+    except Exception:
+        return 0.0
+    if not isinstance(d, dict):
+        return 0.0
+    for k in ("retry_after_seconds", "retry_after", "retryAfter", "retry_after_ms"):
+        v = d.get(k)
+        if v is None:
+            continue
+        try:
+            f = float(v)
+            return f / 1000.0 if "ms" in k else f
+        except (TypeError, ValueError):
+            continue
+    return 0.0
+
+
 def _retry_after(headers) -> float:
     h = {str(k).lower(): v for k, v in (headers or {}).items()}
     val = h.get("retry-after")
@@ -311,27 +332,144 @@ def _messages(text, metadata=None):
     return m03, m1
 
 
-def build_plan(endpoint, *, text=CHECK_TEXT, metadata=None, include_legacy=True, cap=20):
-    """Every sensible read-only call shape: A2A 1.0/0.3/0.2 JSON-RPC and REST."""
+def _skill_ids(card_or_skills):
+    out = []
+    items = card_or_skills if isinstance(card_or_skills, (list, tuple)) else (card_or_skills or {}).get("skills") or []
+    for s in items:
+        if isinstance(s, dict):
+            sid = str(s.get("id") or s.get("name") or "").strip()
+        else:
+            sid = str(s or "").strip()
+        if sid and sid not in out:
+            out.append(sid)
+    return out
+
+
+# Skills that read or look things up; never auto-invoke hire/pay/register/write.
+_READ_ONLY_SKILL = re.compile(
+    r"search|find|get|list|info|status|lookup|read|catalog|catalogue|discover|"
+    r"price|quote|check|snapshot|front[_ -]?page|summary|describe|verify|resolve|"
+    r"query|browse|fetch|show|detail|overview", re.I)
+_MUTATING_SKILL = re.compile(
+    r"hire|pay|purchase|buy|order|register|create|delete|update|write|send|transfer|"
+    r"cancel|subscribe|book|sign|deploy|mint|swap|stake|withdraw|deposit", re.I)
+
+
+def safe_skills(card_or_skills, limit=2):
+    """Declared skills we may call read-only, most read-like first.
+
+    Returns the skill objects (id, name, examples) so the probe can reuse the
+    card's own example payload instead of guessing fields.
+    """
+    items = card_or_skills if isinstance(card_or_skills, (list, tuple)) else (card_or_skills or {}).get("skills") or []
+    objs = []
+    for s in items:
+        if isinstance(s, dict):
+            sid = str(s.get("id") or s.get("name") or "").strip()
+            if sid:
+                objs.append(dict(s, id=sid))
+        elif str(s or "").strip():
+            objs.append({"id": str(s).strip(), "name": str(s).strip()})
+    good = [s for s in objs if _READ_ONLY_SKILL.search(s["id"] + " " + str(s.get("name") or ""))
+            and not _MUTATING_SKILL.search(s["id"] + " " + str(s.get("name") or ""))]
+    return (good or [s for s in objs if not _MUTATING_SKILL.search(s["id"])])[:limit]
+
+
+def _example_payloads(skill):
+    """Payloads the card itself shows, so we never invent required fields."""
+    out = []
+    for ex in (skill.get("examples") or [])[:4]:
+        if isinstance(ex, str):
+            try:
+                ex = json.loads(ex)
+            except Exception:
+                continue
+        if isinstance(ex, dict) and any(k in ex for k in
+                                        ("skill", "skillId", "tool", "action", "params", "input", "arguments")):
+            out.append(ex)
+    text = str(skill.get("description") or "")
+    for m in re.findall(r"\{[^{}]{2,400}\}", text)[:2]:
+        try:
+            obj = json.loads(m)
+        except Exception:
+            continue
+        if isinstance(obj, dict) and obj:
+            out.append(obj)
+    return out
+
+
+def _data_part(payload):
+    return {"kind": "data", "data": payload, "mediaType": "application/json"}
+
+
+def _skill_bodies(t, skill):
+    """One skill, the card's own example payload first, then minimal envelopes."""
+    sid = str(skill.get("id") or skill.get("name") or "").strip()
+    if not sid:
+        return []
+    payloads = _example_payloads(skill) or [
+        {"skillId": sid, "arguments": {}},
+        {"skill": sid, "input": {}},
+        {"skill": sid, "params": {}},
+        {"skill": sid},
+        {"tool": sid},
+        {"task": sid},
+    ]
+    out = []
+    for p in payloads[:4]:
+        for method, variant, role, hdr in (
+                ("message/send", "0.3-jsonrpc", "user", {}),
+                ("SendMessage", "1.0-jsonrpc", "ROLE_USER", {"A2A-Version": "1.0"}),
+                ("tasks/send", "0.2-jsonrpc", "user", {})):
+            msg = {"kind": "message", "role": role, "messageId": "probe-skill",
+                   "parts": [_data_part(p)]}
+            body = {"jsonrpc": "2.0", "id": "probe-skill", "method": method,
+                    "params": {"message": msg}}
+            if method == "tasks/send":
+                body["params"] = {"id": "probe-skill", "message": msg}
+            out.append({"url": t, "method": "JSONRPC %s + skill %s" % (method, sid[:40]),
+                        "variant": variant, "body": body, "headers": dict(hdr)})
+    # Some servers name the skill in metadata, or accept a text part holding only the id.
+    out.append({"url": t, "method": "JSONRPC message/send + skill metadata", "variant": "0.3-jsonrpc",
+                "body": {"jsonrpc": "2.0", "id": "probe-skill", "method": "message/send",
+                         "params": {"message": {"kind": "message", "role": "user", "messageId": "probe-skill",
+                                                "metadata": {"skill": sid, "kognai.skill": sid},
+                                                "parts": [{"kind": "text", "text": sid}]}}},
+                "headers": {}})
+    return out
+
+
+def build_plan(endpoint, *, text=CHECK_TEXT, metadata=None, include_legacy=True, cap=20,
+               skills=None):
+    """Every sensible read-only call shape: A2A 0.3, 0.2, 1.0 JSON-RPC and REST.
+
+    Version order follows the user-visible convention: 0.3 `message/send`
+    first, then 0.2 `tasks/send`, then 1.0 `SendMessage`, then REST.  When the
+    card declares skills, the common data-part envelopes are appended.
+    """
     m03, m1 = _messages(text, metadata)
     plan = []
-    for t in _target_variants(endpoint):
+    targets = _target_variants(endpoint)
+    for t in (targets[:2] if skills else targets):
         def rpc(method, msg):
             return {"jsonrpc": "2.0", "id": "probe-" + str(abs(hash(t)) % 10 ** 8),
                     "method": method, "params": {"message": msg}}
 
         plan += [
-            # A2A 1.0: SendMessage, ROLE_* enums, version header.
-            {"url": t, "method": "JSONRPC SendMessage", "variant": "1.0-jsonrpc",
-             "body": rpc("SendMessage", m1), "headers": {"A2A-Version": "1.0"}},
-            # A2A 0.3: message/send, kind:"text" parts. Some servers gate on the
-            # version header (0.3 vs 0.3.0), so try both spellings.
+            # A2A 0.3: message/send, kind:"text" parts.
             {"url": t, "method": "JSONRPC message/send", "variant": "0.3-jsonrpc",
              "body": rpc("message/send", m03), "headers": {}},
             {"url": t, "method": "JSONRPC message/send (A2A-Version 0.3)", "variant": "0.3-jsonrpc",
              "body": rpc("message/send", m03), "headers": {"A2A-Version": "0.3"}},
             {"url": t, "method": "JSONRPC message/send (A2A-Version 0.3.0)", "variant": "0.3-jsonrpc",
              "body": rpc("message/send", m03), "headers": {"A2A-Version": "0.3.0"}},
+            # A2A 0.2: tasks/send.
+            {"url": t, "method": "JSONRPC tasks/send", "variant": "0.2-jsonrpc",
+             "body": {"jsonrpc": "2.0", "id": "probe-legacy", "method": "tasks/send",
+                      "params": {"id": "probe-legacy", "message": m03}}, "headers": {}},
+            # A2A 1.0: SendMessage, ROLE_* enums, version header.
+            {"url": t, "method": "JSONRPC SendMessage", "variant": "1.0-jsonrpc",
+             "body": rpc("SendMessage", m1), "headers": {"A2A-Version": "1.0"}},
             # A2A 1.0 REST binding.
             {"url": t + "/message:send", "method": "REST message:send", "variant": "1.0-rest",
              "body": {"message": m1}, "headers": {"A2A-Version": "1.0"}},
@@ -339,13 +477,10 @@ def build_plan(endpoint, *, text=CHECK_TEXT, metadata=None, include_legacy=True,
             {"url": t + "/v1/message:send", "method": "REST v1/message:send", "variant": "0.3-rest",
              "body": {"message": m03}, "headers": {}},
         ]
-    if include_legacy and _target_variants(endpoint):
+    if skills:
         t = _target_variants(endpoint)[0]
-        plan.append({
-            "url": t, "method": "JSONRPC tasks/send", "variant": "0.2-jsonrpc",
-            "body": {"jsonrpc": "2.0", "id": "probe-legacy", "method": "tasks/send",
-                     "params": {"id": "probe-legacy", "message": m03}}, "headers": {},
-        })
+        for skill in skills:
+            plan += _skill_bodies(t, skill)
     return plan[:cap]
 
 
@@ -649,7 +784,7 @@ def _non_a2a(c):
 
 
 def probe_endpoint(endpoint, *, timeout=6, deadline=None, text=CHECK_TEXT, metadata=None,
-                   include_legacy=True):
+                   include_legacy=True, skills=None):
     """Try the matrix against one endpoint. Returns a dict with attempts + verdict."""
     started = time.time()
     if not netguard.is_public_url(endpoint):
@@ -657,7 +792,8 @@ def probe_endpoint(endpoint, *, timeout=6, deadline=None, text=CHECK_TEXT, metad
              "detail": "blocked: endpoint is not a public http(s) URL on an allowed port"}
         return _verdict("invalid_endpoint", c, {"url": endpoint, "method": "a2a.probe.matrix"},
                         [], started)
-    plan = build_plan(endpoint, text=text, metadata=metadata, include_legacy=include_legacy)
+    plan = build_plan(endpoint, text=text, metadata=metadata, include_legacy=include_legacy,
+                      skills=skills, cap=30 if skills else 20)
     attempts = []
     best = None
     any_reply = False
@@ -675,7 +811,8 @@ def probe_endpoint(endpoint, *, timeout=6, deadline=None, text=CHECK_TEXT, metad
                      url=item["url"], headers=hdrs, err=err)
         attempts.append({"phase": "handshake", "url": item["url"], "method": item["method"],
                          "variant": item.get("variant"), "http_status": st, "state": c["state"],
-                         "protocol": c["protocol"], "note": (c["detail"] or "")[:220]})
+                         "protocol": c["protocol"], "note": (c["detail"] or "")[:220],
+                         "retry_after": int(max(_retry_after(hdrs), _retry_after_body(body))) if st == 429 else 0})
         if st is None:
             network_fail += 1
             if network_fail >= 4:
@@ -781,6 +918,7 @@ def _verdict(result, c, item, attempts, started):
         "method": (item or {}).get("method", ""),
         "endpoint_used": (item or {}).get("url", ""),
         "attempts": attempts,
+        "retry_after": max([int(a.get("retry_after") or 0) for a in attempts] or [0]),
         "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)),
         "elapsed_ms": int((time.time() - started) * 1000),
     }
@@ -843,8 +981,9 @@ def retest(card, *, timeout=CARD_READ_TIMEOUT, card_timeout=CARD_READ_TIMEOUT, d
             "card_source": fresh_from,
         }
     last = None
+    skills = safe_skills(fresh or card)
     for ep in endpoints:
-        out = probe_endpoint(ep, timeout=timeout, deadline=deadline)
+        out = probe_endpoint(ep, timeout=timeout, deadline=deadline, skills=skills)
         attempts += out["attempts"]
         last = out
         if out["result"] in ("verified", "auth_required"):
@@ -932,7 +1071,13 @@ def _card_for_record(card, outcome):
         "method": outcome.get("method"),
         "tries": len(outcome.get("attempts") or []),
         "attempts": (outcome.get("attempts") or [])[-14:],
+        "checked_at": outcome.get("checked_at"),
+        "retry_after": int(outcome.get("retry_after") or 0),
     }
+    if outcome.get("retry_after"):
+        out["retry_after_seconds"] = int(outcome["retry_after"])
+    else:
+        out.pop("retry_after_seconds", None)
     out["_result"] = outcome["result"]
     out["_level"] = RESULT_LEVEL.get(outcome["result"], "endpoint_error")
     out["_confidence"] = RESULT_CONFIDENCE.get(outcome["result"], 0.5)
@@ -970,6 +1115,13 @@ def apply_outcome(con, card, outcome):
               "status": rec_card["status"]}] + hist
     rec_card["status"] = vstatus.classify_card(rec_card, trail)
     rec_card["next_retry"] = vstatus.next_retry_from(rec_card, trail)
+    sec = vstatus.secondary_cause(rec_card.get("exchange_note"),
+                                  (rec_card.get("probe") or {}).get("attempts"),
+                                  rec_card["status"])
+    if sec:
+        rec_card["secondary_status"] = sec
+    else:
+        rec_card.pop("secondary_status", None)
     error_class = outcome.get("state") if outcome["result"] in ("transient", "unreachable", "failed") else ""
     vstatus.apply_health(rec_card, rec_card["status"], rec_card["exchanged_at"],
                          rec_card.get("exchange_note"), error_class=error_class)
@@ -997,7 +1149,8 @@ def apply_outcome(con, card, outcome):
         import db as _db
         _db.add_probe_history(con, url, rec_card["exchanged_at"], rec_card["status"],
                               network=vstatus.network_name(), http_status=None,
-                              note=rec_card.get("exchange_note"))
+                              note=rec_card.get("exchange_note"),
+                              retry_after=outcome.get("retry_after"))
     except Exception:
         pass
     verification.upsert(con, record)

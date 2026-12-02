@@ -1005,10 +1005,12 @@ class Handler(BaseHTTPRequestHandler):
         only_price = qs.get("price", [""])[0] in ("1", "true")
         proto = qs.get("protocol", [""])[0]
         country = qs.get("country", [""])[0]
+        status_f = qs.get("status", [""])[0]
         sort = qs.get("sort", ["recent"])[0]
 
         def keep(c):
             if cat and (c.get("category") or "other") != cat: return False
+            if status_f and c.get("verify") != status_f: return False
             if only_ok and c.get("verify") != "verified": return False
             if only_price and not c.get("price"): return False
             if proto and c.get("protocol") != proto: return False
@@ -1031,10 +1033,13 @@ class Handler(BaseHTTPRequestHandler):
         items = rows[(page - 1) * per: page * per]
 
         cats, protos, countries = {}, {}, {}
+        by_verify = {}
         verified = priced = 0
         for c in cards:
             k = c.get("category") or "other"
             cats[k] = cats.get(k, 0) + 1
+            vk = c.get("verify") or "self_described"
+            by_verify[vk] = by_verify.get(vk, 0) + 1
             p = c.get("protocol")
             if p: protos[p] = protos.get(p, 0) + 1
             cc = c.get("country")
@@ -1048,6 +1053,7 @@ class Handler(BaseHTTPRequestHandler):
                          "categories": d.get("categories") or {},
                          "facets": {"categories": cats, "protocols": protos,
                                     "countries": countries,
+                                    "by_verify": by_verify,
                                     "country_names": {cc: geoname.country_zh(cc) for cc in countries},
                                     "verified": verified, "price": priced}},
                    {"Cache-Control": "no-store"}, head)

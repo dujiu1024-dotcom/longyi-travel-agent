@@ -75,7 +75,7 @@ CREATE TABLE IF NOT EXISTS card_geo (
 CREATE TABLE IF NOT EXISTS geo_names (city TEXT PRIMARY KEY, zh TEXT NOT NULL, cc TEXT, updated TEXT);
 CREATE TABLE IF NOT EXISTS probe_history (
     id INTEGER PRIMARY KEY AUTOINCREMENT, subject_url TEXT NOT NULL, checked_at TEXT NOT NULL,
-    network TEXT, status TEXT, http_status INTEGER, note TEXT);
+    network TEXT, status TEXT, http_status INTEGER, note TEXT, retry_after INTEGER);
 CREATE TABLE IF NOT EXISTS diary (
     date TEXT PRIMARY KEY, title TEXT, body TEXT, basis TEXT, model TEXT,
     generated_at TEXT, status TEXT, error TEXT, title_en TEXT, body_en TEXT, translated_at TEXT);
@@ -109,6 +109,9 @@ def connect():
     c.execute("CREATE TABLE IF NOT EXISTS probe_history ("
               "id INTEGER PRIMARY KEY AUTOINCREMENT, subject_url TEXT NOT NULL, checked_at TEXT NOT NULL, "
               "network TEXT, status TEXT, http_status INTEGER, note TEXT)")
+    hcols = {r[1] for r in c.execute("PRAGMA table_info(probe_history)")}
+    if "retry_after" not in hcols:
+        c.execute("ALTER TABLE probe_history ADD COLUMN retry_after INTEGER")
     c.execute("CREATE INDEX IF NOT EXISTS idx_probe_history_url ON probe_history(subject_url, checked_at DESC)")
     # One generated diary entry per UTC+8 day; older databases gain the table on connect.
     c.execute("CREATE TABLE IF NOT EXISTS diary ("
@@ -129,13 +132,15 @@ def connect():
     return c
 
 
-def add_probe_history(con, subject_url, checked_at, status_key, network=None, http_status=None, note=None):
+def add_probe_history(con, subject_url, checked_at, status_key, network=None, http_status=None,
+                      note=None, retry_after=None):
     """Record one check. Kept short so the worker never holds the write lock."""
     if not subject_url or not checked_at:
         return
-    con.execute("INSERT INTO probe_history(subject_url, checked_at, network, status, http_status, note) "
-                "VALUES (?,?,?,?,?,?)",
-                (subject_url, checked_at, network, status_key, http_status, (note or "")[:500]))
+    con.execute("INSERT INTO probe_history(subject_url, checked_at, network, status, http_status, note, retry_after) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (subject_url, checked_at, network, status_key, http_status, (note or "")[:500],
+                 int(retry_after) if retry_after else None))
 
 
 def probe_history(con, subject_url, limit=12):

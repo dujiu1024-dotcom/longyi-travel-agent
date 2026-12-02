@@ -142,9 +142,11 @@ def enrich_slim(cards, slim):
     for c, s in zip(cards, slim):
         p = prov.get(c["card_url"]) or {}
         st = verify(c)
+        cs = vstatus.causes(c)
         s.update({"slug": slug(c), "verify": st, "reason": reason(c), "exchanged_at": c.get("exchanged_at"),
+                  "causes": cs, "secondary_status": cs[1] if len(cs) > 1 else "",
                   "last_checked": c.get("exchanged_at") or c.get("last_seen"),
-                  "next_retry": c.get("next_retry") or vstatus.next_retry_at(st, c.get("exchanged_at") or c.get("last_seen")),
+                  "next_retry": c.get("next_retry") or vstatus.next_retry_from(c),
                   "price": price(c), "strategy": p.get("strategy"), "via": p.get("via"), "hop": p.get("hop"),
                   "protocol_actual": c.get("protocol_actual"), "blocked_step": c.get("blocked_step"),
                   "tries": (c.get("probe") or {}).get("tries"), "probe": c.get("probe"),
@@ -291,6 +293,7 @@ def detail_html(c, sim, base):
 <h1>{e(name)}</h1>
 <div class="credline"><span class="b" style="color:{vb[2]};background:{vb[3]}" title="{e(vstatus.meta(c['verify'])['explain_zh'])}">{e(vstatus.meta(c['verify'])['icon'])} {L(vb[0], vb[1])}</span><span class="sub">{L(c.get('category_label_zh',''), c.get('category_label_en',''))}{' · A2A ' + e(c['protocol']) if c.get('protocol') else ''}{' · ' + e(c['provider']) if c.get('provider') else ''}</span></div>
 <div class="sub" style="margin-top:4px">{L(vstatus.meta(c['verify'])['explain_zh'], vstatus.meta(c['verify'])['explain_en'])}</div>
+{f'<div class="sub" style="margin-top:4px">{L("同时还有：","Also: ")}<span class="b" style="color:{VB[c["secondary_status"]][2]};background:{VB[c["secondary_status"]][3]}">{e(vstatus.meta(c["secondary_status"])["icon"])} {L(VB[c["secondary_status"]][0], VB[c["secondary_status"]][1])}</span></div>' if c.get("secondary_status") in VB else ''}
 {f'<div class="sub" style="margin-top:4px">{L("原因：","Reason: ")}{e(c["reason"])}</div>' if c.get("reason") else ''}
 </section>
 

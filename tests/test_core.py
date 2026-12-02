@@ -517,7 +517,7 @@ class AtlasTests(unittest.TestCase):
         self.assertEqual(atlas.verify_state({"exchange": "not_a2a"}), "non_a2a")
         self.assertEqual(atlas.verify_state(
             {"exchange": "version", "exchange_note": "HTTP 200: -32009 version not supported"}),
-            "protocol_mismatch")
+            "version_mismatch")
         self.assertEqual(atlas.verify_state({"exchange": "sent"}), "verified")
 
     def test_relations_only_mutual_trust_is_drawable(self):

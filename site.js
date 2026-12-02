@@ -69,13 +69,17 @@ const ago = ms => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
   const m = Math.round(s / 60); if (m < 60) return zh() ? `${m} 分钟前` : `${m} min ago`; const h = Math.round(m / 60); return h < 48 ? (zh() ? `${h} 小时前` : `${h}h ago`) : (zh() ? `${Math.round(h / 24)} 天前` : `${Math.round(h / 24)}d ago`) };
 const hm = ms => new Date(ms).toLocaleTimeString(zh() ? "zh-CN" : "en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
 const md = s => { const d = new Date(s); return isNaN(d) ? "" : `${d.getMonth() + 1}/${d.getDate()}` };
-// verification badge: 13 shared states, each with its own icon, colour and plain-language note
+// verification badge: 16 shared states, each with its own icon, colour and plain-language note
 const VB = {
   verified: ["验真通过", "Verified", "verified", "✓"],
   self_described: ["仅自述", "Self-described", "self_described", "»"],
   non_a2a: ["MCP / 非 A2A", "MCP / non-A2A", "non_a2a", "◇"],
   no_endpoint: ["无 A2A 端点", "No A2A endpoint", "no_endpoint", "⊘"],
-  protocol_mismatch: ["协议不符", "Protocol mismatch", "protocol_mismatch", "≠"],
+  version_mismatch: ["版本不符", "Version mismatch", "version_mismatch", "⇄"],
+  method_mismatch: ["方法不符", "Method mismatch", "method_mismatch", "≠"],
+  input_shape_mismatch: ["输入形状不符", "Input shape mismatch", "input_shape_mismatch", "⌁"],
+  needs_skill: ["需指定技能", "Needs a skill", "needs_skill", "⌘"],
+  protocol_mismatch: ["协议不符（未细分）", "Protocol mismatch (unclassified)", "protocol_mismatch", "≠"],
   invalid_endpoint: ["无效地址", "Invalid endpoint", "invalid_endpoint", "!"],
   auth_required: ["需认证", "Needs auth", "auth_required", "⚿"],
   payment_required: ["付费墙 / 非 A2A", "Paywall / non-A2A", "payment_required", "¤"],
@@ -90,7 +94,11 @@ const VEXPLAIN = {
   self_described: ["只拿到了它自己的名片，还没有通话证据。", "Only its card was seen; no handshake evidence yet."],
   non_a2a: ["端点说的是另一种 agent 协议（如 MCP），不是 A2A。", "The endpoint speaks another agent protocol (such as MCP), not A2A."],
   no_endpoint: ["404/405/410，或应答不是可用的 A2A 形状。", "404/405/410, or an answer that is not a usable A2A shape."],
-  protocol_mismatch: ["连上了也回了话，但 A2A 版本、方法或技能对不上。", "It answered, but the A2A version, method or skill does not match."],
+  version_mismatch: ["端点存在，但对方只收另一个 A2A 版本。", "The endpoint exists but only accepts another A2A version."],
+  method_mismatch: ["端点存在，但方法名对不上。", "The endpoint exists but the method name does not match."],
+  input_shape_mismatch: ["端点存在、方法能到，但字段/负载结构不符合它声明的输入。", "The endpoint exists and the method is recognised, but the fields/payload do not match its declared input."],
+  needs_skill: ["端点要求先指定技能（skill id / capabilityId / tool）。", "The endpoint requires a skill id (skill id / capabilityId / tool) first."],
+  protocol_mismatch: ["连上了也回了话，但还没分清是版本、方法还是技能。", "It answered, but version, method or skill is not yet distinguished."],
   invalid_endpoint: ["地址不是绝对的 http(s) URL，无法探测；终态，不再重试。", "Not an absolute http(s) URL; cannot be probed, so it is terminal and not retried."],
   auth_required: ["端点存在，但要求凭据。", "The endpoint exists but asks for credentials."],
   payment_required: ["返回 402 / x402 付费墙；未证明是可用的 A2A 端点。", "It returned a 402 / x402 paywall; not shown to be a working A2A endpoint."],
@@ -103,7 +111,9 @@ const VEXPLAIN = {
 // legacy exchange values still appear in cached JSON and old cards
 const vkey = ex => VB[ex] ? ex : ex === "sent" ? "verified" : ex === "pending" || !ex ? "self_described"
   : ex === "needs_auth" ? "auth_required" : ex === "not_a2a" ? "non_a2a"
-  : ["version", "method", "needs_skill", "proto", "protocol_mismatch"].includes(ex) ? "protocol_mismatch"
+  : ex === "version" ? "version_mismatch" : ex === "method" ? "method_mismatch"
+  : ex === "input_shape" ? "input_shape_mismatch"
+  : ex === "needs_skill" ? "needs_skill" : ex === "proto" || ex === "protocol_mismatch" ? "protocol_mismatch"
   : ex === "ok" ? "verified" : ex === "self" ? "self_described" : ex === "auth" ? "auth_required"
   : ex === "down" ? "transient" : ex === "error" ? "transient" : "transient";
 const badge = (v, title) => {
@@ -163,6 +173,8 @@ function reasonTitle(r) {
 // a module/IIFE wrapper or on a partially cached copy of this file.
 window.reasonHTML = reasonHTML;
 window.reasonTitle = reasonTitle;
+window.VB = VB;
+window.badge = badge;
 // A human homepage, never an A2A/MCP endpoint, a card JSON or our detail page.
 window.siteURL = u => {
   u = String(u || "").trim();

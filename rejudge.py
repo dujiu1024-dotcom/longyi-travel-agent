@@ -45,6 +45,8 @@ def old_verify(card):
 EXCHANGE_FOR_STATUS = {
     "verified": "sent", "self_described": "pending", "non_a2a": "not_a2a",
     "no_endpoint": "no_endpoint", "protocol_mismatch": "method",
+    "version_mismatch": "version", "method_mismatch": "method",
+    "input_shape_mismatch": "method", "needs_skill": "needs_skill",
     "invalid_endpoint": "invalid_endpoint", "auth_required": "needs_auth",
     "payment_required": "payment_required", "rate_limited": "rate_limited",
     "transient": "transient", "unreachable": "unreachable", "dormant": "dormant",
@@ -92,8 +94,16 @@ def rejudge(con, apply=False):
         # Derived from the stored trail, so re-running the backfill is idempotent.
         if new in ("transient", "unreachable"):
             card["consecutive_failures"] = vstatus.leading_failures(hist) + 1
+        elif new == "rate_limited":
+            card["consecutive_failures"] = vstatus.leading_rate_limits(hist) + 1
         else:
             card["consecutive_failures"] = 0
+        sec = vstatus.secondary_cause(card.get("exchange_note"),
+                                      (card.get("probe") or {}).get("attempts"), new)
+        if sec:
+            card["secondary_status"] = sec
+        else:
+            card.pop("secondary_status", None)
         if new == "verified" and not card.get("last_success_at"):
             card["last_success_at"] = card.get("exchanged_at") or ""
         ec = vstatus.error_class_from_note(card.get("exchange_note"))
@@ -145,6 +155,56 @@ def rejudge(con, apply=False):
     }
 
 
+def recategorize(con, apply=False):
+    """Re-run the domain classifier over every card, reading both languages.
+
+    Reports where the old English-only classifier fell through, and why the
+    cards that still land in `other` could not be placed.
+    """
+    import exchange
+    rows = con.execute("SELECT card_url, doc FROM cards").fetchall()
+    before, after, moved, reasons = (collections.Counter() for _ in range(4))
+    zh_recovered = 0
+    changed = 0
+    for card_url, doc in rows:
+        try:
+            card = json.loads(doc)
+        except Exception:
+            continue
+        old = card.get("category") or "other"
+        # Only fill holes: a category already assigned by the ingest path stays,
+        # so adding Chinese keywords cannot reshuffle 1,700 cards users saw.
+        new = old if old != "other" else exchange.categorize(card)
+        en_only = exchange.categorize(card, english_only=True)
+        before[old] += 1
+        after[new] += 1
+        if new != old:
+            moved[(old, new)] += 1
+            changed += 1
+            if apply:
+                card["category"] = new
+                con.execute("UPDATE cards SET doc=? WHERE card_url=?",
+                            (json.dumps(card, ensure_ascii=False), card_url))
+        if old == "other":
+            if en_only == "other" and new != "other":
+                reasons["中文线索（旧分类器只读英文）"] += 1
+                zh_recovered += 1
+            elif new != "other":
+                reasons["英文/技能线索（旧分类器未命中）"] += 1
+            elif not (card.get("description") or card.get("description_zh")):
+                reasons["描述为空"] += 1
+            elif card.get("skills"):
+                reasons["技能名无匹配关键词"] += 1
+            else:
+                reasons["领域无对应关键词"] += 1
+    if apply:
+        con.commit()
+    return {"cards": len(rows), "before": dict(before), "after": dict(after),
+            "moved": {"%s->%s" % k: v for k, v in moved.items()},
+            "reasons": dict(reasons), "zh_recovered": zh_recovered,
+            "changed": changed, "applied": bool(apply)}
+
+
 def consistency(con):
     """Page status must equal the signed record's status, for every card."""
     cards = {json.loads(d).get("card_url"): json.loads(d)
@@ -181,16 +241,26 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Re-judge historical cards from stored evidence; no network.")
     ap.add_argument("--apply", action="store_true", help="write status/next_retry back to data/agent.db")
     ap.add_argument("--rebuild", action="store_true", help="also rebuild cards.json and static pages")
+    ap.add_argument("--categories", action="store_true",
+                    help="recompute every card's domain from both languages, then report before/after")
     ap.add_argument("--json", help="write the report JSON here")
     args = ap.parse_args(argv)
     con = agentdb.connect()
     try:
+        cat_rep = recategorize(con, apply=args.apply) if args.categories else None
         rep = rejudge(con, apply=args.apply)
+        rep["categories"] = cat_rep
         rep["consistency"] = consistency(con)
         if args.rebuild:
             rebuild(con)
     finally:
         con.close()
+    if cat_rep:
+        print("categories before:", json.dumps(cat_rep["before"], ensure_ascii=False))
+        print("categories after: ", json.dumps(cat_rep["after"], ensure_ascii=False))
+        print("moved:", json.dumps(cat_rep["moved"], ensure_ascii=False))
+        print("old-other reasons:", json.dumps(cat_rep["reasons"], ensure_ascii=False))
+        print("recovered from Chinese:", cat_rep["zh_recovered"], "· changed:", cat_rep["changed"])
     labels = {k: vstatus.STATUS[k][0] for k in vstatus.ORDER}
     print("cards: %d · old 不可达(down): %d" % (rep["cards"], rep["old_down_cards"]))
     print("before:", json.dumps(rep["before"], ensure_ascii=False))
