@@ -277,7 +277,8 @@
       svg.push('<g class="wm-lk" data-t="mutual">');
       (lines.mutual || []).forEach(function (e) {
         if (!home) return;
-        svg.push('<path class="wm-line t-mutual" data-w="' + lineW(e.n) + '" stroke-width="' + lineW(e.n) + '" d="' +
+        var w = Math.max(0.5, Number(lineW(e.n)));
+        svg.push('<path class="wm-line t-mutual" data-w="' + w + '" stroke-width="' + w + '" d="' +
           curve(sx(home.lon), sy(home.lat), sx(e.lon), sy(e.lat), 6) + '"/>');
       });
       svg.push('</g>');
