@@ -296,15 +296,17 @@
     svg.push('</g><g class="wm-labels">');
     var placed = [], shown = 0;
     order.forEach(function (p) {
-      if (shown >= 6) return;
+      if (shown >= 5) return;
       var x = sx(p.lon), y = sy(p.lat);
       for (var j = 0; j < placed.length; j++) {
-        if (Math.abs(placed[j][0] - x) < 30 && Math.abs(placed[j][1] - y) < 9) return;
+        if (Math.abs(placed[j][0] - x) < 42 && Math.abs(placed[j][1] - y) < 11) return;
+        if (Math.abs(placed[j][2] - p.lat) < 4.5 && Math.abs(placed[j][3] - p.lon) < 4.5) return;
       }
-      placed.push([x, y]);
+      placed.push([x, y, p.lat, p.lon]);
       shown += 1;
       var anchor = x > 300 ? "end" : (x < 60 ? "start" : "middle");
-      svg.push('<text x="' + x.toFixed(1) + '" y="' + (y - 3.6).toFixed(1) + '" text-anchor="' + anchor + '">' +
+      var rr = 1.8 + 4.6 * Math.sqrt((p.n || 1) / max);
+      svg.push('<text x="' + x.toFixed(1) + '" y="' + (y - rr - 2.2).toFixed(1) + '" text-anchor="' + anchor + '">' +
         esc(p.city || p.cc || "?") + ' <tspan class="wm-cnt">' + fmtN(p.n || 1) + '</tspan></text>');
     });
     svg.push('</g>');

@@ -300,7 +300,8 @@ def _relations(con, cards, points, rows):
                 src = "country"
             if not xy or not n:
                 continue
-            inbound.append({"cc": cc, "city": city, "lat": xy[0], "lon": xy[1], "n": n, "src": src})
+            inbound.append({"cc": cc, "city": city if src == "city" else "",
+                            "lat": xy[0], "lon": xy[1], "n": n, "src": src})
     except Exception:
         pass
     mutual, pairs = [], {}
