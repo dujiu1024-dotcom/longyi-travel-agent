@@ -8,6 +8,8 @@ import argparse
 import json
 import os
 import sys
+import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -51,13 +53,23 @@ def main():
         print("indexnow dry-run: %d URLs, first=%s" % (len(urls), urls[0]))
         return 0
     data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(args.endpoint, data=data,
-                                 headers={"Content-Type": "application/json; charset=utf-8"})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            print("indexnow: %d URLs -> HTTP %s" % (len(urls), r.status))
-    except Exception as e:
-        print("indexnow: submit failed (non-fatal): %s" % str(e)[:200], file=sys.stderr)
+    for attempt in range(2):
+        req = urllib.request.Request(args.endpoint, data=data,
+                                     headers={"Content-Type": "application/json; charset=utf-8"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                print("indexnow: %d URLs -> HTTP %s" % (len(urls), r.status))
+            return 0
+        except urllib.error.HTTPError as e:
+            # A brand-new key file can take a moment to propagate; one retry.
+            if attempt == 0 and e.code in (403, 429):
+                time.sleep(5)
+                continue
+            print("indexnow: submit failed (non-fatal): %s" % str(e)[:200], file=sys.stderr)
+            return 0
+        except Exception as e:
+            print("indexnow: submit failed (non-fatal): %s" % str(e)[:200], file=sys.stderr)
+            return 0
     return 0
 
 
