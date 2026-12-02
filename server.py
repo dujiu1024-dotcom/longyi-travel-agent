@@ -8,7 +8,7 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import datetime, hashlib, ipaddress, json, mimetypes, os, posixpath, re, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, actions, atlas, citations, config, db, geoip, geoname, intel, intents, monitor, netguard, ratelimit, status, trust, verification
+import a2a_core, actions, atlas, citations, config, db, diary, geoip, geoname, intel, intents, monitor, netguard, ratelimit, status, trust, verification
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -674,6 +674,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, verification.public_key_doc(), self._cors(), head)
         if path == "/api/intents.json":
             return self._intents(head)
+        if path == "/api/diary.json":
+            return self._diary_api(parsed.query, head)
+        if path in ("/diary", "/diary/"):
+            return self._diary_index(parsed.query, head)
+        if path.startswith("/diary/"):
+            return self._diary_entry(path[len("/diary/"):], head)
         if path == "/api/verify":
             if not self._limited("verify"):
                 return
@@ -961,6 +967,57 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             con.close()
         self._json(200, rec, self._cors())
+
+    def _diary_api(self, query, head):
+        qs = urllib.parse.parse_qs(query)
+        def one(k, default=""):
+            return (qs.get(k, [default])[0] or "").strip()
+        def num(k, default):
+            try:
+                return int(one(k, str(default)) or default)
+            except (TypeError, ValueError):
+                return default
+        per = num("limit", 0) or num("per", diary.DIARY_PER)
+        page = 1 if "limit" in qs else num("page", 1)
+        con = db.connect()
+        try:
+            data = diary.list_entries(con, page=page, per=per, month=one("month"), date=one("date"))
+        finally:
+            con.close()
+        self._json(200, data, {"Cache-Control": "no-store"}, head)
+
+    def _diary_index(self, query, head):
+        qs = urllib.parse.parse_qs(query)
+        def one(k):
+            return (qs.get(k, [""])[0] or "").strip()
+        try:
+            page = int(one("page") or 1)
+        except ValueError:
+            page = 1
+        try:
+            per = int(one("per") or diary.DIARY_PER)
+        except ValueError:
+            per = diary.DIARY_PER
+        month, date = one("month"), one("date")
+        con = db.connect()
+        try:
+            data = diary.list_entries(con, page=page, per=per, month=month, date=date)
+        finally:
+            con.close()
+        body = diary.render_index(data, month=month, date=date).encode("utf-8")
+        self._send(200, body, "text/html; charset=utf-8", {"Cache-Control": "no-cache"}, head)
+
+    def _diary_entry(self, day, head):
+        day = urllib.parse.unquote(day).strip().strip("/")
+        con = db.connect()
+        try:
+            rec = diary.get(con, day)
+        finally:
+            con.close()
+        if not rec:
+            return self._send(404, b"diary entry not found", "text/plain; charset=utf-8", head=head)
+        body = diary.render_entry(rec).encode("utf-8")
+        self._send(200, body, "text/html; charset=utf-8", {"Cache-Control": "no-cache"}, head)
 
     def _intents(self, head):
         con = db.connect()

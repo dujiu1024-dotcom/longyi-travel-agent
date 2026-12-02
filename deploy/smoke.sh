@@ -139,7 +139,7 @@ if [ "${SMOKE_BROWSER:-0}" = 1 ]; then
     fail "browser smoke: SMOKE_BROWSER=1 but Node/Chrome/browser_smoke.js is missing"
   elif NODE_PATH="${NODE_PATH:-/opt/browser-smoke/node_modules}" \
        node "$BROWSER_JS" --base "$BASE" --chrome "$CHROME_BIN"; then
-    ok "browser console (7 pages)"
+    ok "browser console (8 pages)"
   else
     fail "browser smoke: console error or uncaught exception on a page"
   fi

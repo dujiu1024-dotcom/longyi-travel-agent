@@ -37,6 +37,7 @@ const PAGES = [
   ["demand", "/demand.html"],
   ["stats", "/stats.html"],
   ["atlas", "/atlas.html"],
+  ["diary", "/diary"],
 ];
 
 function chromePath() {

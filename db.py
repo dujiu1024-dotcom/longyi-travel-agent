@@ -70,6 +70,9 @@ CREATE TABLE IF NOT EXISTS geo_names (city TEXT PRIMARY KEY, zh TEXT NOT NULL, c
 CREATE TABLE IF NOT EXISTS probe_history (
     id INTEGER PRIMARY KEY AUTOINCREMENT, subject_url TEXT NOT NULL, checked_at TEXT NOT NULL,
     network TEXT, status TEXT, http_status INTEGER, note TEXT);
+CREATE TABLE IF NOT EXISTS diary (
+    date TEXT PRIMARY KEY, title TEXT, body TEXT, basis TEXT, model TEXT,
+    generated_at TEXT, status TEXT, error TEXT, title_en TEXT, body_en TEXT, translated_at TEXT);
 CREATE INDEX IF NOT EXISTS idx_card_geo_host ON card_geo(host);
 CREATE INDEX IF NOT EXISTS idx_verifications_checked ON verifications(checked_at DESC);
 CREATE INDEX IF NOT EXISTS idx_probe_history_url ON probe_history(subject_url, checked_at DESC);
@@ -98,6 +101,10 @@ def connect():
               "id INTEGER PRIMARY KEY AUTOINCREMENT, subject_url TEXT NOT NULL, checked_at TEXT NOT NULL, "
               "network TEXT, status TEXT, http_status INTEGER, note TEXT)")
     c.execute("CREATE INDEX IF NOT EXISTS idx_probe_history_url ON probe_history(subject_url, checked_at DESC)")
+    # One generated diary entry per UTC+8 day; older databases gain the table on connect.
+    c.execute("CREATE TABLE IF NOT EXISTS diary ("
+              "date TEXT PRIMARY KEY, title TEXT, body TEXT, basis TEXT, model TEXT, "
+              "generated_at TEXT, status TEXT, error TEXT, title_en TEXT, body_en TEXT, translated_at TEXT)")
     return c
 
 

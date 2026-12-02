@@ -18,6 +18,11 @@
 <style>
 .hero .st{margin-top:18px;border:0}
 .hero .panel .st{margin-top:0}
+.diary-entry{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--line);background:var(--panel);margin:0 0 4px}
+.diary-entry:hover{border-color:var(--line2);background:var(--panel2);color:inherit}
+.diary-entry .de-date{font:400 10px/1 var(--mono);letter-spacing:.08em;color:var(--faint)}
+.diary-entry .de-title{font:600 15px/1.4 var(--sans);color:#e6f0f3}
+.diary-entry .de-more{margin-left:auto;font:400 10px/1 var(--mono);color:var(--dim)}
 @media(max-width:640px){.page-head h1 br{display:none}}
 </style></head><body>
 <aside class="rail">
@@ -54,6 +59,9 @@
 <div class="panel" style="margin-top:18px"><div class="ph"><span class="sq"></span><span data-en="SESSION STATUS">会话状态</span><span class="r">#0101</span></div>
 <div class="st" id="st"><i class="dot"></i><b data-en="On the road">在路上</b><span class="mute">&nbsp;· …</span></div></div>
 </section>
+
+<h2><span data-en="Street diary">街溜子日记</span><small><a href="/diary" data-en="all entries →">全部日记 →</a></small></h2>
+<a class="diary-entry" id="diaryEntry" href="/diary" hidden></a>
 
 <section class="panel map-panel" aria-label="名片世界地图">
  <div class="ph"><span class="sq"></span><span data-en="NETWORK ATLAS">网络地图</span><span class="r" id="mapsub">加载中…</span></div>
@@ -95,7 +103,17 @@
 <script src="worldmap.js?v=20261202d"></script>
 <script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script>
 <script>
-let H=null,VIS=[],TLN=30,WM=null,TLHTML="";
+let H=null,VIS=[],TLN=30,WM=null,TLHTML="",DIA=null;
+function renderDiary(){
+ const el=$("diaryEntry");if(!el)return;
+ const it=DIA&&(DIA.items||[])[0];
+ if(!it){el.hidden=true;return}
+ const t=zh()?(it.title||"未生成"):(it.title_en||it.title||"Not generated");
+ el.href="/diary/"+encodeURIComponent(it.date);
+ el.innerHTML=`<span class="de-date">${esc(it.date)}</span><span class="de-title">${esc(t)}</span><span class="de-more">${zh()?"读这一篇 →":"Read entry →"}</span>`;
+ el.hidden=false;
+}
+function loadDiary(){fetch("/api/diary.json?limit=1",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{DIA=d;renderDiary()}).catch(()=>{})}
 function renderMap(){
  const box=$("worldmap");if(!box||!WM)return;
  const pts=WM.points||[];
@@ -183,8 +201,8 @@ function load(){fetch("api/home.json",{cache:"no-cache"}).then(r=>{if(!r.ok)thro
  .catch(e=>{$("err").innerHTML=`<div class="err">${zh()?"行程数据没加载出来":"Couldn't load the journey data"} (${esc(e)})<button class="more" onclick="load()">${zh()?"重试":"Retry"}</button></div>`})}
 function loadVisits(){fetch("api/visits.json",{cache:"no-cache"}).then(r=>r.json()).catch(()=>({})).then(a=>{VIS=[...(a.visits||[])].sort((x,y)=>x.t<y.t?1:-1);renderVisits()})}
 $("tlmore").onclick=()=>{TLN+=30;renderTL()};
-initLang(()=>{renderHome();renderVisits();renderStatus();renderTL();renderMap();renderStartups()});
-load();loadVisits();loadMap();
-setInterval(load,120000);setInterval(loadVisits,30000);
+initLang(()=>{renderHome();renderVisits();renderStatus();renderTL();renderMap();renderStartups();renderDiary()});
+load();loadVisits();loadMap();loadDiary();
+setInterval(load,120000);setInterval(loadVisits,30000);setInterval(loadDiary,300000);
 </script>
 </body></html>

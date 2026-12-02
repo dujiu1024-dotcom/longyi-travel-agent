@@ -330,8 +330,13 @@ LLM_KEY_ENVS = ("SENSENOVA_API_KEY", "GITHUB_TOKEN", "KILO_API_KEY", "OPENROUTER
                 "CEREBRAS_API_KEY", "GEMINI_API_KEY", "SAMBANOVA_API_KEY", "COHERE_API_KEY", "NVIDIA_API_KEY")
 
 
-def llm_json(prompt, n):
-    """Run prompt through the free-model chain; return a JSON array of length n, or None."""
+def llm_json(prompt, n, meta=None):
+    """Run prompt through the free-model chain; return a JSON array of length n, or None.
+
+    When `meta` is a dict it is filled with the provider env name and model that
+    produced the answer, so callers that persist provenance (the diary) do not
+    have to guess.
+    """
     for key_env, url, model_env, default_model in (
         ("SENSENOVA_API_KEY", "https://token.sensenova.cn/v1/chat/completions", "SENSENOVA_MODEL", "sensenova-6.8-flash-lite"),
         ("GITHUB_TOKEN", "https://models.github.ai/inference/chat/completions", "GITHUB_MODEL", "openai/gpt-4.1-mini"),
@@ -354,7 +359,11 @@ def llm_json(prompt, n):
                 out = json.loads(r.read().decode())["choices"][0]["message"]["content"]
             out = out[out.index("["): out.rindex("]") + 1]
             arr = json.loads(out)
-            if len(arr) == n: return arr
+            if len(arr) == n:
+                if meta is not None:
+                    meta["provider"] = key_env
+                    meta["model"] = payload["model"]
+                return arr
         except Exception as e:
             DEAD[key_env] = DEAD.get(key_env, 0) + 1
             print(key_env, "translate failed:", str(e)[:120], flush=True)
@@ -878,6 +887,16 @@ def main():
     except Exception as e: print("atlas refresh failed:", str(e)[:160], flush=True)
     try: startups.export(con, have, alias, now)
     except Exception as e: print("startup export failed:", str(e)[:200], flush=True)
+    # One truthful diary entry per UTC+8 day, after DIARY_GEN_HOUR (default 21).
+    # Facts come from the database rows above; a failed generation is stored as
+    # status='failed' and is not retried automatically until the next day.
+    if not DRY:
+        try:
+            import diary
+            drec = diary.maybe_generate(con, llm=llm_json)
+            if drec: print("diary:", drec.get("date"), drec.get("status"), drec.get("model"), flush=True)
+        except Exception as e:
+            print("diary generation failed:", str(e)[:160], flush=True)
     v = agentdb.recent_visits(con); v["updated"] = now; v["live"] = INBOUND + "/visits"
     try:
         v["city_names"] = geoname.mapping()
