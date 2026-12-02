@@ -83,14 +83,23 @@ _UA_RULES = [
     ("ByteDance", ("bytespider", "tiktokspider")),
     ("Meta", ("facebookexternalhit", "meta-externalagent")),
     ("Hark", ("harklinkpreview",)),
-    ("Agent / script", ("python-requests", "httpx", "aiohttp", "curl/", "wget", "node-fetch", "undici",
-                        "go-http-client", "okhttp", "java/", "libwww-perl")),
+    # scripts/tools keep their own label instead of one anonymous "Agent / script" bucket
+    ("curl", ("curl/",)),
+    ("Python", ("python-requests", "python-urllib", "python-httpx", "httpx", "aiohttp")),
+    ("Go-http-client", ("go-http-client",)),
+    ("wget", ("wget/",)),
+    ("Node.js", ("node-fetch", "undici", "axios/", "got (")),
+    ("okhttp", ("okhttp",)),
+    ("Java", ("java/", "httpclient")),
+    ("Perl", ("libwww-perl",)),
 ]
 _UA_KIND = {
     "Google": "search", "Bing": "search", "Baidu": "search", "Yandex": "search", "DuckDuckGo": "search",
     "OpenAI": "ai", "Anthropic": "ai", "Perplexity": "ai", "Common Crawl": "ai",
     "Amazon": "crawler", "Apple": "crawler", "ByteDance": "crawler", "Meta": "crawler", "Hark": "crawler",
-    "Agent / script": "agent", "Human browser": "human",
+    "curl": "agent", "Python": "agent", "Go-http-client": "agent", "wget": "agent",
+    "Node.js": "agent", "okhttp": "agent", "Java": "agent", "Perl": "agent",
+    "Other script": "agent", "Human browser": "human", "Unknown": "other",
 }
 
 
@@ -101,7 +110,7 @@ def _identify(ua):
             return name
     if "mozilla/" in s:
         return "Human browser"
-    return "Other"
+    return "Other script" if s.strip() else "Unknown"
 
 
 def _traffic_path():

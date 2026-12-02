@@ -132,7 +132,10 @@
   ];
   var KIND = {"OpenAI":"ai","Anthropic":"ai","Perplexity":"ai","Common Crawl":"ai",
               "Google":"search","Bing":"search","Baidu":"search","Yandex":"search","DuckDuckGo":"search",
-              "Human browser":"human","Agent / script":"agent"};
+              "Amazon":"crawler","Apple":"crawler","ByteDance":"crawler","Meta":"crawler","Hark":"crawler",
+              "Human browser":"human","curl":"agent","Python":"agent","Go-http-client":"agent",
+              "wget":"agent","Node.js":"agent","okhttp":"agent","Java":"agent","Perl":"agent",
+              "Other script":"agent","Unknown":"other"};
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];

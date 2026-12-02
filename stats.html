@@ -64,6 +64,7 @@
 
 <h2><span data-en="By identity">按身份</span><small id="since"></small></h2>
 <div class="table-wrap"><table class="tbl"><thead><tr><th data-en="Identity">身份</th><th data-en="Type">类型</th><th data-en="Requests">请求</th><th data-en="Unique">独立</th><th data-en="Share">占比</th></tr></thead><tbody id="ids"><tr><td colspan="5" class="mute">…</td></tr></tbody></table></div>
+<p class="note" id="ainote" hidden></p>
 
 <h2><span data-en="Today by hour">今天分时</span><small id="own"></small></h2>
 <div class="trend" id="trend"></div>
@@ -92,6 +93,10 @@ function render(d){
  $("since").textContent=hits?`UPDATED ${(d.updated||"").slice(5,16).replace("T"," ")}`:"WAITING FOR FIRST HITS";
  const rows=d.by_identity||[],max=Math.max(1,...rows.map(r=>r.hits));
  $("ids").innerHTML=rows.length?rows.map(r=>`<tr><td class="n">${esc(r.id)}</td><td><span class="kind ${esc(r.kind)}">${esc((K[r.kind]||[r.kind])[zh()?0:1])}</span></td><td class="n">${fmtN(r.hits)}</td><td class="n">${fmtN(r.uniques)}</td><td><div class="bar"><i style="width:${Math.max(2,Math.round(r.hits/max*100))}%"></i></div></td></tr>`).join(""):`<tr><td colspan="5" class="mute">${zh()?"还没有访问记录":"No hits recorded yet"}</td></tr>`;
+ const ai=bk.ai||0,sc=(bk.search||0)+(bk.crawler||0),an=$("ainote");
+ if(an){an.hidden=!!ai;if(!ai)an.textContent=zh()
+  ?"今日尚无 AI 爬虫到达（GPTBot / ClaudeBot / PerplexityBot / CCBot 等均未出现）"+(sc?"":"；搜索与站点爬虫（Googlebot / Bingbot / Baiduspider 等）今日也未出现")+"。下表只列当日实际到达的身份。"
+  :"No AI crawler has arrived today (no GPTBot / ClaudeBot / PerplexityBot / CCBot)"+(sc?"":"; search and site crawlers (Googlebot / Bingbot / Baiduspider) have not arrived either")+". The table lists only identities that actually arrived.";}
  const hs=d.hourly||[],hm=Math.max(1,...hs);
  $("trend").innerHTML=hs.map((n,h)=>`<div title="${h}:00"><span>${n||""}</span><i style="height:${Math.max(2,Math.round(n/hm*78))}px"></i><span>${String(h).padStart(2,"0")}</span></div>`).join("");
  $("own").textContent=d.self_hits?(zh()?`自家访问已摘出 ${d.self_hits} 次`:`${d.self_hits} own visits excluded`):"";

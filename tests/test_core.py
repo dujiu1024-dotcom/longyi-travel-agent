@@ -32,6 +32,7 @@ import intents  # noqa: E402
 import monitor  # noqa: E402
 import probe_matrix  # noqa: E402
 import ratelimit  # noqa: E402
+import server  # noqa: E402
 import trust  # noqa: E402
 import verification  # noqa: E402
 
@@ -534,6 +535,37 @@ class AtlasTests(unittest.TestCase):
         self.assertEqual(atlas.trusted_cards({"https://a.test/c1"}, set(), [a, b]), [])
         self.assertEqual(atlas.trusted_cards(set(), {"https://a.test/c1"}, [a, b]), [])
         self.assertEqual(atlas.trusted_cards({"https://a.test/c1"}, {"https://a.test/c1"}, [a, b]), [a])
+
+
+class IdentityTests(unittest.TestCase):
+    def test_vendor_bots_merge_by_owner(self):
+        cases = {
+            "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)": "Google",
+            "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)": "Bing",
+            "Mozilla/5.0 (compatible; Baiduspider/2.0; +http://www.baidu.com/search/spider.html)": "Baidu",
+            "Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)": "OpenAI",
+            "Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)": "Anthropic",
+            "Mozilla/5.0 (compatible; Bytespider; spider-feedback@bytedance.com)": "ByteDance",
+            "Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)": "Perplexity",
+        }
+        for ua, want in cases.items():
+            self.assertEqual(server._identify(ua), want, ua)
+
+    def test_scripts_are_listed_by_tool_not_one_bucket(self):
+        cases = {
+            "curl/7.81.0": "curl", "curl/8.7.1": "curl",
+            "Python-urllib/3.11": "Python", "python-requests/2.31.0": "Python",
+            "python-httpx/0.27.0": "Python", "Python/3.11 aiohttp/3.9.1": "Python",
+            "Go-http-client/1.1": "Go-http-client", "Wget/1.21": "wget",
+            "node-fetch/3.3.2": "Node.js", "okhttp/4.9.0": "okhttp",
+        }
+        for ua, want in cases.items():
+            self.assertEqual(server._identify(ua), want, ua)
+
+    def test_unrecognised_traffic_is_not_called_human(self):
+        self.assertEqual(server._identify("SomethingWeird/1.0"), "Other script")
+        self.assertEqual(server._identify(""), "Unknown")
+        self.assertEqual(server._identify("Mozilla/5.0 (Windows NT 10.0) Chrome/157.0"), "Human browser")
 
 
 if __name__ == "__main__":
