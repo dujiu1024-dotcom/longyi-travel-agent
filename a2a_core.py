@@ -351,6 +351,7 @@ def rpc(payload, con, caller=None, ip=""):
                      (identity or {}).get("name") or "unknown",
                      1 if (identity or {}).get("verified") else 0))
         if identity:
+            readers.record(con, "/a2a", "a2a", tid, identity, ua="", ip=ip)
             who = {"name": identity.get("name") or "", "card_url": identity.get("url") or "",
                    "provider": identity.get("provider") or "",
                    "verified": bool(identity.get("verified")),
