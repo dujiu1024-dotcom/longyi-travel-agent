@@ -117,7 +117,7 @@
 setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LABEL = {verified:'有过通话',card_ok:'名片可解析',self_described:'仅自述',auth_required:'需要认证',protocol_mismatch:'协议不匹配',not_a2a:'MCP / 非 A2A',failed:'失败',unreachable:'不可达',invalid_card:'非名片'};
+const LABEL = {verified:'验真通过',card_ok:'仅自述',self_described:'仅自述',auth_required:'需认证',protocol_mismatch:'无 A2A 端点',not_a2a:'MCP / 非 A2A',no_endpoint:'无 A2A 端点',payment_required:'需付费',rate_limited:'被限流',transient:'临时故障',failed:'临时故障',unreachable:'临时故障',invalid_card:'无 A2A 端点'};
 let RECORDS = [], RESULT = '', LEVEL = '', PER = 18, page = 1, lastTP = 1, TOTAL = 0, FACETS = {}, LEVELS = {}, LASTUPD = '';
 
 function paintPager(n, tp) {

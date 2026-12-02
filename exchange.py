@@ -12,6 +12,7 @@ import polite
 import probe_matrix
 import sources
 import startups
+import status as vstatus
 INBOUND = config.INBOUND_URL
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "cards.json")
@@ -32,7 +33,9 @@ DRY = os.environ.get("DRY_RUN") == "1"
 ROBOTS_PROBE = os.environ.get("ROBOTS_PROBE", "1") == "1"  # one robots.txt check per card host, cached
 HELLO_EVERY = 7 * 86400  # one hello per address per 7 days
 REVISIT = 7 * 86400      # established contacts: check in again every 7 days
-RETRY = {"error": 3, "version": 3, "method": 7, "no_endpoint": 7, "needs_auth": 30, "needs_skill": 30, "failed": 0}  # all 6 ways failed -> retry after 3-30 days by reason
+RETRY = {"error": 3, "version": 3, "method": 7, "no_endpoint": 7, "needs_auth": 30, "needs_skill": 30,
+         "payment_required": 7, "rate_limited": 0, "transient": 0, "unreachable": 3, "dormant": 14,
+         "failed": 0}  # rate/transient use the 1h/6h/24h/72h backoff below
 
 def get(url, timeout=15):
     req = urllib.request.Request(url, headers=UA)
@@ -132,15 +135,10 @@ def summarize(card, card_url, source):
             "card_url": card_url, "source": source,
             "website": human_site(prov.get("url") if isinstance(prov, dict) else None, card.get("documentationUrl"), iface, card_url)}
 
-def post_any(url, body, headers=None, timeout=12):
-    """POST and return (status, body) even on HTTP errors."""
-    h = {**UA, "Content-Type": "application/json", "Accept": "application/json, text/event-stream", **(headers or {})}
-    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=h, method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, r.read(4000).decode("utf-8", "replace")
-    except urllib.error.HTTPError as e:
-        return e.code, e.read(600).decode("utf-8", "replace")
+def post_any(url, body, headers=None, timeout=15):
+    """POST through the shared HostGate: one in flight per host, 2s spacing."""
+    st, resp, _err, _hdrs = probe_matrix.post_json(url, body, headers or {}, timeout=timeout)
+    return st, resp
 
 def interfaces(card):
     """Every (url, binding, version) the card advertises, JSON-RPC first."""
@@ -162,7 +160,9 @@ def classify(st, body):
     c = probe_matrix.classify(st, body)
     return {"sent": "sent", "auth_required": "needs_auth", "no_endpoint": "no_endpoint",
             "version": "version", "method": "method", "needs_skill": "needs_skill",
-            "not_a2a": "not_a2a", "unreachable": "error", "error": "error"}.get(c["state"], "error")
+            "not_a2a": "not_a2a", "payment_required": "payment_required",
+            "rate_limited": "rate_limited", "server_error": "transient",
+            "unreachable": "unreachable", "error": "transient"}.get(c["state"], "transient")
 
 def hello(card, endpoint=None, card_url=None, revisit=False, total=None):
     """Say hello over every binding/version the card advertises; returns (state, note).
@@ -225,8 +225,10 @@ def hello(card, endpoint=None, card_url=None, revisit=False, total=None):
         k = (w[0], w[1].get("method", "REST"), json.dumps(w[2]), "kind" in json.dumps(w[1]), plain in json.dumps(w[1], ensure_ascii=False))
         if k not in seen_w: seen_w.add(k); uniq.append(w)
     attempts = uniq[:6]
-    worst = "no_endpoint"
-    rank = ["no_endpoint", "error", "method", "version", "needs_auth", "needs_skill"]
+    worst, wscore = "no_endpoint", 0
+    rank = {"no_endpoint": 0, "transient": 1, "unreachable": 1, "payment_required": 2,
+            "rate_limited": 2, "not_a2a": 3, "method": 4, "version": 5,
+            "needs_auth": 6, "needs_skill": 7}
     for url, body, h in attempts:
         if time.time() - t0 > 45: break
         try:
@@ -237,7 +239,9 @@ def hello(card, endpoint=None, card_url=None, revisit=False, total=None):
         if state == "sent":
             return "sent", resp[:300]
         notes.append(f"{body.get('method', 'REST')} {st}: {resp[:120]}")
-        if rank.index(state) > rank.index(worst): worst = state
+        score = rank.get(state, 1)
+        if score > wscore:
+            worst, wscore = state, score
     return worst, " | ".join(notes)[:400] or "no reachable interface"
 
 
@@ -479,7 +483,18 @@ def build_static(db):
         w(f"api/categories/{k}.json", json.dumps({"category": k, "label": lab, "count": len(items), "cards": items}, ensure_ascii=False, indent=1))
         idx.append({"id": k, "label": lab, "count": len(items), "url": BASE + f"api/categories/{k}.json"})
     w("api/categories.json", json.dumps({"updated": db["updated"], "categories": idx}, ensure_ascii=False, indent=1))
-    w("api/stats.json", json.dumps({"updated": db["updated"], "cards": len(slim), "exchanged": sum(1 for c in slim if c.get("exchange") == "sent"), "by_category": {i["id"]: i["count"] for i in idx}, "by_verify": {k: sum(1 for c in slim if c.get("verify") == k) for k in ("ok", "self", "down", "auth", "proto")}}, ensure_ascii=False, indent=1))
+    by_verify = {k: sum(1 for c in slim if c.get("verify") == k) for k in vstatus.ORDER}
+    w("api/stats.json", json.dumps({
+        "updated": db["updated"], "cards": len(slim),
+        "exchanged": sum(1 for c in slim if c.get("exchange") == "sent"),
+        "by_category": {i["id"]: i["count"] for i in idx},
+        "by_verify": by_verify,
+        "verify_total": len(slim),
+        "verify_sum": sum(by_verify.values()),
+        "status_labels": {k: {"zh": vstatus.STATUS[k][0], "en": vstatus.STATUS[k][1],
+                              "color": vstatus.STATUS[k][2], "icon": vstatus.STATUS[k][4]}
+                          for k in vstatus.ORDER},
+    }, ensure_ascii=False, indent=1))
     md = [f"# 龍奕·网络巡游 — Agent Card collection\n\nUpdated {db['updated']} · {len(slim)} cards. JSON: {BASE}api/cards.json\n"]
     for i in idx:
         if not i["count"]: continue
@@ -547,9 +562,10 @@ def recheck(con, have, limit=3, seconds=120):
         out["tried"] += 1
         st = rec["check"]["result"]
         c["exchange"] = {"verified": "sent", "auth_required": "needs_auth", "protocol_mismatch": "version",
-                         "not_a2a": "not_a2a",
-                         "failed": "error", "unreachable": "down", "card_ok": "pending",
-                         "invalid_card": "error"}.get(st, "error")
+                         "not_a2a": "not_a2a", "no_endpoint": "no_endpoint",
+                         "payment_required": "payment_required", "rate_limited": "rate_limited",
+                         "transient": "transient", "failed": "transient", "unreachable": "unreachable",
+                         "card_ok": "pending", "invalid_card": "no_endpoint"}.get(st, "transient")
         c["exchanged_at"] = rec["check"]["checked_at"]
         c["exchange_note"] = (rec["evidence"].get("excerpt") or "")[:400]
         c["protocol_actual"] = rec["check"].get("protocol")
@@ -561,8 +577,12 @@ def recheck(con, have, limit=3, seconds=120):
                       "attempts": attempts[-14:]}
         c["rechecked_at"] = rec["check"]["checked_at"]
         c["recheck_method"] = rec["check"].get("method")
+        c["status"] = rec["check"].get("status") or vstatus.classify_card(c)
+        c["next_retry"] = vstatus.next_retry_from(c)
         out[{"verified": "verified", "auth_required": "auth", "protocol_mismatch": "mismatch",
-             "not_a2a": "not_a2a"}.get(st, "failed")] += 1
+             "not_a2a": "not_a2a", "no_endpoint": "failed", "payment_required": "failed",
+             "rate_limited": "failed", "transient": "failed", "unreachable": "failed",
+             "failed": "failed"}.get(st, "failed")] += 1
         print("recheck", (c.get("name") or "")[:40], st, rec["check"].get("method"), flush=True)
     return out
 
@@ -714,7 +734,16 @@ def main():
         revisit = st == "sent"
         if revisit:
             if age(c.get("exchanged_at", "")) < REVISIT: continue
-        elif st != "pending" and age(c.get("exchanged_at", "")) < RETRY.get(st, 7) * 86400: continue
+        elif st != "pending":
+            hist = agentdb.probe_history(con, c.get("card_url") or "")
+            fails = 1
+            for row in hist:
+                if vstatus.key(row.get("status")) in ("transient", "unreachable"):
+                    fails += 1
+                else:
+                    break
+            if age(c.get("exchanged_at", "")) < vstatus.retry_hours(st, fails) * 3600:
+                continue
         ep = c.get("endpoint")
         if not revisit and st == "pending" and greeted.get(ep, 1e12) < HELLO_EVERY:
             continue  # same address already greeted recently via another card
@@ -724,6 +753,17 @@ def main():
         if not card and not str(ep or "").startswith("https"): continue
         c["exchange"], c["exchange_note"] = hello(card, ep, c["card_url"], revisit=revisit, total=len(have))
         c["exchanged_at"] = now; hellos += 1
+        try:
+            hist = agentdb.probe_history(con, c.get("card_url") or "")
+            c["status"] = vstatus.classify_card(c, hist)
+            tail = [{"checked_at": now, "network": vstatus.network_name(), "status": c["status"]}] + hist
+            c["status"] = vstatus.classify_card(c, tail)
+            c["next_retry"] = vstatus.next_retry_from(c, tail)
+            agentdb.add_probe_history(con, c.get("card_url") or "", now, c["status"],
+                                      network=vstatus.network_name(),
+                                      note=c.get("exchange_note"))
+        except Exception as e:
+            print("status record failed:", str(e)[:120], flush=True)
         if revisit:
             revisits += 1; c["revisits"] = (c.get("revisits") or 0) + 1
         else:

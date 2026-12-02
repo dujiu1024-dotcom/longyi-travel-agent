@@ -8,7 +8,7 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import datetime, hashlib, ipaddress, json, mimetypes, os, posixpath, re, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, actions, atlas, citations, config, db, geoip, geoname, intel, intents, monitor, ratelimit, trust, verification
+import a2a_core, actions, atlas, citations, config, db, geoip, geoname, intel, intents, monitor, ratelimit, status, trust, verification
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -284,13 +284,9 @@ def _slug(c):
 
 
 def _verify(c):
-    st = c.get("exchange") or "pending"
-    if st == "sent": return "ok"
-    if st == "pending": return "self"
-    if st == "needs_auth": return "auth"
-    if st == "not_a2a": return "non_a2a"
-    if st in ("version", "method", "needs_skill"): return "proto"
-    return "down"
+    if c.get("status"):
+        return status.key(c["status"])
+    return status.classify_card(c)
 
 
 def _starmap_doc():
@@ -816,7 +812,7 @@ class Handler(BaseHTTPRequestHandler):
 
         def keep(c):
             if cat and (c.get("category") or "other") != cat: return False
-            if only_ok and c.get("verify") != "ok": return False
+            if only_ok and c.get("verify") != "verified": return False
             if only_price and not c.get("price"): return False
             if proto and c.get("protocol") != proto: return False
             if country and c.get("country") != country: return False
@@ -846,7 +842,7 @@ class Handler(BaseHTTPRequestHandler):
             if p: protos[p] = protos.get(p, 0) + 1
             cc = c.get("country")
             if cc: countries[cc] = countries.get(cc, 0) + 1
-            if c.get("verify") == "ok": verified += 1
+            if c.get("verify") == "verified": verified += 1
             if c.get("price"): priced += 1
         for c in items:
             c["country_zh"] = geoname.country_zh(c.get("country"))

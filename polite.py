@@ -13,6 +13,7 @@ API endpoints that we call under their own quota/ToS (GitHub, search providers,
 Common Crawl index) pass robots=False: robots.txt describes crawlers, not API
 clients, and those calls already have their own rate limits.
 """
+import contextlib
 import gzip
 import os
 import re
@@ -46,13 +47,20 @@ _sem = threading.Semaphore(CONCURRENCY)
 
 
 class HostGate:
-    """Reserve request slots per host so parallel callers cannot bunch up."""
+    """Reserve request slots per host so parallel callers cannot bunch up.
 
-    def __init__(self, interval=HOST_MIN_INTERVAL):
-        self.interval = interval
+    A gate can also cap in-flight requests per host.  The verification probes
+    use concurrency=1 so two call shapes never hit the same host at once.
+    """
+
+    def __init__(self, interval=HOST_MIN_INTERVAL, concurrency=1):
+        self.interval = float(interval)
+        self.concurrency = max(1, int(concurrency))
         self._last = {}
         self._cooldown = {}
+        self._active = {}
         self._lock = threading.Lock()
+        self._cond = threading.Condition(self._lock)
 
     def reserve(self, host, now=None, min_interval=None):
         now = time.monotonic() if now is None else now
@@ -71,6 +79,27 @@ class HostGate:
     def cool(self, host, seconds):
         with self._lock:
             self._cooldown[host] = max(self._cooldown.get(host, 0.0), time.monotonic() + seconds)
+
+    def _acquire(self, host):
+        with self._cond:
+            while self._active.get(host, 0) >= self.concurrency:
+                self._cond.wait(1.0)
+            self._active[host] = self._active.get(host, 0) + 1
+
+    def _release(self, host):
+        with self._cond:
+            self._active[host] = max(0, self._active.get(host, 0) - 1)
+            self._cond.notify()
+
+    @contextlib.contextmanager
+    def slot(self, host, min_interval=None):
+        """Wait for this host's turn, then hold its concurrency slot."""
+        self.wait(host, min_interval=min_interval)
+        self._acquire(host)
+        try:
+            yield
+        finally:
+            self._release(host)
 
 
 _gate = HostGate()

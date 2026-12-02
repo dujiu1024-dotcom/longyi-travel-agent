@@ -493,13 +493,13 @@ class AtlasTests(unittest.TestCase):
         self.assertEqual(d["points"][0]["city"], "Ashburn")
         self.assertEqual(d["points"][0]["n"], 2)
         self.assertEqual(d["points"][0]["src"], "ip")
-        self.assertEqual(d["points"][0]["verify"], "ok")
+        self.assertEqual(d["points"][0]["verify"], "verified")
         self.assertEqual(d["coverage"]["resolved_at"], "2026-12-02T00:00:00Z")
 
     def test_not_a2a_has_its_own_state(self):
         self.assertEqual(atlas.verify_state({"exchange": "not_a2a"}), "non_a2a")
-        self.assertEqual(atlas.verify_state({"exchange": "version"}), "proto")
-        self.assertEqual(atlas.verify_state({"exchange": "sent"}), "ok")
+        self.assertEqual(atlas.verify_state({"exchange": "version"}), "no_endpoint")
+        self.assertEqual(atlas.verify_state({"exchange": "sent"}), "verified")
 
     def test_relations_only_mutual_trust_is_drawable(self):
         a = self._card("https://a.test/c1", "A")

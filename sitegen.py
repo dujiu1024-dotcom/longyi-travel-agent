@@ -7,6 +7,7 @@ import hashlib, html, json, os, re, sqlite3, time, urllib.parse
 
 import atlas
 import db, fsutil, verification
+import status as vstatus
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DBPATH = os.path.join(HERE, "data", "agent.db")
@@ -41,15 +42,10 @@ def reason(c):
     return {"no_endpoint": "no usable A2A endpoint in card", "needs_auth": "authentication required"}.get(st, note[:120])
 
 def verify(c):
-    """ok 实测可用 | self 仅自述 | down 不可达 (network / no endpoint) | auth 需认证 | proto 协议不符."""
-    st, note = c.get("exchange") or "pending", str(c.get("exchange_note") or "")
-    if st == "sent": return "ok"
-    if st == "pending": return "self"
-    if st == "needs_auth": return "auth"
-    if st == "not_a2a": return "non_a2a"
-    if st in ("version", "method", "needs_skill"): return "proto"
-    if st == "error" and '"jsonrpc"' in note and SEG.search(note.split(" | ")[0] or ""): return "proto"  # it answered, but not in a way we speak
-    return "down"
+    """The shared 11-state vocabulary; a card may already carry a judged status."""
+    if c.get("status"):
+        return vstatus.key(c["status"])
+    return vstatus.classify_card(c)
 
 PRICE = [re.compile(r"\$\s?\d+(?:\.\d+)?(?:\s?(?:/|per)\s?(?:call|request|req|query|task|run|month|mo|1k|k|message|msg|page|minute|min))?", re.I),
          re.compile(r"(?<![\w.])\d+(?:\.\d+)?\s?USDC(?:\s?(?:/|per)\s?\w+)?", re.I)]
@@ -109,7 +105,10 @@ def enrich_slim(cards, slim):
     except Exception as e: print("provenance failed:", e); prov = {}
     for c, s in zip(cards, slim):
         p = prov.get(c["card_url"]) or {}
-        s.update({"slug": slug(c), "verify": verify(c), "reason": reason(c), "exchanged_at": c.get("exchanged_at"),
+        st = verify(c)
+        s.update({"slug": slug(c), "verify": st, "reason": reason(c), "exchanged_at": c.get("exchanged_at"),
+                  "last_checked": c.get("exchanged_at") or c.get("last_seen"),
+                  "next_retry": c.get("next_retry") or vstatus.next_retry_at(st, c.get("exchanged_at") or c.get("last_seen")),
                   "price": price(c), "strategy": p.get("strategy"), "via": p.get("via"), "hop": p.get("hop"),
                   "protocol_actual": c.get("protocol_actual"), "blocked_step": c.get("blocked_step"),
                   "tries": (c.get("probe") or {}).get("tries"), "probe": c.get("probe"),
@@ -125,10 +124,8 @@ STRAT = {"registry": ("A2A 注册表", "an A2A registry"), "link": ("别处的�
          "common-crawl": ("Common Crawl 快照", "a Common Crawl snapshot"),
          "startup": ("创业公司调研", "startup research"),
          "handed-over": ("别的 agent 递来", "handed over by an agent"), "roaming": ("沿途漫游", "roaming")}
-VB = {"ok": ("实测可用", "Verified", "#8ef0b0", "rgba(142,240,176,.08)"), "self": ("仅自述", "Self-described", "#9aa8af", "rgba(93,108,116,.08)"),
-      "down": ("不可达", "Unreachable", "#ff7b72", "rgba(255,123,114,.07)"), "auth": ("需认证", "Needs auth", "#ffd166", "rgba(255,209,102,.07)"),
-      "proto": ("协议不符", "Protocol mismatch", "#a795ff", "rgba(167,149,255,.07)"),
-      "non_a2a": ("MCP / 非 A2A", "MCP / non-A2A", "#7fd1e0", "rgba(127,209,224,.08)")}
+VB = {k: (v[0], v[1], v[2], v[3]) for k, v in
+      {key: vstatus.STATUS[key] for key in vstatus.ORDER}.items()}
 e = lambda x: html.escape(str(x if x is not None else ""), quote=True)
 def L(zh, en): return f'<span class="zh">{zh}</span><span class="en">{en}</span>'
 
@@ -224,7 +221,8 @@ def detail_html(c, sim, base):
 <section class="page-head">
 <div class="eyebrow"><span class="tag">SIGNED CREDENTIAL</span><span class="tag hot">● {L("可引用","CITABLE")}</span><span class="line"></span><span class="lbl">{e(c.get('category_label_zh',''))}{' · A2A ' + e(c['protocol']) if c.get('protocol') else ''}</span></div>
 <h1>{e(name)}</h1>
-<div class="credline"><span class="b" style="color:{vb[2]};background:{vb[3]}">{L(vb[0], vb[1])}</span><span class="sub">{e(c.get('category_label_zh',''))}{' · A2A ' + e(c['protocol']) if c.get('protocol') else ''}{' · ' + e(c['provider']) if c.get('provider') else ''}</span></div>
+<div class="credline"><span class="b" style="color:{vb[2]};background:{vb[3]}" title="{e(vstatus.meta(c['verify'])['explain_zh'])}">{e(vstatus.meta(c['verify'])['icon'])} {L(vb[0], vb[1])}</span><span class="sub">{e(c.get('category_label_zh',''))}{' · A2A ' + e(c['protocol']) if c.get('protocol') else ''}{' · ' + e(c['provider']) if c.get('provider') else ''}</span></div>
+<div class="sub" style="margin-top:4px">{L(vstatus.meta(c['verify'])['explain_zh'], vstatus.meta(c['verify'])['explain_en'])}</div>
 {f'<div class="sub" style="margin-top:4px">{L("原因：","Reason: ")}{e(c["reason"])}</div>' if c.get("reason") else ''}
 </section>
 
@@ -232,7 +230,8 @@ def detail_html(c, sim, base):
 <div class="panel"><div class="ph"><span class="sq"></span>STATUS · CHECK · EVIDENCE · SIGNATURE<span class="r">{e((c.get('exchanged_at') or c.get('first_seen') or '')[:10])}</span></div>
 <div class="credgrid">
 <div><span class="lbl">{L("状态","Status")}</span><b>{L(vb[0], vb[1])}</b></div>
-<div><span class="lbl">{L("最近检测","Last check")}</span><b>{e((c.get('exchanged_at') or '—')[:16].replace('T',' '))}</b></div>
+<div><span class="lbl">{L("最近检测","Last check")}</span><b>{e((c.get('last_checked') or c.get('exchanged_at') or '—')[:16].replace('T',' '))}</b></div>
+<div><span class="lbl">{L("下次重试","Next retry")}</span><b>{e(((c.get('next_retry') or vstatus.next_retry_at(c['verify'], c.get('last_checked') or c.get('exchanged_at'))) or '—')[:16].replace('T',' '))}</b></div>
 <div><span class="lbl">{L("验真记录","Record")}</span><b>{f'<a href="/v/{e(c["vid"])}">/v/{e(c["vid"])} →</a>' if c.get("vid") else '—'}</b></div>
 <div><span class="lbl">{L("证据 JSON","Evidence JSON")}</span><b>{f'<a href="/api/verifications/{e(c["vid"])}.json">JSON</a>' if c.get("vid") else '—'}</b></div>
 <div><span class="lbl">{L("签名","Signature")}</span><b>{L("Ed25519 · 公钥","Ed25519 · public key")}</b></div>
@@ -263,7 +262,7 @@ def detail_html(c, sim, base):
 def write_pages(slim, cat_labels, base):
     """a/<slug>.html for every card; returns the list of slugs. Files are only rewritten when changed."""
     d = os.path.join(HERE, "a"); os.makedirs(d, exist_ok=True)
-    rank = {"ok": 0, "auth": 1, "proto": 2, "self": 3, "down": 4}
+    rank = {k: i for i, k in enumerate(vstatus.ORDER)}
     bycat = {}
     for s in slim: bycat.setdefault(s.get("category") or "other", []).append(s)
     for v in bycat.values(): v.sort(key=lambda s: (rank.get(s["verify"], 9), s.get("first_seen") or "", s["slug"]))
@@ -367,7 +366,7 @@ def build(cards, slim, updated, cat_labels, base, w):
         # The full attempt trail belongs on the detail page, not in the 2MB card export.
         for s in slim: s.pop("probe", None)
         # api/grid.json: what the directory grid needs, columnar (no repeated keys) with trimmed text, so first load is small
-        F = ["name", "name_zh", "category", "country", "provider", "endpoint", "card_url", "protocol", "exchange", "first_seen", "slug", "verify", "reason", "price", "strategy", "via", "hop", "exchanged_at", "description", "description_zh", "skills", "vid", "protocol_actual", "blocked_step", "tries"]
+        F = ["name", "name_zh", "category", "country", "provider", "endpoint", "card_url", "protocol", "exchange", "first_seen", "slug", "verify", "reason", "price", "strategy", "via", "hop", "exchanged_at", "last_checked", "next_retry", "description", "description_zh", "skills", "vid", "protocol_actual", "blocked_step", "tries"]
         def cut(t, n): t = t or ""; return t if len(t) <= n else t[:n].rstrip() + "…"
         rows = [[(cut(x.get(k), 170) if k == "description" else cut(x.get(k), 80) if k == "description_zh" else cut(x.get(k), 90) if k == "reason"
                   else [cut(str(v), 32) for v in (x.get(k) or [])[:5]] if k == "skills" else (x.get(k) or "")[:10] if k == "first_seen" else x.get(k)) for k in F] for x in slim]

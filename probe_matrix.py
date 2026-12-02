@@ -19,6 +19,7 @@ No third-party dependencies.
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import re
@@ -30,11 +31,16 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 import netguard
+import status as vstatus
 from polite import HostGate
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 UA = "LongyiNetworkCruiser/1.3 (+verification; probe-matrix)"
-PROBE_MIN_INTERVAL = float(os.environ.get("PROBE_MIN_INTERVAL", "0.5"))
+PROBE_MIN_INTERVAL = float(os.environ.get("PROBE_MIN_INTERVAL", "2"))
+CARD_CONNECT_TIMEOUT = float(os.environ.get("PROBE_CONNECT_TIMEOUT", "5"))
+CARD_READ_TIMEOUT = float(os.environ.get("PROBE_READ_TIMEOUT", "15"))
+CARD_RETRIES = int(os.environ.get("PROBE_CARD_RETRIES", "2"))
+CARD_DEADLINE = float(os.environ.get("PROBE_CARD_DEADLINE", "30"))
 
 # Common places an Agent Card lives. The advertised URL is always tried first.
 CARD_PATHS = (
@@ -59,14 +65,66 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-_OPENER = urllib.request.build_opener(_NoRedirect)
-_PROBE_GATE = HostGate(interval=PROBE_MIN_INTERVAL)
+class _ConnectReadTimeout:
+    """5s to connect, 15s for each read, as required for card GETs."""
+
+    connect_timeout = CARD_CONNECT_TIMEOUT
+    read_timeout = CARD_READ_TIMEOUT
+
+    def connect(self):
+        self.timeout = self.connect_timeout
+        super().connect()
+        try:
+            self.sock.settimeout(self.read_timeout)
+        except Exception:
+            pass
+
+
+class _HTTPConnection(_ConnectReadTimeout, http.client.HTTPConnection):
+    pass
+
+
+class _HTTPSConnection(_ConnectReadTimeout, http.client.HTTPSConnection):
+    pass
+
+
+class _HTTPHandler(urllib.request.HTTPHandler):
+    def http_open(self, req):
+        return self.do_open(_HTTPConnection, req)
+
+
+class _HTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(_HTTPSConnection, req, context=self._context)
+
+
+_OPENER = urllib.request.build_opener(
+    urllib.request.ProxyHandler(), _NoRedirect, _HTTPHandler(), _HTTPSHandler()
+)
+_PROBE_GATE = HostGate(interval=PROBE_MIN_INTERVAL, concurrency=1)
 
 
 # --------------------------------------------------------------------------
 # HTTP helpers
 # --------------------------------------------------------------------------
-def _request(u, *, data=None, headers=None, timeout=7, method=None, retries=1, deadline=None):
+def _retry_after(headers) -> float:
+    h = {str(k).lower(): v for k, v in (headers or {}).items()}
+    val = h.get("retry-after")
+    if not val:
+        return 0.0
+    try:
+        return max(0.0, float(val))
+    except (TypeError, ValueError):
+        try:
+            import email.utils
+            when = email.utils.parsedate_to_datetime(val).timestamp()
+            return max(0.0, when - time.time())
+        except Exception:
+            return 0.0
+
+
+def _request(u, *, data=None, headers=None, timeout=CARD_READ_TIMEOUT, method=None, retries=1,
+             deadline=None):
     # Re-validate at send time, not only when the URL was first accepted: a
     # hostname may resolve differently now, and every redirect hop lands here.
     if not netguard.is_public_url(u):
@@ -77,35 +135,47 @@ def _request(u, *, data=None, headers=None, timeout=7, method=None, retries=1, d
         if remaining <= 0:
             return None, "", "deadline exhausted", {}
         timeout = max(0.5, min(timeout, remaining))
-    _PROBE_GATE.wait(host, min_interval=PROBE_MIN_INTERVAL)
     h = {"User-Agent": UA, "Accept": "application/json, text/event-stream"}
     h.update(headers or {})
     req = urllib.request.Request(u, data=data, headers=h, method=method)
     last = None
     for attempt in range(retries + 1):
         try:
-            with _OPENER.open(req, timeout=timeout) as r:
-                return r.status, r.read(400000).decode("utf-8", "replace"), "", dict(r.headers or {})
+            # One in-flight request per host; requests to the same host are
+            # spaced by PROBE_MIN_INTERVAL (2s) so a probe cannot bunch up.
+            with _PROBE_GATE.slot(host, min_interval=PROBE_MIN_INTERVAL):
+                with _OPENER.open(req, timeout=timeout) as r:
+                    return r.status, r.read(400000).decode("utf-8", "replace"), "", dict(r.headers or {})
         except urllib.error.HTTPError as e:
             try:
                 detail = e.read(6000).decode("utf-8", "replace")
             except Exception:
                 detail = ""
-            return e.code, detail, "HTTP %s" % e.code, dict(e.headers or {})
+            hdrs = dict(e.headers or {})
+            if e.code in (429, 503):
+                wait = min(60.0, _retry_after(hdrs) or 30.0)
+                _PROBE_GATE.cool(host, wait)
+                if attempt < retries and deadline is not None and time.time() + wait < deadline:
+                    time.sleep(wait)
+                    continue
+            return e.code, detail, "HTTP %s" % e.code, hdrs
         except Exception as e:
             last = e
             if attempt < retries:
-                time.sleep(0.25)
+                remaining = (deadline - time.time()) if deadline is not None else 1.0
+                if remaining <= 0.5:
+                    break
+                time.sleep(min(0.5, remaining))
     return None, "", "%s: %s" % (type(last).__name__, last), {}
 
 
-def fetch_json(u, timeout=8, deadline=None):
+def fetch_json(u, timeout=CARD_READ_TIMEOUT, deadline=None, retries=CARD_RETRIES):
     st, body, err, hdrs = _request(u, headers={"Accept": "application/json"}, timeout=timeout,
-                                   retries=0, deadline=deadline)
+                                   retries=retries, deadline=deadline)
     return st, body, err, hdrs
 
 
-def post_json(u, payload, headers, timeout=6, deadline=None):
+def post_json(u, payload, headers, timeout=CARD_READ_TIMEOUT, deadline=None):
     h = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
     h.update(headers or {})
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -145,15 +215,18 @@ def card_candidates(url):
     return [c for c in out if c.startswith("http")][:6]
 
 
-def discover_card(url, *, timeout=8, deadline=None):
-    """Fetch a fresh Agent Card. Returns (card, attempts, raw, status, fetched_from)."""
+def discover_card(url, *, timeout=CARD_READ_TIMEOUT, deadline=None, retries=CARD_RETRIES):
+    """Fetch a fresh Agent Card. Returns (card, attempts, raw, status, fetched_from).
+
+    Connect timeout 5s, read timeout 15s, two retries, one 30s card budget.
+    """
     attempts = []
     for cu in card_candidates(url):
         if deadline and time.time() > deadline:
             attempts.append({"phase": "card", "url": cu, "method": "GET", "http_status": None,
                              "state": "skipped", "note": "card fetch budget exhausted"})
             break
-        st, txt, err, hdrs = fetch_json(cu, timeout=timeout, deadline=deadline)
+        st, txt, err, hdrs = fetch_json(cu, timeout=timeout, deadline=deadline, retries=retries)
         if st in netguard.REDIRECT_CODES:
             loc = {str(k).lower(): v for k, v in (hdrs or {}).items()}.get("location", "")
             nurl = netguard.redirect_target(cu, loc)
@@ -412,9 +485,12 @@ def classify(st, body, *, variant="", method="", url="", headers=None, err=""):
         challenge = headers.get("www-authenticate") or _snippet(body, 120) or "HTTP %s" % st
         return {"state": "auth_required", "ok": False, "protocol": "A2A (auth required)",
                 "detail": "authentication: %s" % challenge, "http_status": st}
-    if st in (404, 405):
+    if st in (404, 405, 410):
         return {"state": "no_endpoint", "ok": False, "protocol": "unknown (no A2A endpoint)",
                 "detail": "HTTP %s at %s" % (st, url), "http_status": st}
+    if 500 <= st < 600:
+        return {"state": "server_error", "ok": False, "protocol": "HTTP %s (temporary failure)" % st,
+                "detail": "server error: HTTP %s %s" % (st, _snippet(body, 220)), "http_status": st}
 
     if 200 <= st < 300:
         obj = _parse_body(body)
@@ -551,8 +627,8 @@ def _shape_error(detail):
 
 
 _STATE_RANK = {"needs_skill": 5, "version": 4, "method": 3, "not_a2a": 3, "error": 2,
-               "payment_required": 2, "rate_limited": 2, "redirect": 1, "no_endpoint": 1,
-               "unreachable": 0}
+               "server_error": 2, "payment_required": 2, "rate_limited": 2, "redirect": 1,
+               "no_endpoint": 1, "unreachable": 0}
 
 
 def _failure_score(c):
@@ -672,16 +748,23 @@ def probe_endpoint(endpoint, *, timeout=6, deadline=None, text=CHECK_TEXT, metad
         return _verdict("auth_required", c, None, attempts, started)
     if any_reply:
         c = best or {"state": "no_endpoint", "protocol": "unknown (no A2A endpoint)",
-                     "detail": "every advertised path returned 404/405"}
-        # Payment/rate/redirect/404 are operational blocks, not protocol
-        # mismatches; still report them with their actual protocol and step.
+                     "detail": "every advertised path returned 404/405/410"}
+        # Payment/rate/404 are operational facts, not protocol mismatches.
         if _non_a2a(c):
             return _verdict("not_a2a", c, None, attempts, started)
-        if c["state"] in ("no_endpoint", "payment_required", "rate_limited", "redirect",
-                          "error", "unreachable"):
-            return _verdict("failed", c, None, attempts, started)
         if c["state"] == "not_a2a":
             return _verdict("not_a2a", c, None, attempts, started)
+        mapped = {
+            "payment_required": "payment_required",
+            "rate_limited": "rate_limited",
+            "server_error": "transient",
+            "error": "transient",
+            "no_endpoint": "no_endpoint",
+            "redirect": "no_endpoint",
+            "unreachable": "transient",
+        }.get(c["state"])
+        if mapped:
+            return _verdict(mapped, c, None, attempts, started)
         return _verdict("protocol_mismatch", c, None, attempts, started)
     c = best or {"state": "unreachable", "protocol": "unknown (no response)",
                  "detail": "no response from the endpoint"}
@@ -711,15 +794,15 @@ def _norm_endpoint(card):
     return ""
 
 
-def retest(card, *, timeout=6, card_timeout=6, deadline_seconds=30):
+def retest(card, *, timeout=CARD_READ_TIMEOUT, card_timeout=CARD_READ_TIMEOUT, deadline_seconds=45):
     """Refresh the card, then try every endpoint it advertises. Returns an outcome."""
     url = (card.get("card_url") or card.get("url") or "").strip()
     started = time.time()
     deadline = started + deadline_seconds
     attempts = []
-    # Card discovery gets a slice of the budget; the endpoint probe must still run
-    # even when the advertised card URL is slow or gone.
-    card_deadline = started + max(6, min(12, deadline_seconds * 0.45))
+    # Card GET has its own 30s budget (connect 5s / read 15s, two retries);
+    # the endpoint probe still runs when the card URL is slow or gone.
+    card_deadline = started + min(CARD_DEADLINE, max(10, deadline_seconds * 0.6))
     fresh, catt, raw, http_status, fresh_from = discover_card(url, timeout=card_timeout, deadline=card_deadline)
     attempts += catt
     endpoint = _norm_endpoint(fresh) if fresh else _norm_endpoint(card)
@@ -731,9 +814,16 @@ def retest(card, *, timeout=6, card_timeout=6, deadline_seconds=30):
     if endpoint and endpoint not in endpoints:
         endpoints.insert(0, endpoint)
     if not endpoints:
+        codes = {a.get("http_status") for a in attempts if isinstance(a.get("http_status"), int)}
+        net_fail = any(a.get("http_status") is None and a.get("state") not in ("skipped",) for a in attempts)
+        if fresh is None:
+            result = "transient" if (net_fail or any(c >= 500 for c in codes)) else "no_endpoint"
+            state = "unreachable" if net_fail else "no_endpoint"
+        else:
+            result, state = "no_endpoint", "no_endpoint"
         return {
-            "result": "invalid_card" if fresh is None else "failed",
-            "state": "invalid_card" if fresh is None else "no_endpoint",
+            "result": result,
+            "state": state,
             "protocol": "unknown (card has no endpoint)",
             "blocked_step": "discovery: no parseable Agent Card with an endpoint at %s" % url,
             "method": "card.get", "endpoint_used": "", "attempts": attempts,
@@ -774,19 +864,26 @@ EXCHANGE_FOR_RESULT = {
     "auth_required": "needs_auth",
     "protocol_mismatch": "version",
     "not_a2a": "not_a2a",
-    "failed": "error",
-    "unreachable": "error",
+    "no_endpoint": "no_endpoint",
+    "payment_required": "payment_required",
+    "rate_limited": "rate_limited",
+    "transient": "transient",
+    "failed": "transient",
+    "unreachable": "unreachable",
     "invalid_card": "error",
 }
 RESULT_LEVEL = {
     "verified": "endpoint_answered", "auth_required": "endpoint_auth",
     "protocol_mismatch": "endpoint_answered", "not_a2a": "endpoint_answered",
+    "no_endpoint": "endpoint_answered", "payment_required": "endpoint_answered",
+    "rate_limited": "endpoint_answered", "transient": "endpoint_error",
     "failed": "endpoint_error",
     "unreachable": "endpoint_down", "invalid_card": "card_invalid",
 }
 RESULT_CONFIDENCE = {
     "verified": 0.8, "auth_required": 0.6, "protocol_mismatch": 0.6, "not_a2a": 0.55,
-    "failed": 0.55, "unreachable": 0.5, "invalid_card": 0.4,
+    "no_endpoint": 0.6, "payment_required": 0.6, "rate_limited": 0.55,
+    "transient": 0.5, "failed": 0.55, "unreachable": 0.5, "invalid_card": 0.4,
 }
 
 
@@ -844,11 +941,26 @@ def apply_outcome(con, card, outcome):
         protocol=outcome.get("protocol"),
         blocked_step=outcome.get("blocked_step") or "",
     )
+    hist = []
+    try:
+        import db as _db
+        hist = _db.probe_history(con, url)
+    except Exception:
+        hist = []
+    rec_card["status"] = vstatus.classify_card(rec_card, hist)
+    rec_card["next_retry"] = vstatus.next_retry_from(rec_card, hist)
     stored = {k: v for k, v in rec_card.items() if not k.startswith("_")}
     con.execute(
         "UPDATE cards SET exchange=?, doc=? WHERE card_url=?",
         (rec_card["exchange"], json.dumps(stored, ensure_ascii=False), url),
     )
+    try:
+        import db as _db
+        _db.add_probe_history(con, url, rec_card["exchanged_at"], rec_card["status"],
+                              network=vstatus.network_name(), http_status=None,
+                              note=rec_card.get("exchange_note"))
+    except Exception:
+        pass
     verification.upsert(con, record)
     con.commit()
     return rec_card, record

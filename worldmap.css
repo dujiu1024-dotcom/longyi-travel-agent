@@ -18,12 +18,17 @@
 .map-stage.worldmap-stage::after{display:none}
 .wm-link{outline:none}
 .wm-dot.wm-card{cursor:pointer;stroke-width:.4}
-.wm-dot.v-ok{fill:#8ef0b0;filter:drop-shadow(0 0 2px rgba(142,240,176,.65))}
+.wm-dot.v-ok,.wm-dot.v-verified{fill:#8ef0b0;filter:drop-shadow(0 0 2px rgba(142,240,176,.65))}
+.wm-dot.v-self_described,.wm-dot.v-self{fill:#7c8b94}
 .wm-dot.v-non_a2a{fill:#7fd1e0}
-.wm-dot.v-proto{fill:#a795ff}
-.wm-dot.v-auth{fill:#ffd166}
-.wm-dot.v-self{fill:#7c8b94}
-.wm-dot.v-down{fill:#ff7b72;opacity:.72}
+.wm-dot.v-no_endpoint,.wm-dot.v-proto{fill:#ff9f6b}
+.wm-dot.v-auth_required,.wm-dot.v-auth{fill:#ffd166}
+.wm-dot.v-payment_required{fill:#e3b341}
+.wm-dot.v-rate_limited{fill:#e88bd0}
+.wm-dot.v-transient{fill:#ffb86b}
+.wm-dot.v-unreachable,.wm-dot.v-down{fill:#ff7b72;opacity:.72}
+.wm-dot.v-dormant{fill:#8b9bb4}
+.wm-dot.v-self_node{fill:#5eb8ff}
 .wm-link:hover .wm-card,.wm-link:focus .wm-card{stroke:#eafff2;stroke-width:.8}
 .wm-tip{position:absolute;z-index:6;display:block;max-width:240px;padding:8px 10px;border:1px solid rgba(120,200,220,.4);
   border-radius:7px;background:rgba(4,11,15,.97);box-shadow:0 8px 26px rgba(0,0,0,.6);pointer-events:none;
@@ -50,12 +55,17 @@
 .wm-lgbtn.t-citation b{background:#ff9ecb}
 .wm-lgstat{display:inline-flex;align-items:center;gap:5px;padding:3px 6px;color:#cfe1e8;font:500 9px/1 var(--mono);letter-spacing:.04em}
 .wm-lgstat b{width:7px;height:7px;border-radius:50%;background:#5f7682}
-.wm-lgstat.v-ok b{background:#8ef0b0}
+.wm-lgstat.v-ok b,.wm-lgstat.v-verified b{background:#8ef0b0}
+.wm-lgstat.v-self_described b,.wm-lgstat.v-self b{background:#7c8b94}
 .wm-lgstat.v-non_a2a b{background:#7fd1e0}
-.wm-lgstat.v-proto b{background:#a795ff}
-.wm-lgstat.v-auth b{background:#ffd166}
-.wm-lgstat.v-self b{background:#7c8b94}
-.wm-lgstat.v-down b{background:#ff7b72}
+.wm-lgstat.v-no_endpoint b,.wm-lgstat.v-proto b{background:#ff9f6b}
+.wm-lgstat.v-auth_required b,.wm-lgstat.v-auth b{background:#ffd166}
+.wm-lgstat.v-payment_required b{background:#e3b341}
+.wm-lgstat.v-rate_limited b{background:#e88bd0}
+.wm-lgstat.v-transient b{background:#ffb86b}
+.wm-lgstat.v-unreachable b,.wm-lgstat.v-down b{background:#ff7b72}
+.wm-lgstat.v-dormant b{background:#8b9bb4}
+.wm-lgstat.v-self_node b{background:#5eb8ff}
 .wm-lgnote{padding:3px 6px;color:#9fb6c2;font:400 8.5px/1.3 var(--mono);letter-spacing:.03em}
 .wm-link:hover .wm-card,.wm-link:focus .wm-card{stroke:#ffffff;stroke-width:.9}
 .wm-line{fill:none;stroke-linecap:round;opacity:.3}

@@ -66,8 +66,12 @@ CREATE TABLE IF NOT EXISTS card_geo (
     card_url TEXT PRIMARY KEY, host TEXT, ip TEXT, cc TEXT, city TEXT,
     lat REAL, lon REAL, source TEXT, resolved_at TEXT);
 CREATE TABLE IF NOT EXISTS geo_names (city TEXT PRIMARY KEY, zh TEXT NOT NULL, cc TEXT, updated TEXT);
+CREATE TABLE IF NOT EXISTS probe_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, subject_url TEXT NOT NULL, checked_at TEXT NOT NULL,
+    network TEXT, status TEXT, http_status INTEGER, note TEXT);
 CREATE INDEX IF NOT EXISTS idx_card_geo_host ON card_geo(host);
 CREATE INDEX IF NOT EXISTS idx_verifications_checked ON verifications(checked_at DESC);
+CREATE INDEX IF NOT EXISTS idx_probe_history_url ON probe_history(subject_url, checked_at DESC);
 CREATE INDEX IF NOT EXISTS idx_messages_t ON messages(t DESC);
 CREATE INDEX IF NOT EXISTS idx_events_t ON events(t DESC);
 """
@@ -88,7 +92,32 @@ def connect():
             c.execute(f"ALTER TABLE visits ADD COLUMN {col} TEXT")
     c.execute("CREATE TABLE IF NOT EXISTS geo_names (city TEXT PRIMARY KEY, zh TEXT NOT NULL, "
               "cc TEXT, updated TEXT)")
+    # Append-only probe trail, used to promote repeated failures to unreachable.
+    c.execute("CREATE TABLE IF NOT EXISTS probe_history ("
+              "id INTEGER PRIMARY KEY AUTOINCREMENT, subject_url TEXT NOT NULL, checked_at TEXT NOT NULL, "
+              "network TEXT, status TEXT, http_status INTEGER, note TEXT)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_probe_history_url ON probe_history(subject_url, checked_at DESC)")
     return c
+
+
+def add_probe_history(con, subject_url, checked_at, status_key, network=None, http_status=None, note=None):
+    """Record one check. Kept short so the worker never holds the write lock."""
+    if not subject_url or not checked_at:
+        return
+    con.execute("INSERT INTO probe_history(subject_url, checked_at, network, status, http_status, note) "
+                "VALUES (?,?,?,?,?,?)",
+                (subject_url, checked_at, network, status_key, http_status, (note or "")[:500]))
+
+
+def probe_history(con, subject_url, limit=12):
+    """Newest-first trail for one subject, ready for status.network_unreachable()."""
+    try:
+        rows = con.execute("SELECT checked_at, network, status FROM probe_history "
+                           "WHERE subject_url=? ORDER BY checked_at DESC, id DESC LIMIT ?",
+                           (subject_url, int(limit))).fetchall()
+    except Exception:
+        return []
+    return [{"checked_at": r[0], "network": r[1], "status": r[2]} for r in rows]
 
 def save_cards(con, have, identity):
     con.execute("DELETE FROM cards"); con.execute("DELETE FROM aliases")

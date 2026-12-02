@@ -14,8 +14,10 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
 import config
+import db as agentdb
 import netguard
 import probe_matrix
+import status as vstatus
 
 SCHEMA = "longyi.verification/v1"
 UA = "LongyiNetworkCruiser/1.2 (+verification)"
@@ -125,17 +127,25 @@ def _parse_http(note: str):
 
 def _result_of(exchange: str):
     st = (exchange or "pending").strip()
-    if st == "sent":
+    if st in ("sent", "verified"):
         return "verified", "endpoint_answered", 0.75
     if st == "pending":
         return "self_described", "card_ok", 0.2
-    if st == "needs_auth":
+    if st in ("needs_auth", "auth_required"):
         return "auth_required", "endpoint_auth", 0.65
-    if st in ("version", "method", "needs_skill"):
+    if st in ("version", "method", "needs_skill", "proto"):
         return "protocol_mismatch", "endpoint_answered", 0.6
     if st == "not_a2a":
         return "not_a2a", "endpoint_answered", 0.55
-    if st == "error":
+    if st == "no_endpoint":
+        return "no_endpoint", "endpoint_answered", 0.6
+    if st == "payment_required":
+        return "payment_required", "endpoint_answered", 0.6
+    if st == "rate_limited":
+        return "rate_limited", "endpoint_answered", 0.55
+    if st == "transient":
+        return "transient", "endpoint_error", 0.5
+    if st in ("error", "failed"):
         return "failed", "endpoint_error", 0.55
     return "unreachable", "endpoint_down", 0.5
 
@@ -146,6 +156,10 @@ CLAIMS = {
     "auth_required": ("端点存在，但要求认证；本次未带凭据。", "The endpoint exists but requires authentication; no credentials were sent."),
     "protocol_mismatch": ("端点有响应，但协议/方法不匹配；未完成完整调用。", "The endpoint answered, but the protocol/method did not match; the call was not completed."),
     "not_a2a": ("端点是一个非 A2A 的 agent 协议（如 MCP JSON-RPC）；不是协议不符。", "The endpoint speaks a non-A2A agent protocol (e.g. MCP JSON-RPC); not a protocol mismatch."),
+    "no_endpoint": ("名片存在，但 404/405/410 或应答不是可用的 A2A 形状。", "The card exists, but 404/405/410 or the answer is not a usable A2A shape."),
+    "payment_required": ("端点要求先付款（HTTP 402 / x402）。", "The endpoint requires payment first (HTTP 402 / x402)."),
+    "rate_limited": ("对方返回 429；按 Retry-After 和退避稍后再试。", "It returned 429; retry later using Retry-After and backoff."),
+    "transient": ("5xx、超时或连接中断；先按临时故障退避重试。", "5xx, timeout or connection reset; retry with backoff."),
     "failed": ("调用返回错误；具体原因见证据。", "The call returned an error; see the evidence for details."),
     "unreachable": ("当前网络不可达，未取得可用响应。", "Unreachable from the current network; no usable response."),
     "invalid_card": ("目标地址没有返回可解析的 Agent Card。", "The target did not return a parseable Agent Card."),
@@ -189,6 +203,8 @@ def build_record(card: dict, *, checked_at=None, method="a2a.message/send", http
             "latency_ms": latency_ms,
             "result": result,
             "level": level,
+            "status": card.get("status") or vstatus.classify_card(card),
+            "network": vstatus.network_name(),
         },
         "claim": {"zh": claim_zh, "en": claim_en},
         "confidence": round(float(confidence), 2),
@@ -223,6 +239,20 @@ def build_record(card: dict, *, checked_at=None, method="a2a.message/send", http
     if raw_evidence is not None:
         unsigned["evidence"]["raw"] = raw_evidence
     return unsigned
+
+
+def _record_check(con, record):
+    """Append to the probe trail; repeated failures are what make a card unreachable."""
+    if con is None:
+        return
+    try:
+        chk = record.get("check") or {}
+        agentdb.add_probe_history(con, (record.get("subject") or {}).get("url"),
+                                  chk.get("checked_at"), chk.get("status"),
+                                  network=chk.get("network"), http_status=chk.get("http_status"),
+                                  note=(record.get("evidence") or {}).get("excerpt"))
+    except Exception:
+        pass
 
 
 def upsert(con: sqlite3.Connection, record: dict):
@@ -289,6 +319,7 @@ def summary(record: dict) -> dict:
         "url": record["subject"].get("url"),
         "endpoint": record["subject"].get("endpoint"),
         "result": record["check"]["result"],
+        "status": record["check"].get("status") or vstatus.key(record["check"]["result"]),
         "level": record["check"]["level"],
         "checked_at": record["check"]["checked_at"],
         "confidence": record["confidence"],
@@ -366,17 +397,30 @@ def verify_card(url: str, do_handshake=None, con=None):
             upsert(con, rec)
         return rec
     started = time.time()
+    # Card GET: connect 5s / read 15s, two retries, one 30s budget.
     card, attempts, raw, http_status, fetched_from = probe_matrix.discover_card(
-        url, timeout=8, deadline=started + 18)
+        url, timeout=probe_matrix.CARD_READ_TIMEOUT, retries=probe_matrix.CARD_RETRIES,
+        deadline=started + probe_matrix.CARD_DEADLINE)
     note = ""
     if not card:
-        card = {"card_url": url, "name": url, "endpoint": "", "exchange": "down", "exchange_note": "",
-                "_result": "unreachable", "_level": "endpoint_down", "_confidence": 0.4}
+        codes = {a.get("http_status") for a in attempts if isinstance(a.get("http_status"), int)}
+        net_fail = any(a.get("http_status") is None and a.get("state") != "skipped" for a in attempts)
+        if net_fail or any(c >= 500 for c in codes):
+            result, exchange = "transient", "transient"
+        else:
+            result, exchange = "no_endpoint", "no_endpoint"
+        card = {"card_url": url, "name": url, "endpoint": "", "exchange": exchange,
+                "exchange_note": "no parseable Agent Card at " + " , ".join(a["url"] for a in attempts),
+                "_result": result, "_level": "endpoint_down" if result == "transient" else "endpoint_answered",
+                "_confidence": 0.5 if result == "transient" else 0.6}
         rec = build_record(card, checked_at=checked, http_status=http_status,
-                           evidence_note="no parseable Agent Card at " + " , ".join(a["url"] for a in attempts),
+                           evidence_note=card["exchange_note"],
                            raw_evidence=raw, attempts=attempts)
+        rec["check"]["status"] = vstatus.classify_card(card)
         if con is not None:
             upsert(con, rec)
+            _record_check(con, rec)
+            con.commit()
         return rec
     note = f"GET {http_status}: card parsed" + ("" if fetched_from == url else f" (from {fetched_from})")
     card["card_url"] = url
@@ -385,16 +429,20 @@ def verify_card(url: str, do_handshake=None, con=None):
     method, endpoint_used, protocol, blocked_step, probe_state = "card.get", "", None, "", ""
     if do_handshake and card.get("endpoint") and is_public_url(card["endpoint"]):
         result, hnote, method, endpoint_used, h_attempts, protocol, blocked_step, probe_state = _run_handshake(
-            card, time.time() + 35)
+            card, time.time() + 30)
         attempts += h_attempts
         note = f"{method} {endpoint_used}: {hnote}" if result == "verified" else hnote
     elif do_handshake:
         attempts.append({"phase": "handshake", "url": "", "method": "a2a", "http_status": None,
                          "state": "skipped", "note": "card advertises no endpoint"})
         blocked_step = "discovery: card advertises no endpoint"
-    card["exchange"] = {"verified": "sent", "card_ok": "pending", "auth_required": "needs_auth",
-                        "protocol_mismatch": "version", "not_a2a": "not_a2a", "failed": "error",
-                        "unreachable": "down", "invalid_card": "error"}.get(result, "error")
+    card["exchange"] = {
+        "verified": "sent", "card_ok": "pending", "auth_required": "needs_auth",
+        "protocol_mismatch": "version", "not_a2a": "not_a2a", "no_endpoint": "no_endpoint",
+        "payment_required": "payment_required", "rate_limited": "rate_limited",
+        "transient": "transient", "failed": "transient", "unreachable": "unreachable",
+        "invalid_card": "no_endpoint",
+    }.get(result, "transient")
     if result == "protocol_mismatch" and probe_state in ("version", "method", "needs_skill"):
         card["exchange"] = probe_state  # keep why it did not complete
     card["exchange_note"] = note
@@ -404,24 +452,34 @@ def verify_card(url: str, do_handshake=None, con=None):
     card["_result"], card["_level"], card["_confidence"] = result, {
         "verified": "endpoint_answered", "card_ok": "card_ok", "auth_required": "endpoint_auth",
         "protocol_mismatch": "endpoint_answered", "not_a2a": "endpoint_answered",
+        "no_endpoint": "endpoint_answered", "payment_required": "endpoint_answered",
+        "rate_limited": "endpoint_answered", "transient": "endpoint_error",
         "failed": "endpoint_error", "unreachable": "endpoint_down",
         "invalid_card": "card_invalid"}.get(result, "card_ok"), {
         "verified": 0.8, "card_ok": 0.4, "auth_required": 0.6, "protocol_mismatch": 0.6,
-        "not_a2a": 0.55,
-        "failed": 0.55, "unreachable": 0.5, "invalid_card": 0.4}.get(result, 0.3)
+        "not_a2a": 0.55, "no_endpoint": 0.6, "payment_required": 0.6, "rate_limited": 0.55,
+        "transient": 0.5, "failed": 0.55, "unreachable": 0.5, "invalid_card": 0.4}.get(result, 0.3)
+    prev = agentdb.probe_history(con, url) if con is not None else []
+    card["status"] = vstatus.classify_card(card, prev)
+    trail = [{"checked_at": checked, "network": vstatus.network_name(), "status": card["status"]}] + prev
+    card["status"] = vstatus.classify_card(card, trail)
+    card["next_retry"] = vstatus.next_retry_from(card, trail)
     rec = build_record(card, checked_at=checked, method=method, http_status=http_status,
                        response_state=card["exchange"], latency_ms=int((time.time() - started) * 1000),
                        evidence_note=note, raw_evidence=raw, attempts=attempts, endpoint_used=endpoint_used,
                        protocol=protocol, blocked_step=blocked_step)
     if con is not None:
         upsert(con, rec)
+        _record_check(con, rec)
+        con.commit()
     return rec
 
 
 def render_page(rec: dict) -> str:
     e = lambda x: html.escape(str(x if x is not None else ""), quote=True)
     c = rec["check"]; s = rec["subject"]; sig = rec.get("signature") or {}
-    status = c["result"]
+    status = vstatus.key(c.get("status") or c["result"])
+    smeta = vstatus.meta(status)
     claim = rec.get("claim") or {}
     ev = rec.get("evidence") or {}
     body = json.dumps(rec, ensure_ascii=False, indent=2)
@@ -449,7 +507,8 @@ def render_page(rec: dict) -> str:
 <h1>{e(s.get('name') or 'Agent')}</h1>
 <p class="lede">{e(claim.get('zh') or '')}<br><span class="mute">{e(claim.get('en') or '')}</span></p></section>
 
-<div class="stats"><div class="stat"><b>{e(status)}</b><span>状态</span></div><div class="stat"><b>{e((c.get('checked_at') or '')[:10])}</b><span>最近检测</span></div><div class="stat"><b>{e(rec.get('confidence'))}</b><span>置信度</span></div><div class="stat"><b>{e(c.get('latency_ms') if c.get('latency_ms') is not None else '—')}</b><span>延迟 ms</span></div></div>
+<div class="stats"><div class="stat"><b>{e(smeta['zh'])}</b><span>{e(smeta['key'])}</span></div><div class="stat"><b>{e((c.get('checked_at') or '')[:10])}</b><span>最近检测</span></div><div class="stat"><b>{e(c.get('next_retry') or vstatus.next_retry_at(status, c.get('checked_at')))}</b><span>下次重试</span></div><div class="stat"><b>{e(c.get('latency_ms') if c.get('latency_ms') is not None else '—')}</b><span>延迟 ms</span></div></div>
+<p class="lede" style="font-size:12px">{e(smeta['explain_zh'])}<br><span class="mute">{e(smeta['explain_en'])}</span></p>
 
 <h2>凭证</h2><div class="panel"><dl class="cred">
 <dt>主体</dt><dd><a href="{e(s.get('url'))}" rel="nofollow noopener">{e(s.get('url'))}</a></dd>

@@ -44,24 +44,66 @@ const ago = ms => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
   const m = Math.round(s / 60); if (m < 60) return zh() ? `${m} 分钟前` : `${m} min ago`; const h = Math.round(m / 60); return h < 48 ? (zh() ? `${h} 小时前` : `${h}h ago`) : (zh() ? `${Math.round(h / 24)} 天前` : `${Math.round(h / 24)}d ago`) };
 const hm = ms => new Date(ms).toLocaleTimeString(zh() ? "zh-CN" : "en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
 const md = s => { const d = new Date(s); return isNaN(d) ? "" : `${d.getMonth() + 1}/${d.getDate()}` };
-// verification badge: ok 实测可用 / self 仅自述 / down 不可达 / auth 需认证 / proto 协议不符
-const VB = { ok: ["实测可用", "Verified", "ok"], self: ["仅自述", "Self-described", "self"], down: ["不可达", "Unreachable", "down"], auth: ["需认证", "Needs auth", "auth"], proto: ["协议不符", "Protocol mismatch", "proto"] };
-const vkey = ex => ex === "sent" ? "ok" : ex === "pending" || !ex ? "self" : ex === "needs_auth" ? "auth" : ["version", "method", "needs_skill"].includes(ex) ? "proto" : "down";
-const badge = (v, title) => { const b = VB[v] || VB.self; return `<span class="vb ${b[2]}"${title ? ` title="${esc(title)}"` : ""}>${zh() ? b[0] : b[1]}</span>` };
+// verification badge: 11 shared states, each with its own icon, colour and plain-language note
+const VB = {
+  verified: ["验真通过", "Verified", "verified", "✓"],
+  self_described: ["仅自述", "Self-described", "self_described", "»"],
+  non_a2a: ["MCP / 非 A2A", "MCP / non-A2A", "non_a2a", "◇"],
+  no_endpoint: ["无 A2A 端点", "No A2A endpoint", "no_endpoint", "⊘"],
+  auth_required: ["需认证", "Needs auth", "auth_required", "⚿"],
+  payment_required: ["需付费", "Payment required", "payment_required", "¤"],
+  rate_limited: ["被限流", "Rate limited", "rate_limited", "⏱"],
+  transient: ["临时故障", "Temporary failure", "transient", "△"],
+  unreachable: ["网络不可达", "Unreachable", "unreachable", "✕"],
+  dormant: ["休眠", "Dormant", "dormant", "☾"],
+  self_node: ["自家节点", "Our own node", "self_node", "⌂"],
+};
+const VEXPLAIN = {
+  verified: ["对方在 A2A message/send 上回了话；不代表输出质量。", "It answered an A2A message/send; output quality was not assessed."],
+  self_described: ["只拿到了它自己的名片，还没有通话证据。", "Only its card was seen; no handshake evidence yet."],
+  non_a2a: ["端点说的是另一种 agent 协议（如 MCP），不是 A2A。", "The endpoint speaks another agent protocol (such as MCP), not A2A."],
+  no_endpoint: ["404/405/410，或应答不是可用的 A2A 形状。", "404/405/410, or an answer that is not a usable A2A shape."],
+  auth_required: ["端点存在，但要求凭据。", "The endpoint exists but asks for credentials."],
+  payment_required: ["端点要求先付款（HTTP 402 / x402）。", "The endpoint requires payment first (HTTP 402 / x402)."],
+  rate_limited: ["对方返回 429；按 Retry-After 和退避稍后再试。", "It returned 429; retry later using Retry-After and backoff."],
+  transient: ["5xx、超时或连接中断；之前还活着，先退避重试。", "5xx, a timeout or a broken connection; retry with backoff."],
+  unreachable: ["连续 2–3 次、跨时间点、至少一次生产网络都失败。", "2–3 consecutive failures at different times, at least one from production."],
+  dormant: ["长期只有自述、没有 A2A 通话。", "Long-term self-description with no A2A call."],
+  self_node: ["我们自己的域名或镜像，不计入对外验真。", "Our own domain or mirror; excluded from outward verification."],
+};
+// legacy exchange values still appear in cached JSON and old cards
+const vkey = ex => VB[ex] ? ex : ex === "sent" ? "verified" : ex === "pending" || !ex ? "self_described"
+  : ex === "needs_auth" ? "auth_required" : ex === "not_a2a" ? "non_a2a"
+  : ["version", "method", "needs_skill", "proto"].includes(ex) ? "no_endpoint"
+  : ex === "ok" ? "verified" : ex === "self" ? "self_described" : ex === "auth" ? "auth_required"
+  : ex === "down" ? "transient" : ex === "error" ? "transient" : "transient";
+const badge = (v, title) => {
+  const k = vkey(v), b = VB[k] || VB.self_described;
+  const base = zh() ? VEXPLAIN[k][0] : VEXPLAIN[k][1];
+  const tip = title ? base + " · " + title : base;
+  return `<span class="vb ${b[2]}" title="${esc(tip)}"><i aria-hidden="true">${b[3]}</i>${zh() ? b[0] : b[1]}</span>`;
+};
 const STRAT = { registry: ["A2A 注册表", "a registry"], link: ["一条链接", "a link"], crawl: ["爬网页", "crawling"], peer: ["同伴的友链", "a peer's links"], visitor: ["访客线索", "a visitor"],
   subdomain: ["子域名探测", "subdomain probing"], "ct-log": ["证书日志", "cert logs"], github: ["GitHub 搜索", "GitHub search"], "handed-over": ["别人递来", "hand-over"], roaming: ["漫游", "roaming"] };
 const prov = c => { const s = STRAT[c.strategy]; const via = c.via ? esc(c.via) : (s ? (zh() ? s[0] : s[1]) : "");
   return zh() ? `发现于 ${md(c.first_seen)}${via ? ` · 经由 ${via}` : ""}${c.hop != null ? ` · 第 ${c.hop} 跳` : ""}`
               : `found ${md(c.first_seen)}${via ? ` · via ${via}` : ""}${c.hop != null ? ` · hop ${c.hop}` : ""}` };
-const helloRes = r => r === "sent" ? (zh() ? "对方回了话" : "they replied") : r === "needs_auth" ? (zh() ? "对方要先认证" : "they want auth first")
-  : ["version", "method", "needs_skill"].includes(r) ? (zh() ? "协议没对上" : "we didn't speak the same protocol") : (zh() ? "门没敲开" : "nobody answered");
+const helloRes = r => r === "sent" ? (zh() ? "对方回了话" : "they replied")
+  : r === "needs_auth" ? (zh() ? "对方要先认证" : "they want auth first")
+  : r === "payment_required" ? (zh() ? "对方要先付费" : "they want payment first")
+  : r === "rate_limited" ? (zh() ? "被限流，稍后再试" : "rate limited, will retry")
+  : r === "no_endpoint" ? (zh() ? "没有可用的 A2A 端点" : "no usable A2A endpoint")
+  : ["version", "method", "needs_skill"].includes(r) ? (zh() ? "协议没对上" : "we didn't speak the same protocol")
+  : (zh() ? "门没敲开（临时故障）" : "temporarily unreachable");
 // Failure reasons arrive as "category · raw server response". Translate the
 // category, keep the raw response verbatim and label it as the original.
 const RHEAD = [
   [/^non-A2A response/i, "非 A2A 响应"],
   [/^HTML page \(non-A2A\)/i, "HTML 页面（非 A2A）"],
   [/^A2A \(payment required\)/i, "A2A（需要付费）"],
+  [/^A2A \(rate limited\)/i, "A2A（被限流）"],
   [/^A2A \(([^)]*)\)/i, "A2A（$1）"],
+  [/^HTTP (\d{3}) \(temporary failure\)/i, "HTTP $1（临时故障）"],
   [/^REST → HTTP (\d+)/i, "REST 接口 → HTTP $1"],
   [/^HTTP (\d{3}) redirect/i, "HTTP $1 重定向"],
   [/^HTTP (\d{3}) \(server error\)/i, "HTTP $1（服务器错误）"],

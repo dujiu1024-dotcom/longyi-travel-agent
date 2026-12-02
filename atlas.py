@@ -23,6 +23,7 @@ import config
 import geoname
 import geoip
 import netguard
+import status
 
 TOKEN = int(os.environ.get("ATLAS_REFRESH_PER_LAP", "250"))
 TTL = 30 * 86400
@@ -45,7 +46,7 @@ COUNTRY_XY = {
     "PH": (14.6, 121.0), "AU": (-33.9, 151.2), "NZ": (-36.8, 174.8), "ZA": (-26.2, 28.0),
     "NG": (6.5, 3.4), "KE": (-1.3, 36.8), "EG": (30.0, 31.2),
 }
-RANK = {"ok": 0, "non_a2a": 1, "proto": 2, "auth": 3, "self": 4, "down": 5}
+RANK = {k: i for i, k in enumerate(status.ORDER)}
 GEO_SCHEMA = """CREATE TABLE IF NOT EXISTS card_geo (
     card_url TEXT PRIMARY KEY, host TEXT, ip TEXT, cc TEXT, city TEXT,
     lat REAL, lon REAL, source TEXT, resolved_at TEXT);
@@ -95,13 +96,9 @@ def home_point():
 
 
 def verify_state(c):
-    st = c.get("exchange") or "pending"
-    if st == "sent": return "ok"
-    if st == "pending": return "self"
-    if st == "needs_auth": return "auth"
-    if st == "not_a2a": return "non_a2a"
-    if st in ("version", "method", "needs_skill"): return "proto"
-    return "down"
+    if c.get("status"):
+        return status.key(c["status"])
+    return status.classify_card(c)
 
 
 def slug(c):
