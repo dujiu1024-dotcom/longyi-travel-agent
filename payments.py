@@ -479,6 +479,10 @@ def connect(path: str | None = None):
     con.execute("PRAGMA journal_mode=WAL")
     con.execute("PRAGMA busy_timeout=20000")
     con.executescript(SCHEMA)
+    try:
+        os.chmod(path, 0o600)
+    except OSError:
+        pass
     return con
 
 
