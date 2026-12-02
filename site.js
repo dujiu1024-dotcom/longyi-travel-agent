@@ -44,12 +44,13 @@ const ago = ms => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
   const m = Math.round(s / 60); if (m < 60) return zh() ? `${m} 分钟前` : `${m} min ago`; const h = Math.round(m / 60); return h < 48 ? (zh() ? `${h} 小时前` : `${h}h ago`) : (zh() ? `${Math.round(h / 24)} 天前` : `${Math.round(h / 24)}d ago`) };
 const hm = ms => new Date(ms).toLocaleTimeString(zh() ? "zh-CN" : "en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
 const md = s => { const d = new Date(s); return isNaN(d) ? "" : `${d.getMonth() + 1}/${d.getDate()}` };
-// verification badge: 11 shared states, each with its own icon, colour and plain-language note
+// verification badge: 12 shared states, each with its own icon, colour and plain-language note
 const VB = {
   verified: ["验真通过", "Verified", "verified", "✓"],
   self_described: ["仅自述", "Self-described", "self_described", "»"],
   non_a2a: ["MCP / 非 A2A", "MCP / non-A2A", "non_a2a", "◇"],
   no_endpoint: ["无 A2A 端点", "No A2A endpoint", "no_endpoint", "⊘"],
+  protocol_mismatch: ["协议不符", "Protocol mismatch", "protocol_mismatch", "≠"],
   auth_required: ["需认证", "Needs auth", "auth_required", "⚿"],
   payment_required: ["需付费", "Payment required", "payment_required", "¤"],
   rate_limited: ["被限流", "Rate limited", "rate_limited", "⏱"],
@@ -63,6 +64,7 @@ const VEXPLAIN = {
   self_described: ["只拿到了它自己的名片，还没有通话证据。", "Only its card was seen; no handshake evidence yet."],
   non_a2a: ["端点说的是另一种 agent 协议（如 MCP），不是 A2A。", "The endpoint speaks another agent protocol (such as MCP), not A2A."],
   no_endpoint: ["404/405/410，或应答不是可用的 A2A 形状。", "404/405/410, or an answer that is not a usable A2A shape."],
+  protocol_mismatch: ["连上了也回了话，但 A2A 版本、方法或技能对不上。", "It answered, but the A2A version, method or skill does not match."],
   auth_required: ["端点存在，但要求凭据。", "The endpoint exists but asks for credentials."],
   payment_required: ["端点要求先付款（HTTP 402 / x402）。", "The endpoint requires payment first (HTTP 402 / x402)."],
   rate_limited: ["对方返回 429；按 Retry-After 和退避稍后再试。", "It returned 429; retry later using Retry-After and backoff."],
@@ -74,7 +76,7 @@ const VEXPLAIN = {
 // legacy exchange values still appear in cached JSON and old cards
 const vkey = ex => VB[ex] ? ex : ex === "sent" ? "verified" : ex === "pending" || !ex ? "self_described"
   : ex === "needs_auth" ? "auth_required" : ex === "not_a2a" ? "non_a2a"
-  : ["version", "method", "needs_skill", "proto"].includes(ex) ? "no_endpoint"
+  : ["version", "method", "needs_skill", "proto", "protocol_mismatch"].includes(ex) ? "protocol_mismatch"
   : ex === "ok" ? "verified" : ex === "self" ? "self_described" : ex === "auth" ? "auth_required"
   : ex === "down" ? "transient" : ex === "error" ? "transient" : "transient";
 const badge = (v, title) => {
@@ -93,7 +95,7 @@ const helloRes = r => r === "sent" ? (zh() ? "对方回了话" : "they replied")
   : r === "payment_required" ? (zh() ? "对方要先付费" : "they want payment first")
   : r === "rate_limited" ? (zh() ? "被限流，稍后再试" : "rate limited, will retry")
   : r === "no_endpoint" ? (zh() ? "没有可用的 A2A 端点" : "no usable A2A endpoint")
-  : ["version", "method", "needs_skill"].includes(r) ? (zh() ? "协议没对上" : "we didn't speak the same protocol")
+  : ["version", "method", "needs_skill", "protocol_mismatch"].includes(r) ? (zh() ? "协议没对上" : "we didn't speak the same protocol")
   : (zh() ? "门没敲开（临时故障）" : "temporarily unreachable");
 // Failure reasons arrive as "category · raw server response". Translate the
 // category, keep the raw response verbatim and label it as the original.

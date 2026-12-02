@@ -34,9 +34,7 @@ DRY = os.environ.get("DRY_RUN") == "1"
 ROBOTS_PROBE = os.environ.get("ROBOTS_PROBE", "1") == "1"  # one robots.txt check per card host, cached
 HELLO_EVERY = 7 * 86400  # one hello per address per 7 days
 REVISIT = 7 * 86400      # established contacts: check in again every 7 days
-RETRY = {"error": 3, "version": 3, "method": 7, "no_endpoint": 7, "needs_auth": 30, "needs_skill": 30,
-         "payment_required": 7, "rate_limited": 0, "transient": 0, "unreachable": 3, "dormant": 14,
-         "failed": 0}  # rate/transient use the 1h/6h/24h/72h backoff below
+# Backoff lives in status.retry_hours() so the worker and the UI cannot disagree.
 
 def get(url, timeout=15):
     req = urllib.request.Request(url, headers=UA)
@@ -138,8 +136,8 @@ def summarize(card, card_url, source):
 
 def post_any(url, body, headers=None, timeout=15):
     """POST through the shared HostGate: one in flight per host, 2s spacing."""
-    st, resp, _err, _hdrs = probe_matrix.post_json(url, body, headers or {}, timeout=timeout)
-    return st, resp
+    st, resp, err, _hdrs = probe_matrix.post_json(url, body, headers or {}, timeout=timeout)
+    return st, resp, err
 
 def interfaces(card):
     """Every (url, binding, version) the card advertises, JSON-RPC first."""
@@ -230,12 +228,21 @@ def hello(card, endpoint=None, card_url=None, revisit=False, total=None):
     rank = {"no_endpoint": 0, "transient": 1, "unreachable": 1, "payment_required": 2,
             "rate_limited": 2, "not_a2a": 3, "method": 4, "version": 5,
             "needs_auth": 6, "needs_skill": 7}
+    answered, net_fail, last_error = False, False, ""
     for url, body, h in attempts:
         if time.time() - t0 > 45: break
         try:
-            st, resp = post_any(url, body, h)
+            st, resp, err = post_any(url, body, h)
         except Exception as e:
+            net_fail = True
+            last_error = type(e).__name__
             notes.append(f"{url}: {e}"[:150]); continue
+        if st is None:
+            net_fail = True
+            last_error = (err or "NetworkError").split(":")[0]
+            notes.append(f"{url}: {err or 'network error'}"[:150])
+            continue
+        answered = True
         state = classify(st, resp)
         if state == "sent":
             return "sent", resp[:300]
@@ -243,7 +250,13 @@ def hello(card, endpoint=None, card_url=None, revisit=False, total=None):
         score = rank.get(state, 1)
         if score > wscore:
             worst, wscore = state, score
-    return worst, " | ".join(notes)[:400] or "no reachable interface"
+    if not answered and net_fail:
+        # All shapes failed at the network layer: never call this "no endpoint".
+        worst = "transient"
+    note = " | ".join(notes)[:400] or "no reachable interface"
+    if last_error:
+        note += " | last_error_class=" + last_error
+    return worst, note
 
 
 CATS = [
@@ -733,25 +746,43 @@ def main():
     greeted = {}
     for c in have.values():
         if c.get("exchanged_at"): greeted[c.get("endpoint")] = min(greeted.get(c.get("endpoint"), 1e12), age(c["exchanged_at"]))
+
+    def _ts(value):
+        try: return calendar.timegm(time.strptime(value, "%Y-%m-%dT%H:%M:%SZ"))
+        except Exception: return None
+
+    def due_epoch(c):
+        """When this card is due again; None means never (own node)."""
+        st = c.get("exchange") or "pending"
+        if is_self_url(c.get("card_url")) or is_self_url(c.get("endpoint")): return None
+        if st == "pending":
+            return _ts(c.get("first_seen") or "") or 0  # oldest pending first
+        nr = _ts(c.get("next_retry") or "")
+        if nr is not None: return nr
+        checked = _ts(c.get("exchanged_at") or "")
+        return checked + vstatus.retry_hours(st) * 3600 if checked is not None else 0
+
+    # Overdue retries come first, ordered by next_retry, and reserve half the
+    # slots; pending cards fill the rest so a stream of new cards cannot starve
+    # the retries that were already due.
+    now_ts = time.time()
+    retry_q, pending_q = [], []
+    for c in have.values():
+        due = due_epoch(c)
+        if due is None or due > now_ts: continue
+        ((pending_q if (c.get("exchange") or "pending") == "pending" else retry_q)).append(c)
+    retry_q.sort(key=due_epoch)
+    pending_q.sort(key=due_epoch)
+    floor = max(1, MAX_HELLO // 2) if pending_q else 0
+    queue = retry_q[:floor] + pending_q + retry_q[floor:]
+
     th = time.time()
-    for c in sorted(have.values(), key=lambda c: (c.get("exchange") != "pending", -age(c.get("exchanged_at", "")))):
+    for c in queue:
         if DRY: break
         if hellos >= MAX_HELLO or time.time() - th > 120: break
         st = c.get("exchange", "pending")
         if is_self_url(c.get("card_url")) or is_self_url(c.get("endpoint")): continue
         revisit = st == "sent"
-        if revisit:
-            if age(c.get("exchanged_at", "")) < REVISIT: continue
-        elif st != "pending":
-            hist = agentdb.probe_history(con, c.get("card_url") or "")
-            fails = 0
-            for row in hist:
-                if vstatus.key(row.get("status")) in ("transient", "unreachable"):
-                    fails += 1
-                else:
-                    break
-            if age(c.get("exchanged_at", "")) < vstatus.retry_hours(st, fails) * 3600:
-                continue
         ep = c.get("endpoint")
         if not revisit and st == "pending" and greeted.get(ep, 1e12) < HELLO_EVERY:
             continue  # same address already greeted recently via another card
@@ -767,6 +798,7 @@ def main():
             tail = [{"checked_at": now, "network": vstatus.network_name(), "status": c["status"]}] + hist
             c["status"] = vstatus.classify_card(c, tail)
             c["next_retry"] = vstatus.next_retry_from(c, tail)
+            vstatus.apply_health(c, c["status"], now, c.get("exchange_note"))
             agentdb.add_probe_history(con, c.get("card_url") or "", now, c["status"],
                                       network=vstatus.network_name(),
                                       note=c.get("exchange_note"))

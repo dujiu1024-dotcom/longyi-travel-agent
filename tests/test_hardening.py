@@ -319,6 +319,30 @@ class VisitTranslationTests(unittest.TestCase):
                     os.environ[k] = v
 
 
+class StatusMachineTests(unittest.TestCase):
+    def test_hello_all_network_failure_is_transient(self):
+        import exchange
+        with mock.patch.object(exchange, "post_any",
+                               return_value=(None, "", "URLError: <urlopen error timed out>")):
+            state, note = exchange.hello({}, endpoint="https://down.test/a2a")
+        self.assertEqual(state, "transient")
+        self.assertIn("last_error_class=", note)
+
+    def test_older_verification_does_not_overwrite_newer(self):
+        import verification
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE verifications (id TEXT PRIMARY KEY, subject_url TEXT, subject_name TEXT, "
+                    "result TEXT, level TEXT, confidence REAL, checked_at TEXT, record TEXT, "
+                    "signature TEXT, signature_alg TEXT, key_id TEXT, created_at TEXT)")
+        card = {"card_url": "https://guard.test/card", "name": "Guard", "exchange": "sent"}
+        newer = verification.build_record(card, checked_at="2026-12-02T00:00:00Z")
+        older = verification.build_record(card, checked_at="2026-12-01T00:00:00Z")
+        self.assertTrue(verification.upsert(con, newer))
+        self.assertFalse(verification.upsert(con, older))
+        stored = json.loads(con.execute("SELECT record FROM verifications").fetchone()[0])
+        self.assertEqual(stored["check"]["checked_at"], "2026-12-02T00:00:00Z")
+
+
 class GeoNameTests(unittest.TestCase):
     def test_known_city_and_country_names(self):
         import geoname

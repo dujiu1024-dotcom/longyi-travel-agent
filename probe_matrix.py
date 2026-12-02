@@ -54,7 +54,7 @@ CHECK_TEXT = "What can you do? Reply briefly; do not make changes."
 
 # A protocol mismatch is only interesting when the target actually answered.
 MISMATCH_STATES = ("version", "method", "needs_skill")
-_MISMATCH_EXCHANGE = {"version", "method", "needs_skill"}
+_MISMATCH_EXCHANGE = {"version", "method", "needs_skill", "protocol_mismatch"}
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -923,11 +923,25 @@ def _card_for_record(card, outcome):
 
 
 def apply_outcome(con, card, outcome):
-    """Write the corrected card + signed verification record into the local DB."""
+    """Write the corrected card + signed verification record into the local DB.
+
+    A batch that started earlier may finish after a newer probe.  `checked_at`
+    is the ordering guard: a stale outcome never overwrites fresher evidence.
+    """
     import verification  # local import: signing/key config lives there
 
     rec_card = _card_for_record(card, outcome)
     url = card.get("card_url") or ""
+    new_at = rec_card["exchanged_at"]
+    row = con.execute("SELECT doc FROM cards WHERE card_url=?", (url,)).fetchone()
+    if row:
+        try:
+            current = json.loads(row[0])
+        except Exception:
+            current = {}
+        old_at = str(current.get("exchanged_at") or "")
+        if old_at and old_at > new_at:
+            return current, None  # newer evidence already stored
     record = verification.build_record(
         rec_card,
         checked_at=rec_card["exchanged_at"],
@@ -952,6 +966,9 @@ def apply_outcome(con, card, outcome):
               "status": rec_card["status"]}] + hist
     rec_card["status"] = vstatus.classify_card(rec_card, trail)
     rec_card["next_retry"] = vstatus.next_retry_from(rec_card, trail)
+    error_class = outcome.get("state") if outcome["result"] in ("transient", "unreachable", "failed") else ""
+    vstatus.apply_health(rec_card, rec_card["status"], rec_card["exchanged_at"],
+                         rec_card.get("exchange_note"), error_class=error_class)
     stored = {k: v for k, v in rec_card.items() if not k.startswith("_")}
     con.execute(
         "UPDATE cards SET exchange=?, doc=? WHERE card_url=?",

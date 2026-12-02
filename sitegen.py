@@ -13,36 +13,67 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DBPATH = os.path.join(HERE, "data", "agent.db")
 
 # ---------- verification ----------
-NET = re.compile(r"timed out|timeout|connection|refused|reset by peer|name or service|getaddrinfo|ssl|certificate|unreachable|no route|urlopen error|remote end closed|eof occurred|temporary failure", re.I)
-SEG = re.compile(r"^\s*(\S+) (\d{3}): ?(.*)$", re.S)
-MSG = re.compile(r'"message"\s*:\s*"([^"]{1,140})')
+REASON_BASE = {
+    "non_a2a": ("不是 A2A 协议", "not an A2A protocol"),
+    "no_endpoint": ("没有可用的 A2A 端点", "no usable A2A endpoint"),
+    "protocol_mismatch": ("协议/方法对不上", "protocol / method mismatch"),
+    "auth_required": ("端点要求认证", "endpoint requires authentication"),
+    "payment_required": ("端点要求先付费", "endpoint requires payment first"),
+    "rate_limited": ("被对方限流", "rate limited by the target"),
+    "transient": ("临时故障", "temporary failure"),
+    "unreachable": ("网络不可达", "unreachable"),
+    "dormant": ("长期没有 A2A 通话", "no A2A call for a long time"),
+}
+
+
+def _attempt_status(a):
+    return vstatus._from_evidence(str(a.get("detail") or a.get("note") or ""), [a])
+
+
+def _attempt_line(a):
+    method = a.get("method") or "A2A"
+    code = a.get("http_status")
+    detail = re.sub(r"\s+", " ", str(a.get("detail") or a.get("note") or "")).strip()
+    head = f"{method} → HTTP {code}" if code else f"{method} → {a.get('state') or 'no response'}"
+    return re.sub(r"\s+", " ", head + (": " + detail if detail else ""))[:150]
+
 
 def reason(c):
-    """Short human reason for a non-successful handshake, from the stored exchange note."""
-    st, note = c.get("exchange") or "pending", str(c.get("exchange_note") or "")
-    if st in ("sent", "pending"): return ""
+    """Short human reason, taken from the same judgement as the badge.
+
+    The status decides the category; only an evidence line that classifies to
+    that same status is appended, so a card cannot show `rate_limited` while
+    quoting an unrelated HTTP 400.
+    """
+    st = verify(c)
+    if st in ("verified", "self_described", "self_node"):
+        return ""
+    base = REASON_BASE.get(st, ("", ""))[0]
     probe = c.get("probe") or {}
-    if probe.get("blocked_step"):
-        proto = probe.get("protocol") or ""
-        return re.sub(r"\s+", " ", (proto + " · " if proto else "") + str(probe["blocked_step"]))[:160]
-    best = None
-    for s in note.split(" | "):
-        m = SEG.match(s)
-        if not m:
-            if NET.search(s): best = best or ("net", "network: " + NET.search(s).group(0))
+    attempts = probe.get("attempts") or c.get("attempts") or []
+    for a in attempts:
+        code = a.get("http_status")
+        if str(a.get("state") or "") in ("ok", "skipped") or isinstance(code, int) and 200 <= code < 300:
             continue
-        meth, code, body = m.groups()
-        em = MSG.search(body)
-        if em: return re.sub(r"\s+", " ", f"{meth} → HTTP {code}: {em.group(1)}")[:160]
-        if body.lstrip().lower().startswith("<!doctype") or body.lstrip().startswith("<html"):
-            best = best or ("http", f"{meth} → HTTP {code}: HTML page, not A2A")
-        else:
-            best = best or ("http", f"{meth} → HTTP {code}" + (f": {body.strip()[:80]}" if body.strip() else ""))
-    if best: return re.sub(r"\s+", " ", best[1])[:160]
-    return {"no_endpoint": "no usable A2A endpoint in card", "needs_auth": "authentication required"}.get(st, note[:120])
+        try:
+            if _attempt_status(a) != st:
+                continue
+        except Exception:
+            continue
+        line = _attempt_line(a)
+        if line:
+            return re.sub(r"\s+", " ", (base + " · " + line) if base else line)[:160]
+    note = str(c.get("exchange_note") or "")
+    for seg in note.split(" | "):
+        seg = seg.strip()
+        if not seg:
+            continue
+        if vstatus._from_evidence(seg, attempts) == st:
+            return re.sub(r"\s+", " ", (base + " · " + seg) if base else seg)[:160]
+    return base or note[:120]
 
 def verify(c):
-    """The shared 11-state vocabulary; a card may already carry a judged status."""
+    """The shared 12-state vocabulary; a card may already carry a judged status."""
     if c.get("status"):
         return vstatus.key(c["status"])
     return vstatus.classify_card(c)

@@ -50,6 +50,38 @@ class StatusTest(unittest.TestCase):
     def test_self_host(self):
         self.assertEqual(status.classify_card({"card_url": "https://longyiagent.online/a/x"}), "self_node")
 
+    def test_no_endpoint_needs_evidence(self):
+        # A blanket "no endpoint" with only a network failure is not evidence.
+        self.assertEqual(status.classify_card(
+            {"exchange": "no_endpoint", "exchange_note": "URLError: timed out"}), "transient")
+        self.assertEqual(status.classify_card(
+            {"exchange": "no_endpoint", "exchange_note": "GET 404: nope"}), "no_endpoint")
+        self.assertEqual(status.classify_card(
+            {"exchange": "no_endpoint", "exchange_note": "no usable A2A endpoint in card"}), "no_endpoint")
+
+    def test_protocol_mismatch_is_its_own_state(self):
+        for ex in ("version", "method", "needs_skill"):
+            self.assertEqual(status.classify_card({"exchange": ex}), "protocol_mismatch")
+
+    def test_note_codes_need_http_context(self):
+        self.assertEqual(status._note_codes("x402Version 1 supports x402"), set())
+        self.assertEqual(status._note_codes("HTTP 402 payment required"), {402})
+        self.assertEqual(status._note_codes("message/send 429: slow down"), {429})
+
+    def test_payment_backoff_is_long(self):
+        self.assertEqual(status.retry_hours("payment_required"), 720)
+
+    def test_health_counters_follow_status(self):
+        card = status.apply_health({"consecutive_failures": 2, "last_success_at": "old"},
+                                   "transient", "2026-12-02T00:00:00Z",
+                                   "POST x: TimeoutError | last_error_class=TimeoutError")
+        self.assertEqual(card["consecutive_failures"], 3)
+        self.assertEqual(card["last_error_class"], "TimeoutError")
+        self.assertEqual(card["last_success_at"], "old")
+        card = status.apply_health(card, "verified", "2026-12-03T00:00:00Z", "")
+        self.assertEqual(card["consecutive_failures"], 0)
+        self.assertEqual(card["last_success_at"], "2026-12-03T00:00:00Z")
+
 
 if __name__ == "__main__":
     unittest.main()

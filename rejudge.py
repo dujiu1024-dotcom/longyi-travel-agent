@@ -43,7 +43,8 @@ def old_verify(card):
 
 EXCHANGE_FOR_STATUS = {
     "verified": "sent", "self_described": "pending", "non_a2a": "not_a2a",
-    "no_endpoint": "no_endpoint", "auth_required": "needs_auth",
+    "no_endpoint": "no_endpoint", "protocol_mismatch": "method",
+    "auth_required": "needs_auth",
     "payment_required": "payment_required", "rate_limited": "rate_limited",
     "transient": "transient", "unreachable": "unreachable", "dormant": "dormant",
     "self_node": "self",
@@ -74,6 +75,17 @@ def rejudge(con, apply=False):
             down_before[new] += 1
         card["status"] = new
         card["next_retry"] = vstatus.next_retry_from(card, hist)
+        # Derived from the stored trail, so re-running the backfill is idempotent.
+        if new in ("transient", "unreachable"):
+            card["consecutive_failures"] = vstatus.leading_failures(hist) + 1
+        else:
+            card["consecutive_failures"] = 0
+        if new == "verified" and not card.get("last_success_at"):
+            card["last_success_at"] = card.get("exchanged_at") or ""
+        ec = vstatus.error_class_from_note(card.get("exchange_note"))
+        if ec:
+            card["last_error_class"] = ec
+        card["last_checked"] = card.get("exchanged_at") or card.get("last_seen")
         card["status_checked_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         if is_old_down:
             card["previous_exchange"] = exchange

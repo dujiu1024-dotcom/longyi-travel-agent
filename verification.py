@@ -133,7 +133,7 @@ def _result_of(exchange: str):
         return "self_described", "card_ok", 0.2
     if st in ("needs_auth", "auth_required"):
         return "auth_required", "endpoint_auth", 0.65
-    if st in ("version", "method", "needs_skill", "proto"):
+    if st in ("version", "method", "needs_skill", "proto", "protocol_mismatch"):
         return "protocol_mismatch", "endpoint_answered", 0.6
     if st == "not_a2a":
         return "not_a2a", "endpoint_answered", 0.55
@@ -247,7 +247,12 @@ def _record_check(con, record):
         return
     try:
         chk = record.get("check") or {}
-        agentdb.add_probe_history(con, (record.get("subject") or {}).get("url"),
+        url = (record.get("subject") or {}).get("url")
+        row = con.execute("SELECT checked_at FROM probe_history WHERE subject_url=? "
+                          "ORDER BY checked_at DESC, id DESC LIMIT 1", (url,)).fetchone()
+        if row and row[0] and str(row[0]) > str(chk.get("checked_at") or ""):
+            return  # a newer check is already recorded
+        agentdb.add_probe_history(con, url,
                                   chk.get("checked_at"), chk.get("status"),
                                   network=chk.get("network"), http_status=chk.get("http_status"),
                                   note=(record.get("evidence") or {}).get("excerpt"))
@@ -256,6 +261,14 @@ def _record_check(con, record):
 
 
 def upsert(con: sqlite3.Connection, record: dict):
+    # checked_at is the ordering guard: an older batch must not replace a record
+    # that was written from fresher evidence.
+    at = str((record.get("check") or {}).get("checked_at") or "")
+    row = con.execute("SELECT checked_at FROM verifications WHERE subject_url=? "
+                      "ORDER BY checked_at DESC LIMIT 1",
+                      (record["subject"]["url"],)).fetchone()
+    if row and row[0] and str(row[0]) > at:
+        return False
     sql = """INSERT OR REPLACE INTO verifications
            (id, subject_url, subject_name, result, level, confidence, checked_at,
             record, signature, signature_alg, key_id, created_at)
@@ -269,11 +282,12 @@ def upsert(con: sqlite3.Connection, record: dict):
         try:
             con.execute(sql, args)
             con.commit()
-            return
+            return True
         except sqlite3.OperationalError as e:
             if "locked" not in str(e).lower() or i == 3:
                 raise
             time.sleep(1.5)
+    return False
 
 
 def get(con, rid: str):
