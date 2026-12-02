@@ -6,7 +6,13 @@ set -euo pipefail
 REPO=${BACKUP_REPO:-/srv/longyi-backup}
 SRC=${SRC_DIR:-/srv/longyi-travel-agent-src}
 DB=${BACKUP_DB:-/srv/longyi-travel-agent-app/data/agent.db}
-KEY=${BACKUP_KEY:-${VERIFICATION_KEY_ENC_PATH:-/srv/longyi-travel-agent-app/data/verification_key.pem}}
+if [ -n "${BACKUP_KEY:-}" ]; then
+  KEY=$BACKUP_KEY
+elif [ -f "${VERIFICATION_KEY_ENC_PATH:-/etc/longyi/verification_key.pem.enc}" ]; then
+  KEY=${VERIFICATION_KEY_ENC_PATH:-/etc/longyi/verification_key.pem.enc}
+else
+  KEY=/srv/longyi-travel-agent-app/data/verification_key.pem
+fi
 KEYRING=${BACKUP_KEYRING:-/srv/longyi-travel-agent-app/data/verification_keys.json}
 KEY_PASS=${BACKUP_KEY_PASSPHRASE:-}
 PASS_FILE=${BACKUP_KEY_PASSPHRASE_FILE:-/root/.config/longyi-backup-key-pass}

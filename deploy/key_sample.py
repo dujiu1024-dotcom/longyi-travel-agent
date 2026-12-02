@@ -156,12 +156,13 @@ def main(argv=None) -> int:
         if batch["failed"]:
             result["ok"] = False
 
+    pre = records_from_snapshot(args.pre_snapshot) if args.pre_snapshot else []
     if args.pre_snapshot:
-        pre = records_from_snapshot(args.pre_snapshot)
+        old = pre
         if args.old_key_id:
-            pre = [r for r in pre if str((r.get("signature") or {}).get("key_id")) == args.old_key_id]
-        result["pre_available"] = len(pre)
-        run_batch(sample(pre, args.n, args.seed), "pre_rotation")
+            old = [r for r in pre if str((r.get("signature") or {}).get("key_id")) == args.old_key_id]
+        result["pre_available"] = len(old)
+        run_batch(sample(old, args.n, args.seed), "pre_rotation")
 
     if args.new_key_id:
         post = [r for r in live if str((r.get("signature") or {}).get("key_id")) == args.new_key_id]
@@ -169,7 +170,12 @@ def main(argv=None) -> int:
         run_batch(sample(post, args.n, args.seed), "post_rotation")
 
     if args.all:
-        run_batch(sorted(live, key=lambda r: str(r.get("id") or "")), "full_regression")
+        # Verify every pre-rotation record (even rows later replaced in the live
+        # table) plus every current row: old and new key ids both get covered.
+        full = list(live) + list(pre)
+        run_batch(sorted(full, key=lambda r: (str(r.get("id") or ""),
+                                              str((r.get("signature") or {}).get("key_id") or ""))),
+                  "full_regression")
 
     text = json.dumps(result, ensure_ascii=False, indent=2)
     print(text)
