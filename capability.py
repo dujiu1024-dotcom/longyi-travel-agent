@@ -261,15 +261,22 @@ def build_skill_calls(endpoint, skill, tier, *, adapter=None):
            "parts": [_data_part({"skillId": sid, "arguments": args})]}
     p10 = {"kind": "message", "role": "ROLE_USER", "messageId": "cap-msg",
            "parts": [_data_part({"skillId": sid, "arguments": args})]}
+    # Three dialects, in order: A2A data part with nested arguments; the
+    # REST-ish flat params many validators use; then A2A 1.0 SendMessage.
+    flat = {"skillId": sid}
+    flat.update({k: v for k, v in (args or {}).items()})
+    flat_params = {"skill": sid}
+    flat_params.update({k: v for k, v in (args or {}).items()})
     calls = [
         _rpc(t, p03, "message/send"),
+        {"url": t, "method": "JSONRPC flat params + skill", "variant": "flat-params",
+         "body": {"jsonrpc": "2.0", "id": "cap-flat", "method": "message/send",
+                  "params": flat_params}, "headers": {}},
+        _rpc(_target(endpoint), {"kind": "message", "role": "user", "messageId": "cap-data",
+                                 "parts": [_data_part(flat)]}, "message/send"),
         _rpc(t, p10, "SendMessage", {"A2A-Version": "1.0"}),
     ]
-    # A second naming dialect: skill/input instead of skillId/arguments.
-    alt = _target(endpoint)
-    calls.append(_rpc(alt, {"kind": "message", "role": "user", "messageId": "cap-alt",
-                            "parts": [_data_part({"skill": sid, "input": args})]}, "message/send"))
-    return calls[:2]
+    return calls[:3]
 
 
 def _target(endpoint):
@@ -353,7 +360,14 @@ def probe_card_skills(card, *, rounds=MAX_ROUNDS, timeout=CALL_TIMEOUT,
                 "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started))}
     can_call = auth in ("authorized", "sandbox")
     # Declared read-only skills first; then side-effect/unknown (L3).
-    ordered = sorted(skills, key=lambda s: 0 if skill_mode(s) == "read_only" else 1)
+    # When real calls are allowed, prefer a skill with declared required input
+    # (a no-arg "list" probe is less likely to be the capability we want).
+    if can_call:
+        ordered = sorted(skills, key=lambda s: (0 if required_fields(s) else 1,
+                                                0 if skill_mode(s) == "read_only" else 1))
+    else:
+        ordered = sorted(skills, key=lambda s: (0 if skill_mode(s) == "read_only" else 1,
+                                                0 if required_fields(s) else 1))
     blocked, plan = [], []
     for s in ordered:
         mode = skill_mode(s)
@@ -387,9 +401,11 @@ def probe_card_skills(card, *, rounds=MAX_ROUNDS, timeout=CALL_TIMEOUT,
             except Exception:
                 adapter = None
         calls = build_skill_calls(endpoint, skill, tier, adapter=adapter)
-        for call in calls:
-            if made >= rounds or time.time() > deadline:
+        per_skill = 0
+        for call in calls[:2]:  # leave at least one round for another skill
+            if made >= rounds or time.time() > deadline or per_skill >= 2:
                 break
+            per_skill += 1
             st, body, err, hdrs = pm.post_json(call["url"], call["body"], call["headers"],
                                                timeout=timeout, deadline=deadline)
             made += 1
