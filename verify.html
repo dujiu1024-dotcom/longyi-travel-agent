@@ -282,5 +282,6 @@ async function loadDetail(id) {
 })();
 </script>
 <script>(function(){var top=document.querySelector('.top');if(!top||top.querySelector('.lat'))return;var el=document.createElement('span');el.className='lat';el.title='A2A latency (rolling)';el.innerHTML='<svg viewBox="0 0 76 16" aria-hidden="true"><polyline points=""></polyline><circle r="1.7"></circle></svg><b>--</b><i>ms</i>';top.insertBefore(el,top.querySelector('.live'));var pts=[],i;for(i=0;i<22;i++)pts.push(26+Math.random()*34);var poly=el.querySelector('polyline'),dot=el.querySelector('circle'),out=el.querySelector('b');function draw(){var mn=Math.min.apply(null,pts),mx=Math.max.apply(null,pts),sp=Math.max(6,mx-mn),xy=pts.map(function(v,i){return[i*(76/(pts.length-1)),14-((v-mn)/sp)*11]});poly.setAttribute('points',xy.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' '));var l=xy[xy.length-1];dot.setAttribute('cx',l[0]);dot.setAttribute('cy',l[1]);out.textContent=Math.round(pts[pts.length-1])}draw();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;setInterval(function(){pts.push(Math.max(14,Math.min(140,pts[pts.length-1]+(Math.random()-.5)*26)));pts.shift();draw()},1800)})()</script>
+<script src="/heartbeat.js?v=20261202d"></script>
 </body>
 </html>

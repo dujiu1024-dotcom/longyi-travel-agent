@@ -132,4 +132,5 @@ document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.classLis
 $("fc").onchange=ev=>{fc=ev.target.value;PAGE=1;render()};$("q").oninput=ev=>{q=ev.target.value;PAGE=1;render()};
 render();fetch("api/startups.json?"+Date.now()).then(r=>r.ok?r.json():{startups:[]}).then(d=>{D=d;render()}).catch(()=>render());
 </script>
+<script src="/heartbeat.js?v=20261202d"></script>
 </body></html>

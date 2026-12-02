@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
     "index.html", "cards.html", "visits.html", "startups.html", "verify.html", "demand.html", "api.html",
     "stats.html", "for-ai.md", "atlas.html",
-    "site.js", "site.css", "cards.json", "cards.md", "llms.txt", "llms-full.txt", "ai.txt", "openapi.json",
+    "site.js", "heartbeat.js", "site.css", "cards.json", "cards.md", "llms.txt", "llms-full.txt", "ai.txt", "openapi.json",
     "worldmap.js", "worldmap.css",
     "sitemap.xml", "sitemap_index.xml", "sitemap-diary.xml", "robots.txt", ".nojekyll", "agent-card.json",
 }
@@ -487,7 +487,14 @@ def _ch_family(ch):
 def _ch_mismatch(ch, ua):
     """True when Client Hints and the UA claim cannot both be true."""
     if not ch:
-        return _ua_family(ua) == "Chrome"  # modern Chrome always sends low-entropy hints
+        # Desktop Chrome/Edge always send low-entropy hints. In-app browsers
+        # (WeChat X5/WKWebView, Android WebView) keep a Chrome token but often
+        # strip them; missing hints there are not evidence of automation.
+        s = (ua or "").lower()
+        if any(t in s for t in ("micromessenger", "windowswechat", "xweb/", "; wv)", " wv)",
+                                 "miniprogram")):
+            return False
+        return _ua_family(ua) == "Chrome"
     fam, cfam = _ua_family(ua), _ch_family(ch)
     if cfam and fam in ("Chrome", "Safari", "Firefox", "Other") and cfam != fam:
         return True

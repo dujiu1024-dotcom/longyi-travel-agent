@@ -620,6 +620,17 @@ class TrafficClassificationTests(unittest.TestCase):
         self.assertTrue(server._ch_mismatch({}, chrome))
         safari = "Mozilla/5.0 (Macintosh) Version/17.0 Safari/605.1.15"
         self.assertFalse(server._ch_mismatch({}, safari))
+        # In-app browsers keep a Chrome token but often strip Client Hints;
+        # missing hints there must not disqualify a heartbeat-backed visitor.
+        wechat = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                  "(KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 "
+                  "MicroMessenger/7.0.20 WindowsWechat")
+        webview = ("Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 "
+                   "(KHTML, like Gecko) Version/4.0 Chrome/124.0 Mobile Safari/537.36")
+        self.assertFalse(server._ch_mismatch({}, wechat))
+        self.assertFalse(server._ch_mismatch({}, webview))
+        self.assertTrue(server._ch_mismatch({"Sec-CH-UA-Platform": '"Android"'},
+                                            wechat))
 
     def _write(self, path, rows):
         with open(path, "w", encoding="utf-8") as f:
