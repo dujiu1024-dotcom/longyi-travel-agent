@@ -189,13 +189,17 @@ def _from_evidence(note: str, attempts, result=None) -> str:
     """
     note = str(note or "")
     low = note.lower()
-    codes = set(_codes(attempts)) | _note_codes(note)
-    states = _states(attempts)
+    # A card GET 200 is not an A2A answer: only handshake attempts decide the
+    # HTTP codes that classify the endpoint.
+    tries = [a for a in (attempts or []) if a.get("phase") != "card"] or list(attempts or [])
+    codes = set(_codes(tries)) | _note_codes(note)
+    states = _states(tries)
     res = str(result or "")
     core = codes - REDIRECT_CODES
     has_2xx = any(200 <= c < 300 for c in core)
     failing = {c for c in core if not (200 <= c < 300)}
     blocked_only = bool(failing) and not has_2xx and failing <= {404, 405, 410}
+    blocked_any = any(c in (404, 405, 410) for c in core)
     html_like = any(x in low for x in ("<!doctype", "<html", "<head", "<body"))
     signal = any(x in low for x in ("method not found", "-32601", "-32602", "-32009",
                                     "unsupported method", "version not supported",
@@ -223,7 +227,7 @@ def _from_evidence(note: str, attempts, result=None) -> str:
             return "non_a2a"
         # 4xx/5xx HTML is handled by its status code above; no code is not 2xx.
     if res == "protocol_mismatch" or states & {"version", "method", "needs_skill"} or signal:
-        if has_2xx or (signal and not blocked_only):
+        if (has_2xx or signal) and not blocked_any:
             return "protocol_mismatch"
     if codes and codes <= REDIRECT_CODES:
         return "no_endpoint"  # only redirects: no A2A endpoint at the advertised URL
