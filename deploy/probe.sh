@@ -135,8 +135,72 @@ if [ "$LOCAL_SERVICES" = 1 ]; then
   fi
 fi
 
+plain_summary() {
+  local f health=0 worker=0 unit=0 atlas=0 www=0 cert=0 disk=0 backup=0
+  for f in "${failures[@]}"; do
+    case "$f" in
+      healthz*) health=1 ;;
+      "worker heartbeat"*) worker=1 ;;
+      *"is not active"*) unit=1 ;;
+      atlas*|*"BingSiteAuth"*) atlas=1 ;;
+      www*|*"redirect"*) www=1 ;;
+      certificate*|*"certificate for"*) cert=1 ;;
+      disk*|*"disk "*) disk=1 ;;
+      backup*|"last backup"*) backup=1 ;;
+    esac
+  done
+  local l1 l2 l3 l4
+  if [ "$health" = 1 ]; then
+    l1="网站首页打不开了"
+    l2="接口和名片列表也加载不出来，详情页大概率一样"
+    l3="巡检已经记下，下一轮会再查"
+    l4="不用管"
+  elif [ "$unit" = 1 ]; then
+    l1="网站服务停了"
+    l2="网站和接口现在打不开，访客进不来"
+    l3="巡检已经记下，下一轮会再查"
+    l4="需要你看一眼服务器"
+  elif [ "$worker" = 1 ]; then
+    l1="巡游机器人不动了"
+    l2="网站还能开，但名片数不涨、验真不更新"
+    l3="巡检已经记下，下一轮会再查"
+    l4="不用管"
+  elif [ "$atlas" = 1 ]; then
+    l1="名片页面打不开了"
+    l2="首页和接口可能正常，名片详情页进不去"
+    l3="巡检已经记下，下一轮会再查"
+    l4="不用管"
+  elif [ "$www" = 1 ]; then
+    l1="官网首页打不开了"
+    l2="名片页和接口可能正常，从官网入口进不来"
+    l3="巡检已经记下，下一轮会再查"
+    l4="不用管"
+  elif [ "$cert" = 1 ]; then
+    l1="网站证书快过期了"
+    l2="过期后浏览器会提示不安全，访客可能不敢进"
+    l3="巡检已经记下，下一轮会再查"
+    l4="有空时更新一下证书"
+  elif [ "$disk" = 1 ]; then
+    l1="服务器硬盘快满了"
+    l2="写满后网站和备份都会出问题"
+    l3="巡检已经记下，下一轮会再查"
+    l4="有空时清理一下硬盘"
+  elif [ "$backup" = 1 ]; then
+    l1="自动备份停了"
+    l2="数据出问题时可能没有最近的备份"
+    l3="巡检已经记下，下一轮会再查"
+    l4="有空时看一眼备份"
+  else
+    l1="网站检查没通过"
+    l2="部分功能可能不正常，具体影响还不确定"
+    l3="巡检已经记下，下一轮会再查"
+    l4="不用管"
+  fi
+  printf '%s\n%s\n%s\n%s\n时间 %s' "$l1" "$l2" "$l3" "$l4" "$(date +%H:%M)"
+}
+
 if [ ${#failures[@]} -gt 0 ]; then
-  summary="probe failed on $(hostname -s 2>/dev/null || hostname): $(printf '%s; ' "${failures[@]}")"
+  summary=$(plain_summary)
   ALERT_COOLDOWN_SEC="${ALERT_COOLDOWN_SEC:-600}" bash "$SCRIPT_DIR/alert.sh" longyi-probe "$summary" || true
   exit 1
 fi

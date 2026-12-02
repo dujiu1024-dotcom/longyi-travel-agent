@@ -22,12 +22,18 @@ class AlertShTest(unittest.TestCase):
         })
         return env
 
-    def _run(self, state_dir, label):
-        return subprocess.run(["bash", SCRIPT, label, "test message"],
+    def _run(self, state_dir, label, message=None):
+        if message is None:
+            message = ("巡游机器人停了\n"
+                       "它负责发现新名片和验真，网站还能开，但名片数不涨、验真不更新\n"
+                       "自动重启没成功\n"
+                       "需要你看一眼服务器\n"
+                       "时间 23:10")
+        return subprocess.run(["bash", SCRIPT, label, message],
                               env=self._env(state_dir), capture_output=True,
                               text=True, timeout=20)
 
-    def test_stamp_is_writable_then_cooldown_suppresses(self):
+    def test_stamp_is_writable_then_repeat_is_merged(self):
         import tempfile
         state = tempfile.mkdtemp()
         first = self._run(state, "unit.test")
@@ -35,14 +41,30 @@ class AlertShTest(unittest.TestCase):
         stamp = os.path.join(state, "unit.test.last")
         self.assertTrue(os.path.exists(stamp))
         with open(stamp, encoding="utf-8") as f:
-            self.assertRegex(f.read().strip(), r"^\d+$")
+            self.assertRegex(f.read().strip(), r"^\d+ \d+$")
         self.assertTrue(os.stat(stamp).st_mode & 0o020, "stamp must be group-writable")
         self.assertNotIn("Permission denied", first.stderr)
 
         second = self._run(state, "unit.test")
         self.assertEqual(second.returncode, 0, second.stderr)
-        self.assertIn("suppressed", second.stderr)
+        self.assertIn("还是那个问题，第 2 次", second.stderr)
+        self.assertIn("还没升级，继续观察", second.stderr)
         self.assertNotIn("Permission denied", second.stderr)
+
+        third = self._run(state, "unit.test")
+        self.assertEqual(third.returncode, 0, third.stderr)
+        self.assertIn("还是那个问题，第 3 次", third.stderr)
+        self.assertIn("已经升级提醒", third.stderr)
+
+    def test_default_message_names_the_service(self):
+        import tempfile
+        state = tempfile.mkdtemp()
+        out = subprocess.run(["bash", SCRIPT, "longyi-travel-agent-worker"],
+                             env=self._env(state), capture_output=True,
+                             text=True, timeout=20)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("巡游机器人停了", out.stderr)
+        self.assertIn("名片数不涨", out.stderr)
 
 
 if __name__ == "__main__":

@@ -861,16 +861,90 @@ def send_alert(label, message, runner=None):
         return {"sent": False, "reason": "%s: %s" % (type(e).__name__, str(e)[:120])}
 
 
+PLAIN_CHECKS = {
+    "status_vs_records": ("有 {n} 张名片状态对不上", "访客会看到矛盾信息", "不用管，我会继续核对"),
+    "ghost_cards": ("多出了 {n} 张名片", "访客还能看到已经下线的名片", "不用管，我会继续核对"),
+    "category_counts": ("分类数量对不上", "按分类浏览时显示的数量和实际名片数不一致", "不用管"),
+    "doc_enums": ("文档和实际对不上", "对接方按文档接入时可能缺字段", "有空看一眼文档"),
+    "worker": ("巡游机器人不动了", "网站还能开，但名片数不涨、验真不更新", "不用管，我会继续看"),
+    "retry_backlog": ("有 {n} 张名片卡住了", "这些名片一直重试失败，暂时不会更新", "不用管"),
+    "indexnow": ("有 {n} 个新页面没提交", "新内容可能搜不到", "不用管"),
+    "internal_leak": ("内部信息可能露到公网了", "别人可能看到不该公开的内容", "请尽快看一眼"),
+    "white_screen": ("网站首页白屏了", "访客打开首页会看到空白，其他页面可能正常", "方便的话打开网站看一眼"),
+    "traffic": ("访问量突然不正常", "可能有假流量，正常访客会变慢", "不用管，我先观察"),
+}
+
+HEAL_PLAIN = {
+    "status_vs_records": ("名片状态", "刚才 {n} 张对不上的名片已恢复一致", "自动修复成功，改了 {n} 张"),
+    "ghost_cards": ("多出来的名片", "刚才多出来的 {n} 张已经处理掉", "自动修复成功，处理了 {n} 张"),
+    "category_counts": ("分类数量", "按分类浏览的数字恢复正常", "自动修复成功"),
+    "retry_backlog": ("卡住的名片", "卡住的 {n} 张已经重新开始更新", "自动修复成功，恢复了 {n} 张"),
+    "worker": ("巡游机器人", "名片发现和验真恢复正常", "自动重启成功，服务已恢复"),
+    "indexnow": ("搜索引擎提交", "新页面已经重新提交", "自动提交成功"),
+}
+
+STATUS_WORDS = {
+    "active": "正常", "enabled": "正常", "ok": "正常", "live": "正常",
+    "published": "已发布", "deleted": "已删除", "disabled": "已下架",
+    "hidden": "已隐藏", "draft": "草稿", "pending": "待审核",
+}
+
+
+def _example(r):
+    samples = r.get("samples") or []
+    if not samples:
+        return ""
+    s = samples[0]
+    if not isinstance(s, dict):
+        return "比如其中 1 张：" + _text(str(s), 40)
+    slug = s.get("slug") or s.get("id") or s.get("name")
+    page = s.get("page_status") or s.get("page") or s.get("status")
+    rec = s.get("record_status") or s.get("record") or s.get("db_status")
+    if slug and (page or rec):
+        pw = STATUS_WORDS.get(str(page), str(page)) if page else "不一致"
+        rw = STATUS_WORDS.get(str(rec), str(rec)) if rec else "不一致"
+        return "比如「%s」页面显示%s，后台记录是%s" % (slug, pw, rw)
+    if slug:
+        return "比如「%s」这张" % slug
+    return ""
+
+
+def _plain_action(r, reason):
+    if "自愈执行失败" in reason:
+        if r.get("id") == "worker":
+            return "自动重启没成功"
+        return "自动修复没成功，已经停下来"
+    if "自愈" in reason and "次" in reason:
+        return "自动修复过几次，问题又回来了"
+    return "这个问题我没敢自动动"
+
+
+def _plain_message(lines):
+    return "\n".join(lines + ["时间 " + time.strftime("%H:%M", time.localtime())])
+
+
 def _alert_message(r, reason):
-    lines = ["[selfcheck] %s (%s)" % (r["title"], r["id"]),
-             "级别: %s  计数: %s" % (r["severity"], r.get("count")),
-             "摘要: %s" % r.get("summary"),
-             "原因: %s" % reason]
-    for s in (r.get("samples") or [])[:3]:
-        lines.append("样本: " + _text(json.dumps(s, ensure_ascii=False), 220))
-    if r.get("detail", {}).get("suggested_command"):
-        lines.append("建议: " + r["detail"]["suggested_command"])
-    return "\n".join(lines)
+    spec = PLAIN_CHECKS.get(r.get("id"), ("网站有个小问题", "部分功能可能不正常", "不用管"))
+    conclusion = spec[0].format(n=r.get("count") or 0)
+    impact = spec[1]
+    example = _example(r) if r.get("id") in ("status_vs_records", "ghost_cards") else ""
+    if example:
+        impact = example + "，" + impact
+    user = spec[2]
+    if "自愈执行失败" in reason:
+        if r.get("id") == "worker":
+            user = "需要你看一眼服务器"
+        else:
+            user = "需要你确认哪边是对的"
+    return _plain_message([conclusion, impact, _plain_action(r, reason), user])
+
+
+def _heal_message(r, entry):
+    cid = r.get("id")
+    n = r.get("count") or 0
+    subject, detail, result = HEAL_PLAIN.get(cid, ("一个小问题", "已经恢复正常", "自动修复成功"))
+    first = "巡游机器人已经重启好了" if cid == "worker" else subject + "已经修好了"
+    return _plain_message([first, detail.format(n=n), result.format(n=n), "不用管"])
 
 
 def evaluate(results, state, dry_run=True, now=None, alert_fn=None, con=None):
@@ -931,6 +1005,8 @@ def evaluate(results, state, dry_run=True, now=None, alert_fn=None, con=None):
         st.setdefault("heals", []).append(now)
         r["heal"] = {"decision": "applied", "action": healer.__name__,
                      "ok": entry["ok"], "entry": entry}
+        if entry["ok"]:
+            r["heal_alert"] = alert_fn("selfcheck_heal_" + cid, _heal_message(r, entry))
     _trim(state, now)
     return results
 
