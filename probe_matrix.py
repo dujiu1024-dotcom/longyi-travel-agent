@@ -80,11 +80,11 @@ class _ConnectReadTimeout:
             pass
 
 
-class _HTTPConnection(_ConnectReadTimeout, http.client.HTTPConnection):
+class _HTTPConnection(_ConnectReadTimeout, netguard.PinnedHTTPConnection):
     pass
 
 
-class _HTTPSConnection(_ConnectReadTimeout, http.client.HTTPSConnection):
+class _HTTPSConnection(_ConnectReadTimeout, netguard.PinnedHTTPSConnection):
     pass
 
 
@@ -127,7 +127,7 @@ def _request(u, *, data=None, headers=None, timeout=CARD_READ_TIMEOUT, method=No
              deadline=None):
     # Re-validate at send time, not only when the URL was first accepted: a
     # hostname may resolve differently now, and every redirect hop lands here.
-    if not netguard.is_public_url(u):
+    if not netguard.is_public_url(u, pin_address=True):
         return None, "", "blocked: non-public or disallowed URL", {}
     host = (urllib.parse.urlparse(u).hostname or "").lower()
     if deadline is not None:

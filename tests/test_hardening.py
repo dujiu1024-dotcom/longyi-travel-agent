@@ -222,6 +222,22 @@ class PoliteGuardTests(unittest.TestCase):
             self.assertIsNone(polite.fetch("https://example.com/x"))
             guard.assert_called()
 
+    def test_validated_ip_is_pinned_for_connect(self):
+        with mock.patch("netguard.resolve", return_value=["93.184.216.34"]):
+            self.assertTrue(netguard.is_public_url("https://example.com/x", pin_address=True))
+        self.assertEqual(netguard.pinned_ip("example.com"), "93.184.216.34")
+        conn = netguard.PinnedHTTPConnection("example.com", 80, timeout=2)
+        with mock.patch("netguard.socket.create_connection") as create:
+            create.return_value = mock.MagicMock()
+            conn.connect()
+        self.assertEqual(create.call_args[0][0][0], "93.184.216.34")
+
+    def test_local_bypass_refuses_production_start(self):
+        env = {"VERIFY_ALLOW_LOCAL": "1", "PUBLIC_BASE_URL": "https://longyiagent.online"}
+        with mock.patch.dict(os.environ, env, clear=False):
+            with self.assertRaises(SystemExit):
+                netguard.assert_production_safe()
+
 
 class BackupRetentionTests(unittest.TestCase):
     def test_retention_clause_for_iso_and_epoch_tables(self):

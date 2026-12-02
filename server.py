@@ -8,7 +8,7 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import datetime, hashlib, ipaddress, json, mimetypes, os, posixpath, re, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, actions, atlas, citations, config, db, geoip, geoname, intel, intents, monitor, ratelimit, status, trust, verification
+import a2a_core, actions, atlas, citations, config, db, geoip, geoname, intel, intents, monitor, netguard, ratelimit, status, trust, verification
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -289,10 +289,31 @@ def _verify(c):
     return status.classify_card(c)
 
 
+_MAP_FIELDS = ("name", "name_zh", "card_url", "endpoint", "status", "exchange",
+               "exchange_note", "probe", "exchanged_at", "category", "country")
+
+
+def _map_cards(con, only_dated=False):
+    """Only the fields the maps need, extracted by SQLite instead of full docs."""
+    cols = ",".join("json_extract(doc,'$.%s')" % f for f in _MAP_FIELDS)
+    where = " WHERE json_extract(doc,'$.exchanged_at') IS NOT NULL" if only_dated else ""
+    out = []
+    for row in con.execute("SELECT %s FROM cards%s" % (cols, where)):
+        card = dict(zip(_MAP_FIELDS, row))
+        if isinstance(card.get("probe"), str):
+            try:
+                card["probe"] = json.loads(card["probe"])
+            except Exception:
+                card["probe"] = {}
+        if card.get("card_url"):
+            out.append(card)
+    return out
+
+
 def _starmap_doc():
     con = db.connect()
     try:
-        cards = [json.loads(r[0]) for r in con.execute("SELECT doc FROM cards")]
+        cards = _map_cards(con, only_dated=True)
         visits = []
         for who, cs in con.execute("SELECT who, cards FROM visits"):
             try:
@@ -319,10 +340,43 @@ def _starmap_doc():
 def _worldmap_doc():
     con = db.connect()
     try:
-        cards = [json.loads(r[0]) for r in con.execute("SELECT doc FROM cards")]
+        cards = _map_cards(con)
         return atlas.worldmap_doc(con, cards)
     finally:
         con.close()
+
+
+_ENC_SQL = """
+WITH all_rows AS (
+  SELECT 'out' AS dir, 'hello' AS kind, json_extract(doc,'$.exchanged_at') AS t,
+         json_extract(doc,'$.name') AS name, json_extract(doc,'$.name_zh') AS name_zh,
+         json_extract(doc,'$.card_url') AS url, json_extract(doc,'$.endpoint') AS endpoint,
+         json_extract(doc,'$.website') AS website, json_extract(doc,'$.exchange') AS status,
+         json_extract(doc,'$.status') AS verify_raw, json_extract(doc,'$.exchange') AS exchange,
+         json_extract(doc,'$.exchange_note') AS exchange_note, json_extract(doc,'$.probe') AS probe,
+         json_extract(doc,'$.reason') AS reason, NULL AS text, NULL AS text_zh, NULL AS text_en,
+         NULL AS trans, NULL AS method, NULL AS country, NULL AS city, NULL AS visits_n,
+         CASE WHEN EXISTS (
+           SELECT 1 FROM visits v2
+           WHERE json_extract(v2.who,'$.card_url')=json_extract(cards.doc,'$.card_url')
+              OR EXISTS (SELECT 1 FROM json_each(v2.cards)
+                         WHERE json_each.value=json_extract(cards.doc,'$.card_url'))
+         ) THEN 1 ELSE 0 END AS mu
+  FROM cards WHERE json_extract(doc,'$.exchanged_at') IS NOT NULL
+  UNION ALL
+  SELECT 'in', COALESCE(v.kind,'message'), v.t,
+         COALESCE(json_extract(v.who,'$.name'), v.from_name,
+                  json_extract(v.nick,'$.zh'), json_extract(v.nick,'$.en'), 'an agent'),
+         json_extract(p.doc,'$.name_zh'),
+         COALESCE(json_extract(v.who,'$.card_url'), json_extract(v.cards,'$[0]')),
+         json_extract(p.doc,'$.endpoint'), json_extract(p.doc,'$.website'), v.kind,
+         NULL, NULL, NULL, NULL, NULL,
+         v.text, v.text_zh, v.text_en, v.trans, v.method, v.ip_country, v.city, v.visits_n,
+         CASE WHEN p.card_url IS NOT NULL THEN 1 ELSE 0 END
+  FROM visits v LEFT JOIN cards p
+    ON p.card_url = COALESCE(json_extract(v.who,'$.card_url'), json_extract(v.cards,'$[0]'))
+)
+"""
 
 
 def _encounters_doc(query):
@@ -331,82 +385,65 @@ def _encounters_doc(query):
     direction = qs.get("dir", ["all"])[0]
     typ = qs.get("type", [""])[0]
     q = (qs.get("q", [""])[0] or "").strip().lower()
+    where, params = [], []
+    if direction in ("out", "in"):
+        where.append("dir=?"); params.append(direction)
+    elif direction == "mu":
+        where.append("mu=1")
+    if typ:
+        where.append("kind=?"); params.append(typ)
+    if q:
+        where.append("(lower(coalesce(name,'')) LIKE ? OR lower(coalesce(name_zh,'')) LIKE ? "
+                     "OR lower(coalesce(url,'')) LIKE ? OR lower(coalesce(text,'')) LIKE ? "
+                     "OR lower(coalesce(city,'')) LIKE ? OR lower(coalesce(country,'')) LIKE ? "
+                     "OR lower(coalesce(method,'')) LIKE ?)")
+        params += ["%" + q + "%"] * 7
+    where_sql = (" WHERE " + " AND ".join(where)) if where else ""
     con = db.connect()
     try:
-        cards = [json.loads(r[0]) for r in con.execute("SELECT doc FROM cards")]
-        raw = con.execute("SELECT t,kind,method,from_name,text,cards,ip_country,city,nick,who,visits_n,"
-                          "text_zh,text_en,trans,quality_note FROM visits ORDER BY t DESC").fetchall()
+        groups = con.execute(_ENC_SQL + "SELECT dir, kind, SUM(mu), "
+                             "SUM(CASE WHEN dir='out' AND status='sent' THEN 1 ELSE 0 END), COUNT(*) "
+                             "FROM all_rows GROUP BY dir, kind").fetchall()
+        total = con.execute(_ENC_SQL + "SELECT COUNT(*) FROM all_rows" + where_sql, params).fetchone()[0]
+        pages = max(1, (total + per - 1) // per)
+        page = min(page, pages)
+        raw = con.execute(_ENC_SQL + "SELECT dir,kind,t,name,name_zh,url,endpoint,website,status,"
+                          "verify_raw,exchange,exchange_note,probe,reason,text,text_zh,text_en,trans,"
+                          "method,country,city,visits_n,mu FROM all_rows" + where_sql +
+                          " ORDER BY t DESC LIMIT ? OFFSET ?",
+                          params + [per, (page - 1) * per]).fetchall()
     finally:
         con.close()
-    visits = []
-    for t, kind, method, frm, text, cs, country, city, nick, who, vn, zh_txt, en_txt, trans, qnote in raw:
-        try: cards_l = json.loads(cs) if cs else []
-        except Exception: cards_l = []
-        try: who_d = json.loads(who) if who else None
-        except Exception: who_d = None
-        visits.append({"t": t, "kind": kind, "method": method, "from": frm, "text": text,
-                       "text_zh": zh_txt, "text_en": en_txt, "trans": trans, "quality_note": qnote,
-                       "cards": cards_l, "country": country, "city": city, "who": who_d,
-                       "city_zh": geoname.city_zh(city), "country_zh": geoname.country_zh(country),
-                       "nick": nick, "visits_n": vn})
-    back = _mutual_urls(cards, visits)
-    rows = []
-    for c in cards:
-        t = c.get("exchanged_at")
-        if not t:
-            continue
-        rows.append({"dir": "out", "kind": "hello", "t": t, "name": c.get("name"),
-                     "name_zh": c.get("name_zh"), "slug": _slug(c),
-                     "host": _host(c.get("endpoint") or c.get("card_url")),
-                     "url": c.get("card_url"), "website": c.get("website"), "status": c.get("exchange"),
-                     "verify": _verify(c), "reason": c.get("reason"),
-                     "mu": c.get("card_url") in back})
-    for v in visits:
-        who = v.get("who") or {}
-        name = who.get("name") or v.get("from") or ""
-        if not name and v.get("nick"):
-            try:
-                nk = json.loads(v["nick"]); name = nk.get("zh") or nk.get("en") or ""
-            except Exception:
-                pass
-        url = who.get("card_url") or (v.get("cards") or [None])[0]
-        peer = next((c for c in cards if c.get("card_url") == url), None)
-        rows.append({"dir": "in", "kind": v.get("kind") or "message", "t": v.get("t"),
-                     "name": name or "an agent", "name_zh": (peer or {}).get("name_zh"),
-                     "slug": _slug(peer) if peer else None, "host": _host(url),
-                     "url": url, "website": (peer or {}).get("website"), "status": v.get("kind"), "text": v.get("text"),
-                     "text_zh": v.get("text_zh"), "text_en": v.get("text_en"), "trans": v.get("trans"),
-                     "method": v.get("method"), "country": v.get("country"), "city": v.get("city"),
-                     "city_zh": v.get("city_zh"), "country_zh": v.get("country_zh"),
-                     "visits_n": v.get("visits_n"), "mu": bool(peer) or bool(url in back)})
-    counts = {"all": len(rows), "out": 0, "in": 0, "mu": 0, "sent": 0,
+    counts = {"all": 0, "out": 0, "in": 0, "mu": 0, "sent": 0,
               "hello": 0, "card": 0, "message": 0, "call": 0}
-    for r in rows:
-        counts[r["dir"]] += 1
-        if r["mu"]:
-            counts["mu"] += 1
-        if r["dir"] == "out" and r.get("status") == "sent":
-            counts["sent"] += 1
-        if r["kind"] in counts:
-            counts[r["kind"]] += 1
-
-    def keep(r):
-        if direction == "out" and r["dir"] != "out": return False
-        if direction == "in" and r["dir"] != "in": return False
-        if direction == "mu" and not r["mu"]: return False
-        if typ and r["kind"] != typ: return False
-        if q:
-            hay = " ".join(str(r.get(k) or "") for k in ("name", "name_zh", "host", "text", "city", "country", "method"))
-            if q not in hay.lower(): return False
-        return True
-
-    rows = [r for r in rows if keep(r)]
-    rows.sort(key=lambda r: str(r.get("t") or ""), reverse=True)
-    total = len(rows)
-    pages = max(1, (total + per - 1) // per)
-    page = min(page, pages)
-    return {"updated": _now(), "counts": counts, "total": total, "page": page, "per": per, "pages": pages,
-            "items": rows[(page - 1) * per: page * per]}
+    for d, k, mu, sent, n in groups:
+        counts["all"] += n
+        counts[d] = counts.get(d, 0) + n
+        counts["mu"] += mu or 0
+        counts["sent"] += sent or 0
+        if k in counts:
+            counts[k] += n
+    rows = []
+    for (d, kind, t, name, name_zh, url, endpoint, website, st, verify_raw,
+         exchange, note, probe, reason, text, text_zh, text_en, trans, method,
+         country, city, visits_n, mu) in raw:
+        if isinstance(probe, str):
+            try:
+                probe = json.loads(probe)
+            except Exception:
+                probe = {}
+        verify = (status.key(verify_raw) if verify_raw else
+                  _verify({"exchange": exchange, "exchange_note": note, "probe": probe or {}}))
+        rows.append({"dir": d, "kind": kind, "t": t, "name": name,
+                     "name_zh": name_zh, "slug": _slug({"name": name, "card_url": url}),
+                     "host": _host(endpoint or url), "url": url, "website": website,
+                     "status": st, "verify": verify, "reason": reason, "text": text,
+                     "text_zh": text_zh, "text_en": text_en, "trans": trans, "method": method,
+                     "country": country, "city": city, "city_zh": geoname.city_zh(city),
+                     "country_zh": geoname.country_zh(country), "visits_n": visits_n,
+                     "mu": bool(mu)})
+    return {"updated": _now(), "counts": counts, "total": total, "page": page, "per": per,
+            "pages": pages, "items": rows}
 
 
 def _safe_path(path: str):
@@ -938,6 +975,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
+    netguard.assert_production_safe()
     port = int(os.environ.get("PORT", "8000"))
     host = os.environ.get("HOST", "0.0.0.0")
     try:

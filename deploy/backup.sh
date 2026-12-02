@@ -7,6 +7,11 @@ REPO=${BACKUP_REPO:-/srv/longyi-backup}
 SRC=${SRC_DIR:-/srv/longyi-travel-agent-src}
 DB=${BACKUP_DB:-/srv/longyi-travel-agent-app/data/agent.db}
 KEY=${BACKUP_KEY:-/srv/longyi-travel-agent-app/data/verification_key.pem}
+KEY_PASS=${BACKUP_KEY_PASSPHRASE:-}
+PASS_FILE=${BACKUP_KEY_PASSPHRASE_FILE:-/root/.config/longyi-backup-key-pass}
+if [ -z "$KEY_PASS" ] && [ -r "$PASS_FILE" ]; then
+  KEY_PASS=$(cat "$PASS_FILE")
+fi
 REMOTE=${BACKUP_REMOTE:-git@github.com:dujiu1024-dotcom/longyi-backup.git}
 BRANCH=${BACKUP_BRANCH:-main}
 SSH_KEY=${BACKUP_SSH_KEY:-/root/.ssh/longyi_backup}
@@ -16,13 +21,25 @@ if [ ! -d "$REPO/.git" ]; then
   git -C "$REPO" init -q -b "$BRANCH"
   git -C "$REPO" remote add origin "$REMOTE"
 fi
-printf '*.db\n*.db-wal\n*.db-shm\n*.sqlite\n*.sqlite3\n' >"$REPO/.gitignore"
+printf '*.db\n*.db-wal\n*.db-shm\n*.sqlite\n*.sqlite3\nkeys/verification_key.pem\n' >"$REPO/.gitignore"
 
 python3 "$SRC/deploy/backup_export.py" "$REPO/export"
 
-# private key lives on the server only; the repository is private
+# Never commit the signing key in plaintext.  With BACKUP_KEY_PASSPHRASE set,
+# keep an AES-256 archive; without it, skip the key entirely.  The restore
+# drill treats a missing key as "unverified", not as a failed restore.
+git -C "$REPO" rm --cached -q keys/verification_key.pem 2>/dev/null || true
+rm -f "$REPO/keys/verification_key.pem"
 if [ -f "$KEY" ]; then
-  install -m 600 -o root -g root "$KEY" "$REPO/keys/verification_key.pem"
+  if [ -n "$KEY_PASS" ] && command -v openssl >/dev/null 2>&1; then
+    umask 077
+    BACKUP_KEY_PASSPHRASE="$KEY_PASS" openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
+      -in "$KEY" -out "$REPO/keys/verification_key.pem.enc" \
+      -pass env:BACKUP_KEY_PASSPHRASE
+    echo "backup key: encrypted archive keys/verification_key.pem.enc"
+  else
+    echo "WARNING: BACKUP_KEY_PASSPHRASE not set; signing key was not backed up" >&2
+  fi
 fi
 
 if git -C "$REPO" ls-files | grep -Eq '\.(db|db-wal|db-shm|sqlite|sqlite3)$'; then

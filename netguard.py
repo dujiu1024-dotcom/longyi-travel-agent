@@ -11,6 +11,7 @@ message goes through here first.  The rules are deliberately narrow:
 
 `resolve()` is also used by the atlas so DNS lookups cannot hang a worker lap.
 """
+import http.client
 import ipaddress
 import os
 import socket
@@ -39,6 +40,26 @@ def _configured_ports():
 def _allow_local():
     # Kept for local development only; production must not set this.
     return os.environ.get("VERIFY_ALLOW_LOCAL") == "1"
+
+
+def _is_production() -> bool:
+    try:
+        u = urlparse(os.environ.get("PUBLIC_BASE_URL") or "")
+        return u.scheme == "https" and (u.hostname or "") not in ("localhost", "127.0.0.1", "::1")
+    except Exception:
+        return False
+
+
+def assert_production_safe():
+    """Refuse to start web/worker with the local-address bypass enabled."""
+    if not _allow_local():
+        return
+    if _is_production():
+        raise SystemExit(
+            "refusing to start: VERIFY_ALLOW_LOCAL=1 is a local-development bypass "
+            "and is forbidden when PUBLIC_BASE_URL is a public https origin"
+        )
+    print("WARNING: VERIFY_ALLOW_LOCAL=1 disables public-address checks", flush=True)
 
 
 def is_public_ip(value) -> bool:
@@ -103,6 +124,55 @@ def resolve_public(host, port=None, timeout=3.0):
     return ips
 
 
+# --- DNS pinning -----------------------------------------------------------
+# `is_public_url(pin=True)` resolves and validates once, then records the
+# validated address for this thread.  The HTTP connection below uses that
+# address instead of resolving the hostname a second time, closing the
+# DNS-rebinding window between validation and connect.
+_PINS = threading.local()
+
+
+def pin(host: str, ips) -> None:
+    if not host or not ips:
+        return
+    m = getattr(_PINS, "map", None)
+    if m is None:
+        m = _PINS.map = {}
+    m[(host or "").strip().lower().rstrip(".")] = str(ips[0])
+
+
+def pinned_ip(host: str):
+    m = getattr(_PINS, "map", None) or {}
+    return m.get((host or "").strip().lower().rstrip("."))
+
+
+def clear_pins() -> None:
+    _PINS.map = {}
+
+
+class _PinnedMixin:
+    """Route this connection to the validated IP, preserving Host/SNI."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._create_connection = self._pinned_create
+
+    def _pinned_create(self, address, timeout=None, source_address=None):
+        host, port = address
+        ip = pinned_ip(host)
+        if ip:
+            address = (ip, port)
+        return socket.create_connection(address, timeout, source_address)
+
+
+class PinnedHTTPConnection(_PinnedMixin, http.client.HTTPConnection):
+    pass
+
+
+class PinnedHTTPSConnection(_PinnedMixin, http.client.HTTPSConnection):
+    pass
+
+
 def _host_allowed(host: str) -> bool:
     host = (host or "").strip().lower().rstrip(".")
     if not host or len(host) > 253:
@@ -117,8 +187,12 @@ def _host_allowed(host: str) -> bool:
         return "." in host
 
 
-def is_public_url(url, allowed_ports=None) -> bool:
-    """True only when ``url`` points at a public http(s) host on an allowed port."""
+def is_public_url(url, allowed_ports=None, pin_address=False) -> bool:
+    """True only when ``url`` points at a public http(s) host on an allowed port.
+
+    With ``pin_address`` the validated address is remembered for the HTTP
+    client, so the connection cannot be rebound to another IP after the check.
+    """
     if _allow_local():
         return True
     try:
@@ -138,7 +212,9 @@ def is_public_url(url, allowed_ports=None) -> bool:
         ports = allowed_ports or _configured_ports()
         if port not in ports:
             return False
-        resolve_public(u.hostname, port)
+        ips = resolve_public(u.hostname, port)
+        if pin_address:
+            pin(u.hostname, ips)
         return True
     except Exception:
         return False

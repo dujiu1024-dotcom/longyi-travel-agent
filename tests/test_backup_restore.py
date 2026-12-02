@@ -107,5 +107,33 @@ class BackupRestoreTests(unittest.TestCase):
         )
 
 
+    def test_restore_without_key_is_allowed(self):
+        src = os.path.join(self.work, "agent.db")
+        con = sqlite3.connect(src)
+        con.executescript(db.SCHEMA)
+        record = verification.build_record(CARD, http_status=200, evidence_note="HTTP 200")
+        con.execute("INSERT INTO verifications (id,subject_url,subject_name,result,level,confidence,"
+                    "checked_at,record,signature,signature_alg,key_id,created_at) "
+                    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (record["id"], CARD["card_url"], CARD["name"], record["check"]["result"],
+                     record["check"]["level"], record["confidence"], record["check"]["checked_at"],
+                     json.dumps(record), record["signature"]["value"], record["signature"]["alg"],
+                     record["signature"]["key_id"], record["check"]["checked_at"]))
+        con.commit()
+        con.close()
+        export = os.path.join(self.work, "export-nokey")
+        subprocess.run([sys.executable, os.path.join(ROOT, "deploy", "backup_export.py"), export],
+                       env=dict(os.environ, BACKUP_DB=src), check=True, capture_output=True)
+        restored = os.path.join(self.work, "restored-nokey.db")
+        proc = subprocess.run([sys.executable, os.path.join(ROOT, "deploy", "backup_restore.py"),
+                               export, restored], check=True, capture_output=True, text=True)
+        doc = json.loads(proc.stdout)
+        self.assertTrue(doc["ok"], doc)
+        self.assertEqual(doc["verifications"]["total"], 1)
+        self.assertEqual(doc["verifications"]["signatures_ok"], 0)
+        self.assertEqual(doc["verifications"]["unverified"], 1)
+        self.assertEqual(doc["verifications"]["invalid"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

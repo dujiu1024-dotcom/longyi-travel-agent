@@ -609,6 +609,8 @@ def recheck(con, have, limit=3, seconds=120):
 
 
 def main():
+    import netguard
+    netguard.assert_production_safe()
     con = agentdb.connect()   # the agent's own database (data/agent.db); cards.json is only an export
     try: geoname.ensure(con)  # seed/refresh city -> Chinese display names
     except Exception as e: print("geo names seed failed:", str(e)[:120], flush=True)

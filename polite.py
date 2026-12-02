@@ -269,7 +269,21 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-_NO_REDIRECT = urllib.request.build_opener(_NoRedirect)
+class _PinnedHTTPHandler(urllib.request.HTTPHandler):
+    def http_open(self, req):
+        return self.do_open(netguard.PinnedHTTPConnection, req)
+
+
+class _PinnedHTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(netguard.PinnedHTTPSConnection, req, context=self._context)
+
+
+# Pinned connections: netguard.is_public_url(pin_address=True) records the
+# validated IP for this thread, so urllib does not resolve the host again.
+_NO_REDIRECT = urllib.request.build_opener(
+    urllib.request.ProxyHandler(), _NoRedirect, _PinnedHTTPHandler(), _PinnedHTTPSHandler()
+)
 
 
 def fetch(url, timeout=10, max_bytes=400_000, accept=None, text_types=None, robots=True,
@@ -290,7 +304,7 @@ def fetch(url, timeout=10, max_bytes=400_000, accept=None, text_types=None, robo
             return None
         if parsed.scheme not in ("http", "https") or not parsed.hostname:
             return None
-        if not netguard.is_public_url(current):
+        if not netguard.is_public_url(current, pin_address=True):
             return None
         if robots and not allowed(current):
             return None
