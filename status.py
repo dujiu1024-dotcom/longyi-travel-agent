@@ -330,8 +330,9 @@ def _from_evidence(note: str, attempts, result=None) -> str:
     blocked_only = bool(failing) and not has_2xx and failing <= {404, 405, 410}
     html_like = any(x in low for x in ("<!doctype", "<html", "<head", "<body"))
 
-    if (402 in codes or (latest_state == "payment_required" and not fresh) or "payment required" in low
-            or low.startswith("payment")):
+    x402_body = re.search(r'"x402Version"|"payTo"|"maxTimeoutSeconds"|"accepts"\s*:', note)
+    if (402 in codes or (latest_state == "payment_required" and not fresh)
+            or "payment required" in low or low.startswith("payment") or x402_body):
         return "payment_required"
     if (429 in codes or (latest_state == "rate_limited" and not fresh) or "rate limit" in low
             or "too many requests" in low or re.search(r"\b429\b", note)

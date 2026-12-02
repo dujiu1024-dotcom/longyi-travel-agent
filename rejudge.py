@@ -70,6 +70,12 @@ def rejudge(con, apply=False):
         prev_status = vstatus.key(card.get("status")) if card.get("status") else ""
         old = old_verify(card)
         hist = agentdb.probe_history(con, card_url)
+        if not hist and prev_status in ("protocol_mismatch",):
+            # A legacy blanket label with no trail must be re-derived, not kept:
+            # "no response" is a transient, not a protocol disagreement.
+            hist = [{"checked_at": card.get("exchanged_at") or card.get("last_checked") or "",
+                     "network": vstatus.network_name(),
+                     "status": prev_status}]
         new = vstatus.classify_card(card, hist)
         before[old] += 1
         after[new] += 1
