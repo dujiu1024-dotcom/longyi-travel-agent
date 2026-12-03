@@ -365,6 +365,26 @@ def _service_state(name=WORKER_SERVICE) -> str:
         return "unknown"
 
 
+def _recent_worker_errors(seconds=3600, limit=400):
+    """Uncaught exceptions the worker logged recently (data/worker-errors.log)."""
+    try:
+        with open(os.path.join(DATA, "worker-errors.log"), encoding="utf-8") as f:
+            lines = f.readlines()[-limit:]
+    except OSError:
+        return []
+    cutoff = time.time() - seconds
+    out = []
+    for line in lines:
+        try:
+            rec = json.loads(line)
+            ts = datetime.datetime.strptime(rec.get("t", ""), "%Y-%m-%dT%H:%M:%SZ")
+        except (TypeError, ValueError):
+            continue
+        if ts.replace(tzinfo=datetime.timezone.utc).timestamp() >= cutoff:
+            out.append(rec)
+    return out
+
+
 def check_worker(con, laps=None, active=None, sample_n=SAMPLE_N) -> dict:
     """A live process is not enough: the last lap must also be fresh and useful."""
     import monitor
@@ -385,13 +405,15 @@ def check_worker(con, laps=None, active=None, sample_n=SAMPLE_N) -> dict:
                         "systemctl 不可用且没有 laps 记录（本地/容器）")
     stale = bool(hb.get("stale"))
     dead = active in ("inactive", "failed", "unknown")
+    errors = _recent_worker_errors()
+    error_sigs = sorted({str(e.get("signature") or "") for e in errors if e.get("signature")})[:5]
     empty_streak = 0
     for lap in laps or []:
         useful = any(int(lap.get(k) or 0) > 0 for k in ("new", "probed", "hellos", "translated"))
         if useful:
             break
         empty_streak += 1
-    ok = not stale and not dead
+    ok = not stale and not dead and not errors
     severity = "high"
     pieces = ["worker=%s" % active]
     if hb.get("last_lap"):
@@ -400,10 +422,14 @@ def check_worker(con, laps=None, active=None, sample_n=SAMPLE_N) -> dict:
         pieces.append("no lap recorded")
     if empty_streak:
         pieces.append("连续 %d 圈无产出" % empty_streak)
+    if errors:
+        pieces.append("最近 1 小时 %d 条未捕获异常（签名 %s）" % (len(errors), ",".join(error_sigs) or "?"))
     summary = "；".join(pieces)
     return _result("worker", "worker 存活 / 最近一圈产出", severity, ok, summary,
-                   (1 if stale else 0) + (1 if dead else 0), [x for x in (laps or [])[:sample_n]],
+                   (1 if stale else 0) + (1 if dead else 0) + len(errors),
+                   [x for x in (laps or [])[:sample_n]],
                    detail={"active": active, "heartbeat": hb, "empty_streak": empty_streak,
+                           "worker_errors": len(errors), "worker_error_signatures": error_sigs,
                            "restart_eligible": bool(stale or active in ("inactive", "failed"))})
 
 
@@ -957,6 +983,9 @@ def _alert_message(r, reason):
     spec = PLAIN_CHECKS.get(r.get("id"), ("网站有个小问题", "部分功能可能不正常", "请查看详情"))
     conclusion = spec[0].format(n=r.get("count") or 0)
     impact = spec[1]
+    sigs = (r.get("detail") or {}).get("worker_error_signatures") or []
+    if sigs:
+        impact = "未捕获异常签名 " + ",".join(sigs[:3]) + "；" + impact
     example = _example(r) if r.get("id") in ("status_vs_records", "ghost_cards") else ""
     if example:
         impact = example + "，" + impact

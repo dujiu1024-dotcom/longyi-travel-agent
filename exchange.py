@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """龍奕·网络巡游 — travels registries, fetches Agent Cards, says hello (card exchange)."""
 import live, json, os, re, signal, sys, threading, time, uuid, urllib.request, urllib.parse, urllib.error
+import hashlib, traceback
 import config
 import atlas
 import db as agentdb
@@ -38,6 +39,36 @@ REVISIT = 7 * 86400      # established contacts: check in again every 7 days
 # Failed probes of never-seen URLs are not retried for a week by default: the
 # same /visits-like URLs recur across hosts and were eating the crawl budget.
 PROBE_NEGATIVE_HOURS = int(os.environ.get("PROBE_NEGATIVE_HOURS", "168"))
+WORKER_ERRORS = os.path.join(HERE, "data", "worker-errors.log")
+WORKER_ERRORS_MAX = 1_000_000  # rotate instead of letting one loop fill the disk
+
+
+def log_worker_error(kind, exc, **context):
+    """Record an uncaught/card-level exception as JSONL and return its signature.
+
+    The signature is a hash of kind + exception type + file:line + the message
+    with digits normalised, so the same defect across laps dedupes to one alert
+    label instead of a silent, ever-growing log.
+    """
+    frames = traceback.extract_tb(exc.__traceback__) if exc.__traceback__ else []
+    where = ("%s:%s:%s" % (os.path.basename(frames[-1].filename), frames[-1].lineno, frames[-1].name)
+             if frames else "")
+    message = str(exc)
+    normalised = re.sub(r"\d+", "#", message)[:200]
+    sig = hashlib.sha1(("%s|%s|%s|%s" % (kind, type(exc).__name__, where, normalised)).encode()).hexdigest()[:12]
+    record = {"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "kind": kind,
+              "signature": sig, "error": type(exc).__name__, "message": message[:500],
+              "where": where, "context": {k: (str(v)[:200] if v is not None else None)
+                                          for k, v in context.items()}}
+    try:
+        os.makedirs(os.path.dirname(WORKER_ERRORS), exist_ok=True)
+        if os.path.exists(WORKER_ERRORS) and os.path.getsize(WORKER_ERRORS) > WORKER_ERRORS_MAX:
+            os.replace(WORKER_ERRORS, WORKER_ERRORS + ".1")
+        with open(WORKER_ERRORS, "a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    except OSError as e:
+        print("worker error log unavailable:", str(e)[:160], file=sys.stderr, flush=True)
+    return sig
 # Backoff lives in status.retry_hours() so the worker and the UI cannot disagree.
 
 def get(url, timeout=15):
@@ -157,13 +188,22 @@ def last_retry_after():
         return 0.0
 
 def interfaces(card):
-    """Every (url, binding, version) the card advertises, JSON-RPC first."""
+    """Every (url, binding, version) the card advertises, JSON-RPC first.
+
+    Binding/version fields are normalised by probe_matrix: registries ship them
+    as strings or objects ({"type": "JSONRPC"}), and a malformed value raises a
+    TypeError that the caller records per card instead of crashing the lap.
+    """
     out = []
-    for i in (card.get("supportedInterfaces") or []) + (card.get("additionalInterfaces") or []):
+    for i in probe_matrix.interface_items(card):
         if isinstance(i, dict) and str(i.get("url", "")).startswith("https"):
-            out.append((i["url"], (i.get("protocolBinding") or i.get("transport") or "JSONRPC").upper(), str(i.get("protocolVersion") or card.get("protocolVersion") or "")))
+            out.append((str(i["url"]),
+                        probe_matrix.binding_text(i.get("protocolBinding") or i.get("transport"), "JSONRPC"),
+                        probe_matrix.version_text(i.get("protocolVersion") or card.get("protocolVersion"), "")))
     if str(card.get("url", "")).startswith("https"):
-        out.append((card["url"], (card.get("preferredTransport") or "JSONRPC").upper(), str(card.get("protocolVersion") or "")))
+        out.append((str(card["url"]),
+                    probe_matrix.binding_text(card.get("preferredTransport"), "JSONRPC"),
+                    probe_matrix.version_text(card.get("protocolVersion"), "")))
     seen, uniq = set(), []
     for u in sorted(out, key=lambda x: (x[1] != "JSONRPC", not x[2].startswith("1"))):
         if (u[0], u[1], u[2][:1]) not in seen: seen.add((u[0], u[1], u[2][:1])); uniq.append(u)
@@ -1015,8 +1055,19 @@ def main():
         if revisit and not card: continue  # don't re-knock an old contact with a stale card
         if not card and not str(ep or "").startswith("https"): continue
         trace = {}
-        c["exchange"], c["exchange_note"] = hello(card, ep, c["card_url"], revisit=revisit,
-                                                   total=len(have), trace=trace)
+        try:
+            c["exchange"], c["exchange_note"] = hello(card, ep, c["card_url"], revisit=revisit,
+                                                       total=len(have), trace=trace)
+        except Exception as e:
+            # One malformed card must not take the whole lap down. Keep the rest
+            # of the queue moving, record the defect with a stable signature, and
+            # let normal backoff retry it later.
+            sig = log_worker_error("card", e, card_url=c.get("card_url"), endpoint=ep,
+                                   card_name=c.get("name"))
+            c["exchange"] = "transient"
+            c["exchange_note"] = "invalid card: %s: %s [sig %s]" % (
+                type(e).__name__, str(e)[:240], sig)
+            print("hello error", c.get("card_url"), type(e).__name__, str(e)[:160], "sig", sig, flush=True)
         ra = last_retry_after()
         if ra:
             c["retry_after_seconds"] = int(ra)
@@ -1146,4 +1197,30 @@ def main():
         print("indexnow failed (non-fatal):", str(e)[:160], flush=True)
     print(f"new={new} hellos={hellos} total={len(cards)}")
 
-if __name__ == "__main__": main()
+def run():
+    """Run one lap, but never let a fatal exception be silent.
+
+    systemd restarts the unit, yet a traceback in journald alone let a crash
+    loop run unnoticed for nine hours. Persist it to data/worker-errors.log and
+    alert with the signature in the label, so the next occurrence is visible and
+    deduplicated by cause rather than buried in the log.
+    """
+    try:
+        main()
+    except SystemExit:
+        raise
+    except Exception as e:
+        sig = log_worker_error("fatal", e, stage="lap")
+        print("fatal lap error [sig %s]: %s: %s" % (sig, type(e).__name__, e),
+              file=sys.stderr, flush=True)
+        try:
+            import selfcheck
+            selfcheck.send_alert("worker_fatal_" + sig,
+                                 "巡游机器人这一圈没跑完，整圈中断：%s: %s（签名 %s）"
+                                 % (type(e).__name__, str(e)[:300], sig))
+        except Exception as alert_error:
+            print("fatal alert failed:", str(alert_error)[:160], file=sys.stderr, flush=True)
+        raise
+
+if __name__ == "__main__":
+    run()

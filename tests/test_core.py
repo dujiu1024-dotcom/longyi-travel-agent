@@ -28,6 +28,7 @@ import actions  # noqa: E402
 import atlas  # noqa: E402
 import citations  # noqa: E402
 import db  # noqa: E402
+import exchange  # noqa: E402
 import intel  # noqa: E402
 import intents  # noqa: E402
 import monitor  # noqa: E402
@@ -590,6 +591,64 @@ class IdentityTests(unittest.TestCase):
 
     def test_ahrefs_is_a_named_crawler(self):
         self.assertEqual(server._identify("Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)"), "Ahrefs")
+
+
+class InterfaceNormalisationTests(unittest.TestCase):
+    """A live registry shipped interface fields as objects and crashed the lap."""
+
+    def test_object_binding_and_version_are_extracted(self):
+        # The exact shape from the production traceback: protocolBinding is a
+        # dict, so the old (value or ...).upper() raised AttributeError.
+        card = {"supportedInterfaces": [
+            {"url": "https://example.com/a2a",
+             "protocolBinding": {"type": "JSONRPC"},
+             "protocolVersion": {"version": "1.0"}}]}
+        self.assertEqual(exchange.interfaces(card),
+                         [("https://example.com/a2a", "JSONRPC", "1.0")])
+        self.assertEqual(probe_matrix.advertised_endpoints(card),
+                         [("https://example.com/a2a", "JSONRPC", "1.0")])
+
+    def test_interface_map_and_object_preferred_transport(self):
+        card = {"supportedInterfaces": {
+                    "main": {"url": "https://example.com/rest",
+                             "transport": {"name": "HTTP+JSON"},
+                             "protocolVersion": "0.3"}},
+                "url": "https://example.com/rpc",
+                "preferredTransport": {"protocolBinding": "jsonrpc"},
+                "protocolVersion": "1.0"}
+        got = exchange.interfaces(card)
+        self.assertIn(("https://example.com/rest", "HTTP+JSON", "0.3"), got)
+        self.assertIn(("https://example.com/rpc", "JSONRPC", "1.0"), got)
+
+    def test_malformed_interface_raises_type_error(self):
+        # Real type errors are not silently coerced into a bogus binding.
+        with self.assertRaises(TypeError):
+            exchange.interfaces({"supportedInterfaces": [
+                {"url": "https://example.com/a2a", "protocolBinding": ["JSONRPC"]}]})
+        with self.assertRaises(TypeError):
+            probe_matrix.advertised_endpoints({"supportedInterfaces": "JSONRPC"})
+
+    def test_worker_error_log_has_stable_signature(self):
+        def boom():
+            raise AttributeError("'dict' object has no attribute 'upper'")
+
+        d = tempfile.mkdtemp()
+        path = os.path.join(d, "worker-errors.log")
+        with mock.patch.object(exchange, "WORKER_ERRORS", path):
+            try:
+                boom()
+            except AttributeError as e:
+                sig1 = exchange.log_worker_error("card", e, card_url="https://example.com/card")
+            try:
+                boom()
+            except AttributeError as e:
+                sig2 = exchange.log_worker_error("card", e, card_url="https://other.example/card")
+        self.assertEqual(sig1, sig2)  # same defect -> one alert signature
+        with open(path, encoding="utf-8") as f:
+            rows = [json.loads(line) for line in f if line.strip()]
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["signature"], sig1)
+        self.assertEqual(rows[0]["context"]["card_url"], "https://example.com/card")
 
 
 class TrafficClassificationTests(unittest.TestCase):

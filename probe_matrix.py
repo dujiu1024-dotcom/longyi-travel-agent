@@ -270,17 +270,80 @@ def discover_card(url, *, timeout=CARD_READ_TIMEOUT, deadline=None, retries=CARD
     return None, attempts, None, attempts[-1].get("http_status") if attempts else None, ""
 
 
+# Real registries do not all agree on the shape of an interface field: the A2A
+# spec says a string, but cards in the wild ship objects such as
+# {"type": "JSONRPC"} or {"version": "1.0"}.  Extract the intended text from
+# those objects and reject genuinely malformed values instead of coercing them
+# silently (str(dict).upper() used to turn a dict into nonsense).
+_BINDING_KEYS = ("protocolBinding", "binding", "transport", "type", "protocol", "name", "id")
+_VERSION_KEYS = ("protocolVersion", "version", "id")
+
+
+def _nested_text(value, keys, what):
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, dict):
+        for k in keys:
+            if k in value:
+                return _nested_text(value[k], keys, what)
+        raise TypeError("%s object has no text field: keys=%s"
+                        % (what, ",".join(sorted(map(str, value)))[:120]))
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return str(value)
+    raise TypeError("%s must be a string or object, got %s" % (what, type(value).__name__))
+
+
+def binding_text(value, default=None):
+    """Normalise a protocol binding: string or nested object -> uppercase text."""
+    if value is None or value == "":
+        if default is None:
+            raise TypeError("protocol binding is missing")
+        return default
+    return _nested_text(value, _BINDING_KEYS, "protocol binding").upper()
+
+
+def version_text(value, default=""):
+    """Normalise an advertised protocol version: string or nested object -> text."""
+    if value is None or value == "":
+        return default
+    return _nested_text(value, _VERSION_KEYS, "protocol version")
+
+
+def interface_items(card):
+    """The card's advertised interfaces as a list of objects.
+
+    Accepts a list (the spec) and also a single object or a name->object map,
+    because some registries serialise `supportedInterfaces` that way.
+    """
+    if not isinstance(card, dict):
+        raise TypeError("agent card must be an object, got %s" % type(card).__name__)
+    items = []
+    for key in ("supportedInterfaces", "additionalInterfaces"):
+        value = card.get(key)
+        if value is None:
+            continue
+        if isinstance(value, dict):
+            if any(k in value for k in ("url", "protocolBinding", "transport")):
+                items.append(value)
+            else:
+                items.extend(v for v in value.values() if isinstance(v, dict))
+        elif isinstance(value, (list, tuple)):
+            items.extend(value)
+        else:
+            raise TypeError("%s must be a list or object, got %s" % (key, type(value).__name__))
+    return items
+
+
 def advertised_endpoints(card):
     """Every endpoint the card itself advertises, JSON-RPC/HTTP first."""
     out = []
-    for key in ("supportedInterfaces", "additionalInterfaces"):
-        for i in card.get(key) or []:
-            if isinstance(i, dict) and str(i.get("url", "")).startswith("http"):
-                out.append((i["url"], str(i.get("protocolBinding") or i.get("transport") or "JSONRPC").upper(),
-                            str(i.get("protocolVersion") or card.get("protocolVersion") or "")))
+    for i in interface_items(card):
+        if isinstance(i, dict) and str(i.get("url", "")).startswith("http"):
+            out.append((str(i["url"]), binding_text(i.get("protocolBinding") or i.get("transport"), "JSONRPC"),
+                        version_text(i.get("protocolVersion") or card.get("protocolVersion"), "")))
     if str(card.get("url", "")).startswith("http"):
-        out.append((card["url"], str(card.get("preferredTransport") or "JSONRPC").upper(),
-                    str(card.get("protocolVersion") or "")))
+        out.append((str(card["url"]), binding_text(card.get("preferredTransport"), "JSONRPC"),
+                    version_text(card.get("protocolVersion"), "")))
     seen, uniq = set(), []
     for u, binding, ver in sorted(out, key=lambda x: (x[1] != "JSONRPC", not x[2].startswith("1"))):
         if (u, binding, ver[:1]) not in seen:
