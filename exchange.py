@@ -1113,6 +1113,26 @@ def main():
         greeted[ep] = 0
         print("revisit" if revisit else "hello", c["name"], c["exchange"])
         live.emit("hello", name=c["name"], card_url=c["card_url"], result=c["exchange"], revisit=revisit)
+    # Reciprocal visits: after the hellos, a small scored second interaction that
+    # asks already-greeted agents to visit us back.  Off unless the operator sets
+    # RECIPROCAL_PER_ROUND>0; at most one round per RECIPROCAL_INTERVAL_HOURS.
+    reciprocal_per_round = int(os.environ.get("RECIPROCAL_PER_ROUND", "0") or 0)
+    if not DRY and reciprocal_per_round > 0:
+        try:
+            import reciprocal
+            reciprocal._ensure(con)
+            row = con.execute("SELECT MAX(started_at) FROM reciprocal_rounds").fetchone()
+            last = row[0] if row else None
+            last_ts = (_ts(last) or 0) if last else 0
+            interval = float(os.environ.get("RECIPROCAL_INTERVAL_HOURS", "6") or 6) * 3600
+            if time.time() - last_ts >= interval:
+                rr = reciprocal.run_round(con, limit=reciprocal_per_round, emit=live.emit)
+                print("reciprocal:", json.dumps(
+                    {k: rr.get(k) for k in ("round_id", "sent", "http_ok", "inbound_events",
+                                            "inbound_cards", "no_return_rate")},
+                    ensure_ascii=False), flush=True)
+        except Exception as e:
+            log_worker_error("reciprocal", e, stage="reciprocal_round")
     con.execute("DELETE FROM probed"); con.executemany("INSERT INTO probed VALUES (?,?)", [(u, t) for u, t in bad.items() if time.time() - t < PROBE_NEGATIVE_HOURS * 3600]); con.commit()
     if os.path.exists(BAD_F): os.remove(BAD_F)
     for (t,) in con.execute("SELECT text FROM visits ORDER BY id DESC LIMIT 50").fetchall(): explore.harvest(con, t, "visitor", 0, "visitor")
