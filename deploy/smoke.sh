@@ -82,6 +82,7 @@ json_check "$BASE/api/trust.json" 'isinstance(d.get("score"), int)' "api/trust.j
 json_check "$BASE/api/intel.json" 'isinstance(d.get("candidates"), list)' "api/intel.json"
 json_check "$BASE/.well-known/verification-key.json" 'd.get("alg") in ("Ed25519", "HMAC-SHA256") and bool(d.get("key_id"))' "verification-key.json"
 json_check "$BASE/agent-card.json" 'isinstance(d.get("url"), str) and d["url"].endswith("/a2a")' "agent-card.json"
+json_check "$BASE/c/smoke/agent-card.json" 'isinstance(d.get("url"), str) and d["url"].endswith("/a2a")' "personal return address"
 json_check "$BASE/a2a" 'isinstance(d.get("methods"), list) and bool(d["methods"])' "a2a"
 json_check "$BASE/api/authorization" 'set(d.get("states") or []) == {"not_requested","requested","authorized","denied","sandbox"} and str(d.get("policy") or "").endswith("/policy")' "api/authorization"
 

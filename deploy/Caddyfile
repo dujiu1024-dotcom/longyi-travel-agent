@@ -26,6 +26,12 @@ longyiagent.online {
 	@html path / /index.html /cards.html /visits.html /startups.html /verify.html /demand.html /api.html /stats.html /atlas.html /pricing /pricing.html
 	header @html Cache-Control "no-cache"
 
+	# hello() has always handed out /c/<tag>/agent-card.json as a per-agent
+	# return address, but nothing served it (404).  Serve the public card there
+	# so those return addresses work; the tag is not needed to render the card.
+	@personal path /c/*/agent-card.json
+	rewrite @personal /agent-card.json
+
 	# A2A, verification API/pages, detail pages and worker-generated metadata
 	# (sitemap/cards.md) go to the Python app; everything else is static.
 	@app path /a2a /a2a/* /api/* /mcp /mcp/* /v/* /a/* /en/a/* /badge.svg /cite/* /sitemap.xml /sitemap_index.xml /sitemap-diary.xml /cards.md /.well-known/verification-key.json /.well-known/mcp.json /healthz /diary /diary/* /policy /policy/ /authorize /deny /stop /control /control/* /pricing /pricing/
