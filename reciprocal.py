@@ -106,6 +106,12 @@ CREATE TABLE IF NOT EXISTS reciprocal_rounds (
 CREATE TABLE IF NOT EXISTS reciprocal_refusals (
   card_url TEXT PRIMARY KEY, domain TEXT, at TEXT NOT NULL, reason TEXT);
 CREATE INDEX IF NOT EXISTS idx_rv_ref_domain ON reciprocal_refusals(domain);
+CREATE TABLE IF NOT EXISTS directory_submissions (
+  card_url TEXT PRIMARY KEY, agent_name TEXT, submitted_at TEXT NOT NULL,
+  outcome TEXT NOT NULL, evidence TEXT, hard_evidence INTEGER DEFAULT 0,
+  verification_url TEXT, verification_note TEXT, root_cause TEXT, attempt TEXT);
+CREATE INDEX IF NOT EXISTS idx_subs_outcome ON directory_submissions(outcome);
+CREATE INDEX IF NOT EXISTS idx_subs_hard ON directory_submissions(hard_evidence) WHERE hard_evidence=1;
 """
 
 
