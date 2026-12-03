@@ -346,14 +346,15 @@ def parse_payment_header(header_value: str) -> dict:
 
 def _normalise_payload(payload: dict) -> dict:
     """Accept both the x402 envelope and a bare {signature, authorization}."""
+    accepted = payload.get("accepted") if isinstance(payload.get("accepted"), dict) else {}
     if "payload" in payload and isinstance(payload["payload"], dict):
         inner = payload["payload"]
-        scheme = payload.get("scheme") or "exact"
-        network = payload.get("network") or ""
+        scheme = payload.get("scheme") or accepted.get("scheme") or "exact"
+        network = payload.get("network") or accepted.get("network") or ""
     else:
         inner = payload
-        scheme = payload.get("scheme") or "exact"
-        network = payload.get("network") or ""
+        scheme = payload.get("scheme") or accepted.get("scheme") or "exact"
+        network = payload.get("network") or accepted.get("network") or ""
     auth = inner.get("authorization") or inner.get("authorizationData") or {}
     sig = inner.get("signature") or ""
     if not isinstance(auth, dict) or not sig:
@@ -789,11 +790,14 @@ def pricing_doc() -> dict:
         "decimals": USDC_DECIMALS,
         "settlement": {
             "protocol": "x402",
+            "x402_version": 2,
             "scheme": "exact",
             "mechanism": "EIP-3009 TransferWithAuthorization",
-            "payment_header": "X-PAYMENT",
-            "response_header": "X-PAYMENT-RESPONSE",
+            "payment_header": "PAYMENT-SIGNATURE",
+            "response_header": "PAYMENT-RESPONSE",
             "session_header": "X-PAYMENT-SESSION",
+            "legacy_payment_header": "X-PAYMENT",
+            "legacy_response_header": "X-PAYMENT-RESPONSE",
             "facilitator": config.X402_FACILITATOR_URL,
             "finality": "the payer signs an EIP-3009 authorization; a third-party facilitator "
                         "submits it on-chain. This service never signs or broadcasts a transfer. "
@@ -827,13 +831,125 @@ def accepts_for(sku: str, resource: str, units: int) -> dict:
     }
 
 
+def _caip2_network() -> str:
+    chain = str(config.X402_CHAIN_ID or "").strip()
+    return "eip155:%s" % chain if chain else config.X402_NETWORK
+
+
+def _output_schema(sku: str) -> dict:
+    """Minimal input/output JSON Schema carried in the v2 402 for discovery."""
+    schemas = {
+        "card_lookup": {
+            "input": {"type": "object", "properties": {
+                "query": {"type": "string"}, "category": {"type": "string"},
+                "country": {"type": "string"}, "limit": {"type": "integer"}}},
+            "output": {"type": "object", "properties": {
+                "total": {"type": "integer"},
+                "items": {"type": "array", "items": {"type": "object"}}}},
+        },
+        "card_verify": {
+            "input": {"type": "object", "properties": {
+                "id": {"type": "string"}, "url": {"type": "string"},
+                "domain": {"type": "string"}}},
+            "output": {"type": "object"},
+        },
+        "stats_snapshot": {
+            "input": {"type": "object", "properties": {}},
+            "output": {"type": "object"},
+        },
+        "batch_status": {
+            "input": {"type": "object", "properties": {
+                "urls": {"type": "array", "items": {"type": "string"}}}},
+            "output": {"type": "object", "properties": {
+                "found": {"type": "integer"},
+                "items": {"type": "array", "items": {"type": "object"}}}},
+        },
+    }
+    return schemas.get(sku, {"input": {"type": "object"}, "output": {"type": "object"}})
+
+
+def accepts_for_v2(sku: str, resource: str, units: int) -> dict:
+    spec = SKUS.get(sku) or {}
+    return {
+        "scheme": "exact",
+        "network": _caip2_network(),
+        "amount": str(units),
+        "asset": config.X402_ASSET,
+        "payTo": config.X402_PAY_ADDRESS,
+        "maxTimeoutSeconds": 60,
+        "extra": {"name": config.X402_ASSET_NAME, "version": config.X402_ASSET_VERSION},
+        "outputSchema": _output_schema(sku),
+        # Legacy fields kept for v1 clients that still read a v2 body.
+        "maxAmountRequired": str(units),
+        "resource": resource,
+        "description": spec.get("description_en") or "Paid skill",
+        "mimeType": "application/json",
+    }
+
+
+def _bazaar_extension(sku: str) -> dict:
+    """x402 v2 Bazaar discovery extension for a POST JSON skill."""
+    bodies = {
+        "card_lookup": {"query": "travel agent", "limit": 5},
+        "card_verify": {"url": "https://longyiagent.online/agent-card.json"},
+        "stats_snapshot": {},
+        "batch_status": {"urls": ["https://longyiagent.online/agent-card.json"]},
+    }
+    outputs = {
+        "card_lookup": {"total": 1, "items": [{"name": "Example", "verify": "verified"}]},
+        "card_verify": {"url": "https://longyiagent.online/agent-card.json", "status": "verified"},
+        "stats_snapshot": {"total_cards": 1, "total_verifications": 1},
+        "batch_status": {"found": 1, "items": [{"url": "https://longyiagent.online/agent-card.json"}]},
+    }
+    return {
+        "info": {
+            "input": {"type": "http", "method": "POST", "bodyType": "json",
+                      "body": bodies.get(sku, {})},
+            "output": {"type": "json", "example": outputs.get(sku, {})},
+        },
+        "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+                "input": {
+                    "type": "object",
+                    "properties": {
+                        "type": {"type": "string", "const": "http"},
+                        "method": {"type": "string", "enum": ["POST", "PUT", "PATCH"]},
+                        "bodyType": {"type": "string", "enum": ["json", "form-data", "text"]},
+                        "body": {"type": "object"},
+                    },
+                    "required": ["type", "method", "bodyType", "body"],
+                    "additionalProperties": False,
+                },
+                "output": {
+                    "type": "object",
+                    "properties": {"type": {"type": "string"}, "example": {}},
+                    "required": ["type"],
+                },
+            },
+            "required": ["input"],
+        },
+    }
+
+
 def payment_required(sku: str, resource: str, units: int, reason: str = "payment required") -> dict:
     doc = pricing_doc()
+    spec = SKUS.get(sku) or {}
     return {
         "error": reason,
         "code": "payment_required",
-        "x402Version": 1,
-        "accepts": [accepts_for(sku, resource, units)],
+        "x402Version": 2,
+        "resource": {
+            "url": resource,
+            "description": spec.get("description_en") or "Paid skill",
+            "mimeType": "application/json",
+            "serviceName": "Longyi Network Cruiser",
+            "tags": ["agent-directory", "verification", "x402", "a2a"],
+            "iconUrl": "https://longyiagent.online/icon-192.png",
+        },
+        "accepts": [accepts_for_v2(sku, resource, units)],
+        "extensions": {"bazaar": _bazaar_extension(sku)},
         "pricing": {
             "currency": "USDC",
             "network": config.X402_NETWORK,

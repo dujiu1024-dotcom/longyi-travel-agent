@@ -1195,8 +1195,8 @@ class Handler(BaseHTTPRequestHandler):
     def _cors(self):
         return {"Access-Control-Allow-Origin": "*",
                 "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-                "Access-Control-Allow-Headers": "Content-Type, Authorization, MCP-Protocol-Version, Mcp-Session-Id, X-PAYMENT, X-PAYMENT-SESSION",
-                "Access-Control-Expose-Headers": "MCP-Protocol-Version, Mcp-Session-Id, X-PAYMENT-RESPONSE, X-PAYMENT-SESSION"}
+                "Access-Control-Allow-Headers": "Content-Type, Authorization, MCP-Protocol-Version, Mcp-Session-Id, X-PAYMENT, X-PAYMENT-SESSION, PAYMENT-SIGNATURE",
+                "Access-Control-Expose-Headers": "MCP-Protocol-Version, Mcp-Session-Id, X-PAYMENT-RESPONSE, X-PAYMENT-SESSION, PAYMENT-REQUIRED, PAYMENT-RESPONSE"}
 
     def do_OPTIONS(self):
         self._send(204, b"", "text/plain", self._cors())
@@ -2035,6 +2035,15 @@ class Handler(BaseHTTPRequestHandler):
             con.close()
         self._json(200, rec, self._cors())
 
+    def _pay402(self, sku, resource, units, reason="payment required", status=402):
+        """Return the v2 PaymentRequired body plus the canonical base64 header."""
+        doc = payments.payment_required(sku, resource, units, reason)
+        headers = {**self._cors(), "Cache-Control": "no-store"}
+        if status == 402:
+            headers["PAYMENT-REQUIRED"] = base64.b64encode(
+                json.dumps(doc, separators=(",", ":")).encode()).decode()
+        return self._json(status, doc, headers)
+
     def _paid(self, path):
         """Metered x402 skills.  Free surfaces never pass through here."""
         sku = PAID_SKUS.get(path.rstrip("/"))
@@ -2077,21 +2086,20 @@ class Handler(BaseHTTPRequestHandler):
 
         session = self.headers.get("X-PAYMENT-SESSION") or str(payload.get("session") or "")
         payment = None
-        raw_payment = self.headers.get("X-PAYMENT") or ""
+        raw_payment = (self.headers.get("PAYMENT-SIGNATURE")
+                       or self.headers.get("X-PAYMENT") or "").strip()
         if raw_payment:
             try:
                 payment = payments.parse_payment_header(raw_payment)
             except payments.PaymentError as e:
-                return self._json(e.status, payments.payment_required(sku, resource, units, e.message),
-                                  self._cors())
+                return self._pay402(sku, resource, units, e.message, status=e.status)
         elif isinstance(payload.get("payment"), dict):
             payment = payload["payment"]
         elif isinstance(payload.get("payment"), str):
             try:
                 payment = payments.parse_payment_header(payload["payment"])
             except payments.PaymentError as e:
-                return self._json(e.status, payments.payment_required(sku, resource, units, e.message),
-                                  self._cors())
+                return self._pay402(sku, resource, units, e.message, status=e.status)
 
         con = payments.connect()
         try:
@@ -2108,23 +2116,21 @@ class Handler(BaseHTTPRequestHandler):
                                                      "sku": sku}, self._cors())
                     rec = payments.charge_credit(con, payer, sku, units)
                     if rec is None:
-                        return self._json(402, payments.payment_required(
-                            sku, resource, units, "credit balance is insufficient"), self._cors())
+                        return self._pay402(sku, resource, units,
+                                            "credit balance is insufficient")
                     billing = self._billing(sku, units, rec, token=session)
                     return self._json(200, {"ok": True, "sku": sku, "data": data, "billing": billing},
                                       {**self._cors(), "Cache-Control": "no-store"})
 
             if payment is None:
-                return self._json(402, payments.payment_required(sku, resource, units),
-                                  {**self._cors(), "Cache-Control": "no-store"})
+                return self._pay402(sku, resource, units)
             if invalid_batch:
                 return self._json(400, {"error": invalid_batch}, self._cors())
 
             try:
                 verified = payments.verify_payment(payment, units)
             except payments.PaymentError as e:
-                return self._json(e.status, payments.payment_required(sku, resource, units, e.message),
-                                  {**self._cors(), "Cache-Control": "no-store"})
+                return self._pay402(sku, resource, units, e.message, status=e.status)
             # Reserve the nonce before forwarding: replay and concurrency both
             # lose this insert, so the facilitator can never settle it twice.
             if not payments.reserve_payment(con, verified, sku, units):
@@ -2206,7 +2212,8 @@ class Handler(BaseHTTPRequestHandler):
             billing = self._billing(sku, units, rec, token=token,
                                     authorization_hash=verified["authorization_hash"])
             receipt = {
-                "success": True, "x402Version": 1, "network": config.X402_NETWORK,
+                "success": True, "x402Version": 2, "network": "eip155:%d" % int(config.X402_CHAIN_ID),
+                "network_name": config.X402_NETWORK,
                 "payer": verified["payer"], "transaction": settlement_info["tx_hash"],
                 "block_number": settlement_info["block_number"],
                 "confirmations": settlement_info["confirmations"],
@@ -2214,9 +2221,11 @@ class Handler(BaseHTTPRequestHandler):
                 "amount_usdc": payments.units_to_usdc(units),
                 "remaining_usdc": payments.units_to_usdc(rec["remaining"]),
             }
+            receipt_b64 = base64.b64encode(
+                json.dumps(receipt, separators=(",", ":")).encode()).decode()
             extra = {**self._cors(), "Cache-Control": "no-store",
-                     "X-PAYMENT-RESPONSE": base64.b64encode(
-                         json.dumps(receipt, separators=(",", ":")).encode()).decode()}
+                     "PAYMENT-RESPONSE": receipt_b64,
+                     "X-PAYMENT-RESPONSE": receipt_b64}
             if token:
                 extra["X-PAYMENT-SESSION"] = token
             return self._json(200, {"ok": True, "sku": sku, "data": data, "billing": billing}, extra)

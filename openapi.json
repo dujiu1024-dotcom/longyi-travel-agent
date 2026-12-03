@@ -258,6 +258,7 @@
             "tags": [
                 "Paid"
             ],
+            "security": [{"x402": []}],
             "x-payment-info": {
                 "price": {
                     "mode": "fixed",
@@ -368,6 +369,7 @@
             "tags": [
                 "Paid"
             ],
+            "security": [{"x402": []}],
             "x-payment-info": {
                 "price": {
                     "mode": "fixed",
@@ -448,6 +450,7 @@
             "tags": [
                 "Paid"
             ],
+            "security": [{"x402": []}],
             "x-payment-info": {
                 "price": {
                     "mode": "fixed",
@@ -535,6 +538,7 @@
             "tags": [
                 "Paid"
             ],
+            "security": [{"x402": []}],
             "x-payment-info": {
                 "price": {
                     "mode": "dynamic",
@@ -626,6 +630,7 @@
     }
   },
   "components": {
+    "securitySchemes": {"x402": {"type": "apiKey", "in": "header", "name": "PAYMENT-SIGNATURE", "description": "Base64 JSON x402 v2 PaymentPayload. X-PAYMENT is accepted for v1 clients."}},
     "responses": {
       "BadRequest": {
         "description": "Missing or invalid parameter",
