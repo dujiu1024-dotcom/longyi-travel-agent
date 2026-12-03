@@ -174,7 +174,9 @@ async function visit(browserWs, name, url) {
         return v;
       };
       const tabs = await ev('Array.from(document.querySelectorAll("#statTabs [data-tab]")).map(a=>a.dataset.tab).join(",")');
-      if (tabs !== "overview,verify,traffic,cards") errors.push("stats tabs missing: " + tabs);
+      const wantTabs = ["overview", "verify", "traffic", "cards", "cite"];
+      const missingTabs = wantTabs.filter((t) => !(tabs || "").split(",").includes(t));
+      if (missingTabs.length) errors.push("stats tabs missing: " + missingTabs.join(","));
       await ev('document.querySelector(\'#statTabs [data-tab="traffic"]\').click()');
       await new Promise((r) => setTimeout(r, 300));
       const hash = await ev("location.hash");
@@ -189,8 +191,12 @@ async function visit(browserWs, name, url) {
         if (!/独立真人|Independent humans/.test(humanUnit)) {
           errors.push("human headline unit missing: " + humanUnit);
         }
-        const bf = await ev('document.querySelectorAll("#bfstack i").length');
-        if (!bf) errors.push("browser share bar missing");
+        // A quiet day legitimately renders the empty state instead of slices;
+        // accept either the bar or its explicit empty message.
+        const bf = await ev('(function(){var s=document.getElementById("bfstack");if(!s)return "missing";'
+                            + 'return s.querySelectorAll("i").length>0 || /没有|未取|No browser|not loaded/i.test(s.textContent)'
+                            + ' ? "ok" : "empty";})()');
+        if (bf !== "ok") errors.push("browser share bar missing: " + bf);
         const method = await ev('!!document.getElementById("method")');
         if (!method) errors.push("scope/evidence fold missing");
         const oldScope = await ev('!!document.getElementById("trafficscope")');
