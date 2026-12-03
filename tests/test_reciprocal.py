@@ -223,9 +223,13 @@ class ReciprocalTests(unittest.TestCase):
         self.assertGreaterEqual(skipped.get("refused", 0), 1)
 
     def test_refusal_detection(self):
-        self.assertTrue(reciprocal.REFUSAL.search("Please stop contacting us."))
-        self.assertTrue(reciprocal.REFUSAL.search("不要再发消息了"))
-        self.assertFalse(reciprocal.REFUSAL.search("I stopped by your directory"))
+        self.assertTrue(reciprocal.is_refusal("Please stop contacting us."))
+        self.assertTrue(reciprocal.is_refusal("不要再发消息了"))
+        self.assertTrue(reciprocal.is_refusal("stop"))
+        self.assertFalse(reciprocal.is_refusal("I stopped by your directory"))
+        menu = ("RSS-A Agent Network: a free directory. Commands: find <text> · "
+                "join <your card URL> · optout <card URL>.")
+        self.assertFalse(reciprocal.is_refusal(menu))
 
 
 if __name__ == "__main__":

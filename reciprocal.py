@@ -67,9 +67,14 @@ DIR_SKILL = re.compile(
     r"(?:directory|registr(?:y|ies)|catalog(?:ue)?s?|index|listing)s?\b)|"
     r"(discover[\s_-].*?(?:agent|tool|service)s?\b)|"
     r"(service[\s_-]+finder|tool[\s_-]+finder)", re.I)
+# A refusal must be an instruction, not the word "stop"/"optout" inside a
+# capability menu (RSS-A\'s help text lists "optout <card URL>").  One-word
+# replies are handled separately by is_refusal().
 REFUSAL = re.compile(
-    r"(?:\bstop\b|unsubscribe|do not contact|don't contact|do not message|"
-    r"opt[- ]?out|remove me|no more messages|不要再|别再|请勿联系|拒绝|停止联系)", re.I)
+    r"(?:(?:please\s+)?(?:do not|don't|never)\s+(?:contact|message|write|email|send)"
+    r"|(?:stop|cease)\s+(?:contacting|messaging|writing|emailing|sending)"
+    r"|unsubscribe me|remove me from|opt me out|no more messages"
+    r"|(?:不要|别再|请勿|停止)(?:再)?(?:联系|发消息|发信|打扰))", re.I)
 
 SELF_HOSTS = {"longyiagent.online"}
 try:
@@ -364,6 +369,16 @@ def build_invite_calls(endpoint, skill, text, metadata):
 # ---------------------------------------------------------------------------
 # Message: one card-specific sentence, our card and a record URL
 # ---------------------------------------------------------------------------
+def is_refusal(text) -> bool:
+    raw = str(text or "").strip()
+    if not raw:
+        return False
+    core = re.sub(r"[\s.,!;:。！；：]+$", "", raw).strip().lower()
+    if core in ("stop", "optout", "opt out", "unsubscribe", "stop it"):
+        return True
+    return bool(REFUSAL.search(raw))
+
+
 def _snippet(text, n=110) -> str:
     text = re.sub(r"\s+", " ", str(text or "")).strip()
     if len(text) <= n:
@@ -590,7 +605,7 @@ def _scan_refusals(con, invites, baseline_visit_id):
     except Exception:
         rows = []
     for _vid, text, who, cards in rows:
-        if not text or not REFUSAL.search(str(text)):
+        if not text or not is_refusal(text):
             continue
         try:
             w = json.loads(who) if who else {}
@@ -824,7 +839,7 @@ def run_round(con, limit=None, dry_run=False, now=None, emit=None, round_id=None
         record_url = _record_url(con, card_url)
         outcome, http_status, detail, attempts, text = send_invite(
             item, our_card, record_url, invite_id, round_id)
-        if REFUSAL.search(detail or ""):
+        if is_refusal(detail):
             outcome = "refused"
             _note_refusal(con, card, domain, detail, now_iso())
         _save_invite(con, invite_id=invite_id, round_id=round_id, card=card,
