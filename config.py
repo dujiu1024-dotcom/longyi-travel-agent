@@ -66,6 +66,17 @@ X402_SESSION_SECRET = _env("X402_SESSION_SECRET")
 X402_SESSION_TTL = int(_env("X402_SESSION_TTL", "86400") or 86400)
 X402_CREDIT_TTL = int(_env("X402_CREDIT_TTL", "2592000") or 2592000)
 
+# Third-party settlement.  This server never signs or broadcasts transfers: it
+# forwards the payer's EIP-3009 authorization to a facilitator that submits it
+# on-chain.  Empty URL disables paid settlement (paid routes return 503).
+X402_FACILITATOR_URL = _env("X402_FACILITATOR_URL")
+X402_FACILITATOR_TIMEOUT = int(_env("X402_FACILITATOR_TIMEOUT", "20") or 20)
+X402_FACILITATOR_KEY_FILE = _env("X402_FACILITATOR_KEY_FILE")
+X402_FACILITATOR_KEY_HEADER = _env("X402_FACILITATOR_KEY_HEADER", "Authorization")
+X402_RPC_URL = _env("X402_RPC_URL", "https://mainnet.base.org")
+X402_RECEIPT_TIMEOUT = int(_env("X402_RECEIPT_TIMEOUT", "60") or 60)
+X402_CONFIRMATIONS_REQUIRED = int(_env("X402_CONFIRMATIONS_REQUIRED", "1") or 1)
+
 # Visits that must not count as visitors: our own boxes, smoke tests and the
 # owner's browser. The browser marks itself by opening /stats.html?me=<token>
 # (or by carrying the own=1 cookie/localStorage flag); IPs and fingerprints are

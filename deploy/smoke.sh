@@ -133,7 +133,7 @@ else
     fi
   done
 fi
-json_check "$BASE/api/pricing.json" 'bool(d.get("pay_to")) and len(d.get("skus") or []) == 4 and "EIP-3009" in str(d.get("settlement",{}).get("mechanism",""))' "api/pricing.json"
+json_check "$BASE/api/pricing.json" 'bool(d.get("pay_to")) and len(d.get("skus") or []) == 4 and "EIP-3009" in str(d.get("settlement",{}).get("mechanism","")) and bool(d.get("settlement",{}).get("facilitator"))' "api/pricing.json (facilitator configured)"
 json_check "$BASE/api/cards?per=1" 'isinstance(d.get("items"), list)' "free api/cards unchanged"
 paid_out=$(curl -sS --max-time "$TIMEOUT" -w '\n%{http_code}' -X POST "$BASE/api/paid/stats" \
   -H 'Content-Type: application/json' -d '{}' 2>/dev/null || true)

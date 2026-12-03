@@ -124,9 +124,9 @@ Nothing above changes or moves behind a paywall: `llms.txt`, `llms-full.txt`, th
 | `batch_status` | `POST /api/paid/batch-status` | per item | $0.010 (1–100), $0.007 (101–1000), $0.005 (1001–2000) |
 
 - **Machine price list:** `GET /api/pricing.json` (also `/pricing`, bilingual). It publishes the payable address, asset, chain and `accepts` requirements.
-- **Settlement:** x402 `exact` on Base mainnet (chainId 8453) with USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`. The receipt is an EIP-3009 `TransferWithAuthorization` signature, validated off-chain. The service never broadcasts a transaction, never moves funds, never swaps and never touches an exchange. The collection address is receive-only.
+- **Settlement:** x402 `exact` on Base mainnet (chainId 8453) with USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`. The payer signs an EIP-3009 `TransferWithAuthorization`; a third-party facilitator submits it on-chain and pays gas. This service holds no signing authority, never broadcasts a transaction, never swaps and never touches an exchange. Success responses include the on-chain `tx_hash`, `block_number` and `confirmations`.
 - **Replay:** a payment receipt (nonce) can be used once. Reusing it returns HTTP 409 and is not billed.
-- **Failures:** the data query runs before the ledger write, so a failed call is not charged.
+- **Failures:** the data query runs before settlement, so a failed call is not charged. If the facilitator rejects, times out or the on-chain transaction reverts, the response is 402/502/504 with `charged=false`, no data is returned and no ledger charge is written. An ambiguous broadcast is recorded as `unknown` and the nonce stays reserved, so it cannot be settled twice.
 - **Billing block:** every paid 200 response contains `billing.charged_usdc`, `billing.remaining_usdc`, `billing.credit_expires_at`, `billing.session_expires_at` and `billing.authorization_hash`.
 - **Credit:** overpayment becomes a payer balance; use the returned `X-PAYMENT-SESSION` token on later calls. `GET /api/paid/balance` reports the remaining balance.
 

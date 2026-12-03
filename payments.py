@@ -443,7 +443,14 @@ CREATE TABLE IF NOT EXISTS payments (
     used_at TEXT NOT NULL,
     sku TEXT,
     charged TEXT,
-    ledger_id INTEGER
+    ledger_id INTEGER,
+    status TEXT DEFAULT 'settled',
+    tx_hash TEXT,
+    block_number INTEGER,
+    confirmations INTEGER,
+    settled_at TEXT,
+    settle_error TEXT,
+    facilitator TEXT
 );
 CREATE TABLE IF NOT EXISTS credits (
     payer TEXT PRIMARY KEY,
@@ -461,7 +468,8 @@ CREATE TABLE IF NOT EXISTS ledger (
     payment_nonce TEXT,
     authorization_hash TEXT,
     remaining TEXT NOT NULL,
-    detail TEXT
+    detail TEXT,
+    tx_hash TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_ledger_at ON ledger(at DESC);
 CREATE INDEX IF NOT EXISTS idx_ledger_payer ON ledger(payer, at DESC);
@@ -479,6 +487,17 @@ def connect(path: str | None = None):
     con.execute("PRAGMA journal_mode=WAL")
     con.execute("PRAGMA busy_timeout=20000")
     con.executescript(SCHEMA)
+    # Additive migration for databases created before facilitator settlement.
+    for table, column, ddl in (
+            ("payments", "status", "TEXT DEFAULT 'settled'"),
+            ("payments", "tx_hash", "TEXT"), ("payments", "block_number", "INTEGER"),
+            ("payments", "confirmations", "INTEGER"), ("payments", "settled_at", "TEXT"),
+            ("payments", "settle_error", "TEXT"), ("payments", "facilitator", "TEXT"),
+            ("ledger", "tx_hash", "TEXT")):
+        try:
+            con.execute("ALTER TABLE %s ADD COLUMN %s %s" % (table, column, ddl))
+        except sqlite3.OperationalError:
+            pass
     try:
         os.chmod(path, 0o600)
     except OSError:
@@ -568,6 +587,104 @@ def record_payment(con, verified: dict, sku: str, units: int,
             "credit_expires_at": expires, "overpayment": over, "mode": "x402"}
 
 
+def reserve_payment(con, verified: dict, sku: str, units: int) -> bool:
+    """Claim a receipt before calling the facilitator.
+
+    The nonce is the primary key, so a concurrent or repeated request loses the
+    insert and must be rejected with 409.  Reserving before settlement is what
+    makes exactly-once forwarding to the facilitator safe.
+    """
+    con.execute("BEGIN IMMEDIATE")
+    try:
+        cur = con.execute(
+            "INSERT OR IGNORE INTO payments "
+            "(nonce,payer,payee,value,asset,chain_id,authorization_hash,signature,used_at,sku,charged,status) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,'settling')",
+            (verified["nonce"], verified["payer"], verified["payee"], str(verified["value"]),
+             verified["asset"], int(verified["chain_id"]), verified["authorization_hash"],
+             verified["signature"], now_iso(), sku, str(units)))
+        con.commit()
+        return cur.rowcount == 1
+    except Exception:
+        con.rollback()
+        raise
+
+
+def release_payment(con, nonce: str) -> None:
+    """Undo a reservation when the local data query failed before settlement."""
+    con.execute("DELETE FROM payments WHERE nonce=? AND status='settling' AND tx_hash IS NULL",
+                (nonce,))
+    con.commit()
+
+
+def fail_payment(con, nonce: str, status: str, reason: str) -> None:
+    con.execute("UPDATE payments SET status=?, settle_error=?, settled_at=? "
+                "WHERE nonce=? AND status='settling'",
+                (status, str(reason)[:500], now_iso(), nonce))
+    con.commit()
+
+
+def finalize_payment(con, verified: dict, sku: str, units: int, settlement: dict,
+                     credit_ttl: int | None = None) -> dict:
+    """Record the on-chain outcome and the one charge for this call."""
+    credit_ttl = int(credit_ttl if credit_ttl is not None else config.X402_CREDIT_TTL)
+    now = time.time()
+    nonce = verified["nonce"]
+    over = max(0, int(verified["value"]) - int(units))
+    con.execute("BEGIN IMMEDIATE")
+    try:
+        cur = con.execute(
+            "UPDATE payments SET status=?, tx_hash=?, block_number=?, confirmations=?, "
+            "settled_at=?, facilitator=? WHERE nonce=? AND status='settling'",
+            (settlement.get("status") or "settled", settlement.get("tx_hash"),
+             settlement.get("block_number"), settlement.get("confirmations"),
+             now_iso(now), settlement.get("facilitator"), nonce))
+        if cur.rowcount != 1:
+            con.rollback()
+            raise PaymentError("state", "payment is not reserved or was already settled", 409)
+        remaining, expires = 0, ""
+        if over > 0:
+            row = con.execute("SELECT balance, expires_at FROM credits WHERE payer=?",
+                              (verified["payer"],)).fetchone()
+            base = 0
+            if row:
+                try:
+                    exp_ts = time.mktime(time.strptime(row[1], "%Y-%m-%dT%H:%M:%SZ")) - time.timezone
+                except Exception:
+                    exp_ts = 0
+                if exp_ts >= now:
+                    base = int(row[0])
+            remaining = base + over
+            expires = now_iso(now + credit_ttl)
+            con.execute(
+                "INSERT INTO credits (payer,balance,expires_at,updated_at) VALUES (?,?,?,?) "
+                "ON CONFLICT(payer) DO UPDATE SET balance=excluded.balance,"
+                "expires_at=excluded.expires_at,updated_at=excluded.updated_at",
+                (verified["payer"], str(remaining), expires, now_iso(now)))
+        cur = con.execute(
+            "INSERT INTO ledger (at,payer,sku,units,mode,payment_nonce,authorization_hash,"
+            "remaining,detail,tx_hash) VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (now_iso(now), verified["payer"], sku, str(units), "x402", nonce,
+             verified["authorization_hash"], str(remaining),
+             json.dumps({"value": verified["value"], "overpayment": over,
+                         "settlement": settlement}, sort_keys=True),
+             settlement.get("tx_hash")))
+        ledger_id = cur.lastrowid
+        con.execute("UPDATE payments SET ledger_id=? WHERE nonce=?", (ledger_id, nonce))
+        con.commit()
+    except PaymentError:
+        raise
+    except Exception:
+        con.rollback()
+        raise
+    return {"ledger_id": ledger_id, "remaining": remaining,
+            "credit_expires_at": expires, "overpayment": over, "mode": "x402",
+            "tx_hash": settlement.get("tx_hash"),
+            "block_number": settlement.get("block_number"),
+            "confirmations": settlement.get("confirmations"),
+            "settlement_status": settlement.get("status") or "settled"}
+
+
 def charge_credit(con, payer: str, sku: str, units: int) -> dict | None:
     """Deduct a prepaid balance.  Returns None when the balance is insufficient."""
     now = time.time()
@@ -597,15 +714,16 @@ def charge_credit(con, payer: str, sku: str, units: int) -> dict | None:
 def recent_ledger(con, payer: str | None = None, limit: int = 20) -> list[dict]:
     if payer:
         rows = con.execute(
-            "SELECT id,at,payer,sku,units,mode,remaining,authorization_hash FROM ledger "
+            "SELECT id,at,payer,sku,units,mode,remaining,authorization_hash,tx_hash FROM ledger "
             "WHERE payer=? ORDER BY id DESC LIMIT ?", (payer.lower(), int(limit))).fetchall()
     else:
         rows = con.execute(
-            "SELECT id,at,payer,sku,units,mode,remaining,authorization_hash FROM ledger "
+            "SELECT id,at,payer,sku,units,mode,remaining,authorization_hash,tx_hash FROM ledger "
             "ORDER BY id DESC LIMIT ?", (int(limit),)).fetchall()
     return [{"id": r[0], "at": r[1], "payer": r[2], "sku": r[3], "units": int(r[4]),
              "amount_usdc": units_to_usdc(r[4]), "mode": r[5],
-             "remaining_usdc": units_to_usdc(r[6]), "authorization_hash": r[7]}
+             "remaining_usdc": units_to_usdc(r[6]), "authorization_hash": r[7],
+             "tx_hash": r[8]}
             for r in rows]
 
 
@@ -676,8 +794,11 @@ def pricing_doc() -> dict:
             "payment_header": "X-PAYMENT",
             "response_header": "X-PAYMENT-RESPONSE",
             "session_header": "X-PAYMENT-SESSION",
-            "finality": "signed authorization verified off-chain by this service; "
-                        "no transaction is broadcast and no funds move during verification",
+            "facilitator": config.X402_FACILITATOR_URL,
+            "finality": "the payer signs an EIP-3009 authorization; a third-party facilitator "
+                        "submits it on-chain. This service never signs or broadcasts a transfer. "
+                        "Success responses carry the transaction hash, block number and confirmations.",
+            "fee": "charged by the facilitator to the merchant, never deducted from the payer amount",
         },
         "skus": skus,
         "batch_tiers": BATCH_TIERS,

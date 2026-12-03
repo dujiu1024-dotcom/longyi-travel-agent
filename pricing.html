@@ -104,20 +104,22 @@
   <div class="flow">
     <div><b>1 · 402</b><span class="zh">不带支付直接调用，返回 HTTP 402 + 价目与付款要求。</span><span class="en">Call without payment: HTTP 402 with the price and payment requirements.</span></div>
     <div><b>2 · X-PAYMENT</b><span class="zh">用 Base 上的 USDC 签署 EIP-3009 授权，放进 <code>X-PAYMENT</code> 头。</span><span class="en">Sign an EIP-3009 authorization in USDC on Base and send it in <code>X-PAYMENT</code>.</span></div>
-    <div><b>3 · 校验</b><span class="zh">本服务校验签名、收款地址、金额、有效期与 nonce。</span><span class="en">This service checks the signature, payee, amount, validity window and nonce.</span></div>
-    <div><b>4 · 放行</b><span class="zh">校验通过才返回数据，并写一条扣费记录与剩余额度。</span><span class="en">Only then is data returned, with a ledger row and the remaining balance.</span></div>
+    <div><b>3 · 校验 + 结算</b><span class="zh">本服务校验签名、收款地址、金额、有效期与 nonce，再交给第三方 facilitator 把授权提交上链。</span><span class="en">This service checks the signature, payee, amount, validity window and nonce, then a third-party facilitator submits the authorization on-chain.</span></div>
+    <div><b>4 · 确认 + 放行</b><span class="zh">链上确认后返回数据，并写一条扣费记录、tx hash、区块号、确认数与剩余额度。</span><span class="en">After on-chain confirmation, data is returned with a ledger row, tx hash, block number, confirmations and the remaining balance.</span></div>
   </div>
 
   <div class="addr">
     <b><span class="zh">收款地址（只收不付）</span><span class="en">Receive-only address</span></b><br>
     <span id="payto">—</span><br>
     <span class="zh">网络 Base 主网（chainId 8453）· 资产 USDC <code>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code></span>
-    <span class="en">Network Base mainnet (chainId 8453) · asset USDC <code>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code></span>
+    <span class="en">Network Base mainnet (chainId 8453) · asset USDC <code>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code></span><br>
+    <span class="zh">结算 facilitator：<span id="facilitator">—</span></span>
+    <span class="en">Settlement facilitator: <span id="facilitator-en">—</span></span>
   </div>
 
   <div class="note">
-    <span class="zh">本服务只验证签名授权，不广播交易、不转账、不兑换、不接入交易所。超额支付会记入调用方余额，用 <code>X-PAYMENT-SESSION</code> 在后续调用中抵扣；每次返回都带剩余额度与有效期。同一 nonce 重放会返回 409，且不扣费。</span>
-    <span class="en">This service only verifies signed authorizations. It never broadcasts a transaction, moves funds, swaps or touches an exchange. Overpayment becomes a payer balance spendable with <code>X-PAYMENT-SESSION</code>; every response carries the remaining balance and expiry. Replaying a nonce returns 409 and is not billed.</span>
+    <span class="zh">本服务不持签名权、不广播交易、不付 gas、不兑换、不接入交易所；结算由第三方 facilitator 完成，资金从付款方直接到收款地址。失败不扣费；超额支付会记入调用方余额，用 <code>X-PAYMENT-SESSION</code> 在后续调用中抵扣；每次返回都带剩余额度与有效期。同一 nonce 重放会返回 409，且不会重复结算。</span>
+    <span class="en">This service holds no signing authority, never broadcasts, pays no gas, never swaps and never touches an exchange. A third-party facilitator settles the transfer directly from payer to payee. Failed calls are not billed; overpayment becomes a payer balance spendable with <code>X-PAYMENT-SESSION</code>; every response carries the remaining balance and expiry. Replaying a nonce returns 409 and is never settled twice.</span>
   </div>
 
   <h2><span class="zh">调用示例</span><span class="en">Example</span> <small>curl</small></h2>
@@ -141,6 +143,8 @@
   fetch("/api/pricing.json").then(function(r){return r.json();}).then(function(d){
     var el=document.getElementById("payto");
     if(el&&d&&d.pay_to){el.textContent=d.pay_to;}
+    var f=(d&&d.settlement&&d.settlement.facilitator)||"—";
+    ["facilitator","facilitator-en"].forEach(function(id){var n=document.getElementById(id);if(n)n.textContent=f;});
   }).catch(function(){});
 })();
 </script>

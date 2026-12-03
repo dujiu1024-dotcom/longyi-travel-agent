@@ -8,7 +8,7 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import base64, datetime, hashlib, ipaddress, json, mimetypes, os, posixpath, re, socket, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, actions, atlas, authorization as authz, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, mcp_tools, monitor, netguard, payments, ratelimit, readers, status, trust, verification
+import a2a_core, actions, atlas, authorization as authz, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, mcp_tools, monitor, netguard, payments, ratelimit, readers, settlement, status, trust, verification
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -2105,21 +2105,77 @@ class Handler(BaseHTTPRequestHandler):
             except payments.PaymentError as e:
                 return self._json(e.status, payments.payment_required(sku, resource, units, e.message),
                                   {**self._cors(), "Cache-Control": "no-store"})
-            if payments.nonce_used(con, verified["nonce"]):
+            # Reserve the nonce before forwarding: replay and concurrency both
+            # lose this insert, so the facilitator can never settle it twice.
+            if not payments.reserve_payment(con, verified, sku, units):
                 return self._json(409, {"error": "payment already used", "code": "replay",
                                         "charged": False, "sku": sku}, self._cors())
 
-            # Execute before consuming the receipt: a failed query is never billed.
+            # Execute before settlement: a failed query costs the caller nothing.
             try:
                 data = self._paid_data(sku, payload, con)
             except PaidFail as e:
+                payments.release_payment(con, verified["nonce"])
                 return self._json(e.status, {"error": e.message, "charged": False, "sku": sku},
                                   self._cors())
+
+            if not config.X402_FACILITATOR_URL:
+                payments.fail_payment(con, verified["nonce"], "not_configured",
+                                      "settlement facilitator is not configured")
+                return self._json(503, {"error": "settlement facilitator is not configured",
+                                        "code": "settlement_unavailable", "charged": False,
+                                        "sku": sku}, self._cors())
+
+            fac_payload = {
+                "x402Version": 1, "scheme": "exact", "network": config.X402_NETWORK,
+                "payload": {
+                    "signature": verified["signature"],
+                    "authorization": {
+                        "from": verified["payer"], "to": verified["payee"],
+                        "value": str(verified["value"]),
+                        "validAfter": str(verified["valid_after"]),
+                        "validBefore": str(verified["valid_before"]),
+                        "nonce": verified["nonce"],
+                    },
+                },
+            }
             try:
-                rec = payments.record_payment(con, verified, sku, units)
+                result = settlement.settle(fac_payload,
+                                           payments.accepts_for(sku, resource, units),
+                                           idempotency_key=verified["nonce"])
+            except settlement.SettleError as e:
+                state = "unknown" if e.retryable else e.code
+                payments.fail_payment(con, verified["nonce"], state, e.message)
+                return self._json(e.status, {
+                    "error": e.message, "code": e.code, "charged": False, "sku": sku,
+                    "tx_hash": e.tx_hash or "", "settlement_status": state,
+                    "retryable": e.retryable}, {**self._cors(), "Cache-Control": "no-store"})
+
+            try:
+                receipt_info = settlement.wait_receipt(result["tx_hash"])
+            except settlement.SettleError as e:
+                payments.fail_payment(con, verified["nonce"], "reverted", e.message)
+                return self._json(502, {"error": e.message, "code": e.code, "charged": False,
+                                        "sku": sku, "tx_hash": result["tx_hash"],
+                                        "settlement_status": "reverted"}, self._cors())
+            except Exception:
+                receipt_info = {"tx_hash": result["tx_hash"], "block_number": None,
+                                "confirmations": 0, "status": "pending"}
+            settlement_info = {
+                "tx_hash": receipt_info["tx_hash"],
+                "block_number": receipt_info.get("block_number"),
+                "confirmations": receipt_info.get("confirmations"),
+                "status": receipt_info.get("status") or "settled",
+                "facilitator": config.X402_FACILITATOR_URL,
+                "network": config.X402_NETWORK,
+            }
+            try:
+                rec = payments.finalize_payment(con, verified, sku, units, settlement_info)
             except payments.PaymentError as e:
-                return self._json(e.status, {"error": e.message, "code": e.code,
-                                             "charged": False, "sku": sku}, self._cors())
+                return self._json(500, {"error": "settlement succeeded but the ledger could not be written",
+                                        "code": e.code, "charged": True,
+                                        "tx_hash": settlement_info["tx_hash"], "sku": sku},
+                                  self._cors())
 
             token = ""
             if rec["remaining"] > 0:
@@ -2131,7 +2187,10 @@ class Handler(BaseHTTPRequestHandler):
                                     authorization_hash=verified["authorization_hash"])
             receipt = {
                 "success": True, "x402Version": 1, "network": config.X402_NETWORK,
-                "payer": verified["payer"], "transaction": verified["authorization_hash"],
+                "payer": verified["payer"], "transaction": settlement_info["tx_hash"],
+                "block_number": settlement_info["block_number"],
+                "confirmations": settlement_info["confirmations"],
+                "settlement_status": settlement_info["status"],
                 "amount_usdc": payments.units_to_usdc(units),
                 "remaining_usdc": payments.units_to_usdc(rec["remaining"]),
             }
@@ -2158,6 +2217,11 @@ class Handler(BaseHTTPRequestHandler):
             "payment_mode": rec.get("mode"),
             "ledger_id": rec.get("ledger_id"),
             "authorization_hash": authorization_hash or "",
+            "tx_hash": rec.get("tx_hash") or "",
+            "block_number": rec.get("block_number"),
+            "confirmations": rec.get("confirmations"),
+            "settlement_status": rec.get("settlement_status") or "",
+            "facilitator": config.X402_FACILITATOR_URL if rec.get("mode") == "x402" else "",
         }
 
     def _paid_data(self, sku, payload, con):
