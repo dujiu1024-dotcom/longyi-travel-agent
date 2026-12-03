@@ -10,17 +10,17 @@
  },
  "capabilities": {
   "streaming": false,
-  "pushNotifications": false,
-  "extensions": {
-   "https://rssa.getvda.ai/ext/v0.1": {
-    "description": "RSSA: this agent's feed and modules",
-    "required": false,
-    "params": {
-     "groups": [
-      "https://hub.rssa.getvda.ai/network",
-      "https://hub.terramike.com/network"
-     ]
-    }
+  "pushNotifications": false
+ },
+ "extensions": {
+  "https://rssa.getvda.ai/ext/v0.1": {
+   "description": "RSSA: this agent's feed and modules",
+   "required": false,
+   "params": {
+    "groups": [
+     "https://hub.rssa.getvda.ai/network",
+     "https://hub.terramike.com/network"
+    ]
    }
   }
  },
