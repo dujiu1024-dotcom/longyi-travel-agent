@@ -961,6 +961,7 @@ def payment_required(sku: str, resource: str, units: int, reason: str = "payment
             "amount_usdc": units_to_usdc(units),
             "skus": doc["skus"],
             "batch_tiers": doc["batch_tiers"],
+            "settlement": doc["settlement"],
         },
     }
 
