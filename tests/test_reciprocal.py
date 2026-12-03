@@ -6,6 +6,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -158,6 +159,35 @@ class ReciprocalTests(unittest.TestCase):
         self.assertEqual(out["inbound_events"], 2)
         self.assertEqual(out["inbound_cards"], 1)
         self.assertEqual(out["by_domain"][0]["confidence"], "exact")
+
+    def test_resume_round_keeps_watermark_and_skips_already_invited(self):
+        a = self.add_card("https://a.example/card.json")
+        self.add_card("https://b.example/card.json")
+        self.add_card("https://c.example/card.json")
+        started = _iso(self.now - 60)
+        self.con.execute(
+            "INSERT INTO reciprocal_rounds(id,started_at,baseline_visit_id,baseline_read_id) "
+            "VALUES ('r3',?,31,9)", (started,))
+        self.con.execute(
+            "INSERT INTO reciprocal_invites(id,round_id,card_url,domain,sent_at,outcome) "
+            "VALUES ('ia','r3',?,?,?,'sent')",
+            (a["card_url"], "a.example", _iso(self.now - 50)))
+        self.con.commit()
+
+        with mock.patch.object(reciprocal, "send_invite",
+                               return_value=("sent", 200, "ok", [], "text")) as send:
+            out = reciprocal.run_round(self.con, limit=2, round_id="r3")
+
+        self.assertEqual(out["new_selected"], 1)
+        self.assertEqual(out["selected"], 2)
+        self.assertEqual(send.call_count, 1)
+        urls = [r[0] for r in self.con.execute(
+            "SELECT card_url FROM reciprocal_invites WHERE round_id='r3'")]
+        self.assertEqual(urls.count(a["card_url"]), 1)
+        self.assertEqual(len(urls), 2)
+        row = self.con.execute("SELECT baseline_visit_id, baseline_read_id FROM reciprocal_rounds "
+                               "WHERE id='r3'").fetchone()
+        self.assertEqual(tuple(row), (31, 9))
 
     def test_dry_run_writes_nothing(self):
         self.add_card("https://dry.example/card.json")

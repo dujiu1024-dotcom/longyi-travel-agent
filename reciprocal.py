@@ -35,6 +35,7 @@ import datetime
 import json
 import os
 import re
+import sqlite3
 import time
 import urllib.parse
 import uuid
@@ -102,7 +103,38 @@ CREATE INDEX IF NOT EXISTS idx_rv_ref_domain ON reciprocal_refusals(domain);
 
 
 def _ensure(con):
-    con.executescript(SCHEMA)
+    try:
+        con.execute("PRAGMA busy_timeout=180000")
+    except Exception:
+        pass
+    for attempt in range(4):
+        try:
+            con.executescript(SCHEMA)
+            con.commit()
+            return
+        except sqlite3.OperationalError as e:
+            if "lock" not in str(e).lower() and "busy" not in str(e).lower():
+                raise
+            time.sleep(2 * (attempt + 1))
+
+
+def _write(con, sql, params=()):
+    """A short write that tolerates the worker holding SQLite for a while."""
+    for attempt in range(6):
+        try:
+            con.execute(sql, params)
+            con.commit()
+            return
+        except sqlite3.OperationalError as e:
+            msg = str(e).lower()
+            if "lock" not in msg and "busy" not in msg:
+                raise
+            try:
+                con.rollback()
+            except Exception:
+                pass
+            time.sleep(2 + attempt * 3)
+    con.execute(sql, params)
     con.commit()
 
 
@@ -618,10 +650,9 @@ def attribute_round(con, round_id):
             cand["first_at"] = ev["t"]
             cand["kind"] = "%s/%s" % (ev["source"], ev["kind"])
     for i in invites:
-        con.execute("UPDATE reciprocal_invites SET inbound_at=?, inbound_kind=?, inbound_conf=?, "
+        _write(con, "UPDATE reciprocal_invites SET inbound_at=?, inbound_kind=?, inbound_conf=?, "
                     "inbound_events=? WHERE id=?",
-                    (i["first_at"] or None, i["kind"] or None, i["conf"], i["events"], i["id"]))
-    con.commit()
+               (i["first_at"] or None, i["kind"] or None, i["conf"], i["events"], i["id"]))
     attributed = [i for i in invites if i["events"]]
     return {
         "round_id": round_id,
@@ -678,21 +709,19 @@ def send_invite(item, our_card, record_url, invite_id, round_id):
 
 def _save_invite(con, *, invite_id, round_id, card, domain, skill, endpoint, sent_at,
                  http_status, outcome, detail, text, our_card, record_url):
-    con.execute(
-        "INSERT OR REPLACE INTO reciprocal_invites(id, round_id, card_url, domain, name, skill_id, "
-        "skill_name, endpoint, sent_at, http_status, outcome, detail, request, our_card, record_url) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-        (invite_id, round_id, card.get("card_url"), domain, card.get("name"),
-         skill_id(skill), skill_label(skill), endpoint, sent_at, http_status, outcome,
-         (detail or "")[:1000], (text or "")[:4000], our_card, record_url))
-    con.commit()
+    _write(con,
+           "INSERT OR REPLACE INTO reciprocal_invites(id, round_id, card_url, domain, name, skill_id, "
+           "skill_name, endpoint, sent_at, http_status, outcome, detail, request, our_card, record_url) "
+           "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+           (invite_id, round_id, card.get("card_url"), domain, card.get("name"),
+            skill_id(skill), skill_label(skill), endpoint, sent_at, http_status, outcome,
+            (detail or "")[:1000], (text or "")[:4000], our_card, record_url))
 
 
 def _note_refusal(con, card, domain, reason, at):
-    con.execute("INSERT OR REPLACE INTO reciprocal_refusals(card_url, domain, at, reason) "
+    _write(con, "INSERT OR REPLACE INTO reciprocal_refusals(card_url, domain, at, reason) "
                 "VALUES (?,?,?,?)",
-                (card.get("card_url"), domain, at, (reason or "")[:300]))
-    con.commit()
+           (card.get("card_url"), domain, at, (reason or "")[:300]))
 
 
 def _round_summary(con, round_id):
@@ -724,18 +753,48 @@ def _round_summary(con, round_id):
     }
 
 
-def run_round(con, limit=None, dry_run=False, now=None, emit=None):
-    """Select, send and (unless dry-run) attribute one reciprocal round."""
+def run_round(con, limit=None, dry_run=False, now=None, emit=None, round_id=None,
+              baseline_visit=None, baseline_read=None):
+    """Select, send and (unless dry-run) attribute one reciprocal round.
+
+    Passing ``round_id`` resumes a round whose process was interrupted: the
+    original started_at/watermarks are kept, cards already in the round are not
+    contacted again, and ``limit`` is the total size of the round.
+    """
     _ensure(con)
     limit = PER_ROUND if limit is None else max(0, int(limit))
     now_ts = _parse_ts(now) if now else time.time()
-    started_at = now or now_iso()
-    stamp = datetime.datetime.fromtimestamp(now_ts, datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    round_id = "rv-%s-%s" % (stamp, uuid.uuid4().hex[:4])
-    bv = con.execute("SELECT COALESCE(MAX(id),0) FROM visits").fetchone()[0]
-    br = con.execute("SELECT COALESCE(MAX(id),0) FROM reads").fetchone()[0]
+    existing = 0
+    if round_id:
+        row = con.execute("SELECT started_at, baseline_visit_id, baseline_read_id "
+                          "FROM reciprocal_rounds WHERE id=?", (round_id,)).fetchone()
+        existing = con.execute("SELECT COUNT(*) FROM reciprocal_invites WHERE round_id=?",
+                               (round_id,)).fetchone()[0]
+        if row:
+            started_at, bv, br = row[0], int(row[1] or 0), int(row[2] or 0)
+        else:
+            first = con.execute("SELECT MIN(sent_at) FROM reciprocal_invites WHERE round_id=?",
+                                (round_id,)).fetchone()[0]
+            started_at = first or now or now_iso()
+            bv = baseline_visit if baseline_visit is not None else con.execute(
+                "SELECT COALESCE(MAX(id),0) FROM visits WHERE t<?", (started_at,)).fetchone()[0]
+            br = baseline_read if baseline_read is not None else con.execute(
+                "SELECT COALESCE(MAX(id),0) FROM reads WHERE t<?", (started_at,)).fetchone()[0]
+            _write(con, "INSERT OR IGNORE INTO reciprocal_rounds(id, started_at, baseline_visit_id, "
+                        "baseline_read_id, limit_n) VALUES (?,?,?,?,?)",
+                   (round_id, started_at, bv, br, limit))
+    else:
+        started_at = now or now_iso()
+        stamp = datetime.datetime.fromtimestamp(now_ts, datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        round_id = "rv-%s-%s" % (stamp, uuid.uuid4().hex[:4])
+        bv = con.execute("SELECT COALESCE(MAX(id),0) FROM visits").fetchone()[0]
+        br = con.execute("SELECT COALESCE(MAX(id),0) FROM reads").fetchone()[0]
     chosen, skipped = select_candidates(con, now_ts)
-    queue = chosen[:limit]
+    already = {r[0] for r in con.execute(
+        "SELECT card_url FROM reciprocal_invites WHERE round_id=?", (round_id,))}
+    chosen = [c for c in chosen if c["card"].get("card_url") not in already]
+    remaining = max(0, limit - existing) if round_id else limit
+    queue = chosen[:remaining]
     previews, results = [], []
     for item in queue:
         card = item["card"]
@@ -786,17 +845,18 @@ def run_round(con, limit=None, dry_run=False, now=None, emit=None):
                 "selected": len(queue), "skipped": skipped, "previews": previews}
     attributed = attribute_round(con, round_id)
     summary = _round_summary(con, round_id)
-    con.execute(
-        "INSERT OR REPLACE INTO reciprocal_rounds(id, started_at, finished_at, limit_n, considered, "
-        "selected, sent, http_ok, inbound_new, inbound_cards, no_return, baseline_visit_id, "
-        "baseline_read_id, skipped, note) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-        (round_id, started_at, now_iso(), limit, len(chosen), len(queue),
-         summary["sent"], summary["http_ok"], attributed["inbound_events"],
-         attributed["inbound_cards"], summary["no_return"], bv, br,
-         json.dumps(skipped, ensure_ascii=False), ""))
-    con.commit()
-    return {**summary, "considered": len(chosen), "selected": len(queue),
-            "skipped": skipped, "attribution": attributed,
+    selected_total = existing + len(queue)
+    considered_total = existing + len(chosen)
+    _write(con,
+           "INSERT OR REPLACE INTO reciprocal_rounds(id, started_at, finished_at, limit_n, considered, "
+           "selected, sent, http_ok, inbound_new, inbound_cards, no_return, baseline_visit_id, "
+           "baseline_read_id, skipped, note) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+           (round_id, started_at, now_iso(), limit, considered_total, selected_total,
+            summary["sent"], summary["http_ok"], attributed["inbound_events"],
+            attributed["inbound_cards"], summary["no_return"], bv, br,
+            json.dumps(skipped, ensure_ascii=False), ""))
+    return {**summary, "considered": considered_total, "selected": selected_total,
+            "new_selected": len(queue), "skipped": skipped, "attribution": attributed,
             "results": results}
 
 
@@ -810,6 +870,9 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=PER_ROUND)
     ap.add_argument("--json", help="write the round report here")
     ap.add_argument("--report-round", help="recompute attribution for an existing round")
+    ap.add_argument("--resume-round", help="continue an interrupted round id (total --limit)")
+    ap.add_argument("--baseline-visit", type=int, help="visit id watermark when resuming an unrecorded round")
+    ap.add_argument("--baseline-read", type=int, help="read id watermark when resuming an unrecorded round")
     ap.add_argument("--list-rounds", action="store_true")
     ap.add_argument("--db", help="override AGENT_DB_PATH")
     args = ap.parse_args(argv)
@@ -834,7 +897,10 @@ def main(argv=None):
                     emit = live.emit
                 except Exception:
                     emit = None
-            report = run_round(con, limit=args.limit, dry_run=args.dry_run, emit=emit)
+            report = run_round(con, limit=args.limit, dry_run=args.dry_run, emit=emit,
+                               round_id=args.resume_round,
+                               baseline_visit=args.baseline_visit,
+                               baseline_read=args.baseline_read)
         else:
             chosen, skipped = select_candidates(con)
             report = {"eligible": len(chosen), "skipped": skipped,
