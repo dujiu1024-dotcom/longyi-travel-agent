@@ -2,8 +2,8 @@
 <title>访问统计 · 龍奕·网络巡游</title>
 <meta name="description" content="今天的访问统计：真人 / 已核实爬虫 / 机房自动化 / 未知 四类分列，头条只计独立真人（JS 心跳 + 时区语言一致 + 非机房 ASN）。展示请求量、独立 IP、浏览器占比、热门路径与地理位置。自家访问单独摘出。">
 <link rel="alternate" type="application/json" title="Traffic" href="api/traffic">
-<link rel="stylesheet" href="site.css?v=20261203c">
-<link rel="stylesheet" href="worldmap.css?v=20261203c">
+<link rel="stylesheet" href="site.css?v=20261203d">
+<link rel="stylesheet" href="worldmap.css?v=20261203d">
 <style>
 .tbl{width:100%;border-collapse:collapse}
 .tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid #111a1f;text-align:left;font:400 10.5px/1.5 var(--mono);color:var(--dim);white-space:nowrap}
@@ -379,8 +379,8 @@
 
 <footer class="site-footer"><span><span class="zh">机器视图：</span><span class="en">Machine views:</span></span><a href="api/home.json">api/home.json</a> · <a href="api/cards.json">api/cards.json</a> · <a href="api/stats.json">api/stats.json</a> · <a href="api/verifications.json">api/verifications.json</a> · <a href="api/encounters.json">api/encounters.json</a> · <a href="api/traffic">api/traffic</a> · <a href="llms.txt">llms.txt</a> · <a href="for-ai.md">for-ai.md</a></footer>
 </main>
-<script src="site.js?v=20261203c"></script>
-<script src="worldmap.js?v=20261203c"></script>
+<script src="site.js?v=20261203d"></script>
+<script src="worldmap.js?v=20261203d"></script>
 <script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script>
 <script>
 const K={search:[ "搜索","Search"],ai:["AI 爬虫","AI"],crawler:["站点爬虫","Crawler"],agent:["脚本工具","Agent"],human:["真人浏览器","Human"],spoof:["伪装 UA","Spoofed UA"],other:["其他","Other"]};
@@ -394,6 +394,8 @@ const R={heartbeat:["JS 心跳 ✓ · ASN 非机房","JS heartbeat ✓ · non-ho
  no_tz_lang:["缺时区 / 语言对照","Missing timezone / language"],
  self:["自家标记","Own marker"],cookie:["自家 cookie","Own cookie"],fp:["自家指纹","Own fingerprint"],
  ip:["自家 IP","Own IP"],private:["内网地址","Private address"],ua:["自家 UA","Own UA"],no_ua:["无 UA","No UA"]};
+
+function idn(x){return (IDN[x]||[x,x])[zh()?0:1];}
 function evText(ev){
  ev=ev||{};let t=(R[ev.reason]||[ev.reason||"?",ev.reason||"?"])[zh()?0:1];
  if(ev.reason==="hosting"&&ev.asn)t+=` · ASN ${ev.asn}${ev.org?" "+ev.org:""}`;
@@ -455,8 +457,8 @@ function render(d){
  $("tabTraffic").textContent=fmtN(humans);
  $("since").textContent=hits?(zh()?`更新于 ${(d.updated||"").slice(5,16).replace("T"," ")}`:`UPDATED ${(d.updated||"").slice(5,16).replace("T"," ")}`):(zh()?"本轮无访问":"no hits this round");
  const rows=d.by_identity||[],max=Math.max(1,...rows.map(r=>r.hits));
- const IDN={"Human browser":["真人浏览器","Human browser"],"Other script":["其他脚本","Other script"],"Unknown":["未知","Unknown"]};
- const idn=x=>(IDN[x]||[x,x])[zh()?0:1];
+ 
+ 
  $("ids").innerHTML=rows.length?rows.map(r=>`<tr><td class="n">${esc(idn(r.id))}</td><td><span class="kind ${esc(r.group||"unknown")}" title="${esc((K[r.kind]||[r.kind])[zh()?0:1])}">${esc((G[r.group||"unknown"]||[r.group||"unknown",r.group||"unknown"])[zh()?0:1])}</span></td><td class="n">${fmtN(r.hits)}</td><td class="n">${fmtN(r.uniques)}</td><td><div class="bar"><i style="width:${Math.max(2,Math.round(r.hits/max*100))}%"></i></div></td></tr>`).join(""):`<tr><td colspan="5" class="mute">${zh()?"本轮无访问记录":"No hits this round"}</td></tr>`;
  const ai=bk.ai||0,sc=(bk.search||0)+(bk.crawler||0),an=$("ainote");
  renderAI(d);renderBrowsers(d);
