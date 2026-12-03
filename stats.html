@@ -395,6 +395,7 @@ const R={heartbeat:["JS 心跳 ✓ · ASN 非机房","JS heartbeat ✓ · non-ho
  self:["自家标记","Own marker"],cookie:["自家 cookie","Own cookie"],fp:["自家指纹","Own fingerprint"],
  ip:["自家 IP","Own IP"],private:["内网地址","Private address"],ua:["自家 UA","Own UA"],no_ua:["无 UA","No UA"]};
 
+const IDN={"Human browser":["真人浏览器","Human browser"],"Other script":["其他脚本","Other script"],"Unknown":["未知","Unknown"]};
 function idn(x){return (IDN[x]||[x,x])[zh()?0:1];}
 function evText(ev){
  ev=ev||{};let t=(R[ev.reason]||[ev.reason||"?",ev.reason||"?"])[zh()?0:1];
