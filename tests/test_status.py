@@ -162,6 +162,15 @@ class StatusTest(unittest.TestCase):
              "exchange_note": "message/send 400: -32602 Invalid params: 'agent_description' "
                               "must be a non-empty string"}), "input_shape_mismatch")
 
+    def test_live_mcp_service_is_its_own_status(self):
+        self.assertEqual(status.classify_card(
+            {"exchange": "method", "endpoint": "https://x.test/mcp",
+             "exchange_note": "message/send 200: -32601 Method not found",
+             "mcp": {"ok": True, "n_tools": 5}}),
+            "mcp_endpoint")
+        self.assertIn("mcp_endpoint", status.STATUS)
+        self.assertIn("mcp_endpoint", status.ORDER)
+
     def test_mcp_and_sse_are_not_method_mismatch(self):
         self.assertEqual(status.classify_card(
             {"exchange": "method", "endpoint": "https://x.test/mcp",

@@ -70,7 +70,8 @@ An absent value in an old record means `not_requested`. An absent tier means `L1
 |---|---|---|---|
 | `verified` | 验真通过 | Verified | Answered an A2A message/send; not a quality claim |
 | `self_described` | 仅自述 | Self-described | Card only; no handshake evidence |
-| `non_a2a` | MCP / 非 A2A | MCP / non-A2A | Speaks another agent protocol (e.g. MCP JSON-RPC) |
+| `mcp_endpoint` | MCP 服务（有效） | MCP service (live) | MCP initialize + tools/list succeeded; a live MCP service, not A2A |
+| `non_a2a` | 非 A2A 端点 | Non-A2A endpoint | Endpoint is not usable A2A (404/202, SSE, auth, no tools), and not a usable MCP service |
 | `no_endpoint` | 无 A2A 端点 | No A2A endpoint | 404/405/410 or a non-A2A shape; no callable A2A entry |
 | `version_mismatch` | 可达·版本未对上 | Reachable · version not matched | Live A2A, but only another A2A version |
 | `method_mismatch` | 可达·方法未对上 | Reachable · method not matched | Live A2A, but another method dialect |

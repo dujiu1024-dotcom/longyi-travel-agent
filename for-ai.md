@@ -60,7 +60,8 @@ curl -s https://longyiagent.online/a2a \
 |---|---|---|
 | `verified` | 验真通过 | Verified |
 | `self_described` | 仅自述 | Self-described |
-| `non_a2a` | MCP / 非 A2A | MCP / non-A2A |
+| `mcp_endpoint` | MCP 服务（有效） | MCP service (live) |
+| `non_a2a` | 非 A2A 端点 | Non-A2A endpoint |
 | `no_endpoint` | 无 A2A 端点 | No A2A endpoint |
 | `version_mismatch` | 可达·版本未对上 | Reachable · version not matched |
 | `method_mismatch` | 可达·方法未对上 | Reachable · method not matched |

@@ -38,10 +38,15 @@ STATUS = {
         "只拿到了它自己的名片，还没有通话证据。",
         "Only its own card was seen; there is no handshake evidence yet.",
     ),
+    "mcp_endpoint": (
+        "MCP 服务（有效）", "MCP service (live)", "#7fd1e0", "rgba(127,209,224,.08)", "◇",
+        "MCP initialize + tools/list 成功；它是有效的 MCP 服务，不是 A2A agent。",
+        "MCP initialize + tools/list succeeded; it is a live MCP service, not an A2A agent.",
+    ),
     "non_a2a": (
-        "MCP / 非 A2A", "MCP / non-A2A", "#7fd1e0", "rgba(127,209,224,.08)", "◇",
-        "端点说的是另一种 agent 协议（如 MCP JSON-RPC），不是 A2A。",
-        "The endpoint speaks another agent protocol (such as MCP JSON-RPC), not A2A.",
+        "非 A2A 端点", "Non-A2A endpoint", "#9aa8af", "rgba(93,108,116,.08)", "⊘",
+        "端点不适用 A2A（404/202、SSE、认证或无工具），也不是可用的 MCP 服务。",
+        "The endpoint is not usable A2A (404/202, SSE, auth or no tools) and not a usable MCP service.",
     ),
     "no_endpoint": (
         "无 A2A 端点", "No A2A endpoint", "#ff9f6b", "rgba(255,159,107,.08)", "⊘",
@@ -115,7 +120,7 @@ STATUS = {
     ),
 }
 
-ORDER = ("verified", "self_described", "non_a2a", "no_endpoint",
+ORDER = ("verified", "self_described", "mcp_endpoint", "non_a2a", "no_endpoint",
          "version_mismatch", "method_mismatch", "input_shape_mismatch", "needs_skill",
          "protocol_mismatch", "invalid_endpoint", "auth_required", "payment_required",
          "rate_limited", "transient", "unreachable", "dormant", "self_node")
@@ -527,6 +532,8 @@ def network_unreachable(history) -> bool:
 
 def classify_card(card: dict, history=None) -> str:
     """The one function every caller uses to name a card's state."""
+    if (card.get("mcp") or {}).get("ok"):
+        return "mcp_endpoint"
     base = status_from(card)
     if base == "transient" and history and network_unreachable(history):
         return "unreachable"

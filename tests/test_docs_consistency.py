@@ -1,6 +1,6 @@
 """Anti-drift tests: every machine document must agree with the code.
 
-The single source is machine_schema, which re-exports status.STATUS (17
+The single source is machine_schema, which re-exports status.STATUS (18
 statuses) and capability.TIERS / capability.AUTH_STATUSES.  If any document
 lists an extra/missing status, tier or authorization value, or the OpenAPI
 contract drifts, the build fails here.
@@ -29,9 +29,9 @@ def mentions(text, token):
 
 
 class VocabularyTest(unittest.TestCase):
-    def test_code_has_exactly_17_statuses(self):
-        self.assertEqual(len(status.STATUS), 17)
-        self.assertEqual(len(status.ORDER), 17)
+    def test_code_has_exactly_18_statuses(self):
+        self.assertEqual(len(status.STATUS), 18)
+        self.assertEqual(len(status.ORDER), 18)
         self.assertEqual(set(status.STATUS), set(status.ORDER))
 
     def test_single_source_reexports_the_engine(self):
