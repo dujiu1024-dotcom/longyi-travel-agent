@@ -334,7 +334,12 @@ def build_invite_calls(endpoint, skill, text, metadata):
 # ---------------------------------------------------------------------------
 def _snippet(text, n=110) -> str:
     text = re.sub(r"\s+", " ", str(text or "")).strip()
-    return text[:n].rstrip()
+    if len(text) <= n:
+        return text
+    cut = text[:n]
+    if " " in cut:
+        cut = cut.rsplit(" ", 1)[0]
+    return cut.rstrip(" ,;:.-—，。、；：") + "…"
 
 
 def card_line(card, skill) -> str:

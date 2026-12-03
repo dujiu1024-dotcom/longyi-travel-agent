@@ -26,6 +26,21 @@ failures=()
 fail() { failures+=("$1"); printf 'FAIL: %s\n' "$1" >&2; }
 ok() { printf 'ok: %s\n' "$1"; }
 
+# A restart can leave Caddy briefly answering with an empty 200 body. Retry only
+# the empty case; the assertions below still run against the real page.
+fetch_page() {
+  local url=$1 body i
+  for i in 1 2 3 4 5; do
+    body=$(curl -fsS --max-time "$TIMEOUT" "$url" 2>/dev/null || true)
+    if [ -n "$body" ]; then
+      printf '%s' "$body"
+      return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
+
 json_check() {
   local url=$1 expr=$2 label=${3:-$1} body
   if ! body=$(curl -fsS --max-time "$TIMEOUT" "$url" 2>/dev/null); then
@@ -98,7 +113,7 @@ mcp_call '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"search
 
 # The policy page is a working entry, not prose: both languages and the
 # control/link forms must be present in the served HTML.
-policy_body=$(curl -fsS --max-time "$TIMEOUT" "$BASE/policy" 2>/dev/null || true)
+policy_body=$(fetch_page "$BASE/policy")
 if [ -z "$policy_body" ]; then
   fail "/policy: not reachable"
 else
@@ -114,7 +129,7 @@ fi
 # Paid skills: pricing page is bilingual, machine price list is complete, and
 # the existing free API still needs no payment. The paid endpoint must answer
 # 402 with an accepts entry when called without a receipt.
-pricing_body=$(curl -fsS --max-time "$TIMEOUT" "$BASE/pricing" 2>/dev/null || true)
+pricing_body=$(fetch_page "$BASE/pricing")
 if [ -z "$pricing_body" ]; then
   fail "/pricing: not reachable"
 else
