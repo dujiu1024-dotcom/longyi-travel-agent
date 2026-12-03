@@ -892,16 +892,16 @@ def send_alert(label, message, runner=None):
 
 
 PLAIN_CHECKS = {
-    "status_vs_records": ("有 {n} 张名片状态对不上", "访客会看到矛盾信息", "不用管，我会继续核对"),
-    "ghost_cards": ("多出了 {n} 张名片", "访客还能看到已经下线的名片", "不用管，我会继续核对"),
-    "category_counts": ("分类数量对不上", "按分类浏览时显示的数量和实际名片数不一致", "不用管"),
-    "doc_enums": ("文档和实际对不上", "对接方按文档接入时可能缺字段", "有空看一眼文档"),
-    "worker": ("巡游机器人不动了", "网站还能开，但名片数不涨、验真不更新", "不用管，我会继续看"),
-    "retry_backlog": ("有 {n} 张名片卡住了", "这些名片一直重试失败，暂时不会更新", "不用管"),
-    "indexnow": ("有 {n} 个新页面没提交", "新内容可能搜不到", "不用管"),
+    "status_vs_records": ("有 {n} 张名片状态对不上", "访客会看到矛盾信息", "需要人确认哪边对"),
+    "ghost_cards": ("多出了 {n} 张名片", "访客还能看到已经下线的名片", "需要人确认补卡或判死"),
+    "category_counts": ("分类数量对不上", "按分类浏览时显示的数量和实际名片数不一致", "请检查分类统计"),
+    "doc_enums": ("文档和实际对不上", "对接方按文档接入时可能缺字段", "请同步文档"),
+    "worker": ("巡游机器人不动了", "网站还能开，但名片数不涨、验真不更新", "请查看 worker 日志（最近一圈是否报错）"),
+    "retry_backlog": ("有 {n} 张名片卡住了", "这些名片一直重试失败，暂时不会更新", "请检查重试队列"),
+    "indexnow": ("有 {n} 个新页面没提交", "新内容可能搜不到", "请检查 IndexNow 队列"),
     "internal_leak": ("内部信息可能露到公网了", "别人可能看到不该公开的内容", "请尽快看一眼"),
-    "white_screen": ("网站首页白屏了", "访客打开首页会看到空白，其他页面可能正常", "方便的话打开网站看一眼"),
-    "traffic": ("访问量突然不正常", "可能有假流量，正常访客会变慢", "不用管，我先观察"),
+    "white_screen": ("网站首页白屏了", "访客打开首页会看到空白，其他页面可能正常", "请打开网站确认"),
+    "traffic": ("访问量突然不正常", "可能有假流量，正常访客会变慢", "请确认流量口径"),
 }
 
 HEAL_PLAIN = {
@@ -954,7 +954,7 @@ def _plain_message(lines):
 
 
 def _alert_message(r, reason):
-    spec = PLAIN_CHECKS.get(r.get("id"), ("网站有个小问题", "部分功能可能不正常", "不用管"))
+    spec = PLAIN_CHECKS.get(r.get("id"), ("网站有个小问题", "部分功能可能不正常", "请查看详情"))
     conclusion = spec[0].format(n=r.get("count") or 0)
     impact = spec[1]
     example = _example(r) if r.get("id") in ("status_vs_records", "ghost_cards") else ""
@@ -974,7 +974,7 @@ def _heal_message(r, entry):
     n = r.get("count") or 0
     subject, detail, result = HEAL_PLAIN.get(cid, ("一个小问题", "已经恢复正常", "自动修复成功"))
     first = "巡游机器人已经重启好了" if cid == "worker" else subject + "已经修好了"
-    return _plain_message([first, detail.format(n=n), result.format(n=n), "不用管"])
+    return _plain_message([first, detail.format(n=n), result.format(n=n), "可抽查一张确认"])
 
 
 def evaluate(results, state, dry_run=True, now=None, alert_fn=None, con=None):

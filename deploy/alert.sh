@@ -59,7 +59,7 @@ if [ -z "$message" ]; then
   user_line="需要你看一眼服务器"
   if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet "$unit" 2>/dev/null; then
     restart_line="刚刚自动重启成功了，服务已恢复"
-    user_line="不用管"
+    user_line="可抽查确认服务确实恢复"
   fi
   message="${service_name}停了
 它负责${service_purpose}，${service_impact}
@@ -69,10 +69,10 @@ ${user_line}
 fi
 
 state_dir=${ALERT_STATE_DIR:-/var/lib/longyi-alert}
-cooldown=${ALERT_COOLDOWN_SEC:-600}
-case "$cooldown" in ''|*[!0-9]*) cooldown=600 ;; esac
-max_repeats=${ALERT_MAX_REPEATS:-5}
-case "$max_repeats" in ''|*[!0-9]*) max_repeats=5 ;; esac
+# Unchanged state: one alert, then at most one reminder per hour.  Transitions
+# are made immediate by the caller removing the stamp.
+cooldown=${ALERT_COOLDOWN_SEC:-3600}
+case "$cooldown" in ''|*[!0-9]*) cooldown=3600 ;; esac
 # The stamp files are written by root (alert@), longyi (web) and longyi-roamer
 # (worker/selfcheck).  A group-writable dir plus umask 002 keeps every stamp
 # writable by the next user; /run was root-only and made every alert log an error.
@@ -93,23 +93,13 @@ if [ -f "$stamp_file" ]; then
   case "$saved_count" in ''|*[!0-9]*) saved_count=1 ;; esac
   if [ $((now_s - last)) -lt "$cooldown" ]; then
     count=$((saved_count + 1))
-    if [ "$count" -gt "$max_repeats" ]; then
-      echo "alert for $unit merged (repeat $count within cooldown)" >&2
-      exit 0
-    fi
-    if [ "$count" -ge 3 ]; then
-      esc="，已经升级提醒"
-    else
-      esc="，还没升级，继续观察"
-    fi
-    message=$(printf '%s\n' "$message" | awk -v n="$count" -v esc="$esc" '
-      NR == 1 { print "还是那个问题，第 " n " 次"; next }
-      NR == 3 { print $0 esc; next }
-      { print }
-    ')
+    printf '%s %s\n' "$now_s" "$count" >"$stamp_file" 2>/dev/null || true
+    logger -t longyi-alert "suppressed $unit (repeat $count within ${cooldown}s)" 2>/dev/null || true
+    echo "alert for $unit suppressed (repeat $count within ${cooldown}s)" >&2
+    exit 0
   fi
 fi
-printf '%s %s\n' "$now_s" "$count" >"$stamp_file" 2>/dev/null || true
+printf '%s %s\n' "$now_s" 1 >"$stamp_file" 2>/dev/null || true
 
 logger -t longyi-alert "$message" 2>/dev/null || true
 printf '%s\n' "$message" >&2

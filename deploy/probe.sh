@@ -20,6 +20,8 @@ BACKUP_MAX_AGE_HOURS=${PROBE_BACKUP_MAX_AGE_HOURS:-60}
 LOCAL_SERVICES=${PROBE_LOCAL_SERVICES:-0}
 LOCAL_UNITS=${PROBE_LOCAL_UNITS:-longyi-travel-agent longyi-travel-agent-worker longyi-backup.timer}
 PY=${PROBE_PYTHON:-python3}
+STATE_DIR=${ALERT_STATE_DIR:-/var/lib/longyi-alert}
+PROBE_COOLDOWN=${PROBE_ALERT_COOLDOWN_SEC:-3600}
 
 failures=()
 fail() { failures+=("$1"); printf 'FAIL: %s\n' "$1" >&2; }
@@ -154,7 +156,7 @@ plain_summary() {
     l1="网站首页打不开了"
     l2="接口和名片列表也加载不出来，详情页大概率一样"
     l3="巡检已经记下，下一轮会再查"
-    l4="不用管"
+    l4="请检查 web 服务和 /healthz"
   elif [ "$unit" = 1 ]; then
     l1="网站服务停了"
     l2="网站和接口现在打不开，访客进不来"
@@ -164,17 +166,17 @@ plain_summary() {
     l1="巡游机器人不动了"
     l2="网站还能开，但名片数不涨、验真不更新"
     l3="巡检已经记下，下一轮会再查"
-    l4="不用管"
+    l4="请查看 worker 日志，最近一圈可能报错了"
   elif [ "$atlas" = 1 ]; then
     l1="名片页面打不开了"
     l2="首页和接口可能正常，名片详情页进不去"
     l3="巡检已经记下，下一轮会再查"
-    l4="不用管"
+    l4="请检查名片详情页"
   elif [ "$www" = 1 ]; then
     l1="官网首页打不开了"
     l2="名片页和接口可能正常，从官网入口进不来"
     l3="巡检已经记下，下一轮会再查"
-    l4="不用管"
+    l4="请检查官网首页"
   elif [ "$cert" = 1 ]; then
     l1="网站证书快过期了"
     l2="过期后浏览器会提示不安全，访客可能不敢进"
@@ -194,14 +196,35 @@ plain_summary() {
     l1="网站检查没通过"
     l2="部分功能可能不正常，具体影响还不确定"
     l3="巡检已经记下，下一轮会再查"
-    l4="不用管"
+    l4="请查看巡检日志"
   fi
   printf '%s\n%s\n%s\n%s\n时间 %s' "$l1" "$l2" "$l3" "$l4" "$(date +%H:%M)"
 }
 
 if [ ${#failures[@]} -gt 0 ]; then
+  mkdir -p "$STATE_DIR" 2>/dev/null || true
+  # Alert once per distinct failure signature, then at most hourly.  A change
+  # of signature (e.g. health down -> worker down) clears the stamp and is sent
+  # immediately.
+  sig=$(printf '%s\n' "${failures[@]}" | sed -E 's/^([^: ]+).*/\1/' | sort -u | tr '\n' ',')
+  prev=$(cat "$STATE_DIR/probe.state" 2>/dev/null || true)
+  if [ "$sig" != "$prev" ]; then
+    rm -f "$STATE_DIR/longyi-probe.last"
+    printf '%s\n' "$sig" >"$STATE_DIR/probe.state" 2>/dev/null || true
+  fi
   summary=$(plain_summary)
-  ALERT_COOLDOWN_SEC="${ALERT_COOLDOWN_SEC:-600}" bash "$SCRIPT_DIR/alert.sh" longyi-probe "$summary" || true
+  ALERT_COOLDOWN_SEC="$PROBE_COOLDOWN" bash "$SCRIPT_DIR/alert.sh" longyi-probe "$summary" || true
   exit 1
+fi
+if [ -f "$STATE_DIR/longyi-probe.last" ]; then
+  prev=$(cat "$STATE_DIR/probe.state" 2>/dev/null || true)
+  if [ -n "$prev" ] && [ "$prev" != "ok" ]; then
+    rm -f "$STATE_DIR/longyi-probe.last"
+    printf 'ok\n' >"$STATE_DIR/probe.state" 2>/dev/null || true
+    ALERT_COOLDOWN_SEC=3600 bash "$SCRIPT_DIR/alert.sh" longyi-probe \
+      "巡检恢复正常
+网站和巡游机器人已经恢复
+时间 $(date +%H:%M)" || true
+  fi
 fi
 echo "probe: all checks passed"

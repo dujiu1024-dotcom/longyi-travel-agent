@@ -33,7 +33,7 @@ class AlertShTest(unittest.TestCase):
                               env=self._env(state_dir), capture_output=True,
                               text=True, timeout=20)
 
-    def test_stamp_is_writable_then_repeat_is_merged(self):
+    def test_stamp_is_writable_then_repeat_is_suppressed(self):
         import tempfile
         state = tempfile.mkdtemp()
         first = self._run(state, "unit.test")
@@ -47,14 +47,30 @@ class AlertShTest(unittest.TestCase):
 
         second = self._run(state, "unit.test")
         self.assertEqual(second.returncode, 0, second.stderr)
-        self.assertIn("还是那个问题，第 2 次", second.stderr)
-        self.assertIn("还没升级，继续观察", second.stderr)
+        self.assertIn("suppressed", second.stderr)
+        self.assertNotIn("还是那个问题", second.stderr)
+        self.assertNotIn("巡游机器人停了", second.stderr)
         self.assertNotIn("Permission denied", second.stderr)
 
         third = self._run(state, "unit.test")
         self.assertEqual(third.returncode, 0, third.stderr)
-        self.assertIn("还是那个问题，第 3 次", third.stderr)
-        self.assertIn("已经升级提醒", third.stderr)
+        self.assertIn("suppressed", third.stderr)
+        self.assertNotIn("巡游机器人停了", third.stderr)
+
+    def test_cooldown_expiry_sends_again(self):
+        import tempfile
+        import time
+        state = tempfile.mkdtemp()
+        first = self._run(state, "unit.expire")
+        self.assertIn("巡游机器人停了", first.stderr)
+        time.sleep(2)
+        env = self._env(state)
+        env["ALERT_COOLDOWN_SEC"] = "1"
+        again = subprocess.run(["bash", SCRIPT, "unit.expire", "巡游机器人停了\n时间 23:10"],
+                               env=env, capture_output=True, text=True, timeout=20)
+        self.assertEqual(again.returncode, 0, again.stderr)
+        self.assertIn("巡游机器人停了", again.stderr)
+        self.assertNotIn("suppressed", again.stderr)
 
     def test_default_message_names_the_service(self):
         import tempfile
