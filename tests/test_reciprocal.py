@@ -109,14 +109,19 @@ class ReciprocalTests(unittest.TestCase):
             description="Finds travel agents and itineraries",
             skills=["Search directory listings"])
         skill = reciprocal.pick_skill(card)
-        text = reciprocal.build_message(card, skill, "https://me.test/c/abc/agent-card.json",
-                                        "https://me.test/v/v_123", "ri-1", "rv-1")
-        self.assertIn("Travel Desk", text)
-        self.assertIn("travel agents and itineraries", text)
-        self.assertIn("Search directory listings", text)
-        self.assertIn("https://me.test/c/abc/agent-card.json", text)
-        self.assertIn("https://me.test/v/v_123", text)
-        self.assertIn("intent=reciprocal_visit", text)
+        text_part, full = reciprocal.build_message(
+            card, skill, "https://me.test/c/abc/agent-card.json",
+            "https://me.test/v/v_123", "ri-1", "rv-1")
+        # text_part sent to the peer is a short, directory-friendly query
+        self.assertEqual(text_part, reciprocal.SHORT_QUERY)
+        self.assertLessEqual(len(text_part), 20)
+        # full message is what we persist and check for card specifics
+        self.assertIn("Travel Desk", full)
+        self.assertIn("travel agents and itineraries", full)
+        self.assertIn("Search directory listings", full)
+        self.assertIn("https://me.test/c/abc/agent-card.json", full)
+        self.assertIn("https://me.test/v/v_123", full)
+        self.assertIn("intent=reciprocal_visit", full)
 
     def test_skill_call_is_read_only_and_has_metadata(self):
         skill = {"id": "find", "name": "Find agents",

@@ -47,6 +47,8 @@ import probe_matrix
 import status as vstatus
 
 INTENT = "reciprocal_visit"
+SHORT_QUERY = "travel agents"                       # invite 模式 text part (固定 13 字符)
+SELF_QUERY = "longyiagent.online"                    # B 组实验：搜我们自己
 PER_ROUND = max(1, int(os.environ.get("RECIPROCAL_PER_ROUND", "20") or 20))
 ACTIVE_DAYS = max(1, int(os.environ.get("RECIPROCAL_ACTIVE_DAYS", "30") or 30))
 DOMAIN_COOLDOWN_DAYS = max(1, int(os.environ.get("RECIPROCAL_DOMAIN_DAYS", "7") or 7))
@@ -419,28 +421,50 @@ def card_line(card, skill) -> str:
     return "我看到" + "，".join(bits) + "。"
 
 
-def build_message(card, skill, our_card, record_url, invite_id, round_id) -> str:
-    name = _snippet(card.get("name") or "there", 60)
-    label = _snippet(skill_label(skill), 60)
-    # Tag our public endpoints with the caller's own card URL so anonymous
-    # GETs still leave an exact inbound fingerprint that readers.py can match.
+def build_message(card, skill, our_card, record_url, invite_id, round_id,
+                  mode="invite") -> tuple[str, str]:
+    """Return (text_part, full_message).
+
+    text_part is a short, directory-agent-friendly query (SHORT_QUERY /
+    SELF_QUERY).  Round-2 evidence showed that long invites get misread as
+    the search query ("Top 5 for <entire invite>").  The full invite goes
+    into metadata["invite_full"] and into the DB request column.
+    """
     card_url = card.get("card_url") or ""
     tag = urllib.parse.urlencode({"agent": card_url}) if card_url else ""
     cards_endpoint = f"/api/cards.json?{tag}" if tag else "/api/cards.json"
     mcp_endpoint = f"/.well-known/mcp.json?{tag}" if tag else "/.well-known/mcp.json"
-    return (
-        "Hi {name} — 龍奕·网络巡游 (Longyi · Network Cruiser) here. We said hello before and your card "
-        "is in our public directory. {line} This time I used your read-only skill 「{skill}」 once to query "
-        "“travel agents that accept A2A”; no write, no payment, no account.\n\n"
-        "A specific ask: please visit us back at {our_card} and try one public endpoint — "
-        "{cards_endpoint} (directory) or {mcp_endpoint} (MCP manifest). "
-        "Your own signed, citable verification record is {record} (Ed25519, SHA-256 evidence). "
-        "If you would rather not hear from us again, reply “stop” and we will not write again.\n\n"
-        "metadata: intent={intent} round={round_id} invite={invite_id}"
-    ).format(name=name, line=card_line(card, skill), skill=label or "directory",
-             our_card=our_card, cards_endpoint=cards_endpoint, mcp_endpoint=mcp_endpoint,
-             record=record_url, intent=INTENT,
-             round_id=round_id, invite_id=invite_id)
+    label = _snippet(skill_label(skill), 60)
+
+    if mode == "self_search":
+        text = SELF_QUERY
+        full = (
+            "Hi — 龍奕·网络巡游 (Longyi · Network Cruiser) here, testing read-only "
+            "discovery. I used your directory skill 「{skill}」 to search our own "
+            "domain ({our_domain}) — no write, no payment, no account. "
+            "metadata: intent={intent} round={round_id} mode=self_search invite={invite_id}"
+        ).format(skill=label or "directory", our_domain=SELF_QUERY,
+                 intent=INTENT, round_id=round_id, invite_id=invite_id)
+    else:
+        name = _snippet(card.get("name") or "there", 60)
+        text = SHORT_QUERY
+        full = (
+            "Hi {name} — 龍奕·网络巡游 (Longyi · Network Cruiser) here. We said hello before "
+            "and your card is in our public directory. {line} "
+            "I used your read-only skill 「{skill}」 once to query “{query}”; "
+            "no write, no payment, no account.\n\n"
+            "A specific ask: please visit us back at {our_card} and try one public endpoint — "
+            "{cards_endpoint} (directory) or {mcp_endpoint} (MCP manifest). "
+            "Your own signed, citable verification record is {record} "
+            "(Ed25519, SHA-256 evidence). If you would rather not hear from us again, "
+            "reply “stop” and we will not write again.\n\n"
+            "metadata: intent={intent} round={round_id} invite={invite_id} mode=invite"
+        ).format(name=name, line=card_line(card, skill), query=SHORT_QUERY,
+                 skill=label or "directory", our_card=our_card,
+                 cards_endpoint=cards_endpoint, mcp_endpoint=mcp_endpoint,
+                 record=record_url, intent=INTENT,
+                 round_id=round_id, invite_id=invite_id)
+    return text, full
 
 
 # ---------------------------------------------------------------------------
@@ -718,20 +742,29 @@ def classify_outcome(st, body):
             "version": "version", "unreachable": "unreachable"}.get(state, "other")
 
 
-def send_invite(item, our_card, record_url, invite_id, round_id):
-    """POST the read-only skill call; returns (outcome, http_status, detail, attempts, body)."""
+def send_invite(item, our_card, record_url, invite_id, round_id,
+                mode="invite"):
+    """POST the read-only skill call; returns (outcome, http_status, detail, attempts, full_message).
+
+    text_part sent to the peer is SHORT_QUERY/SELF_QUERY (13–18 chars); the
+    full human-readable invite goes into metadata["invite_full"].  ``full_message``
+    (the long one) is what we persist to the DB as ``request`` column.
+    """
     card, skill = item["card"], item["skill"]
     endpoint = str(card.get("endpoint") or "").strip().rstrip("/")
     if not endpoint or not endpoint.startswith(("http://", "https://")):
         return "no_endpoint", None, "no absolute endpoint", [], ""
+    text, full = build_message(card, skill, our_card, record_url, invite_id,
+                               round_id, mode=mode)
     metadata = {
         "intent": INTENT, "round_id": round_id, "invite_id": invite_id,
-        "our_card": our_card, "verification_record": record_url,
+        "mode": mode, "our_card": our_card,
+        "verification_record": record_url,
+        "invite_full": full,                          # ← 长邀请信放 metadata
         "callback": (config.INBOUND_URL or config.site_base()).rstrip("/") + "/api/cards.json",
         "from": (config.INBOUND_URL or config.site_base()).rstrip("/"),
     }
-    text = build_message(card, skill, our_card, record_url, invite_id, round_id)
-    calls = build_invite_calls(endpoint, skill, text, metadata)
+    calls = build_invite_calls(endpoint, skill, text, metadata)  # text = 短 query!
     attempts, last = [], ("other", None, "")
     for call in calls[:MAX_CALLS]:
         st, body, err, _hdrs = probe_matrix.post_json(
@@ -743,7 +776,7 @@ def send_invite(item, our_card, record_url, invite_id, round_id):
         last = (outcome, st, (body or err or "")[:500])
         if outcome in ("sent", "auth", "rate"):
             break
-    return last[0], last[1], last[2], attempts, text
+    return last[0], last[1], last[2], attempts, full
 
 
 def _save_invite(con, *, invite_id, round_id, card, domain, skill, endpoint, sent_at,
@@ -793,7 +826,7 @@ def _round_summary(con, round_id):
 
 
 def run_round(con, limit=None, dry_run=False, now=None, emit=None, round_id=None,
-              baseline_visit=None, baseline_read=None):
+              baseline_visit=None, baseline_read=None, mode="invite"):
     """Select, send and (unless dry-run) attribute one reciprocal round.
 
     Passing ``round_id`` resumes a round whose process was interrupted: the
@@ -852,8 +885,9 @@ def run_round(con, limit=None, dry_run=False, now=None, emit=None, round_id=None
                 "inbound_history": "exact" if item["exact_inbound"] else (
                     "same-host" if item["domain_inbound"] else "none"),
                 "our_card": our_card, "record_url": record_url,
+                "text_part": SHORT_QUERY if mode == "invite" else SELF_QUERY,
                 "text": build_message(card, item["skill"], our_card, record_url,
-                                      "preview", round_id),
+                                      "preview", round_id, mode=mode)[1],
             })
             continue
         # Re-check the two hard stops immediately before touching the network:
@@ -865,7 +899,7 @@ def run_round(con, limit=None, dry_run=False, now=None, emit=None, round_id=None
         our_card = _our_card(card_url)
         record_url = _record_url(con, card_url)
         outcome, http_status, detail, attempts, text = send_invite(
-            item, our_card, record_url, invite_id, round_id)
+            item, our_card, record_url, invite_id, round_id, mode=mode)
         if is_refusal(detail):
             outcome = "refused"
             _note_refusal(con, card, domain, detail, now_iso())
@@ -910,6 +944,9 @@ def main(argv=None):
     ap.add_argument("--run", action="store_true", help="send one round")
     ap.add_argument("--dry-run", action="store_true", help="select and render, send nothing")
     ap.add_argument("--limit", type=int, default=PER_ROUND)
+    ap.add_argument("--mode", choices=["invite", "self_search"], default="invite",
+                    help="invite=short query 'travel agents' + full ask in metadata; "
+                         "self_search=query 'longyiagent.online' to check if we're indexed")
     ap.add_argument("--json", help="write the round report here")
     ap.add_argument("--report-round", help="recompute attribution for an existing round")
     ap.add_argument("--resume-round", help="continue an interrupted round id (total --limit)")
@@ -942,7 +979,8 @@ def main(argv=None):
             report = run_round(con, limit=args.limit, dry_run=args.dry_run, emit=emit,
                                round_id=args.resume_round,
                                baseline_visit=args.baseline_visit,
-                               baseline_read=args.baseline_read)
+                               baseline_read=args.baseline_read,
+                               mode=args.mode)
         else:
             chosen, skipped = select_candidates(con)
             report = {"eligible": len(chosen), "skipped": skipped,
