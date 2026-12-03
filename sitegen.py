@@ -257,6 +257,13 @@ def site(c):
     return u
 
 
+def provider_site(c):
+    """Hostname of the platform the card is hosted on (provider_site), or ''."""
+    u = str(c.get("provider_site") or "").strip()
+    if not u: return ""
+    return re.sub(r"^https?://", "", u, flags=re.I).split("/")[0].lower()
+
+
 def detail_html(c, sim, base):
     vb = VB[c["verify"]]
     ep = c.get("endpoint") or ""
@@ -338,7 +345,7 @@ def detail_html(c, sim, base):
 <h2>{L("证据","Evidence")}</h2>
 <div class="panel"><div class="credgrid">
 <div><span class="lbl">{L("名片地址","Card URL")}</span><b><a href="{e(c['card_url'])}" rel="nofollow noopener">{e(c['card_url'])}</a></b></div>
-{f'<div><span class="lbl">{L("官网","Website")}</span><b><a href="{e(site(c))}" target="_blank" rel="noopener">{e(site(c))} ↗</a></b></div>' if site(c) else ''}
+{f'<div><span class="lbl">{L("官网","Website")}</span><b><a href="{e(site(c))}" target="_blank" rel="noopener">{e(site(c))} ↗</a></b></div>' if site(c) else (f'<div><span class="lbl">{L("托管于","Hosted on")}</span><b><a href="https://{e(provider_site(c))}" target="_blank" rel="noopener">{e(provider_site(c))} ↗</a></b></div>' if provider_site(c) else '')}
 <div><span class="lbl">{L("A2A 端点","Endpoint")}</span><b>{e(ep or '—')}</b></div>
 <div><span class="lbl">{L("证据文件","Evidence file")}</span><b>{f'<a href="/api/verifications/{e(c["vid"])}.json">/api/verifications/{e(c["vid"])}.json</a>' if c.get("vid") else '—'}</b></div>
 <div><span class="lbl">{L("公钥","Public key")}</span><b><a href="../.well-known/verification-key.json">/.well-known/verification-key.json</a></b></div>
@@ -515,7 +522,7 @@ def build(cards, slim, updated, cat_labels, base, w):
         # The full attempt trail belongs on the detail page, not in the 2MB card export.
         for s in slim: s.pop("probe", None)
         # api/grid.json: what the directory grid needs, columnar (no repeated keys) with trimmed text, so first load is small
-        F = ["name", "name_zh", "category", "country", "provider", "endpoint", "card_url", "website", "protocol", "exchange", "first_seen", "slug", "verify", "reason", "price", "strategy", "via", "hop", "exchanged_at", "last_checked", "next_retry", "description", "description_zh", "skills", "vid", "protocol_actual", "blocked_step", "tries", "exchange_reply"]
+        F = ["name", "name_zh", "category", "country", "provider", "endpoint", "card_url", "website", "provider_site", "protocol", "exchange", "first_seen", "slug", "verify", "reason", "price", "strategy", "via", "hop", "exchanged_at", "last_checked", "next_retry", "description", "description_zh", "skills", "vid", "protocol_actual", "blocked_step", "tries", "exchange_reply"]
         def cut(t, n): t = t or ""; return t if len(t) <= n else t[:n].rstrip() + "…"
         rows = [[(cut(x.get(k), 170) if k == "description" else cut(x.get(k), 80) if k == "description_zh" else cut(x.get(k), 90) if k == "reason"
                   else [cut(str(v), 32) for v in (x.get(k) or [])[:5]] if k == "skills" else (x.get(k) or "")[:10] if k == "first_seen" else x.get(k)) for k in F] for x in slim]

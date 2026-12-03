@@ -158,16 +158,43 @@ def human_site(*urls):
             return "https://" + (urllib.parse.urlparse(u).hostname or "")
     return None
 
+def declared_website(card):
+    """The homepage the card itself declares, or (None, None).
+
+    Only explicit site fields count.  `card_url` and `source` say where *we* found
+    the card, and `url`/supportedInterfaces are the machine endpoint: turning any
+    of them into a website makes a directory pose as the agent.  `provider.url`
+    is the operator/platform site, so it goes to provider_site (shown as
+    "hosted on"), never to the agent's own website.  Returns (url, basis) so the
+    provenance sits beside the value.
+    """
+    for key in ("website", "homepage"):
+        site = human_site(card.get(key))
+        if site:
+            return site, key
+    site = human_site(card.get("documentationUrl"))
+    if site:
+        return site, "documentationUrl"
+    return None, None
+
+def provider_site(card):
+    """The operator/platform site the card declares (provider.url), or None."""
+    prov = card.get("provider") if isinstance(card.get("provider"), dict) else {}
+    return human_site(prov.get("url"))
+
 def summarize(card, card_url, source):
     prov = card.get("provider") or {}
     skills = [s.get("name") or s.get("id") for s in (card.get("skills") or []) if isinstance(s, dict)][:8]
     iface = card.get("url") or ((card.get("supportedInterfaces") or [{}])[0].get("url") if isinstance(card.get("supportedInterfaces"), list) else None)
+    website, website_basis = declared_website(card)
+    psite = provider_site(card)
     return {"name": str(card.get("name") or "?")[:120], "description": str(card.get("description") or "")[:400],
             "version": card.get("version"), "protocol": card.get("protocolVersion") or ("1.0" if card.get("supportedInterfaces") else None),
             "provider": prov.get("organization") if isinstance(prov, dict) else None,
             "endpoint": iface, "skills": skills, "icon": card.get("iconUrl"),
             "card_url": card_url, "source": source,
-            "website": human_site(prov.get("url") if isinstance(prov, dict) else None, card.get("documentationUrl"), iface, card_url)}
+            "website": website, "website_basis": website_basis,
+            "provider_site": psite if psite and psite != website else None}
 
 _LAST = threading.local()
 
@@ -549,7 +576,8 @@ def enrich(cards, limit=int(os.environ.get("MAX_TRANSLATE", "1000"))):
     for c in cards:
         if not c.get("category"):
             c["category"] = categorize(c)
-        c["website"] = human_site(c.get("website"), c.get("endpoint"), c.get("card_url"))
+        if c.get("website"):
+            c["website"] = human_site(c.get("website"))  # normalize a declared site only; never invent one
         if c.get("country_basis") != "content":
             c["country"], c["country_basis"] = guess_country(c)
     # country from content (named country/city, language, well-known HQ) for cards the domain didn't settle
@@ -621,7 +649,7 @@ def build_static(db):
     for c in cards:
         if not c.get("category"):
             c["category"] = categorize(c)
-    slim = [{k: c.get(k) for k in ("name","name_zh","description","description_zh","category","country","country_basis","provider","endpoint","website","skills","card_url","protocol","exchange","first_seen","last_seen","source","company","verify_tier","skill_checked","skill_executed","skill_summary","probe_authorization","capability")} for c in cards]
+    slim = [{k: c.get(k) for k in ("name","name_zh","description","description_zh","category","country","country_basis","provider","endpoint","website","provider_site","skills","card_url","protocol","exchange","first_seen","last_seen","source","company","verify_tier","skill_checked","skill_executed","skill_summary","probe_authorization","capability")} for c in cards]
     extra, changed = [], []
     try:
         import sitegen  # verification badges, provenance, detail pages a/<slug>.html, api/home.json, api/encounters.json, api/grid.json

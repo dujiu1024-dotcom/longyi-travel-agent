@@ -92,6 +92,8 @@ def have(card):
     host = urllib.parse.urlparse(card.get("endpoint") or card.get("card_url") or "").hostname or ""
     if card.get("endpoint"):
         return "endpoint " + host
+    if card.get("provider_site"):
+        return "hosted on " + str(card["provider_site"])
     if card.get("website"):
         return "site " + (urllib.parse.urlparse(card["website"]).hostname or card["website"])
     return "card " + (card.get("card_url") or "")

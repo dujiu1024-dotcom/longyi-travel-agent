@@ -250,7 +250,7 @@ function counts(){
  document.querySelectorAll("[data-observed]").forEach(el=>el.textContent=fmtN(tc.observed));
  document.querySelectorAll("[data-unconfirmed]").forEach(el=>el.textContent=fmtN(tc.unconfirmed));
 }
-function card(c){const nm=zh()&&c.name_zh?c.name_zh:c.name,ds=zh()?(c.description_zh||c.description):c.description,href=c.slug?`a/${esc(c.slug)}.html`:esc(c.card_url),site=window.siteURL(c.website);
+function card(c){const nm=zh()&&c.name_zh?c.name_zh:c.name,ds=zh()?(c.description_zh||c.description):c.description,href=c.slug?`a/${esc(c.slug)}.html`:esc(c.card_url),site=window.siteURL(c.website),psite=String(c.provider_site||"").replace(/^https?:\/\//,"").replace(/\/.*$/,"");
  const tk=window.trustTier?window.trustTier(c.verify):"observed";
  const tierTag=`<span class="tier ${tk}">${tk==="verified"?(zh()?"验真通过":"verified"):tk==="observed"?(zh()?"已观测":"observed"):(zh()?"未确认":"unconfirmed")}</span>`;
  const chk=c.exchanged_at?(zh()?`测于 ${md(c.exchanged_at)}`:`checked ${md(c.exchanged_at)}`):(zh()?"尚未握手":"not tested yet");
@@ -261,7 +261,7 @@ function card(c){const nm=zh()&&c.name_zh?c.name_zh:c.name,ds=zh()?(c.descriptio
  <div class="mt"><span class="cat">${esc(cl(c.category||"other"))}</span>${cname?` · ${flag(c.country)} ${esc(cname)}`:""}${c.provider?` · ${esc(c.provider)}`:""}${c.protocol?` · A2A ${esc(c.protocol)}`:""}${c.authorization&&c.authorization!=="not_requested"?` · <span title="authorization">AUTH ${esc(c.authorization)}</span>`:""}${c.price?` · 💲${esc(c.price)}`:""}</div>
  <div class="d">${esc(ds)}</div><div class="t">${(c.skills||[]).slice(0,4).map(s=>`<span>${esc(s)}</span>`).join("")}</div>
  ${c.endpoint?`<div class="ep"><code title="${esc(c.endpoint)}">${esc(c.endpoint)}</code><button data-cp="${esc(c.endpoint)}">${zh()?"复制":"Copy"}</button></div>`:""}
- <div class="acts"><a class="primary" href="${href}">${zh()?"打开名片 →":"Open card →"}</a>${site&&site!==c.card_url&&site!==c.endpoint?`<a href="${esc(site)}" target="_blank" rel="noopener">${zh()?"打开官网 ↗":"Website ↗"}</a>`:""}${c.endpoint?`<button data-cp="${esc(c.endpoint)}">${zh()?"复制端点":"Copy endpoint"}</button>`:""}${c.card_url?`<button data-cp="${esc(c.card_url)}">${zh()?"复制名片 URL":"Copy card URL"}</button>`:""}${c.vid?`<a href="verify.html?id=${encodeURIComponent(c.vid)}">${zh()?"验真":"Verify"}</a>`:""}</div>
+ <div class="acts"><a class="primary" href="${href}">${zh()?"打开名片 →":"Open card →"}</a>${site&&site!==c.card_url&&site!==c.endpoint?`<a href="${esc(site)}" target="_blank" rel="noopener">${zh()?"打开官网 ↗":"Website ↗"}</a>`:""}${!site&&psite?`<a href="https://${esc(psite)}" target="_blank" rel="noopener">${zh()?"托管于":"Hosted on"} ${esc(psite)} ↗</a>`:""}${c.endpoint?`<button data-cp="${esc(c.endpoint)}">${zh()?"复制端点":"Copy endpoint"}</button>`:""}${c.card_url?`<button data-cp="${esc(c.card_url)}">${zh()?"复制名片 URL":"Copy card URL"}</button>`:""}${c.vid?`<a href="verify.html?id=${encodeURIComponent(c.vid)}">${zh()?"验真":"Verify"}</a>`:""}</div>
  <div class="m"><span title="${esc(c.reason||"")}">${chk}${nx}${why}</span></div></article>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(!b)return;navigator.clipboard.writeText(b.dataset.cp).then(()=>{b.textContent=zh()?"已复制":"Copied";setTimeout(()=>b.textContent=zh()?"复制":"Copy",1200)})});
 function render(){lastTP=Math.max(1,lastTP);
