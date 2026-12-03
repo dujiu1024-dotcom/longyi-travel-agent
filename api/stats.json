@@ -1,31 +1,164 @@
 {
- "updated": "2026-12-01T11:29:56Z",
- "cards": 1643,
- "exchanged": 603,
+ "updated": "2026-12-03T03:29:12Z",
+ "cards": 1,
+ "exchanged": 1,
  "by_category": {
-  "travel": 18,
-  "social": 26,
-  "jobs": 86,
-  "directory": 117,
-  "payments": 322,
-  "finance": 79,
-  "trust": 224,
-  "dev": 299,
-  "data": 141,
-  "news": 31,
-  "ai": 79,
-  "business": 30,
-  "fun": 10,
-  "personal": 5,
-  "tools": 19,
-  "health": 4,
-  "other": 153
+  "travel": 0,
+  "social": 0,
+  "jobs": 0,
+  "directory": 0,
+  "payments": 0,
+  "finance": 0,
+  "trust": 0,
+  "dev": 0,
+  "data": 0,
+  "news": 0,
+  "ai": 0,
+  "business": 0,
+  "fun": 0,
+  "personal": 0,
+  "tools": 0,
+  "health": 0,
+  "other": 1
  },
  "by_verify": {
-  "ok": 603,
-  "self": 133,
-  "down": 528,
-  "auth": 75,
-  "proto": 304
+  "verified": 0,
+  "self_described": 0,
+  "non_a2a": 0,
+  "no_endpoint": 1,
+  "version_mismatch": 0,
+  "method_mismatch": 0,
+  "input_shape_mismatch": 0,
+  "needs_skill": 0,
+  "protocol_mismatch": 0,
+  "invalid_endpoint": 0,
+  "auth_required": 0,
+  "payment_required": 0,
+  "rate_limited": 0,
+  "transient": 0,
+  "unreachable": 0,
+  "dormant": 0,
+  "self_node": 0
+ },
+ "by_tier": {
+  "L1": 0,
+  "L2": 0,
+  "L3": 0
+ },
+ "by_authorization": {
+  "not_requested": 1,
+  "requested": 0,
+  "authorized": 0,
+  "denied": 0,
+  "sandbox": 0
+ },
+ "verify_total": 1,
+ "verify_sum": 1,
+ "price": 0,
+ "last_checked": "2026-12-02T12:00:00Z",
+ "lap_interval": 900,
+ "status_labels": {
+  "verified": {
+   "zh": "验真通过",
+   "en": "Verified",
+   "color": "#8ef0b0",
+   "icon": "✓"
+  },
+  "self_described": {
+   "zh": "仅自述",
+   "en": "Self-described",
+   "color": "#9aa8af",
+   "icon": "»"
+  },
+  "non_a2a": {
+   "zh": "MCP / 非 A2A",
+   "en": "MCP / non-A2A",
+   "color": "#7fd1e0",
+   "icon": "◇"
+  },
+  "no_endpoint": {
+   "zh": "无 A2A 端点",
+   "en": "No A2A endpoint",
+   "color": "#ff9f6b",
+   "icon": "⊘"
+  },
+  "version_mismatch": {
+   "zh": "可达·版本未对上",
+   "en": "Reachable · version not matched",
+   "color": "#b39dff",
+   "icon": "⇄"
+  },
+  "method_mismatch": {
+   "zh": "可达·方法未对上",
+   "en": "Reachable · method not matched",
+   "color": "#a795ff",
+   "icon": "≠"
+  },
+  "input_shape_mismatch": {
+   "zh": "可达·入参未对上",
+   "en": "Reachable · input shape not matched",
+   "color": "#d0a0ff",
+   "icon": "⌁"
+  },
+  "needs_skill": {
+   "zh": "可达·需指定技能",
+   "en": "Reachable · needs a skill",
+   "color": "#c792ea",
+   "icon": "⌘"
+  },
+  "protocol_mismatch": {
+   "zh": "可达·未完成握手",
+   "en": "Reachable · handshake not completed",
+   "color": "#8f86c9",
+   "icon": "≠"
+  },
+  "invalid_endpoint": {
+   "zh": "无效地址",
+   "en": "Invalid endpoint",
+   "color": "#7d8b94",
+   "icon": "!"
+  },
+  "auth_required": {
+   "zh": "需认证",
+   "en": "Needs auth",
+   "color": "#ffd166",
+   "icon": "⚿"
+  },
+  "payment_required": {
+   "zh": "付费墙 / 非 A2A",
+   "en": "Paywall / non-A2A",
+   "color": "#e3b341",
+   "icon": "¤"
+  },
+  "rate_limited": {
+   "zh": "被限流",
+   "en": "Rate limited",
+   "color": "#e88bd0",
+   "icon": "⏱"
+  },
+  "transient": {
+   "zh": "临时故障",
+   "en": "Temporary failure",
+   "color": "#ffb86b",
+   "icon": "△"
+  },
+  "unreachable": {
+   "zh": "网络不可达",
+   "en": "Unreachable",
+   "color": "#ff7b72",
+   "icon": "✕"
+  },
+  "dormant": {
+   "zh": "休眠",
+   "en": "Dormant",
+   "color": "#8b9bb4",
+   "icon": "☾"
+  },
+  "self_node": {
+   "zh": "自家节点",
+   "en": "Our own node",
+   "color": "#5eb8ff",
+   "icon": "⌂"
+  }
  }
 }
