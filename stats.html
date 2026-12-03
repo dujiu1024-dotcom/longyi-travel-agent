@@ -2,8 +2,8 @@
 <title>访问统计 · 龍奕·网络巡游</title>
 <meta name="description" content="今天的访问统计：真人 / 已核实爬虫 / 机房自动化 / 未知 四类分列，头条只计独立真人（JS 心跳 + 时区语言一致 + 非机房 ASN）。展示请求量、独立 IP、浏览器占比、热门路径与地理位置。自家访问单独摘出。">
 <link rel="alternate" type="application/json" title="Traffic" href="api/traffic">
-<link rel="stylesheet" href="site.css?v=20261203a">
-<link rel="stylesheet" href="worldmap.css?v=20261203a">
+<link rel="stylesheet" href="site.css?v=20261203b">
+<link rel="stylesheet" href="worldmap.css?v=20261203b">
 <style>
 .tbl{width:100%;border-collapse:collapse}
 .tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid #111a1f;text-align:left;font:400 10.5px/1.5 var(--mono);color:var(--dim);white-space:nowrap}
@@ -125,6 +125,11 @@
 .fold>summary small{margin-left:auto;font:400 9px/1.4 var(--mono);color:var(--faint)}
 .fold-b{padding:0 14px 14px;overflow:auto;max-height:380px}
 #method .fold-b{max-height:none}
+.tmap{max-height:410px}
+.tmap #worldmap{max-height:210px}
+.tmap .scard-b{padding:10px 14px}
+.thour{max-height:200px}
+.thour .trend{height:130px}
 .catrow{display:grid;grid-template-columns:minmax(90px,1.2fr) minmax(40px,2fr) 52px 42px;gap:9px;align-items:center;padding:5px 0;border-bottom:1px solid #10181d}
 .catrow span{font:400 10px/1.4 var(--mono);color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .catrow .cbar{height:5px;background:#121b21;min-width:20px}
@@ -266,7 +271,7 @@
         <div class="legend" id="bflegend"><div class="mute"><span class="zh">还没有浏览器声明</span><span class="en">No browser claims yet</span></div></div>
       </div>
     </div>
-    <div class="scard">
+    <div class="scard span2 tmap">
       <div class="scard-h"><h2><span class="zh">访问来源地</span><span class="en">Where they came from</span></h2><small id="placesub"><span class="zh">未测</span><span class="en">Not measured</span></small></div>
       <div class="scard-b">
         <div id="worldmap" aria-label="World map of visitors"></div>
@@ -274,7 +279,7 @@
         <p class="scope" id="placescope"><span class="zh">对账口径待加载。</span><span class="en">Reconciliation pending.</span></p>
       </div>
     </div>
-    <div class="scard">
+    <div class="scard span2 thour">
       <div class="scard-h"><h2><span class="zh">今天分时</span><span class="en">Today by hour</span></h2><small><span class="zh">UTC+8 · 请求次数</span><span class="en">UTC+8 · requests</span></small></div>
       <div class="scard-b">
         <div class="trend" id="trend"><div class="mute"><span class="zh">今天还没有分时数据</span><span class="en">No hourly data yet</span></div></div>
@@ -342,8 +347,8 @@
 
 <footer class="site-footer"><span><span class="zh">机器视图：</span><span class="en">Machine views:</span></span><a href="api/home.json">api/home.json</a> · <a href="api/cards.json">api/cards.json</a> · <a href="api/stats.json">api/stats.json</a> · <a href="api/verifications.json">api/verifications.json</a> · <a href="api/encounters.json">api/encounters.json</a> · <a href="api/traffic">api/traffic</a> · <a href="llms.txt">llms.txt</a> · <a href="for-ai.md">for-ai.md</a></footer>
 </main>
-<script src="site.js?v=20261203a"></script>
-<script src="worldmap.js?v=20261203a"></script>
+<script src="site.js?v=20261203b"></script>
+<script src="worldmap.js?v=20261203b"></script>
 <script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script>
 <script>
 const K={search:[ "搜索","Search"],ai:["AI 爬虫","AI"],crawler:["站点爬虫","Crawler"],agent:["脚本工具","Agent"],human:["真人浏览器","Human"],spoof:["伪装 UA","Spoofed UA"],other:["其他","Other"]};
