@@ -59,6 +59,7 @@ def _post(path: str, body: dict, timeout: int | None = None, extra_headers=None)
     req = urllib.request.Request(url, data=data, method="POST")
     req.add_header("Content-Type", "application/json")
     req.add_header("Accept", "application/json")
+    req.add_header("User-Agent", "longyi-x402/1.0")
     key = _key()
     if key:
         req.add_header(config.X402_FACILITATOR_KEY_HEADER, key)
@@ -126,13 +127,23 @@ def settle(payment_payload: dict, requirements: dict, idempotency_key: str = "")
 # --- Base RPC --------------------------------------------------------------
 def _rpc(method: str, params: list, timeout: int = 15):
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
-    req = urllib.request.Request(config.X402_RPC_URL, data=body, method="POST")
-    req.add_header("Content-Type", "application/json")
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        out = json.loads(r.read().decode())
-    if out.get("error"):
-        raise SettleError("rpc_error", str(out["error"])[:300], 502, retryable=True)
-    return out.get("result")
+    urls = [config.X402_RPC_URL, "https://base-rpc.publicnode.com"]
+    last = None
+    for url in dict.fromkeys(u for u in urls if u):
+        req = urllib.request.Request(url, data=body, method="POST")
+        req.add_header("Content-Type", "application/json")
+        req.add_header("User-Agent", "longyi-x402/1.0")
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                out = json.loads(r.read().decode())
+            if out.get("error"):
+                raise SettleError("rpc_error", str(out["error"])[:300], 502, retryable=True)
+            return out.get("result")
+        except SettleError:
+            raise
+        except Exception as e:  # try the next public RPC
+            last = e
+    raise SettleError("rpc_error", "no Base RPC reachable: %s" % last, 502, retryable=True)
 
 
 def usdc_balance(address: str, asset: str | None = None, timeout: int = 15) -> int:
@@ -174,6 +185,7 @@ def supported() -> dict:
     if not config.X402_FACILITATOR_URL:
         raise SettleError("not_configured", "settlement facilitator is not configured", 503)
     req = urllib.request.Request(url)
+    req.add_header("User-Agent", "longyi-x402/1.0")
     key = _key()
     if key:
         req.add_header(config.X402_FACILITATOR_KEY_HEADER, key)
