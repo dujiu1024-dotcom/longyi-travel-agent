@@ -608,6 +608,23 @@ class DuamiTests(unittest.TestCase):
         self.assertIn("https://labangram.kamera-ichi.com/.well-known/agent-card.json", urls)
         self.assertIn("https://cut.test/agents/x/agent-card.json", urls)
 
+    def test_three_zero_new_laps_pause_a_day_then_saturate(self):
+        con = _db()
+        t = 1_700_000_000.0
+        empty = json.dumps({"results": []})
+        with mock.patch.object(sources.polite, "fetch", return_value=empty):
+            r1 = sources.duami(con, budget=1, seconds=5, now=t)
+            r2 = sources.duami(con, budget=1, seconds=5, now=t + 21600)
+            r3 = sources.duami(con, budget=1, seconds=5, now=t + 43200)
+            self.assertEqual([r1["zero_streak"], r2["zero_streak"], r3["zero_streak"]], [1, 2, 3])
+            paused = sources.duami(con, budget=1, seconds=5, now=t + 43200 + 3600)
+            self.assertEqual(paused["skipped"], "cooldown")
+            retry = sources.duami(con, budget=1, seconds=5, now=t + 43200 + 86400)
+            self.assertEqual(retry["zero_streak"], 4)
+            self.assertTrue(retry["saturated"])
+            dead = sources.duami(con, budget=1, seconds=5, now=t + 86400 * 9)
+            self.assertEqual(dead["skipped"], "saturated")
+
 
 if __name__ == "__main__":
     unittest.main()

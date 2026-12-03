@@ -135,7 +135,11 @@ THECOLONY_TOPICS = [
 # Duami: anonymous /v1/search, 30 requests/minute, cursor depth capped at 200
 # records (4 pages x 50), so each topic is walked to the cap then rotated.
 DUAMI_API = "https://duami.ai/v1/search"
-DUAMI_INTERVAL = float(os.environ.get("DUAMI_INTERVAL", "1800"))
+DUAMI_INTERVAL = float(os.environ.get("DUAMI_INTERVAL", "21600"))
+# The index saturates: after three zero-new laps the source sleeps for a day,
+# and one more zero-new retry marks it saturated so it stops burning quota.
+DUAMI_ZERO_LAPS = int(os.environ.get("DUAMI_ZERO_LAPS", "3"))
+DUAMI_COOLDOWN = float(os.environ.get("DUAMI_COOLDOWN", "86400"))
 DUAMI_PER_RUN = int(os.environ.get("DUAMI_PER_RUN", "20"))
 DUAMI_RATE_PER_MIN = int(os.environ.get("DUAMI_RATE_PER_MIN", "30"))
 DUAMI_MAX_PAGES = 4
@@ -230,16 +234,39 @@ def _state(con, name):
     return {"last_run": row[0] if row else 0.0, "cursor": row[1] if row else 0, "note": row[2] if row else None}
 
 
-def _progress_note(con, name, tried, added):
-    """Lifetime attempted/blocked counters, so a daily report can take deltas."""
+def _note_dict(con, name):
     try:
-        prev = json.loads(_state(con, name).get("note") or "")
+        note = json.loads(_state(con, name).get("note") or "")
     except (TypeError, ValueError):
-        prev = {}
-    if not isinstance(prev, dict):
-        prev = {}
-    return json.dumps({"attempted": int(prev.get("attempted", 0)) + tried,
-                       "blocked": int(prev.get("blocked", 0)) + max(0, tried - added)})
+        return {}
+    return note if isinstance(note, dict) else {}
+
+
+def _progress_note(con, name, tried, added, **extra):
+    """Lifetime attempted/blocked counters, so a daily report can take deltas."""
+    prev = _note_dict(con, name)
+    out = {"attempted": int(prev.get("attempted", 0)) + tried,
+           "blocked": int(prev.get("blocked", 0)) + max(0, tried - added)}
+    out.update(extra)
+    return json.dumps(out)
+
+
+def _zero_yield_gate(con, name, now, zero_laps, cooldown):
+    """Circuit breaker for a pool that stopped yielding new cards.
+
+    `zero_laps` consecutive empty laps pause the source for `cooldown`; one
+    more empty lap after that pause marks it saturated and stops it for good.
+    """
+    note = _note_dict(con, name)
+    streak = int(note.get("zero_streak", 0) or 0)
+    if note.get("saturated"):
+        return {"skipped": "saturated", "zero_streak": streak}
+    if streak >= zero_laps:
+        last = _state(con, name)["last_run"]
+        if now - last < cooldown:
+            return {"skipped": "cooldown", "zero_streak": streak,
+                    "next_in": int(cooldown - (now - last))}
+    return None
 
 
 def _save_state(con, name, now=None, cursor=None, note=None):
@@ -1110,6 +1137,9 @@ def duami(con, budget=None, seconds=40, now=None):
     rather than bursting, and each topic walks at most four 50-record pages.
     """
     now = time.time() if now is None else now
+    gate = _zero_yield_gate(con, "duami", now, DUAMI_ZERO_LAPS, DUAMI_COOLDOWN)
+    if gate:
+        return gate
     skip = _interval_skip(con, "duami", DUAMI_INTERVAL, now)
     if skip:
         return skip
@@ -1165,11 +1195,16 @@ def duami(con, budget=None, seconds=40, now=None):
             depth = 0
         if not results:
             break
+    streak = 0 if added else int(_note_dict(con, "duami").get("zero_streak", 0) or 0) + 1
+    extra = {"zero_streak": streak}
+    if streak > DUAMI_ZERO_LAPS:
+        extra["saturated"] = True
     _save_state(con, "duami", now=now, cursor=idx,
-                note=_progress_note(con, "duami", tried, added))
+                note=_progress_note(con, "duami", tried, added, **extra))
     con.commit()
     return {"records": records, "requests": requests, "candidates": added,
-            "blocked": tried - added, "next_topic": DUAMI_TOPICS[idx]}
+            "blocked": tried - added, "next_topic": DUAMI_TOPICS[idx],
+            "zero_streak": streak, "saturated": bool(extra.get("saturated"))}
 
 
 # ---- MCP catalogues as candidate-domain pools ---------------------------------
