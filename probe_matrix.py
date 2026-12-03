@@ -395,9 +395,18 @@ def _messages(text, metadata=None):
     return m03, m1
 
 
+def _skill_items(card_or_skills):
+    """Prefer the structured declarations kept by exchange.summarize()."""
+    if isinstance(card_or_skills, (list, tuple)):
+        return card_or_skills
+    if not isinstance(card_or_skills, dict):
+        return []
+    return card_or_skills.get("skill_specs") or card_or_skills.get("skills") or []
+
+
 def _skill_ids(card_or_skills):
     out = []
-    items = card_or_skills if isinstance(card_or_skills, (list, tuple)) else (card_or_skills or {}).get("skills") or []
+    items = _skill_items(card_or_skills)
     for s in items:
         if isinstance(s, dict):
             sid = str(s.get("id") or s.get("name") or "").strip()
@@ -424,7 +433,7 @@ def safe_skills(card_or_skills, limit=2):
     Returns the skill objects (id, name, examples) so the probe can reuse the
     card's own example payload instead of guessing fields.
     """
-    items = card_or_skills if isinstance(card_or_skills, (list, tuple)) else (card_or_skills or {}).get("skills") or []
+    items = _skill_items(card_or_skills)
     objs = []
     for s in items:
         if isinstance(s, dict):

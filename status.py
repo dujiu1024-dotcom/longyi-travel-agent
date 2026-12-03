@@ -214,7 +214,8 @@ SKILL_SIGNAL = re.compile(
     r"no skill selected", re.I)
 VERSION_SIGNAL = re.compile(
     r"\ba2a[- ]version\b|version not supported|unsupported[^|\n]{0,40}version|"
-    r"protocol version|version_not_supported|-32009", re.I)
+    r"protocol version|version_not_supported|-32009|"
+    r"a2a_extension_version_refused|extension[^|\n]{0,30}version[^|\n]{0,20}refused", re.I)
 METHOD_NAME = re.compile(
     r"method not found|-32601|unsupported method|no such method|method not allowed", re.I)
 SHAPE_SIGNAL = re.compile(
@@ -250,9 +251,10 @@ def _response_text(note: str) -> str:
 def mismatch_kind(note: str, attempts=None, result="", exchange="") -> str:
     """Split one blanket protocol mismatch into the reason the target gave.
 
-    Evidence order: non-A2A protocol first (speaking MCP is not a version
-    disagreement), then an explicit skill gate, then a version gate, then a
-    method-name mismatch, and finally a payload/schema rejection.
+    Evidence order: redirects and non-A2A protocols first, then an explicit
+    skill gate, a version gate, a stateful session gate and a server-internal
+    error (none of these is our payload being wrong), then a method-name
+    mismatch, and finally a payload/schema rejection.
     """
     blob = [_response_text(note)]
     urls = []
@@ -269,6 +271,11 @@ def mismatch_kind(note: str, attempts=None, result="", exchange="") -> str:
     text = " ".join(blob)
     if str(result or "") == "not_a2a" or NON_A2A_TEXT.search(text):
         return "non_a2a"
+    # A redirect is not a payload rejection: the advertised URL is not the A2A
+    # endpoint.  Check before the shape signals so a hostname such as
+    # structured-output-agent.example cannot look like a schema rejection.
+    if re.search(r"\bHTTP\s+30[12378]\b", text, re.I) or re.search(r"\bredirect\b", text, re.I):
+        return "no_endpoint"
     # An MCP-looking **path** that rejects A2A methods is an MCP endpoint.  A
     # hostname such as x402-mcp.onrender.com must not trigger this: its path
     # still answers A2A with a skill gate.
@@ -279,8 +286,13 @@ def mismatch_kind(note: str, attempts=None, result="", exchange="") -> str:
         return "needs_skill"
     if VERSION_SIGNAL.search(text):
         return "version_mismatch"
+    # A stateful session handshake is a missing precondition, not a field or
+    # schema mismatch: the endpoint answered, but our call did not complete.
+    if re.search(r"missing session(?:\s+id)?", text, re.I):
+        return "protocol_mismatch"
+    # -32603 is the target failing internally, not our payload being wrong.
     if re.search(r"-32603|internal error", text, re.I):
-        return "input_shape_mismatch"  # the server failed while parsing the payload
+        return "transient"
     if METHOD_NAME.search(text):
         return "method_mismatch"
     if SHAPE_SIGNAL.search(text):

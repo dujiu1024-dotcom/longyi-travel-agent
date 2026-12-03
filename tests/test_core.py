@@ -134,6 +134,34 @@ class ProbeMatrixTests(unittest.TestCase):
         self.assertFalse(probe_matrix.is_protocol_mismatch({"exchange": "error", "exchange_note": "timeout"}))
 
 
+class SkillSummaryTests(unittest.TestCase):
+    def test_structured_skills_survive_without_eight_cap(self):
+        skills = [{"id": f"s{i}", "name": f"Skill {i}", "description": "d",
+                   "examples": ['{"x":1}'], "inputSchema": {"type": "object", "required": ["x"]}}
+                  for i in range(10)]
+        s = exchange.summarize({"name": "n", "url": "https://x.test/a2a", "skills": skills},
+                               "https://x.test/card.json", "test")
+        self.assertEqual(len(s["skills"]), 10)
+        self.assertEqual(len(s["skill_specs"]), 10)
+        self.assertEqual(s["skill_specs"][0]["id"], "s0")
+        self.assertEqual(s["skill_specs"][0]["examples"], ['{"x":1}'])
+        self.assertEqual(s["skill_specs"][0]["inputSchema"]["required"], ["x"])
+
+    def test_plain_string_skills_are_kept(self):
+        s = exchange.summarize({"name": "n", "url": "https://x.test/a2a", "skills": ["a", "b"]},
+                               "https://x.test/card.json", "test")
+        self.assertEqual(s["skills"], ["a", "b"])
+        self.assertNotIn("skill_specs", s)
+
+    def test_probe_prefers_structured_specs(self):
+        card = {"skills": ["search_a", "search_b"],
+                "skill_specs": [{"id": "search_a", "name": "Search A", "examples": ['{"q":"x"}']}]}
+        got = probe_matrix.safe_skills(card)
+        self.assertEqual(got[0]["id"], "search_a")
+        self.assertEqual(got[0]["examples"], ['{"q":"x"}'])
+        self.assertEqual(probe_matrix._skill_ids(card), ["search_a"])
+
+
 class IntentTests(unittest.TestCase):
     def test_verification_phrases(self):
         for text in (

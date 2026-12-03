@@ -139,6 +139,29 @@ class StatusTest(unittest.TestCase):
         self.assertEqual(status.classify_card(card), "rate_limited")
         self.assertEqual(status.causes(card), ["rate_limited", "input_shape_mismatch"])
 
+    def test_non_payload_failures_are_not_input_shape(self):
+        cases = (
+            # A redirect means the advertised URL is not the A2A endpoint; the
+            # hostname contains "structured" but the payload was never parsed.
+            ("HTTP 307 redirect: redirect: HTTP 307 -> http://structured-output-agent.test/a2a/",
+             "no_endpoint"),
+            ("message/send 400: -32600 Bad Request: Missing session ID",
+             "protocol_mismatch"),
+            ("message/send 200: -32603 Agent execution finished without a result",
+             "transient"),
+            ("SendMessage 400: -32602 A2A_EXTENSION_VERSION_REFUSED",
+             "version_mismatch"),
+        )
+        for note, want in cases:
+            self.assertEqual(status.classify_card(
+                {"exchange": "no_endpoint", "exchange_note": note}), want, note)
+
+    def test_real_schema_rejection_stays_input_shape(self):
+        self.assertEqual(status.classify_card(
+            {"exchange": "method",
+             "exchange_note": "message/send 400: -32602 Invalid params: 'agent_description' "
+                              "must be a non-empty string"}), "input_shape_mismatch")
+
     def test_daily_backoff_and_retry_after(self):
         self.assertEqual([status.retry_hours("rate_limited", n, daily=True) for n in (1, 2, 3, 9)],
                          [6, 12, 24, 24])

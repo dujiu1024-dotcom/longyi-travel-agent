@@ -182,19 +182,51 @@ def provider_site(card):
     prov = card.get("provider") if isinstance(card.get("provider"), dict) else {}
     return human_site(prov.get("url"))
 
+SKILL_SPEC_FIELDS = ("id", "name", "description", "examples", "inputSchema", "tags",
+                     "inputModes", "outputModes")
+
+
+def skill_specs(card):
+    """Structured skill declarations kept next to the plain `skills` names.
+
+    The card's own id/description/examples/inputSchema is the only reliable
+    source for a call shape; dropping it to `name` (and truncating to eight)
+    forced the probe to guess.  Plain string skills are left to `skills`.
+    """
+    out = []
+    for s in (card.get("skills") or []):
+        if not isinstance(s, dict):
+            continue
+        spec = {k: s[k] for k in SKILL_SPEC_FIELDS if s.get(k) not in (None, "", [], {})}
+        if "inputSchema" not in spec and s.get("input_schema"):
+            spec["inputSchema"] = s["input_schema"]
+        if spec.get("id") or spec.get("name"):
+            out.append(spec)
+    return out
+
+
 def summarize(card, card_url, source):
     prov = card.get("provider") or {}
-    skills = [s.get("name") or s.get("id") for s in (card.get("skills") or []) if isinstance(s, dict)][:8]
+    skills = []
+    for s in (card.get("skills") or []):
+        v = (s.get("name") or s.get("id")) if isinstance(s, dict) else s
+        if str(v or "").strip():
+            skills.append(str(v).strip())
+    skills = list(dict.fromkeys(skills))  # keep card order, drop exact duplicates
+    specs = skill_specs(card)
     iface = card.get("url") or ((card.get("supportedInterfaces") or [{}])[0].get("url") if isinstance(card.get("supportedInterfaces"), list) else None)
     website, website_basis = declared_website(card)
     psite = provider_site(card)
-    return {"name": str(card.get("name") or "?")[:120], "description": str(card.get("description") or "")[:400],
-            "version": card.get("version"), "protocol": card.get("protocolVersion") or ("1.0" if card.get("supportedInterfaces") else None),
-            "provider": prov.get("organization") if isinstance(prov, dict) else None,
-            "endpoint": iface, "skills": skills, "icon": card.get("iconUrl"),
-            "card_url": card_url, "source": source,
-            "website": website, "website_basis": website_basis,
-            "provider_site": psite if psite and psite != website else None}
+    out = {"name": str(card.get("name") or "?")[:120], "description": str(card.get("description") or "")[:400],
+           "version": card.get("version"), "protocol": card.get("protocolVersion") or ("1.0" if card.get("supportedInterfaces") else None),
+           "provider": prov.get("organization") if isinstance(prov, dict) else None,
+           "endpoint": iface, "skills": skills, "icon": card.get("iconUrl"),
+           "card_url": card_url, "source": source,
+           "website": website, "website_basis": website_basis,
+           "provider_site": psite if psite and psite != website else None}
+    if specs:
+        out["skill_specs"] = specs
+    return out
 
 _LAST = threading.local()
 
@@ -1083,6 +1115,13 @@ def main():
         except Exception: card = None
         if revisit and not card: continue  # don't re-knock an old contact with a stale card
         if not card and not str(ep or "").startswith("https"): continue
+        # The live card is fetched for every hello.  Keep its structured skill
+        # declarations on the stored doc so the next probe does not fall back
+        # to the old name-only summary.
+        if card is not None:
+            specs = skill_specs(card)
+            if specs:
+                c["skill_specs"] = specs
         trace = {}
         try:
             c["exchange"], c["exchange_note"] = hello(card, ep, c["card_url"], revisit=revisit,

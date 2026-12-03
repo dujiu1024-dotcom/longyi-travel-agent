@@ -346,7 +346,8 @@ def probe_card_skills(card, *, rounds=MAX_ROUNDS, timeout=CALL_TIMEOUT,
     # its own sandbox declaration.
     auth = authorization(card if card.get("probe_authorization") else source, sandbox)
     endpoint = pm._norm_endpoint(source)
-    skills = source.get("skills") or card.get("skills") or []
+    skills = (source.get("skill_specs") or source.get("skills")
+              or card.get("skill_specs") or card.get("skills") or [])
     if not endpoint:
         return {"tier": "", "skill": "", "attempts": attempts, "blocked": [],
                 "summary": "card advertises no endpoint", "rounds": 0,
