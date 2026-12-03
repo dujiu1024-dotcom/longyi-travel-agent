@@ -787,7 +787,8 @@ def recheck(con, have, limit=3, seconds=120):
     cand = [c for c in have.values() if c.get("exchange") in states and c.get("card_url") and not is_self_url(c.get("card_url"))]
     cand.sort(key=lambda c: c.get("exchanged_at") or "")
     base = os.environ.get("LOCAL_API", "http://127.0.0.1:8000").rstrip("/")
-    out = {"tried": 0, "verified": 0, "auth": 0, "mismatch": 0, "not_a2a": 0, "failed": 0}
+    out = {"tried": 0, "verified": 0, "auth": 0, "mismatch": 0, "not_a2a": 0, "failed": 0,
+           "version_mismatch": 0, "method_mismatch": 0, "input_shape_mismatch": 0, "needs_skill": 0}
     t0 = time.time()
     for c in cand[:max(0, limit)]:
         if time.time() - t0 > seconds: break
@@ -1121,7 +1122,9 @@ def main():
     if not DRY and VERIFY_RECHECK > 0:
         live.emit("status", zh="回访之前协议不符的端点，换几种调用方式再试", en="Re-probing endpoints that answered but did not complete")
         try: rv = recheck(con, have, VERIFY_RECHECK, VERIFY_SECONDS)
-        except Exception as e: rv = {"error": str(e)[:160]}
+        except Exception as e:
+            log_worker_error("recheck", e, stage="reverify")
+            rv = {"error": str(e)[:160]}
         if rv.get("tried"): print("recheck:", rv, flush=True)
     if DRY:
         ex_peer = 0

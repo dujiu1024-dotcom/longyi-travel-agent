@@ -651,6 +651,33 @@ class InterfaceNormalisationTests(unittest.TestCase):
         self.assertEqual(rows[0]["context"]["card_url"], "https://example.com/card")
 
 
+    def test_recheck_counts_every_result_without_key_error(self):
+        # The recheck result map used to omit needs_skill/version/method/shape,
+        # so the first such card aborted the whole batch with a KeyError.
+        card = {"card_url": "https://x.example/.well-known/agent-card.json",
+                "exchange": "method", "name": "X"}
+        rec = {"check": {"result": "needs_skill", "checked_at": "2026-12-03T00:00:00Z",
+                         "method": "a2a.hello", "status": "self_described",
+                         "attempts": [], "protocol": "JSONRPC"},
+               "evidence": {"excerpt": "skill required"}}
+
+        class Resp:
+            def read(self, _n=None):
+                return json.dumps(rec).encode()
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        with mock.patch.object(exchange.urllib.request, "urlopen", return_value=Resp()):
+            out = exchange.recheck(None, {card["card_url"]: card}, limit=1)
+        self.assertEqual(out["tried"], 1)
+        self.assertEqual(out["needs_skill"], 1)
+        self.assertEqual(card["exchange"], "needs_skill")
+
+
 class TrafficClassificationTests(unittest.TestCase):
     def test_asn_categories(self):
         import geoip
