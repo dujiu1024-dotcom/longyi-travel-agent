@@ -805,32 +805,60 @@ def _traffic_doc(include_self=False):
             "recent": recent[-30:][::-1]}
 
 
-_TRAFFIC_LOCK = threading.Lock()
+_TRAFFIC_LOCK = {False: threading.Lock(), True: threading.Lock()}
+_TRAFFIC_TTL = 180
 
 
 def _traffic_doc_cached(include_self=False):
-    """Single-flight traffic scan.
+    """Single-flight traffic scan with stale-while-rebuild.
 
-    A cold scan walks tens of thousands of log rows and performs blocking
-    reverse-DNS lookups; without this lock every concurrent client (and the
-    self-check) paid that cost in parallel, turning a ~3s build into 15-45s.
+    A cold scan walks ~35k log rows and performs blocking reverse-DNS lookups.
+    Concurrent clients used to each pay that cost (15-45s under a burst), so a
+    rebuild is now serialised per variant and anyone arriving mid-rebuild gets
+    the previous snapshot instead of stacking a second expensive build.
     """
     key = ("traffic", include_self)
     now = time.time()
     with _TTL_LOCK:
         hit = _TTL_CACHE.get(key)
+    if hit and hit[0] > now:
+        return hit[1]
+    lock = _TRAFFIC_LOCK[include_self]
+    if lock.acquire(blocking=False):
+        try:
+            return _traffic_doc_store(include_self, key)
+        finally:
+            lock.release()
+    if hit:
+        return hit[1]
+    with lock:
+        return _traffic_doc_store(include_self, key)
+
+
+def _traffic_doc_store(include_self, key):
+    now = time.time()
+    with _TTL_LOCK:
+        hit = _TTL_CACHE.get(key)
         if hit and hit[0] > now:
             return hit[1]
-    with _TRAFFIC_LOCK:
-        now = time.time()
-        with _TTL_LOCK:
-            hit = _TTL_CACHE.get(key)
-            if hit and hit[0] > now:
-                return hit[1]
-        value = _traffic_doc(include_self)
-        with _TTL_LOCK:
-            _TTL_CACHE[key] = (time.time() + 60, value)
-        return value
+    value = _traffic_doc(include_self)
+    with _TTL_LOCK:
+        _TTL_CACHE[key] = (time.time() + _TRAFFIC_TTL, value)
+    return value
+
+
+def _traffic_warmer():
+    """Keep both traffic variants warm so a restart/expiry never meets a user."""
+    while True:
+        for inc in (False, True):
+            try:
+                with _TRAFFIC_LOCK[inc]:
+                    value = _traffic_doc(inc)
+                    with _TTL_LOCK:
+                        _TTL_CACHE[("traffic", inc)] = (time.time() + _TRAFFIC_TTL, value)
+            except Exception:
+                pass
+        time.sleep(75)
 
 
 def _mutual_urls(cards, visits):
@@ -2500,6 +2528,7 @@ def main():
     except Exception:
         pass
     srv = BoundedThreadingHTTPServer((host, port), Handler)
+    threading.Thread(target=_traffic_warmer, name="traffic-warmer", daemon=True).start()
     print(f"longyi-travel-agent on http://{host}:{port}  (public_base={config.public_base()})")
     try:
         srv.serve_forever()
