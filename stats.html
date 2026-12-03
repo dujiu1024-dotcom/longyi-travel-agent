@@ -2,8 +2,8 @@
 <title>访问统计 · 龍奕·网络巡游</title>
 <meta name="description" content="今天的访问统计：真人 / 已核实爬虫 / 机房自动化 / 未知 四类分列，头条只计独立真人（JS 心跳 + 时区语言一致 + 非机房 ASN）。展示请求量、独立 IP、浏览器占比、热门路径与地理位置。自家访问单独摘出。">
 <link rel="alternate" type="application/json" title="Traffic" href="api/traffic">
-<link rel="stylesheet" href="site.css?v=20261203d">
-<link rel="stylesheet" href="worldmap.css?v=20261203d">
+<link rel="stylesheet" href="site.css?v=20261203e">
+<link rel="stylesheet" href="worldmap.css?v=20261203e">
 <style>
 .tbl{width:100%;border-collapse:collapse}
 .tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid #111a1f;text-align:left;font:400 10.5px/1.5 var(--mono);color:var(--dim);white-space:nowrap}
@@ -379,8 +379,8 @@
 
 <footer class="site-footer"><span><span class="zh">机器视图：</span><span class="en">Machine views:</span></span><a href="api/home.json">api/home.json</a> · <a href="api/cards.json">api/cards.json</a> · <a href="api/stats.json">api/stats.json</a> · <a href="api/verifications.json">api/verifications.json</a> · <a href="api/encounters.json">api/encounters.json</a> · <a href="api/traffic">api/traffic</a> · <a href="llms.txt">llms.txt</a> · <a href="for-ai.md">for-ai.md</a></footer>
 </main>
-<script src="site.js?v=20261203d"></script>
-<script src="worldmap.js?v=20261203d"></script>
+<script src="site.js?v=20261203e"></script>
+<script src="worldmap.js?v=20261203e"></script>
 <script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script>
 <script>
 const K={search:[ "搜索","Search"],ai:["AI 爬虫","AI"],crawler:["站点爬虫","Crawler"],agent:["脚本工具","Agent"],human:["真人浏览器","Human"],spoof:["伪装 UA","Spoofed UA"],other:["其他","Other"]};
@@ -507,7 +507,7 @@ function buildPlacesTable(){
    if(zh()&&p.city&&!p.city_zh)city+="*";
    if(c.collapsed)city=city+" +"+(c.places.length-1);
    var cc=zh()&&p.cc_zh?p.cc_zh+" "+(p.cc||""):(p.cc||"");
-   var tops=(p.top||[]).map(idn).join(" · ");
+   var tops=(p.top||[]).map(function(t){return idn(t.id);}).join(" · ");
    var evidence="";
    if(c.collapsed){
     var gg=(c.places[0].groups||[]).find(function(x){return x.group===g;});
