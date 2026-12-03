@@ -21,6 +21,17 @@
       "https://hub.terramike.com/network"
      ]
     }
+   },
+   "https://modelcontextprotocol.io/mcp": {
+    "description": "Read-only MCP endpoint for card search and verification.",
+    "required": false,
+    "params": {
+     "url": "https://longyiagent.online/mcp",
+     "manifest": "https://longyiagent.online/.well-known/mcp.json",
+     "transport": "streamable-http",
+     "protocolVersion": "2025-06-18",
+     "tools": 5
+    }
    }
   }
  },
@@ -33,6 +44,17 @@
      "https://hub.rssa.getvda.ai/network",
      "https://hub.terramike.com/network"
     ]
+   }
+  },
+  "https://modelcontextprotocol.io/mcp": {
+   "description": "Read-only MCP endpoint for card search and verification.",
+   "required": false,
+   "params": {
+    "url": "https://longyiagent.online/mcp",
+    "manifest": "https://longyiagent.online/.well-known/mcp.json",
+    "transport": "streamable-http",
+    "protocolVersion": "2025-06-18",
+    "tools": 5
    }
   }
  },

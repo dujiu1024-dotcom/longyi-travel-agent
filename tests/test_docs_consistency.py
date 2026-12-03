@@ -170,6 +170,12 @@ class DocumentationTest(unittest.TestCase):
             self.assertIn(tier, card["description"], f"agent-card.json description misses {tier}")
         versions = {i.get("protocolVersion") for i in card.get("supportedInterfaces", [])}
         self.assertTrue({"0.3.0", "1.0"} <= versions, versions)
+        mcp = card["extensions"].get("https://modelcontextprotocol.io/mcp")
+        self.assertIsNotNone(mcp, "agent-card.json misses the MCP extension")
+        self.assertEqual(mcp["params"]["url"], "https://longyiagent.online/mcp")
+        self.assertEqual(mcp["params"]["manifest"],
+                         "https://longyiagent.online/.well-known/mcp.json")
+        self.assertNotIn("MCP", {i.get("protocolBinding") for i in card["supportedInterfaces"]})
 
     def test_well_known_card_is_the_same(self):
         self.assertEqual(read("agent-card.json"), read(".well-known/agent-card.json"))
