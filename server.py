@@ -2055,16 +2055,22 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(payload, dict):
             return self._json(400, {"error": "body must be an object"}, self._cors())
 
+        # A discovery probe must reach the 402 challenge before body validation,
+        # so an empty/invalid batch is quoted at the one-item minimum and only
+        # rejected once the caller is actually paying (or spending credit).
+        invalid_batch = None
         if sku == "batch_status":
             batch_items = payload.get("urls") or payload.get("cards") or []
             if not isinstance(batch_items, list):
-                return self._json(400, {"error": "urls must be an array"}, self._cors())
-            count = len(batch_items)
+                invalid_batch = "urls must be an array"
+                count = 1
+            else:
+                count = len(batch_items)
+                if count < 1 or count > payments.BATCH_MAX:
+                    invalid_batch = "urls must contain 1..%d items" % payments.BATCH_MAX
+                    count = max(1, min(count, payments.BATCH_MAX))
         else:
             count = 1
-        if sku == "batch_status" and (count < 1 or count > payments.BATCH_MAX):
-            return self._json(400, {"error": "urls must contain 1..%d items" % payments.BATCH_MAX},
-                              self._cors())
         quote = payments.quote(sku, count)
         units = int(quote["units"])
         resource = config.site_base().rstrip("/") + path
@@ -2091,6 +2097,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             payer = payments.verify_session(session) if session else None
             if payer:
+                if invalid_batch:
+                    return self._json(400, {"error": invalid_batch}, self._cors())
                 bal, _exp = payments.balance_of(con, payer)
                 if bal >= units:
                     try:
@@ -2109,6 +2117,8 @@ class Handler(BaseHTTPRequestHandler):
             if payment is None:
                 return self._json(402, payments.payment_required(sku, resource, units),
                                   {**self._cors(), "Cache-Control": "no-store"})
+            if invalid_batch:
+                return self._json(400, {"error": invalid_batch}, self._cors())
 
             try:
                 verified = payments.verify_payment(payment, units)

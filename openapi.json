@@ -17,7 +17,9 @@
       "L2": "A declared read-only skill is really called once and its result is recorded. No side effects.",
       "L3": "A structurally valid but incomplete request triggers parameter validation. Nothing is executed."
     },
-    "x-error-model": "JSON object with an `error` string; rate limits add `route` and `retry_after`."
+    "x-error-model": "JSON object with an `error` string; rate limits add `route` and `retry_after`.",
+    "x-guidance": "Free read-only endpoints stay free. Four paid endpoints under /api/paid are metered per call in USDC on Base via x402. Send the request without payment to receive HTTP 402, read the accepts array, pay the exact amount with an EIP-3009 TransferWithAuthorization in X-PAYMENT, then retry. Failed calls are not billed and a payment receipt can be used once.",
+    "contact": {"name": "Longyi Network Cruiser", "email": "dev@xiyue.tech"}
   },
   "servers": [
     {
@@ -247,7 +249,381 @@
     "/control/verify": {
       "get": {"operationId": "controlVerify", "summary": "Verify the control file and issue signed links", "parameters": [{"name": "token", "in": "query", "required": true, "schema": {"type": "string"}}], "responses": {"200": {"description": "HTML signed links"}, "400": {"description": "Control check failed"}}}
     },
-    "/api/authorization": {"get":{"operationId":"authorizationState","summary":"Public five-state authorization","parameters":[{"name":"card","in":"query","schema":{"type":"string"}},{"name":"domain","in":"query","schema":{"type":"string"}}],"responses":{"200":{"description":"Current authorization and domain-stop status","content":{"application/json":{"schema":{"type":"object","properties":{"states":{"type":"array","items":{"type":"string"}},"authorization":{"type":"string","enum":["not_requested","requested","authorized","denied","sandbox"]},"domain_stopped":{"type":"boolean"}}}}}}}}}
+    "/api/authorization": {"get":{"operationId":"authorizationState","summary":"Public five-state authorization","parameters":[{"name":"card","in":"query","schema":{"type":"string"}},{"name":"domain","in":"query","schema":{"type":"string"}}],"responses":{"200":{"description":"Current authorization and domain-stop status","content":{"application/json":{"schema":{"type":"object","properties":{"states":{"type":"array","items":{"type":"string"}},"authorization":{"type":"string","enum":["not_requested","requested","authorized","denied","sandbox"]},"domain_stopped":{"type":"boolean"}}}}}}}}},
+    "/api/paid/lookup": {
+        "post": {
+            "operationId": "paidCardLookup",
+            "summary": "Paid card lookup by domain or keyword ($0.02/call)",
+            "description": "Use when an agent needs to search the public A2A agent-card directory by keyword, domain, category, country or verification status. Unpaid requests return HTTP 402 with x402 payment requirements; pay exactly and retry with X-PAYMENT. Failed calls are not billed.",
+            "tags": [
+                "Paid"
+            ],
+            "x-payment-info": {
+                "price": {
+                    "mode": "fixed",
+                    "currency": "USD",
+                    "amount": "0.020000"
+                },
+                "protocols": [
+                    {
+                        "x402": {}
+                    }
+                ]
+            },
+            "requestBody": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "query": {
+                                    "type": "string",
+                                    "description": "Keyword over name, description, provider, endpoint, card URL and skills."
+                                },
+                                "category": {
+                                    "type": "string",
+                                    "description": "Category id, e.g. travel, finance, developer-tools."
+                                },
+                                "country": {
+                                    "type": "string",
+                                    "description": "ISO 3166-1 alpha-2 country code."
+                                },
+                                "status": {
+                                    "type": "string",
+                                    "description": "Stored verification status filter."
+                                },
+                                "limit": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 50,
+                                    "default": 10
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "example": {
+                            "query": "travel agent",
+                            "limit": 5
+                        }
+                    }
+                }
+            },
+            "responses": {
+                "200": {
+                    "description": "Matching cards",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "ok": {
+                                        "type": "boolean"
+                                    },
+                                    "sku": {
+                                        "type": "string"
+                                    },
+                                    "data": {
+                                        "type": "object",
+                                        "properties": {
+                                            "query": {
+                                                "type": "string"
+                                            },
+                                            "total": {
+                                                "type": "integer"
+                                            },
+                                            "returned": {
+                                                "type": "integer"
+                                            },
+                                            "items": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "as_of": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "billing": {
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "402": {
+                    "description": "Payment Required"
+                }
+            }
+        }
+    },
+    "/api/paid/verify": {
+        "post": {
+            "operationId": "paidCardVerify",
+            "summary": "Signed verification record for one card ($0.03/call)",
+            "description": "Use when an agent needs the signed verification record for one card by record id, card URL or domain. This reads an existing record and does not trigger a new probe. Unpaid requests return HTTP 402; pay exactly and retry with X-PAYMENT.",
+            "tags": [
+                "Paid"
+            ],
+            "x-payment-info": {
+                "price": {
+                    "mode": "fixed",
+                    "currency": "USD",
+                    "amount": "0.030000"
+                },
+                "protocols": [
+                    {
+                        "x402": {}
+                    }
+                ]
+            },
+            "requestBody": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "description": "Verification record id (v_...)."
+                                },
+                                "url": {
+                                    "type": "string",
+                                    "format": "uri",
+                                    "description": "Card URL or endpoint URL."
+                                },
+                                "domain": {
+                                    "type": "string",
+                                    "description": "Host name when the exact URL is unknown."
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "example": {
+                            "url": "https://longyiagent.online/agent-card.json"
+                        }
+                    }
+                }
+            },
+            "responses": {
+                "200": {
+                    "description": "Signed verification record",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "ok": {
+                                        "type": "boolean"
+                                    },
+                                    "sku": {
+                                        "type": "string"
+                                    },
+                                    "data": {
+                                        "type": "object"
+                                    },
+                                    "billing": {
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "402": {
+                    "description": "Payment Required"
+                }
+            }
+        }
+    },
+    "/api/paid/stats": {
+        "post": {
+            "operationId": "paidStatsSnapshot",
+            "summary": "Directory statistics snapshot ($0.01/call)",
+            "description": "Use when an agent needs one snapshot of directory totals plus verification, tier, authorization and category distributions. No inputs. Unpaid requests return HTTP 402; pay exactly and retry with X-PAYMENT.",
+            "tags": [
+                "Paid"
+            ],
+            "x-payment-info": {
+                "price": {
+                    "mode": "fixed",
+                    "currency": "USD",
+                    "amount": "0.010000"
+                },
+                "protocols": [
+                    {
+                        "x402": {}
+                    }
+                ]
+            },
+            "requestBody": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {},
+                            "additionalProperties": false
+                        },
+                        "example": {}
+                    }
+                }
+            },
+            "responses": {
+                "200": {
+                    "description": "Directory snapshot",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "ok": {
+                                        "type": "boolean"
+                                    },
+                                    "sku": {
+                                        "type": "string"
+                                    },
+                                    "data": {
+                                        "type": "object",
+                                        "properties": {
+                                            "as_of": {
+                                                "type": "string"
+                                            },
+                                            "total_cards": {
+                                                "type": "integer"
+                                            },
+                                            "total_verifications": {
+                                                "type": "integer"
+                                            },
+                                            "by_verify": {
+                                                "type": "object"
+                                            },
+                                            "by_tier": {
+                                                "type": "object"
+                                            },
+                                            "by_authorization": {
+                                                "type": "object"
+                                            },
+                                            "by_category": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "billing": {
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "402": {
+                    "description": "Payment Required"
+                }
+            }
+        }
+    },
+    "/api/paid/batch-status": {
+        "post": {
+            "operationId": "paidBatchStatus",
+            "summary": "Batch verification status sync ($0.01/item, volume tiers)",
+            "description": "Use when an agent needs the currently stored verification status for up to 2000 card URLs in one call. Priced per item: $0.01 for items 1-100, $0.007 for 101-1000, $0.005 for 1001-2000. Unpaid requests return HTTP 402; pay exactly and retry with X-PAYMENT.",
+            "tags": [
+                "Paid"
+            ],
+            "x-payment-info": {
+                "price": {
+                    "mode": "dynamic",
+                    "currency": "USD",
+                    "min": "0.010000",
+                    "max": "12.300000"
+                },
+                "protocols": [
+                    {
+                        "x402": {}
+                    }
+                ]
+            },
+            "requestBody": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "urls": {
+                                    "type": "array",
+                                    "minItems": 1,
+                                    "maxItems": 2000,
+                                    "items": {
+                                        "type": "string",
+                                        "format": "uri"
+                                    },
+                                    "description": "Card URLs to look up in the stored index."
+                                }
+                            },
+                            "required": [
+                                "urls"
+                            ],
+                            "additionalProperties": false
+                        },
+                        "example": {
+                            "urls": [
+                                "https://longyiagent.online/agent-card.json"
+                            ]
+                        }
+                    }
+                }
+            },
+            "responses": {
+                "200": {
+                    "description": "Per-URL stored status",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "ok": {
+                                        "type": "boolean"
+                                    },
+                                    "sku": {
+                                        "type": "string"
+                                    },
+                                    "data": {
+                                        "type": "object",
+                                        "properties": {
+                                            "requested": {
+                                                "type": "integer"
+                                            },
+                                            "found": {
+                                                "type": "integer"
+                                            },
+                                            "items": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "billing": {
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "402": {
+                    "description": "Payment Required"
+                }
+            }
+        }
+    }
   },
   "components": {
     "responses": {
