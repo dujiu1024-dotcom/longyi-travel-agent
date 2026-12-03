@@ -53,10 +53,11 @@ def _mention(text):
 
 # --- detection: cards we already store that mention us ---------------------
 
-# Fields a remote card declares about itself. Our own outbound hello text is kept
-# in `exchange_note`, and echoing it back is not a citation -- so it is excluded.
+# Fields a remote card declares about itself. Our own bookkeeping fields
+# (`source`, `exchange_note`, `probe`, etc.) are excluded -- they contain
+# URLs of ours that we wrote, not citations the remote author made.
 _CITE_FIELDS = ("name", "name_zh", "description", "description_zh", "skills", "provider",
-                "website", "source", "category", "documentationUrl", "documentation_url")
+                "website", "category", "documentationUrl", "documentation_url")
 
 
 def _cite_text(card):
