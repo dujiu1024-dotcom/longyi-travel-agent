@@ -1813,7 +1813,10 @@ class Handler(BaseHTTPRequestHandler):
         con = db.connect()
         try:
             doc = citations.index(con)
-            doc["embeds"] = citation_track.stats(con)
+            embeds = citation_track.stats(con)
+            doc["embeds"] = embeds
+            doc["offsite_embed"] = embeds.get("buckets", {}).get("offsite", {}).get("pairs", 0)
+            doc["count"] = doc["count"] + doc["offsite_embed"]  # real citations = detected + claimed + offsite
         finally:
             con.close()
         self._json(200, doc, {"Cache-Control": "no-store"}, head)

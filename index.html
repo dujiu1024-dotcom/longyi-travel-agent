@@ -198,8 +198,8 @@ function renderHome(){if(!H)return;const wk=H.week,laps=H.laps||[],lap=laps[0]||
  countTo($("w0"),dom);countTo($("w1"),cov);
  $("w2").textContent=fmtN(H.citations||0);$("w2").classList.remove("pending");$("w3").textContent=fmtN(H.mutual_count||0);
  const rec=vr?((zh()?`验真记录 ${fmtN(vr)} 条`:`${fmtN(vr)} verification records`)+(vo?(zh()?`（含 ${fmtN(vo)} 条非目录/测试 URL）`:` (${fmtN(vo)} non-catalogue/test URLs)`):"")+(zh()?"；":"; ")):"";
- $("wsent").innerHTML=zh()?`这一轮试过 ${fmtN(dom)} 个地址；名片状态覆盖 ${fmtN(cov)} 张（其中验真通过 ${fmtN(okv)} 张）；${rec}互访对象 ${fmtN(H.mutual_count||0)} 位；被引用 ${fmtN(H.citations||0)} 次，其中可识别读取 ${fmtN(H.readers||0)} 个 agent。`
-  :`This loop tried ${fmtN(dom)} addresses; status coverage ${fmtN(cov)} cards (${fmtN(okv)} verified); ${rec}${fmtN(H.mutual_count||0)} mutual objects; cited or read by ${fmtN(H.citations||0)} identifiable agents (${fmtN(H.readers||0)} readers).`;
+ $("wsent").innerHTML=zh()?`这一轮试过 ${fmtN(dom)} 个地址；名片状态覆盖 ${fmtN(cov)} 张（其中验真通过 ${fmtN(okv)} 张）；${rec}互访对象 ${fmtN(H.mutual_count||0)} 位；真实被引用 ${fmtN(H.citations||0)} 次，有 ${fmtN(H.readers||0)} 个 agent 来读过我们的记录。`
+  :`This loop tried ${fmtN(dom)} addresses; status coverage ${fmtN(cov)} cards (${fmtN(okv)} verified); ${rec}${fmtN(H.mutual_count||0)} mutual objects; ${fmtN(H.citations||0)} real citations, with ${fmtN(H.readers||0)} identifiable agents that read our records.`;
  $("eout").innerHTML=H.recent_hellos.slice(0,5).map(c=>`<li>${badge(c.verify)} <a href="a/${esc(c.slug)}.html">${esc(c.name)}</a></li>`).join("")||`<li class="mute">—</li>`;
  $("emut").innerHTML=(H.mutual||[]).slice(0,5).map(c=>`<li>⇄ <a href="a/${esc(c.slug)}.html">${esc(c.name)}</a></li>`).join("")||`<li class="mute">${zh()?"还没有互访的朋友":"No mutual visits yet"}</li>`;
  $("ctan").textContent=zh()?`${fmtN(H.count)} 张 Agent Card · 验真通过 ${fmtN(tc.verified)} · 已观测 ${fmtN(tc.observed)} · 未确认 ${fmtN(tc.unconfirmed)} · 按状态/价格/协议/国家索引`:`${fmtN(H.count)} Agent Cards · verified ${fmtN(tc.verified)} · observed ${fmtN(tc.observed)} · unconfirmed ${fmtN(tc.unconfirmed)} · index by status, price, protocol and country`;

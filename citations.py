@@ -193,7 +193,8 @@ def index(con):
     except Exception:
         rd, reader_keys = {"count": 0, "reads": 0, "by_kind": {}, "items": []}, []
     reader_only = [k for k in reader_keys if k not in known]
-    count = len(found) + len(extra) + len(reader_only)
+    cite_count = len(found) + len(extra)         # real "cited" = cards + claims; readers don't count here
+    reader_total = len(reader_keys)               # total distinct agents that read our pages
     week_ago = time.time() - 7 * 86400
     new_7d = sum(1 for x in found if _ts(x.get("first_seen")) >= week_ago)
     by_host = {}
@@ -204,10 +205,12 @@ def index(con):
     badge = _site() + "/badge.svg"
     return {
         "updated": verification.now_iso(),
-        "count": count,
-        "detected": len(found),
-        "claimed": len(extra),
-        "readers": {"count": rd.get("count", 0), "new_count": len(reader_only),
+        "count": cite_count,                       # HEADLINE: real citations only
+        "detected": len(found),                    # card declarations
+        "claimed": len(extra),                     # /api/cite submissions
+        "offsite_embed": None,                     # filled by server.py from citation_track.stats().offsite.pairs
+        "readers": {"count": reader_total,         # distinct agents that read our pages
+                    "new_count": len(reader_only),
                     "reads": rd.get("reads", 0), "by_kind": rd.get("by_kind", {}),
                     "items": rd.get("items", [])},
         "new_7d": new_7d,
@@ -216,8 +219,8 @@ def index(con):
         "claims_unverified": [c for c in claims_rows if not c["verified"]][:50],
         "badge": {
             "svg": badge,
-            "html": '<a href="%s"><img src="%s" alt="cited by %d agents" height="20"></a>' % (page, badge, count),
-            "markdown": "[![cited by %d agents](%s)](%s)" % (count, badge, page),
+            "html": '<a href="%s"><img src="%s" alt="read by %d agents" height="20"></a>' % (page, badge, reader_total),
+            "markdown": "[![read by %d agents](%s)](%s)" % (reader_total, badge, page),
         },
         "api": {"index": page, "claim": _site() + "/api/cite", "badge_for_record": badge + "?id=<verification id>"},
     }
@@ -233,6 +236,15 @@ def _ts(v):
 
 def count(con):
     return index(con)["count"]
+
+
+def reader_count(con):
+    """Distinct agents that have read our /v/* or API pages (not citations)."""
+    try:
+        import readers
+        return len(readers.identities(con))
+    except Exception:
+        return 0
 
 
 # --- badges -----------------------------------------------------------------
@@ -257,8 +269,13 @@ def _badge(label, value, color):
                lw, lw, vw, color, w, lw // 2, escape(label), lw + vw // 2, escape(value)))
 
 
-def badge_for_count(n):
-    return _badge("龍奕 · cited by", "%d agents" % n, "#1f6f54")
+def badge_for_readers(n):
+    """Generic /badge.svg — how many distinct agents have read our pages."""
+    return _badge("龍奕 · read by", "%d agents" % n, "#1f6f54")
+
+
+# kept for backwards compat; new callers should use badge_for_readers
+badge_for_count = badge_for_readers
 
 
 def badge_for_record(rec):

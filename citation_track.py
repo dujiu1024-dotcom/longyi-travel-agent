@@ -371,7 +371,7 @@ def badge_request(con, query, headers, ts=None):
         except Exception:
             pass
         return badge_for_domain(recs, domain), "public, max-age=300"
-    return citations.badge_for_count(citations.count(con)), "public, max-age=600"
+    return citations.badge_for_readers(citations.reader_count(con)), "public, max-age=600"
 
 
 def summary_doc(con, card=None, domain=None):
