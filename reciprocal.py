@@ -828,6 +828,9 @@ def run_round(con, limit=None, dry_run=False, now=None, emit=None, round_id=None
         round_id = "rv-%s-%s" % (stamp, uuid.uuid4().hex[:4])
         bv = con.execute("SELECT COALESCE(MAX(id),0) FROM visits").fetchone()[0]
         br = con.execute("SELECT COALESCE(MAX(id),0) FROM reads").fetchone()[0]
+        _write(con, "INSERT OR IGNORE INTO reciprocal_rounds(id, started_at, baseline_visit_id, "
+                    "baseline_read_id, limit_n) VALUES (?,?,?,?,?)",
+               (round_id, started_at, bv, br, limit))
     chosen, skipped = select_candidates(con, now_ts)
     already = {r[0] for r in con.execute(
         "SELECT card_url FROM reciprocal_invites WHERE round_id=?", (round_id,))}
