@@ -203,8 +203,14 @@ def check_status_vs_records(con, doc, sample_n=SAMPLE_N) -> dict:
                % (count, len(page_lag), len(record_lag), len(semantic), len(missing)))
     if ok:
         summary = "页面与签名记录一致（%d 张）" % len(cards)
+    # Truth Rule: use the latest real probe result as source of truth.
+    # - record_lag/missing -> re-sign the record from the card row
+    # - page_lag           -> regenerate pages from the fresher record
+    # - semantic (same ts) -> prefer the card row (latest write path),
+    #                         re-sign record + regenerate pages so both agree
+    resign_targets = record_lag + semantic + missing
     return _result("status_vs_records", "页面状态 vs 签名记录", severity, ok, summary, count,
-                   mismatch, detail={"resign_urls": record_lag + missing,
+                   mismatch, detail={"resign_urls": resign_targets,
                                      "page_lag": len(page_lag), "record_lag": len(record_lag),
                                      "semantic": len(semantic), "missing": len(missing),
                                      "semantic_urls": semantic[:50]})
@@ -751,11 +757,18 @@ def heal_regenerate_pages(con, result):
 
 
 def heal_status(con, result):
-    """Record lag first, then page lag; both are idempotent."""
+    """Apply the Truth Rule: prefer the freshest real probe result.
+
+    All directions (page_lag, record_lag, semantic, missing) are reversible
+    and idempotent — no deletes, just rebuild/re-sign with undo backup.
+    """
     out = {}
-    if result.get("detail", {}).get("resign_urls"):
+    d = result.get("detail", {})
+    if d.get("resign_urls"):
         out.update(heal_resign_records(con, result))
-    if result.get("detail", {}).get("page_lag") or result.get("detail", {}).get("record_lag"):
+    need_regen = bool(d.get("page_lag") or d.get("record_lag")
+                      or d.get("semantic") or d.get("missing"))
+    if need_regen:
         out.update(heal_regenerate_pages(con, result))
     after = check_status_vs_records(con, load_cards_export())
     out["after_count"] = after["count"]
@@ -918,7 +931,7 @@ def send_alert(label, message, runner=None):
 
 
 PLAIN_CHECKS = {
-    "status_vs_records": ("有 {n} 张名片状态对不上", "访客会看到矛盾信息", "需要人确认哪边对"),
+    "status_vs_records": ("有 {n} 张名片状态对不上", "访客会看到矛盾信息", "已按最近探测结果自动修复"),
     "ghost_cards": ("多出了 {n} 张名片", "访客还能看到已经下线的名片", "需要人确认补卡或判死"),
     "category_counts": ("分类数量对不上", "按分类浏览时显示的数量和实际名片数不一致", "请检查分类统计"),
     "doc_enums": ("文档和实际对不上", "对接方按文档接入时可能缺字段", "请同步文档"),
@@ -1026,13 +1039,6 @@ def evaluate(results, state, dry_run=True, now=None, alert_fn=None, con=None):
         r["consecutive_fail"] = st["consecutive_fail"]
         healer = HEALERS.get(cid)
         reason = ESCALATE_REASON.get(cid, "需要人工判断")
-        if healer and cid == "status_vs_records":
-            d = r.get("detail") or {}
-            if not (d.get("resign_urls") or d.get("page_lag") or d.get("record_lag")):
-                # Only semantic disagreements are left: which side is right is
-                # a human call, and rebuilding pages would just hide it.
-                healer = None
-                reason = "页面与记录状态语义不一致，需要人判断哪边是对的（不自动重建/重签）"
         if not healer:
             r["heal"] = {"decision": "escalate", "reason": reason}
             _escalate(r, st, now, alert_fn, reason)

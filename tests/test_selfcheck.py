@@ -109,7 +109,12 @@ class SelfcheckTest(unittest.TestCase):
         self.assertEqual(r["detail"]["page_lag"], 1)
         self.assertEqual(len(r["samples"]), 2)
 
-    def test_semantic_status_escalates_without_page_rebuild(self):
+    def test_semantic_status_heals_via_truth_rule(self):
+        """Semantic disagreement (same ts, different state) → auto-heal.
+
+        Truth Rule: use the card row (latest write) as source of truth,
+        re-sign the record, regenerate pages.  No human escalation needed.
+        """
         url = "https://semantic.example/card.json"
         self.add_card(card_doc(url, status="no_endpoint", exchanged_at="2026-12-02T12:00:00Z"))
         self.add_record(url, result="verified", status="verified",
@@ -119,12 +124,25 @@ class SelfcheckTest(unittest.TestCase):
                           "last_checked": "2026-12-02T12:00:00Z"}]}
         r = selfcheck.check_status_vs_records(self.con, doc)
         self.assertEqual(r["detail"]["semantic"], 1)
+        self.assertIn(url, r["detail"]["resign_urls"])
         state = {}
+        # First run: confirming (CONFIRM_RUNS=2)
         selfcheck.evaluate([r], state, dry_run=False, con=self.con,
                            alert_fn=lambda *a: None)
-        self.assertEqual(r["heal"]["decision"], "escalate")
-        self.assertEqual(state.get("actions", []), [])
-        self.assertEqual(state.get("dry_actions", []), [])
+        self.assertEqual(r["heal"]["decision"], "confirming")
+        # Second run: applied
+        selfcheck.evaluate([r], state, dry_run=False, con=self.con,
+                           alert_fn=lambda *a: None)
+        self.assertEqual(r["heal"]["decision"], "applied")
+        self.assertTrue(state.get("actions"))
+        # After heal, the record should match the card row
+        raw = self.con.execute("SELECT record FROM verifications WHERE subject_url=?", (url,)).fetchone()[0]
+        rec = json.loads(raw)
+        self.assertEqual(rec["check"]["status"], "no_endpoint")
+        # undo backup must exist
+        action = state["actions"][0]
+        self.assertTrue(action.get("after"))
+        self.assertIn("after_count", action["after"])
 
     def test_missing_record_is_flagged(self):
         self.add_card(card_doc("https://d.example/card.json"))
