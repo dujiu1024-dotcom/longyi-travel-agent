@@ -56,14 +56,14 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(doc["reads"], 2)
         self.assertEqual(readers.identities(self.con), ["https://a.example/card.json"])
 
-    def test_citations_count_includes_identified_readers(self):
+    def test_readers_are_counted_separately_from_citations(self):
         import citations
         ident = {"url": "https://b.example/card.json", "name": "B", "provider": "", "verified": 1,
                  "method": "known-card", "evidence": "test"}
         readers.record(self.con, "/v/y", "credential", "y", ident)
         doc = citations.index(self.con)
         self.assertEqual(doc["readers"]["count"], 1)
-        self.assertEqual(doc["count"], 1)
+        self.assertEqual(doc["count"], 0)
         self.assertEqual(doc["detected"], 0)
 
     def test_ed25519_card_signature(self):

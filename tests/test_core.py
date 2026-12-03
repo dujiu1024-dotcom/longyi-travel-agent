@@ -274,7 +274,7 @@ class CitationTests(unittest.TestCase):
         self.assertEqual([x["url"] for x in found], ["https://peer.test/card.json"])
         doc = citations.index(con)
         self.assertEqual(doc["count"], 1)
-        self.assertIn("cited by 1 agents", doc["badge"]["html"])
+        self.assertIn("read by 0 agents", doc["badge"]["html"])
         con.close()
 
     def test_badge_escapes_and_record_result(self):
