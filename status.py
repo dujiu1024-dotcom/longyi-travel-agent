@@ -271,6 +271,9 @@ def mismatch_kind(note: str, attempts=None, result="", exchange="") -> str:
     text = " ".join(blob)
     if str(result or "") == "not_a2a" or NON_A2A_TEXT.search(text):
         return "non_a2a"
+    # An SSE-only answer is not an A2A handshake.
+    if re.search(r"event:\s*message|text/event-stream", text, re.I):
+        return "non_a2a"
     # A redirect is not a payload rejection: the advertised URL is not the A2A
     # endpoint.  Check before the shape signals so a hostname such as
     # structured-output-agent.example cannot look like a schema rejection.
@@ -280,7 +283,8 @@ def mismatch_kind(note: str, attempts=None, result="", exchange="") -> str:
     # hostname such as x402-mcp.onrender.com must not trigger this: its path
     # still answers A2A with a skill gate.
     paths = [urllib.parse.urlparse(u).path.lower() for u in urls]
-    if any("mcp" in p for p in paths) and METHOD_SIGNAL.search(text):
+    if any("mcp" in p for p in paths) and (METHOD_SIGNAL.search(text)
+                                           or re.search(r"\b(?:404|202)\b", text)):
         return "non_a2a"
     if SKILL_SIGNAL.search(text) and not re.search(r"skill\s+or\s+method", text, re.I):
         return "needs_skill"
@@ -314,6 +318,13 @@ def _from_evidence(note: str, attempts, result=None) -> str:
     # A card GET 200 is not an A2A answer: only handshake attempts decide the
     # HTTP codes that classify the endpoint.
     tries = [a for a in (attempts or []) if a.get("phase") != "card"] or list(attempts or [])
+    if re.search(r"event:\s*message|text/event-stream", low):
+        return "non_a2a"
+    # An /mcp path that answers REST 404/202 is an MCP endpoint, not a missing
+    # A2A endpoint; do not let the generic 404 rule swallow it.
+    mcp_paths = [urllib.parse.urlparse(str(a.get("url") or "")).path.lower() for a in tries]
+    if any("mcp" in p for p in mcp_paths) and re.search(r"\b(?:404|202)\b|rest", low):
+        return "non_a2a"
     note_codes = _note_codes(note)
     signal = bool(SKILL_SIGNAL.search(note) or VERSION_SIGNAL.search(note)
                   or METHOD_SIGNAL.search(note)
@@ -419,6 +430,10 @@ def status_from(card: dict) -> str:
     probe = card.get("probe") or {}
     note = str(card.get("exchange_note") or "")
     attempts = probe.get("attempts") or card.get("attempts") or []
+    if not attempts and (card.get("endpoint") or card.get("card_url")):
+        # Stored cards often have no attempt list; keep the advertised endpoint
+        # so /mcp and SSE endpoints can still be told apart from A2A.
+        attempts = [{"url": card.get("endpoint") or card.get("card_url")}]
     result = probe.get("result") or card.get("_result")
 
     if ex in ("sent", "verified"):

@@ -384,16 +384,43 @@ def hello(card, endpoint=None, card_url=None, revisit=False, total=None, trace=N
         if state == "sent":
             _trace("sent")
             return "sent", resp[:300]
-        notes.append(f"{body.get('method', 'REST')} {st}: {resp[:120]}")
+        # Only keep the server's own example/allowed_tools when the bounded
+        # retry is enabled; default-off keeps the old note size.
+        cap = 4000 if probe_matrix.skill_retry_enabled() else 120
+        notes.append(f"{body.get('method', 'REST')} {st}: {resp[:cap]}")
         score = rank.get(state, 1)
         if score > wscore:
             worst, wscore = state, score
     if not answered and net_fail:
         # All shapes failed at the network layer: never call this "no endpoint".
         worst = "transient"
-    note = " | ".join(notes)[:400] or "no reachable interface"
+    note_limit = 4000 if probe_matrix.skill_retry_enabled() else 400
+    note = " | ".join(notes)[:note_limit] or "no reachable interface"
     if last_error:
         note += " | last_error_class=" + last_error
+    # Minimal method fallback: only when the target names the one method it
+    # accepts.  One short text hello; no tasks/send and no polling.
+    if worst == "method" and endpoint:
+        low = note.lower()
+        if "only sendmessage" in low:
+            m, h2 = "SendMessage", {"A2A-Version": "1.0"}
+        elif "expected" in low and "message/send" in low:
+            m, h2 = "message/send", {}
+        else:
+            m = None
+        if m:
+            try:
+                short = {"role": "ROLE_USER" if m == "SendMessage" else "user",
+                         "parts": [{"text": "hello"} if m == "SendMessage"
+                                   else {"kind": "text", "text": "hello"}],
+                         "messageId": str(uuid.uuid4())}
+                st, resp, err = post_any(endpoint, rpc(m, short), h2)
+                if st and classify(st, resp) == "sent":
+                    _LAST.exchange_retry_after = best_ra
+                    return "sent", resp[:300]
+                note += f" | method fallback {m} {st}: {resp[:200]}"
+            except Exception as e:
+                note += f" | method fallback {m}: {type(e).__name__}"
     _LAST.exchange_retry_after = best_ra
     _trace(worst)
     return worst, note
@@ -1136,6 +1163,17 @@ def main():
             c["exchange_note"] = "invalid card: %s: %s [sig %s]" % (
                 type(e).__name__, str(e)[:240], sig)
             print("hello error", c.get("card_url"), type(e).__name__, str(e)[:160], "sig", sig, flush=True)
+        # P1: at most one skill-shaped retry, only when the error describes the
+        # shape.  Default off; shadow logs without changing the card status.
+        if probe_matrix.skill_retry_enabled() and c.get("exchange") in ("needs_skill", "method"):
+            try:
+                rr = probe_matrix.bounded_skill_retry(card, ep, c.get("exchange_note"))
+                if rr.get("outcome") == "rescued" and probe_matrix.skill_retry_mode() == "on":
+                    c["exchange"] = "sent"
+                    c["exchange_note"] = "bounded skill retry: %s (%s)" % (
+                        rr.get("skill"), (rr.get("detail") or "")[:200])
+            except Exception as e:
+                print("skill retry error", c.get("card_url"), type(e).__name__, str(e)[:160], flush=True)
         ra = last_retry_after()
         if ra:
             c["retry_after_seconds"] = int(ra)

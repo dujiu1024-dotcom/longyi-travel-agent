@@ -162,6 +162,24 @@ class StatusTest(unittest.TestCase):
              "exchange_note": "message/send 400: -32602 Invalid params: 'agent_description' "
                               "must be a non-empty string"}), "input_shape_mismatch")
 
+    def test_mcp_and_sse_are_not_method_mismatch(self):
+        self.assertEqual(status.classify_card(
+            {"exchange": "method", "endpoint": "https://x.test/mcp",
+             "exchange_note": "message/send 200: -32601 Method not found"}),
+            "non_a2a")
+        self.assertEqual(status.classify_card(
+            {"exchange": "method", "endpoint": "https://x.test/mcp",
+             "exchange_note": "REST 404: 404 page not found"}),
+            "non_a2a")
+        self.assertEqual(status.classify_card(
+            {"exchange": "method", "endpoint": "https://x.test/a2a",
+             "exchange_note": "event: message\ndata: {}"}),
+            "non_a2a")
+        self.assertEqual(status.classify_card(
+            {"exchange": "method", "endpoint": "https://x.test/a2a",
+             "exchange_note": "message/send 200: -32601 Method not found"}),
+            "method_mismatch")
+
     def test_daily_backoff_and_retry_after(self):
         self.assertEqual([status.retry_hours("rate_limited", n, daily=True) for n in (1, 2, 3, 9)],
                          [6, 12, 24, 24])

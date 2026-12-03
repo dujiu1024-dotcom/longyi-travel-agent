@@ -511,6 +511,437 @@ def _skill_bodies(t, skill):
     return out
 
 
+# Bounded skill retry (P1) -- default off
+#
+# When a hello is rejected with a self-describing error ("a data part carrying
+# {skill, input} is required", "allowed_tools: [...]", "action=..."), retry at
+# most once with the card's own skill id/example and a read-only skill.  The
+# switch is deliberately opt-in:
+#
+#   SKILL_RETRY_MODE=off      no change (default)
+#   SKILL_RETRY_MODE=shadow   send the one retry, log it, never change status
+#   SKILL_RETRY_MODE=on       send the one retry and accept a success
+# --------------------------------------------------------------------------
+def skill_retry_mode():
+    return (os.environ.get("SKILL_RETRY_MODE") or "off").strip().lower()
+
+
+def skill_retry_enabled():
+    return skill_retry_mode() in ("shadow", "on")
+
+
+_READ_ONLY_RETRY = re.compile(
+    r"search|find|get|list|info|status|lookup|read|catalog|catalogue|discover|"
+    r"price|quote|check|snapshot|summary|describe|verify|resolve|query|browse|fetch|"
+    r"show|detail|overview|preflight|observe|conformance|readiness|assess|explain|"
+    r"signal|feed|leaderboard|market|momentum|velocity|block|nonce|balance|capabilit|"
+    r"taxonomy|journal|polic|framework|filter|property|evidence|example|estimate|finding|"
+    r"convert|conversion|weather|document|extract",
+    re.I)
+_MUTATING_RETRY = re.compile(
+    r"hire|pay|purchase|buy|order|register|create|delete|update|write|send|transfer|"
+    r"cancel|subscribe|book|\bsign(?:ing|ed|ature)?\b|deploy|mint|swap|stake|withdraw|"
+    r"deposit|(?:^|[_\s-])open(?:$|[_\s-])|wake|issue|generate|presence|earn|approv|"
+    r"submit|\brequest(?:s|ed|ing)?\b|invite|join|record|publish|deliver|dispute|accept|"
+    r"close|remove|\bset(?:ting|tings)?\b|\badd(?:ing|ed)?\b|edit|patch|"
+    r"\bpost(?:s|ed|ing)?\b|reply",
+    re.I)
+
+
+def _retry_skills(card):
+    """Read-only skills, most specific first; never a write/pay/register skill."""
+    if not isinstance(card, dict):
+        return []
+    out = []
+    for s in _skill_items(card):
+        if isinstance(s, dict):
+            sid = str(s.get("id") or s.get("name") or "").strip()
+            name = str(s.get("name") or "")
+            obj = dict(s, id=sid) if sid else None
+        else:
+            sid = str(s or "").strip()
+            name, obj = sid, ({"id": sid, "name": sid} if sid else None)
+        if not obj:
+            continue
+        label = sid + " " + name
+        if not _READ_ONLY_RETRY.search(label) or _MUTATING_RETRY.search(label):
+            continue
+        # A paid skill is not a safe hello probe even when it reads.  x402 in a
+        # name is not enough: an endpoint-readiness skill can mention it and
+        # still be a free read-only lookup.
+        if re.search(r"paid|payment|charge|purchase", label, re.I):
+            continue
+        out.append(obj)
+    out.sort(key=lambda s: (0 if (s.get("examples") or s.get("inputSchema") or s.get("input_schema")) else 1))
+    return out
+
+
+def _json_objects(text):
+    """Extract balanced JSON objects from an error note (examples, allowed_tools)."""
+    out, depth, start, in_str, esc = [], 0, None, False, False
+    for i, ch in enumerate(text or ""):
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == "{":
+            if depth == 0:
+                start = i
+            depth += 1
+        elif ch == "}" and depth:
+            depth -= 1
+            if depth == 0 and start is not None:
+                try:
+                    out.append(json.loads(text[start:i + 1]))
+                except Exception:
+                    pass
+                start = None
+    return out
+
+
+def _note_hints(note):
+    hints = {"allowed": [], "skills": [], "tasks": [], "example": None, "action": ""}
+    for obj in _json_objects(note):
+        if not isinstance(obj, dict):
+            continue
+        pools = [obj]
+        for key in ("error", "data"):
+            if isinstance(obj.get(key), dict):
+                pools.append(obj[key])
+                if isinstance(obj[key].get("data"), dict):
+                    pools.append(obj[key]["data"])
+        for p in pools:
+            if isinstance(p.get("allowed_tools"), list):
+                hints["allowed"] += [str(x) for x in p["allowed_tools"]]
+            if isinstance(p.get("skills"), list):
+                hints["skills"] += [str(x) for x in p["skills"]]
+            if isinstance(p.get("tasks"), list):
+                hints["tasks"] += [str(x) for x in p["tasks"]]
+            if isinstance(p.get("example"), dict):
+                hints["example"] = p["example"]
+            if isinstance(p.get("action"), str):
+                hints["action"] = p["action"]
+    m = re.search(r"action\s*=\s*([A-Za-z0-9_.:-]+)", note or "")
+    if m and not hints["action"]:
+        hints["action"] = m.group(1)
+    # Notes are sometimes truncated mid-JSON; recover the list heads anyway.
+    if not hints["allowed"]:
+        m = re.search(r'"allowed_tools"\s*:\s*\[([^\]]*)', note or "")
+        if m:
+            hints["allowed"] = re.findall(r'"([^"]+)"', m.group(1))
+    if not hints["tasks"]:
+        m = re.search(r'"tasks"\s*:\s*\[([^\]]*)', note or "")
+        if m:
+            hints["tasks"] = re.findall(r'"([^"]+)"', m.group(1))
+    return hints
+
+
+def _norm_id(value):
+    return re.sub(r"[^a-z0-9]", "", str(value or "").lower())
+
+
+def _pick_retry_skill(card, hints, note):
+    skills = _retry_skills(card)
+    if not skills:
+        return None
+    wanted = [_norm_id(x) for x in (hints["allowed"] + hints["skills"]) if _norm_id(x)]
+    example = hints["example"] or {}
+    for key in ("tool", "skill", "skillId", "capabilityId", "action"):
+        if isinstance(example, dict) and example.get(key):
+            wanted.append(_norm_id(example[key]))
+    for want in wanted:
+        for s in skills:
+            if _norm_id(s["id"]) == want or want in _norm_id(s["id"]):
+                return s
+    # Then a skill named in the error text, then the first read-only one.
+    low = (note or "").lower()
+    for s in skills:
+        if _norm_id(s["id"]) and _norm_id(s["id"]) in _norm_id(low):
+            return s
+    return skills[0]
+
+
+def _schema_input(skill):
+    """Minimal object for required fields; only benign, card-declared values."""
+    schema = skill.get("inputSchema") or skill.get("input_schema") or {}
+    if not isinstance(schema, dict):
+        return {}
+    req = schema.get("required") or []
+    props = schema.get("properties") or {}
+    if not isinstance(req, list):
+        return {}
+    out = {}
+    for field in req:
+        if not isinstance(field, str):
+            continue
+        spec = props.get(field) if isinstance(props, dict) else {}
+        if not isinstance(spec, dict):
+            spec = {}
+        if "default" in spec:
+            out[field] = spec["default"]
+        elif spec.get("enum"):
+            out[field] = spec["enum"][0]
+        elif spec.get("type") == "number" or spec.get("type") == "integer":
+            out[field] = 0
+        elif spec.get("type") == "boolean":
+            out[field] = False
+        elif spec.get("type") == "array":
+            out[field] = []
+        elif spec.get("type") == "object":
+            out[field] = {}
+        elif "url" in field.lower() or "uri" in field.lower():
+            out[field] = "https://example.com"
+        elif "description" in field.lower():
+            out[field] = "A2A read-only probe"
+        elif "host" in field.lower() or "domain" in field.lower():
+            out[field] = "example.com"
+        else:
+            out[field] = "probe"
+    return out
+
+
+def _retry_payload(skill, hints, note):
+    """One payload, strictly from the card example / error example / schema."""
+    sid = str(skill.get("id") or skill.get("name") or "").strip()
+    if not sid:
+        return None, None
+    # The error's allowed_tools is the wire name (often underscores) and wins
+    # over the card's display id (often hyphens).
+    wire = sid
+    for allowed in hints.get("allowed") or []:
+        if _norm_id(allowed) == _norm_id(sid) or _norm_id(sid) in _norm_id(allowed):
+            wire = allowed
+            break
+    originals = list(skill.get("examples") or [])
+    has_dict_example = any(isinstance(e, dict) for e in originals)
+    raw_json_string_example = None
+    for e in originals:
+        if isinstance(e, str):
+            try:
+                if isinstance(json.loads(e), dict):
+                    raw_json_string_example = e.strip()
+                    break
+            except Exception:
+                pass
+    raw_text_example = next((str(e).strip() for e in originals
+                             if isinstance(e, str) and str(e).strip()), None)
+    examples = []
+    for ex in (skill.get("examples") or [])[:4]:
+        if isinstance(ex, str):
+            try:
+                ex = json.loads(ex)
+            except Exception:
+                pass
+        if ex not in (None, "", [], {}):
+            examples.append(ex)
+    example = hints["example"] if isinstance(hints["example"], dict) else None
+    if example is None:
+        example = next((e for e in examples if isinstance(e, dict)), None)
+    text_example = next((e for e in examples if isinstance(e, str) and e.strip()), None)
+
+    # An error-provided full JSON-RPC example is the strongest evidence.
+    if isinstance(example, dict) and example.get("jsonrpc") and example.get("method"):
+        return "full", example
+
+    envelope = None
+    low = (note or "").lower()
+    if "capabilityid" in low:
+        envelope = "capability"
+    elif "gaip_tool" in low:
+        envelope = "gaip"
+    elif "metadata" in low and "skill" in low:
+        envelope = "metadata"
+    elif hints["action"] or "action=" in low:
+        envelope = "action"
+    elif hints["tasks"] or "unknown task" in low or "task object" in low:
+        envelope = "task"
+    elif "skillid" in low:
+        envelope = "skillId"
+    elif "arguments" in low or "arguments" in json.dumps(example or {}, ensure_ascii=False).lower():
+        envelope = "arguments"
+    elif "{skill" in low and "input" in low:
+        envelope = "input"
+    elif "allowed_tools" in low or "tool" in low:
+        envelope = "tool"
+    elif text_example:
+        envelope = "text"
+
+    schema_in = _schema_input(skill)
+    # A card whose examples are prose (C2MD) expects the prose, even when the
+    # error names a schema field.
+    if schema_in and text_example and not example and any(str(k).lower() in low for k in schema_in):
+        return "text", text_example
+    # A 1.0 card's example is often a JSON *string*; send it as text, not a
+    # parsed data object (Pakish/Chucho).  A real object example always wins,
+    # and a JSON string that is already a {skill,input} envelope stays data.
+    parsed_raw = None
+    if raw_json_string_example:
+        try:
+            parsed_raw = json.loads(raw_json_string_example)
+        except Exception:
+            parsed_raw = None
+    has_skill_envelope = isinstance(parsed_raw, dict) and (
+        any(k in parsed_raw for k in ("skill", "skillId", "capabilityId"))
+        or ("input" in parsed_raw and "tool" not in parsed_raw))
+    if raw_json_string_example and not has_dict_example and not has_skill_envelope and \
+            re.search(r"sendmessage|supported versions?: 1\.0|a2a-version:\s*1\.0", low):
+        return "text", raw_json_string_example
+    if isinstance(example, dict):
+        # Already an envelope? Use it as the payload.
+        if any(k in example for k in ("skill", "skillId", "tool", "capabilityId", "action", "task")):
+            return "envelope", example
+        inner = example.get("input") if isinstance(example.get("input"), dict) else (
+            example.get("arguments") if isinstance(example.get("arguments"), dict) else example)
+    else:
+        inner = schema_in
+    if not isinstance(inner, dict):
+        inner = {}
+    # A required-field error is stronger evidence than a prose example.
+    if schema_in and not any(k in (example or {}) for k in ("skill", "tool", "action", "task", "capabilityId")):
+        if any(str(k).lower() in low for k in schema_in) or "required" in low:
+            inner = schema_in
+            # "Invalid params: 'agent_description' must be ..." means the data
+            # part is the object itself, not a {skill, input} wrapper.
+            if "{skill" not in low and "allowed_tools" not in low:
+                return "envelope", inner
+            if envelope in (None, "text"):
+                envelope = "input" if ("input" in low or "data part" in low) else "arguments"
+
+    if envelope == "full":
+        return "full", example
+    if envelope == "capability":
+        return "envelope", {"capabilityId": wire, "input": inner, "predicate": {}}
+    if envelope == "gaip":
+        return "gaip", inner
+    if envelope == "metadata":
+        return "metadata", (text_example if text_example and not inner else inner)
+    if envelope == "action":
+        return "envelope", {"action": hints["action"] or inner.get("action") or wire, **inner}
+    if envelope == "task":
+        task = (hints["tasks"][0] if hints["tasks"] else inner.get("task") or wire)
+        return "envelope", {"task": task, **inner}
+    if envelope == "skillId":
+        return "envelope", {"skillId": wire, "arguments": inner}
+    if envelope == "input":
+        return "envelope", {"skill": wire, "input": inner}
+    if envelope == "arguments":
+        return "envelope", {"skill": wire, "arguments": inner}
+    if envelope == "tool":
+        return "envelope", {"tool": wire, "arguments": inner}
+    if envelope == "text" and text_example:
+        # A "skill id required" error outranks a prose example.
+        if "skill id" in low or "skill is required" in low:
+            return "envelope", {"skill": wire}
+        if "skill" in low or "required" in low:
+            return "envelope", {"skill": wire, "arguments": inner}
+        return "text", text_example
+    if "skill id" in low and not inner:
+        return "metadata", wire
+    return "envelope", {"skill": wire, "arguments": inner}
+
+
+def _retry_item(card, endpoint, note):
+    """One request at most: the best read-only skill envelope for this error."""
+    low = (note or "").lower()
+    if not endpoint or "rest " in low and "not a json-rpc" in low:
+        return None
+    hints = _note_hints(note)
+    skill = _pick_retry_skill(card, hints, note)
+    if not skill:
+        return None
+    kind, payload = _retry_payload(skill, hints, note)
+    if kind is None:
+        return None
+    sid = str(skill.get("id") or skill.get("name") or "").strip()
+    wire = sid
+    for allowed in hints.get("allowed") or []:
+        if _norm_id(allowed) == _norm_id(sid) or _norm_id(sid) in _norm_id(allowed):
+            wire = allowed
+            break
+    # The error decides the method; the card's protocolVersion alone is often
+    # wrong (e.g. a 1.0 card that only implements message/send).
+    want_send = bool(re.search(r"only\s+(?:supports\s+)?sendmessage|supported versions?:?\s*1\.0|"
+                               r"a2a-version:\s*1\.0|sendmessage\s+is\s+the\s+only", low))
+    if re.search(r"expected[^|]*message/send|method\s+message/send", low):
+        want_send = False
+    method = "SendMessage" if want_send else "message/send"
+    role = "ROLE_USER" if method == "SendMessage" else "user"
+    headers = {"A2A-Version": "1.0"} if method == "SendMessage" else {}
+    # A full JSON-RPC example in the error is the server's exact recipe.
+    if kind == "full" and isinstance(payload, dict) and payload.get("method"):
+        m = str(payload["method"])
+        return {"url": endpoint, "method": "JSONRPC %s + skill %s (server example)" % (m, wire[:40]),
+                "variant": "1.0-jsonrpc" if m == "SendMessage" else "0.3-jsonrpc",
+                "body": payload, "headers": {"A2A-Version": "1.0"} if m == "SendMessage" else {},
+                "skill": wire, "envelope": "full"}
+    if "command not recognized" in low:
+        part = {"kind": "text", "text": "List tasks"}
+    elif kind == "text" or (kind == "metadata" and isinstance(payload, str)):
+        part = {"kind": "text", "text": str(payload)}
+    else:
+        part = _data_part(payload)
+    msg = {"kind": "message", "role": role, "messageId": "probe-retry", "parts": [part]}
+    if kind == "metadata":
+        msg["metadata"] = {"skill": wire, "kognai.skill": wire}
+    elif kind == "gaip":
+        msg["metadata"] = {"gaip_tool": wire}
+    body = {"jsonrpc": "2.0", "id": "probe-retry", "method": method,
+            "params": {"message": msg}}
+    return {"url": endpoint, "method": "JSONRPC %s + skill %s" % (method, wire[:40]),
+            "variant": "1.0-jsonrpc" if method == "SendMessage" else "0.3-jsonrpc",
+            "body": body, "headers": headers, "skill": wire, "envelope": kind}
+
+
+def _error_code(body):
+    try:
+        obj = json.loads(body) if isinstance(body, str) else body
+        err = obj.get("error") if isinstance(obj, dict) else None
+        return err.get("code") if isinstance(err, dict) else None
+    except Exception:
+        return None
+
+
+def bounded_skill_retry(card, endpoint, note, *, timeout=8, log_path=None):
+    """Send at most one skill-shaped retry; never mutate a card or call a writer.
+
+    Returns {outcome, skill, envelope, http, code, detail}; outcome is
+    rescued | stopped | failed | skipped.  `shadow` mode only logs.
+    """
+    mode = skill_retry_mode()
+    if mode not in ("shadow", "on"):
+        return {"outcome": "skipped", "reason": "disabled"}
+    if not isinstance(card, dict):
+        return {"outcome": "skipped", "reason": "no live card"}
+    item = _retry_item(card, endpoint, note)
+    if not item:
+        return {"outcome": "skipped", "reason": "no safe self-described skill"}
+    st, resp, err, hdrs = post_json(item["url"], item["body"], item["headers"], timeout=timeout)
+    c = classify(st, resp, variant=item.get("variant", ""), method=item["method"],
+                 url=item["url"], headers=hdrs, err=err)
+    code = _error_code(resp)
+    stop = st is None or st in (402, 429) or (isinstance(st, int) and st >= 500) or code == -32601
+    outcome = "rescued" if c.get("ok") else ("stopped" if stop else "failed")
+    result = {"outcome": outcome, "skill": item.get("skill"), "envelope": item.get("envelope"),
+              "http": st, "code": code, "state": c.get("state"),
+              "detail": (c.get("detail") or "")[:300], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    if mode == "shadow" or log_path:
+        path = log_path or os.path.join(HERE, "data", "skill-retry-shadow.jsonl")
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(result, ensure_ascii=False) + "\n")
+        except Exception:
+            pass
+    return result
+
+
+
 def build_plan(endpoint, *, text=CHECK_TEXT, metadata=None, include_legacy=True, cap=20,
                skills=None):
     """Every sensible read-only call shape: A2A 0.3, 0.2, 1.0 JSON-RPC and REST.
