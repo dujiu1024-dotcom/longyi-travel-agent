@@ -5,7 +5,7 @@ Routes the static travel journal, the A2A endpoint, verification pages and the
 small JSON API. It is intentionally dependency-free so it can run on the new
 server or on a laptop before the server exists. Caddy sits in front in production.
 """
-import base64, datetime, hashlib, ipaddress, json, mimetypes, os, posixpath, re, socket, sqlite3, sys, threading, time, urllib.parse
+import base64, datetime, functools, hashlib, ipaddress, json, mimetypes, os, posixpath, re, socket, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import a2a_core, actions, atlas, authorization as authz, citation_track, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, mcp_tools, monitor, netguard, payments, ratelimit, readers, settlement, status, trust, verification
@@ -156,6 +156,7 @@ _UA_KIND = {
 }
 
 
+@functools.lru_cache(maxsize=2048)
 def _identify(ua):
     s = (ua or "").lower()
     for name, needles in _UA_RULES:
@@ -248,6 +249,11 @@ def _bot_verified(ident, ip):
 
 def _traffic_path():
     return os.path.join(ROOT, "data", "traffic.jsonl")
+
+
+# The first key of every traffic row is "t"; read the date straight off the
+# line so old rows are skipped before paying for json.loads + strptime.
+_TRAFFIC_TS_RX = re.compile(r'"t"\s*:\s*"(\d{4}-\d{2}-\d{2})')
 
 
 _TZ = datetime.timezone(datetime.timedelta(hours=8))
@@ -519,6 +525,8 @@ def _traffic_doc(include_self=False):
     _rdns_left[0] = _RDNS_BUDGET
     full = _traffic_path()
     today = datetime.datetime.now(datetime.timezone.utc).astimezone(_TZ).date()
+    # A UTC+8 calendar day can only come from today's or yesterday's UTC date.
+    allow_dates = {today.isoformat(), (today - datetime.timedelta(days=1)).isoformat()}
     names = geoname.mapping()
     _human_fps, human_ips, beacon_ips, human_ips_fps, human_rejects = _human_today(include_self)
     human_seen_fps = set()
@@ -546,6 +554,9 @@ def _traffic_doc(include_self=False):
     except OSError:
         pass
     for line in lines:
+        m = _TRAFFIC_TS_RX.search(line[:96])
+        if m and m.group(1) not in allow_dates:
+            continue
         try:
             r = json.loads(line)
             t = datetime.datetime.strptime(r.get("t") or "", "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
@@ -792,6 +803,34 @@ def _traffic_doc(include_self=False):
             "hourly": hourly,
             "places": sorted(places.values(), key=lambda x: -x["hits"])[:200],
             "recent": recent[-30:][::-1]}
+
+
+_TRAFFIC_LOCK = threading.Lock()
+
+
+def _traffic_doc_cached(include_self=False):
+    """Single-flight traffic scan.
+
+    A cold scan walks tens of thousands of log rows and performs blocking
+    reverse-DNS lookups; without this lock every concurrent client (and the
+    self-check) paid that cost in parallel, turning a ~3s build into 15-45s.
+    """
+    key = ("traffic", include_self)
+    now = time.time()
+    with _TTL_LOCK:
+        hit = _TTL_CACHE.get(key)
+        if hit and hit[0] > now:
+            return hit[1]
+    with _TRAFFIC_LOCK:
+        now = time.time()
+        with _TTL_LOCK:
+            hit = _TTL_CACHE.get(key)
+            if hit and hit[0] > now:
+                return hit[1]
+        value = _traffic_doc(include_self)
+        with _TTL_LOCK:
+            _TTL_CACHE[key] = (time.time() + 60, value)
+        return value
 
 
 def _mutual_urls(cards, visits):
@@ -1392,7 +1431,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, doc, {"Cache-Control": "no-store"}, head)
         if path == "/api/traffic":
             inc = (urllib.parse.parse_qs(parsed.query).get("self") or [""])[0].lower() in ("1", "true", "yes")
-            return self._json(200, _ttl(("traffic", inc), 15, lambda: _traffic_doc(inc)),
+            return self._json(200, _traffic_doc_cached(inc),
                               {"Cache-Control": "no-store"}, head)
         if path == "/api/geo.json":
             return self._json(200, _ttl("geo", 300, lambda: {

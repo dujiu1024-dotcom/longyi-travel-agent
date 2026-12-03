@@ -696,6 +696,43 @@ def guess_country(c):
     return None, None
 
 BASE = config.site_base().rstrip("/") + "/"
+
+# Discovery strategies shown on the stats page's card tab.  Kept in sync with
+# DIR_STRATS / PEER_STRATS in stats.html so the compact counters match what the
+# browser used to compute from the full (multi-megabyte) cards.json.
+_DIR_STRATS = {"registry", "github", "awesome", "a2a-directory", "aithos", "mcp-catalog",
+               "a2aregistry", "agentpeering", "nothumansearch"}
+_PEER_STRATS = {"link", "peer", "visitor", "handed-over"}
+
+
+def _cardstats(slim, labels):
+    """Aggregates the stats page needs, so the cards tab can skip cards.json."""
+    def has_desc(c):
+        return bool(str(c.get("description") or "").strip() or str(c.get("description_zh") or "").strip())
+    cat = {}
+    for c in slim:
+        k = c.get("category") or "other"
+        cat[k] = cat.get(k, 0) + 1
+    other = [c for c in slim if (c.get("category") or "other") == "other"]
+    no_desc = sum(1 for c in other if not has_desc(c))
+    cat["other"] = max(0, cat.get("other", 0) - no_desc)
+    cat["no_description"] = no_desc
+    skill = sum(1 for c in other if has_desc(c) and c.get("skills"))
+    domain = sum(1 for c in other if has_desc(c) and not c.get("skills"))
+    src = {"directory": 0, "peer": 0, "crawl": 0}
+    for c in slim:
+        s = str(c.get("strategy") or "")
+        if s in _DIR_STRATS:
+            src["directory"] += 1
+        elif s in _PEER_STRATS:
+            src["peer"] += 1
+        else:
+            src["crawl"] += 1
+    return {"total": len(slim), "labels": labels, "cat": cat,
+            "un": {"total": len(other), "no_description": no_desc, "skill": skill, "domain": domain},
+            "src": src}
+
+
 def build_static(db):
     """AI-friendly static API: per-category JSON, NDJSON, Markdown, llms.txt, sitemap."""
     os.makedirs(os.path.join(HERE, "api", "categories"), exist_ok=True)
@@ -733,6 +770,7 @@ def build_static(db):
         "updated": db["updated"], "cards": len(slim),
         "exchanged": sum(1 for c in slim if c.get("exchange") == "sent"),
         "by_category": {i["id"]: i["count"] for i in idx},
+        "cardstats": _cardstats(slim, CAT_LABELS),
         "by_verify": by_verify,
         "by_tier": by_tier,
         "by_authorization": by_auth,

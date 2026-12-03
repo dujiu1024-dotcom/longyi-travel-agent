@@ -808,10 +808,16 @@ function renderCardStats(){
 function loadCardStats(){
  if(CARDSTATS){renderCardStats();return}
  if(CARDP)return;
- const load='<div class="loading">'+(zh()?"正在取全量名片…":"Loading all cards…")+'</div>';
+ const load='<div class="loading">'+(zh()?"正在取名片统计…":"Loading card stats…")+'</div>';
  $("catdist").innerHTML=load;$("sourcedist").innerHTML=load;$("uncdist").innerHTML=load;
- CARDP=fetch("api/cards.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
-  CARDSTATS=computeCardStats(d);CARDP=null;renderCardStats();
+ // api/stats.json carries pre-computed cardstats (a few KB). The old path
+ // downloaded the whole multi-MB cards.json just to count categories, which
+ // never finished on slow links.
+ CARDP=fetch("api/stats.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(st=>{
+  if(st&&st.cardstats){CARDSTATS=st.cardstats;CARDP=null;renderCardStats();return null}
+  return fetch("api/cards.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
+   CARDSTATS=computeCardStats(d);CARDP=null;renderCardStats();
+  });
  }).catch(err=>{
   CARDP=null;
   const msg=`<div class="loading">${zh()?"名片统计没加载出来":"Couldn't load card stats"} (${esc(err)})</div>`;
