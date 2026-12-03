@@ -146,56 +146,168 @@
     var top = (place.top || [])[0] || "";
     return KIND[top] || "crawler";
   }
+  var COLLAPSE_GROUP_PRIO = {human: 3, crawler: 2, hosting: 1, unknown: 0, own: -1};
+  function collapsePlaces(places) {
+    places = (places || []).filter(function (p) { return typeof p.lat === "number" && typeof p.lon === "number"; });
+    var buckets = {};
+    places.forEach(function (p) {
+      var key = (Math.round(p.lat / 2)) + "," + (Math.round(p.lon / 2));
+      if (!buckets[key]) buckets[key] = [];
+      buckets[key].push(p);
+    });
+    var cells = Object.keys(buckets).map(function (key) {
+      var arr = buckets[key];
+      arr.sort(function (a, b) { return (b.hits || 0) - (a.hits || 0); });
+      var hits = arr.reduce(function (a, p) { return a + (p.hits || 0); }, 0);
+      var uniques = arr.reduce(function (a, p) { return a + (p.uniques || 0); }, 0);
+      var lat = arr.reduce(function (a, p) { return a + p.lat; }, 0) / arr.length;
+      var lon = arr.reduce(function (a, p) { return a + p.lon; }, 0) / arr.length;
+      var topG = "unknown", topP = -999;
+      arr.forEach(function (p) {
+        var g = (p.groups && p.groups[0] && p.groups[0].group) || p.group || "unknown";
+        var pr = COLLAPSE_GROUP_PRIO[g]; if (pr == null) pr = 0;
+        if (pr > topP) { topP = pr; topG = g; }
+      });
+      return {collapsed: arr.length > 1, places: arr, primary: arr[0],
+              hits: hits, uniques: uniques, lat: lat, lon: lon, group: topG};
+    });
+    cells.sort(function (a, b) { return (b.hits - a.hits) || (b.places.length - a.places.length); });
+    return cells;
+  }
+  function dotTip(d, zhMode) {
+    var p = d.primary;
+    var cityName = zhMode && p.city_zh ? p.city_zh : (p.city || p.cc || "?");
+    var cityNote = zhMode && p.city && !p.city_zh ? "*" : "";
+    var ccName = zhMode && p.cc_zh ? (p.cc_zh + " " + (p.cc || "")) : (p.cc || "");
+    var out = "<b>" + esc(cityName + cityNote) + "</b><span>" + esc(ccName) + "</span>";
+    if (d.collapsed) {
+      var extras = d.places.slice(0, 4).map(function (x) {
+        return esc((zhMode && x.city_zh) || x.city || x.cc || "?") + " " + fmtN(x.hits || 0);
+      }).join(", ");
+      out += "<i>" + (zhMode ? "共 " : "Total ") + d.places.length +
+        (zhMode ? " 个地区 · " : " places · ") + fmtN(d.hits) +
+        (zhMode ? " 次请求" : " hits") + "</i>";
+      if (extras) out += "<em>" + extras + (d.places.length > 4 ? "…" : "") + "</em>";
+    } else {
+      out += "<i>" + fmtN(d.hits) + (zhMode ? " 次请求 · " : " hits · ") +
+        fmtN(d.uniques) + (zhMode ? " 独立" : " unique") + "</i>";
+      var tops = (p.top || []).map(function (n) { return (zhMode && IDZH[n]) || n; }).join(" · ");
+      if (tops) out += "<em>" + esc(tops) + "</em>";
+    }
+    if (p.last) out += "<u>" + esc(p.last) + "</u>";
+    return out;
+  }
   function render(el, places) {
     if (!el) return;
     places = (places || []).filter(function (p) { return typeof p.lat === "number" && typeof p.lon === "number"; });
     el.hidden = false;
-    var max = Math.max(1, Math.max.apply(null, places.map(function (p) { return p.hits || 0; })));
-    var dots = places.map(function (p) {
-      var r = 1.1 + 2.4 * Math.sqrt((p.hits || 0) / max);
-      var zhMode = typeof zh === "function" && zh();
-      var cityName = zhMode && p.city_zh ? p.city_zh : (p.city || p.cc || "?");
-      var cityNote = zhMode && p.city && !p.city_zh ? "（未译）" : "";
-      var ccName = zhMode && p.cc_zh ? (p.cc_zh + (p.cc ? " " + p.cc : "")) : p.cc;
-      var tip = [cityName + cityNote, ccName,
-                 (p.top || []).map(function (n) { return zhMode && IDZH[n] ? IDZH[n] : n; }).join(" · "),
-                 (p.hits || 0) + (zhMode ? " 次请求" : " hits"),
-                 (p.uniques || 0) + (zhMode ? " 个独立来源" : " uniques")].filter(Boolean).join(" — ");
-      return {x: p.lon + 180, y: 90 - p.lat, r: r, k: kindOf(p), tip: tip, p: p, u: p.uniques || 0};
+    var zhMode = typeof zh === "function" && zh();
+    var cells = collapsePlaces(places);
+    var maxHits = Math.max(1, Math.max.apply(null, cells.map(function (c) { return c.hits; })));
+    var VIEW_W = 360, VIEW_H = 180, PAD = 8;
+    var dots = cells.map(function (c, i) {
+      var r = 0.8 + 4.2 * Math.sqrt(c.hits / maxHits);
+      return {i: i, collapsed: c.collapsed, places: c.places, primary: c.primary,
+              hits: c.hits, uniques: c.uniques, group: c.group, r: r,
+              k: kindOf(c.primary), cx: c.lon + 180, cy: 90 - c.lat};
     });
-    var order = dots.slice().sort(function (a, b) { return (b.u - a.u) || ((b.p.hits || 0) - (a.p.hits || 0)); });
-    var labels = order.slice(0, 8);
-    var svg = ['<svg class="wm-svg" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' +
-      esc("World map of today's visitors: " + places.length + " places") + '">'];
+    var svg = ['<svg class="wm-svg" viewBox="' + (-PAD) + ' ' + (-PAD) + ' ' +
+      (VIEW_W + PAD * 2) + ' ' + (VIEW_H + PAD * 2) +
+      '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' +
+      esc("World map of today's visitors: " + places.length + " places, " + dots.length + " dots") + '">'];
     svg.push('<g class="wm-land">');
-    for (var i = 0; i < LAND.length; i++) svg.push('<path d="' + LAND[i] + '"/>');
+    for (var j = 0; j < LAND.length; j++) svg.push('<path d="' + LAND[j] + '"/>');
     svg.push('</g><g class="wm-grid">');
-    for (var lon = -150; lon < 180; lon += 30) svg.push('<line x1="' + (lon + 180) + '" y1="0" x2="' + (lon + 180) + '" y2="180"/>');
+    for (var lon = -150; lon < 180; lon += 30) svg.push('<line x1="' + (lon + 180) + '" y1="0" x2="' + (lon + 180) + '" y2="' + 180 + '"/>');
     for (var lat = -60; lat <= 60; lat += 30) svg.push('<line x1="0" y1="' + (90 - lat) + '" x2="360" y2="' + (90 - lat) + '"/>');
-    svg.push('</g><g class="wm-halos">');
+    svg.push('</g>');
+    svg.push('<g class="wm-halos">');
     dots.forEach(function (d) {
-      svg.push('<circle class="wm-halo k-' + esc(d.k) + '" cx="' + d.x.toFixed(1) + '" cy="' + d.y.toFixed(1) +
-               '" r="' + (d.r * 1.9).toFixed(2) + '"/>');
+      svg.push('<circle class="wm-halo k-' + esc(d.k) + (d.collapsed ? ' cluster-halo' : '') +
+        '" data-i="' + d.i + '" cx="' + d.cx.toFixed(1) + '" cy="' + d.cy.toFixed(1) +
+        '" r="' + (d.r + 1.6).toFixed(2) + '"/>');
     });
-    svg.push('</g><g class="wm-dots">');
+    svg.push('</g>');
+    svg.push('<g class="wm-dots">');
     dots.forEach(function (d) {
-      svg.push('<circle class="wm-dot k-' + esc(d.k) + '" cx="' + d.x.toFixed(1) + '" cy="' + d.y.toFixed(1) +
-               '" r="' + d.r.toFixed(2) + '"><title>' + esc(d.tip) + '</title></circle>');
+      svg.push('<circle class="wm-dot k-' + esc(d.k) + (d.collapsed ? ' cluster' : '') +
+        '" data-i="' + d.i + '" cx="' + d.cx.toFixed(1) + '" cy="' + d.cy.toFixed(1) +
+        '" r="' + d.r.toFixed(2) + '"/>');
     });
-    svg.push('</g><g class="wm-labels">');
-    labels.forEach(function (d) {
-      var zhMode = typeof zh === "function" && zh();
-      var name = zhMode && d.p.city_zh ? d.p.city_zh : (d.p.city || d.p.cc || "?");
-      if (zhMode && d.p.city && !d.p.city_zh) name += "*";
-      var anchor = d.x > 300 ? "end" : (d.x < 60 ? "start" : "middle");
-      svg.push('<text x="' + d.x.toFixed(1) + '" y="' + (d.y - d.r - 1.6).toFixed(1) + '" text-anchor="' + anchor + '">' +
-               esc(name) + '</text>');
-    });
+    svg.push('</g>');
+    svg.push('<g class="wm-labels">');
+    (function drawLabels() {
+      var sorted = dots.slice().sort(function (a, b) { return b.hits - a.hits; });
+      var placed = [];
+      var MAXL = 10, MINHITS = 500, shown = 0;
+      sorted.forEach(function (d) {
+        if (shown >= MAXL || d.hits < MINHITS) return;
+        var labelW = 18 + (d.collapsed ? 10 : 0), labelH = 4.2;
+        var positions = [
+          {x: d.cx - labelW / 2, y: d.cy - d.r - labelH - 1.4, anchor: "middle"},
+          {x: d.cx - labelW - 2, y: d.cy - d.r - labelH / 2, anchor: "end"},
+          {x: d.cx + 2,         y: d.cy - d.r - labelH / 2, anchor: "start"},
+          {x: d.cx - labelW - 2, y: d.cy + 1.4, anchor: "end"},
+          {x: d.cx + 2,         y: d.cy + 1.4, anchor: "start"},
+          {x: d.cx - labelW / 2, y: d.cy + d.r + labelH + 3, anchor: "middle"},
+        ];
+        for (var p = 0; p < positions.length; p++) {
+          var pos = positions[p];
+          if (pos.x < -PAD || pos.x + labelW > VIEW_W + PAD) continue;
+          if (pos.y < -PAD + 2 || pos.y > VIEW_H + PAD - 2) continue;
+          var ok = true;
+          var cxC = pos.x + labelW / 2, cyC = pos.y + labelH / 2;
+          for (var j = 0; j < placed.length; j++) {
+            var pl = placed[j];
+            if (Math.abs(pl.cx - cxC) < (pl.w + labelW) / 2 + 2 &&
+                Math.abs(pl.cy - cyC) < (pl.h + labelH) / 2 + 2) { ok = false; break; }
+          }
+          if (ok) {
+            for (var j = 0; j < dots.length; j++) {
+              var dd = dots[j]; if (dd.i === d.i) continue;
+              if (Math.abs(dd.cx - cxC) < labelW / 2 + dd.r + 3 &&
+                  Math.abs(dd.cy - cyC) < labelH / 2 + dd.r + 3) { ok = false; break; }
+            }
+          }
+          if (ok) {
+            placed.push({cx: cxC, cy: cyC, w: labelW, h: labelH});
+            shown++;
+            var name = zhMode && d.primary.city_zh ? d.primary.city_zh : (d.primary.city || d.primary.cc || "?");
+            if (zhMode && d.primary.city && !d.primary.city_zh) name += "*";
+            if (d.collapsed) name = name + " +" + (d.places.length - 1);
+            svg.push('<text x="' + cxC.toFixed(1) + '" y="' + pos.y.toFixed(1) +
+              '" text-anchor="' + pos.anchor + '" data-i="' + d.i + '">' + esc(name) + '</text>');
+            break;
+          }
+        }
+      });
+    })();
     svg.push('</g></svg>');
-    if (!places.length) svg.push('<div class="wm-empty">' + esc((typeof zh === "function" && zh()) ? "今天还没有带定位的访客" : "No geolocated visitors yet today") + "</div>");
+    svg.push('<div class="wm-tip" hidden></div>');
+    if (!places.length) svg.push('<div class="wm-empty">' + esc((zhMode ? "今天还没有带定位的访客" : "No geolocated visitors yet today")) + "</div>");
     el.innerHTML = svg.join("");
+    var tip = el.querySelector(".wm-tip");
+    if (tip) {
+      el.querySelectorAll("circle.wm-dot").forEach(function (c) {
+        var idx = Number(c.getAttribute("data-i"));
+        var d = dots[idx]; if (!d) return;
+        c.addEventListener("mouseenter", function () { tip.innerHTML = dotTip(d, zhMode); tip.hidden = false; });
+        c.addEventListener("mousemove", function (e) {
+          var box = el.getBoundingClientRect();
+          var tw = tip.offsetWidth || 220, th = tip.offsetHeight || 80;
+          var x = e.clientX - box.left + 12, y = e.clientY - box.top + 12;
+          if (x + tw > box.width - 6) x = Math.max(6, e.clientX - box.left - tw - 12);
+          if (y + th > box.height - 6) y = Math.max(6, e.clientY - box.top - th - 12);
+          tip.style.left = x + "px"; tip.style.top = y + "px";
+        });
+        c.addEventListener("mouseleave", function () { tip.hidden = true; });
+      });
+    }
+    el._wmDots = dots;
+    return dots;
   }
   window.renderWorldMap = render;
+  window.collapsePlaces = collapsePlaces;
 
   // ---- card atlas: one dot per city/country cluster, hover card info, click through ----
   var VERIFY = {verified: "#8ef0b0", self_described: "#9aa8af", non_a2a: "#7fd1e0",

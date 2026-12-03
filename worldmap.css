@@ -1,16 +1,19 @@
 /* worldmap.css — visitor world map (stats.html) + card atlas. Kept separate from site.css. */
 #worldmap{position:relative;padding:10px;overflow:hidden;background:radial-gradient(130% 120% at 50% 0%,#0a1a22 0%,#040b11 72%)}
 .wm-svg{display:block;width:100%;height:auto;max-height:420px}
+.tmap .wm-svg{max-height:210px}
 .wm-land path{fill:#1a3540;stroke:#4d7f8f;stroke-width:.45;stroke-opacity:.9;vector-effect:non-scaling-stroke}
 .wm-grid line{stroke:#16232b;stroke-width:.2;opacity:.65;vector-effect:non-scaling-stroke}
 .wm-halo{fill:#7f97a5;opacity:.14;animation:wm-pulse 3s ease-out infinite;transform-box:fill-box;transform-origin:center}
-.wm-dot{fill:#7f97a5;stroke:#eaf7fb;stroke-width:.40;stroke-opacity:.85;vector-effect:non-scaling-stroke;cursor:help;
-  filter:drop-shadow(0 0 1.6px rgba(234,247,251,.55))}
+.wm-dot{fill:#7f97a5;stroke:#eaf7fb;stroke-width:.40;stroke-opacity:.85;vector-effect:non-scaling-stroke;cursor:help}
+.wm-dot.cluster{stroke-width:.65;stroke-opacity:.95}
+.wm-dot.hl,.wm-dot:hover{stroke:#ffffff;stroke-width:1;filter:drop-shadow(0 0 3px rgba(234,247,251,.8))}
+.wm-halo.cluster-halo{opacity:.22}
 .wm-dot.k-ai,.wm-halo.k-ai{fill:#a795ff}
 .wm-dot.k-search,.wm-halo.k-search{fill:#67d3e3}
 .wm-dot.k-agent,.wm-halo.k-agent{fill:#8ef0b0}
 .wm-dot.k-human,.wm-halo.k-human{fill:#ffc46b}
-.wm-labels text{font:3.4px var(--mono);fill:#f0f9fc;letter-spacing:.02em;paint-order:stroke;stroke:#02101a;stroke-width:.9;stroke-linejoin:round}
+.wm-labels text{font:3.4px var(--mono);fill:#f0f9fc;letter-spacing:.02em;paint-order:stroke;stroke:#02101a;stroke-width:.55;stroke-linejoin:round}
 .wm-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 10px var(--mono);color:var(--faint);letter-spacing:.08em;pointer-events:none}
 @keyframes wm-pulse{0%{opacity:.22}70%{opacity:.05}100%{opacity:.03}}
 /* card atlas (home): clustered hosting places, hover info, click through */

@@ -2,14 +2,14 @@
 <title>访问统计 · 龍奕·网络巡游</title>
 <meta name="description" content="今天的访问统计：真人 / 已核实爬虫 / 机房自动化 / 未知 四类分列，头条只计独立真人（JS 心跳 + 时区语言一致 + 非机房 ASN）。展示请求量、独立 IP、浏览器占比、热门路径与地理位置。自家访问单独摘出。">
 <link rel="alternate" type="application/json" title="Traffic" href="api/traffic">
-<link rel="stylesheet" href="site.css?v=20261203b">
-<link rel="stylesheet" href="worldmap.css?v=20261203b">
+<link rel="stylesheet" href="site.css?v=20261203c">
+<link rel="stylesheet" href="worldmap.css?v=20261203c">
 <style>
 .tbl{width:100%;border-collapse:collapse}
 .tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid #111a1f;text-align:left;font:400 10.5px/1.5 var(--mono);color:var(--dim);white-space:nowrap}
 .tbl th{font-size:8.5px;letter-spacing:.1em;color:var(--faint);text-transform:uppercase}
 .tbl td.n{color:var(--txt);font-variant-numeric:tabular-nums}
-.tbl tr:hover td{background:#0a1014}
+.tbl tr:hover td,.tbl tr.hl td{background:#0a1a20}
 .bar{height:4px;background:#121b21;min-width:60px}
 .bar i{display:block;height:4px;background:var(--ok);opacity:.75}
 .kind{display:inline-block;font:400 8px/1.5 var(--mono);letter-spacing:.06em;padding:1px 5px;border:1px solid var(--line2);color:var(--faint)}
@@ -347,8 +347,8 @@
 
 <footer class="site-footer"><span><span class="zh">机器视图：</span><span class="en">Machine views:</span></span><a href="api/home.json">api/home.json</a> · <a href="api/cards.json">api/cards.json</a> · <a href="api/stats.json">api/stats.json</a> · <a href="api/verifications.json">api/verifications.json</a> · <a href="api/encounters.json">api/encounters.json</a> · <a href="api/traffic">api/traffic</a> · <a href="llms.txt">llms.txt</a> · <a href="for-ai.md">for-ai.md</a></footer>
 </main>
-<script src="site.js?v=20261203b"></script>
-<script src="worldmap.js?v=20261203b"></script>
+<script src="site.js?v=20261203c"></script>
+<script src="worldmap.js?v=20261203c"></script>
 <script>setInterval(function(){var d=new Date(Date.now()+8*3600e3);var c=document.getElementById("clock");if(c)c.textContent=d.toISOString().slice(11,19)},1000)</script>
 <script>
 const K={search:[ "搜索","Search"],ai:["AI 爬虫","AI"],crawler:["站点爬虫","Crawler"],agent:["脚本工具","Agent"],human:["真人浏览器","Human"],spoof:["伪装 UA","Spoofed UA"],other:["其他","Other"]};
@@ -435,39 +435,93 @@ function render(d){
  $("trend").innerHTML=hs.length?hs.map((n,h)=>`<div title="${h}:00"><span>${n||""}</span><i style="height:${Math.max(2,Math.round(n/hm*78))}px"></i><span>${String(h).padStart(2,"0")}</span></div>`).join(""):`<div class="mute">${zh()?"今天还没有分时数据":"No hourly data yet"}</div>`;
  const sh=d.self_hits||0,su=d.self_uniques||0;
  $("own").textContent=sh?(zh()?`已剔除自家 ${fmtN(sh)} 次 / 独立 ${fmtN(su)}`:`excluded ${fmtN(sh)} own hits / ${fmtN(su)} unique`):(zh()?"自家访问：本轮无":"Own visits: none this round");
- const ps=d.places||[];
  renderTrafficMap();
- const gcount=g=>ps.filter(x=>(x.groups||[]).some(y=>y.group===g&&y.hits>0)).length;
- const placeSum=ps.reduce((a,x)=>a+(x.hits||0),0);
- $("placesub").textContent=ps.length?(zh()?`${ps.length} 个地区 · 请求合计 ${fmtN(placeSum)} · 真人 ${gcount("human")} / 爬虫 ${gcount("crawler")} / 机房 ${gcount("hosting")} / 判不出来 ${gcount("unknown")} / 自家 ${gcount("own")}`:`${ps.length} places · ${fmtN(placeSum)} requests · human ${gcount("human")} / crawler ${gcount("crawler")} / hosting ${gcount("hosting")} / indeterminate ${gcount("unknown")} / own ${gcount("own")}`):(zh()?"本轮无定位":"no geolocated places this round");
- function placeGroup(g){
-  const hit=ps.map(x=>({x,g:(x.groups||[]).find(y=>y.group===g)})).filter(o=>o.g&&o.g.hits>0);
-  if(!hit.length){
-   if(g==="own")return "";
-   return `<tr class="grp"><td colspan="6">${esc(G[g][zh()?0:1])} <b>· 0 ${zh()?"个地区 · 0 次 · 0 独立":"places · 0 requests · 0 unique"}</b></td></tr>`;
-  }
-  const tot=hit.reduce((a,o)=>a+o.g.hits,0),uniq=hit.reduce((a,o)=>a+o.g.uniques,0);
-  let extra="";
-  if(g==="unknown"){
-   const rc={};hit.forEach(o=>(o.g.reasons||[]).forEach(r=>rc[r.code]=(rc[r.code]||0)+r.requests));
-   const top=Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c,n])=>`${(R[c]||[c,c])[zh()?0:1]} ${fmtN(n)}`).join(" / ");
-   if(top)extra=` · ${zh()?"主因":"top reasons"} ${top}`;
-   extra+=` · ${hits?Math.round(tot/hits*100):0}%`;
-  }
-  const head=`<tr class="grp"><td colspan="6">${esc(G[g][zh()?0:1])} <b>· ${hit.length} ${zh()?"个地区":"places"} · ${fmtN(tot)} ${zh()?"次":"requests"} · ${fmtN(uniq)} ${zh()?"独立":"unique"}${extra}</b></td></tr>`;
-  return head+hit.map(({x,g:gg})=>{const c=zh()?(x.city_zh||x.city||x.cc||"?"):(x.city||x.cc||"?");const untr=zh()&&x.city&&!x.city_zh?' <span class="mute" title="'+(zh()?"暂无中文名":"no Chinese name")+'">*</span>':"";const cc=zh()&&x.cc_zh?x.cc_zh+" "+(x.cc||""):(x.cc||"");return `<tr><td class="n">${esc(c)}${untr} <span class="mute">${esc(cc)}</span></td><td class="mute">${esc((gg.top||[]).map(idn).join(" · "))}</td><td class="ev">${esc(evText(gg.evidence))}</td><td class="n">${fmtN(gg.hits)}</td><td class="n">${fmtN(gg.uniques)}</td><td class="n">${esc(x.last||(zh()?"本轮无":"none"))}</td></tr>`}).join("");
- }
- $("places").innerHTML=ps.length?["human","crawler","hosting","unknown","own"].map(placeGroup).join(""):`<tr><td colspan="6" class="mute">${zh()?"今天还没有带定位的访客":"No geolocated visitors yet today"}</td></tr>`;
- const rec=m.reconciliation||{},placed=rec.placed_requests!==undefined?rec.placed_requests:placeSum,totalReq=rec.total_requests!==undefined?rec.total_requests:hits;
- $("placescope").innerHTML=zh()
-  ?`对账：本表按地区列出，请求合计 <b>${fmtN(placeSum)}</b>；后端已定位 ${fmtN(placed)} / 总请求 ${fmtN(totalReq)}（差 ${fmtN(Math.max(0,totalReq-placed))} 次无定位）。独立数按地区/分组不可直接相加（同一 IP 可出现在多个地区）。`
-  :`Reconciliation: this table lists places, <b>${fmtN(placeSum)}</b> requests shown; the backend placed ${fmtN(placed)} of ${fmtN(totalReq)} (${fmtN(Math.max(0,totalReq-placed))} unplaced). Uniques are not additive across places/groups (one IP can appear in several places).`;
  $("paths").innerHTML=(d.top_paths||[]).map(x=>`<tr><td class="n"><code>${esc(x.path)}</code></td><td class="n">${fmtN(x.hits)}</td></tr>`).join("")||`<tr><td colspan="2" class="mute">${zh()?"本轮无热门路径":"no top paths this round"}</td></tr>`;
  $("recent").innerHTML=(d.recent||[]).map(x=>{const loc=zh()?[x.city_zh||x.city,x.cc_zh?x.cc_zh+" "+(x.cc||""):x.cc]:[x.city,x.cc];const t=loc.filter(Boolean).join(" · ")||idn(x.id);return `<div><b>${esc(x.t||"")}</b><span>${esc(x.path)}</span><b>${esc(t)}</b></div>`}).join("")||`<div class="mute" style="padding:10px 12px">${zh()?"本轮无访问记录":"No hits this round"}</div>`;
 }
 let INCSELF=false,TRAFFIC=null;
+function buildPlacesTable(){
+ const ps=(TRAFFIC&&TRAFFIC.places)||[];
+ const hits=(TRAFFIC&&TRAFFIC.hits)||0;
+ const m=(TRAFFIC&&TRAFFIC.metrics)||{};
+ const cells=_WM_CELLS||[];
+ const dots=_WM_DOTS||[];
+ const gcount=g=>cells.filter(c=>c.group===g).length;
+ const placeSum=ps.reduce((a,x)=>a+(x.hits||0),0);
+ $("placesub").textContent=ps.length?(zh()?`${ps.length} 个地区 · 合并为 ${dots.length} 个点 · 请求合计 ${fmtN(placeSum)}`:`${ps.length} places · ${dots.length} dots after collapse · ${fmtN(placeSum)} requests`):(zh()?"本轮无定位":"no geolocated places this round");
+ function groupCells(g){return cells.filter(c=>c.group===g&&c.hits>0);}
+ var rows=[];
+ ["human","crawler","hosting","unknown","own"].forEach(function(g){
+  var grp=groupCells(g);
+  if(!grp.length){if(g==="own")return;
+   rows.push(`<tr class="grp"><td colspan="6">${esc(G[g][zh()?0:1])} <b>· 0 ${zh()?"个点 · 0 次":"dots · 0 requests"}</b></td></tr>`);return;}
+  var tot=grp.reduce(function(a,c){return a+c.hits;},0);
+  var uniq=grp.reduce(function(a,c){return a+c.uniques;},0);
+  var extra="";
+  if(g==="unknown"){
+   var rc={};grp.forEach(function(c){c.places.forEach(function(p){(p.groups||[]).forEach(function(gg){if(gg.group==="unknown"&&gg.reasons)(gg.reasons).forEach(function(r){rc[r.code]=(rc[r.code]||0)+r.requests;});});});});
+   var top=Object.entries(rc).sort(function(a,b){return b[1]-a[1];}).slice(0,3).map(function(t){return (R[t[0]]||[t[0],t[0]])[zh()?0:1]+" "+fmtN(t[1]);}).join(" / ");
+   if(top)extra+=" · "+(zh()?"主因":"top reasons")+" "+top;
+   extra+=" · "+(hits?Math.round(tot/hits*100):0)+"%";
+  }
+  rows.push(`<tr class="grp"><td colspan="6">${esc(G[g][zh()?0:1])} <b>· ${grp.length} ${zh()?"个点":"dots"} · ${fmtN(tot)} ${zh()?"次":"requests"} · ${fmtN(uniq)} ${zh()?"独立":"unique"}${extra}</b></td></tr>`);
+  grp.forEach(function(c){
+   var dotIdx=-1;
+   for(var di=0;di<dots.length;di++){if(dots[di].primary===c.primary){dotIdx=di;break;}}
+   var p=c.primary;
+   var city=zh()?(p.city_zh||p.city||p.cc||"?"):(p.city||p.cc||"?");
+   if(zh()&&p.city&&!p.city_zh)city+="*";
+   if(c.collapsed)city=city+" +"+(c.places.length-1);
+   var cc=zh()&&p.cc_zh?p.cc_zh+" "+(p.cc||""):(p.cc||"");
+   var tops=(p.top||[]).map(idn).join(" · ");
+   var evidence="";
+   if(c.collapsed){
+    var gg=(c.places[0].groups||[]).find(function(x){return x.group===g;});
+    if(gg&&gg.evidence)evidence=evText(gg.evidence);
+   } else {
+    var gg2=(p.groups||[]).find(function(x){return x.group===g;});
+    if(gg2&&gg2.evidence)evidence=evText(gg2.evidence);
+   }
+   var last=p.last||(zh()?"本轮无":"none");
+   rows.push(`<tr data-dot="${dotIdx>=0?dotIdx:""}"><td class="n">${esc(city)} <span class="mute">${esc(cc)}</span></td><td class="mute">${esc(tops)}</td><td class="ev">${esc(evidence)}</td><td class="n">${fmtN(c.hits)}</td><td class="n">${fmtN(c.uniques)}</td><td class="n">${esc(last)}</td></tr>`);
+  });
+ });
+ $("places").innerHTML=rows.length?rows.join(""):`<tr><td colspan="6" class="mute">${zh()?"今天还没有带定位的访客":"No geolocated visitors yet today"}</td></tr>`;
+ var mapEl=$("worldmap");
+ if(mapEl){
+  $("places").querySelectorAll("tr[data-dot]").forEach(function(tr){
+   var idx=Number(tr.getAttribute("data-dot"));
+   if(isNaN(idx))return;
+   tr.addEventListener("mouseenter",function(){
+    mapEl.querySelectorAll("circle.wm-dot").forEach(function(c){if(Number(c.getAttribute("data-i"))===idx)c.classList.add("hl");});
+   });
+   tr.addEventListener("mouseleave",function(){
+    mapEl.querySelectorAll("circle.wm-dot").forEach(function(c){c.classList.remove("hl");});
+   });
+  });
+  mapEl.querySelectorAll("circle.wm-dot").forEach(function(c){
+   var idx=Number(c.getAttribute("data-i"));
+   c.addEventListener("mouseenter",function(){
+    $("places").querySelectorAll("tr[data-dot]").forEach(function(tr){if(Number(tr.getAttribute("data-dot"))===idx)tr.classList.add("hl");});
+   });
+   c.addEventListener("mouseleave",function(){
+    $("places").querySelectorAll("tr[data-dot]").forEach(function(tr){tr.classList.remove("hl");});
+   });
+  });
+ }
+ var rec=m.reconciliation||{},placed=rec.placed_requests!==undefined?rec.placed_requests:placeSum,totalReq=rec.total_requests!==undefined?rec.total_requests:hits;
+ $("placescope").innerHTML=zh()
+  ?`对账：后端已定位 ${fmtN(placed)} / 总请求 ${fmtN(totalReq)}，合并后地图 ${fmtN(dots.length)} 个点 · 表 ${fmtN($("places").querySelectorAll("tr[data-dot]").length)} 行。独立数按地区/分组不可直接相加。`
+  :`Reconciliation: backend placed ${fmtN(placed)} of ${fmtN(totalReq)}; collapse → ${fmtN(dots.length)} map dots · ${fmtN($("places").querySelectorAll("tr[data-dot]").length)} table rows. Uniques are not additive across places/groups.`;
+}
+
+var _WM_DOTS=null,_WM_CELLS=null;
 function renderTrafficMap(){
- if(TRAFFIC&&window.renderWorldMap&&$("worldmap"))renderWorldMap($("worldmap"),TRAFFIC.places||[]);
+ if(!TRAFFIC||!window.renderWorldMap)return;
+ var el=$("worldmap");if(!el)return;
+ _WM_CELLS=(window.collapsePlaces||function(p){return [{collapsed:false,places:p,primary:p[0],hits:(p[0]&&p[0].hits)||0,uniques:(p[0]&&p[0].uniques)||0,lat:(p[0]&&p[0].lat)||0,lon:(p[0]&&p[0].lon)||0,group:"unknown"}];})(TRAFFIC.places||[]);
+ _WM_DOTS=renderWorldMap(el,TRAFFIC.places||[]);
+ buildPlacesTable();
 }
 function load(){fetch("api/traffic"+(INCSELF?"?self=1":""),{cache:"no-store"}).then(r=>r.json()).then(render).catch(()=>{renderAI(null);$("ids").innerHTML=`<tr><td colspan="5" class="mute">${zh()?"统计加载失败":"Traffic unavailable"}</td></tr>`})}
 
