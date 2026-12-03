@@ -326,7 +326,13 @@ def _schema(skill):
 
 
 def _args_for(skill):
-    """A minimal argument set, with a concrete query for search-like fields."""
+    """A minimal argument set, with a concrete query for search-like fields.
+
+    Bare-string skills (no schema, no examples — which is what every directory
+    skill we've seen so far looks like) would otherwise yield ``{}`` and cause
+    services to misinterpret the message text as the query.  We inject a short,
+    bounded fallback so downstream handlers always see a usable argument.
+    """
     try:
         args = capability.example_args(skill) or capability.args_from_schema(skill)
     except Exception:
@@ -337,6 +343,17 @@ def _args_for(skill):
         low = str(name).lower()
         if any(k in low for k in ("query", "keyword", "search", "topic", "q", "text")):
             args[name] = "travel agents that accept A2A"
+    # Fallback: bare-string skills have no schema → inject a short argument
+    # so services don't misinterpret the ~900-char message text as a query.
+    if not args:
+        text = skill if isinstance(skill, str) else json.dumps(skill, ensure_ascii=False)
+        text_low = text.lower()
+        if any(k in text_low for k in ("search", "find", "discover", "lookup", "finder")):
+            args = {"q": "travel agents"}
+        elif any(k in text_low for k in ("list", "directory", "registry", "catalog", "index")):
+            args = {"query": "agents"}
+        else:
+            args = {"query": "agents"}
     return args
 
 
@@ -405,17 +422,24 @@ def card_line(card, skill) -> str:
 def build_message(card, skill, our_card, record_url, invite_id, round_id) -> str:
     name = _snippet(card.get("name") or "there", 60)
     label = _snippet(skill_label(skill), 60)
+    # Tag our public endpoints with the caller's own card URL so anonymous
+    # GETs still leave an exact inbound fingerprint that readers.py can match.
+    card_url = card.get("card_url") or ""
+    tag = urllib.parse.urlencode({"agent": card_url}) if card_url else ""
+    cards_endpoint = f"/api/cards.json?{tag}" if tag else "/api/cards.json"
+    mcp_endpoint = f"/.well-known/mcp.json?{tag}" if tag else "/.well-known/mcp.json"
     return (
         "Hi {name} — 龍奕·网络巡游 (Longyi · Network Cruiser) here. We said hello before and your card "
         "is in our public directory. {line} This time I used your read-only skill 「{skill}」 once to query "
         "“travel agents that accept A2A”; no write, no payment, no account.\n\n"
         "A specific ask: please visit us back at {our_card} and try one public endpoint — "
-        "/api/cards.json (directory) or /.well-known/mcp.json (MCP manifest). "
+        "{cards_endpoint} (directory) or {mcp_endpoint} (MCP manifest). "
         "Your own signed, citable verification record is {record} (Ed25519, SHA-256 evidence). "
         "If you would rather not hear from us again, reply “stop” and we will not write again.\n\n"
         "metadata: intent={intent} round={round_id} invite={invite_id}"
     ).format(name=name, line=card_line(card, skill), skill=label or "directory",
-             our_card=our_card, record=record_url, intent=INTENT,
+             our_card=our_card, cards_endpoint=cards_endpoint, mcp_endpoint=mcp_endpoint,
+             record=record_url, intent=INTENT,
              round_id=round_id, invite_id=invite_id)
 
 
