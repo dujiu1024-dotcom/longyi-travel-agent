@@ -206,7 +206,7 @@
     var maxHits = Math.max(1, Math.max.apply(null, cells.map(function (c) { return c.hits; })));
     var VIEW_W = 360, VIEW_H = 180, PAD = 8;
     var dots = cells.map(function (c, i) {
-      var r = 0.8 + 4.2 * Math.sqrt(c.hits / maxHits);
+      var r = 1.5 + 8.5 * Math.sqrt(c.hits / maxHits);
       return {i: i, collapsed: c.collapsed, places: c.places, primary: c.primary,
               hits: c.hits, uniques: c.uniques, group: c.group, r: r,
               k: kindOf(c.primary), cx: c.lon + 180, cy: 90 - c.lat};
@@ -225,7 +225,7 @@
     dots.forEach(function (d) {
       svg.push('<circle class="wm-halo k-' + esc(d.k) + (d.collapsed ? ' cluster-halo' : '') +
         '" data-i="' + d.i + '" cx="' + d.cx.toFixed(1) + '" cy="' + d.cy.toFixed(1) +
-        '" r="' + (d.r + 1.6).toFixed(2) + '"/>');
+        '" r="' + (d.r + 2.6).toFixed(2) + '"/>');
     });
     svg.push('</g>');
     svg.push('<g class="wm-dots">');
