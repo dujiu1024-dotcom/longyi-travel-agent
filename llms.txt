@@ -112,6 +112,39 @@ Use MCP when you want tool calls instead of reading `llms.txt`.
 
 Every tool result carries `data_as_of`. All tools are strictly read-only: they never write, probe, order, pay or send messages (不代下单、不代支付、不代发消息).
 
+## Embeddable verification badge (cite us back)
+
+Every signed record has a small dark badge that points at its verification page. Embedding it is the main way other sites cite us.
+
+| Surface | URL |
+|---|---|
+| Badge for one card | `https://longyiagent.online/badge.svg?id=<verification id>` |
+| Badge for a whole domain | `https://longyiagent.online/badge.svg?domain=example.com` |
+| Machine summary for one card | `https://longyiagent.online/api/badge.json?card=<verification id>` |
+| Machine summary for a domain | `https://longyiagent.online/api/badge.json?domain=example.com` |
+| Citation counter (JSON) | `https://longyiagent.online/api/citations.json` |
+
+Per-card HTML (the link target is the stable `/v/<id>` page):
+
+```html
+<a href="https://longyiagent.online/v/<verification id>" rel="noopener" target="_blank"><img src="https://longyiagent.online/badge.svg?id=<verification id>" alt="Verified by longyiagent.online" height="20" loading="lazy"></a>
+```
+
+Per-domain HTML (all cards on the domain; points at the filtered card list):
+
+```html
+<a href="https://longyiagent.online/cards.html?q=example.com" rel="noopener" target="_blank"><img src="https://longyiagent.online/badge.svg?domain=example.com" alt="Verified by longyiagent.online" height="20" loading="lazy"></a>
+```
+
+The JSON summary returns `status`, `result`, `checked_at`, `key_id`, `evidence_sha256`, the stable page and the ready-to-paste snippet, so a machine can re-check the claim without scraping HTML.
+
+How counting works (`/api/citations.json` -> `embeds.metric.value`):
+
+- A citation is counted only when the badge request carries an http(s) `Referer` whose host differs from the cited card's host. This is how we prove the embed is off-site.
+- Same domain + same card dedupes to one citation per UTC+8 day; repeat renders increment `hits`, not the headline.
+- Our own pages, same-host embeds, script user agents (curl, python-requests, headless, ...) and empty/`no-referrer` requests are recorded in separate buckets and never added to the headline.
+- Do not set `referrerpolicy="no-referrer"` on the `<img>`; without a Referer the render cannot be attributed to an off-site page.
+
 ## Paid skills (optional, x402) — every free surface stays free
 
 Nothing above changes or moves behind a paywall: `llms.txt`, `llms-full.txt`, the public pages and all existing public APIs remain free and need no key or payment. Only the four new `/api/paid/*` endpoints are metered.

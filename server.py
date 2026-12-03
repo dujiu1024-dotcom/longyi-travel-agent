@@ -8,7 +8,7 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import base64, datetime, hashlib, ipaddress, json, mimetypes, os, posixpath, re, socket, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, actions, atlas, authorization as authz, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, mcp_tools, monitor, netguard, payments, ratelimit, readers, settlement, status, trust, verification
+import a2a_core, actions, atlas, authorization as authz, citation_track, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, mcp_tools, monitor, netguard, payments, ratelimit, readers, settlement, status, trust, verification
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -1366,6 +1366,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._verifications(head)
         if path == "/badge.svg":
             return self._badge(parsed.query, head)
+        if path == "/api/badge.json":
+            return self._badge_json(parsed.query, head)
         if path == "/api/citations.json":
             return self._citations(head)
         if path == "/api/trust.json":
@@ -1787,25 +1789,31 @@ class Handler(BaseHTTPRequestHandler):
         self._json(200, out, self._cors(), head)
 
     def _badge(self, query, head):
-        qs = urllib.parse.parse_qs(query)
-        rid = qs.get("id", [""])[0]
         con = db.connect()
         try:
-            if rid:
-                svg = citations.badge_for_record(verification.get(con, rid))
-                cache = "public, max-age=300"
-            else:
-                svg = citations.badge_for_count(citations.count(con))
-                cache = "public, max-age=600"
+            svg, cache = citation_track.badge_request(con, query, self.headers)
         finally:
             con.close()
         self._send(200, svg.encode("utf-8"), "image/svg+xml; charset=utf-8",
                    {"Cache-Control": cache, **self._cors()}, head)
 
+    def _badge_json(self, query, head):
+        qs = urllib.parse.parse_qs(query)
+        card = (qs.get("card") or qs.get("id") or [""])[0]
+        domain = (qs.get("domain") or [""])[0]
+        con = db.connect()
+        try:
+            doc = citation_track.summary_doc(con, card=card or None, domain=domain or None)
+        finally:
+            con.close()
+        self._json(200 if doc.get("ok") else 404, doc,
+                   {"Cache-Control": "no-store", **self._cors()}, head)
+
     def _citations(self, head):
         con = db.connect()
         try:
             doc = citations.index(con)
+            doc["embeds"] = citation_track.stats(con)
         finally:
             con.close()
         self._json(200, doc, {"Cache-Control": "no-store"}, head)
@@ -1999,7 +2007,7 @@ class Handler(BaseHTTPRequestHandler):
         if not rec:
             return self._json(404, {"error": "not found"}, self._cors(), head)
         rec = verification.public_record(rec)
-        rec["citation"] = citations.embed_for_record(rec)
+        rec["citation"] = citation_track.embed_for_record(rec)
         self._json(200, rec, self._cors(), head)
 
     def _verification_page(self, rid, head):
@@ -2010,7 +2018,9 @@ class Handler(BaseHTTPRequestHandler):
             con.close()
         if not rec:
             return self._send(404, b"verification not found", "text/plain; charset=utf-8", head=head)
-        body = verification.render_page(verification.public_record(rec)).encode("utf-8")
+        pub = verification.public_record(rec)
+        pub["citation"] = citation_track.embed_for_record(pub)
+        body = verification.render_page(pub).encode("utf-8")
         self._send(200, body, "text/html; charset=utf-8", {"Cache-Control": "no-cache"}, head)
 
     def _verify(self, url):
@@ -2297,7 +2307,7 @@ class Handler(BaseHTTPRequestHandler):
         if not rec:
             raise PaidFail(404, "verification record not found")
         out = verification.public_record(rec)
-        out["citation"] = citations.embed_for_record(out)
+        out["citation"] = citation_track.embed_for_record(out)
         return out
 
     def _paid_stats(self, con):

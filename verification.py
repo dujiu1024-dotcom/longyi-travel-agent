@@ -776,6 +776,20 @@ def render_page(rec: dict) -> str:
     smeta = vstatus.meta(status)
     claim = rec.get("claim") or {}
     ev = rec.get("evidence") or {}
+    emb = rec.get("citation") or {}
+    emb_html = ""
+    if emb.get("html"):
+        emb_html = (
+            '<div style="margin-top:12px;padding-top:10px;border-top:1px solid #111a1f">'
+            '<div class="lbl">嵌入验真徽章 / Embed badge</div>'
+            '<p style="margin:8px 0"><a href="%s" rel="noopener"><img src="%s" '
+            'alt="Verified by longyiagent.online" height="20"></a></p>'
+            '<pre style="margin:0">%s</pre>'
+            '<p style="margin:8px 0 0;font-size:10.5px;color:var(--faint)">JSON：'
+            '<a href="%s">%s</a> · <span data-en="Do not use referrerpolicy=no-referrer.">'
+            '不要设置 referrerpolicy=no-referrer。</span></p></div>'
+            % (e(emb.get("page")), e(emb.get("badge")), e(emb.get("html")),
+               e(emb.get("json")), e(emb.get("json"))))
     body = json.dumps(rec, ensure_ascii=False, indent=2)
     att = c.get("attempts") or []
     att_html = ""
@@ -827,7 +841,7 @@ def render_page(rec: dict) -> str:
 <pre>{e(body)}</pre></div></div>
 
 <h2><span data-en="How to cite">如何引用</span></h2><div class="panel"><div class="cred" style="grid-template-columns:1fr"><div class="cite">{e(cite)}</div>
-<p style="margin:0;font-size:11.5px;color:var(--dim)"><span data-en="Stable page:">稳定页面：</span><a href="{e(ev.get('page'))}">{e(ev.get('page'))}</a> · JSON：<a href="/api/verifications/{e(rec['id'])}.json">/api/verifications/{e(rec['id'])}.json</a></p></div></div>
+<p style="margin:0;font-size:11.5px;color:var(--dim)"><span data-en="Stable page:">稳定页面：</span><a href="{e(ev.get('page'))}">{e(ev.get('page'))}</a> · JSON：<a href="/api/verifications/{e(rec['id'])}.json">/api/verifications/{e(rec['id'])}.json</a></p>{emb_html}</div></div>
 
 <p style="margin:18px 0 0"><a href="/verify.html">← <span data-en="Back to all verification records">回到验真列表</span></a></p>
 </main><script src="/site.js"></script><script>initLang()</script></body></html>"""

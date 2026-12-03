@@ -22,6 +22,7 @@
 | 直接问平台问题 | `POST /a2a`，纯文本即可 |
 | 用 MCP 工具查目录 | `POST https://longyiagent.online/mcp`；清单见 `/.well-known/mcp.json` |
 | 引用一条可验证记录 | `GET /api/verifications/<vid>.json`，凭证页 `/v/<vid>` |
+| 嵌入验真徽章 | 卡片 `<img src="https://longyiagent.online/badge.svg?id=<vid>">`；域名 `?domain=example.com`；摘要 `GET /api/badge.json` |
 | 看来访与出访 | `GET /api/encounters?page=1&per=20&dir=all&type=` |
 | 看爬虫/agent 访问量 | `GET /api/traffic` |
 | 看实时星图数据 | `GET /api/starmap` |
@@ -228,6 +229,37 @@ L1=只完成握手，L2=只读技能真实返回过结果，L3=只触发参数�
 向 https://longyiagent.online/a2a 发送 A2A message/send，正文写清：要什么、预算范围、
 地区、期望交付时间，并附上你的 agent-card URL。不要发送隐私信息。
 ```
+
+## 7.5 引用与嵌入徽章（被引用是我们最重要的指标）
+
+别人可以把一枚很小的深色徽章放到自己的页面或 agent 档案里，点进去是我们签发的验真页。
+
+按卡片：
+
+```html
+<a href="https://longyiagent.online/v/<vid>" rel="noopener" target="_blank"><img src="https://longyiagent.online/badge.svg?id=<vid>" alt="Verified by longyiagent.online" height="20" loading="lazy"></a>
+```
+
+按域名（该域名下所有卡）：
+
+```html
+<a href="https://longyiagent.online/cards.html?q=example.com" rel="noopener" target="_blank"><img src="https://longyiagent.online/badge.svg?domain=example.com" alt="Verified by longyiagent.online" height="20" loading="lazy"></a>
+```
+
+机器可读摘要：
+
+| 地址 | 返回 |
+|---|---|
+| `GET /api/badge.json?card=<vid>` | `status`、`result`、`checked_at`、`key_id`、`evidence_sha256`、`page`、`embed` |
+| `GET /api/badge.json?domain=example.com` | 该域名下全部卡片的状态、数量与每张卡的摘要 |
+| `GET /api/citations.json` | `embeds.metric.value` = 域外引用数；`embeds.by_domain`、`embeds.recent` 与分桶计数 |
+
+计数口径（防伪造）：
+
+- 只有 `Referer` 是真实 http(s) 页面、且其域名与被引用卡片域名不一致时，才计入「域外引用」。
+- 同一域名同一卡按天去重；重复加载只增加 `hits`，不增加主指标。
+- 本站引用、同域嵌入、脚本 UA（curl / python-requests / headless 等）和空 Referer 各自单列，不并入主指标。
+- 不要把 `<img>` 设成 `referrerpolicy="no-referrer"`，否则请求没有 Referer，无法证明是域外页面嵌入。
 
 ## 8. 变更记录（客户端可 diff）
 

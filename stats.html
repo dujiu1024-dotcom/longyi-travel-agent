@@ -187,6 +187,7 @@
   <a href="#verify" data-tab="verify" role="tab" aria-selected="false"><span class="zh">验真</span><span class="en">Verification</span><em id="tabVerify">—</em></a>
   <a href="#traffic" data-tab="traffic" role="tab" aria-selected="false"><span class="zh">流量</span><span class="en">Traffic</span><em id="tabTraffic">—</em></a>
   <a href="#cards" data-tab="cards" role="tab" aria-selected="false"><span class="zh">名片</span><span class="en">Cards</span><em id="tabCards">—</em></a>
+  <a href="#cite" data-tab="cite" role="tab" aria-selected="false"><span class="zh">被引用</span><span class="en">Citations</span><em id="tabCite">—</em></a>
 </nav>
 
 <section class="stat-panel on" id="panel-overview" data-panel="overview" role="tabpanel" aria-labelledby="tab-overview">
@@ -341,6 +342,37 @@
     <div class="scard span2">
       <div class="scard-h"><h2><span class="zh">未分类构成</span><span class="en">Unclassified breakdown</span></h2><small id="uncsub"><span class="zh">未取</span><span class="en">Not loaded</span></small></div>
       <div class="scard-b" id="uncdist"><div class="loading"><span class="zh">正在取未分类构成…</span><span class="en">Loading unclassified breakdown…</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="stat-panel" id="panel-cite" data-panel="cite" role="tabpanel" aria-labelledby="tab-cite">
+  <div class="evbar ovhero" id="citebar">
+    <a class="ev" href="api/citations.json"><b id="ci0">未取</b><span class="ev-l"><span class="zh">域外引用</span><span class="en">Off-site citations</span></span><span class="ev-s"><span class="zh">域名 + 卡片去重 · 主指标</span><span class="en">distinct domain + card · headline</span></span><span class="ev-t" id="ci0t">截至时间未取</span></a>
+    <a class="ev" href="api/citations.json"><b id="ci1">未取</b><span class="ev-l"><span class="zh">引用域名</span><span class="en">Referring domains</span></span><span class="ev-s"><span class="zh">确实嵌了徽章的域外站点</span><span class="en">off-site sites that embed a badge</span></span><span class="ev-t"><span class="zh">按 Referer 域名</span><span class="en">by Referer host</span></span></a>
+    <a class="ev" href="api/citations.json"><b id="ci2">未取</b><span class="ev-l"><span class="zh">本站引用</span><span class="en">On-site embeds</span></span><span class="ev-s"><span class="zh">自己站加载 · 不计入主指标</span><span class="en">our own pages · excluded</span></span><span class="ev-t"><span class="zh">单独统计</span><span class="en">counted separately</span></span></a>
+    <a class="ev" href="api/citations.json"><b id="ci3">未取</b><span class="ev-l"><span class="zh">脚本 / 无 Referer</span><span class="en">Scripts / no Referer</span></span><span class="ev-s"><span class="zh">不可信来源 · 不计入主指标</span><span class="en">untrusted · excluded</span></span><span class="ev-t"><span class="zh">含同域嵌入</span><span class="en">same-domain listed here</span></span></a>
+  </div>
+  <p class="scope" id="citescope"><span class="zh">口径：只有 Referer 是真实 http(s) 页面、且其域名与被引用卡片的域名不一致时，才计入「域外引用」。同一域名同一卡按天去重；脚本 UA、空 Referer、本站与同域嵌入都单列。</span><span class="en">Scope: a citation counts only when the Referer is a real http(s) page whose host differs from the cited card's host. Same domain + card dedupes per day; script UAs, empty Referers, our own pages and same-host embeds are listed separately.</span></p>
+  <div class="stat-grid">
+    <div class="scard">
+      <div class="scard-h"><h2><span class="zh">按域名</span><span class="en">By referring domain</span></h2><small id="citedsub"><span class="zh">未取</span><span class="en">Not loaded</span></small></div>
+      <div class="scard-b">
+        <div class="table-wrap"><table class="tbl"><thead><tr><th><span class="zh">域名</span><span class="en">Domain</span></th><th><span class="zh">卡片</span><span class="en">Cards</span></th><th><span class="zh">加载</span><span class="en">Loads</span></th><th><span class="zh">最近</span><span class="en">Last</span></th></tr></thead><tbody id="citeDomains"><tr><td colspan="4" class="mute"><span class="zh">还没有域外引用</span><span class="en">No off-site citations yet</span></td></tr></tbody></table></div>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="scard-h"><h2><span class="zh">最近引用</span><span class="en">Recent citations</span></h2><small><span class="zh">含被排除的类别</span><span class="en">excluded buckets included</span></small></div>
+      <div class="scard-b">
+        <div class="table-wrap"><table class="tbl"><thead><tr><th><span class="zh">时间</span><span class="en">Time</span></th><th><span class="zh">来源</span><span class="en">From</span></th><th><span class="zh">卡片</span><span class="en">Card</span></th><th><span class="zh">类别</span><span class="en">Bucket</span></th></tr></thead><tbody id="citeRecent"><tr><td colspan="4" class="mute"><span class="zh">还没有徽章加载记录</span><span class="en">No badge loads yet</span></td></tr></tbody></table></div>
+      </div>
+    </div>
+    <div class="scard span2">
+      <div class="scard-h"><h2><span class="zh">怎么嵌</span><span class="en">How to embed</span></h2><small><a href="llms.txt">llms.txt</a> · <a href="for-ai.md">for-ai.md</a> · <a href="api/badge.json">api/badge.json</a></small></div>
+      <div class="scard-b">
+        <pre style="margin:0;background:#070b0d;border:1px solid var(--line);padding:10px;overflow:auto;font:400 10px/1.6 var(--mono);color:var(--dim);white-space:pre-wrap;word-break:break-all" id="citeSnippet">&lt;a href="https://longyiagent.online/v/&lt;id&gt;"&gt;&lt;img src="https://longyiagent.online/badge.svg?id=&lt;id&gt;" alt="Verified by longyiagent.online" height="20"&gt;&lt;/a&gt;</pre>
+        <p class="note"><span class="zh">按卡：<code>/badge.svg?id=&lt;id&gt;</code>，摘要 <code>/api/badge.json?card=&lt;id&gt;</code>。按域名：<code>/badge.svg?domain=example.com</code>，摘要 <code>/api/badge.json?domain=example.com</code>。不要设置 <code>referrerpolicy=no-referrer</code>，否则无法证明域外嵌入。</span><span class="en">Per card: <code>/badge.svg?id=&lt;id&gt;</code>, summary <code>/api/badge.json?card=&lt;id&gt;</code>. Per domain: <code>/badge.svg?domain=example.com</code>, summary <code>/api/badge.json?domain=example.com</code>. Do not set <code>referrerpolicy=no-referrer</code>; without it the off-site embed cannot be proven.</span></p>
+      </div>
     </div>
   </div>
 </section>
@@ -697,11 +729,31 @@ function renderReads(cit,rd){
   return `<tr><td>${who}${prov}</td><td>${what}</td><td class="n">${esc(ts8(x.t))}</td><td>${v}</td></tr>`;
  }).join(""):`<tr><td colspan="4" class="mute">${zh()?"还没有可识别的读取（匿名不计）":"No identifiable reads yet (anonymous ignored)"}</td></tr>`;
 }
+function renderCitations(cit){
+ cit=cit||{};
+ const m=cit.embeds||{},off=m.offsite||{},bk=m.buckets||{};
+ const loaded=!!(m&&m.updated);
+ const num=x=>x===undefined||x===null?"—":fmtN(x);
+ const set=(id,v)=>{const el=$(id);if(el)el.textContent=num(v)};
+ set("ci0",loaded?off.pairs:null);set("ci1",loaded?off.domains:null);
+ set("ci2",loaded?(bk.self||{}).pairs:null);
+ set("ci3",loaded?((bk.script||{}).pairs||0)+((bk.no_referer||{}).pairs||0)+((bk.same_domain||{}).pairs||0):null);
+ const tab=$("tabCite");if(tab)tab.textContent=num(loaded?off.pairs:null);
+ const up=$("ci0t");
+ if(up)up.textContent=m.updated?(zh()?`截至 ${ts8(m.updated)} UTC+8`:`as of ${ts8(m.updated)} UTC+8`):(zh()?"截至时间未取":"as-of time not loaded");
+ const ds=$("citedsub");
+ if(ds)ds.textContent=off.pairs?(zh()?`${fmtN(off.domains||0)} 个域名 · ${fmtN(off.hits||0)} 次加载`:`${fmtN(off.domains||0)} domains · ${fmtN(off.hits||0)} loads`):(zh()?"还没有域外引用":"no off-site citations yet");
+ const rows=m.by_domain||[];
+ $("citeDomains").innerHTML=rows.length?rows.map(x=>`<tr><td class="n"><a href="https://${esc(x.domain)}/" rel="nofollow noopener" target="_blank">${esc(x.domain)}</a></td><td class="n">${fmtN(x.cards)}</td><td class="n">${fmtN(x.hits)}</td><td class="n">${esc(ts8(x.last))}</td></tr>`).join(""):`<tr><td colspan="4" class="mute">${zh()?"还没有域外引用":"No off-site citations yet"}</td></tr>`;
+ const BL={offsite:["域外","off-site"],same_domain:["同域","same host"],self:["本站","our site"],script:["脚本","script"],no_referer:["无 Referer","no Referer"]};
+ const rec=m.recent||[];
+ $("citeRecent").innerHTML=rec.length?rec.map(x=>`<tr><td class="n">${esc(ts8(x.ts))}</td><td class="n">${x.domain?esc(x.domain):"—"}</td><td class="n">${esc(x.card)}</td><td><span class="kind ${x.bucket==="offsite"?"agent":""}">${esc((BL[x.bucket]||[x.bucket,x.bucket])[zh()?0:1])}</span></td></tr>`).join(""):`<tr><td colspan="4" class="mute">${zh()?"还没有徽章加载记录":"No badge loads yet"}</td></tr>`;
+}
 function loadEvidence(){
  const j=u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
  return Promise.all([j("api/stats.json"),j("api/cards?per=1"),j("api/verifications?per=1"),j("api/citations.json"),j("api/reads.json"),j("api/home.json")]).then(([s,c,v,cit,rd,h])=>{
   EV={stats:s||{},cards:c||{},vers:v||{},home:h||{}};
-  renderEvidence();renderVerify(EV.stats);renderReads(cit,rd);
+  renderEvidence();renderVerify(EV.stats);renderReads(cit,rd);renderCitations(cit);
  });
 }
 let CARDSTATS=null,CARDP=null;
@@ -763,7 +815,7 @@ function loadCardStats(){
   $("catdist").innerHTML=msg;
  });
 }
-const TABS=["overview","verify","traffic","cards"];
+const TABS=["overview","verify","traffic","cards","cite"];
 function hashTab(){
  const h=location.hash.slice(1);
  if(h==="readers")return "traffic";
