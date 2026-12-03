@@ -230,6 +230,18 @@ def _state(con, name):
     return {"last_run": row[0] if row else 0.0, "cursor": row[1] if row else 0, "note": row[2] if row else None}
 
 
+def _progress_note(con, name, tried, added):
+    """Lifetime attempted/blocked counters, so a daily report can take deltas."""
+    try:
+        prev = json.loads(_state(con, name).get("note") or "")
+    except (TypeError, ValueError):
+        prev = {}
+    if not isinstance(prev, dict):
+        prev = {}
+    return json.dumps({"attempted": int(prev.get("attempted", 0)) + tried,
+                       "blocked": int(prev.get("blocked", 0)) + max(0, tried - added)})
+
+
 def _save_state(con, name, now=None, cursor=None, note=None):
     cur = _state(con, name)
     con.execute("INSERT OR REPLACE INTO source_state(name, last_run, cursor, note) VALUES (?,?,?,?)",
@@ -1011,8 +1023,7 @@ def clawdchat(con, budget=None, seconds=45, now=None):
                 corrupt += 1
         _mark_seen(con, "clawdchat", url, sig or "")
         con.commit()
-    _save_state(con, "clawdchat", now=now,
-                note=json.dumps({"attempted": tried, "blocked": tried - added}))
+    _save_state(con, "clawdchat", now=now, note=_progress_note(con, "clawdchat", tried, added))
     con.commit()
     return {"profiles_listed": len(entries), "profiles_fetched": fetched,
             "no_card_field": corrupt, "candidates": added, "blocked": tried - added}
@@ -1086,7 +1097,7 @@ def thecolony(con, budget=None, seconds=50, now=None):
         if not links:
             continue
     _save_state(con, "thecolony", now=now, cursor=idx,
-                note=json.dumps({"attempted": tried, "blocked": tried - added}))
+                note=_progress_note(con, "thecolony", tried, added))
     con.commit()
     return {"profiles_fetched": fetched, "candidates": added, "blocked": tried - added,
             "next_topic": THECOLONY_TOPICS[idx]}
@@ -1155,7 +1166,7 @@ def duami(con, budget=None, seconds=40, now=None):
         if not results:
             break
     _save_state(con, "duami", now=now, cursor=idx,
-                note=json.dumps({"attempted": tried, "blocked": tried - added}))
+                note=_progress_note(con, "duami", tried, added))
     con.commit()
     return {"records": records, "requests": requests, "candidates": added,
             "blocked": tried - added, "next_topic": DUAMI_TOPICS[idx]}
