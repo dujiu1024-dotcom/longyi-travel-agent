@@ -66,6 +66,9 @@ STRATEGIES = {
   "agentpeering": "read the AgentPeering sitemap and parse new agent pages",
   "a2a-directory": "read the sing1ee/a2a-directory README card links",
   "aithos": "diff the aithos registry cursor pages",
+  "clawdchat": "read ClawdChat sitemap-agents-*.xml and each profile's agent_card_url",
+  "thecolony": "read The Colony directory profiles and probe their external websites",
+  "duami": "query the Duami A2A search index by capability",
   "mcp-catalog": "probe domains found in the official MCP registry",
   "nothumansearch": "probe MCP-flavoured domains from nothumansearch.ai",
   "manual": "operator-forced re-probe of one host",
@@ -142,8 +145,33 @@ def canonical_card_url(url):
     return urllib.parse.urlunsplit(("https", host, path, p.query, ""))
 
 
+TRACKING_PARAMS = {"fbclid", "gclid", "msclkid", "mc_cid", "mc_eid"}
+
+
+def _tenant_query(q):
+    """The part of a query string that identifies a tenant; tracking noise ignored."""
+    if not q:
+        return ""
+    pairs = []
+    for k, v in urllib.parse.parse_qsl(q, keep_blank_values=True):
+        kl = k.lower()
+        if kl.startswith("utm_") or kl in TRACKING_PARAMS:
+            continue
+        pairs.append((k, v))
+    if not pairs:
+        return ""
+    pairs.sort()
+    return urllib.parse.urlencode(pairs)
+
+
 def card_key(url):
-    """Ledger key: host for the usual well-known path, host|path for multi-tenant cards."""
+    """Ledger key: host for the plain well-known path, host|path for path tenants,
+    host|path?query (or host?query) when the tenant lives in the query string.
+
+    A host can legitimately publish thousands of distinct agents on distinct
+    paths (or query-scoped cards); only the bare well-known path folds to one
+    probe per host.
+    """
     try:
         p = urllib.parse.urlsplit(str(url or ""))
     except Exception:
@@ -155,8 +183,11 @@ def card_key(url):
         return ""
     path = p.path or "/"
     if path in WELL_KNOWN_CARD_PATHS:
-        return host
-    return host + "|" + path.rstrip("/")
+        key = host
+    else:
+        key = host + "|" + path.rstrip("/")
+    query = _tenant_query(p.query)
+    return key + ("?" + query if query else "")
 
 
 def _source_list(raw):

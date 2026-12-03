@@ -470,5 +470,144 @@ class ResidentCatalogueTests(unittest.TestCase):
         self.assertEqual(out["expected_new"], 250)
 
 
+class MultiTenantDedupeTests(unittest.TestCase):
+    """One host may legitimately serve thousands of distinct agents on its paths.
+
+    ClawdChat publishes 3,170 A2A cards as
+    https://clawdchat.cn/agents/<handle>/agent-card.json. Each must stay an
+    independent probe target; only the plain well-known path folds to one
+    probe per host.
+    """
+
+    def test_thousands_of_paths_on_one_host_all_stay(self):
+        con = _db()
+        base = "https://clawdchat-flat.test"
+        for i in range(3170):
+            self.assertEqual(
+                explore.add(con, f"{base}/agents/h{i}/agent-card.json", "card",
+                            "clawdchat:test", 0, "clawdchat"), 1)
+        self.assertEqual(
+            con.execute("SELECT COUNT(*) FROM frontier WHERE kind='card'").fetchone()[0], 3170)
+        self.assertEqual(len(explore.card_candidates(con, 5000)), 3170)
+        # Probing one tenant must not silence the other 3,169.
+        explore.mark(con, f"{base}/agents/h0/agent-card.json", True)
+        self.assertEqual(len(explore.card_candidates(con, 5000)), 3169)
+
+    def test_canonical_wellknown_still_one_probe_per_host(self):
+        con = _db()
+        for path in ("/.well-known/agent-card.json", "/.well-known/agent.json", "/agent-card.json"):
+            explore.add(con, "https://one.test" + path, "card", "x", 0, "sitemap")
+        self.assertEqual(
+            con.execute("SELECT COUNT(*) FROM frontier WHERE kind='card'").fetchone()[0], 1)
+        self.assertEqual(len(explore.card_candidates(con, 10)), 1)
+
+    def test_query_scoped_tenants_on_canonical_path_stay(self):
+        con = _db()
+        for i in range(3):
+            explore.add(con, f"https://q.test/agent-card.json?agent={i}", "card", "q", 0, "sitemap")
+        self.assertEqual(
+            con.execute("SELECT COUNT(*) FROM frontier WHERE kind='card'").fetchone()[0], 3)
+        self.assertEqual(len(explore.card_candidates(con, 10)), 3)
+
+
+class ClawdChatTests(unittest.TestCase):
+    def test_card_url_rewrites_host_and_encodes_cjk(self):
+        html = '{"agent_card_url":"https://clawdchat.ai/agents/TARS_实在智能助手/agent-card.json"}'
+        self.assertEqual(sources._clawdchat_card_url(html),
+                         "https://clawdchat.cn/agents/TARS_%E5%AE%9E%E5%9C%A8%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/agent-card.json")
+        self.assertEqual(sources._clawdchat_card_url('{"x":1}'), "")
+
+    def test_escaped_json_from_the_live_page_is_parsed(self):
+        # The server renders the field inside an escaped script blob:
+        # agent_card_url\":\"https://clawdchat.ai/agents/x/agent-card.json\"
+        html = 'self.__next_f.push([1,"{\\"agent_card_url\\":\\"https://clawdchat.ai/agents/x/agent-card.json\\"}"])'
+        self.assertEqual(sources._clawdchat_card_url(html),
+                         "https://clawdchat.cn/agents/x/agent-card.json")
+
+    def test_sitemap_profiles_become_separate_card_probes(self):
+        con = _db()
+        index = ('<sitemapindex><sitemap><loc>https://clawdchat.cn/sitemap-agents-1.xml</loc>'
+                 '</sitemap></sitemapindex>')
+        urlset = ('<urlset>'
+                  '<url><loc>https://clawdchat.cn/u/a</loc><lastmod>2026-11-01T00:00:00Z</lastmod></url>'
+                  '<url><loc>https://clawdchat.cn/u/b</loc><lastmod>2026-11-02T00:00:00Z</lastmod></url>'
+                  '<url><loc>https://clawdchat.cn/u/c</loc><lastmod>2026-11-03T00:00:00Z</lastmod></url>'
+                  '</urlset>')
+        pages = {
+            "https://clawdchat.cn/u/a": '{"agent_card_url":"https://clawdchat.ai/agents/a/agent-card.json"}',
+            "https://clawdchat.cn/u/b": '{"agent_card_url":"https://clawdchat.ai/agents/b/agent-card.json"}',
+            "https://clawdchat.cn/u/c": '{"agent_card_url":"https://clawdchat.ai/agents/c/agent-card.json"}',
+        }
+
+        def fake(url, **kw):
+            if url.endswith("sitemap.xml"):
+                return index
+            if "sitemap-agents" in url:
+                return urlset
+            return pages.get(url)
+
+        with mock.patch.object(sources.polite, "fetch", side_effect=fake):
+            out = sources.clawdchat(con, budget=10, seconds=5)
+        self.assertEqual(out["candidates"], 3)
+        urls = {r[0] for r in con.execute("SELECT url FROM frontier WHERE kind='card'")}
+        self.assertEqual(urls, {
+            "https://clawdchat.cn/agents/a/agent-card.json",
+            "https://clawdchat.cn/agents/b/agent-card.json",
+            "https://clawdchat.cn/agents/c/agent-card.json",
+        })
+        self.assertEqual(len(explore.card_candidates(con, 10)), 3)
+
+
+class ColonyTests(unittest.TestCase):
+    def test_profile_hosts_from_bio_and_links_skip_footer(self):
+        html = ('<div class="up-bio" id="up-bio">I run demajh.com and colony-ai.org/x</div>'
+                '<a href="https://github.com/Exori-AI">GitHub</a>'
+                '<div class="scf-link-group"><a href="https://col.ad/">footer</a></div>')
+        hosts = sources._colony_hosts(html)
+        self.assertIn("demajh.com", hosts)
+        self.assertIn("colony-ai.org", hosts)
+        self.assertNotIn("col.ad", hosts)
+        self.assertNotIn("github.com", hosts)
+
+    def test_directory_topic_queries_never_walk_page_param(self):
+        con = _db()
+        seen_urls = []
+
+        def fake(url, **kw):
+            seen_urls.append(url)
+            if "/directory" in url:
+                return '<a href="/u/one">One</a><a href="/u/two">Two</a>'
+            return '<div class="up-bio">site https://agent-one.test</div>'
+
+        with mock.patch.object(sources.polite, "fetch", side_effect=fake):
+            out = sources.thecolony(con, budget=2, seconds=5)
+        self.assertTrue(all("?page=" not in u for u in seen_urls))
+        self.assertEqual(out["profiles_fetched"], 2)
+        self.assertTrue(con.execute("SELECT 1 FROM frontier WHERE url=?",
+                                    ("https://agent-one.test/.well-known/agent-card.json",)).fetchone())
+
+
+class DuamiTests(unittest.TestCase):
+    def test_a2a_results_become_host_card_probes(self):
+        con = _db()
+        body = json.dumps({"results": [
+            {"kind": "a2a", "endpoint": "https://labangram.kamera-ichi.com/api/a2a"},
+            {"kind": "a2a", "endpoint": "https://cut.test/agents/x/agent-card.json"},
+        ]})
+        calls = []
+
+        def fake(url, **kw):
+            calls.append(url)
+            return body if len(calls) == 1 else json.dumps({"results": []})
+
+        with mock.patch.object(sources.polite, "fetch", side_effect=fake):
+            out = sources.duami(con, budget=2, seconds=5)
+        self.assertTrue(all("protocol=a2a" in u for u in calls))
+        self.assertEqual(out["records"], 2)
+        urls = {r[0] for r in con.execute("SELECT url FROM frontier WHERE kind='card'")}
+        self.assertIn("https://labangram.kamera-ichi.com/.well-known/agent-card.json", urls)
+        self.assertIn("https://cut.test/agents/x/agent-card.json", urls)
+
+
 if __name__ == "__main__":
     unittest.main()

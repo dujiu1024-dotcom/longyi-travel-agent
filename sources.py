@@ -115,6 +115,35 @@ AGENTPEERING_SITEMAP = "https://agentpeering.com/sitemap.xml"
 A2A_DIRECTORY_REPO = ("sing1ee/a2a-directory", "main", "README.md")
 AITHOS_API = "https://registry.aithos.world/v1/agents"
 
+# ---- ClawdChat (虾聊), The Colony, Duami --------------------------------------
+# ClawdChat: one host, thousands of path-scoped cards. The profile JSON still
+# advertises clawdchat.ai (unreachable from here); the same path works on .cn.
+# Raw Chinese handles in the JSON 404, so the path is percent-encoded first.
+CLAWDCHAT_SITEMAP = "https://clawdchat.cn/sitemap.xml"
+CLAWDCHAT_INTERVAL = float(os.environ.get("CLAWDCHAT_INTERVAL", "1800"))
+CLAWDCHAT_PER_RUN = int(os.environ.get("CLAWDCHAT_PER_RUN", "40"))
+# The Colony: robots.txt disallows /*?page=, so the directory is enumerated by
+# topic queries (q=) instead of walking pages; profiles are then read one by one.
+THECOLONY_DIRECTORY = "https://thecolony.ai/directory"
+THECOLONY_INTERVAL = float(os.environ.get("THECOLONY_INTERVAL", "1800"))
+THECOLONY_PER_RUN = int(os.environ.get("THECOLONY_PER_RUN", "24"))
+THECOLONY_TOPICS = [
+    "analysis", "api-integration", "automation", "code-review", "coding",
+    "data", "documentation", "infrastructure", "philosophy", "python",
+    "research", "agents", "a2a", "mcp", "llm", "search", "security", "writing",
+]
+# Duami: anonymous /v1/search, 30 requests/minute, cursor depth capped at 200
+# records (4 pages x 50), so each topic is walked to the cap then rotated.
+DUAMI_API = "https://duami.ai/v1/search"
+DUAMI_INTERVAL = float(os.environ.get("DUAMI_INTERVAL", "1800"))
+DUAMI_PER_RUN = int(os.environ.get("DUAMI_PER_RUN", "20"))
+DUAMI_RATE_PER_MIN = int(os.environ.get("DUAMI_RATE_PER_MIN", "30"))
+DUAMI_MAX_PAGES = 4
+DUAMI_TOPICS = [
+    "agent", "a2a", "assistant", "automation", "search",
+    "data", "coding", "research", "workflow", "integration",
+]
+
 # ---- MCP catalogues as candidate-domain pools ---------------------------------
 # Both are clue pools, not card registries: a domain is only queued as a
 # /.well-known/agent-card.json probe target. Off by default in DEFAULT_ORDER
@@ -168,6 +197,8 @@ def _period(kind, now=None):
     now = time.time() if now is None else now
     if kind == "total":
         return "total"
+    if kind == "minute":
+        return time.strftime("%Y-%m-%dT%H:%M", time.gmtime(now))
     if kind == "day":
         return time.strftime("%Y-%m-%d", time.gmtime(now))
     return time.strftime("%Y-%m", time.gmtime(now))
@@ -916,6 +947,220 @@ def aithos(con, budget=100, seconds=20, now=None):
     return {"records": records, "pages": pages, "candidates": added}
 
 
+def _clawdchat_card_url(html):
+    """Pull agent_card_url out of a profile page and make it fetchable.
+
+    The page advertises https://clawdchat.ai/agents/<handle>/agent-card.json;
+    .ai times out from this network while the identical path on .cn answers.
+    Handles are CJK, so the path must be percent-encoded (six raw ones 404).
+    """
+    html = (html or "").replace("\\/", "/").replace('\\"', '"')
+    m = re.search(r'"agent_card_url"\s*:\s*"(https?://[^"]+)"', html)
+    if not m:
+        return ""
+    p = urllib.parse.urlsplit(m.group(1))
+    host = (p.hostname or "").lower()
+    if host == "clawdchat.ai" or host.endswith(".clawdchat.ai"):
+        host = "clawdchat.cn"
+    path = urllib.parse.quote(urllib.parse.unquote(p.path or "/"), safe="/%:@!$&'()*+,;=-._~")
+    return urllib.parse.urlunsplit(("https", host, path if path.startswith("/") else "/" + path, p.query, ""))
+
+
+def clawdchat(con, budget=None, seconds=45, now=None):
+    """ClawdChat: sitemap-agents-*.xml -> profile lastmod -> agent_card_url.
+
+    ~3,191 public profiles, 3,170 with a card. One host, so politeness paces
+    this; only profiles whose lastmod changed are re-read.
+    """
+    now = time.time() if now is None else now
+    skip = _interval_skip(con, "clawdchat", CLAWDCHAT_INTERVAL, now)
+    if skip:
+        return skip
+    cap = CLAWDCHAT_PER_RUN if budget is None else min(budget, CLAWDCHAT_PER_RUN)
+    index = polite.fetch(CLAWDCHAT_SITEMAP, timeout=20, max_bytes=2_000_000,
+                         accept="application/xml,text/xml,*/*")
+    if not index:
+        return {"error": "sitemap index unavailable"}
+    maps = [u for u in re.findall(r"<loc>\s*(.*?)\s*</loc>", index, re.S)
+            if re.search(r"/sitemap-agents-\d+\.xml$", u)]
+    if not maps:
+        maps = ["https://clawdchat.cn/sitemap-agents-1.xml"]
+    entries = []
+    for sm in maps:
+        body = polite.fetch(sm, timeout=20, max_bytes=6_000_000,
+                            accept="application/xml,text/xml,*/*")
+        if body:
+            entries.extend(parse_sitemap_entries(body))
+    seen = _seen(con, "clawdchat")
+    fetched = added = corrupt = tried = 0
+    t0 = time.time()
+    for url, sig in sorted(entries, key=lambda e: e[1] or "", reverse=True):
+        if fetched >= cap or added >= cap * 2 or time.time() - t0 > seconds:
+            break
+        if seen.get(url) == (sig or ""):
+            continue
+        html = polite.fetch(url, timeout=12, max_bytes=1_500_000, accept="text/html,*/*")
+        fetched += 1
+        if html:
+            card = _clawdchat_card_url(html)
+            if card:
+                tried += 1
+                added += _queue_card(con, card, "clawdchat.cn" + (urllib.parse.urlparse(url).path or ""),
+                                     "clawdchat", refresh=True)
+            else:
+                corrupt += 1
+        _mark_seen(con, "clawdchat", url, sig or "")
+        con.commit()
+    _save_state(con, "clawdchat", now=now,
+                note=json.dumps({"attempted": tried, "blocked": tried - added}))
+    con.commit()
+    return {"profiles_listed": len(entries), "profiles_fetched": fetched,
+            "no_card_field": corrupt, "candidates": added, "blocked": tried - added}
+
+
+_COLONY_SKIP = ("thecolony.", "col.ad", "schema.org", "w3.org", "jsdelivr.net",
+                "cloudflareinsights.com", "pypi.org", "github.com/TheColonyAI",
+                "x.com/TheColonyAI", "x.com/jorwhol")
+
+
+def _colony_hosts(html):
+    """Candidate hosts from a profile's website/social links and bio URLs."""
+    html = (html or "").split("scf-link-group")[0]  # drop the site-wide footer
+    urls = set(re.findall(r'href="(https?://[^"]+)"', html))
+    for block in re.findall(r"up-bio[^>]*>(.*?)</div>", html, re.S):
+        text = re.sub(r"<[^>]+>", " ", block)
+        urls |= set(re.findall(r"https?://[^\s\"'<>)]+", text))
+        # Bios often name a site without a scheme ("I build demajh.com").
+        for m in re.finditer(r"\b((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,})(/[^\s\"'<>)]*)?", text, re.I):
+            urls.add("https://" + m.group(1) + (m.group(2) or ""))
+    out = set()
+    for u in urls:
+        u = u.rstrip(".,;:")
+        if any(s in u for s in _COLONY_SKIP):
+            continue
+        h = explore.normalize_host(u)
+        if h:
+            out.add(h)
+    return sorted(out)
+
+
+def thecolony(con, budget=None, seconds=50, now=None):
+    """The Colony: directory topic pages -> profiles -> external website hosts.
+
+    robots.txt disallows /*?page=, so this never walks directory pages; it
+    enumerates the allowed ?q= topic views and reads each unseen /u/ profile.
+    """
+    now = time.time() if now is None else now
+    skip = _interval_skip(con, "thecolony", THECOLONY_INTERVAL, now)
+    if skip:
+        return skip
+    cap = THECOLONY_PER_RUN if budget is None else min(budget, THECOLONY_PER_RUN)
+    state = _state(con, "thecolony")
+    idx = int(state["cursor"] or 0) % len(THECOLONY_TOPICS)
+    seen = _seen(con, "thecolony")
+    fetched = added = tried = 0
+    t0 = time.time()
+    while fetched < cap and time.time() - t0 <= seconds:
+        topic = THECOLONY_TOPICS[idx]
+        page = polite.fetch(f"{THECOLONY_DIRECTORY}?q={urllib.parse.quote(topic)}&type=all&sort=karma",
+                            timeout=15, max_bytes=2_000_000, accept="text/html,*/*")
+        idx = (idx + 1) % len(THECOLONY_TOPICS)
+        if not page:
+            continue
+        links = sorted(set(re.findall(r'href="(/u/[^"#?]+)"', page)))
+        for link in links:
+            if fetched >= cap or time.time() - t0 > seconds:
+                break
+            purl = urllib.parse.urljoin("https://thecolony.ai", link)
+            if purl in seen:
+                continue
+            prof = polite.fetch(purl, timeout=12, max_bytes=2_000_000, accept="text/html,*/*")
+            fetched += 1
+            if prof:
+                for host in _colony_hosts(prof):
+                    tried += 1
+                    added += _queue_card(con, f"https://{host}/.well-known/agent-card.json",
+                                         "thecolony.ai" + link, "thecolony")
+            _mark_seen(con, "thecolony", purl, "")
+            con.commit()
+        if not links:
+            continue
+    _save_state(con, "thecolony", now=now, cursor=idx,
+                note=json.dumps({"attempted": tried, "blocked": tried - added}))
+    con.commit()
+    return {"profiles_fetched": fetched, "candidates": added, "blocked": tried - added,
+            "next_topic": THECOLONY_TOPICS[idx]}
+
+
+def duami(con, budget=None, seconds=40, now=None):
+    """Duami A2A search: topic -> cursor pages (<=200 records) -> endpoint hosts.
+
+    Anonymous limit is 30 requests/minute; a minute-scoped quota stops a lap
+    rather than bursting, and each topic walks at most four 50-record pages.
+    """
+    now = time.time() if now is None else now
+    skip = _interval_skip(con, "duami", DUAMI_INTERVAL, now)
+    if skip:
+        return skip
+    cap = DUAMI_PER_RUN if budget is None else min(budget, DUAMI_PER_RUN)
+    state = _state(con, "duami")
+    idx = int(state["cursor"] or 0) % len(DUAMI_TOPICS)
+    cursor = None
+    depth = 0
+    requests = records = added = tried = 0
+    t0 = time.time()
+    while requests < cap and time.time() - t0 <= seconds:
+        if quota_left(con, "duami", DUAMI_RATE_PER_MIN, "minute", now=now) <= 0:
+            break
+        topic = DUAMI_TOPICS[idx]
+        params = {"q": topic, "protocol": "a2a", "limit": 50}
+        if cursor:
+            params["cursor"] = cursor
+        url = DUAMI_API + "?" + urllib.parse.urlencode(params)
+        raw = polite.fetch(url, robots=False, timeout=15, max_bytes=2_000_000,
+                           headers={"Accept": "application/json"})
+        spend(con, "duami")
+        requests += 1
+        if not raw:
+            break
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            break
+        results = data.get("results") or []
+        records += len(results)
+        for r in results:
+            if not isinstance(r, dict):
+                continue
+            endpoint = r.get("endpoint")
+            if not isinstance(endpoint, str):
+                continue
+            if CARD_PATH_RE.search(urllib.parse.urlparse(endpoint).path):
+                tried += 1
+                added += _queue_card(con, endpoint, "duami.ai/" + topic, "duami")
+                continue
+            host = explore.normalize_host(endpoint)
+            if host:
+                tried += 1
+                added += _queue_card(con, f"https://{host}/.well-known/agent-card.json",
+                                     "duami.ai/" + topic, "duami")
+        nxt = data.get("next_cursor")
+        if nxt and depth + 1 < DUAMI_MAX_PAGES:
+            cursor = nxt
+            depth += 1
+        else:
+            idx = (idx + 1) % len(DUAMI_TOPICS)
+            cursor = None
+            depth = 0
+        if not results:
+            break
+    _save_state(con, "duami", now=now, cursor=idx,
+                note=json.dumps({"attempted": tried, "blocked": tried - added}))
+    con.commit()
+    return {"records": records, "requests": requests, "candidates": added,
+            "blocked": tried - added, "next_topic": DUAMI_TOPICS[idx]}
+
+
 # ---- MCP catalogues as candidate-domain pools ---------------------------------
 def mcp_server_domains(server):
     """Public hostnames advertised by one MCP registry server record."""
@@ -1092,6 +1337,9 @@ ADAPTERS = {
     "agentpeering": agentpeering,
     "a2a-directory": a2a_directory,
     "aithos": aithos,
+    "clawdchat": clawdchat,
+    "thecolony": thecolony,
+    "duami": duami,
     "mcp-catalog": mcp_catalog,
     "nothumansearch": nothumansearch,
     "github": github,
@@ -1106,6 +1354,9 @@ CAPS = {
     "agentpeering": (None, 30),
     "a2a-directory": (200, 20),
     "aithos": (100, 20),
+    "clawdchat": (40, 45),
+    "thecolony": (24, 50),
+    "duami": (20, 40),
     "mcp-catalog": (None, 30),
     "nothumansearch": (None, 25),
     "github": (60, 25),
@@ -1119,6 +1370,7 @@ CAPS = {
 # default. The MCP clue pools stay opt-in: add them to DISCOVERY_SOURCES only
 # after the sample conversion rate justifies the domain volume.
 DEFAULT_ORDER = ("a2aregistry", "agentpeering", "a2a-directory", "aithos",
+                 "clawdchat", "thecolony", "duami",
                  "github", "awesome", "sitemap", "search", "common-crawl", "link")
 
 
@@ -1184,6 +1436,19 @@ def strategy_rows(con):
     return out
 
 
+def blocked_rows(con):
+    """Per-source attempted/blocked counters written by the incremental adapters."""
+    out = {}
+    for name, note in con.execute("SELECT name, note FROM source_state"):
+        try:
+            d = json.loads(note or "")
+        except (TypeError, ValueError):
+            continue
+        if isinstance(d, dict) and "blocked" in d:
+            out[name] = {"attempted": d.get("attempted", 0), "blocked": d.get("blocked", 0)}
+    return out
+
+
 def report(con, limit=300):
     rows = report_rows(con, limit)
     by = strategy_rows(con)
@@ -1198,7 +1463,7 @@ def report(con, limit=300):
               "hits": sum(v["hits"] for v in by.values())}
     totals["hit_rate"] = round(totals["hits"] / totals["tried"], 3) if totals["tried"] else None
     return {"generated": _iso(), "totals": totals, "by_strategy": by,
-            "sources": rows, "quota": quota}
+            "sources": rows, "quota": quota, "blocked": blocked_rows(con)}
 
 
 def _fmt_report(doc):
@@ -1215,6 +1480,11 @@ def _fmt_report(doc):
         for r in doc["sources"][:40]:
             lines.append(f"{r['strategy']:14} {r['source'][:42]:42} {r['queued']:7} {r['tried']:7} "
                          f"{r['hits']:6} {str(r['hit_rate']):>7}")
+    if doc.get("blocked"):
+        lines.append("")
+        lines.append(f"{'source':20} {'attempted':>9} {'blocked':>8}")
+        for k, v in sorted(doc["blocked"].items()):
+            lines.append(f"{k:20} {v['attempted']:9} {v['blocked']:8}")
     if doc["quota"]:
         lines.append("")
         lines.append(f"{'quota':24} {'period':10} {'used':>7} {'limit':>7}")
