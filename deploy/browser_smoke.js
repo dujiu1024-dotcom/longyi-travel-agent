@@ -182,6 +182,20 @@ async function visit(browserWs, name, url) {
       const before = await num(30000);
       const hitsBefore = await ev('document.getElementById("trtotal").textContent');
       shape.ownToggle = [before];
+      if (/\d/.test(before || "")) {
+        const four = await ev('document.querySelectorAll("#four .fcard").length');
+        if (four !== 4) errors.push("traffic four-class cards missing: " + four);
+        const humanUnit = await ev('(document.querySelector("#g_human") && document.querySelector("#g_human").closest(".fcard").textContent) || ""');
+        if (!/独立真人|Independent humans/.test(humanUnit)) {
+          errors.push("human headline unit missing: " + humanUnit);
+        }
+        const bf = await ev('document.querySelectorAll("#bfstack i").length');
+        if (!bf) errors.push("browser share bar missing");
+        const method = await ev('!!document.getElementById("method")');
+        if (!method) errors.push("scope/evidence fold missing");
+        const oldScope = await ev('!!document.getElementById("trafficscope")');
+        if (oldScope) errors.push("duplicate traffic scope block still present");
+      }
       // The first /api/traffic aggregation after a restart can be slow; the
       // page is covered by the blank-page and console checks either way. Only
       // assert the toggle when the number actually arrived.
