@@ -1035,6 +1035,16 @@ def main():
         if ntr: print(f"translated visitor messages: {ntr}", flush=True)
     except Exception as e:
         print("message translation failed:", str(e)[:160], flush=True)
+    # Business deal bot: score fresh visitor messages, A-tier (B2B) -> action + Feishu.
+    # Read-only on visits, writes only actions; never blocks the lap if it fails.
+    try:
+        import deals
+        dstat = deals.scan_and_record(con, notify=(os.environ.get("DEALS_NOTIFY", "1") != "0"))
+        print(f"deals: A={dstat['counts']['A']} B={dstat['counts']['B']} "
+              f"C={dstat['counts']['C']} new_actions={dstat['actions_created']} "
+              f"notified={dstat['feishu_notified']}", flush=True)
+    except Exception as e:
+        print("deals bot failed:", str(e)[:160], flush=True)
     ids = {identity(c): u for u, c in have.items()}
     dup_skipped = 0
     import datetime
