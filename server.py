@@ -893,6 +893,51 @@ def _traffic_warmer():
         time.sleep(75)
 
 
+# Aggregate endpoints the stats page pulls on load. Each rebuild is a full DB
+# scan (verifications alone re-summarises 4k+ rows, ~1.4s), so a cache expiry
+# used to land on whichever real visitor arrived first. Rebuilding each on a
+# background cadence shorter than its route TTL keeps the hot snapshot warm so
+# users never pay the foreground rebuild. Keys/TTLs mirror the route handlers.
+# Builders are lambdas because several are defined below this point in the
+# module; the lambda bodies resolve at call time, not at this tuple's import.
+_WARM_SPECS = (
+    ("verifications:list", 30, lambda: _verification_summaries(), 20),
+    ("worldmap", 60, lambda: _worldmap_doc(), 45),
+    ("starmap", 60, lambda: _starmap_doc(), 45),
+)
+
+
+def _warm_once(next_due):
+    """One warming pass: refresh every spec whose interval has elapsed.
+
+    Split out from _background_warmer so the pass is unit-testable without
+    racing the loop or mocking sleep. Returns nothing; advances next_due in place.
+    """
+    now = time.time()
+    for i, (key, ttl, build, interval) in enumerate(_WARM_SPECS):
+        if now >= next_due[i]:
+            try:
+                _ttl(key, ttl, build)
+            except Exception:
+                pass
+            next_due[i] = time.time() + interval
+
+
+def _background_warmer():
+    """Refresh expensive aggregate caches off the request path (see _WARM_SPECS).
+
+    Calls the ordinary _ttl() getter, so each warm populates the same cache key
+    the route reads, and the single-flight logic means a warm that overlaps a
+    user request just hands the user the previous snapshot instead of stacking
+    a second rebuild. Failures are swallowed: a warm miss is invisible because
+    the route can still build on demand.
+    """
+    next_due = [0.0] * len(_WARM_SPECS)  # warm all specs immediately on boot
+    while True:
+        _warm_once(next_due)
+        time.sleep(5)
+
+
 def _mutual_urls(cards, visits):
     urls = {c.get("card_url") for c in cards if c.get("card_url")}
     back = set()
@@ -2634,6 +2679,7 @@ def main():
         pass
     srv = BoundedThreadingHTTPServer((host, port), Handler)
     threading.Thread(target=_traffic_warmer, name="traffic-warmer", daemon=True).start()
+    threading.Thread(target=_background_warmer, name="background-warmer", daemon=True).start()
     print(f"longyi-travel-agent on http://{host}:{port}  (public_base={config.public_base()})")
     try:
         srv.serve_forever()

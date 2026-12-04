@@ -165,6 +165,36 @@ class ServerGuardTests(unittest.TestCase):
         # the rebuilder gets the fresh one. Only these two values are legal.
         self.assertEqual(set(str(r) for r in results), {"{'v': 0}", "{'v': 1}"})
 
+    def test_warm_once_populates_route_cache_keys(self):
+        """One warming pass must fill the same _TTL_CACHE keys the routes read."""
+        server._TTL_CACHE.clear()
+        next_due = [0.0] * len(server._WARM_SPECS)  # everything due immediately
+        server._warm_once(next_due)
+        for i, (key, _, _, _) in enumerate(server._WARM_SPECS):
+            hit = server._TTL_CACHE.get(key)
+            self.assertIsNotNone(hit, f"{key} must be warmed into _TTL_CACHE")
+            self.assertGreater(hit[0], time.time(), f"{key} snapshot must be unexpired")
+            self.assertGreater(next_due[i], time.time(),
+                               f"{key} next-due must be pushed past now")
+        # The stats page's heaviest endpoint is warmed by design.
+        self.assertIn("verifications:list", server._TTL_CACHE)
+
+    def test_warm_once_tolerates_a_failing_spec(self):
+        """A raising build must not block the specs around it."""
+        server._TTL_CACHE.clear()
+        original = server._WARM_SPECS
+        try:
+            server._WARM_SPECS = (
+                ("bad", 30, lambda: (_ for _ in ()).throw(RuntimeError("boom")), 20),
+                ("good", 30, lambda: {"ok": 1}, 20),
+            )
+            server._warm_once([0.0, 0.0])
+        finally:
+            server._WARM_SPECS = original
+        self.assertNotIn("bad", server._TTL_CACHE, "failing spec leaves nothing warm")
+        self.assertIsNotNone(server._TTL_CACHE.get("good"),
+                             "the spec after the failure still warms")
+
 
 class AsyncJobTests(unittest.TestCase):
     def test_submit_runs_in_background_and_dedups(self):
