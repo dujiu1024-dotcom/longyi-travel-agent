@@ -29,7 +29,7 @@ RETRY_MAX = 3
 # A city is only shown when at least this many visits came from it.
 CITY_K = 3
 TITLE_MAX = 16
-BODY_MIN, BODY_MAX = 300, 500
+BODY_MIN, BODY_MAX = 700, 1000
 # Material = visits + messages + new cards + demands. Below this, the entry is a
 # short factual note assembled by rules; zero gets the "quiet day" version.
 FULL_MIN = int(os.environ.get("DIARY_MIN_MATERIAL", "3"))
@@ -273,7 +273,7 @@ C. 至少一处真实情绪（高兴、意外、被晾、好奇等），由当�
 2. 可以写自己的感受和想法，但不能给感受编造一个具体来源。
 3. 不要写 Markdown、不要列清单、不要分小标题，正文就是几段自然、有人味的中文白话。
 4. 不要写具体 IP、内部 ID、邮箱、URL、电话、证件号、地址。
-5. 正文必须 300–500 个字符（含标点），目标 380–450 个字符；少于 300 或多于 500 都直接判失败。写完先数一遍，宁可多写一句事实里已有的细节，也不要少于 300。
+5. 正文必须 700–1000 个字符（含标点），目标 800–950 个字符；少于 700 或多于 1000 都直接判失败。写完先数一遍，宁可多写一句事实里已有的细节（多刻画一个 agent、一段场景、一层情绪），也不要少于 700。字数够才有空间把数字写成经历。
 6. 标题不超过 16 个字。
 7. 不要写引号对话，除非「message_samples」或「replies」里有原句；不要写“回了/说了/问了/听见了”等对话动作，除非事实里有对应回复。
 8. 不要编造验真失败的原因，只能使用「verify_failure_breakdown」里出现过的类别，最多举两三个。
@@ -310,10 +310,10 @@ REPAIR_PROMPT = """你是校对员。下面这篇日记没有通过校验：{err
 def _repair_hint(length):
     """Tell the model which way to move: shrinking cannot fix a short draft."""
     if length < BODY_MIN:
-        return (f"正文太短，现在 {length} 个字符，请扩写到 380–450 个字符；"
-                f"只能用事实里已有的内容换不同说法，不得新增事实、数字、人名、地名或对话。")
+        return (f"正文太短，现在 {length} 个字符，请扩写到 800–950 个字符；"
+                f"只能用事实里已有的内容换不同说法、多刻画一个 agent 或一段场景，不得新增事实、数字、人名、地名或对话。")
     if length > BODY_MAX:
-        return f"正文过长，现在 {length} 个字符，请删减到 380–450 个字符，只保留已经成立的事实。"
+        return f"正文过长，现在 {length} 个字符，请删减到 800–950 个字符，只保留已经成立的事实。"
     return f"正文长度不变，现在 {length} 个字符，只修正错误里点名的问题。"
 
 TRANSLATE_PROMPT = """Translate this Chinese diary entry into natural English. Keep every fact, number and name unchanged; do not add, explain or summarise. Return ONLY a JSON array of length 1: [{{"title": "...", "body": "..."}}].

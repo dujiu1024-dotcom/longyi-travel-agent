@@ -23,8 +23,8 @@ UTC = datetime.timezone.utc
 NEXT_DAY = datetime.datetime(2026, 12, 2, 19, 0, tzinfo=UTC)
 
 
-def pad(text, total=360):
-    """Make a 300–500 character body while keeping the leading claim intact."""
+def pad(text, total=800):
+    """Make a 700–1000 character body while keeping the leading claim intact."""
     filler = "我把门口又看了一遍，只记下能核对的东西，没有多写别的。"
     text = text.strip()
     while len(text) < total:
@@ -243,7 +243,7 @@ class DiaryGenerateTests(unittest.TestCase):
     def test_oversized_body_is_trimmed_at_a_sentence_end(self):
         for i in range(3):
             visit(self.con, f"2026-12-02T0{i}:00:00Z")
-        item = {"title": "长文", "body": pad("今天来了 3 位访客。", total=520) + "。"}
+        item = {"title": "长文", "body": pad("今天来了 3 位访客。", total=1100) + "。"}
         rec = diary.generate(self.con, DAY, llm=FakeLLM(generated=[item]), now=NEXT_DAY)
         self.assertEqual(rec["status"], "ok")
         self.assertLessEqual(len(rec["body"]), diary.BODY_MAX)
