@@ -133,6 +133,38 @@ class ServerGuardTests(unittest.TestCase):
             self.assertEqual(server._ttl("k", 10, lambda: calls.append(1) or "c"), "c")
         self.assertEqual(len(calls), 2)
 
+    def test_ttl_single_flight_serves_stale_during_rebuild(self):
+        """A burst must not stack N rebuilds, and must not block behind one."""
+        server._TTL_CACHE.clear()
+        server._TTL_BUILD_LOCKS.clear()
+        builds = []
+        gate = threading.Event()
+
+        def build():
+            builds.append(1)
+            gate.wait(2.0)  # hold the rebuild open so others arrive mid-build
+            return {"v": len(builds)}
+
+        # Populate a fresh snapshot, then hand-expire it so the burst sees a
+        # stale value but no in-flight rebuild yet.
+        self.assertEqual(server._ttl("k", 30, lambda: {"v": 0}), {"v": 0})
+        server._TTL_CACHE["k"] = (time.time() - 1, {"v": 0})
+
+        results = []
+        threads = [threading.Thread(target=lambda: results.append(
+            server._ttl("k", 30, build))) for _ in range(8)]
+        for t in threads:
+            t.start()
+        time.sleep(0.05)
+        gate.set()  # release the in-flight rebuild
+        for t in threads:
+            t.join()
+
+        self.assertEqual(len(builds), 1, "burst must trigger a single rebuild")
+        # Stale-while-rebuild: mid-rebuild callers get the previous snapshot,
+        # the rebuilder gets the fresh one. Only these two values are legal.
+        self.assertEqual(set(str(r) for r in results), {"{'v': 0}", "{'v': 1}"})
+
 
 class AsyncJobTests(unittest.TestCase):
     def test_submit_runs_in_background_and_dedups(self):

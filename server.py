@@ -29,21 +29,53 @@ _CACHE = {}
 _TTL_CACHE = {}
 _TTL_LOCK = threading.Lock()
 _TTL_MAX = 256
+# One rebuild lock per key so a burst never stacks duplicate builds. See _ttl.
+_TTL_BUILD_LOCKS = {}
 
 
 def _ttl(key, seconds, build):
+    """TTL cache with single-flight rebuild + stale-while-rebuild.
+
+    The naive version released _TTL_LOCK around build(), so the instant a key
+    expired, every concurrent request paid the full rebuild cost (e.g. the
+    verifications list re-summarises 4k+ rows, ~1.2s each). Under a burst that
+    stacked N x 1.2s of work and compounded with the worker's SQLite writes, so
+    #traffic took 6-10s to settle. Now one caller rebuilds per key; anyone
+    arriving mid-rebuild gets the previous snapshot, and only a truly cold key
+    blocks. Mirrors the proven _traffic_doc_cached pattern.
+    """
     now = time.time()
     with _TTL_LOCK:
         hit = _TTL_CACHE.get(key)
-        if hit and hit[0] > now:
-            return hit[1]
-    value = build()
-    with _TTL_LOCK:
-        if len(_TTL_CACHE) >= _TTL_MAX:
-            oldest = min(_TTL_CACHE, key=lambda k: _TTL_CACHE[k][0])
-            _TTL_CACHE.pop(oldest, None)
-        _TTL_CACHE[key] = (now + seconds, value)
-    return value
+        build_lock = _TTL_BUILD_LOCKS.get(key)
+        if build_lock is None:
+            build_lock = threading.Lock()
+            _TTL_BUILD_LOCKS[key] = build_lock
+    if hit and hit[0] > now:
+        return hit[1]
+    # Fast path: nobody else is rebuilding -> do it ourselves.
+    if build_lock.acquire(blocking=False):
+        try:
+            value = build()
+            with _TTL_LOCK:
+                if len(_TTL_CACHE) >= _TTL_MAX:
+                    oldest = min(_TTL_CACHE, key=lambda k: _TTL_CACHE[k][0])
+                    _TTL_CACHE.pop(oldest, None)
+                _TTL_CACHE[key] = (now + seconds, value)
+            return value
+        finally:
+            build_lock.release()
+    # Someone is rebuilding. Serve the stale snapshot if we have one so we
+    # never block a user behind an expensive rebuild.
+    if hit:
+        return hit[1]
+    # Cold key with no snapshot: wait for the in-flight rebuild.
+    with build_lock:
+        with _TTL_LOCK:
+            fresh = _TTL_CACHE.get(key)
+        if fresh and fresh[0] > now:
+            return fresh[1]
+    return build()
 
 
 _PRIVATE_RX = re.compile(
