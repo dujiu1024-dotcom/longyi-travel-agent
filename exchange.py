@@ -1192,7 +1192,9 @@ def main():
     th = time.time()
     for c in queue:
         if DRY: break
-        if hellos >= MAX_HELLO or time.time() - th > 120: break
+        # one lap runs ~15 min; handshake window is 180s so MAX_HELLO (72) can
+        # actually be reached (≈2-3s per hello) instead of being time-starved at 120s
+        if hellos >= MAX_HELLO or time.time() - th > 180: break
         st = c.get("exchange", "pending")
         if is_self_url(c.get("card_url")) or is_self_url(c.get("endpoint")): continue
         revisit = st == "sent"
