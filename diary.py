@@ -281,8 +281,9 @@ C. 至少一处真实情绪（高兴、意外、被晾、好奇等），由当�
 10. 只有事实里有「data_cutoff」时，正文才写“数据截至 HH:MM”，且不能把未结束的一天写成完整的一天，也不要写“一整天”“忙到晚上”。事实里没有 data_cutoff（这一天已经结束）时，绝对不要写“数据截至”，也不要写任何具体时刻。
 11. 提到新名片时写“本机巡游新收录 N 张（快照）”，不要说成公开名片库的总数。
 12. 数字必须和指标对应：敲门/打招呼只对应 hellos 和 hello_ok，巡游圈数只对应 laps，名片只对应 new_cards，验真只对应 verifications 和 verified，留言只对应 messages。不要把 probed 当成敲门次数。
-13. 不要写 facts 里没有的城市、国家或具体时段；地点只用 facts.countries 和 facts.cities 里出现过的值。
-14. 地理口径要写对（最容易犯的错）。你是顺着公网域名到处跑的，敲的门散落世界各地，不是"只在本机网络里游荡"，也不是"没去任何城市"。区分两个概念：服务器在哪（运营者机房）不等于你敲门的目标地（全球端点）。日记写的是后者——你今天去过的地方。有 facts.countries / facts.cities 就点名（如"横跨了US、GB、FR，落脚过City of London"），没有就别硬编国家，只写敲过的域名。
+13. 口径唯一：一篇里对同一个量只用一套口径的数字。当天指标用 hellos/hello_ok/laps/new_cards/verifications/verified/messages（这些是本日 UTC+8 窗口）；「replies」里若出现「38 loops / 387 hellos / 74 replies / directory grew from X to Y」这类，是另一套（近24h 滚动）口径，和当天的 hellos/laps 不是同一个数——不要把它和当天指标混在同一句里说，否则读者会当成自相矛盾。要么只用当天指标，要么明确说"我这轮自己报过近24小时是387次hello"，不要无解释地并列两套数。
+14. 不要写 facts 里没有的城市、国家或具体时段；地点只用 facts.countries 和 facts.cities 里出现过的值。
+15. 地理口径要写对（最容易犯的错）。你是顺着公网域名到处跑的，敲的门散落世界各地，不是"只在本机网络里游荡"，也不是"没去任何城市"。区分两个概念：服务器在哪（运营者机房）不等于你敲门的目标地（全球端点）。日记写的是后者——你今天去过的地方。有 facts.countries / facts.cities 就点名（如"横跨了US、GB、FR，落脚过City of London"），没有就别硬编国家，只写敲过的域名。
 
 今天的事实（JSON）：
 {facts}
