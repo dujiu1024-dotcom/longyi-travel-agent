@@ -1383,6 +1383,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/.well-known/mcp.json":
             return self._json(200, mcp_tools.manifest(),
                               {"Cache-Control": "no-store", **self._cors()}, head)
+        if path == "/.well-known/x402":
+            return self._json(200, payments.well_known_doc(),
+                              {"Cache-Control": "public, max-age=300", **self._cors()}, head)
         if path.rstrip("/") in ("/mcp", "/api/mcp"):
             return self._send(405, b'{"error":"method not allowed; use POST for MCP"}',
                               "application/json; charset=utf-8",
@@ -1429,6 +1432,15 @@ class Handler(BaseHTTPRequestHandler):
                                     "credit_expires_at": exp,
                                     "session_expires_at": payments.session_expiry(token)},
                               {"Cache-Control": "no-store", **self._cors()}, head)
+        # A read-only discovery probe (GET/HEAD) reaches the same 402 challenge
+        # as POST without executing the skill.  Data still requires a paid POST.
+        sku = PAID_SKUS.get(path)
+        if sku:
+            if not self._limited("paid"):
+                return
+            quote = payments.quote(sku, 1)
+            resource = config.site_base().rstrip("/") + path
+            return self._pay402(sku, resource, int(quote["units"]), head=head)
         if path == "/api/verifications.json":
             return self._verifications(head)
         if path == "/badge.svg":
@@ -2105,14 +2117,14 @@ class Handler(BaseHTTPRequestHandler):
             con.close()
         self._json(200, rec, self._cors())
 
-    def _pay402(self, sku, resource, units, reason="payment required", status=402):
+    def _pay402(self, sku, resource, units, reason="payment required", status=402, head=False):
         """Return the v2 PaymentRequired body plus the canonical base64 header."""
         doc = payments.payment_required(sku, resource, units, reason)
         headers = {**self._cors(), "Cache-Control": "no-store"}
         if status == 402:
             headers["PAYMENT-REQUIRED"] = base64.b64encode(
                 json.dumps(doc, separators=(",", ":")).encode()).decode()
-        return self._json(status, doc, headers)
+        return self._json(status, doc, headers, head)
 
     def _paid(self, path):
         """Metered x402 skills.  Free surfaces never pass through here."""

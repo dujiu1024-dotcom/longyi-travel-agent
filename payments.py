@@ -814,6 +814,31 @@ def pricing_doc() -> dict:
     }
 
 
+def well_known_doc() -> dict:
+    """Resource-server capability manifest for /.well-known/x402.
+
+    Follows draft-hawkins-x402-dns-discovery: the manifest only advertises
+    resources on this host and a contact-free description; payment terms stay
+    in each resource's own 402 challenge.
+    """
+    base = config.site_base().rstrip("/")
+    resources = [{
+        "url": base + spec["path"],
+        "method": spec["method"],
+        "description": spec["description_en"],
+    } for spec in SKUS.values()]
+    return {
+        "x402Version": 2,
+        "kind": "resource-server",
+        "name": "Longyi Network Cruiser",
+        "description": "Agent-card directory and signed verification API; paid routes are metered in USDC on Base over x402.",
+        "resources": resources,
+        "attestation": {"type": "none"},
+        "docs": base + "/pricing",
+        "updated": now_iso(),
+    }
+
+
 def accepts_for(sku: str, resource: str, units: int) -> dict:
     spec = SKUS.get(sku) or {}
     return {

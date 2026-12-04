@@ -79,6 +79,17 @@ class VerifyTest(unittest.TestCase):
         self.assertEqual(cm.exception.code, "bad_signature")
 
 
+class WellKnownTest(unittest.TestCase):
+    def test_manifest_lists_every_paid_route(self):
+        doc = payments.well_known_doc()
+        self.assertEqual(doc["x402Version"], 2)
+        self.assertEqual(doc["kind"], "resource-server")
+        names = {r["url"].rsplit("/api/paid/", 1)[-1] for r in doc["resources"]}
+        self.assertEqual(names, {"lookup", "verify", "stats", "batch-status"})
+        self.assertTrue(all(r["method"] == "POST" for r in doc["resources"]))
+        self.assertNotIn("contact", doc)
+
+
 class MeterTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
