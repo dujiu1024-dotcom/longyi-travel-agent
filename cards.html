@@ -144,6 +144,10 @@ function tallyOther(items){
  return out;
 }
 function trustCounts(){
+ // Prefer the server-derived by_tier facets (added in _cards_page) over
+ // re-deriving from by_verify in JS — same logic, less client work.
+ const bt=facets.by_tier;
+ if(bt) return {verified:bt.verified||0,observed:bt.observed||0,unconfirmed:bt.unconfirmed||0,total:CARD_COUNT||total};
  const tc=window.tierCounts?window.tierCounts(facets.by_verify,CARD_COUNT||total):{verified:facets.verified||0,observed:0,unconfirmed:0,total:CARD_COUNT||total};
  return tc;
 }
@@ -182,33 +186,20 @@ async function expandStatic(btn){
  ul.insertBefore(frag,holder||null);
  if(holder)holder.remove();
 }
-function keepLocal(c){
- if(cat==="no_description"){if(hasDesc(c))return false}
- else if(cat==="other"){if(!hasDesc(c))return false}
- else if(cat&&(c.category||"other")!==cat)return false;
- if(onlyOk&&c.verify!=="verified")return false;
- if(onlyPrice&&!c.price)return false;
- if(fp&&c.protocol!==fp)return false;
- if(fs&&c.verify!==fs)return false;
- if(fc&&c.country!==fc)return false;
- const term=$("q").value.trim().toLowerCase();
- if(term){const hay=[c.name,c.name_zh,c.description,c.description_zh,c.provider,c.endpoint,c.card_url,...(c.skills||[])].join(" ").toLowerCase();if(!hay.includes(term))return false}
- return true;
-}
-// Tier filtering needs a group of verification states, which the paged API
-// cannot express today. Load the same grid the server uses, then filter/sort
-// locally; the first click pays one grid download, later clicks reuse it.
 function loadTier(){
- const base=fetch("api/cards?per=1",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
- return Promise.all([base,gridCards()]).then(([d,cards])=>{
-  if(!cards){showErr("HTTP");return}
-  if(d){facets=d.facets||{};CARD_COUNT=d.count||0;upd=d.updated;CL=d.categories||{}}
-  const rows=cards.filter(c=>(window.trustTier?window.trustTier(c.verify):c.verify)===tier&&keepLocal(c));
-  if(recent)rows.sort((a,b)=>String(b.exchanged_at||b.first_seen||"").localeCompare(String(a.exchanged_at||a.first_seen||"")));
-  else rows.sort((a,b)=>String(a.name||"").toLowerCase().localeCompare(String(b.name||"").toLowerCase()));
-  total=rows.length;lastTP=Math.max(1,Math.ceil(total/PER));page=Math.min(page,lastTP);
-  all=rows.slice((page-1)*PER,page*PER);
-  counts();chrome();render();statusLine($("st"),CARD_COUNT||total,total?Date.parse(upd):0);
+ // The paged API now derives the trust tier server-side (api/cards?tier=...),
+ // so tier clicks stay paged and tiny instead of pulling the full grid.
+ const u=new URLSearchParams({page:String(page),per:String(PER),sort:recent?"recent":"name",tier:tier});
+ const q=$("q").value.trim();if(q)u.set("q",q);
+ if(cat)u.set("category",cat);
+ if(onlyOk)u.set("ok","1");
+ if(onlyPrice)u.set("price","1");
+ if(fp)u.set("protocol",fp);
+ if(fs)u.set("status",fs);
+ if(fc)u.set("country",fc);
+ return fetch("api/cards?"+u.toString(),{cache:"no-store"}).then(r=>{if(!r.ok)throw "HTTP "+r.status;return r.json()}).then(d=>{
+  all=d.items||[];total=d.total||0;lastTP=d.pages||1;facets=d.facets||{};upd=d.updated;CL=d.categories||{};LASTUPD=d.updated;CARD_COUNT=d.count||0;
+  counts();chrome();render();statusLine($("st"),d.count,total?Date.parse(upd):0);
  }).catch(showErr);
 }
 function filterParams(){

@@ -121,6 +121,25 @@ def _grid_doc():
     return d
 
 
+_UNCONFIRMED_STATUS = frozenset(("unreachable", "invalid_endpoint"))
+
+
+def _tier_of(verify):
+    """Derive the three-bucket trust tier the UI shows, from a raw verify status.
+
+    Mirrors the client's trustTier(): verified stays verified, unreachable /
+    invalid_endpoint become unconfirmed, everything else is observed. Kept here
+    so the paged API can filter by tier without shipping the full grid to the
+    browser (which was costing a multi-second full-grid download on filter
+    clicks)."""
+    v = verify or ""
+    if v == "verified":
+        return "verified"
+    if v in _UNCONFIRMED_STATUS:
+        return "unconfirmed"
+    return "observed"
+
+
 def _page_args(qs, default=24, limit=96):
     def num(k, fallback):
         try:
@@ -2075,11 +2094,15 @@ class Handler(BaseHTTPRequestHandler):
         proto = qs.get("protocol", [""])[0]
         country = qs.get("country", [""])[0]
         status_f = qs.get("status", [""])[0]
+        tier_f = qs.get("tier", [""])[0]
         sort = qs.get("sort", ["recent"])[0]
 
         def keep(c):
             if cat and (c.get("category") or "other") != cat: return False
             if status_f and c.get("verify") != status_f: return False
+            # Trust tier is derived from the raw verify status (see _tier_of);
+            # filtering here lets the UI page tiers without the full grid.
+            if tier_f and _tier_of(c.get("verify")) != tier_f: return False
             if only_ok and c.get("verify") != "verified": return False
             if only_price and not c.get("price"): return False
             if proto and c.get("protocol") != proto: return False
@@ -2103,12 +2126,15 @@ class Handler(BaseHTTPRequestHandler):
 
         cats, protos, countries = {}, {}, {}
         by_verify = {}
+        by_tier = {"verified": 0, "observed": 0, "unconfirmed": 0}
         verified = priced = 0
         for c in cards:
             k = c.get("category") or "other"
             cats[k] = cats.get(k, 0) + 1
             vk = c.get("verify") or "self_described"
             by_verify[vk] = by_verify.get(vk, 0) + 1
+            tk = _tier_of(vk)
+            by_tier[tk] = by_tier.get(tk, 0) + 1
             p = c.get("protocol")
             if p: protos[p] = protos.get(p, 0) + 1
             cc = c.get("country")
@@ -2123,6 +2149,7 @@ class Handler(BaseHTTPRequestHandler):
                          "facets": {"categories": cats, "protocols": protos,
                                     "countries": countries,
                                     "by_verify": by_verify,
+                                    "by_tier": by_tier,
                                     "country_names": {cc: geoname.country_zh(cc) for cc in countries},
                                     "verified": verified, "price": priced}},
                    {"Cache-Control": "no-store"}, head)
