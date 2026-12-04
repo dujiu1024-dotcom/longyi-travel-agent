@@ -62,9 +62,14 @@ fi
 # --------------------------------------------------------------------------
 # 2) Worker heartbeat (must have sent a hello in the last N minutes)
 # --------------------------------------------------------------------------
-HEARTBEAT_MIN="${LONGYI_MONITOR_HEARTBEAT_MIN:-30}"
+HEARTBEAT_MIN="${LONGYI_MONITOR_HEARTBEAT_MIN:-60}"
+# Any roamer activity counts as a heartbeat: a hello pass (whatever its result),
+# a recheck, an explore pass or a sitegen all show the worker is alive and
+# making progress.  Only a fully silent window is a stuck worker.  A 60min
+# window spans at least one full lap (a lap runs ~15-30min), so a quiet gap
+# between laps can no longer false-positive as "0 handshakes".
 recent="$(sudo journalctl -u longyi-travel-agent-worker --since "-${HEARTBEAT_MIN}min" \
-            --no-pager -o cat 2>/dev/null | grep -cE "hello .* sent")" || recent=0
+            --no-pager -o cat 2>/dev/null | grep -cE "hello |recheck |explore:|sitegen:")" || recent=0
 if [ "${recent:-0}" -eq 0 ]; then
   fire "monitor-heartbeat" \
     "worker sent 0 handshakes in the last ${HEARTBEAT_MIN}min — roamer may be stuck (check journalctl -u longyi-travel-agent-worker)"
