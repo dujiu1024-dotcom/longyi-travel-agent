@@ -179,6 +179,25 @@ class GenerateTests(unittest.TestCase):
         # remaining pending nodes have no data source -> returns None
         self.assertIsNone(again)
 
+    def test_failed_row_stays_pending_for_retry(self):
+        # A failed milestone row must NOT count as fired: the node stays
+        # pending so the worker can retry it. The model returns a bare string
+        # (never a one-item array), so every attempt fails validation.
+        node = {"key": milestones.FIRST_KEY, "group": "起点", "label": "刚接触这个世界",
+                "threshold": 1, "day": "2026-11-30", "value": 3, "is_first": True}
+
+        class BadLLM:
+            def __call__(self, prompt, n=1, meta=None):
+                if "Translate this Chinese diary entry" in prompt:
+                    return [{"title": "x", "body": "x."}]
+                return "not a one-item array"
+
+        rec = diary.generate_milestone(self.con, node, llm=BadLLM())
+        self.assertEqual(rec["status"], "failed")
+        self.assertEqual(milestones.fired(self.con, "2026-11-30"), set())
+        pend = milestones.pending(self.con)
+        self.assertIn(milestones.FIRST_KEY, {m["key"] for m in pend})
+
     def test_milestone_is_independent_of_the_narrative_diary(self):
         # The crossing day already has a curated narrative entry. The milestone
         # still gets its OWN row in a separate table; the narrative is untouched.

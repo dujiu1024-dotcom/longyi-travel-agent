@@ -1237,7 +1237,10 @@ def generate_milestone(con, node, llm=None, now=None, force=False):
                               ensure_ascii=False)
 
     def failed(error):
-        b = dict(basis); b["_attempts"] = 1
+        prev_rec = get_milestone(con, day, node["key"])
+        prev_basis = (prev_rec.get("basis") or {}) if prev_rec else {}
+        attempts = max(1, int(prev_basis.get("_attempts") or 1)) + 1
+        b = dict(basis); b["_attempts"] = attempts
         rec = {"date": day, "node_key": node["key"], "title": "", "body": "", "basis": b,
                "model": "", "generated_at": _now_iso(now), "status": "failed",
                "error": str(error)[:500], "title_en": None, "body_en": None,

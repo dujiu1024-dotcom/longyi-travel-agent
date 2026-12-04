@@ -79,13 +79,14 @@ def anchor_day(con):
 
 
 def fired(con, day):
-    """Node keys that already have a milestone row on this day.
+    """Node keys that already have a *successful* milestone row on this day.
 
-    Grounded in the milestone table itself (not the narrative diary's basis),
-    so a node fires exactly when its own row is missing.
+    Grounded in the milestone table (not the narrative diary's basis), so a
+    node fires exactly when it has no ok row yet. A failed row does NOT count
+    as fired — the node stays pending so maybe_milestone can retry it.
     """
     return {r[0] for r in con.execute(
-        "SELECT node_key FROM diary_milestones WHERE date=?", (day,))}
+        "SELECT node_key FROM diary_milestones WHERE date=? AND status='ok'", (day,))}
 
 
 def pending(con):
