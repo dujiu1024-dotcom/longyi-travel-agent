@@ -287,7 +287,7 @@ REPAIR_PROMPT = """你是校对员。下面这篇日记没有通过校验：{err
 
 只修改这篇日记，标题不超过 16 个字符。{length_hint}
 
-数字必须和指标对应，不要补写事实里没有的地名、时段或对话。错误里点名的数字不在事实里，必须删掉它们或换成事实中已有的数字。如果错误说“invents a data cutoff”，就删掉“数据截至”和后面的时间；事实里没有 data_cutoff 时正文不能出现任何具体时刻。如果错误说“reported speech”，删掉所有“回了/说了/告诉我/回复说”之类的转述，或只直接引用 replies 里的原句。如果错误说“failure cause”，删掉验真失败的原因，或只使用 verify_failure_breakdown 里出现过的类别。
+数字必须和指标对应，不要补写事实里没有的地名、时段或对话。错误里点名的数字不在事实里，必须删掉它们或换成事实中已有的数字。如果错误说“invents a data cutoff”，就删掉“数据截至”和后面的时间；事实里没有 data_cutoff 时正文不能出现任何具体时刻。如果错误说“quoted text”，删掉所有引号“”和引号里的字，或只保留 replies 里原样出现的句子。如果错误说“reported speech”，删掉所有“回了/说了/告诉我/回复说”之类的转述，或只直接引用 replies 里的原句。如果错误说“failure cause”，删掉验真失败的原因，或只使用 verify_failure_breakdown 里出现过的类别。
 
 事实（JSON）：
 {facts}
