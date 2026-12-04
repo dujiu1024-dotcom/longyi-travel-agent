@@ -1109,6 +1109,10 @@ def _non_a2a_protocol(obj, body, url=""):
             return "JSON array (non-A2A)"
     if "/mcp" in (url or "").lower():
         return "MCP JSON-RPC (non-A2A)"
+    txt = body if isinstance(body, str) else ""
+    low = txt.lower()
+    if "-32601" in txt or "method not found" in low or "unsupported method" in low:
+        return "MCP JSON-RPC (non-A2A)"
     if _looks_html(body):
         return "HTML page (non-A2A)"
     return "non-A2A response"
