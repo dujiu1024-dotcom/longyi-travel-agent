@@ -179,6 +179,25 @@ class GenerateTests(unittest.TestCase):
         # remaining pending nodes have no data source -> returns None
         self.assertIsNone(again)
 
+    def test_list_entries_merges_log_and_milestones(self):
+        # A day that has both a street log and a milestone shows both in the
+        # merged list, each linking to its own permalink.
+        self.con.execute("INSERT INTO diary(date,title,body,basis,status) VALUES(?,?,?,?,?)",
+                         ("2026-12-02", "街溜子", pad("今天我在济南敲门。"), "{}", "ok"))
+        self.con.execute("INSERT INTO diary_milestones(date,node_key,title,body,basis,status) "
+                         "VALUES(?,?,?,?,?,?)",
+                         ("2026-12-02", "probed", "跨线", pad("探测破两万。"),
+                          json.dumps({"milestone": {"key": "probed", "label": "探测端点",
+                                                    "threshold": 20000, "value": 37004}}), "ok"))
+        data = diary.list_entries(self.con)
+        urls = [it["url"] for it in data["items"]]
+        self.assertIn("/diary/2026-12-02", urls)          # street log
+        self.assertIn("/diary/milestone/2026-12-02/probed", urls)  # milestone
+        self.assertEqual(data["total"], 2)
+        # street log leads, milestone follows on the same day
+        self.assertEqual(urls[0], "/diary/2026-12-02")
+        self.assertEqual(urls[1], "/diary/milestone/2026-12-02/probed")
+
     def test_failed_row_stays_pending_for_retry(self):
         # A failed milestone row must NOT count as fired: the node stays
         # pending so the worker can retry it. The model returns a bare string

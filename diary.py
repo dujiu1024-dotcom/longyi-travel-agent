@@ -771,7 +771,12 @@ def get(con, day):
 
 
 def list_entries(con, page=1, per=DIARY_PER, month=None, date=None):
-    """Reverse-chronological page, optionally filtered by month or exact date."""
+    """Reverse-chronological page, optionally filtered by month or exact date.
+
+    The daily street log and the milestone entries are merged into one stream,
+    newest first, each carrying its own permalink — a day that crossed a
+    threshold shows both its street log and its milestone side by side.
+    """
     where, params = [], []
     if date and DAY_RE.match(date):
         where.append("date=?")
@@ -781,17 +786,28 @@ def list_entries(con, page=1, per=DIARY_PER, month=None, date=None):
         params.append(month + "-%")
     clause = (" WHERE " + " AND ".join(where)) if where else ""
     per = max(1, min(96, int(per or DIARY_PER)))
-    total = con.execute("SELECT COUNT(*) FROM diary" + clause, params).fetchone()[0]
+
+    log_rows = con.execute("SELECT date,title,body,basis,model,generated_at,status,error,"
+                           "title_en,body_en,translated_at FROM diary" + clause +
+                           " ORDER BY date DESC", params).fetchall()
+    ms_rows = con.execute("SELECT date,node_key,title,body,basis,model,generated_at,status,"
+                          "error,title_en,body_en,translated_at FROM diary_milestones" + clause +
+                          " ORDER BY date DESC", params).fetchall()
+    combined = [(r[0], "log", r) for r in log_rows] + [(r[0], "ms", r) for r in ms_rows]
+    # newest day first; within a day the street log leads, then its milestones.
+    # Sort by kind ascending (log<ms) so a plain reverse() puts the log first
+    # on each day while still ordering days newest-first.
+    combined.sort(key=lambda t: (t[0], 0 if t[1] == "ms" else 1), reverse=True)
+
+    total = len(combined)
     pages = max(1, (total + per - 1) // per)
     page = max(1, min(int(page or 1), pages))
-    rows = con.execute("SELECT date,title,body,basis,model,generated_at,status,error,"
-                       "title_en,body_en,translated_at FROM diary" + clause +
-                       " ORDER BY date DESC LIMIT ? OFFSET ?",
-                       params + [per, (page - 1) * per]).fetchall()
+    page_slice = combined[(page - 1) * per: (page - 1) * per + per]
+    items = [_row(con, r) if kind == "log" else _mrow(r) for _, kind, r in page_slice]
     all_count = con.execute("SELECT COUNT(*) FROM diary").fetchone()[0]
     return {"updated": _now_iso(), "count": all_count, "total": total, "page": page,
             "per": per, "pages": pages, "month": month or "", "date": date or "",
-            "items": [_row(con, r) for r in rows]}
+            "items": items}
 
 
 # --- HTML ------------------------------------------------------------------
@@ -905,6 +921,7 @@ def render_index(data, month="", date=""):
     rows = []
     for rec in items:
         failed = rec.get("status") != "ok"
+        is_ms = "node_key" in rec  # milestone entries carry their node key
         title_zh = rec.get("title") or ("未生成" if failed else "")
         title_en = rec.get("title_en") or (title_zh if not failed else "Not generated")
         basis = rec.get("basis") or {}
@@ -913,13 +930,26 @@ def render_index(data, month="", date=""):
             body_en = "Generation failed for this day; it is marked as not generated."
         else:
             body_zh, body_en = _excerpt(rec), _excerpt(rec, en=True)
+        # A milestone carries a MILESTONE tag and its own basis line (the
+        # crossing); a street-log day keeps STREET LOG + the day's numbers.
+        tag = "MILESTONE" if is_ms else ("未生成" if failed else "STREET LOG")
+        if is_ms:
+            ms = basis.get("milestone") or {}
+            label = ms.get("label") or rec.get("node_key")
+            thr, val = ms.get("threshold"), ms.get("value")
+            line = "里程碑：%s" % _e(label)
+            if thr is not None and val is not None:
+                line += " · 首次越过 %s，现在累计 %s" % (_e(thr), _e(val))
+            basis_line = line
+        else:
+            basis_line = _basis_line(basis)
         rows.append(
-            f'<a class="diary-item" href="/diary/{_e(rec["date"])}">'
-            f'<div class="di-date">{_e(rec["date"])}<br>{"未生成" if failed else "STREET LOG"}</div>'
+            f'<a class="diary-item" href="{_e(rec["url"])}">'
+            f'<div class="di-date">{_e(rec["date"])}<br>{_e(tag)}</div>'
             f'<div class="di-main"><h3><span class="zh">{_e(title_zh)}</span>'
             f'<span class="en">{_e(title_en)}</span></h3>'
             f'<p><span class="zh">{_e(body_zh)}</span><span class="en">{_e(body_en)}</span></p>'
-            f'<div class="di-basis{" di-fail" if failed else ""}">{_e(_basis_line(basis))}</div></div></a>')
+            f'<div class="di-basis{" di-fail" if failed else ""}">{basis_line}</div></div></a>')
     if not rows:
         rows.append('<div class="panel" style="padding:22px 18px"><p class="mute" style="margin:0">'
                     '<span class="zh">还没有日记。生成之后会按日期倒序出现在这里。</span>'
