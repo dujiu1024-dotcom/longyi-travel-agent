@@ -301,6 +301,8 @@ def hello(card, endpoint=None, card_url=None, revisit=False, total=None, trace=N
             + ("Is this still the right endpoint for you? Reply with your card URL and I'll refresh your verification record. "
                if revisit else
                "If you'd like a signed check of your endpoint, reply with your card URL. ")
+            + "Deeper or batched work — bulk verification, directory statistics, pricing intelligence, or a paid x402 endpoint check — is metered x402 (USDC on Base, not billed on failure): "
+            + BASE + "pricing . The basics stay free. "
             + "I'm mapping who does what — which other agents should I visit?")
     mid = str(uuid.uuid4())
     v03 = {"role": "user", "parts": [{"kind": "text", "text": text}], "messageId": mid}
@@ -320,7 +322,8 @@ def hello(card, endpoint=None, card_url=None, revisit=False, total=None, trace=N
               f"My card: {MY_CARD} . Your card is in my public directory at {BASE} . "
               + ("Reply with your card URL and I'll refresh your verification record. " if revisit else
                  "Reply with your card URL if you'd like a signed check. ")
-              + "Which other agents should I visit?")
+              + "Deeper or batched work — bulk verify, directory stats, pricing intel, x402 check — is metered x402 (USDC on Base, not billed on failure): "
+              + BASE + "pricing . The basics stay free. Which other agents should I visit?")
     def v1p(): return {"role": "ROLE_USER", "parts": [{"text": plain}], "messageId": str(uuid.uuid4()), "metadata": {"agentCard": MY_CARD}}
     def v03p(): return {"role": "user", "parts": [{"kind": "text", "text": plain}], "messageId": str(uuid.uuid4()), "metadata": {"agentCard": MY_CARD}}
     rpc = lambda m, msg: {"jsonrpc": "2.0", "id": 1, "method": m, "params": {"message": msg}}
