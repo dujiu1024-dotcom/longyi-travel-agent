@@ -77,7 +77,7 @@ class ProbeMatrixTests(unittest.TestCase):
         for error, state in (
             ({"code": -32009, "message": "VERSION_NOT_SUPPORTED"}, "version"),
             ({"code": -32602, "message": "no skill selected"}, "needs_skill"),
-            ({"code": -32601, "message": "Method not found"}, "method"),
+            ({"code": -32601, "message": "Method not found"}, "not_a2a"),
         ):
             c = self._c({"jsonrpc": "2.0", "error": error})
             self.assertFalse(c["ok"])

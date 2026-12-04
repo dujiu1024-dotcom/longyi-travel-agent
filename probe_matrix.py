@@ -1155,11 +1155,17 @@ def classify(st, body, *, variant="", method="", url="", headers=None, err=""):
             if "skill" in low:
                 return {"state": "needs_skill", "ok": False, "protocol": "A2A (needs skill id)",
                         "detail": "request shape: skill id required: %s" % msg, "http_status": st}
-            if ("-32601" in msg or "method not found" in low or "unsupported method" in low
-                    or "-32602" in msg or "-32600" in msg or "invalid params" in low):
-                proto = "MCP JSON-RPC (non-A2A)" if "/mcp" in (url or "").lower() else "A2A JSON-RPC (request shape rejected)"
-                return {"state": "method", "ok": False, "protocol": proto,
-                        "detail": "method: %s rejected %s: %s" % (method or "request", url, msg), "http_status": st}
+            if ("-32601" in msg or "method not found" in low or "unsupported method" in low):
+                # A2A requires message/send. A server that answers method not found
+                # for it does not speak A2A -- that is the MCP/other-protocol
+                # signature, whatever the URL says. Shape errors (-32602/-32600)
+                # below stay as A2A request-shape problems.
+                return {"state": "not_a2a", "ok": False, "protocol": "MCP JSON-RPC (non-A2A)",
+                        "detail": "method: %s not implemented (MCP/other protocol): %s" % (method or "request", msg),
+                        "http_status": st}
+            if ("-32602" in msg or "-32600" in msg or "invalid params" in low):
+                return {"state": "method", "ok": False, "protocol": "A2A JSON-RPC (request shape rejected)",
+                        "detail": "request shape: %s" % msg, "http_status": st}
             if any(w in low for w in ("auth", "credential", "unauthorized", "forbidden", "api key", "token")):
                 return {"state": "auth_required", "ok": False, "protocol": "A2A (auth required)",
                         "detail": "authentication: %s" % msg, "http_status": st}
@@ -1207,11 +1213,12 @@ def classify(st, body, *, variant="", method="", url="", headers=None, err=""):
     if "version" in low or "-32009" in text:
         return {"state": "version", "ok": False, "protocol": "A2A (version gate)",
                 "detail": "version negotiation: HTTP %s %s" % (st, text), "http_status": st}
-    if ("-32601" in text or "method not found" in low or "unsupported method" in low
-            or "-32602" in text or "-32600" in text or "invalid params" in low):
-        proto = "MCP JSON-RPC (non-A2A)" if "/mcp" in (url or "").lower() else "A2A JSON-RPC (request shape rejected)"
-        return {"state": "method", "ok": False, "protocol": proto,
+    if ("-32601" in text or "method not found" in low or "unsupported method" in low):
+        return {"state": "not_a2a", "ok": False, "protocol": "MCP JSON-RPC (non-A2A)",
                 "detail": "method: HTTP %s %s" % (st, text), "http_status": st}
+    if ("-32602" in text or "-32600" in text or "invalid params" in low):
+        return {"state": "method", "ok": False, "protocol": "A2A JSON-RPC (request shape rejected)",
+                "detail": "request shape: HTTP %s %s" % (st, text), "http_status": st}
     if "skill" in low:
         return {"state": "needs_skill", "ok": False, "protocol": "A2A (needs skill id)",
                 "detail": "request shape: skill id required: HTTP %s %s" % (st, text), "http_status": st}

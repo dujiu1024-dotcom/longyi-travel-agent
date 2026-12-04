@@ -29,6 +29,18 @@ def _parse_ts(v):
         return 0.0
 
 
+def _is_mcp(c):
+    """A card whose observed protocol is MCP (or another non-A2A protocol).
+
+    These endpoints answered something that is not A2A -- most often
+    `-32601 method not found: message/send` or an MCP tools/serverInfo payload.
+    They never speak A2A, so they must not drag the A2A verification
+    denominator down; they are counted separately as mcp_cards.
+    """
+    p = (c.get("protocol_actual") or "").lower()
+    return "mcp" in p or "non-a2a" in p
+
+
 def metrics(con):
     now = time.time()
     cards = []
@@ -39,7 +51,10 @@ def metrics(con):
             continue
         if c.get("card_url") and not citations.is_self_url(c["card_url"]):
             cards.append(c)
-    total = len(cards)
+    mcp_cards = [c for c in cards if _is_mcp(c)]
+    a2a_cards = [c for c in cards if not _is_mcp(c)]
+    total = len(a2a_cards)
+    mcp_total = len(mcp_cards)
 
     rows = con.execute("SELECT subject_url, result, checked_at FROM verifications").fetchall()
     by_result = {}
@@ -120,6 +135,7 @@ def metrics(con):
         "checks": checks,
         "coverage": {
             "cards": total,
+            "mcp_cards": mcp_total,
             "recorded": recorded,
             "recorded_ratio": round(recorded / total, 4) if total else 0.0,
             "verified": verified,
@@ -153,6 +169,11 @@ def metrics(con):
             "trusted": len(trusted),
             "definition": "trusted = we verified the card AND an inbound contact is attributable "
                           "to its card_url; inbound attribution / they-verified-us are not collected yet",
+        },
+        "mcp": {
+            "cards": mcp_total,
+            "definition": "remote endpoints observed to speak MCP (or another non-A2A) "
+                          "instead of A2A; excluded from the A2A coverage denominator",
         },
         "citations": {"count": cite_count},
         "verification_results": by_result,
