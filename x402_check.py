@@ -197,7 +197,7 @@ def _rpc(method, params, timeout=4):
     raise last
 
 
-def recent_transfers(payto, blocks=20000, chunk=5000, budget=6.0):
+def recent_transfers(payto, blocks=100000, chunk=5000, budget=6.0):
     """Bounded backwards scan for Base USDC transfers to ``payto``."""
     deadline = time.time() + budget
     try:
@@ -252,7 +252,7 @@ def recent_transfers(payto, blocks=20000, chunk=5000, budget=6.0):
         return {"checked": False, "error": str(e), "window_blocks": 0}
 
 
-def check_endpoint(url, method="GET", settlements=False, timeout=8, blocks=20000):
+def check_endpoint(url, method="GET", settlements=False, timeout=8, blocks=100000):
     """Run the read-only check.  Raises CheckError for invalid input only."""
     method = str(method or "GET").upper()
     if method not in ("GET", "HEAD"):
@@ -261,7 +261,7 @@ def check_endpoint(url, method="GET", settlements=False, timeout=8, blocks=20000
     return analyze_response(url, method, resp, settlements=settlements, blocks=blocks)
 
 
-def analyze_response(url, method, resp, settlements=False, blocks=20000):
+def analyze_response(url, method, resp, settlements=False, blocks=100000):
     """Score one already-fetched response (kept pure for unit tests)."""
     out = {"url": url, "method": method, "checked_at": _now(),
            "probe": {"status": resp.get("status"), "elapsed_ms": resp.get("elapsed_ms"),
