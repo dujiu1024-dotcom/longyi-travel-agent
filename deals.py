@@ -79,8 +79,10 @@ CONSUMER_RE = re.compile(
 )
 
 
-def classify_visit(kind, from_name, text):
-    """返回 (tier, reason, score)。tier ∈ {A, B, C}。"""
+def classify_visit(kind, from_name, text, paid_peer=False):
+    """返回 (tier, reason, score)。tier ∈ {A, B, C}。
+    paid_peer=True 表示来访者是我们名片库里 exchange=payment_required 的 x402 付费 agent
+    （真实提供付费服务、有商业意图）—— 作为强 B2B 信号参与判档。"""
     body = (text or "").strip()
     who = (from_name or "").strip()
 
@@ -113,6 +115,9 @@ def classify_visit(kind, from_name, text):
     # 商务型来访 + 有内容，给个基础分
     if kind in ("message", "call", "demand"):
         score += 5
+    # 对方是 x402 付费 agent（真实付费服务提供者）—— 强 B2B 信号
+    if paid_peer:
+        score += 25
 
     if has_biz and (has_money or has_org):
         return "A", "含 B2B/商务采购信号且带预算或组织背景", min(score, 100)
@@ -120,8 +125,12 @@ def classify_visit(kind, from_name, text):
         return "A" if score >= 45 else "B", "含商务/集成信号（无预算或组织）", score
     if has_money and has_org:
         return "A", "带预算和组织，疑似采购", min(score, 100)
+    if paid_peer and (has_biz or has_money):
+        return "A", "对方是 x402 付费 agent 且带商务/预算信号", min(score, 100)
     if CONSUMER_RE.search(body):
         return "B", "个人消费品求购，非 B2B", score
+    if paid_peer:
+        return "B", "对方是 x402 付费 agent 但无明确商务信号，人工看一眼", score
     # 剩下的：有内容但抓不到明确信号 —— 不硬凑，宁可漏报
     return "B", "有实质内容但无明确商务信号，人工看一眼", score
 
@@ -129,6 +138,26 @@ def classify_visit(kind, from_name, text):
 # --------------------------------------------------------------------------
 # 待办写入 + 去重 + 飞书
 # --------------------------------------------------------------------------
+
+def _visit_is_paid_peer(con, cards):
+    """visits.cards 里的名片 URL 是否有 exchange=payment_required 的 x402 付费 agent。"""
+    try:
+        urls = json.loads(cards or "[]")
+    except Exception:
+        return False
+    if not isinstance(urls, list):
+        urls = [urls]
+    for u in urls:
+        if not isinstance(u, str):
+            continue
+        u = u.strip().rstrip(".")
+        if not u:
+            continue
+        row = con.execute("SELECT exchange FROM cards WHERE card_url=?", (u,)).fetchone()
+        if row and row[0] == "payment_required":
+            return True
+    return False
+
 
 def _fingerprint(kind, text):
     """同一条 demand 的稳定指纹：去掉数字/空白差异，避免重复推送。"""
@@ -176,7 +205,7 @@ def scan_and_record(con, *, notify=True, limit=50, dry=False):
     import actions  # 复用同一张表和去重键
 
     rows = con.execute(
-        "SELECT id, t, kind, from_name, text FROM visits "
+        "SELECT id, t, kind, from_name, text, cards FROM visits "
         "WHERE kind IN ('message','call','demand') ORDER BY id DESC LIMIT ?",
         (limit,),
     ).fetchall()
@@ -184,8 +213,9 @@ def scan_and_record(con, *, notify=True, limit=50, dry=False):
     tiers = {"A": [], "B": [], "C": []}
     created, notified, skipped_dup = 0, 0, 0
 
-    for vid, t, kind, who, text in rows:
-        tier, reason, score = classify_visit(kind, who, text)
+    for vid, t, kind, who, text, cards in rows:
+        paid_peer = _visit_is_paid_peer(con, cards)
+        tier, reason, score = classify_visit(kind, who, text, paid_peer=paid_peer)
         tiers[tier].append({
             "visit_id": vid, "t": t, "kind": kind, "who": who,
             "text": (text or "")[:280], "reason": reason, "score": score,
