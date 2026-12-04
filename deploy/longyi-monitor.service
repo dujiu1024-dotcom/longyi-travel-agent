@@ -1,0 +1,7 @@
+[Unit]
+Description=Longyi roamer health monitor (services / heartbeat / coverage)
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/longyi-alert.env
+ExecStart=/usr/bin/env bash /srv/longyi-travel-agent-src/deploy/monitor.sh

@@ -169,7 +169,8 @@ fi
 for u in "$WEB_SERVICE.service" "$WORKER_SERVICE.service" longyi-backup.service longyi-backup.timer \
          longyi-alert@.service longyi-probe.service longyi-probe.timer \
          longyi-maintenance.service longyi-maintenance.timer \
-         longyi-selfcheck.service longyi-selfcheck.timer; do
+         longyi-selfcheck.service longyi-selfcheck.timer \
+         longyi-monitor.service longyi-monitor.timer; do
   install -m 644 -o root -g root "$SNAP/deploy/$u" "/etc/systemd/system/$u"
 done
 # Encrypted signing-key credentials are a drop-in, not baked into the base
@@ -195,6 +196,7 @@ systemctl enable --now longyi-backup.timer >/dev/null 2>&1 || true
 systemctl enable --now longyi-probe.timer >/dev/null 2>&1 || true
 systemctl enable --now longyi-maintenance.timer >/dev/null 2>&1 || true
 systemctl enable --now longyi-selfcheck.timer >/dev/null 2>&1 || true
+systemctl enable --now longyi-monitor.timer >/dev/null 2>&1 || true
 
 log "install caddy config"
 cp -a /etc/caddy/Caddyfile "$BK/Caddyfile"
