@@ -523,7 +523,13 @@ def _skill_bodies(t, skill):
 #   SKILL_RETRY_MODE=on       send the one retry and accept a success
 # --------------------------------------------------------------------------
 def skill_retry_mode():
-    return (os.environ.get("SKILL_RETRY_MODE") or "off").strip().lower()
+    # Default `shadow`: the retry is well-guarded (read-only skill only, stops on
+    # 402/429/5xx, at most one attempt) and the only way to learn how many of the
+    # `needs_skill` / `method` cards are actually rescuable is to send it and log.
+    # shadow changes no card status, so it is safe to run in production while we
+    # inspect data/skill-retry-shadow.jsonl; flip to `on` once the rescue rate and
+    # stop reasons look right.
+    return (os.environ.get("SKILL_RETRY_MODE") or "shadow").strip().lower()
 
 
 def skill_retry_enabled():

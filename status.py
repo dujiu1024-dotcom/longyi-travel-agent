@@ -141,7 +141,18 @@ SELF_HOSTS = {
 SELF_HOSTS |= {h.strip().lower() for h in os.environ.get("SELF_HOSTS", "").split(",") if h.strip()}
 
 DORMANT_DAYS = int(os.environ.get("DORMANT_DAYS", "30"))
+# transient = a 5xx / read timeout on a host that was otherwise alive, i.e. the
+# cheapest verification win available.  The old ladder (1,6,24,72) left ~113
+# recoverable cards stranded for up to three days, so re-probe sooner: 15m, 1h,
+# 6h, then a day.  Real outages still fall through to `unreachable` (72h) after
+# the ladder is exhausted, so this does not hammer dead hosts.
 BACKOFF_HOURS = (1, 6, 24, 72)
+# transient is the cheapest re-check in the whole ladder: a hiccup / 5xx / DNS blip
+# often clears in minutes, so its first retry comes 15 minutes later instead of
+# idling 1h+ and pinning ~113 cards for up to 3 days. Kept separate from
+# BACKOFF_HOURS so the aggressive first step does NOT accelerate rate_limited cards
+# (a 429 host must not be re-polled every 15 minutes).
+TRANSIENT_BACKOFF_HOURS = (0.25, 1, 6, 24)
 # A daily quota is not a burst limit: start at 6h and grow to a day.
 BACKOFF_DAILY = (6, 12, 24)
 CROSS_TIME_SECONDS = int(os.environ.get("UNREACHABLE_CROSS_SECONDS", "1800"))
@@ -542,7 +553,10 @@ def classify_card(card: dict, history=None) -> str:
     return base
 
 
-def retry_hours(value, fails: int = 1, daily: bool = False, retry_after: float = 0) -> int:
+def retry_hours(value, fails: int = 1, daily: bool = False, retry_after: float = 0) -> float:
+    # Returns hours and MAY be fractional: BACKOFF_HOURS[0] is 0.25 (15 minutes) so
+    # transient failures get one cheap same-round retry. Both callers handle floats
+    # (next_retry_at -> timedelta(hours=...); due_epoch -> * 3600), so never int()-truncate.
     k = key(value)
     if k == "rate_limited":
         # A daily quota starts at 6h and grows to a day; a Retry-After we could
@@ -552,7 +566,7 @@ def retry_hours(value, fails: int = 1, daily: bool = False, retry_after: float =
         table = BACKOFF_DAILY if daily else BACKOFF_HOURS
         return table[max(0, min(len(table) - 1, int(fails) - 1))]
     if k == "transient":
-        return BACKOFF_HOURS[max(0, min(len(BACKOFF_HOURS) - 1, int(fails) - 1))]
+        return TRANSIENT_BACKOFF_HOURS[max(0, min(len(TRANSIENT_BACKOFF_HOURS) - 1, int(fails) - 1))]
     return {
         "verified": 168, "self_described": 72, "non_a2a": 168, "no_endpoint": 168,
         "version_mismatch": 168, "method_mismatch": 168, "input_shape_mismatch": 168,

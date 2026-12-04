@@ -28,10 +28,13 @@ def is_self_url(u):
     except Exception: return False
 UA = {"User-Agent": "LongyiNetworkCruiser/1.2 (+" + config.site_base().rstrip("/") + "/)", "Accept": "application/json"}
 MAX_NEW = int(os.environ.get("MAX_NEW", "100"))
-MAX_HELLO = int(os.environ.get("MAX_HELLO", "40"))
+# Handshake budget: pending cards were starving (1363 queued vs 40/lap), which is
+# the main reason verification coverage stalled near 27%.  A bigger per-lap budget
+# plus the reserved retry floor below lets the backlog drain and stay drained.
+MAX_HELLO = int(os.environ.get("MAX_HELLO", "72"))
 PROBE_MAX = int(os.environ.get("PROBE_MAX", "200"))
 VERIFY_RECHECK = int(os.environ.get("VERIFY_RECHECK", "3"))  # protocol-mismatch cards re-probed per lap
-VERIFY_SECONDS = int(os.environ.get("VERIFY_SECONDS", "120"))
+VERIFY_SECONDS = int(os.environ.get("VERIFY_SECONDS", "180"))
 DRY = os.environ.get("DRY_RUN") == "1"
 ROBOTS_PROBE = os.environ.get("ROBOTS_PROBE", "1") == "1"  # one robots.txt check per card host, cached
 HELLO_EVERY = 7 * 86400  # one hello per address per 7 days

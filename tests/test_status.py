@@ -44,7 +44,11 @@ class StatusTest(unittest.TestCase):
         self.assertEqual(status.classify_card(card, rows), "transient")
 
     def test_backoff_1_6_24_72(self):
-        self.assertEqual([status.retry_hours("transient", n) for n in (1, 2, 3, 4)], [1, 6, 24, 72])
+        # transient gets its own ladder whose first step is 15 minutes (0.25h): the
+        # cheapest re-check in the system, so a DNS/5xx blip is retried same-round
+        # instead of idling an hour. rate_limited keeps the gentler 1/6/24/72 ladder
+        # so a 429 host is never re-polled every 15 minutes.
+        self.assertEqual([status.retry_hours("transient", n) for n in (1, 2, 3, 4)], [0.25, 1, 6, 24])
         self.assertEqual(status.retry_hours("rate_limited", 9), 72)
 
     def test_self_host(self):
