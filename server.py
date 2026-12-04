@@ -1573,6 +1573,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._diary_api(parsed.query, head)
         if path in ("/diary", "/diary/"):
             return self._diary_index(parsed.query, head)
+        if path in ("/diary/milestones", "/diary/milestones/"):
+            return self._diary_milestone_index(parsed.query, head)
+        if path.startswith("/diary/milestone/"):
+            return self._diary_milestone_entry(path[len("/diary/milestone/"):], head)
         if path.startswith("/diary/"):
             return self._diary_entry(path[len("/diary/"):], head)
         if path == "/api/verify":
@@ -2641,6 +2645,40 @@ class Handler(BaseHTTPRequestHandler):
         if not rec:
             return self._send(404, b"diary entry not found", "text/plain; charset=utf-8", head=head)
         body = diary.render_entry(rec).encode("utf-8")
+        self._send(200, body, "text/html; charset=utf-8", {"Cache-Control": "no-cache"}, head)
+
+    def _diary_milestone_index(self, query, head):
+        qs = urllib.parse.parse_qs(query)
+        def one(k):
+            return (qs.get(k, [""])[0] or "").strip()
+        try:
+            page = int(one("page") or 1)
+        except ValueError:
+            page = 1
+        try:
+            per = int(one("per") or diary.DIARY_PER)
+        except ValueError:
+            per = diary.DIARY_PER
+        month = one("month")
+        con = db.connect()
+        try:
+            data = diary.list_milestones(con, page=page, per=per, month=month)
+        finally:
+            con.close()
+        body = diary.render_milestone_index(data, month=month).encode("utf-8")
+        self._send(200, body, "text/html; charset=utf-8", {"Cache-Control": "no-cache"}, head)
+
+    def _diary_milestone_entry(self, tail, head):
+        tail = urllib.parse.unquote(tail).strip().strip("/")
+        day, _, key = tail.partition("/")
+        con = db.connect()
+        try:
+            rec = diary.get_milestone(con, day.strip(), key.strip())
+        finally:
+            con.close()
+        if not rec:
+            return self._send(404, b"milestone entry not found", "text/plain; charset=utf-8", head=head)
+        body = diary.render_milestone_entry(rec).encode("utf-8")
         self._send(200, body, "text/html; charset=utf-8", {"Cache-Control": "no-cache"}, head)
 
     def _intents(self, head):

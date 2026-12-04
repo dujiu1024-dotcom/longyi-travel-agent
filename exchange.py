@@ -806,15 +806,17 @@ def build_static(db):
                 md.append(f"- **{c['name']}** — {d} Card: {c['card_url']}")
     w("cards.md", "\n".join(md) + "\n")
     diary_rows = []
+    ms_rows = []
     try:
         dcon = agentdb.connect()
         try:
             diary_rows = list(dcon.execute("SELECT date, generated_at, status FROM diary ORDER BY date DESC"))
+            ms_rows = list(dcon.execute("SELECT date, node_key, generated_at, status FROM diary_milestones ORDER BY date DESC"))
         finally:
             dcon.close()
     except Exception as e:
         print("diary sitemap skipped:", str(e)[:120], flush=True)
-    main_xml, diary_xml, index_xml = _sitemap_docs(db, slim, extra, diary_rows, BASE)
+    main_xml, diary_xml, index_xml = _sitemap_docs(db, slim, extra, diary_rows, BASE, ms_rows)
     w("sitemap.xml", main_xml)
     w("sitemap-diary.xml", diary_xml)
     w("sitemap_index.xml", index_xml)
@@ -826,13 +828,13 @@ def build_static(db):
             print("indexnow enqueue failed (non-fatal):", str(e)[:160], flush=True)
 
 
-def _sitemap_docs(db, slim, extra, diary_rows, base):
+def _sitemap_docs(db, slim, extra, diary_rows, base, ms_rows=()):
     """Main URL set with per-card lastmod, a diary set, and an index of both."""
     updated = (db.get("updated") or "")[:10] or time.strftime("%Y-%m-%d")
     last = {}
     for p in ("", "llms.txt", "cards.md", "api/cards.json", "api/categories.json", "api/discovery.json",
               "openapi.json", "agent-card.json", "visits.html", "api/visits.json", "demand.html", "api.html",
-              "stats.html", "diary"):
+              "stats.html", "diary", "diary/milestones"):
         last[p] = updated
     for p in extra:
         last[p] = updated
@@ -873,6 +875,13 @@ def _sitemap_docs(db, slim, extra, diary_rows, base):
         lm = (generated_at or updated)[:10]
         diary_last = max(diary_last, lm)
         diary.append('<url><loc>%sdiary/%s</loc><lastmod>%s</lastmod></url>' % (base, date, lm))
+    for date, node_key, generated_at, _status in ms_rows:
+        if not date or not node_key:
+            continue
+        lm = (generated_at or updated)[:10]
+        diary_last = max(diary_last, lm)
+        diary.append('<url><loc>%sdiary/milestone/%s/%s</loc><lastmod>%s</lastmod></url>'
+                     % (base, date, node_key, lm))
     diary_xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                  + "".join(diary) + "</urlset>\n")

@@ -704,6 +704,64 @@ def _row(con, row):
     return rec
 
 
+def _save_milestone(con, rec):
+    """Insert/replace one milestone entry, keyed by (date, node_key).
+
+    Milestones live in their own table so a milestone never overwrites the
+    curated narrative diary row for the same day — both appear side by side.
+    """
+    con.execute("INSERT OR REPLACE INTO diary_milestones"
+                "(date,node_key,title,body,basis,model,generated_at,status,error,"
+                "title_en,body_en,translated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                (rec["date"], rec["node_key"], rec.get("title"), rec.get("body"),
+                 json.dumps(rec.get("basis") or {}, ensure_ascii=False), rec.get("model"),
+                 rec.get("generated_at"), rec.get("status"), rec.get("error"),
+                 rec.get("title_en"), rec.get("body_en"), rec.get("translated_at")))
+    con.commit()
+
+
+def _mrow(row):
+    """Row -> milestone record. URL is the milestone permalink."""
+    keys = ("date", "node_key", "title", "body", "basis", "model", "generated_at",
+            "status", "error", "title_en", "body_en", "translated_at")
+    rec = dict(zip(keys, row))
+    try:
+        rec["basis"] = json.loads(rec.get("basis") or "{}")
+    except Exception:
+        rec["basis"] = {}
+    rec["url"] = "/diary/milestone/%s/%s" % (rec["date"], rec["node_key"])
+    return rec
+
+
+def get_milestone(con, day, key):
+    """One milestone entry by day + node key, or None."""
+    if not DAY_RE.match(day or "") or not key or "/" in key:
+        return None
+    row = con.execute("SELECT date,node_key,title,body,basis,model,generated_at,status,"
+                      "error,title_en,body_en,translated_at FROM diary_milestones "
+                      "WHERE date=? AND node_key=?", (day, key)).fetchone()
+    return _mrow(row) if row else None
+
+
+def list_milestones(con, page=1, per=DIARY_PER, month=None):
+    """Reverse-chronological milestone entries, optionally filtered by month."""
+    where, params = [], []
+    if month and MONTH_RE.match(month):
+        where.append("date LIKE ?")
+        params.append(month + "-%")
+    clause = (" WHERE " + " AND ".join(where)) if where else ""
+    per = max(1, min(96, int(per or DIARY_PER)))
+    total = con.execute("SELECT COUNT(*) FROM diary_milestones" + clause, params).fetchone()[0]
+    pages = max(1, (total + per - 1) // per)
+    page = max(1, min(int(page or 1), pages))
+    rows = con.execute("SELECT date,node_key,title,body,basis,model,generated_at,status,"
+                       "error,title_en,body_en,translated_at FROM diary_milestones" + clause +
+                       " ORDER BY date DESC LIMIT ? OFFSET ?",
+                       params + [per, (page - 1) * per]).fetchall()
+    return {"updated": _now_iso(), "total": total, "page": page,
+            "per": per, "pages": pages, "items": [_mrow(r) for r in rows]}
+
+
 def get(con, day):
     if not DAY_RE.match(day or ""):
         return None
@@ -901,6 +959,124 @@ def render_index(data, month="", date=""):
                   config.absolute("/diary"), content)
 
 
+def render_milestone_entry(rec):
+    """Dedicated page for one milestone entry — its own permalink, its own basis."""
+    day = rec["date"]
+    key = rec["node_key"]
+    failed = rec.get("status") != "ok"
+    basis = rec.get("basis") or {}
+    ms = basis.get("milestone") or {}
+    label = ms.get("label") or key
+    threshold = ms.get("threshold")
+    value = ms.get("value")
+    if failed:
+        title_zh, title_en = "未生成", "Not generated"
+        body_zh = "这篇里程碑日记生成失败，已标注为未生成。"
+        body_en = "Generation failed for this milestone entry; it is marked as not generated."
+    else:
+        title_zh = rec.get("title") or label
+        title_en = rec.get("title_en") or title_zh
+        body_zh = rec.get("body") or ""
+        body_en = rec.get("body_en") or body_zh
+
+    paras_zh = "".join(f"<p>{_e(p)}</p>" for p in body_zh.split("\n") if p.strip()) or "<p>—</p>"
+    paras_en = "".join(f"<p>{_e(p)}</p>" for p in body_en.split("\n") if p.strip()) or "<p>—</p>"
+
+    # What this milestone is: the metric that crossed a line, the line, the
+    # snapshot. Numbers come from the whitelist-checked facts, so they are safe
+    # to show as a basis grid.
+    cells = []
+    if threshold is not None:
+        cells.append(("越过的刻度", "Threshold crossed", threshold))
+    if value is not None:
+        cells.append(("当前累计", "Current total", value))
+    geo = ""
+    if basis.get("countries") or basis.get("cities"):
+        bits = []
+        if basis.get("countries"):
+            bits.append("国家/地区：" + "、".join(_e(x) for x in basis["countries"]))
+        if basis.get("cities"):
+            bits.append("城市：" + "、".join(_e(x) for x in basis["cities"]))
+        geo = f'<p class="diary-meta">{_e(" · ".join(bits))}</p>'
+
+    grid = "".join(f'<div><b>{int(v or 0)}</b><span>{_e(zh)} · {_e(en)}</span></div>'
+                   for zh, en, v in cells)
+    meta = f'模型 {_e(rec.get("model") or "—")} · 生成于 {_e(rec.get("generated_at") or "—")}'
+    if rec.get("translated_at"):
+        meta += f' · 英文译于 {_e(rec["translated_at"])}'
+    permalink = config.absolute("/diary/milestone/%s/%s" % (day, key))
+
+    content = f"""<section class="page-head"><div class="eyebrow"><span class="tag">MILESTONE</span>
+<span class="tag hot">● {_e(day)}</span><span class="line"></span><span class="lbl">{'NOT GENERATED' if failed else 'CROSSING'}</span></div>
+<div class="diary-title"><span class="zh">{_e(title_zh)}</span><span class="en">{_e(title_en)}</span></div>
+<p class="lede"><span class="zh">里程碑 · {_e(label)} · 日期 {_e(day)} · UTC+8</span><span class="en">Milestone · {_e(label)} · {_e(day)} · UTC+8</span></p></section>
+<article class="diary-body"><div class="zh">{paras_zh}</div><div class="en">{paras_en}</div></article>
+<h2><span class="zh">这次里程碑</span><span class="en">What this crossing is</span></h2>
+<div class="diary-basis-grid">{grid}</div>
+{geo}
+<p class="diary-meta">{_e(meta)}</p>
+<p class="diary-meta">这篇记录的是一个累计数第一次越过一道刻度，与当天的巡游日记相互独立、并存不覆盖。</p>
+<p class="diary-meta"><span class="zh">固定地址：</span><span class="en">Permalink: </span>{_e(permalink)}</p>
+<p style="margin:22px 0 0"><a href="/diary/milestones">← 里程碑列表</a> · <a href="/diary">巡游日记</a> · <a href="/">回到巡游</a></p>"""
+    return _shell(f"{title_zh} · 里程碑 · 龍奕·网络巡游",
+                  f"Milestone on {day}: {title_zh}",
+                  permalink, content)
+
+
+def render_milestone_index(data, month=""):
+    items = data.get("items") or []
+    rows = []
+    for rec in items:
+        failed = rec.get("status") != "ok"
+        ms = rec.get("basis") or {}
+        label = (ms.get("milestone") or {}).get("label") or rec["node_key"]
+        title_zh = rec.get("title") or ("未生成" if failed else label)
+        title_en = rec.get("title_en") or (title_zh if not failed else "Not generated")
+        if failed:
+            body_zh = "这篇里程碑日记生成失败，已标注为未生成。"
+            body_en = "Generation failed for this milestone entry."
+        else:
+            body_zh, body_en = _excerpt(rec), _excerpt(rec, en=True)
+        rows.append(
+            f'<a class="diary-item" href="/diary/milestone/{_e(rec["date"])}/{_e(rec["node_key"])}">'
+            f'<div class="di-date">{_e(rec["date"])}<br>{"未生成" if failed else "MILESTONE"}</div>'
+            f'<div class="di-main"><h3><span class="zh">{_e(title_zh)}</span>'
+            f'<span class="en">{_e(title_en)}</span></h3>'
+            f'<p><span class="zh">{_e(body_zh)}</span><span class="en">{_e(body_en)}</span></p>'
+            f'<div class="di-basis{" di-fail" if failed else ""}">{_e(label)}</div></div></a>')
+    if not rows:
+        rows.append('<div class="panel" style="padding:22px 18px"><p class="mute" style="margin:0">'
+                    '<span class="zh">还没有里程碑日记。某个累计数第一次越过刻度时会自动出现一篇。</span>'
+                    '<span class="en">No milestone entries yet. One appears when a cumulative total first crosses a threshold.</span></p></div>')
+    pager = ""
+    pages = int(data.get("pages") or 1)
+    page = int(data.get("page") or 1)
+
+    def link(n):
+        qs = []
+        if n and n > 1:
+            qs.append("page=%d" % n)
+        if month:
+            qs.append("month=" + month)
+        return "/diary/milestones" + (("?".join(qs)) if qs else "")
+
+    if pages > 1:
+        prev = f'<a href="{link(page - 1)}">← 上一页</a>' if page > 1 else '<span class="mute">← 上一页</span>'
+        nxt = f'<a href="{link(page + 1)}">下一页 →</a>' if page < pages else '<span class="mute">下一页 →</span>'
+        pager = f'<div class="diary-pager">{prev}<span>{page} / {pages}</span>{nxt}</div>'
+
+    content = f"""<section class="page-head"><div class="eyebrow"><span class="tag">MILESTONES</span><span class="line"></span><span class="lbl">DIARY</span></div>
+<div class="diary-title"><span class="zh">里程碑日记</span><span class="en">Milestone diary</span></div>
+<p class="lede"><span class="zh">某个累计数第一次越过一道刻度时，自动多出一篇。与每天的巡游日记并存。</span>
+<span class="en">When a cumulative total first crosses a threshold, an extra entry appears. These sit alongside the daily street log.</span></p></section>
+<div class="diary-filter"><a href="/diary">看每天的巡游日记 →</a></div>
+{"".join(rows)}
+{pager}"""
+    return _shell("里程碑日记 · 龍奕·网络巡游",
+                  "Milestone diary: entries triggered when a cumulative total first crosses a threshold.",
+                  config.absolute("/diary/milestones"), content)
+
+
 def render_entry(rec):
     day = rec["date"]
     failed = rec.get("status") != "ok"
@@ -1062,11 +1238,11 @@ def generate_milestone(con, node, llm=None, now=None, force=False):
 
     def failed(error):
         b = dict(basis); b["_attempts"] = 1
-        rec = {"date": day, "title": "", "body": "", "basis": b, "model": "",
-               "generated_at": _now_iso(now), "status": "failed",
+        rec = {"date": day, "node_key": node["key"], "title": "", "body": "", "basis": b,
+               "model": "", "generated_at": _now_iso(now), "status": "failed",
                "error": str(error)[:500], "title_en": None, "body_en": None,
                "translated_at": None}
-        _save(con, rec)
+        _save_milestone(con, rec)
         return rec
 
     meta = {}
@@ -1110,24 +1286,21 @@ def generate_milestone(con, node, llm=None, now=None, force=False):
                     translated_at = _now_iso(now)
                     break
     model = meta.get("model") or meta.get("provider") or "llm"
-    rec = {"date": day, "title": title, "body": body, "basis": basis, "model": model,
-           "generated_at": _now_iso(now), "status": "ok", "error": None,
-           "title_en": title_en, "body_en": body_en, "translated_at": translated_at}
-    _save(con, rec)
-    import milestones
-    milestones.record_fired(con, day, node["key"])
+    rec = {"date": day, "node_key": node["key"], "title": title, "body": body,
+           "basis": basis, "model": model, "generated_at": _now_iso(now),
+           "status": "ok", "error": None, "title_en": title_en, "body_en": body_en,
+           "translated_at": translated_at}
+    _save_milestone(con, rec)
     return rec
 
 
 def maybe_milestone(con, llm=None, now=None, limit=3):
     """Worker hook: write up to ``limit`` pending milestone entries per run.
 
-    oldest crossing day first. A milestone entry lives on its crossing day's
-    row. If that day already has an ok entry, the milestone is recorded as
-    fired WITHOUT overwriting it — the curated narrative for that day is kept,
-    and the crossing is noted in the row's basis so it never re-triggers. Only
-    a day with no entry (or a failed one) gets the milestone as its subject.
-    Returns the last record written, or None.
+    oldest crossing day first. A milestone lives in its OWN table keyed by
+    (date, node_key), so it appears alongside the same day's narrative diary
+    rather than replacing it. A node that already has a row (ok or still being
+    retried) is never regenerated. Returns the last record written, or None.
     """
     import milestones
     now = now or datetime.datetime.now(datetime.timezone.utc)
@@ -1136,18 +1309,18 @@ def maybe_milestone(con, llm=None, now=None, limit=3):
         return None
     last = None
     for node in todo[:limit]:
-        if node["key"] in milestones.fired(con, node["day"]):
-            continue
-        existing = get(con, node["day"])
-        if existing and existing.get("status") == "ok" and existing.get("body"):
-            # Keep the day's existing narrative; just mark the node as noted so
-            # it does not re-fire. The crossing is real but this day already has
-            # its story written.
-            milestones.record_fired(con, node["day"], node["key"])
-            print("milestone noted (day already written):", node["key"],
-                  node.get("threshold"), node["day"], flush=True)
-            last = existing
-            continue
+        existing = get_milestone(con, node["day"], node["key"])
+        if existing:
+            # already written (or being retried within its attempt budget)
+            if existing.get("status") == "ok" or existing.get("body"):
+                continue
+            basis = existing.get("basis") or {}
+            attempts = max(1, int(basis.get("_attempts") or 1))
+            if attempts >= RETRY_MAX:
+                continue
+            g = _parse_iso(existing.get("generated_at"))
+            if g and now - g < datetime.timedelta(minutes=RETRY_MINUTES):
+                continue
         rec = generate_milestone(con, node, llm=llm, now=now)
         if rec:
             last = rec

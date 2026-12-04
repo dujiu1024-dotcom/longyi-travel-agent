@@ -109,10 +109,12 @@ class FiredTests(unittest.TestCase):
 
     def test_fired_roundtrip(self):
         self.assertEqual(milestones.fired(self.con, "2026-11-30"), set())
-        milestones.record_fired(self.con, "2026-11-30", milestones.FIRST_KEY)
+        # insert a milestone row -> fired sees the node key
+        self.con.execute(
+            "INSERT INTO diary_milestones(date,node_key,title,body,basis,status) VALUES(?,?,?,?,?,?)",
+            ("2026-11-30", milestones.FIRST_KEY, "t", "b", "{}", "ok"))
         self.assertEqual(milestones.fired(self.con, "2026-11-30"), {milestones.FIRST_KEY})
         # idempotent
-        milestones.record_fired(self.con, "2026-11-30", milestones.FIRST_KEY)
         self.assertEqual(milestones.fired(self.con, "2026-11-30"), {milestones.FIRST_KEY})
 
     def test_fired_empty_on_no_row(self):
@@ -177,19 +179,31 @@ class GenerateTests(unittest.TestCase):
         # remaining pending nodes have no data source -> returns None
         self.assertIsNone(again)
 
-    def test_maybe_milestone_never_overwrites_a_written_day(self):
-        # The crossing day already has a curated ok entry; the milestone must
-        # be noted without replacing it.
+    def test_milestone_is_independent_of_the_narrative_diary(self):
+        # The crossing day already has a curated narrative entry. The milestone
+        # still gets its OWN row in a separate table; the narrative is untouched.
         keep_title = "在济南的雾里敲门"
         keep_body = pad("今天我在济南的雾里挨个敲门，落脚过 London。")
         self.con.execute("INSERT INTO diary(date,title,body,basis,status) VALUES(?,?,?,?,?)",
                          ("2026-11-30", keep_title, keep_body, "{}", "ok"))
-        llm = FakeLLM(translated=[{"title": "x", "body": "x."}])
+        ms_title = "越线"
+        ms_body = pad("名片夹攒到 3 张，落脚过 London。")
+        llm = FakeLLM(generated=[[{"title": ms_title, "body": ms_body}]],
+                      translated=[{"title": "x", "body": "x."}])
         rec = diary.maybe_milestone(self.con, llm=llm)
-        row = self.con.execute("SELECT title,basis FROM diary WHERE date='2026-11-30'").fetchone()
-        self.assertEqual(row[0], keep_title)  # narrative preserved
+        # narrative diary unchanged
+        row = self.con.execute("SELECT title,body FROM diary WHERE date='2026-11-30'").fetchone()
+        self.assertEqual(row[0], keep_title)
+        self.assertEqual(row[1], keep_body)
+        # milestone written to its own table, its own permalink
+        self.assertEqual(rec["status"], "ok")
+        self.assertEqual(rec["title"], ms_title)
+        stored = diary.get_milestone(self.con, "2026-11-30", milestones.FIRST_KEY)
+        self.assertEqual(stored["url"], "/diary/milestone/2026-11-30/first")
         self.assertEqual(milestones.fired(self.con, "2026-11-30"), {milestones.FIRST_KEY})
-        self.assertEqual(llm.generation_calls, 0)  # never even asked the model
+        # idempotent: second run writes nothing new
+        llm.generated = []
+        self.assertIsNone(diary.maybe_milestone(self.con, llm=llm))
 
 
 if __name__ == "__main__":

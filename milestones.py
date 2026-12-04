@@ -79,31 +79,13 @@ def anchor_day(con):
 
 
 def fired(con, day):
-    """Set of milestone node keys already recorded in a day's diary row."""
-    row = con.execute("SELECT basis FROM diary WHERE date=?", (day,)).fetchone()
-    if not row:
-        return set()
-    try:
-        b = json.loads(row[0] or "{}")
-    except Exception:
-        return set()
-    return set((b.get("milestones") or {}).keys())
+    """Node keys that already have a milestone row on this day.
 
-
-def record_fired(con, day, key):
-    """Mark a milestone node as fired on a day's row (idempotent)."""
-    row = con.execute("SELECT basis FROM diary WHERE date=?", (day,)).fetchone()
-    if not row:
-        return
-    try:
-        b = json.loads(row[0] or "{}")
-    except Exception:
-        b = {}
-    ms = b.get("milestones") or {}
-    ms[key] = True
-    b["milestones"] = ms
-    con.execute("UPDATE diary SET basis=? WHERE date=?", (json.dumps(b, ensure_ascii=False), day))
-    con.commit()
+    Grounded in the milestone table itself (not the narrative diary's basis),
+    so a node fires exactly when its own row is missing.
+    """
+    return {r[0] for r in con.execute(
+        "SELECT node_key FROM diary_milestones WHERE date=?", (day,))}
 
 
 def pending(con):

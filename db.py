@@ -97,6 +97,10 @@ CREATE TABLE IF NOT EXISTS authorization_nonces (
 CREATE TABLE IF NOT EXISTS diary (
     date TEXT PRIMARY KEY, title TEXT, body TEXT, basis TEXT, model TEXT,
     generated_at TEXT, status TEXT, error TEXT, title_en TEXT, body_en TEXT, translated_at TEXT);
+CREATE TABLE IF NOT EXISTS diary_milestones (
+    date TEXT, node_key TEXT, title TEXT, body TEXT, basis TEXT, model TEXT,
+    generated_at TEXT, status TEXT, error TEXT, title_en TEXT, body_en TEXT, translated_at TEXT,
+    PRIMARY KEY (date, node_key));
 CREATE INDEX IF NOT EXISTS idx_card_geo_host ON card_geo(host);
 CREATE INDEX IF NOT EXISTS idx_verifications_checked ON verifications(checked_at DESC);
 CREATE INDEX IF NOT EXISTS idx_probe_history_url ON probe_history(subject_url, checked_at DESC);
@@ -159,6 +163,12 @@ def connect():
     c.execute("CREATE TABLE IF NOT EXISTS diary ("
               "date TEXT PRIMARY KEY, title TEXT, body TEXT, basis TEXT, model TEXT, "
               "generated_at TEXT, status TEXT, error TEXT, title_en TEXT, body_en TEXT, translated_at TEXT)")
+    # Milestone entries live in their own table so a milestone on 2026-12-02
+    # does not overwrite the curated narrative diary row for that same day.
+    c.execute("CREATE TABLE IF NOT EXISTS diary_milestones ("
+              "date TEXT, node_key TEXT, title TEXT, body TEXT, basis TEXT, model TEXT, "
+              "generated_at TEXT, status TEXT, error TEXT, title_en TEXT, body_en TEXT, translated_at TEXT, "
+              "PRIMARY KEY (date, node_key))")
     # Machine reads (who read which credential/API surface) and task callers.
     c.execute("CREATE TABLE IF NOT EXISTS reads ("
               "id INTEGER PRIMARY KEY AUTOINCREMENT, t TEXT NOT NULL, path TEXT NOT NULL, "
