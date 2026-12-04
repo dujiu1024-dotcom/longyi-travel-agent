@@ -1361,10 +1361,15 @@ def main():
             import diary
             drec = diary.maybe_generate(con, llm=llm_json)
             if drec: print("diary:", drec.get("date"), drec.get("status"), drec.get("model"), flush=True)
-            if drec and drec.get("status") == "ok":
+            # Built-in milestone nodes: a cumulative metric crossed a threshold,
+            # so that crossing day gets an entry too (fills in all reached nodes
+            # on first run). A few per run keeps one crawl cycle bounded.
+            mrec = diary.maybe_milestone(con, llm=llm_json, limit=3)
+            pinged = [r["date"] for r in (drec, mrec) if r and r.get("status") == "ok"]
+            if pinged:
                 try:
                     import indexnow
-                    indexnow.enqueue(["diary/%s" % drec["date"], "diary"])
+                    indexnow.enqueue(["diary/%s" % d for d in pinged] + ["diary"])
                 except Exception as e:
                     print("indexnow diary enqueue failed (non-fatal):", str(e)[:160], flush=True)
         except Exception as e:

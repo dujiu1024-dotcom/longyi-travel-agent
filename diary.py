@@ -974,6 +974,188 @@ def render_entry(rec):
                   config.absolute("/diary/" + day), content)
 
 
+# --- milestones ------------------------------------------------------------
+
+# A milestone entry is a normal diary row (same table, same date key, same
+# validation path) whose *subject* is crossing a threshold rather than one
+# day's wander. It reuses facts() so the model still sees that crossing day's
+# real names/countries and the number whitelist still holds — plus the
+# threshold and cumulative value it is allowed to quote.
+MILESTONE_PROMPT = """你叫「龍奕·网络巡游」，是一只顺着公网域名到处跑的巡游 agent。今天有一件值得记的事：我的某个累计数第一次越过了一道刻度。用第一人称「我」，像一个人在翻自己的游荡册子时停下来记一笔，写一篇第一人称的里程碑日记。
+
+写法要求（正文必须做到）：
+A. 禁止统计腔开头。不许用"今天我达成了X"或"累计到X了，值得纪念"这种罗列开头，也不要"数字听着冷，但……"这类套话。开头先给一个画面、场景或感受，把那道刻度自然融进叙事。
+B. 要有具体的"人"或"街"。至少点名 facts 里出现过的 2–3 个真实 agent、站点或域名（没有就点敲过的真实域名），让读者觉得你真的在路上遇到过谁。
+C. 至少一处真实情绪（意外、踏实、好奇、被追着跑等），由这次越过刻度的真实处境自然带出，不要硬煽情。
+D. 这次里程碑是"回望"性质：你在写的是到今天为止一路走来的累计，不是在罗列今天一天干了多少。分清两套口径，别混。
+
+铁律：
+1. 只能写下面事实里出现过的内容。事实里没有的数字、人名、地名、站点、事件一律不许编造。
+2. 可以写自己的感受和想法，但不能给感受编造一个具体来源。
+3. 不要写 Markdown、不要列清单、不要分小标题，正文就是几段自然、有人味的中文白话。
+4. 不要写具体 IP、内部 ID、邮箱、URL、电话、证件号、地址。
+5. 正文必须 700–1000 个字符（含标点），目标 800–950 个字符；少于 700 或多于 1000 都直接判失败。
+6. 标题不超过 16 个字。
+7. 不要写引号对话，除非「message_samples」或「replies」里有原句；不要写“回了/说了/问了”等转述动作，除非事实里有对应回复。
+8. 不要写 facts 里没有的城市、国家或具体时段；地点只用 facts.countries / facts.cities 里出现过的值。
+9. facts 里这一天的日期就是越过刻度的那天，不要改成别的日期。
+10. milestone 字段里「label」是这次越过的是什么刻度，「threshold」是刚越过的那条线，「value」是现在这个累计数的真实快照。可以点出"第一次越过 threshold 这条线"和"现在累计 value"，但不要发明别的数字去解释为什么到了这个数。
+
+今天的事实与这次里程碑（JSON）：
+{facts}
+
+只返回 JSON 数组，长度 1，格式：[{{"title": "...", "body": "..."}}]"""
+
+
+def _milestone_facts(con, day, node):
+    """facts() for the crossing day, plus the milestone node the model may cite."""
+    f = dict(facts(con, day))
+    label = node.get("label")
+    f["milestone"] = {
+        "label": label,
+        "group": node.get("group"),
+        "threshold": node.get("threshold"),
+        "value": node.get("value"),
+        "is_first": bool(node.get("is_first")),
+    }
+    # These cumulative figures are the milestone's own caliber; put them in the
+    # whitelist so the model can quote the threshold and the snapshot.
+    for n in (node.get("threshold"), node.get("value")):
+        if isinstance(n, int):
+            f["milestone_numbers"] = (f.get("milestone_numbers") or []) + [n]
+    return f
+
+
+def _milestone_allowed(f):
+    """Extend the number whitelist with the threshold + snapshot value."""
+    extra = set()
+    for n in f.get("milestone_numbers") or []:
+        if isinstance(n, int):
+            extra.add(str(n))
+    ms = f.get("milestone") or {}
+    for n in (ms.get("threshold"), ms.get("value")):
+        if isinstance(n, int):
+            extra.add(str(n))
+    return extra
+
+
+def generate_milestone(con, node, llm=None, now=None, force=False):
+    """Write one milestone entry, dated to the day the threshold was crossed."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    day = node["day"]
+    if not DAY_RE.match(day or ""):
+        raise ValueError("milestone day must be YYYY-MM-DD")
+    if llm is None:
+        from exchange import llm_json
+        llm = llm_json
+    f = _milestone_facts(con, day, node)
+    extra = _milestone_allowed(f)
+    basis = dict(f)
+    basis["milestone"] = {"key": node["key"], "label": node["label"],
+                          "group": node.get("group"),
+                          "threshold": node.get("threshold"),
+                          "value": node.get("value"),
+                          "is_first": bool(node.get("is_first"))}
+    prompt_facts = json.dumps({k: v for k, v in f.items()
+                               if k not in ("window_start", "window_end")},
+                              ensure_ascii=False)
+
+    def failed(error):
+        b = dict(basis); b["_attempts"] = 1
+        rec = {"date": day, "title": "", "body": "", "basis": b, "model": "",
+               "generated_at": _now_iso(now), "status": "failed",
+               "error": str(error)[:500], "title_en": None, "body_en": None,
+               "translated_at": None}
+        _save(con, rec)
+        return rec
+
+    meta = {}
+    title = body = ""
+    errors = []
+    draft = None
+    for attempt_no in range(3):
+        meta = {}
+        if attempt_no == 0:
+            prompt = MILESTONE_PROMPT.format(facts=prompt_facts)
+        else:
+            prompt = REPAIR_PROMPT.format(
+                error=errors[-1], length_hint=_repair_hint(len(str((draft or {}).get("body") or ""))),
+                facts=prompt_facts, draft=json.dumps(draft or {}, ensure_ascii=False))
+        arr = _call_llm(llm, prompt, 1, meta)
+        ok, title, body, err = _accept(arr, f, day, same_day=False)
+        if ok:
+            # milestone thresholds/snapshot are whitelisted for this entry only
+            allowed = _allowed_numbers(f) | _day_numbers(day) | extra
+            if not (_bad_numbers(title, allowed) or _bad_numbers(body, allowed)):
+                break
+        errors.append(err)
+        if isinstance(arr, list) and arr and isinstance(arr[0], dict):
+            draft = arr[0]
+    if not title:
+        return failed("; ".join(errors[-2:]))
+    title = scrub(title)[:80]
+    body = scrub(body, keep_newlines=True)
+    if len(title) > TITLE_MAX or not BODY_MIN <= len(body) <= BODY_MAX:
+        return failed("title/body length outside the hard limits after scrubbing")
+    title_en = body_en = translated_at = None
+    if title and body:
+        entry = json.dumps({"title": title, "body": body}, ensure_ascii=False)
+        for _ in range(2):
+            arr = _call_llm(llm, TRANSLATE_PROMPT.format(entry=entry), 1)
+            if isinstance(arr, list) and len(arr) == 1 and isinstance(arr[0], dict):
+                te = scrub(arr[0].get("title") or arr[0].get("title_en") or "")[:120]
+                be = scrub(arr[0].get("body") or arr[0].get("body_en") or "", keep_newlines=True)
+                if te and be:
+                    title_en, body_en = te, be
+                    translated_at = _now_iso(now)
+                    break
+    model = meta.get("model") or meta.get("provider") or "llm"
+    rec = {"date": day, "title": title, "body": body, "basis": basis, "model": model,
+           "generated_at": _now_iso(now), "status": "ok", "error": None,
+           "title_en": title_en, "body_en": body_en, "translated_at": translated_at}
+    _save(con, rec)
+    import milestones
+    milestones.record_fired(con, day, node["key"])
+    return rec
+
+
+def maybe_milestone(con, llm=None, now=None, limit=3):
+    """Worker hook: write up to ``limit`` pending milestone entries per run.
+
+    oldest crossing day first. A milestone entry lives on its crossing day's
+    row. If that day already has an ok entry, the milestone is recorded as
+    fired WITHOUT overwriting it — the curated narrative for that day is kept,
+    and the crossing is noted in the row's basis so it never re-triggers. Only
+    a day with no entry (or a failed one) gets the milestone as its subject.
+    Returns the last record written, or None.
+    """
+    import milestones
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    todo = milestones.pending(con)
+    if not todo:
+        return None
+    last = None
+    for node in todo[:limit]:
+        if node["key"] in milestones.fired(con, node["day"]):
+            continue
+        existing = get(con, node["day"])
+        if existing and existing.get("status") == "ok" and existing.get("body"):
+            # Keep the day's existing narrative; just mark the node as noted so
+            # it does not re-fire. The crossing is real but this day already has
+            # its story written.
+            milestones.record_fired(con, node["day"], node["key"])
+            print("milestone noted (day already written):", node["key"],
+                  node.get("threshold"), node["day"], flush=True)
+            last = existing
+            continue
+        rec = generate_milestone(con, node, llm=llm, now=now)
+        if rec:
+            last = rec
+            print("milestone:", node["key"], node.get("threshold"), node["day"],
+                  rec.get("status"), flush=True)
+    return last
+
+
 # --- CLI -------------------------------------------------------------------
 
 def main(argv=None):

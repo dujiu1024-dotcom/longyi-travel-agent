@@ -1,0 +1,196 @@
+"""Milestone nodes: anchor day, crossing day, pending dedup, generation."""
+import datetime
+import json
+import os
+import sqlite3
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, ROOT)
+
+os.environ.setdefault("VERIFICATION_KEY_PATH", os.path.join(tempfile.mkdtemp(), "test_key.pem"))
+os.environ.setdefault("PUBLIC_BASE_URL", "https://agent.test")
+
+import db  # noqa: E402
+import diary  # noqa: E402
+import milestones  # noqa: E402
+
+UTC = datetime.timezone.utc
+sys.path.insert(0, HERE)
+from test_diary import FakeLLM, card, message, visit  # noqa: E402
+
+
+def memory_db():
+    con = sqlite3.connect(":memory:")
+    con.executescript(db.SCHEMA)
+    return con
+
+
+def pad(text, total=800):
+    filler = "我把门口又看了一遍，只记下能核对的东西，没有多写别的。"
+    text = text.strip()
+    while len(text) < total:
+        text += filler
+    return text[:total]
+
+
+class AnchorTests(unittest.TestCase):
+    def setUp(self):
+        self.con = memory_db()
+
+    def tearDown(self):
+        self.con.close()
+
+    def test_anchor_is_utc8_day_of_first_event(self):
+        # 14:41 UTC on the 30th is 22:41 UTC+8 on the 30th.
+        card(self.con, "2026-11-30T14:41:11Z", "first-ever")
+        self.assertEqual(milestones.anchor_day(self.con), "2026-11-30")
+
+    def test_anchor_falls_back_to_verifications(self):
+        self.con.execute("INSERT INTO verifications(id,subject_url,subject_name,result,level,"
+                         "confidence,checked_at,record,created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+                         ("v0", "https://x.test/c.json", "x", "verified", "card_ok",
+                          0.9, "2026-11-30T14:43:34Z", "{}", "2026-11-30T14:43:34Z"))
+        self.assertEqual(milestones.anchor_day(self.con), "2026-11-30")
+
+    def test_series_is_time_sorted(self):
+        # Insert out of order; series must still be monotonic in time.
+        card(self.con, "2026-12-02T16:00:00Z", "late")
+        card(self.con, "2026-11-30T14:41:11Z", "early")
+        s = milestones.series(self.con, "cards")
+        self.assertEqual([r[0] for r in s], ["2026-11-30T14:41:11Z", "2026-12-02T16:00:00Z"])
+        self.assertEqual([r[1] for r in s], [1, 2])
+
+
+class CrossingTests(unittest.TestCase):
+    def setUp(self):
+        self.con = memory_db()
+
+    def tearDown(self):
+        self.con.close()
+
+    def test_crossing_day_finds_first_day_threshold_met(self):
+        for i in range(3):
+            card(self.con, f"2026-11-30T15:0{i}:00Z", "c%d" % i)
+        self.assertEqual(milestones.crossing_day(self.con, "cards", 2), "2026-11-30")
+        self.assertEqual(milestones.crossing_day(self.con, "cards", 3), "2026-11-30")
+        self.assertIsNone(milestones.crossing_day(self.con, "cards", 99))
+
+    def test_unavailable_metric_never_crosses(self):
+        # mutual has SQL=None
+        self.assertEqual(milestones.series(self.con, "mutual"), [])
+        self.assertIsNone(milestones.crossing_day(self.con, "mutual", 1))
+
+    def test_missing_table_returns_empty(self):
+        # mcp_servers table absent on a fresh db -> empty, not a crash.
+        self.assertEqual(milestones.series(self.con, "mcp_servers"), [])
+
+    def test_pending_includes_first_node(self):
+        for i in range(3):
+            card(self.con, f"2026-11-30T15:0{i}:00Z", "c%d" % i)
+        pend = milestones.pending(self.con)
+        first = [m for m in pend if m["key"] == milestones.FIRST_KEY]
+        self.assertTrue(first)
+        self.assertEqual(first[0]["day"], "2026-11-30")
+        self.assertTrue(first[0]["is_first"])
+
+
+class FiredTests(unittest.TestCase):
+    def setUp(self):
+        self.con = memory_db()
+        self.con.execute("INSERT INTO diary(date,title,body,basis,status) VALUES(?,?,?,?,?)",
+                         ("2026-11-30", "t", "b", "{}", "ok"))
+
+    def tearDown(self):
+        self.con.close()
+
+    def test_fired_roundtrip(self):
+        self.assertEqual(milestones.fired(self.con, "2026-11-30"), set())
+        milestones.record_fired(self.con, "2026-11-30", milestones.FIRST_KEY)
+        self.assertEqual(milestones.fired(self.con, "2026-11-30"), {milestones.FIRST_KEY})
+        # idempotent
+        milestones.record_fired(self.con, "2026-11-30", milestones.FIRST_KEY)
+        self.assertEqual(milestones.fired(self.con, "2026-11-30"), {milestones.FIRST_KEY})
+
+    def test_fired_empty_on_no_row(self):
+        self.assertEqual(milestones.fired(self.con, "2026-12-01"), set())
+
+
+class GenerateTests(unittest.TestCase):
+    def setUp(self):
+        self.con = memory_db()
+        for i in range(3):
+            card(self.con, f"2026-11-30T15:0{i}:00Z", "c%d" % i)
+        visit(self.con, "2026-11-30T16:00:00Z", city="London", cc="GB")
+
+    def tearDown(self):
+        self.con.close()
+
+    def test_milestone_entry_lands_on_crossing_day(self):
+        node = {"key": milestones.FIRST_KEY, "group": "起点", "label": "刚接触这个世界",
+                "threshold": 1, "day": "2026-11-30", "value": 3, "is_first": True}
+        body = pad("我在公网上晃，名片夹头一回攒到了 3 张，落脚过 London。")
+        llm = FakeLLM(generated=[[{"title": "头一回有名片", "body": body}]],
+                      translated=[{"title": "First cards", "body": "First cards today."}])
+        rec = diary.generate_milestone(self.con, node, llm=llm)
+        self.assertEqual(rec["status"], "ok")
+        self.assertEqual(rec["date"], "2026-11-30")
+        self.assertEqual(rec["title"], "头一回有名片")
+        self.assertEqual(rec["basis"]["milestone"]["key"], milestones.FIRST_KEY)
+        self.assertEqual(milestones.fired(self.con, "2026-11-30"), {milestones.FIRST_KEY})
+
+    def test_milestone_threshold_is_whitelisted(self):
+        # The snapshot value 3 and threshold 1 may be quoted without rejection.
+        node = {"key": milestones.FIRST_KEY, "group": "起点", "label": "刚接触这个世界",
+                "threshold": 1, "day": "2026-11-30", "value": 3, "is_first": True}
+        body = pad("名片夹攒到 3 张，这是越过 1 这条线的头一回，落脚过 London。")
+        llm = FakeLLM(generated=[[{"title": "越线", "body": body}]],
+                      translated=[{"title": "Crossing", "body": "Crossed."}])
+        rec = diary.generate_milestone(self.con, node, llm=llm)
+        self.assertEqual(rec["status"], "ok")
+        self.assertIn("3", rec["body"])
+
+    def test_milestone_rejects_invented_numbers(self):
+        node = {"key": milestones.FIRST_KEY, "group": "起点", "label": "刚接触这个世界",
+                "threshold": 1, "day": "2026-11-30", "value": 3, "is_first": True}
+        bad_body = pad("名片夹攒到 3 张，路上还有 999 个端点在等我。")
+        good_body = pad("名片夹攒到 3 张，落脚过 London，这是头一回越线。")
+        llm = FakeLLM(generated=[[{"title": "假", "body": bad_body}],
+                                 [{"title": "真", "body": good_body}]],
+                      translated=[{"title": "x", "body": "x."}])
+        rec = diary.generate_milestone(self.con, node, llm=llm)
+        self.assertEqual(rec["status"], "ok")
+        self.assertEqual(rec["title"], "真")
+        self.assertEqual(llm.generation_calls, 2)
+
+    def test_maybe_milestone_writes_pending(self):
+        llm = FakeLLM(translated=[{"title": "x", "body": "x."}])
+        llm.generated = [[{"title": "越线", "body": pad("名片夹攒到 3 张，落脚过 London。")}]]
+        rec = diary.maybe_milestone(self.con, llm=llm)
+        self.assertIsNotNone(rec)
+        self.assertEqual(rec["status"], "ok")
+        # fired now -> second run is a no-op
+        again = diary.maybe_milestone(self.con, llm=llm)
+        # remaining pending nodes have no data source -> returns None
+        self.assertIsNone(again)
+
+    def test_maybe_milestone_never_overwrites_a_written_day(self):
+        # The crossing day already has a curated ok entry; the milestone must
+        # be noted without replacing it.
+        keep_title = "在济南的雾里敲门"
+        keep_body = pad("今天我在济南的雾里挨个敲门，落脚过 London。")
+        self.con.execute("INSERT INTO diary(date,title,body,basis,status) VALUES(?,?,?,?,?)",
+                         ("2026-11-30", keep_title, keep_body, "{}", "ok"))
+        llm = FakeLLM(translated=[{"title": "x", "body": "x."}])
+        rec = diary.maybe_milestone(self.con, llm=llm)
+        row = self.con.execute("SELECT title,basis FROM diary WHERE date='2026-11-30'").fetchone()
+        self.assertEqual(row[0], keep_title)  # narrative preserved
+        self.assertEqual(milestones.fired(self.con, "2026-11-30"), {milestones.FIRST_KEY})
+        self.assertEqual(llm.generation_calls, 0)  # never even asked the model
+
+
+if __name__ == "__main__":
+    unittest.main()
