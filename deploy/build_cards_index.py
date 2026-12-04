@@ -16,6 +16,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 APP_DIR = os.environ.get("APP_DIR") or os.path.join(os.path.dirname(HERE), "app")
 STATIC_DIR = os.environ.get("STATIC_DIR") or os.path.join(os.path.dirname(HERE), "static")
 MARK = re.compile(r"<!--STATIC_CARDS_START-->.*?<!--STATIC_CARDS_END-->", re.S)
+# Crawlable links inlined into the initial HTML. The full index (~4200 entries,
+# ~344KB) used to be inlined here, forcing every visitor to download it even
+# though the block sits collapsed inside <details>. Keep a prefix static so
+# crawlers and no-JS readers still get real links, and render the tail on
+# demand from grid.json (already fetched by the JS grid) when expanded.
+STATIC_INLINE = int(os.environ.get("CARDS_STATIC_INLINE", "300"))
 
 
 def rows_from_grid(path):
@@ -40,13 +46,27 @@ def render_links(rows):
         name = str(c.get("name") or c.get("name_zh") or c.get("card_url") or slug).strip()
         items.append((name.lower(), slug, name))
     items.sort()
-    return "".join('<li><a href="a/%s.html">%s</a></li>' % (html.escape(slug), html.escape(name))
-                   for _, slug, name in items), len(items)
+    return items
 
 
 def build(template, rows):
-    links, n = render_links(rows)
-    block = "<!--STATIC_CARDS_START-->%s<!--STATIC_CARDS_END-->" % links
+    """Inline only a crawlable prefix; the tail loads on demand (see STATIC_INLINE)."""
+    items = render_links(rows)
+    n = len(items)
+    prefix = items[:STATIC_INLINE]
+    head = "".join('<li><a href="a/%s.html">%s</a></li>' % (html.escape(slug), html.escape(name))
+                   for _, slug, name in prefix)
+    if n > STATIC_INLINE:
+        # The tail is rendered client-side from grid.json (already fetched by the
+        # JS grid, so no extra request on expand). No-JS readers and crawlers
+        # still see the prefix plus the canonical api/cards.json / sitemap.xml.
+        # Bilingual label via the same .zh/.en spans the rest of cards.html uses.
+        more = n - STATIC_INLINE
+        head += ('<li id="staticMore"><button type="button" onclick="expandStatic(this)" '
+                 'data-total="%d"><span class="zh">展开全部 %s 条</span>'
+                 '<span class="en">Show all %s</span></button></li>'
+                 % (n, more, more))
+    block = "<!--STATIC_CARDS_START-->%s<!--STATIC_CARDS_END-->" % head
     if not MARK.search(template):
         return template, 0
     return MARK.sub(lambda _: block, template, count=1), n

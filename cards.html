@@ -157,6 +157,31 @@ function gridCards(){
  }).catch(()=>{GRIDP=null;return null});
  return GRIDP;
 }
+async function expandStatic(btn){
+ // The static index block is collapsed by default and inlines only a crawlable
+ // prefix (~CARDS_STATIC_INLINE entries) so the initial HTML stays small. Render
+ // the remaining entries here from the grid already fetched by the directory —
+ // no extra request, and no-JS readers keep the prefix + api/cards.json.
+ const ul=btn&&btn.closest("ul");
+ if(!ul)return;
+ let grid=GRID;
+ if(!grid){const g=await gridCards();grid=g}
+ const holder=btn.closest("li");
+ if(!grid||!grid.length){if(holder)holder.remove();return}
+ const existing=new Set([...ul.querySelectorAll("a")].map(a=>a.getAttribute("href")));
+ const items=grid.map(c=>({slug:String(c.slug||"").trim(),name:String(c.name||c.name_zh||c.card_url||c.slug||"").trim()}))
+  .filter(c=>c.slug&&c.slug.indexOf("/")<0&&!c.slug.startsWith(".")&&!existing.has("a/"+c.slug+".html"))
+  .sort((a,b)=>a.name.toLowerCase()<b.name.toLowerCase()?-1:a.name.toLowerCase()>b.name.toLowerCase()?1:0);
+ const frag=document.createDocumentFragment();
+ for(const it of items){
+  const li=document.createElement("li");
+  const a=document.createElement("a");
+  a.href="a/"+it.slug+".html";a.textContent=it.name;
+  li.appendChild(a);frag.appendChild(li);
+ }
+ ul.insertBefore(frag,holder||null);
+ if(holder)holder.remove();
+}
 function keepLocal(c){
  if(cat==="no_description"){if(hasDesc(c))return false}
  else if(cat==="other"){if(!hasDesc(c))return false}

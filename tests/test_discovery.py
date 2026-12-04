@@ -1,5 +1,6 @@
 """Tests for discoverability: static card links, sitemap lastmod/index, OG, AI UAs."""
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -34,6 +35,35 @@ class StaticCardIndexTests(unittest.TestCase):
         out, n = build_cards_index.build(tpl, [{"slug": "x", "name": "X"}])
         self.assertEqual(out, tpl)
         self.assertEqual(n, 0)
+
+    def test_build_inlines_only_prefix_and_adds_expand_button(self):
+        """Above the inline threshold only a crawlable prefix is inlined, plus an
+        expand button that renders the tail client-side from grid.json."""
+        tpl = "<ul><!--STATIC_CARDS_START--><!--STATIC_CARDS_END--></ul>"
+        limit = build_cards_index.STATIC_INLINE
+        rows = [{"slug": "c-%03d" % i, "name": "Card %03d" % i} for i in range(limit + 50)]
+        out, n = build_cards_index.build(tpl, rows)
+        self.assertEqual(n, limit + 50)
+        # Only the prefix is inlined as static links.
+        inlined = len(re.findall(r'href="a/c-\d+\.html"', out))
+        self.assertEqual(inlined, limit)
+        self.assertIn('href="a/c-000.html"', out)
+        self.assertNotIn('href="a/c-%03d.html"' % limit, out)  # first tail entry absent
+        # Expand button carries the real total and the client-side hook.
+        self.assertIn("expandStatic", out)
+        self.assertIn('data-total="%d"' % (limit + 50), out)
+        # Markers survive for idempotent re-runs.
+        self.assertIn("<!--STATIC_CARDS_START-->", out)
+
+    def test_build_at_or_below_threshold_inlines_everything(self):
+        """At/below the threshold there is no expand button — full static index."""
+        tpl = "<ul><!--STATIC_CARDS_START--><!--STATIC_CARDS_END--></ul>"
+        limit = build_cards_index.STATIC_INLINE
+        rows = [{"slug": "c-%03d" % i, "name": "Card %03d" % i} for i in range(limit)]
+        out, n = build_cards_index.build(tpl, rows)
+        self.assertEqual(n, limit)
+        self.assertNotIn("expandStatic", out)
+        self.assertNotIn("staticMore", out)
 
 
 class SitemapTests(unittest.TestCase):
