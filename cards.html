@@ -221,7 +221,13 @@ function fetchOtherAll(extra){
 function loadOtherCounts(){
  if(OTHER.loaded||OTHER.loading)return;
  OTHER.loading=true;
- fetchOtherAll(null).then(res=>{if(res){OTHER={...tallyOther(res.items),loaded:true,loading:false};chrome()}}).catch(()=>{OTHER.loading=false});
+ // One cheap request for the four counts (server splits the `other` bucket);
+ // the old path paged through every `other` card just to tally four numbers.
+ fetch("api/other-counts",{cache:"no-store"}).then(r=>{if(!r.ok)throw "HTTP "+r.status;return r.json()}).then(d=>{
+  const o=(d&&d.other)||{};
+  OTHER={total:o.total||0,no_description:o.no_description||0,skill:o.skill||0,domain:o.domain||0,loaded:true,loading:false};
+  chrome();
+ }).catch(()=>{OTHER.loading=false});
 }
 function chrome(){
  const prots=facets.protocols||{},countries=facets.countries||{};

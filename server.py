@@ -140,6 +140,36 @@ def _tier_of(verify):
     return "observed"
 
 
+def _has_desc(c):
+    """True when a card carries any non-empty description.
+
+    Mirrors the client's hasDesc() so the server-computed unclassified split
+    (no_description / skill / domain) matches what the UI would tally."""
+    return bool(str(c.get("description") or "").strip()
+                or str(c.get("description_zh") or "").strip())
+
+
+def _other_split():
+    """One-pass split of the `other` (unclassified) bucket.
+
+    The cards page used to fetch every `other` card (4 paged requests, ~342
+    rows) just to fill in four counts. Compute them server-side instead; same
+    precedence as tallyOther(): no description -> no_description, else any
+    skill -> skill, else domain."""
+    cards = _grid_doc().get("cards") or []
+    total = no_description = skill = 0
+    for c in cards:
+        if (c.get("category") or "other") != "other":
+            continue
+        total += 1
+        if not _has_desc(c):
+            no_description += 1
+        elif (c.get("skills") or []):
+            skill += 1
+    return {"total": total, "no_description": no_description, "skill": skill,
+            "domain": max(0, total - no_description - skill)}
+
+
 def _page_args(qs, default=24, limit=96):
     def num(k, fallback):
         try:
@@ -1578,6 +1608,8 @@ class Handler(BaseHTTPRequestHandler):
                 {"Cache-Control": "public, max-age=600"}, head)
         if path == "/api/cards":
             return self._cards_page(parsed.query, head)
+        if path == "/api/other-counts":
+            return self._other_counts(head)
         if path == "/api/verifications":
             return self._verifications_page(parsed.query, head)
         if path.startswith("/api/verifications/") and path.endswith(".json"):
@@ -2152,6 +2184,11 @@ class Handler(BaseHTTPRequestHandler):
                                     "by_tier": by_tier,
                                     "country_names": {cc: geoname.country_zh(cc) for cc in countries},
                                     "verified": verified, "price": priced}},
+                   {"Cache-Control": "no-store"}, head)
+
+    def _other_counts(self, head):
+        """Cheap unclassified split for the cards page (replaces four paged calls)."""
+        self._json(200, {"updated": _now(), "other": _other_split()},
                    {"Cache-Control": "no-store"}, head)
 
     def _verifications_page(self, query, head):

@@ -817,6 +817,8 @@
           "provider": {"type": "string"},
           "endpoint": {"type": "string", "description": "Callable A2A endpoint; may be empty."},
           "website": {"type": "string"},
+          "provider_site": {"type": ["string", "null"],
+                            "description": "Hostname of the platform hosting the card, when it differs from the card's own website."},
           "skills": {"type": "array", "items": {"type": "string"}},
           "card_url": {"type": "string", "format": "uri"},
           "protocol": {"type": "string"},
