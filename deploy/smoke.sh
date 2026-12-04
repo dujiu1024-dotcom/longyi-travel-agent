@@ -107,6 +107,7 @@ mcp_call() {
   fi
 }
 json_check "$BASE/.well-known/mcp.json" 'str(d.get("transport",{}).get("url") or "").endswith("/mcp") and len(d.get("tools") or []) == 5' "mcp discovery"
+json_check "$BASE/.well-known/x402" 'd.get("x402Version") == 2 and d.get("kind") == "resource-server" and len(d.get("resources") or []) == 4' "x402 discovery"
 mcp_call '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"smoke","version":"1"}}}' 'd["result"]["serverInfo"]["name"] == "longyi-directory"' "mcp initialize"
 mcp_call '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' 'len(d["result"]["tools"]) == 5' "mcp tools/list"
 mcp_call '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"directory_stats","arguments":{}}}' 'd["result"]["structuredContent"]["total"] > 0 and bool(d["result"]["structuredContent"]["data_as_of"])' "mcp directory_stats"
@@ -159,6 +160,14 @@ if [ "$paid_code" = 402 ] && printf '%s' "$paid_body" | "$PY" -c 'import json,sy
   ok "paid skill returns 402 with accepts"
 else
   fail "paid skill: expected 402 + accepts, got HTTP ${paid_code:-000}"
+fi
+get_paid=$(curl -sS --max-time "$TIMEOUT" -w '\n%{http_code}' "$BASE/api/paid/lookup" 2>/dev/null || true)
+get_code=${get_paid##*$'\n'}
+get_body=${get_paid%$'\n'*}
+if [ "$get_code" = 402 ] && printf '%s' "$get_body" | "$PY" -c 'import json,sys; d=json.load(sys.stdin); a=d.get("accepts") or []; assert a and a[0].get("maxAmountRequired") == "20000" and bool(a[0].get("payTo"))' 2>/dev/null; then
+  ok "paid skill answers GET probe with 402"
+else
+  fail "paid GET probe: expected 402 + accepts, got HTTP ${get_code:-000}"
 fi
 
 # A representative detail page, served by the app (worker refreshes these).
