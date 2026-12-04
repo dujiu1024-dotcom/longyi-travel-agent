@@ -364,8 +364,8 @@
     "/api/paid/verify": {
         "post": {
             "operationId": "paidCardVerify",
-            "summary": "Signed verification record for one card ($0.03/call)",
-            "description": "Use when an agent needs the signed verification record for one card by record id, card URL or domain. This reads an existing record and does not trigger a new probe. Unpaid requests return HTTP 402; pay exactly and retry with X-PAYMENT.",
+            "summary": "Signed verification records: one card or a category batch ($0.03/call)",
+            "description": "Use when an agent needs signed verification records. Pass id/url/domain for one card, or category (plus optional limit) for a batch of verified, alive cards in that category. Reads existing records and does not trigger a new probe. Same $0.03 price, no extra tier. Unpaid requests return HTTP 402; pay exactly and retry with X-PAYMENT.",
             "tags": [
                 "Paid"
             ],
@@ -401,6 +401,17 @@
                                 "domain": {
                                     "type": "string",
                                     "description": "Host name when the exact URL is unknown."
+                                },
+                                "category": {
+                                    "type": "string",
+                                    "description": "Batch mode: return verified, alive cards in this category. Ignored when id/url/domain is present."
+                                },
+                                "limit": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 50,
+                                    "default": 20,
+                                    "description": "Batch mode maximum records."
                                 }
                             },
                             "additionalProperties": false
@@ -668,6 +679,54 @@
                     }}}}
                 },
                 "400": {"description": "Missing URL, non-public URL, or unsupported method"},
+                "402": {"description": "Payment Required"}
+            }
+        }
+    },
+    "/api/paid/pricing-intel": {
+        "post": {
+            "operationId": "paidPricingIntel",
+            "summary": "Agent pricing intelligence from verified, alive price hints ($0.03/call)",
+            "description": "Use when an agent asks how much other agents charge and under which billing mode. Aggregates only stored price hints whose cards are both verified and have a live endpoint; returns total priced count, usable count, coverage, stats timestamp, mode distribution, median/quartiles and optional category filter. Dead or unverified hints are excluded rather than padded. No financing, company or people enrichment. Unpaid requests return HTTP 402; failed calls are not billed.",
+            "tags": ["Paid"],
+            "security": [{"x402": []}],
+            "x-payment-info": {
+                "price": {"mode": "fixed", "currency": "USD", "amount": "0.030000"},
+                "protocols": [{"x402": {}}]
+            },
+            "requestBody": {
+                "required": false,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "category": {"type": "string", "description": "Optional category filter, e.g. payments, trust, data, dev."},
+                                "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}
+                            },
+                            "additionalProperties": false
+                        },
+                        "example": {"category": "payments", "limit": 5}
+                    }
+                }
+            },
+            "responses": {
+                "200": {
+                    "description": "Pricing aggregate with coverage",
+                    "content": {"application/json": {"schema": {"type": "object", "properties": {
+                        "ok": {"type": "boolean"},
+                        "sku": {"type": "string"},
+                        "data": {"type": "object", "properties": {
+                            "as_of": {"type": "string"},
+                            "stats_at": {"type": "string"},
+                            "coverage": {"type": "object"},
+                            "summary": {"type": "object"},
+                            "by_category": {"type": "object"},
+                            "items": {"type": "array", "items": {"type": "object"}}
+                        }},
+                        "billing": {"type": "object"}
+                    }}}}
+                },
                 "402": {"description": "Payment Required"}
             }
         }

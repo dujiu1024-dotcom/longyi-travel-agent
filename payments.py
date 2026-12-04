@@ -87,6 +87,16 @@ SKUS = {
         "price_units": 20000,
         "unit": "per_call",
     },
+    "pricing_intel": {
+        "name_zh": "Agent 定价情报",
+        "name_en": "Agent pricing intelligence",
+        "description_zh": "回答“别的 agent 收多少钱、按什么模式收”：只统计库内已验真且端点活着的价目提示，返回总价目数、可用数、覆盖率、统计时间与中位数/分位数；不返回死数据，不做融资、公司或人员情报。",
+        "description_en": "How much other agents charge and under which billing mode, computed only from stored price hints that are verified and alive. Returns totals, usable count, coverage, stats timestamp and median/quartiles; no dead data, no financing/company/people enrichment.",
+        "method": "POST",
+        "path": "/api/paid/pricing-intel",
+        "price_units": 30000,
+        "unit": "per_call",
+    },
 }
 
 # Volume tiers for batch_status.  Cumulative: the first 100 items use the first
@@ -911,6 +921,16 @@ def _output_schema(sku: str) -> dict:
                 "challenge": {"type": "object"},
                 "suspicious": {"type": "array", "items": {"type": "object"}}}},
         },
+        "pricing_intel": {
+            "input": {"type": "object", "properties": {
+                "category": {"type": "string"},
+                "limit": {"type": "integer"}}},
+            "output": {"type": "object", "properties": {
+                "coverage": {"type": "object"},
+                "summary": {"type": "object"},
+                "by_category": {"type": "object"},
+                "items": {"type": "array", "items": {"type": "object"}}}},
+        },
     }
     return schemas.get(sku, {"input": {"type": "object"}, "output": {"type": "object"}})
 
@@ -942,6 +962,7 @@ def _bazaar_extension(sku: str) -> dict:
         "stats_snapshot": {},
         "batch_status": {"urls": ["https://longyiagent.online/agent-card.json"]},
         "x402_check": {"url": "https://longyiagent.online/api/paid/lookup", "settlements": False},
+        "pricing_intel": {"category": "payments", "limit": 5},
     }
     outputs = {
         "card_lookup": {"total": 1, "items": [{"name": "Example", "verify": "verified"}]},
@@ -950,6 +971,8 @@ def _bazaar_extension(sku: str) -> dict:
         "batch_status": {"found": 1, "items": [{"url": "https://longyiagent.online/agent-card.json"}]},
         "x402_check": {"url": "https://longyiagent.online/api/paid/lookup", "compliant": True,
                        "score": 100, "price_usdc": 0.02, "pay_to": config.X402_PAY_ADDRESS},
+        "pricing_intel": {"coverage": {"total_cards": 1, "usable": 1, "stats_at": "2026-12-04T00:00:00Z"},
+                          "summary": {"count": 1, "median": 0.02}, "items": []},
     }
     return {
         "info": {

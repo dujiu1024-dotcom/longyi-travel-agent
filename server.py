@@ -8,7 +8,7 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import base64, datetime, functools, hashlib, ipaddress, json, mimetypes, os, posixpath, re, socket, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, actions, atlas, authorization as authz, citation_track, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, mcp_tools, monitor, netguard, payments, ratelimit, readers, settlement, status, trust, verification, x402_check
+import a2a_core, actions, atlas, authorization as authz, citation_track, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, mcp_tools, monitor, netguard, payments, pricing_intel, ratelimit, readers, settlement, status, trust, verification, x402_check
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -1203,6 +1203,7 @@ PAID_SKUS = {
     "/api/paid/stats": "stats_snapshot",
     "/api/paid/batch-status": "batch_status",
     "/api/paid/x402-check": "x402_check",
+    "/api/paid/pricing-intel": "pricing_intel",
 }
 
 
@@ -2347,6 +2348,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._paid_batch(payload)
         if sku == "x402_check":
             return self._paid_x402_check(payload)
+        if sku == "pricing_intel":
+            return self._paid_pricing_intel(payload, con)
         raise PaidFail(404, "unknown paid skill")
 
     def _paid_x402_check(self, payload):
@@ -2363,6 +2366,18 @@ class Handler(BaseHTTPRequestHandler):
             raise PaidFail(e.status, e.message)
         except Exception as e:
             raise PaidFail(502, "check failed: %s" % type(e).__name__)
+
+    def _paid_pricing_intel(self, payload, con):
+        d = _grid_doc()
+        category = str(payload.get("category") or "").strip() or None
+        try:
+            limit = int(payload.get("limit") or 20)
+        except (TypeError, ValueError):
+            limit = 20
+        out = pricing_intel.build(d.get("cards") or [], pricing_intel.alive_urls(con),
+                                  category=category, limit=limit)
+        out["as_of"] = d.get("updated")
+        return out
 
     def _paid_lookup(self, payload):
         d = _grid_doc()
@@ -2404,6 +2419,34 @@ class Handler(BaseHTTPRequestHandler):
     def _paid_verify(self, payload, con):
         rid = str(payload.get("id") or payload.get("record_id") or "").strip()
         target = str(payload.get("url") or payload.get("card_url") or payload.get("domain") or "").strip()
+        category = str(payload.get("category") or "").strip()
+        if category and not rid and not target:
+            d = _grid_doc()
+            in_cat = [c for c in d.get("cards") or []
+                      if (c.get("category") or "other") == category]
+            verified = [c for c in in_cat if c.get("verify") == "verified"]
+            alive = pricing_intel.alive_urls(con)
+            usable = [c for c in verified if c.get("card_url") in alive]
+            usable.sort(key=lambda c: str(c.get("last_checked") or ""), reverse=True)
+            try:
+                limit = int(payload.get("limit") or 20)
+            except (TypeError, ValueError):
+                limit = 20
+            limit = min(50, max(1, limit))
+            items = []
+            for c in usable[:limit]:
+                row = con.execute("SELECT record FROM verifications WHERE subject_url=? "
+                                  "ORDER BY checked_at DESC LIMIT 1", (c.get("card_url"),)).fetchone()
+                if not row:
+                    continue
+                try:
+                    rec = json.loads(row[0])
+                except (TypeError, ValueError):
+                    continue
+                items.append(verification.summary(verification.public_record(rec)))
+            return {"category": category, "category_total": len(in_cat),
+                    "verified": len(verified), "usable": len(usable),
+                    "returned": len(items), "items": items, "as_of": d.get("updated")}
         rec = None
         if rid:
             rec = verification.get(con, rid)
@@ -2422,7 +2465,7 @@ class Handler(BaseHTTPRequestHandler):
                         rec = candidate
                         break
         else:
-            raise PaidFail(400, "id or url is required")
+            raise PaidFail(400, "id, url or category is required")
         if not rec:
             raise PaidFail(404, "verification record not found")
         out = verification.public_record(rec)

@@ -64,8 +64,8 @@
   <p class="sub"><span class="zh">x402 · Base 主网 · USDC · 按次计价，失败不扣费，同一笔支付只能用一次。</span><span class="en">x402 · Base mainnet · USDC · per-call pricing, failed calls are not billed, a receipt can be used once.</span></p>
 
   <div class="lead">
-    <span class="zh"><b>所有公开内容保持免费。</b> <code>/llms.txt</code>、<code>/llms-full.txt</code>、公开页面，以及原有的公开 API（<code>/api/cards</code>、<code>/api/verifications.json</code>、<code>/api/stats.json</code>、<code>/api/verify</code> 等）不变，不需要付款。只有 <code>/api/paid/*</code> 这五个新端点按次计量。</span>
-    <span class="en"><b>Every existing public surface stays free.</b> <code>/llms.txt</code>, <code>/llms-full.txt</code>, the public pages and the existing public APIs (<code>/api/cards</code>, <code>/api/verifications.json</code>, <code>/api/stats.json</code>, <code>/api/verify</code>, …) are unchanged and need no payment. Only the five new <code>/api/paid/*</code> endpoints are metered.</span>
+    <span class="zh"><b>所有公开内容保持免费。</b> <code>/llms.txt</code>、<code>/llms-full.txt</code>、公开页面，以及原有的公开 API（<code>/api/cards</code>、<code>/api/verifications.json</code>、<code>/api/stats.json</code>、<code>/api/verify</code> 等）不变，不需要付款。只有 <code>/api/paid/*</code> 这六个新端点按次计量。</span>
+    <span class="en"><b>Every existing public surface stays free.</b> <code>/llms.txt</code>, <code>/llms-full.txt</code>, the public pages and the existing public APIs (<code>/api/cards</code>, <code>/api/verifications.json</code>, <code>/api/stats.json</code>, <code>/api/verify</code>, …) are unchanged and need no payment. Only the six new <code>/api/paid/*</code> endpoints are metered.</span>
   </div>
 
   <h2><span class="zh">价目</span><span class="en">Price list</span> <small>USDC · Base</small></h2>
@@ -79,7 +79,7 @@
         <td><code>card_lookup</code></td><td><code>POST /api/paid/lookup</code></td><td class="price">$0.02</td>
       </tr>
       <tr>
-        <td class="name"><span class="zh">查单张卡的验真记录</span><span class="en">Verification record for one card</span><small>card_verify</small></td>
+        <td class="name"><span class="zh">单卡验真记录 / 按品类批量</span><span class="en">Card verification record / category batch</span><small>card_verify · same price, no extra tier</small></td>
         <td><code>card_verify</code></td><td><code>POST /api/paid/verify</code></td><td class="price">$0.03</td>
       </tr>
       <tr>
@@ -93,6 +93,10 @@
       <tr>
         <td class="name"><span class="zh">付款前检查 x402 端点</span><span class="en">Pre-payment x402 endpoint check</span><small>x402_check · read-only</small></td>
         <td><code>x402_check</code></td><td><code>POST /api/paid/x402-check</code></td><td class="price">$0.02</td>
+      </tr>
+      <tr>
+        <td class="name"><span class="zh">Agent 定价情报</span><span class="en">Agent pricing intelligence</span><small>pricing_intel · verified + alive only</small></td>
+        <td><code>pricing_intel</code></td><td><code>POST /api/paid/pricing-intel</code></td><td class="price">$0.03</td>
       </tr>
     </tbody>
   </table>

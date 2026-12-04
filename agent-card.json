@@ -164,15 +164,17 @@
   {
    "id": "paid-card-verify",
    "name": "Card verification record (x402, paid)",
-   "description": "Metered read of one signed verification record. Free /api/verifications.json and /v/{id} pages remain available.",
+   "description": "Metered read of signed verification records: one card by id/url/domain, or a category batch of verified, alive cards at the same $0.03 price (no extra tier). Free /api/verifications.json and /v/{id} pages remain available.",
    "tags": [
     "paid",
     "x402",
     "verification",
-    "record"
+    "record",
+    "batch"
    ],
    "examples": [
-    "POST /api/paid/verify {\"id\":\"v_<hex>\"}"
+    "POST /api/paid/verify {\"id\":\"v_<hex>\"}",
+    "POST /api/paid/verify {\"category\":\"payments\",\"limit\":20}"
    ],
    "paid": true,
    "endpoint": "https://longyiagent.online/api/paid/verify",
@@ -275,6 +277,31 @@
     "chain_id": 8453,
     "unit": "per_call",
     "amount": "0.02",
+    "settlement": "x402 exact / EIP-3009 TransferWithAuthorization; HTTP 402; submitted on-chain by a third-party facilitator; success returns tx hash, block number and confirmations"
+   }
+  },
+  {
+   "id": "paid-pricing-intel",
+   "name": "Agent pricing intelligence (x402, paid)",
+   "description": "How much other agents charge and under which billing mode, computed only from stored price hints whose cards are verified and whose endpoints are alive. Returns total priced count, usable count, coverage, stats timestamp, mode distribution and median/quartiles, with an optional category filter. Dead or unverified hints are excluded rather than padded; no financing, company or people enrichment.",
+   "tags": [
+    "paid",
+    "x402",
+    "pricing",
+    "intelligence",
+    "coverage"
+   ],
+   "examples": [
+    "POST /api/paid/pricing-intel {\"category\":\"payments\",\"limit\":5}"
+   ],
+   "paid": true,
+   "endpoint": "https://longyiagent.online/api/paid/pricing-intel",
+   "pricing": {
+    "currency": "USDC",
+    "network": "base",
+    "chain_id": 8453,
+    "unit": "per_call",
+    "amount": "0.03",
     "settlement": "x402 exact / EIP-3009 TransferWithAuthorization; HTTP 402; submitted on-chain by a third-party facilitator; success returns tx hash, block number and confirmations"
    }
   }

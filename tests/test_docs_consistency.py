@@ -160,9 +160,9 @@ class DocumentationTest(unittest.TestCase):
         self.assertEqual(set(ids), {"capability-inquiry", "agent-lookup", "agent-verification",
                                     "journey-digest", "card-exchange", "paid-card-lookup",
                                     "paid-card-verify", "paid-stats-snapshot", "paid-batch-status",
-                                    "paid-x402-check"})
+                                    "paid-x402-check", "paid-pricing-intel"})
         paid = [s for s in card["skills"] if s.get("paid")]
-        self.assertEqual(len(paid), 5)
+        self.assertEqual(len(paid), 6)
         for s in paid:
             self.assertIn(s["pricing"]["unit"], ("per_call", "per_item"))
             self.assertIn("EIP-3009", s["pricing"]["settlement"])

@@ -148,15 +148,16 @@ How counting works (`/api/citations.json` -> `embeds.metric.value`):
 
 ## Paid skills (optional, x402) — every free surface stays free
 
-Nothing above changes or moves behind a paywall: `llms.txt`, `llms-full.txt`, the public pages and all existing public APIs remain free and need no key or payment. Only the five new `/api/paid/*` endpoints are metered.
+Nothing above changes or moves behind a paywall: `llms.txt`, `llms-full.txt`, the public pages and all existing public APIs remain free and need no key or payment. Only the six new `/api/paid/*` endpoints are metered.
 
 | SKU | Endpoint | Unit | Price (USDC) |
 |---|---|---|---|
 | `card_lookup` | `POST /api/paid/lookup` | per call | $0.02 |
-| `card_verify` | `POST /api/paid/verify` | per call | $0.03 |
+| `card_verify` | `POST /api/paid/verify` | per call | $0.03 (one record, or a category batch of verified/alive cards at the same price) |
 | `stats_snapshot` | `POST /api/paid/stats` | per call | $0.01 |
 | `batch_status` | `POST /api/paid/batch-status` | per item | $0.010 (1–100), $0.007 (101–1000), $0.005 (1001–2000) |
 | `x402_check` | `POST /api/paid/x402-check` | per call | $0.02 (read-only: parses a 402 challenge and audits terms; never signs or pays) |
+| `pricing_intel` | `POST /api/paid/pricing-intel` | per call | $0.03 (pricing aggregate with coverage; only verified + alive hints, no dead data) |
 
 - **Machine price list:** `GET /api/pricing.json` (also `/pricing`, bilingual). It publishes the payable address, asset, chain and `accepts` requirements.
 - **Settlement:** x402 `exact` on Base mainnet (chainId 8453) with USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`. The payer signs an EIP-3009 `TransferWithAuthorization`; a third-party facilitator submits it on-chain and pays gas. This service holds no signing authority, never broadcasts a transaction, never swaps and never touches an exchange. Success responses include the on-chain `tx_hash`, `block_number` and `confirmations`.
