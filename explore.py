@@ -34,6 +34,15 @@ HOST_PENDING_TTL = float(os.environ.get("HOST_PENDING_TTL", "86400"))       # qu
 NEG_NO_CARD_TTL = float(os.environ.get("NEG_NO_CARD_TTL", "15552000"))     # 404 / 200-but-not-a-card: 180d
 NEG_TRANSIENT_TTL = float(os.environ.get("NEG_TRANSIENT_TTL", "604800"))   # timeout / 5xx / reset: 7d
 KNOWN_HOST_TTL = float(os.environ.get("KNOWN_HOST_TTL", "300"))            # cards-table cache
+# Retention for unbounded tables (agent.db grew 57->90MB in 2 days because the
+# negative host-probe cache, the event log and probe history were never trimmed).
+# Dropping a host_probe row is safe: mark() treats a miss as a brand-new host and
+# re-probes it, which is exactly the "expired" semantic. Positive verdicts
+# (valid/known) and robots-obeyed/blocked hosts are kept so we never re-probe a
+# card we already trust or re-crawl a host robots forbids.
+HOST_NEG_RETENTION_DAYS = float(os.environ.get("HOST_NEG_RETENTION_DAYS", "14"))
+EVENTS_RETENTION_DAYS = float(os.environ.get("EVENTS_RETENTION_DAYS", "30"))
+PROBE_HISTORY_RETENTION_DAYS = float(os.environ.get("PROBE_HISTORY_RETENTION_DAYS", "14"))
 URL_RE = re.compile(r"https://[A-Za-z0-9._~%-]+(?:\.[A-Za-z]{2,})(?::\d+)?(?:/[^\s\"'<>()\[\]{}`\\|^]*)?")
 CARD_RE = re.compile(r"/\.well-known/(agent-card|agent)\.json$|/agent-card\.json$|/api/a2a/[A-Za-z0-9_-]+$", re.I)
 SKIP_HOST = re.compile(r"(^|\.)(google|googleapis|gstatic|facebook|twitter|x|linkedin|youtube|instagram|tiktok|w3\.org|schema\.org|"
@@ -612,24 +621,44 @@ def crawl(con, seconds=60, max_pages=60):
 
 
 def prune(con, now=None):
-    """Drop stale untried page leads and zero-yield page history.
+    """Drop stale rows so the agent.db stays bounded.
 
-    The 2026-11-30 import left ~90k untried page URLs that were never going to
-    be reached; keeping a 36-hour TTL bounds the backlog without touching cards
-    or the permanent negative cache (tried rows stay).
+    Beyond the original frontier/pages trim, the negative host-probe cache, the
+    event log and probe history grew without bound (agent.db went 57MB -> 90MB
+    in two days because none of them were ever trimmed), which slows every
+    stats-page rebuild that reads the DB. All trims are env-tunable and safe:
+    frontier leads / host_probe negatives re-probe on next encounter, and the
+    event log only needs the recent window selfcheck/recover read. Positive
+    host verdicts (valid/known) and robots/blocked hosts are never dropped.
     """
     now = time.time() if now is None else now
     page_cut = now - int(os.environ.get("FRONTIER_PAGE_TTL_HOURS", "36")) * 3600
     zero_cut = now - int(os.environ.get("PAGE_ZERO_TTL_DAYS", "7")) * 86400
+    host_cut = now - HOST_NEG_RETENTION_DAYS * 86400
+    # events.t is epoch seconds in production (the local writer in live.py stores
+    # time.time(); only the remote drain path scales to ms). Cutoff in seconds.
+    ev_cut = now - EVENTS_RETENTION_DAYS * 86400
+    ph_cut = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - PROBE_HISTORY_RETENTION_DAYS * 86400))
     before = con.execute("SELECT COUNT(*) FROM frontier").fetchone()[0]
     removed = con.execute("DELETE FROM frontier WHERE kind='page' AND tried_at IS NULL AND added_at < ?",
                           (page_cut,)).rowcount
     zero_pages = con.execute("DELETE FROM pages WHERE directory=0 AND yielded=0 AND fetched_at < ?",
                              (zero_cut,)).rowcount
+    # Negative-cache host probes: pending / no_card / transient. Never a trusted
+    # or robots-governed verdict.
+    host_before = con.execute("SELECT COUNT(*) FROM host_probe").fetchone()[0]
+    removed_hosts = con.execute(
+        "DELETE FROM host_probe WHERE state IN ('pending','no_card','transient') "
+        "AND last_probe < ? AND activated_at IS NULL", (host_cut,)).rowcount
+    removed_events = con.execute("DELETE FROM events WHERE t < ?", (ev_cut,)).rowcount
+    removed_ph = con.execute("DELETE FROM probe_history WHERE checked_at < ?", (ph_cut,)).rowcount
     con.commit()
     after = con.execute("SELECT COUNT(*) FROM frontier").fetchone()[0]
+    host_after = con.execute("SELECT COUNT(*) FROM host_probe").fetchone()[0]
     return {"frontier_before": before, "removed_pages": removed, "removed_zero_pages": zero_pages,
-            "frontier_after": after}
+            "frontier_after": after,
+            "host_probe_before": host_before, "removed_host_neg": removed_hosts, "host_probe_after": host_after,
+            "removed_events": removed_events, "removed_probe_history": removed_ph}
 
 def stats(con):
     q = lambda s: con.execute(s).fetchone()[0]

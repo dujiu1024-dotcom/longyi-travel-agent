@@ -156,6 +156,53 @@ class CrawlBudgetTests(unittest.TestCase):
         self.assertIn("https://old.test/gone", urls)
         con.close()
 
+    def test_prune_trims_negative_host_probes_events_and_history(self):
+        con = memory_db()
+        explore.init(con)
+        now = time.time()
+        stale = now - explore.HOST_NEG_RETENTION_DAYS * 86400 - 3600
+
+        def hprobe(host, state, last, activated=None):
+            con.execute("INSERT INTO host_probe(host,domain,state,reason,http_status,first_seen,"
+                        "last_probe,retry_at,sources,card_url,activated_by,activated_at,activation_reason) "
+                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        (host, host, state, state, None, stale, last, None, "[]", None,
+                         "op" if activated else None, activated, "x" if activated else None))
+
+        # Stale negatives are trimmed; a stale positive verdict and a manually
+        # activated host are kept.
+        hprobe("neg.test", "no_card", stale)
+        hprobe("trans.test", "transient", stale)
+        hprobe("pending.test", "pending", stale)
+        hprobe("valid.test", "valid", stale)          # trusted verdict -> keep
+        hprobe("robots.test", "robots", stale)         # robots obeyed -> keep
+        hprobe("active.test", "no_card", stale, activated=stale)  # manual -> keep
+        # Old events (seconds) trimmed, recent kept. events retention is 30d, so
+        # the stale sample must be older than that (not just the 14d host window).
+        ev_stale = now - explore.EVENTS_RETENTION_DAYS * 86400 - 3600
+        con.execute("INSERT INTO events(t,type,doc) VALUES (?,?,?)",
+                    (ev_stale, "status", "{}"))
+        con.execute("INSERT INTO events(t,type,doc) VALUES (?,?,?)",
+                    (now - 3600, "status", "{}"))
+        # Old / recent probe_history.
+        old_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(stale))
+        new_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - 3600))
+        con.execute("INSERT INTO probe_history(subject_url,checked_at) VALUES (?,?)",
+                    ("https://old.test/x", old_iso))
+        con.execute("INSERT INTO probe_history(subject_url,checked_at) VALUES (?,?)",
+                    ("https://new.test/x", new_iso))
+
+        out = explore.prune(con, now=now)
+
+        self.assertEqual(out["removed_host_neg"], 3)   # neg, trans, pending
+        self.assertEqual(out["removed_events"], 1)
+        self.assertEqual(out["removed_probe_history"], 1)
+        kept_hosts = {h for (h,) in con.execute("SELECT host FROM host_probe")}
+        self.assertEqual(kept_hosts, {"valid.test", "robots.test", "active.test"})
+        self.assertEqual(con.execute("SELECT COUNT(*) FROM events").fetchone()[0], 1)
+        self.assertEqual(con.execute("SELECT COUNT(*) FROM probe_history").fetchone()[0], 1)
+        con.close()
+
 
 class SourceKeyGateTests(unittest.TestCase):
     def test_search_without_keys_does_not_advance_state(self):

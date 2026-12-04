@@ -995,8 +995,9 @@ def main():
     explore.init(con)
     try:
         pr = explore.prune(con)
-        if pr["removed_pages"] or pr["removed_zero_pages"]:
-            print("frontier prune:", pr, flush=True)
+        if pr["removed_pages"] or pr["removed_zero_pages"] or pr.get("removed_host_neg") \
+                or pr.get("removed_events") or pr.get("removed_probe_history"):
+            print("db prune:", pr, flush=True)
     except Exception as e:
         print("frontier prune failed:", str(e)[:120], flush=True)
     agentdb.merge_pending(con)
