@@ -545,6 +545,11 @@ def classify_card(card: dict, history=None) -> str:
     """The one function every caller uses to name a card's state."""
     if (card.get("mcp") or {}).get("ok"):
         return "mcp_endpoint"
+    # A card whose observed protocol is MCP (or another non-A2A) never answers
+    # A2A message/send; keep it apart from A2A cards so it cannot dilute them.
+    pp = (card.get("protocol_actual") or "").lower()
+    if "mcp" in pp or "non-a2a" in pp:
+        return "mcp_endpoint"
     base = status_from(card)
     if base == "transient" and history and network_unreachable(history):
         return "unreachable"

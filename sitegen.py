@@ -83,6 +83,12 @@ def reason(c):
 
 def verify(c):
     """The shared 12-state vocabulary; a card may already carry a judged status."""
+    pp = (c.get("protocol_actual") or "").lower()
+    if "mcp" in pp or "non-a2a" in pp:
+        # Observed to speak MCP (or another non-A2A): it never answers A2A
+        # message/send, so separate it from A2A cards regardless of a stale
+        # status recorded before the split.
+        return "mcp_endpoint"
     if c.get("status"):
         return vstatus.key(c["status"])
     return vstatus.classify_card(c)
