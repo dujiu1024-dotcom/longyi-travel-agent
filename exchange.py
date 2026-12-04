@@ -31,8 +31,12 @@ MAX_NEW = int(os.environ.get("MAX_NEW", "100"))
 # Handshake budget: pending cards were starving (1363 queued vs 40/lap), which is
 # the main reason verification coverage stalled near 27%.  A bigger per-lap budget
 # plus the reserved retry floor below lets the backlog drain and stay drained.
-MAX_HELLO = int(os.environ.get("MAX_HELLO", "72"))
+MAX_HELLO = int(os.environ.get("MAX_HELLO", "144"))
 PROBE_MAX = int(os.environ.get("PROBE_MAX", "200"))
+# How long one hello pass may run per lap.  A 360s window doubles the per-lap
+# hello throughput (≈30 hellos at ~10s each) so the pending backlog drains
+# faster; MAX_HELLO is the hard ceiling, so the polite budget stays bounded.
+HELLO_WINDOW = int(os.environ.get("HELLO_WINDOW_SECONDS", "360"))
 VERIFY_RECHECK = int(os.environ.get("VERIFY_RECHECK", "3"))  # protocol-mismatch cards re-probed per lap
 VERIFY_SECONDS = int(os.environ.get("VERIFY_SECONDS", "180"))
 DRY = os.environ.get("DRY_RUN") == "1"
@@ -1202,9 +1206,9 @@ def main():
     th = time.time()
     for c in queue:
         if DRY: break
-        # one lap runs ~15 min; handshake window is 180s so MAX_HELLO (72) can
-        # actually be reached (≈2-3s per hello) instead of being time-starved at 120s
-        if hellos >= MAX_HELLO or time.time() - th > 180: break
+        # one lap runs ~15-30 min; the hello window is HELLO_WINDOW (default
+        # 360s) so MAX_HELLO (144) is the ceiling and the pass stays bounded.
+        if hellos >= MAX_HELLO or time.time() - th > HELLO_WINDOW: break
         st = c.get("exchange", "pending")
         if is_self_url(c.get("card_url")) or is_self_url(c.get("endpoint")): continue
         revisit = st == "sent"
