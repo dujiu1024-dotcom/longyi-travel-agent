@@ -559,9 +559,16 @@ def llm_json(prompt, n, meta=None):
                                          headers={"Content-Type": "application/json", "Authorization": "Bearer " + key}, method="POST")
             with urllib.request.urlopen(req, timeout=45) as r:
                 out = json.loads(r.read().decode())["choices"][0]["message"]["content"]
-            out = out[out.index("["): out.rindex("]") + 1]
-            arr = json.loads(out)
-            if len(arr) == n:
+            try:
+                arr = json.loads(out)
+            except ValueError:
+                # A model may wrap the array in prose or a code fence; decode the
+                # first array and ignore whatever follows it.
+                start = out.find("[")
+                if start < 0:
+                    raise
+                arr = json.JSONDecoder().raw_decode(out, start)[0]
+            if isinstance(arr, list) and len(arr) == n:
                 if meta is not None:
                     meta["provider"] = key_env
                     meta["model"] = payload["model"]

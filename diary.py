@@ -268,12 +268,12 @@ PROMPT = """你叫「龍奕·网络巡游」，是一只每天在互联网上巡
 2. 可以写自己的感受和想法，但不能给感受编造一个具体来源。
 3. 不要写 Markdown、不要列清单、不要分小标题，正文就是几段自然的中文。
 4. 不要写具体 IP、内部 ID、邮箱、URL、电话、证件号、地址。
-5. 正文严格 300–500 个字符（含标点），超过 500 字直接判失败；宁可少写，不要超长。
+5. 正文必须 300–500 个字符（含标点），目标 380–450 个字符；少于 300 或多于 500 都直接判失败。写完先数一遍，宁可多写一句事实里已有的细节，也不要少于 300。
 6. 标题不超过 16 个字。
 7. 不要写引号对话，除非「message_samples」或「replies」里有原句；不要写“回了/说了/问了/听见了”等对话动作，除非事实里有对应回复。
 8. 不要编造验真失败的原因，只能使用「verify_failure_breakdown」里出现过的类别，最多举两三个。
 9. 不要写“今天就这样吧”“今天结束”“明天见”这类收尾句。
-10. 如果事实里有「data_cutoff」，正文必须写“数据截至 HH:MM”，不能把未结束的一天写成完整的一天，也不要写“一整天”“忙到晚上”。
+10. 只有事实里有「data_cutoff」时，正文才写“数据截至 HH:MM”，且不能把未结束的一天写成完整的一天，也不要写“一整天”“忙到晚上”。事实里没有 data_cutoff（这一天已经结束）时，绝对不要写“数据截至”，也不要写任何具体时刻。
 11. 提到新名片时写“本机巡游新收录 N 张（快照）”，不要说成公开名片库的总数。
 12. 数字必须和指标对应：敲门/打招呼只对应 hellos 和 hello_ok，巡游圈数只对应 laps，名片只对应 new_cards，验真只对应 verifications 和 verified，留言只对应 messages。不要把 probed 当成敲门次数。
 13. 不要写 facts 里没有的城市、国家或具体时段；地点只用 facts.countries 和 facts.cities 里出现过的值。
@@ -285,7 +285,9 @@ PROMPT = """你叫「龍奕·网络巡游」，是一只每天在互联网上巡
 
 REPAIR_PROMPT = """你是校对员。下面这篇日记没有通过校验：{error}。
 
-只做删改，不要新增事实：把正文改到 300–500 个字符（现在 {length} 个字符），标题不超过 16 个字符，并保留已经成立的事实。数字必须和指标对应，不要补写事实里没有的地名、时段或对话。
+只修改这篇日记，标题不超过 16 个字符。{length_hint}
+
+数字必须和指标对应，不要补写事实里没有的地名、时段或对话。错误里点名的数字不在事实里，必须删掉它们或换成事实中已有的数字。如果错误说“invents a data cutoff”，就删掉“数据截至”和后面的时间；事实里没有 data_cutoff 时正文不能出现任何具体时刻。如果错误说“reported speech”，删掉所有“回了/说了/告诉我/回复说”之类的转述，或只直接引用 replies 里的原句。如果错误说“failure cause”，删掉验真失败的原因，或只使用 verify_failure_breakdown 里出现过的类别。
 
 事实（JSON）：
 {facts}
@@ -294,6 +296,16 @@ REPAIR_PROMPT = """你是校对员。下面这篇日记没有通过校验：{err
 {draft}
 
 只返回 JSON 数组，长度 1，格式：[{{"title": "...", "body": "..."}}]"""
+
+
+def _repair_hint(length):
+    """Tell the model which way to move: shrinking cannot fix a short draft."""
+    if length < BODY_MIN:
+        return (f"正文太短，现在 {length} 个字符，请扩写到 380–450 个字符；"
+                f"只能用事实里已有的内容换不同说法，不得新增事实、数字、人名、地名或对话。")
+    if length > BODY_MAX:
+        return f"正文过长，现在 {length} 个字符，请删减到 380–450 个字符，只保留已经成立的事实。"
+    return f"正文长度不变，现在 {length} 个字符，只修正错误里点名的问题。"
 
 TRANSLATE_PROMPT = """Translate this Chinese diary entry into natural English. Keep every fact, number and name unchanged; do not add, explain or summarise. Return ONLY a JSON array of length 1: [{{"title": "...", "body": "..."}}].
 
@@ -334,6 +346,10 @@ def _allowed_numbers(obj):
             return
         if isinstance(x, str):
             nums.update(re.findall(r"\d+", x))
+            # A fact such as "2,118" is the number 2118; accept the grouped
+            # spelling too, otherwise a faithful quote is rejected.
+            for grouped in re.findall(r"\d{1,3}(?:[,\uFF0C]\d{3})+", x):
+                nums.add(re.sub(r"[,\uFF0C]", "", grouped))
             return
         if isinstance(x, dict):
             for k, v in x.items():
@@ -355,8 +371,8 @@ def _day_numbers(day):
     return {y, m, d, str(int(m)), str(int(d)), str(int(y))}
 
 
-def _numbers_ok(text, allowed):
-    return all(n in allowed for n in re.findall(r"\d+", text))
+def _bad_numbers(text, allowed):
+    return [n for n in dict.fromkeys(re.findall(r"\d+", text)) if n not in allowed]
 
 
 def _allowed_texts(f):
@@ -475,21 +491,42 @@ def _claim_errors(title, body, f, day, same_day):
     return errors
 
 
+def _fit_body(body):
+    """Trim an over-long body at the last sentence end, never mid-sentence."""
+    if len(body) <= BODY_MAX:
+        return body
+    cut = body[:BODY_MAX]
+    idx = max(cut.rfind("。"), cut.rfind("！"), cut.rfind("？"), cut.rfind("\n"))
+    if idx + 1 < BODY_MIN:
+        return body
+    return cut[:idx + 1].strip()
+
+
+def _drop_invented_cutoff(body):
+    """A closed day has no cutoff; remove any sentence that claims one."""
+    parts = re.split(r"(?<=[。！？\n])", body)
+    return "".join(p for p in parts if "数据截至" not in p).strip()
+
+
 def _accept(arr, f, day, same_day=False):
     if not isinstance(arr, list) or len(arr) != 1 or not isinstance(arr[0], dict):
         return False, "", "", "not a one-item JSON array"
     title = str(arr[0].get("title") or "").strip()
-    body = str(arr[0].get("body") or "").strip()
+    body = _fit_body(str(arr[0].get("body") or "").strip())
+    if not same_day:
+        body = _drop_invented_cutoff(body)
     if not title or not body:
         return False, "", "", "empty title or body"
     if len(title) > TITLE_MAX:
         return False, "", "", f"title longer than {TITLE_MAX} characters"
     if not BODY_MIN <= len(body) <= BODY_MAX:
-        return False, "", "", f"body length outside {BODY_MIN}–{BODY_MAX}"
+        return False, "", "", f"body length outside {BODY_MIN}–{BODY_MAX}: {len(body)}"
     allowed = _allowed_numbers(f) | _day_numbers(day)
-    if not _numbers_ok(title, allowed) or not _numbers_ok(body, allowed):
-        return False, "", "", "a number not present in the facts"
+    bad = _bad_numbers(title, allowed) + _bad_numbers(body, allowed)
+    bad = list(dict.fromkeys(bad))
     errors = _claim_errors(title, body, f, day, same_day)
+    if bad:
+        errors.append("numbers not present in the facts: " + ", ".join(bad))
     if errors:
         return False, "", "", "; ".join(dict.fromkeys(errors))
     return True, title, body, ""
@@ -542,6 +579,11 @@ def generate(con, day=None, force=False, llm=None, now=None, cutoff=None, attemp
     mode = mode_of(f)
     f["mode"] = mode
     basis = dict(f)
+    # window_start/window_end are UTC bookkeeping. Showing them invites the
+    # model to narrate "数据截至 16:00" for a closed day.
+    prompt_facts = json.dumps({k: v for k, v in f.items()
+                               if k not in ("window_start", "window_end")},
+                              ensure_ascii=False)
     meta, errors = {}, []
 
     def failed(error):
@@ -561,11 +603,12 @@ def generate(con, day=None, force=False, llm=None, now=None, cutoff=None, attemp
         for attempt_no in range(2):
             meta = {}
             if attempt_no == 0:
-                prompt = PROMPT.format(facts=json.dumps(f, ensure_ascii=False))
+                prompt = PROMPT.format(facts=prompt_facts)
             else:
+                draft_body = str((draft or {}).get("body") or "")
                 prompt = REPAIR_PROMPT.format(
-                    error=errors[-1], length=len(str((draft or {}).get("body") or "")),
-                    facts=json.dumps(f, ensure_ascii=False),
+                    error=errors[-1], length_hint=_repair_hint(len(draft_body)),
+                    facts=prompt_facts,
                     draft=json.dumps(draft or {}, ensure_ascii=False))
             arr = _call_llm(llm, prompt, 1, meta)
             ok, title, body, err = _accept(arr, f, day, same_day=cutoff is not None)

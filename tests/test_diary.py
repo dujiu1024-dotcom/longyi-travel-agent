@@ -223,6 +223,31 @@ class DiaryGenerateTests(unittest.TestCase):
         self.assertEqual(rec["title"], "门铃响了三次")
         self.assertEqual(rec["title_en"], "Three rings")
 
+    def test_grouped_numbers_in_a_fact_can_be_quoted(self):
+        message(self.con, "2026-12-02T01:00:00Z", "how big", "greeting",
+                reply="directory grew from 2,118 to 3,597")
+        for i in range(3):
+            visit(self.con, f"2026-12-02T0{i}:00:00Z")
+        item = {"title": "名录增长", "body": pad("今天来了 3 位访客。名录从 2118 涨到 3597。")}
+        rec = diary.generate(self.con, DAY, llm=FakeLLM(generated=[item]), now=NEXT_DAY)
+        self.assertEqual(rec["status"], "ok")
+
+    def test_closed_day_drops_an_invented_cutoff(self):
+        for i in range(3):
+            visit(self.con, f"2026-12-02T0{i}:00:00Z")
+        item = {"title": "巡游", "body": pad("今天来了 3 位访客。数据截至 16:00。")}
+        rec = diary.generate(self.con, DAY, llm=FakeLLM(generated=[item]), now=NEXT_DAY)
+        self.assertEqual(rec["status"], "ok")
+        self.assertNotIn("数据截至", rec["body"])
+
+    def test_oversized_body_is_trimmed_at_a_sentence_end(self):
+        for i in range(3):
+            visit(self.con, f"2026-12-02T0{i}:00:00Z")
+        item = {"title": "长文", "body": pad("今天来了 3 位访客。", total=520) + "。"}
+        rec = diary.generate(self.con, DAY, llm=FakeLLM(generated=[item]), now=NEXT_DAY)
+        self.assertEqual(rec["status"], "ok")
+        self.assertLessEqual(len(rec["body"]), diary.BODY_MAX)
+
     def test_failed_generation_is_marked(self):
         for i in range(3):
             visit(self.con, f"2026-12-02T0{i}:00:00Z")
