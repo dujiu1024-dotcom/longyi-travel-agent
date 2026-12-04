@@ -77,6 +77,16 @@ SKUS = {
         "price_units": 10000,
         "unit": "per_item",
     },
+    "x402_check": {
+        "name_zh": "付款前检查 x402 端点",
+        "name_en": "Pre-payment x402 endpoint check",
+        "description_zh": "只读探测一个 x402 端点：解析 402 challenge，核对版本、Base USDC、金额、payTo、资产与 facilitator，并给出问题清单；不签名、不付款、不广播交易。",
+        "description_en": "Probe an x402 endpoint read-only: parse the 402 challenge and verify version, Base USDC asset, amount, payTo, facilitator and schema; never signs, pays or broadcasts.",
+        "method": "POST",
+        "path": "/api/paid/x402-check",
+        "price_units": 20000,
+        "unit": "per_call",
+    },
 }
 
 # Volume tiers for batch_status.  Cumulative: the first 100 items use the first
@@ -889,6 +899,18 @@ def _output_schema(sku: str) -> dict:
                 "found": {"type": "integer"},
                 "items": {"type": "array", "items": {"type": "object"}}}},
         },
+        "x402_check": {
+            "input": {"type": "object", "properties": {
+                "url": {"type": "string"},
+                "method": {"type": "string", "enum": ["GET", "HEAD"]},
+                "settlements": {"type": "boolean"}}},
+            "output": {"type": "object", "properties": {
+                "compliant": {"type": "boolean"},
+                "score": {"type": "integer"},
+                "checks": {"type": "array", "items": {"type": "object"}},
+                "challenge": {"type": "object"},
+                "suspicious": {"type": "array", "items": {"type": "object"}}}},
+        },
     }
     return schemas.get(sku, {"input": {"type": "object"}, "output": {"type": "object"}})
 
@@ -919,12 +941,15 @@ def _bazaar_extension(sku: str) -> dict:
         "card_verify": {"url": "https://longyiagent.online/agent-card.json"},
         "stats_snapshot": {},
         "batch_status": {"urls": ["https://longyiagent.online/agent-card.json"]},
+        "x402_check": {"url": "https://longyiagent.online/api/paid/lookup", "settlements": False},
     }
     outputs = {
         "card_lookup": {"total": 1, "items": [{"name": "Example", "verify": "verified"}]},
         "card_verify": {"url": "https://longyiagent.online/agent-card.json", "status": "verified"},
         "stats_snapshot": {"total_cards": 1, "total_verifications": 1},
         "batch_status": {"found": 1, "items": [{"url": "https://longyiagent.online/agent-card.json"}]},
+        "x402_check": {"url": "https://longyiagent.online/api/paid/lookup", "compliant": True,
+                       "score": 100, "price_usdc": 0.02, "pay_to": config.X402_PAY_ADDRESS},
     }
     return {
         "info": {

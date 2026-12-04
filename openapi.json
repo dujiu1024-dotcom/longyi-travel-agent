@@ -627,6 +627,50 @@
                 }
             }
         }
+    },
+    "/api/paid/x402-check": {
+        "post": {
+            "operationId": "paidX402Check",
+            "summary": "Read-only x402 endpoint check before paying ($0.02/call)",
+            "description": "Use when an agent needs to validate an x402 endpoint before paying. Probes it without a payment, parses the 402 challenge and checks x402 v2, Base USDC asset, amount, payTo, network, facilitator reachability and discovery metadata; settlements=true adds a bounded Base USDC transfer scan. Never signs, pays or broadcasts. Unpaid requests return HTTP 402; failed calls are not billed.",
+            "tags": ["Paid"],
+            "security": [{"x402": []}],
+            "x-payment-info": {
+                "price": {"mode": "fixed", "currency": "USD", "amount": "0.020000"},
+                "protocols": [{"x402": {}}]
+            },
+            "requestBody": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "url": {"type": "string", "description": "Public http(s) endpoint to probe; loopback and private hosts are rejected."},
+                                "method": {"type": "string", "enum": ["GET", "HEAD"], "default": "GET"},
+                                "settlements": {"type": "boolean", "default": false, "description": "Also scan recent Base USDC transfers to the declared payTo (bounded, adds up to about 6s)."}
+                            },
+                            "required": ["url"],
+                            "additionalProperties": false
+                        },
+                        "example": {"url": "https://longyiagent.online/api/paid/lookup"}
+                    }
+                }
+            },
+            "responses": {
+                "200": {
+                    "description": "Challenge audit result",
+                    "content": {"application/json": {"schema": {"type": "object", "properties": {
+                        "ok": {"type": "boolean"},
+                        "sku": {"type": "string"},
+                        "data": {"type": "object"},
+                        "billing": {"type": "object"}
+                    }}}}
+                },
+                "400": {"description": "Missing URL, non-public URL, or unsupported method"},
+                "402": {"description": "Payment Required"}
+            }
+        }
     }
   },
   "components": {

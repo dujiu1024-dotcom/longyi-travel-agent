@@ -252,6 +252,31 @@
     ],
     "settlement": "x402 exact / EIP-3009 TransferWithAuthorization; HTTP 402; submitted on-chain by a third-party facilitator; success returns tx hash, block number and confirmations"
    }
+  },
+  {
+   "id": "paid-x402-check",
+   "name": "Pre-payment x402 check (x402, paid)",
+   "description": "Read-only check of one x402 endpoint before paying: probes it without a payment, parses the 402 challenge and audits x402 version, Base USDC asset, amount, payTo, network, facilitator reachability and discovery metadata. Optionally scans recent Base USDC transfers to payTo. Never signs, pays or broadcasts.",
+   "tags": [
+    "paid",
+    "x402",
+    "checker",
+    "security",
+    "read-only"
+   ],
+   "examples": [
+    "POST /api/paid/x402-check {\"url\":\"https://example.com/api/paid\"}"
+   ],
+   "paid": true,
+   "endpoint": "https://longyiagent.online/api/paid/x402-check",
+   "pricing": {
+    "currency": "USDC",
+    "network": "base",
+    "chain_id": 8453,
+    "unit": "per_call",
+    "amount": "0.02",
+    "settlement": "x402 exact / EIP-3009 TransferWithAuthorization; HTTP 402; submitted on-chain by a third-party facilitator; success returns tx hash, block number and confirmations"
+   }
   }
  ],
  "pricingUrl": "https://longyiagent.online/pricing",

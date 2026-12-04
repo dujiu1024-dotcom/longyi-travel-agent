@@ -8,7 +8,7 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import base64, datetime, functools, hashlib, ipaddress, json, mimetypes, os, posixpath, re, socket, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, actions, atlas, authorization as authz, citation_track, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, mcp_tools, monitor, netguard, payments, ratelimit, readers, settlement, status, trust, verification
+import a2a_core, actions, atlas, authorization as authz, citation_track, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, mcp_tools, monitor, netguard, payments, ratelimit, readers, settlement, status, trust, verification, x402_check
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -1202,6 +1202,7 @@ PAID_SKUS = {
     "/api/paid/verify": "card_verify",
     "/api/paid/stats": "stats_snapshot",
     "/api/paid/batch-status": "batch_status",
+    "/api/paid/x402-check": "x402_check",
 }
 
 
@@ -2344,7 +2345,24 @@ class Handler(BaseHTTPRequestHandler):
             return self._paid_stats(con)
         if sku == "batch_status":
             return self._paid_batch(payload)
+        if sku == "x402_check":
+            return self._paid_x402_check(payload)
         raise PaidFail(404, "unknown paid skill")
+
+    def _paid_x402_check(self, payload):
+        url = str(payload.get("url") or "").strip()
+        if not url:
+            raise PaidFail(400, "url is required")
+        method = str(payload.get("method") or "GET").upper()
+        if method not in ("GET", "HEAD"):
+            raise PaidFail(400, "read-only checker supports GET or HEAD only")
+        settlements = payload.get("settlements") in (True, "1", 1, "true", "yes")
+        try:
+            return x402_check.check_endpoint(url, method=method, settlements=settlements)
+        except x402_check.CheckError as e:
+            raise PaidFail(e.status, e.message)
+        except Exception as e:
+            raise PaidFail(502, "check failed: %s" % type(e).__name__)
 
     def _paid_lookup(self, payload):
         d = _grid_doc()

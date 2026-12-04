@@ -107,7 +107,7 @@ mcp_call() {
   fi
 }
 json_check "$BASE/.well-known/mcp.json" 'str(d.get("transport",{}).get("url") or "").endswith("/mcp") and len(d.get("tools") or []) == 5' "mcp discovery"
-json_check "$BASE/.well-known/x402" 'd.get("x402Version") == 2 and d.get("kind") == "resource-server" and len(d.get("resources") or []) == 4' "x402 discovery"
+json_check "$BASE/.well-known/x402" 'd.get("x402Version") == 2 and d.get("kind") == "resource-server" and len(d.get("resources") or []) == 5' "x402 discovery"
 mcp_call '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"smoke","version":"1"}}}' 'd["result"]["serverInfo"]["name"] == "longyi-directory"' "mcp initialize"
 mcp_call '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' 'len(d["result"]["tools"]) == 5' "mcp tools/list"
 mcp_call '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"directory_stats","arguments":{}}}' 'd["result"]["structuredContent"]["total"] > 0 and bool(d["result"]["structuredContent"]["data_as_of"])' "mcp directory_stats"
@@ -135,7 +135,7 @@ pricing_body=$(fetch_page "$BASE/pricing")
 if [ -z "$pricing_body" ]; then
   fail "/pricing: not reachable"
 else
-  for needle in 'card_lookup' 'card_verify' 'stats_snapshot' 'batch_status' 'class="zh"' 'class="en"' 'X-PAYMENT' 'EIP-3009' 'Base'; do
+  for needle in 'card_lookup' 'card_verify' 'stats_snapshot' 'batch_status' 'x402_check' 'class="zh"' 'class="en"' 'X-PAYMENT' 'EIP-3009' 'Base'; do
     if printf '%s' "$pricing_body" | grep -qF -- "$needle"; then
       ok "/pricing has $needle"
     else
@@ -150,7 +150,7 @@ else
     fi
   done
 fi
-json_check "$BASE/api/pricing.json" 'bool(d.get("pay_to")) and len(d.get("skus") or []) == 4 and "EIP-3009" in str(d.get("settlement",{}).get("mechanism","")) and bool(d.get("settlement",{}).get("facilitator"))' "api/pricing.json (facilitator configured)"
+json_check "$BASE/api/pricing.json" 'bool(d.get("pay_to")) and len(d.get("skus") or []) == 5 and "EIP-3009" in str(d.get("settlement",{}).get("mechanism","")) and bool(d.get("settlement",{}).get("facilitator"))' "api/pricing.json (facilitator configured)"
 json_check "$BASE/api/cards?per=1" 'isinstance(d.get("items"), list)' "free api/cards unchanged"
 paid_out=$(curl -sS --max-time "$TIMEOUT" -w '\n%{http_code}' -X POST "$BASE/api/paid/stats" \
   -H 'Content-Type: application/json' -d '{}' 2>/dev/null || true)

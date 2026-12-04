@@ -85,7 +85,7 @@ class WellKnownTest(unittest.TestCase):
         self.assertEqual(doc["x402Version"], 2)
         self.assertEqual(doc["kind"], "resource-server")
         names = {r["url"].rsplit("/api/paid/", 1)[-1] for r in doc["resources"]}
-        self.assertEqual(names, {"lookup", "verify", "stats", "batch-status"})
+        self.assertEqual(names, {"lookup", "verify", "stats", "batch-status", "x402-check"})
         self.assertTrue(all(r["method"] == "POST" for r in doc["resources"]))
         self.assertNotIn("contact", doc)
 
@@ -144,7 +144,8 @@ class PricingTest(unittest.TestCase):
     def test_pricing_doc_is_machine_readable(self):
         doc = payments.pricing_doc()
         self.assertEqual({s["id"] for s in doc["skus"]},
-                         {"card_lookup", "card_verify", "stats_snapshot", "batch_status"})
+                         {"card_lookup", "card_verify", "stats_snapshot", "batch_status",
+                          "x402_check"})
         self.assertEqual(doc["settlement"]["scheme"], "exact")
         self.assertEqual(doc["chain_id"], 8453)
         for sku in doc["skus"]:
