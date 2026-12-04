@@ -1149,7 +1149,7 @@ def classify(st, body, *, variant="", method="", url="", headers=None, err=""):
                     or "connect over mcp" in low or "not an a2a" in low):
                 return {"state": "not_a2a", "ok": False, "protocol": "MCP JSON-RPC (non-A2A)",
                         "detail": "response: %s" % msg, "http_status": st}
-            if "version" in low or "-32009" in msg:
+            if "version" in low or "-32009" in msg or "-32600" in msg or "a2a-version" in low:
                 return {"state": "version", "ok": False, "protocol": "A2A (version gate)",
                         "detail": "version negotiation: %s" % msg, "http_status": st}
             if "skill" in low:
@@ -1270,6 +1270,66 @@ def _shape_error(detail):
                                   "request shape"))
 
 
+def _supported_versions(detail):
+    """Versions an endpoint says it accepts, parsed from its own error text.
+
+    Endpoints advertise this as {"supportedVersions":["1.0"]} or a message like
+    "Version 0.3 is not supported; use 1.0" / "Supported A2A version: 1.0".
+    """
+    d = detail or ""
+    out = []
+    m = re.search(r'"supportedVersions"\s*:\s*\[([^\]]*)\]', d)
+    if m:
+        out += re.findall(r'"([0-9][0-9.]*)"', m.group(1))
+    if not out:
+        out = re.findall(r'(?:use|supported(?:\s+A2A\s+version)?(?:\s+is)?|only)\s*:?\s*"?([0-9]+\.[0-9]+(?:\.[0-9]+)?)"?', d, re.I)
+    seen = set()
+    uniq = []
+    for v in out:
+        if v and v not in seen:
+            seen.add(v)
+            uniq.append(v)
+    return uniq
+
+
+def _version_variant(item, want, skill=None):
+    """Rebuild the call for the version the endpoint asked for.
+
+    A2A 1.0 speaks `SendMessage` (+ROLE_USER); 0.x speaks `message/send`
+    (+user).  When the endpoint also demands a skill id, carry it as the data
+    part (the common reason a version-correct call still gets -32602).
+    Returns a reshaped call, or None if we cannot map the version.
+    """
+    v = (want or "").strip()
+    major = v.split(".")[0]
+    base = item["url"]
+    hdrs = dict(item.get("headers") or {})
+    hdrs["A2A-Version"] = v
+    mid = "probe-ver"
+    if major == "1":
+        role, method = "ROLE_USER", "SendMessage"
+    elif major == "0":
+        role, method = "user", "message/send"
+    else:
+        return None
+    if skill:
+        # Version-correct call that also satisfies a skill-id gate.
+        sid = str(skill.get("id") or skill.get("name") or "").strip()
+        data = {"skillId": sid, "arguments": {}}
+        part = {"kind": "data", "data": data, "mediaType": "application/json"}
+        body = {"kind": "message", "role": role, "messageId": mid, "parts": [part]}
+        return {"url": base, "method": "JSONRPC %s + skill (adapted %s)" % (method, v),
+                "variant": "1.0-jsonrpc" if major == "1" else "0.3-jsonrpc",
+                "body": {"jsonrpc": "2.0", "id": mid, "method": method,
+                         "params": {"message": body}}, "headers": hdrs}
+    text_part = {"kind": "text", "text": CHECK_TEXT}
+    body = {"kind": "message", "role": role, "messageId": mid, "parts": [text_part]}
+    return {"url": base, "method": "JSONRPC %s (adapted %s)" % (method, v),
+            "variant": "1.0-jsonrpc" if major == "1" else "0.3-jsonrpc",
+            "body": {"jsonrpc": "2.0", "id": mid, "method": method,
+                     "params": {"message": body}}, "headers": hdrs}
+
+
 _STATE_RANK = {"needs_skill": 5, "version": 4, "method": 3, "not_a2a": 3, "error": 2,
                "server_error": 2, "payment_required": 2, "rate_limited": 2, "redirect": 1,
                "no_endpoint": 1, "unreachable": 0}
@@ -1382,6 +1442,69 @@ def probe_endpoint(endpoint, *, timeout=6, deadline=None, text=CHECK_TEXT, metad
                 if c3["state"] in ("version", "needs_skill", "method", "not_a2a"):
                     if best is None or _failure_score(c3) > _failure_score(best):
                         best = c3
+        # Version self-negotiation: when the endpoint names the versions it
+        # accepts, retry the call reshaped for that version (method name +
+        # ROLE_* + A2A-Version header). Many 1.0-only runners reject the 0.x
+        # `message/send` name and tell us exactly which version to use. If the
+        # endpoint also gates on a skill id, retry once more carrying the
+        # card's skill as the data part — a version-correct call can still be
+        # rejected with -32602 until it names a supported skill.
+        if c["state"] == "version":
+            for want in _supported_versions(c["detail"])[:2]:
+                vv = _version_variant(item, want)
+                if not vv:
+                    continue
+                st5, body5, err5, hdrs5 = post_json(vv["url"], vv["body"], vv["headers"],
+                                                    timeout=timeout, deadline=deadline)
+                c5 = classify(st5, body5, variant=vv["variant"], method=vv["method"],
+                              url=vv["url"], headers=hdrs5, err=err5)
+                attempts.append({"phase": "handshake", "url": vv["url"], "method": vv["method"],
+                                 "variant": vv["variant"], "http_status": st5, "state": c5["state"],
+                                 "protocol": c5["protocol"], "note": (c5["detail"] or "")[:220]})
+                if c5["ok"]:
+                    return _verdict("verified", c5, vv, attempts, started)
+                if best is None or _failure_score(c5) > _failure_score(best):
+                    best = c5
+                # version right but still gated on a skill -> retry with skill
+                if c5["state"] in ("needs_skill", "method") and skills:
+                    for sk in skills[:1]:
+                        vs = _version_variant(item, want, skill=sk)
+                        if not vs:
+                            continue
+                        st6, body6, err6, hdrs6 = post_json(vs["url"], vs["body"], vs["headers"],
+                                                            timeout=timeout, deadline=deadline)
+                        c6 = classify(st6, body6, variant=vs["variant"], method=vs["method"],
+                                      url=vs["url"], headers=hdrs6, err=err6)
+                        attempts.append({"phase": "handshake", "url": vs["url"],
+                                         "method": vs["method"], "variant": vs["variant"],
+                                         "http_status": st6, "state": c6["state"],
+                                         "protocol": c6["protocol"],
+                                         "note": (c6["detail"] or "")[:220]})
+                        if c6["ok"]:
+                            return _verdict("verified", c6, vs, attempts, started)
+                        if best is None or _failure_score(c6) > _failure_score(best):
+                            best = c6
+        # needs_skill fallback: a skill-id gate is sometimes satisfied only when
+        # the id rides on a specific binding (SendMessage vs message/send). The
+        # plan already tried the plain skill bodies; retry the advertised skill
+        # over the version the endpoint asked for if it stated one.
+        if c["state"] == "needs_skill" and skills:
+            want = (_supported_versions(c["detail"]) or ["1.0"])[0]
+            for sk in skills[:1]:
+                vs = _version_variant(item, want, skill=sk)
+                if not vs:
+                    continue
+                st7, body7, err7, hdrs7 = post_json(vs["url"], vs["body"], vs["headers"],
+                                                    timeout=timeout, deadline=deadline)
+                c7 = classify(st7, body7, variant=vs["variant"], method=vs["method"],
+                              url=vs["url"], headers=hdrs7, err=err7)
+                attempts.append({"phase": "handshake", "url": vs["url"], "method": vs["method"],
+                                 "variant": vs["variant"], "http_status": st7, "state": c7["state"],
+                                 "protocol": c7["protocol"], "note": (c7["detail"] or "")[:220]})
+                if c7["ok"]:
+                    return _verdict("verified", c7, vs, attempts, started)
+                if best is None or _failure_score(c7) > _failure_score(best):
+                    best = c7
         if c["ok"]:
             return _verdict("verified", c, item, attempts, started)
         # Keep the most specific failure, not simply the last one.
