@@ -666,7 +666,14 @@ def _run_handshake(card, deadline):
     if not ep:
         return ("unreachable", "no interface advertised", "a2a.probe.matrix", "", [],
                 "unknown (no endpoint)", "no interface advertised", "unreachable")
-    out = probe_matrix.probe_endpoint(ep, deadline=deadline)
+    # Pass the card's own read-only skills so the matrix also tries the data-part
+    # envelopes (skillId + the card's example payload). Many live agents reject a
+    # plain text probe with -32602 "skill id required" / "DataPart required" even
+    # though they would answer a well-formed skill call. safe_skills() filters out
+    # mutating skills and reuses the card's declared payload, so this stays a
+    # read-only "what can you do?" probe.
+    skills = probe_matrix.safe_skills(card, limit=2)
+    out = probe_matrix.probe_endpoint(ep, deadline=deadline, skills=skills or None)
     note = out.get("detail") if out["result"] == "verified" else out.get("blocked_step")
     return (out["result"], note or "", out.get("method") or "a2a.probe.matrix",
             out.get("endpoint_used") or "", out.get("attempts") or [],
