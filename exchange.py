@@ -538,7 +538,7 @@ def llm_translate_batch(items):
               + json.dumps([{"name": n, "description": d[:600]} for n, d in items], ensure_ascii=False))
     return llm_json(prompt, len(items))
 
-LLM_KEY_ENVS = ("SENSENOVA_API_KEY", "GITHUB_TOKEN", "KILO_API_KEY", "OPENROUTER_API_KEY", "GROQ_API_KEY",
+LLM_KEY_ENVS = ("SENSENOVA_API_KEY", "SENSENOVA_BACKUP_API_KEY", "GITHUB_TOKEN", "KILO_API_KEY", "OPENROUTER_API_KEY", "GROQ_API_KEY",
                 "CEREBRAS_API_KEY", "GEMINI_API_KEY", "SAMBANOVA_API_KEY", "COHERE_API_KEY", "NVIDIA_API_KEY")
 
 
@@ -551,6 +551,7 @@ def llm_json(prompt, n, meta=None):
     """
     for key_env, url, model_env, default_model in (
         ("SENSENOVA_API_KEY", "https://token.sensenova.cn/v1/chat/completions", "SENSENOVA_MODEL", "sensenova-6.8-flash-lite"),
+        ("SENSENOVA_BACKUP_API_KEY", "https://token.sensenova.cn/v1/chat/completions", "SENSENOVA_BACKUP_MODEL", "sensenova-6.8-flash-lite"),
         ("GITHUB_TOKEN", "https://models.github.ai/inference/chat/completions", "GITHUB_MODEL", "openai/gpt-4.1-mini"),
         ("KILO_API_KEY", "https://api.kilo.ai/api/gateway/chat/completions", "KILO_MODEL", "kilo-auto/free"),
         ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_MODEL", "openrouter/free"),
@@ -564,7 +565,7 @@ def llm_json(prompt, n, meta=None):
         if not key or DEAD.get(key_env, 0) >= 2: continue
         try:
             payload = {"model": os.environ.get(model_env, default_model), "messages": [{"role": "user", "content": prompt}], "temperature": 0}
-            if key_env == "SENSENOVA_API_KEY": payload["reasoning_effort"] = "none"
+            if key_env in ("SENSENOVA_API_KEY", "SENSENOVA_BACKUP_API_KEY"): payload["reasoning_effort"] = "none"
             req = urllib.request.Request(url, data=json.dumps(payload).encode(),
                                          headers={"Content-Type": "application/json", "Authorization": "Bearer " + key}, method="POST")
             with urllib.request.urlopen(req, timeout=45) as r:
