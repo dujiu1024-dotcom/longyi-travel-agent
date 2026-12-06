@@ -428,4 +428,25 @@ def summary_doc(con, card=None, domain=None):
                          "page": (r.get("evidence") or {}).get("page")}
                         for r in recs[:100]],
         }
-    return {"ok": False, "error": "pass card=<verification id> or domain=<host>"}
+    # No card/domain: serve a site-wide verification overview (HTTP 200) instead of a
+    # bare 404, so directory probes that hit /api/badge.json without params still get a
+    # valid machine-readable summary. Hint tells callers how to scope to one record.
+    recs = verification.list_records(con)
+    results = [(r.get("check") or {}).get("result") for r in recs]
+    results = [r for r in results if r]
+    latest = (recs[0].get("check") or {}) if recs else {}
+    site = _site()
+    return {
+        "ok": True,
+        "type": "site",
+        "site": site,
+        "verifications": len(results),
+        "verified": sum(1 for r in results if r == "verified"),
+        "partial": sum(1 for r in results if r == "partial"),
+        "failed": sum(1 for r in results if r in ("failed", "unreachable")),
+        "last_checked_at": latest.get("checked_at"),
+        "page": site + "/cards.html",
+        "badge": site + "/badge.svg",
+        "hint": "pass ?card=<verification id> or ?domain=<host> for a single record",
+    }
+

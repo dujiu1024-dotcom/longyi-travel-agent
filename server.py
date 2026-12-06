@@ -1994,14 +1994,11 @@ class Handler(BaseHTTPRequestHandler):
                          "public_base": config.public_base()}, self._cors(), head)
 
     def _verifications(self, head):
-        con = db.connect()
-        try:
-            records = verification.list_records(con)
-        finally:
-            con.close()
-        subs = [verification.public_record(r) for r in records]
+        # Reuse the warmed single-flight TTL cache (same key as the paged view) so a
+        # cold directory probe does not re-summarise ~6k rows per request.
+        subs = _ttl("verifications:list", 30, _verification_summaries)
         out = {"updated": verification.now_iso(), "count": len(subs),
-               "records": [verification.summary(r) for r in subs]}
+               "records": subs}
         self._json(200, out, self._cors(), head)
 
     def _badge(self, query, head):
