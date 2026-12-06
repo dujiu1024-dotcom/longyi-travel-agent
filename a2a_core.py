@@ -381,7 +381,10 @@ def rpc(payload, con, caller=None, ip=""):
                               "parts": [{"kind": "text", "text": out["text"]}],
                               "metadata": {"intent": out["intent"], "sources": out["sources"]}}}
     else:
-        result = {"kind": "message", "role": "agent", "messageId": tid,
-                  "parts": [{"kind": "text", "text": out["text"]}],
-                  "metadata": {"intent": out["intent"], "sources": out["sources"]}}
+        # A2A message/send returns a MessageResponse: the official A2A SDK (and
+        # the a2aregistry conformance probe) expect result to be {task:...} or
+        # {message:...}, not a bare message object.
+        result = {"message": {"kind": "message", "role": "ROLE_AGENT", "messageId": tid,
+                              "parts": [{"kind": "text", "text": out["text"]}],
+                              "metadata": {"intent": out["intent"], "sources": out["sources"]}}}
     return {"jsonrpc": "2.0", "id": rid, "result": result}
