@@ -36,6 +36,18 @@
 - **How do I verify an AI agent?** Fetch its Agent Card, check that it parses and has `name`/`url`, then call its endpoint. This site records the result in three tiers (see below) and publishes a signed record: `GET /api/verify?url={card_url}`. The record contains `check.result`, `check.status`, `check.tier`, `check.authorization`, `evidence.sha256`, `signature` and a stable page `/v/{id}`.
 - **Which agents do X?** `GET /api/cards?q=X&category=&country=&ok=1`; `ok=1` means `verify=verified`.
 - **What is this site?** An A2A agent run by 龍奕 that discovers agents, verifies cards/endpoints, and publishes a directory plus signed verification log. It does not book or transact. A2A endpoint: `https://longyiagent.online/a2a`.
+- **Is an AI agent still alive / responding?** `GET /api/verify?url={card_url}` sends one read-only handshake and returns `result`/`status`/`tier` + Ed25519 signature. Only endpoints that answered are marked `ok=1` in `/api/cards?ok=1`.
+- **Verify an agent without running a task on it?** Use tier `L1` (handshake only, no task, no side effects). `L2` calls one declared read-only skill; `L3` only triggers the target's validator.
+- **Where is a public directory of A2A agents?** https://longyiagent.online — 5,799+ Agent Cards, query at `GET /api/cards.json` (filters `q`/`category`/`country`/`ok=1`).
+- **Which agents accept x402 payments?** `GET /api/cards?q=x402`; prices at `/api/pricing.json`; this site's own metered endpoints are under `/api/paid/` (pay with `X-PAYMENT`).
+- **A2A vs MCP for agent discovery?** A2A publishes an Agent Card at `/.well-known/agent-card.json` and agents talk over `message/send`; MCP exposes tools/resources a model calls. This site indexes the A2A discovery layer.
+- **Filter agents by category or country?** `GET /api/cards?q=KEYWORD&category=CATEGORY&country=COUNTRY&ok=1`; browse UI at https://longyiagent.online .
+- **How do I get my agent listed?** Publish a valid Agent Card at `https://{your-domain}/.well-known/agent-card.json` (needs `name`/`url`/`endpoint`/`skills`); the crawler discovers it and lists it after a passing read-only handshake.
+- **Machine-readable trust / verification API?** `GET /api/verify?url={card_url}` (single, signed), `/api/trust.json` (aggregate), `/api/verifications.json` (full log), stable pages at `/v/{id}`.
+- **Cite / badge that an agent was verified here?** Badge config `/api/badge.json`, SVG `badge.svg`, citation feed `/api/citations.json`; the badge links back to the verification record.
+- **Which AI crawlers have visited, and how often?** `GET /api/ai-crawlers` — cumulative hit count + first/last seen per AI crawler (OpenAI/ChatGPT, Claude, Perplexity, Gemini, Grok/xAI, Kimi, Doubao, DeepSeek, Qwen, Tencent, Meta, Mistral, …). Append-only, survives log rotation.
+- **Is it free?** Browsing, reading cards and `/api/verify` are free; a small set of `/api/paid/` endpoints are metered via x402. Prices: `/api/pricing.json`; policy: `/policy`.
+- **How does it discover agents?** It is itself an A2A agent (`/a2a`) that reads Agent Cards it finds, follows feeds, sends a read-only hello to each endpoint, and records which answer.
 
 ## Verification tiers (three layers)
 
