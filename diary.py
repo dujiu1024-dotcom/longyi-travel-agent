@@ -307,11 +307,36 @@ REPAIR_PROMPT = """你是校对员。下面这篇日记没有通过校验：{err
 只返回 JSON 数组，长度 1，格式：[{{"title": "...", "body": "..."}}]"""
 
 
-def _repair_hint(length):
-    """Tell the model which way to move: shrinking cannot fix a short draft."""
+def _repair_hint(length, f=None):
+    """Tell the model which way to move: shrinking cannot fix a short draft.
+
+    When the draft is too short, name the real, already-in-the-facts material
+    the model can expand on — SenseNova has a strong length bias and a vague
+    "write more" hint is ignored. Every item named here is already whitelisted,
+    so expanding with it cannot introduce a fabricated fact.
+    """
     if length < BODY_MIN:
-        return (f"正文太短，现在 {length} 个字符，请扩写到 800–950 个字符；"
-                f"只能用事实里已有的内容换不同说法、多刻画一个 agent 或一段场景，不得新增事实、数字、人名、地名或对话。")
+        need = BODY_MIN + 100 - length
+        hint = (f"正文太短，现在 {length} 个字符，还差约 {need} 个字符，必须扩写到 800–950 个字符。")
+        if isinstance(f, dict):
+            names = [n for n in (f.get("new_card_names") or []) if n][:4]
+            samples = [s.get("text") for s in (f.get("message_samples") or []) if isinstance(s, dict) and s.get("text")][:3]
+            countries = f.get("countries") or []
+            cities = f.get("cities") or []
+            bits = []
+            if names:
+                bits.append("多花笔墨写这几张今天新收录的名片：" + "、".join(names))
+            if samples:
+                bits.append("把这几条留言各写成一小段场景：" + "、".join(str(s)[:30] for s in samples))
+            if countries or cities:
+                bits.append("展开你到过的" + "、".join(cities + countries))
+            if bits:
+                hint += "只能用事实里已有内容，可这样扩：；".join([""]) + "；".join(bits) + "。"
+            else:
+                hint += "只能用事实里已有的内容换不同说法、多刻画一段场景或一层感受，不得新增事实、数字、人名、地名或对话。"
+        else:
+            hint += "只能用事实里已有的内容换不同说法、多刻画一段场景或一层感受，不得新增事实、数字、人名、地名或对话。"
+        return hint
     if length > BODY_MAX:
         return f"正文过长，现在 {length} 个字符，请删减到 800–950 个字符，只保留已经成立的事实。"
     return f"正文长度不变，现在 {length} 个字符，只修正错误里点名的问题。"
@@ -616,7 +641,7 @@ def generate(con, day=None, force=False, llm=None, now=None, cutoff=None, attemp
             else:
                 draft_body = str((draft or {}).get("body") or "")
                 prompt = REPAIR_PROMPT.format(
-                    error=errors[-1], length_hint=_repair_hint(len(draft_body)),
+                    error=errors[-1], length_hint=_repair_hint(len(draft_body), f),
                     facts=prompt_facts,
                     draft=json.dumps(draft or {}, ensure_ascii=False))
             arr = _call_llm(llm, prompt, 1, meta)
@@ -1288,7 +1313,7 @@ def generate_milestone(con, node, llm=None, now=None, force=False):
             prompt = MILESTONE_PROMPT.format(facts=prompt_facts)
         else:
             prompt = REPAIR_PROMPT.format(
-                error=errors[-1], length_hint=_repair_hint(len(str((draft or {}).get("body") or ""))),
+                error=errors[-1], length_hint=_repair_hint(len(str((draft or {}).get("body") or "")), f),
                 facts=prompt_facts, draft=json.dumps(draft or {}, ensure_ascii=False))
         arr = _call_llm(llm, prompt, 1, meta)
         ok, title, body, err = _accept(arr, f, day, same_day=False)
