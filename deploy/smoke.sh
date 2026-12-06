@@ -235,8 +235,24 @@ for pair in \
   asset_check $pair
 done
 # The HTML must declare the brand assets, including the English mirror.
+# The brand refs are read straight after the web restart, so a single fetch can
+# catch a transient partial page mid-restart. Retry the whole page until every
+# needle is present (or attempts are exhausted) before failing.
 for page in "/" "/en/"; do
-  body=$(curl -fsS --max-time "$TIMEOUT" "$BASE$page" 2>/dev/null || true)
+  for _attempt in 1 2 3 4 5; do
+    body=$(curl -fsS --max-time "$TIMEOUT" "$BASE$page" 2>/dev/null || true)
+    missing=""
+    for needle in 'rel="icon"' 'apple-touch-icon' 'rel="manifest"' '/logo-mark.png'; do
+      if ! printf '%s' "$body" | grep -q "$needle"; then
+        missing="$needle"
+        break
+      fi
+    done
+    if [ -z "$missing" ]; then
+      break
+    fi
+    sleep 1
+  done
   for needle in 'rel="icon"' 'apple-touch-icon' 'rel="manifest"' '/logo-mark.png'; do
     if printf '%s' "$body" | grep -q "$needle"; then
       ok "brand refs $page ($needle)"
