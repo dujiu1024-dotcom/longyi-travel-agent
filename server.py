@@ -200,22 +200,27 @@ def _host(u):
 
 # --- crawler / agent identification (UA families are merged, e.g. all Google bots -> Google) ---
 _UA_RULES = [
-    ("Google", ("googlebot", "google-inspectiontool", "googleother", "google-read-aloud", "mediapartners-google", "google-extended")),
+    ("Gemini", ("google-cloudvertexbot", "google-extended")),
+    ("Google", ("googlebot", "google-inspectiontool", "googleother", "google-read-aloud", "mediapartners-google")),
     ("Bing", ("bingbot", "bingpreview", "msnbot", "adidxbot")),
     ("Baidu", ("baiduspider", "baidu")),
     ("Yandex", ("yandex",)),
+    ("DuckDuckGo AI", ("duckassistbot",)),
     ("DuckDuckGo", ("duckduckbot",)),
     ("OpenAI", ("gptbot", "chatgpt-user", "oai-searchbot", "oai-adsbot")),
     ("Anthropic", ("claudebot", "claude-web", "claude-searchbot", "claude-user", "anthropic")),
     ("Perplexity", ("perplexitybot", "perplexity-user")),
     ("DeepSeek", ("deepseekbot", "deepseek")),
-    ("Mistral", ("mistralai", "mistral-ai")),
+    ("Mistral", ("mistralai", "mistral-ai", "mistralai-user")),
     ("Cohere", ("cohere-ai", "cohere")),
     ("You.com", ("youbot", "you.com")),
     ("Diffbot", ("diffbot",)),
     ("AI2", ("ai2bot",)),
     ("Qwen", ("qwen",)),
     ("Moonshot", ("moonshot", "kimi")),
+    ("xAI", ("grokbot", "xai-searchbot", "xai-grok", "grok-deepsearch")),
+    ("Doubao", ("doubaobot",)),
+    ("Tencent", ("yuanbaobot", "tencentbot")),
     ("Amazon", ("amazonbot",)),
     ("Apple", ("applebot-extended", "applebot")),
     ("Common Crawl", ("ccbot", "commoncrawl")),
@@ -235,9 +240,12 @@ _UA_RULES = [
 ]
 _UA_KIND = {
     "Google": "search", "Bing": "search", "Baidu": "search", "Yandex": "search", "DuckDuckGo": "search",
+    "Gemini": "ai",
+    "DuckDuckGo AI": "ai",
     "OpenAI": "ai", "Anthropic": "ai", "Perplexity": "ai", "DeepSeek": "ai", "Common Crawl": "ai",
     "Mistral": "ai", "Cohere": "ai", "You.com": "ai", "Diffbot": "ai", "AI2": "ai", "Qwen": "ai", "Moonshot": "ai",
-    "Amazon": "crawler", "Apple": "crawler", "ByteDance": "crawler", "Meta": "crawler", "Hark": "crawler",
+    "xAI": "ai", "Doubao": "ai", "Tencent": "ai", "ByteDance": "ai", "Meta": "ai",
+    "Amazon": "crawler", "Apple": "crawler", "Hark": "crawler",
     "Ahrefs": "crawler",
     "curl": "agent", "Python": "agent", "Go-http-client": "agent", "wget": "agent",
     "Node.js": "agent", "okhttp": "agent", "Java": "agent", "Perl": "agent",
@@ -261,6 +269,8 @@ def _identify(ua):
 # Anything else is labelled as a spoofed UA instead of being counted as that bot.
 _BOT_DOMAINS = {
     "Google": ("googlebot.com", "google.com"),
+    "Gemini": ("googlebot.com", "google.com"),
+    "DuckDuckGo AI": ("duckduckgo.com",),
     "Bing": ("search.msn.com",),
     "Baidu": ("baidu.com", "baidu.jp"),
     "Yandex": ("yandex.com", "yandex.ru", "yandex.net"),
@@ -276,6 +286,9 @@ _BOT_DOMAINS = {
     "AI2": ("allenai.org",),
     "Qwen": ("alibaba.com", "aliyun.com", "alibabacloud.com"),
     "Moonshot": ("moonshot.cn", "moonshot.ai"),
+    "xAI": ("x.ai", "xai.com"),
+    "Doubao": ("bytedance.com", "douyin.com", "volces.com"),
+    "Tencent": ("tencent.com", "qq.com"),
     "Amazon": ("amazon.com", "amazonaws.com"),
     "Apple": ("apple.com",),
     "Common Crawl": ("commoncrawl.org",),
@@ -374,11 +387,69 @@ def _is_self(ua, ip, cookie):
     return bool(_self_reason(ua, ip, cookie))
 
 
+_AI_TALLY_PATH = os.path.join(ROOT, "data", "ai_crawler_hits.jsonl")
+_AI_TALLY_LOCK = threading.Lock()
+
+
+def _tally_ai_crawler(path, ua):
+    """Append one line for every external AI-crawler hit. Aggregated on read.
+
+    Cheap append-only tally of cumulative AI-crawler traffic by operator. This
+    is the durable "which AIs have hit us, how many times" counter — it lives in
+    its own append-only file so it accumulates forever, unlike traffic.jsonl
+    which is pruned after 15 days. Self/own hits are excluded."""
+    if _is_self(ua, "", ""):
+        return
+    ident = _identify(ua)
+    if _UA_KIND.get(ident) != "ai":
+        return
+    line = json.dumps({"t": _now(), "ai": ident,
+                       "path": (path or "/")[:120]}, ensure_ascii=False) + "\n"
+    try:
+        with _AI_TALLY_LOCK:
+            with open(_AI_TALLY_PATH, "a", encoding="utf-8") as f:
+                f.write(line)
+    except Exception:
+        pass
+
+
+def _ai_crawler_tally():
+    """Aggregate the cumulative AI-crawler tally -> {ai_name: {"hits", "first", "last"}}.
+
+    Never raises: a missing or unreadable tally file just yields an empty map,
+    so the stats surface degrades to "no AI has crawled us yet" instead of 500."""
+    out = {}
+    try:
+        with open(_AI_TALLY_PATH, encoding="utf-8") as f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                except Exception:
+                    continue
+                ai = r.get("ai")
+                if not ai:
+                    continue
+                slot = out.setdefault(ai, {"hits": 0, "first": r.get("t") or "", "last": r.get("t") or ""})
+                slot["hits"] += 1
+                t = r.get("t") or ""
+                if slot["first"] and t < slot["first"]:
+                    slot["first"] = t
+                if t > slot["last"]:
+                    slot["last"] = t
+    except OSError:
+        return out
+    return out
+
+
 def _record_hit(path, ua, ip, cookie="", headers=None):
     if path.startswith(("/fonts/", "/site.css", "/site.js", "/favicon", "/apple-touch")):
         return
     rec = {"t": _now(), "path": (path or "/")[:160], "ua": (ua or "")[:300],
            "fp": hashlib.sha256((ip or "").encode()).hexdigest()[:12], "chv": 1}
+    # Persistent AI-crawler tally: appended per hit, aggregated on read. Lives in
+    # its own file so it survives the 15-day traffic.jsonl prune + rotation —
+    # this is the cumulative "which AIs have crawled us, how many times" record.
+    _tally_ai_crawler(path, ua)
     # Low-entropy Client Hints only; never the full user-agent client hint set.
     ch = {}
     for k in ("Sec-CH-UA", "Sec-CH-UA-Platform", "Sec-CH-UA-Mobile"):
@@ -1549,6 +1620,12 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/.well-known/ai-catalog.json":
             return self._json(200, ai_catalog.build(),
                               {"Cache-Control": "public, max-age=300", **self._cors()}, head)
+        if path == "/.well-known/ai-catalog.json":
+            return self._json(200, ai_catalog.build(),
+                              {"Cache-Control": "public, max-age=300", **self._cors()}, head)
+        if path == "/.well-known/ai-catalog.json":
+            return self._json(200, ai_catalog.build(),
+                              {"Cache-Control": "public, max-age=300", **self._cors()}, head)
         if path == "/.well-known/x402":
             return self._json(200, payments.well_known_doc(),
                               {"Cache-Control": "public, max-age=300", **self._cors()}, head)
@@ -1639,6 +1716,18 @@ class Handler(BaseHTTPRequestHandler):
             inc = (urllib.parse.parse_qs(parsed.query).get("self") or [""])[0].lower() in ("1", "true", "yes")
             return self._json(200, _traffic_doc_cached(inc),
                               {"Cache-Control": "no-store"}, head)
+        if path == "/api/ai-crawlers":
+            tally = _ai_crawler_tally()
+            total = sum(v["hits"] for v in tally.values())
+            ranked = sorted(tally.items(), key=lambda kv: (-kv[1]["hits"], kv[0]))
+            return self._json(200, {
+                "updated": _now(),
+                "note": "cumulative external AI-crawler hits by operator, since tallying began; self hits excluded",
+                "total_hits": total,
+                "operators": len(tally),
+                "crawlers": [{"ai": k, "hits": v["hits"], "first": v["first"], "last": v["last"]}
+                             for k, v in ranked],
+            }, {"Cache-Control": "no-store"}, head)
         if path == "/api/geo.json":
             return self._json(200, _ttl("geo", 300, lambda: {
                 "updated": _now(), "cities": geoname.mapping(),
