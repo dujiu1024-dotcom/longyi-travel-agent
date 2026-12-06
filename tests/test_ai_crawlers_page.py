@@ -129,7 +129,7 @@ class TallyBoardTests(unittest.TestCase):
                          f"roster mismatch: extra={keys - backend} missing={backend - keys}")
 
     def test_board_lists_pending_ai_too(self):
-        self.assertIn("tcard miss", self.html, "no pending-card styling")
+        self.assertIn("tcard tc-miss", self.html, "no pending-card styling")
         self.assertIn("待收录", self.html)
 
     def test_hero_shows_indexed_and_total(self):

@@ -8,24 +8,25 @@
 ]}</script>
 <style>
 .tally-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:10px;margin-top:14px}
-.tcard{border:1px solid var(--line);background:var(--panel);padding:12px 14px;display:flex;flex-direction:column;gap:7px;min-width:0;position:relative}
-.tcard.hit{border-left:2px solid var(--ok)}
-.tcard.miss{border-left:2px solid var(--line2)}
-.tcard .top{display:flex;align-items:flex-start;gap:8px}
-.tcard .flag{font-size:18px;line-height:1.1;flex:0 0 auto;margin-top:1px}
-.tcard .nmbox{min-width:0;flex:1 1 auto}
-.tcard .nmbox b{display:block;font:500 13px/1.25 var(--sans);color:var(--txt);letter-spacing:.01em}
-.tcard .nmbox .en-nm{display:block;font:400 9px/1.3 var(--mono);color:var(--faint);letter-spacing:.05em;margin-top:1px}
-.tcard .co{display:block;font:400 9.5px/1.35 var(--sans);color:var(--dim);margin-top:3px}
-.tcard .loc{display:inline-flex;align-items:center;gap:5px;font:400 9px/1 var(--mono);color:var(--faint);letter-spacing:.05em}
-.tcard .st{font:400 8.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;position:absolute;top:13px;right:14px}
-.tcard.hit .st{color:var(--ok)}
-.tcard.miss .st{color:var(--faint)}
-.tcard .n{font:400 26px/1 var(--mono);color:var(--txt);font-variant-numeric:tabular-nums}
-.tcard.miss .n{color:var(--faint);font-size:13px}
-.tcard .meta{font:400 9px/1.5 var(--mono);color:var(--dim);display:grid;gap:2px;margin-top:auto}
-.tcard .meta em{font-style:normal;color:var(--faint)}
-.tcard .meta b{font:400 10px/1.4 var(--mono);color:var(--txt);font-weight:400}
+.tcard{border:1px solid var(--line);background:var(--panel);padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.tcard.tc-hit{border-left:2px solid var(--ok)}
+.tcard.tc-miss{border-left:2px solid var(--line2)}
+.tcard .tc-top{display:flex;align-items:center;gap:9px}
+.tcard .tc-flag{font-size:20px;line-height:1;flex:0 0 auto}
+.tcard .tc-name{font:500 13px/1.25 var(--sans);color:var(--txt);letter-spacing:.01em;min-width:0}
+.tcard .tc-token{font:400 9px/1.3 var(--mono);color:var(--faint);letter-spacing:.04em;margin-top:2px}
+.tcard .tc-co{font:400 10px/1.35 var(--sans);color:var(--dim);margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tcard .tc-loc{font:400 9px/1 var(--mono);color:var(--faint);letter-spacing:.05em;white-space:nowrap;flex:0 0 auto}
+.tcard .tc-st{font:400 8.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;align-self:flex-end;padding-bottom:2px}
+.tcard.tc-hit .tc-st{color:var(--ok)}
+.tcard.tc-miss .tc-st{color:var(--faint)}
+.tcard .tc-n{font:400 24px/1 var(--mono);color:var(--txt);font-variant-numeric:tabular-nums;margin-top:2px}
+.tcard .tc-n small{font-size:11px;color:var(--dim);font-family:var(--sans)}
+.tcard.tc-miss .tc-n{color:var(--faint);font-size:13px}
+.tcard .tc-meta{font:400 9px/1.5 var(--mono);color:var(--dim);display:grid;gap:2px;border-top:1px solid var(--line);padding-top:8px;margin-top:auto}
+.tcard .tc-meta em{font-style:normal;color:var(--faint)}
+.tcard .tc-meta b{font:400 10px/1.4 var(--mono);color:var(--txt);font-weight:400}
+.tcard.tc-miss .tc-empty{font:400 10px/1.4 var(--mono);color:var(--faint)}
 .hero4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:16px}
 .hero4 .ev{background:var(--panel);padding:14px 16px}
 .hero4 .ev b{display:block;font:400 30px/1.05 var(--mono);color:var(--txt);font-variant-numeric:tabular-nums;margin-bottom:4px}
@@ -103,7 +104,7 @@
   var ROSTER={
     OpenAI:           ["ChatGPT / GPTBot", "ChatGPT / GPTBot", "OpenAI", "OpenAI", "GPTBot", "🇺🇸", "美国", "United States"],
     Anthropic:        ["Claude", "Claude", "Anthropic", "Anthropic", "ClaudeBot", "🇺🇸", "美国", "United States"],
-    Gemini:           ["Gemini", "Gemini", "Google DeepMind", "Google DeepMind", "Google-Extended", "🇺🇸", "美国", "United States"],
+    Gemini: ["Gemini", "Gemini", "谷歌 DeepMind", "Google DeepMind", "Google-Extended", "🇺🇸", "美国", "United States"],
     xAI:              ["Grok", "Grok", "xAI", "xAI", "GrokBot", "🇺🇸", "美国", "United States"],
     Microsoft:        ["Copilot", "Copilot", "微软", "Microsoft", "CopilotBot", "🇺🇸", "美国", "United States"],
     Apple:            ["Apple Intelligence", "Apple Intelligence", "苹果", "Apple", "Applebot-Extended", "🇺🇸", "美国", "United States"],
@@ -113,8 +114,8 @@
     AI2:              ["AI2", "AI2", "艾伦人工智能研究所", "Allen Institute for AI", "ai2bot", "🇺🇸", "美国", "United States"],
     Diffbot:          ["Diffbot", "Diffbot", "Diffbot", "Diffbot", "Diffbot", "🇺🇸", "美国", "United States"],
     "Common Crawl":   ["Common Crawl", "Common Crawl", "Common Crawl 基金会", "Common Crawl Foundation", "CCBot", "🇺🇸", "美国", "United States"],
-    "DuckDuckGo AI":  ["DuckDuckGo AI", "DuckDuckGo AI", "DuckDuckGo", "DuckDuckGo", "DuckAssistBot", "🇺🇸", "美国", "United States"],
-    Meta:             ["Meta AI", "Meta AI", "Meta", "Meta", "meta-externalagent", "🇺🇸", "美国", "United States"],
+    "DuckDuckGo AI": ["DuckDuckGo AI", "DuckDuckGo AI", "鸭鸭搜索", "DuckDuckGo", "DuckAssistBot", "🇺🇸", "美国", "United States"],
+    Meta: ["Meta AI", "Meta AI", "Meta（脸书）", "Meta", "meta-externalagent", "🇺🇸", "美国", "United States"],
     Brave:            ["Brave Leo", "Brave Leo", "Brave", "Brave", "Bravebot", "🇺🇸", "美国", "United States"],
     Exa:              ["Exa", "Exa", "Exa", "Exa", "ExaBot", "🇺🇸", "美国", "United States"],
     Tavily:           ["Tavily", "Tavily", "Tavily", "Tavily", "TavilyBot", "🇺🇸", "美国", "United States"],
@@ -156,21 +157,21 @@
     var nm=ROSTER[key];
     // nm = [zh名, en名, 公司zh, 公司en, 爬虫token, 国旗, 国家zh, 国家en]
     var flag=nm[5],cz=nm[6],ce=nm[7];
+    var name='<span class="zh">'+esc(nm[0])+'</span><span class="en">'+esc(nm[1])+'</span>';
     var co='<span class="zh">'+esc(nm[2])+'</span><span class="en">'+esc(nm[3])+'</span>';
-    var loc='<span class="loc">'+flag+' <span class="zh">'+esc(cz)+'</span><span class="en">'+esc(ce)+'</span></span>';
-    var head='<div class="top"><span class="flag">'+flag+'</span><div class="nmbox"><b><span class="zh">'+esc(nm[0])
-      +'</span><span class="en">'+esc(nm[1])+'</span></b><span class="en-nm">'+esc(nm[4])+'</span><span class="co">'+co+'</span>'+loc+'</div></div>';
+    var loc='<span class="tc-loc">'+flag+' <span class="zh">'+esc(cz)+'</span><span class="en">'+esc(ce)+'</span></span>';
+    var head='<div class="tc-top"><span class="tc-flag">'+flag+'</span><div><div class="tc-name">'+name+'</div>'
+      +'<div class="tc-token">'+esc(nm[4])+'</div></div></div>'
+      +'<div class="tc-co"><span>'+co+'</span>'+loc+'</div>';
     if(hit){
-      return '<div class="tcard hit">'+head
-        +'<div class="st"><span class="zh">已收录</span><span class="en">crawled</span></div>'
-        +'<div class="n">'+fmt(hit.hits)+' <span style="font-size:11px;color:var(--dim)"><span class="zh">次</span><span class="en">hits</span></span></div>'
-        +'<div class="meta"><span><em><span class="zh">首次</span><span class="en">first</span></em> <b>'+esc(hit.first||"—")+'</b></span>'
+      return '<div class="tcard tc-hit">'+head
+        +'<div class="tc-n">'+fmt(hit.hits)+' <small><span class="zh">次</span><span class="en">hits</span></small></div>'
+        +'<div class="tc-meta"><span><em><span class="zh">首次</span><span class="en">first</span></em> <b>'+esc(hit.first||"—")+'</b></span>'
         +'<span><em><span class="zh">最近</span><span class="en">last</span></em> <b>'+esc(hit.last||"—")+'</b></span></div></div>';
     }
-    return '<div class="tcard miss">'+head
-      +'<div class="st"><span class="zh">待收录</span><span class="en">pending</span></div>'
-      +'<div class="n"><span class="zh">尚未抓取</span><span class="en">not yet</span></div>'
-      +'<div class="meta"><span class="faint"><span class="zh">该 AI 至今未抓取本站</span><span class="en">has not crawled this site yet</span></span></div></div>';
+    return '<div class="tcard tc-miss">'+head
+      +'<div class="tc-empty"><span class="zh">尚未抓取本站</span><span class="en">not crawled yet</span></div>'
+      +'<div class="tc-meta"><span class="faint"><span class="zh">该 AI 至今未抓取本站</span><span class="en">has not crawled this site yet</span></span></div></div>';
   }
   function render(d){
     var board=document.getElementById("board");
