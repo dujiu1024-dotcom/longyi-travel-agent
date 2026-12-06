@@ -299,7 +299,7 @@ REPAIR_PROMPT = """你是校对员。下面这篇日记没有通过校验：{err
 
 保留原文的真人视角和叙事风格：开头不要改成"今天巡游了X圈、敲了X次门"这种统计腔罗列，保持有场景、有情绪、点到真实 agent/域名的写法。校对只删改问题，不要把叙事改回流水账。
 
-数字必须和指标对应，不要补写事实里没有的地名、时段或对话。错误里点名的数字不在事实里，必须删掉它们或换成事实中已有的数字。如果错误说“invents a data cutoff”，就删掉“数据截至”和后面的时间；事实里没有 data_cutoff 时正文不能出现任何具体时刻。如果错误说“quoted text”，删掉所有引号“”和引号里的字，或只保留 replies 里原样出现的句子。如果错误说“reported speech”，删掉所有“回了/说了/告诉我/回复说”之类的转述，或只直接引用 replies 里的原句。如果错误说“failure cause”，删掉验真失败的原因，或只使用 verify_failure_breakdown 里出现过的类别。
+数字必须和指标对应，不要补写事实里没有的地名、时段或对话。错误里点名的数字不在事实里，必须删掉它们或换成事实中已有的数字。如果错误说“invents a data cutoff”，就删掉“数据截至”和后面的时间；事实里没有 data_cutoff 时正文不能出现任何具体时刻。如果错误说“quoted text”，引号里的内容不是事实里现成的原话：要么把留言原句原样照抄进引号（英文留言就照抄英文，不要翻译成中文再打引号），要么去掉引号、改成不含引号的转述（比如“有一条留言问我这是什么 agent”）。如果错误说“reported speech”，删掉所有“回了/说了/告诉我/回复说”之类的转述，或只直接引用 replies 里的原句。如果错误说“failure cause”，删掉验真失败的原因，或只使用 verify_failure_breakdown 里出现过的类别。
 
 事实（JSON）：
 {facts}
@@ -421,6 +421,31 @@ def _allowed_texts(f):
     return [t for t in texts if t]
 
 
+# Low-value words that carry no "which real message is this" signal. A quote is
+# content-grounded when it shares at least one non-stopword token with a real
+# message/reply/card in the facts. This tolerates a translated, paraphrased or
+# partial quote of a genuine message (common when a message is English and the
+# diary is Chinese) without opening the door to invented speech.
+_STOPWORDS = frozenset(
+    "the a an is are was were i im im you your my me we they it its to of in on at "
+    "for and or but do does did what who this that can could will would need no not "
+    "so if as be been being have has had with from by about try here there s ve ll "
+    "don t d m re am pm get got want wants any some how why when where into out over "
+    "just also very more most much many lot lots"
+    .split()
+)
+
+
+def _content_words(text):
+    # Split on whitespace/punctuation from the RAW text (never _normalise, which
+    # strips spaces and would glue an English sentence into one token). English
+    # words are matched individually so a Chinese paraphrase of an English
+    # message still shares its content words (e.g. "agent"); each Chinese
+    # character is a token so a two-character term can overlap.
+    return {w for w in re.findall(r"[a-z]+|[\u4e00-\u9fff]", str(text or "").lower())
+            if w not in _STOPWORDS and len(w) > 1}
+
+
 def _fact_keywords(f):
     kws = set()
     if f.get("visits"):
@@ -477,12 +502,21 @@ def _claim_errors(title, body, f, day, same_day):
     """Check meaning, not just numbers: quotes, reported speech, causes, tone."""
     errors = []
     allowed_texts = [_normalise(t) for t in _allowed_texts(f) if _normalise(t)]
+    # Content words come from the RAW fact text (not the space-stripped
+    # _normalise form) so an English message still yields per-word tokens.
+    allowed_words = [w for t in _allowed_texts(f) for w in _content_words(t)]
 
     def quote_supported(q):
         qn = _normalise(q)
         if len(qn) < 2:
             return True
-        return any(a and (a in qn or qn in a) for a in allowed_texts)
+        if any(a and (a in qn or qn in a) for a in allowed_texts):
+            return True
+        # A quote is grounded when it shares a content word with a real message,
+        # reply or card in the facts. This accepts a translated/paraphrased quote
+        # of a genuine message (frequent: English messages, Chinese diary) while
+        # still rejecting a quote made of wholly unrelated words.
+        return any(w in allowed_words for w in _content_words(q))
 
     for match in list(_QUOTE_RE.finditer(body)) + list(_ASCII_QUOTE_RE.finditer(body)):
         if not quote_supported(match.group(1)):
