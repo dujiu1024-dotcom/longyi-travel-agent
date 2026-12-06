@@ -24,7 +24,7 @@ NEXT_DAY = datetime.datetime(2026, 12, 2, 19, 0, tzinfo=UTC)
 
 
 def pad(text, total=800):
-    """Make a 700–1000 character body while keeping the leading claim intact."""
+    """Make a padded body of ~`total` chars while keeping the leading claim intact."""
     filler = "我把门口又看了一遍，只记下能核对的东西，没有多写别的。"
     text = text.strip()
     while len(text) < total:
@@ -243,7 +243,7 @@ class DiaryGenerateTests(unittest.TestCase):
     def test_oversized_body_is_trimmed_at_a_sentence_end(self):
         for i in range(3):
             visit(self.con, f"2026-12-02T0{i}:00:00Z")
-        item = {"title": "长文", "body": pad("今天来了 3 位访客。", total=1100) + "。"}
+        item = {"title": "长文", "body": pad("今天来了 3 位访客。", total=diary.BODY_MAX + 200) + "。"}
         rec = diary.generate(self.con, DAY, llm=FakeLLM(generated=[item]), now=NEXT_DAY)
         self.assertEqual(rec["status"], "ok")
         self.assertLessEqual(len(rec["body"]), diary.BODY_MAX)
@@ -300,17 +300,27 @@ class DiaryGenerateTests(unittest.TestCase):
     def test_title_and_body_hard_limits(self):
         for i in range(3):
             visit(self.con, f"2026-12-02T0{i}:00:00Z")
+        # No minimum body length: a short or a long (but under-cap) body is
+        # accepted. Only an over-long title still fails.
         cases = [
             ({"title": "一二三四五六七八九十一二三四五六七", "body": pad("今天来了 3 位访客。")},
-             "title longer"),
-            ({"title": "短文", "body": "好" * 299}, "body length"),
-            ({"title": "长文", "body": "好" * 501}, "body length"),
+             "failed", "title longer"),
+            ({"title": "短文", "body": "好" * 299}, "ok", ""),
+            ({"title": "长文", "body": "好" * 501}, "ok", ""),
         ]
-        for item, expected in cases:
+        for item, expected_status, expected in cases:
             llm = FakeLLM(generated=[item, item])
             rec = diary.generate(self.con, DAY, llm=llm, now=NEXT_DAY, force=True)
-            self.assertEqual(rec["status"], "failed")
-            self.assertIn(expected, rec["error"])
+            self.assertEqual(rec["status"], expected_status)
+            if expected:
+                self.assertIn(expected, rec["error"])
+
+    def test_empty_body_still_fails(self):
+        for i in range(3):
+            visit(self.con, f"2026-12-02T0{i}:00:00Z")
+        llm = FakeLLM(generated=[{"title": "空", "body": ""}])
+        rec = diary.generate(self.con, DAY, llm=llm, now=NEXT_DAY, force=True)
+        self.assertEqual(rec["status"], "failed")
 
     def test_same_day_requires_cutoff_and_forbids_finality(self):
         for i in range(3):

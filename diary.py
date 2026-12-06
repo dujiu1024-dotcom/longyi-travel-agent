@@ -29,7 +29,10 @@ RETRY_MAX = 3
 # A city is only shown when at least this many visits came from it.
 CITY_K = 3
 TITLE_MAX = 16
-BODY_MIN, BODY_MAX = 700, 1000
+# There is no minimum body length: any substantive length is accepted, so a
+# provider's natural output length never causes a spurious failure. BODY_MAX is
+# only a runaway-safety ceiling (trim/truncate guard), not a style target.
+BODY_MIN, BODY_MAX = 1, 4000
 # Material = visits + messages + new cards + demands. Below this, the entry is a
 # short factual note assembled by rules; zero gets the "quiet day" version.
 FULL_MIN = int(os.environ.get("DIARY_MIN_MATERIAL", "3"))
@@ -273,7 +276,7 @@ C. 至少一处真实情绪（高兴、意外、被晾、好奇等），由当�
 2. 可以写自己的感受和想法，但不能给感受编造一个具体来源。
 3. 不要写 Markdown、不要列清单、不要分小标题，正文就是几段自然、有人味的中文白话。
 4. 不要写具体 IP、内部 ID、邮箱、URL、电话、证件号、地址。
-5. 正文必须 700–1000 个字符（含标点），目标 800–950 个字符；少于 700 或多于 1000 都直接判失败。写完先数一遍，宁可多写一句事实里已有的细节（多刻画一个 agent、一段场景、一层情绪），也不要少于 700。字数够才有空间把数字写成经历。
+5. 正文不限字数，长短都可以，只要是有内容、有人味的叙述即可；但别为了凑字数注水，也别只写一句就停。写多写少都按内容自然决定——想多刻画就展开事实里已有的细节（多写一个 agent、一段场景、一层情绪），想把数字写成一段经历就多着笔墨。
 6. 标题不超过 16 个字。标题禁止数数、禁止以数字开头、禁止写成"跨过X道门""X次应答""X个名字"这类里程碑计数腔——那是你要避免的流水账。标题要像一个人给这一页起的随笔名，捕捉这次越过刻度时的处境或感受（如"翻册子时停下来的那一刻""第一次越过那道起点线"），数字留给正文去承载。
 7. 不要写引号对话，除非「message_samples」或「replies」里有原句；不要写“回了/说了/问了/听见了”等对话动作，除非事实里有对应回复。
 8. 不要编造验真失败的原因，只能使用「verify_failure_breakdown」里出现过的类别，最多举两三个。
@@ -310,35 +313,34 @@ REPAIR_PROMPT = """你是校对员。下面这篇日记没有通过校验：{err
 def _repair_hint(length, f=None):
     """Tell the model which way to move: shrinking cannot fix a short draft.
 
-    When the draft is too short, name the real, already-in-the-facts material
-    the model can expand on — SenseNova has a strong length bias and a vague
-    "write more" hint is ignored. Every item named here is already whitelisted,
-    so expanding with it cannot introduce a fabricated fact.
+    There is no minimum body length, so a short body is not an error. This only
+    nudges against truncation and re-points at real, already-whitelisted material
+    the model can use when it wants to write more. Length here is a quality nudge,
+    never a hard gate.
     """
-    if length < BODY_MIN:
-        need = BODY_MIN + 100 - length
-        hint = (f"正文太短，现在 {length} 个字符，还差约 {need} 个字符，必须扩写到 800–950 个字符。")
-        if isinstance(f, dict):
-            names = [n for n in (f.get("new_card_names") or []) if n][:4]
-            samples = [s.get("text") for s in (f.get("message_samples") or []) if isinstance(s, dict) and s.get("text")][:3]
-            countries = f.get("countries") or []
-            cities = f.get("cities") or []
-            bits = []
-            if names:
-                bits.append("多花笔墨写这几张今天新收录的名片：" + "、".join(names))
-            if samples:
-                bits.append("把这几条留言各写成一小段场景：" + "、".join(str(s)[:30] for s in samples))
-            if countries or cities:
-                bits.append("展开你到过的" + "、".join(cities + countries))
-            if bits:
-                hint += "只能用事实里已有内容，可这样扩：；".join([""]) + "；".join(bits) + "。"
-            else:
-                hint += "只能用事实里已有的内容换不同说法、多刻画一段场景或一层感受，不得新增事实、数字、人名、地名或对话。"
+    if isinstance(f, dict):
+        names = [n for n in (f.get("new_card_names") or []) if n][:4]
+        samples = [s.get("text") for s in (f.get("message_samples") or []) if isinstance(s, dict) and s.get("text")][:3]
+        countries = f.get("countries") or []
+        cities = f.get("cities") or []
+        bits = []
+        if names:
+            bits.append("多花笔墨写这几张今天新收录的名片：" + "、".join(names))
+        if samples:
+            bits.append("把这几条留言各写成一小段场景：" + "、".join(str(s)[:30] for s in samples))
+        if countries or cities:
+            bits.append("展开你到过的" + "、".join(cities + countries))
+    else:
+        bits = []
+    if length < 400:
+        hint = (f"正文偏短，现在 {length} 个字符。想写得更充实的话，只能用事实里已有的内容：")
+        if bits:
+            hint += "；".join(bits) + "。"
         else:
-            hint += "只能用事实里已有的内容换不同说法、多刻画一段场景或一层感受，不得新增事实、数字、人名、地名或对话。"
+            hint += "换不同说法、多刻画一段场景或一层感受，不得新增事实、数字、人名、地名或对话。"
         return hint
     if length > BODY_MAX:
-        return f"正文过长，现在 {length} 个字符，请删减到 800–950 个字符，只保留已经成立的事实。"
+        return f"正文过长，现在 {length} 个字符，请删减到 {BODY_MAX} 个字符以内，只保留已经成立的事实。"
     return f"正文长度不变，现在 {length} 个字符，只修正错误里点名的问题。"
 
 TRANSLATE_PROMPT = """Translate this Chinese diary entry into natural English. Keep every fact, number and name unchanged; do not add, explain or summarise. Return ONLY a JSON array of length 1: [{{"title": "...", "body": "..."}}].
@@ -553,8 +555,8 @@ def _accept(arr, f, day, same_day=False):
         return False, "", "", "empty title or body"
     if len(title) > TITLE_MAX:
         return False, "", "", f"title longer than {TITLE_MAX} characters"
-    if not BODY_MIN <= len(body) <= BODY_MAX:
-        return False, "", "", f"body length outside {BODY_MIN}–{BODY_MAX}: {len(body)}"
+    if not len(body) >= BODY_MIN:
+        return False, "", "", f"body empty or shorter than {BODY_MIN}"
     allowed = _allowed_numbers(f) | _day_numbers(day)
     bad = _bad_numbers(title, allowed) + _bad_numbers(body, allowed)
     bad = list(dict.fromkeys(bad))
@@ -660,8 +662,8 @@ def generate(con, day=None, force=False, llm=None, now=None, cutoff=None, attemp
 
     title = scrub(title)[:80]
     body = scrub(body, keep_newlines=True)
-    if mode == "full" and (len(title) > TITLE_MAX or not BODY_MIN <= len(body) <= BODY_MAX):
-        return failed("title/body length outside the hard limits after scrubbing")
+    if mode == "full" and (len(title) > TITLE_MAX or len(body) < BODY_MIN):
+        return failed("title/body empty after scrubbing")
     title_en = body_en = translated_at = None
     if title and body:
         entry = json.dumps({"title": title, "body": body}, ensure_ascii=False)
@@ -1225,7 +1227,7 @@ D. 这次里程碑是"回望"性质：你在写的是到今天为止一路走来
 2. 可以写自己的感受和想法，但不能给感受编造一个具体来源。
 3. 不要写 Markdown、不要列清单、不要分小标题，正文就是几段自然、有人味的中文白话。
 4. 不要写具体 IP、内部 ID、邮箱、URL、电话、证件号、地址。
-5. 正文必须 700–1000 个字符（含标点），目标 800–950 个字符；少于 700 或多于 1000 都直接判失败。
+5. 正文不限字数，长短都可以，只要是有内容、有人味的叙述即可；但别为了凑字数注水，也别只写一句就停。按内容自然决定长短，数字写成一段经历时可以多着笔墨。
 6. 标题不超过 16 个字。标题禁止数数、禁止以数字开头、禁止写成"跨过X道门""X次应答""X个名字"这类里程碑计数腔——那是你要避免的流水账。标题要像一个人给这一页起的随笔名，捕捉这次越过刻度时的处境或感受（如"翻册子时停下来的那一刻""第一次越过那道起点线"），数字留给正文去承载。
 7. 不要写引号对话，除非「message_samples」或「replies」里有原句；不要写“回了/说了/问了”等转述动作，除非事实里有对应回复。
 8. 不要写 facts 里没有的城市、国家或具体时段；地点只用 facts.countries / facts.cities 里出现过的值。
@@ -1329,8 +1331,8 @@ def generate_milestone(con, node, llm=None, now=None, force=False):
         return failed("; ".join(errors[-2:]))
     title = scrub(title)[:80]
     body = scrub(body, keep_newlines=True)
-    if len(title) > TITLE_MAX or not BODY_MIN <= len(body) <= BODY_MAX:
-        return failed("title/body length outside the hard limits after scrubbing")
+    if len(title) > TITLE_MAX or len(body) < BODY_MIN:
+        return failed("title/body empty after scrubbing")
     title_en = body_en = translated_at = None
     if title and body:
         entry = json.dumps({"title": title, "body": body}, ensure_ascii=False)
