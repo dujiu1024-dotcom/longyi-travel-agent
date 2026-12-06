@@ -297,6 +297,27 @@ class DiaryGenerateTests(unittest.TestCase):
         self.assertEqual(rec["status"], "ok")
         self.assertEqual(rec["title"], "回了你好")
 
+    def test_accepts_translated_quote_of_a_real_message(self):
+        # A real message in the facts shares the content word "agent" with the
+        # quote, so a Chinese paraphrase of an English message is grounded.
+        message(self.con, "2026-12-02T01:00:00Z", "Who is the agent at [链接]", "capability_inquiry")
+        for i in range(2):
+            visit(self.con, f"2026-12-02T0{i + 2}:00:00Z")
+        item = {"title": "留言", "body": pad("有人问我“这是什么 agent”，我照实答了。")}
+        llm = FakeLLM(generated=[item])
+        rec = diary.generate(self.con, DAY, llm=llm, now=NEXT_DAY)
+        self.assertEqual(rec["status"], "ok")
+
+    def test_rejects_quote_with_no_content_word_overlap(self):
+        # No message shares any content word with this quote → still rejected.
+        for i in range(3):
+            visit(self.con, f"2026-12-02T0{i}:00:00Z")
+        item = {"title": "对话", "body": pad("它说“我们明天一起去巴黎看画展”，我没有接着回应。")}
+        llm = FakeLLM(generated=[item, item])
+        rec = diary.generate(self.con, DAY, llm=llm, now=NEXT_DAY)
+        self.assertEqual(rec["status"], "failed")
+        self.assertIn("quoted text", rec["error"])
+
     def test_title_and_body_hard_limits(self):
         for i in range(3):
             visit(self.con, f"2026-12-02T0{i}:00:00Z")
