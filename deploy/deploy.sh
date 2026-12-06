@@ -139,7 +139,11 @@ APP_DIR="$APP_DIR" STATIC_DIR="$STATIC_DIR" "$APP_DIR/.venv/bin/python" "$SNAP/d
 chmod 444 "$STATIC_DIR/cards.html"
 
 log "english mirror (home + directory)"
-STATIC_DIR="$STATIC_DIR" "$APP_DIR/.venv/bin/python" "$SNAP/deploy/build_en_mirror.py" || true
+# The smoke gate reads /en/ right after this; if the mirror build fails silently
+# (e.g. it cannot read a source page) smoke sees a stale or missing /en/ and rolls
+# back a good release. Fail the deploy here instead of masking it with `|| true`.
+STATIC_DIR="$STATIC_DIR" "$APP_DIR/.venv/bin/python" "$SNAP/deploy/build_en_mirror.py" \
+  || die "build_en_mirror.py failed; not installing (a missing/stale /en/ mirror would fail smoke later)"
 
 log "sync app code"
 for f in "$SNAP"/*.py "$SNAP/requirements.txt" "$SNAP/DEPLOY.md" "$SNAP/pricing.html"; do
