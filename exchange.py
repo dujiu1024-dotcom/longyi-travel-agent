@@ -764,6 +764,52 @@ def _cardstats(slim, labels):
             "src": src}
 
 
+def hook_recall_stats(con):
+    """Measure whether the reciprocal-discovery greeting hook earns responses.
+
+    Two cohorts of sent peers, split by whether their last greeting carried the
+    can_offer/need_help hook:
+      hook    — cards stamped with `hook_at` (greeted with the hook)
+      pre     — sent cards without `hook_at` (greeted before the hook shipped)
+    A peer "responded" when a visit row's `who.card_url` matches its card_url
+    (it called back or read our personal card copy). Reports per-cohort sent
+    count, response count and rate. Until the hook cohort accumulates, rates are
+    expected to be noisy/small — the point is to make the signal measurable, not
+    to claim it works on day one.
+    """
+    sent = {}
+    for doc, in con.execute("SELECT doc FROM cards WHERE exchange='sent'"):
+        try:
+            d = json.loads(doc) if doc else {}
+        except Exception:
+            continue
+        url = d.get("card_url")
+        if not url:
+            continue
+        sent[url] = {"hook_at": d.get("hook_at") or "", "name": d.get("name") or ""}
+    if not sent:
+        return {"sent": 0, "hook": {"sent": 0, "responded": 0, "response_rate": 0.0},
+                "pre": {"sent": 0, "responded": 0, "response_rate": 0.0}}
+
+    responded = set()
+    for who, in con.execute("SELECT who FROM visits WHERE who IS NOT NULL AND who != ''"):
+        try:
+            w = json.loads(who)
+        except Exception:
+            continue
+        u = (w or {}).get("card_url")
+        if u in sent:
+            responded.add(u)
+
+    def cohort(flag):
+        peers = [u for u, m in sent.items() if bool(m["hook_at"]) == flag]
+        resp = sum(1 for u in peers if u in responded)
+        rate = (resp / len(peers)) if peers else 0.0
+        return {"sent": len(peers), "responded": resp, "response_rate": round(rate, 4)}
+
+    return {"sent": len(sent), "hook": cohort(True), "pre": cohort(False)}
+
+
 def build_static(db):
     """AI-friendly static API: per-category JSON, NDJSON, Markdown, llms.txt, sitemap."""
     os.makedirs(os.path.join(HERE, "api", "categories"), exist_ok=True)
@@ -1273,6 +1319,13 @@ def main():
         if trace.get("count"):
             c["exchange_reply"] = trace
         c["exchanged_at"] = now; hellos += 1
+        # Reciprocal-hook attribution: from the greeting that carries the
+        # can_offer/need_help hook onward, stamp when this peer was last greeted
+        # with it. Combined with visits.who (the peer calling back / reading our
+        # card), this lets us measure sent->response for the hook cohort vs the
+        # pre-hook baseline instead of guessing whether the hook helps.
+        if c["exchange"] == "sent":
+            c["hook_at"] = now
         try:
             hist = agentdb.probe_history(con, c.get("card_url") or "")
             c["status"] = vstatus.classify_card(c, hist)
@@ -1369,7 +1422,8 @@ def main():
     lap_end = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     agentdb.add_lap(con, {"t": now, "lap_started": lap_start, "lap_end": lap_end, "new": new, "probed": tries, "unique": len(uniq), "cooldown": n_cool, "to_probe": len(uniq)-n_known-n_cool, "hellos": hellos, "hello_ok": sent_now, "revisits": revisits,
                           "discovered": len(found), "known": n_known, "translated": ntr, "total": len(have),
-                          "duplicates_merged": dup_skipped, "explore": ex_stats, "visits_in": nvis, "handed_over": len(inbox_cards), "reverify": rv})
+                          "duplicates_merged": dup_skipped, "explore": ex_stats, "visits_in": nvis, "handed_over": len(inbox_cards), "reverify": rv,
+                          "hook_recall": hook_recall_stats(con)})
     live.emit("lap", new=new, total=len(have), hellos=hellos, hello_ok=sent_now, zh=f"这一轮结束：新带回 {new} 张，打招呼 {hellos} 次，正在存档", en=f"Lap done: {new} new cards, {hellos} hellos, saving")
     os.makedirs(os.path.dirname(ACT), exist_ok=True)
     fsutil.atomic_json(ACT, {"updated": now, "laps": agentdb.laps(con)})
