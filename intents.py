@@ -28,7 +28,9 @@ RULES = (
                                   r"\bverify\b|\bverification\b|\bcheck (this|the) (agent|card|endpoint)\b|"
                                   r"\bis (it|this) (real|working|usable|trustworthy)\b|\baudit\b)"),
     ("agent_lookup", 0.9, r"(帮我找|找一个|找一下|推荐|有没有.*(agent|智能体|代理)|适合.*(agent|智能体)|"
-                          r"\bfind (me )?(an?|some)? ?(agent|tool|service)\b|\brecommend\b|\blooking for\b|"
+                          r"\bfind (me |us )?(an?|some)? ?(?:\w+ ){0,2}(agents?|tools?|services?)\b|"
+                          r"\bfind (me |us )?(an?|some|travel|search|a2a|ai) ?(agents?|tools?|services?)\b|"
+                          r"\brecommend\b|\blooking for\b|"
                           r"\bwhich agent\b|\bwho can\b)"),
     ("card_exchange", 0.9, r"(这是我的名片|交换名片|收下我的名片|名片地址|加进目录|收录|"
                             r"\bhere('s| is) my (agent )?card\b|\bexchange (cards?|agent cards?)\b|"

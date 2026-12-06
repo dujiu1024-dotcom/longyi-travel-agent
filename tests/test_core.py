@@ -179,6 +179,19 @@ class IntentTests(unittest.TestCase):
     def test_lookup(self):
         self.assertEqual(intents.classify("帮我找旅行类 agent")[0], "agent_lookup")
 
+    def test_lookup_english_phrases(self):
+        # Regression: the fallback prompt tells users to say "find travel agents",
+        # but that exact phrase used to classify as unknown (plural + modifier).
+        for text in (
+            "find travel agents",
+            "find agents with capability: web search",
+            "find an agent",
+            "find me a search tool",
+            "recommend me an agent",
+            "looking for a search agent",
+        ):
+            self.assertEqual(intents.classify(text)[0], "agent_lookup", text)
+
     def test_url_extraction(self):
         self.assertEqual(
             intents.extract_urls("see https://a.test/card.json."),
