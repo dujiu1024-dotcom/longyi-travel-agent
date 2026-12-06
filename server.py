@@ -1581,7 +1581,7 @@ class Handler(BaseHTTPRequestHandler):
             resource = config.site_base().rstrip("/") + path
             return self._pay402(sku, resource, int(quote["units"]), head=head)
         if path == "/api/verifications.json":
-            return self._verifications(head)
+            return self._verifications(parsed.query, head)
         if path == "/badge.svg":
             return self._badge(parsed.query, head)
         if path == "/api/badge.json":
@@ -2001,12 +2001,29 @@ class Handler(BaseHTTPRequestHandler):
                          "worker": heartbeat,
                          "public_base": config.public_base()}, self._cors(), head)
 
-    def _verifications(self, head):
+    def _verifications(self, query, head):
         # Reuse the warmed single-flight TTL cache (same key as the paged view) so a
         # cold directory probe does not re-summarise ~6k rows per request.
         subs = _ttl("verifications:list", 30, _verification_summaries)
+        qs = urllib.parse.parse_qs(query or "")
+        # Default to a compact page: the full list is ~5MB and the outbound link is
+        # narrow, so returning everything by default makes external probes time out
+        # and hurts directory listing ratings. Callers can pass limit=all for it all.
+        raw = (qs.get("limit") or [""])[0].strip().lower()
+        if raw in ("all", "0", "none", "false"):
+            records, truncated = subs, False
+        else:
+            try:
+                n = int(raw) if raw else 300
+            except ValueError:
+                n = 300
+            n = max(1, min(n, len(subs)))
+            records, truncated = subs[:n], n < len(subs)
         out = {"updated": verification.now_iso(), "count": len(subs),
-               "records": subs}
+               "returned": len(records),
+               "truncated": truncated,
+               "hint": "pass ?limit=all for the full list" if truncated else None,
+               "records": records}
         self._json(200, out, self._cors(), head)
 
     def _badge(self, query, head):
