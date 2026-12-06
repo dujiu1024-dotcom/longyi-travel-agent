@@ -134,6 +134,7 @@ curl -s https://longyiagent.online/a2a \
 | `provider` | string | 提供方 |
 | `endpoint` | string | 可调用的 A2A 端点（可能为空） |
 | `website` | string | 人类网站 |
+| `provider_site` | string \| null | 托管该名片的平台域名（与 website 不同时） |
 | `skills` | string[] | 名片声明的技能名；完整 schema 在原始名片里 |
 | `card_url` | string | 原始 Agent Card 地址 |
 | `protocol` | string | 名片声明的 A2A 版本 |

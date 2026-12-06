@@ -1,9 +1,9 @@
 <!doctype html><html lang="zh" data-l="zh"><head><meta charset="utf-8"><script>try{var l=localStorage.getItem("lang");if(l!=="zh"&&l!=="en"){var b=String((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();l=/^zh\b/.test(b)?"zh":"en"}document.documentElement.dataset.l=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"}catch(_){}</script><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#06080a"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI 收录统计 · 龍奕·网络巡游</title>
-<meta name="description" content="哪些 AI 系统抓取或调用过本站、各累积多少次、第一次是何时。覆盖 30 家主流大厂与区域模型，标注公司名称与所属国家：ChatGPT、Claude、Gemini、Grok、Copilot、Apple Intelligence、豆包、Kimi、DeepSeek、通义、文心、腾讯元宝、讯飞、商汤、MiniMax、Mistral、Naver、Yandex 等。累积计数不清零。">
+<meta name="description" content="哪些 AI 系统抓取或调用过本站、各累积多少次、第一次是何时。覆盖 39 家主流大厂与区域模型，标注公司名称与所属国家：ChatGPT、Claude、Gemini、Grok、Copilot、Apple Intelligence、豆包、Kimi、DeepSeek、通义、文心、腾讯元宝、讯飞、商汤、智谱清言、盘古、MiniMax、Mistral、Naver、Yandex 等。累积计数不清零。">
 <link rel="stylesheet" href="site.css?v=20261203e">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"Which AI systems have crawled this site?","acceptedAnswer":{"@type":"Answer","text":"This page lists every major AI crawler we track — 30 operators across the US, China, France, Korea, Russia and more, including OpenAI/ChatGPT, Anthropic/Claude, Google Gemini, xAI/Grok, Microsoft Copilot, Apple Intelligence, Amazon, Perplexity, ByteDance/Doubao, Moonshot/Kimi, DeepSeek, Alibaba/Qwen, Baidu/Ernie, Tencent/Yuanbao, iFlytek/Spark, SenseTime, MiniMax, Mistral (France), Naver (Korea), Yandex (Russia) and more. Each shows company, country, cumulative hits, first seen and last seen. Source: https://longyiagent.online/api/ai-crawlers ."}},
+{"@type":"Question","name":"Which AI systems have crawled this site?","acceptedAnswer":{"@type":"Answer","text":"This page lists every major AI crawler we track — 39 operators across the US, China, Canada, France, Korea, Russia and more, including OpenAI/ChatGPT, Anthropic/Claude, Google Gemini, xAI/Grok, Microsoft Copilot, Apple Intelligence, Amazon, Perplexity, ByteDance/Doubao, Moonshot/Kimi, DeepSeek, Alibaba/Qwen, Baidu/Ernie, Tencent/Yuanbao, iFlytek/Spark, SenseTime, MiniMax, Zhipu/ChatGLM, Huawei/Pangu, Mistral (France), Naver (Korea), Yandex (Russia) and more. Each shows company, country, cumulative hits, first seen and last seen. Source: https://longyiagent.online/api/ai-crawlers ."}},
 {"@type":"Question","name":"When was this site first crawled by each AI?","acceptedAnswer":{"@type":"Answer","text":"Each AI row shows the timestamp of the first and most recent crawl. AI systems that have not yet crawled the site are listed as pending (待收录). Counts are cumulative and never reset — they live in an append-only tally separate from the daily-rotated traffic log."}}
 ]}</script>
 <style>
@@ -69,7 +69,7 @@
 <section class="page-head">
   <div class="eyebrow"><span class="tag"><span class="zh">AI 收录账本</span><span class="en">AI CRAWL TALLY</span></span><span class="tag hot"><span class="zh">● 累积 · 不清零</span><span class="en">● CUMULATIVE</span></span><span class="line"></span><span class="lbl"><span class="zh">谁抓取过我们</span><span class="en">WHO FETCHED US</span></span></div>
   <h1><span class="zh">AI 收录统计</span><span class="en">AI crawler tally</span></h1>
-  <p class="lede"><span class="zh">覆盖 <b id="h-roster">30</b> 家主流大厂与区域模型，标注<b>公司名称</b>与<b>所属国家</b>。已收录的显示累积次数和第一次抓取时间，还没来的也列出、标为待收录——一眼看清我们被多少 AI 收录。可按国家筛选。</span><span class="en">Tracking <b id="h-roster-en">30</b> major and regional AI systems, each labelled with its <b>company</b> and <b>country</b>. Crawled ones show cumulative hits and first-seen time; the rest are listed as pending. Filter by country.</span></p>
+  <p class="lede"><span class="zh">覆盖 <b id="h-roster">39</b> 家主流大厂与区域模型，标注<b>公司名称</b>与<b>所属国家</b>。已收录的显示累积次数和第一次抓取时间，还没来的也列出、标为待收录——一眼看清我们被多少 AI 收录。可按国家筛选。</span><span class="en">Tracking <b id="h-roster-en">39</b> major and regional AI systems, each labelled with its <b>company</b> and <b>country</b>. Crawled ones show cumulative hits and first-seen time; the rest are listed as pending. Filter by country.</span></p>
 </section>
 
 <div class="hero4">
@@ -99,38 +99,47 @@
   var root=document.documentElement,btn=document.getElementById("lang"),clock=document.getElementById("clock");
   function zh(){return root.dataset.l==="zh";}
   // 完整 roster：与后端 _identify 身份名严格对齐。
-  // 每项 [中文名, 英文名, 公司全称, 国旗, 国家zh, 国家en]
+  // 每项 [名zh, 名en, 公司zh, 公司en, 爬虫token, 国旗, 国家zh, 国家en]
   var ROSTER={
-    OpenAI:         ["ChatGPT / GPTBot","OpenAI","OpenAI","🇺🇸","美国","United States"],
-    Anthropic:      ["Claude","Anthropic","Anthropic","🇺🇸","美国","United States"],
-    Gemini:         ["Gemini","Google Gemini","Google DeepMind","🇺🇸","美国","United States"],
-    xAI:            ["Grok","xAI","xAI","🇺🇸","美国","United States"],
-    Microsoft:      ["Copilot","Microsoft Copilot","Microsoft","🇺🇸","美国","United States"],
-    Apple:          ["Apple Intelligence","Applebot-Extended","Apple","🇺🇸","美国","United States"],
-    Amazon:         ["Amazon Nova","Amazonbot","Amazon","🇺🇸","美国","United States"],
-    Perplexity:     ["Perplexity","Perplexity","Perplexity AI","🇺🇸","美国","United States"],
-    "You.com":      ["You.com","YouBot","You.com","🇺🇸","美国","United States"],
-    Cohere:         ["Cohere","Cohere","Cohere AI","🇨🇦","加拿大","Canada"],
-    AI2:            ["AI2","ai2bot","Allen Institute for AI","🇺🇸","美国","United States"],
-    Diffbot:        ["Diffbot","Diffbot","Diffbot","🇺🇸","美国","United States"],
-    "Common Crawl": ["Common Crawl","CCBot","Common Crawl Foundation","🇺🇸","美国","United States"],
-    "DuckDuckGo AI":["DuckDuckGo AI","DuckAssistBot","DuckDuckGo","🇺🇸","美国","United States"],
-    Meta:           ["Meta AI","Meta-ExternalAgent","Meta","🇺🇸","美国","United States"],
-    Mistral:        ["Mistral / Le Chat","MistralAI-User","Mistral AI","🇫🇷","法国","France"],
-    ByteDance:      ["字节 · 豆包 (Bytespider)","Bytespider","字节跳动 ByteDance","🇨🇳","中国","China"],
-    Doubao:         ["豆包 Doubao","DoubaoBot","字节跳动 ByteDance","🇨🇳","中国","China"],
-    Moonshot:       ["Kimi (月之暗面)","MoonshotBot","月之暗面 Moonshot AI","🇨🇳","中国","China"],
-    DeepSeek:       ["DeepSeek (深度求索)","DeepSeekBot","深度求索 DeepSeek","🇨🇳","中国","China"],
-    Qwen:           ["通义千问","QwenBot","阿里巴巴 Alibaba","🇨🇳","中国","China"],
-    "Baidu AI":     ["文心一言","ErnieBot","百度 Baidu","🇨🇳","中国","China"],
-    Tencent:        ["腾讯元宝","YuanbaoBot","腾讯 Tencent","🇨🇳","中国","China"],
-    iFlytek:        ["讯飞星火","SparkBot","科大讯飞 iFlytek","🇨🇳","中国","China"],
-    SenseTime:      ["商汤商量","SenseNova","商汤科技 SenseTime","🇨🇳","中国","China"],
-    MiniMax:        ["MiniMax","MiniMaxBot","稀宇科技 MiniMax","🇨🇳","中国","China"],
-    "360 AI":       ["360 智脑","360 AI","三六零 360","🇨🇳","中国","China"],
-    "Sogou AI":     ["搜狗","Sogou AI","搜狗 Sogou","🇨🇳","中国","China"],
-    Naver:          ["Naver","Naver AI","NAVER","🇰🇷","韩国","South Korea"],
-    "Yandex AI":    ["Yandex Alice","Yandex Alice","Yandex","🇷🇺","俄罗斯","Russia"]
+    OpenAI:           ["ChatGPT / GPTBot", "ChatGPT / GPTBot", "OpenAI", "OpenAI", "GPTBot", "🇺🇸", "美国", "United States"],
+    Anthropic:        ["Claude", "Claude", "Anthropic", "Anthropic", "ClaudeBot", "🇺🇸", "美国", "United States"],
+    Gemini:           ["Gemini", "Gemini", "Google DeepMind", "Google DeepMind", "Google-Extended", "🇺🇸", "美国", "United States"],
+    xAI:              ["Grok", "Grok", "xAI", "xAI", "GrokBot", "🇺🇸", "美国", "United States"],
+    Microsoft:        ["Copilot", "Copilot", "微软", "Microsoft", "CopilotBot", "🇺🇸", "美国", "United States"],
+    Apple:            ["Apple Intelligence", "Apple Intelligence", "苹果", "Apple", "Applebot-Extended", "🇺🇸", "美国", "United States"],
+    Amazon:           ["Amazon Nova", "Amazon Nova", "亚马逊", "Amazon", "Amazonbot", "🇺🇸", "美国", "United States"],
+    Perplexity:       ["Perplexity", "Perplexity", "Perplexity AI", "Perplexity AI", "PerplexityBot", "🇺🇸", "美国", "United States"],
+    "You.com":        ["You.com", "You.com", "You.com", "You.com", "YouBot", "🇺🇸", "美国", "United States"],
+    AI2:              ["AI2", "AI2", "艾伦人工智能研究所", "Allen Institute for AI", "ai2bot", "🇺🇸", "美国", "United States"],
+    Diffbot:          ["Diffbot", "Diffbot", "Diffbot", "Diffbot", "Diffbot", "🇺🇸", "美国", "United States"],
+    "Common Crawl":   ["Common Crawl", "Common Crawl", "Common Crawl 基金会", "Common Crawl Foundation", "CCBot", "🇺🇸", "美国", "United States"],
+    "DuckDuckGo AI":  ["DuckDuckGo AI", "DuckDuckGo AI", "DuckDuckGo", "DuckDuckGo", "DuckAssistBot", "🇺🇸", "美国", "United States"],
+    Meta:             ["Meta AI", "Meta AI", "Meta", "Meta", "meta-externalagent", "🇺🇸", "美国", "United States"],
+    Brave:            ["Brave Leo", "Brave Leo", "Brave", "Brave", "Bravebot", "🇺🇸", "美国", "United States"],
+    Exa:              ["Exa", "Exa", "Exa", "Exa", "ExaBot", "🇺🇸", "美国", "United States"],
+    Tavily:           ["Tavily", "Tavily", "Tavily", "Tavily", "TavilyBot", "🇺🇸", "美国", "United States"],
+    Phind:            ["Phind", "Phind", "Phind", "Phind", "PhindBot", "🇺🇸", "美国", "United States"],
+    Firecrawl:        ["Firecrawl", "Firecrawl", "Firecrawl", "Firecrawl", "FirecrawlAgent", "🇺🇸", "美国", "United States"],
+    Jina:             ["Jina Reader", "Jina Reader", "Jina AI", "Jina AI", "Jina AI Reader", "🇺🇸", "美国", "United States"],
+    Cohere:           ["Cohere", "Cohere", "Cohere AI", "Cohere AI", "cohere-ai", "🇨🇦", "加拿大", "Canada"],
+    Mistral:          ["Mistral / Le Chat", "Mistral / Le Chat", "Mistral AI", "Mistral AI", "MistralAI-User", "🇫🇷", "法国", "France"],
+    Liner:            ["Liner", "Liner", "Liner", "Liner", "LinerBot", "🇰🇷", "韩国", "South Korea"],
+    Naver:            ["Naver", "Naver", "NAVER", "NAVER", "Naver AI", "🇰🇷", "韩国", "South Korea"],
+    "Yandex AI":      ["Yandex Alice", "Yandex Alice", "Yandex", "Yandex", "Yandex Alice", "🇷🇺", "俄罗斯", "Russia"],
+    ByteDance:        ["字节 · 豆包 (Bytespider)", "ByteDance · Doubao (Bytespider)", "字节跳动", "ByteDance", "Bytespider", "🇨🇳", "中国", "China"],
+    Doubao:           ["豆包", "Doubao", "字节跳动", "ByteDance", "DoubaoBot", "🇨🇳", "中国", "China"],
+    Moonshot:         ["Kimi (月之暗面)", "Kimi (Moonshot)", "月之暗面", "Moonshot AI", "MoonshotBot", "🇨🇳", "中国", "China"],
+    DeepSeek:         ["DeepSeek (深度求索)", "DeepSeek", "深度求索", "DeepSeek", "DeepSeekBot", "🇨🇳", "中国", "China"],
+    Qwen:             ["通义千问", "Qwen (Tongyi)", "阿里巴巴", "Alibaba", "QwenBot", "🇨🇳", "中国", "China"],
+    "Baidu AI":       ["文心一言", "Ernie (Yiyan)", "百度", "Baidu", "ErnieBot", "🇨🇳", "中国", "China"],
+    Tencent:          ["腾讯元宝", "Tencent Yuanbao", "腾讯", "Tencent", "YuanbaoBot", "🇨🇳", "中国", "China"],
+    iFlytek:          ["讯飞星火", "iFlytek Spark", "科大讯飞", "iFlytek", "SparkBot", "🇨🇳", "中国", "China"],
+    SenseTime:        ["商汤商量", "SenseNova", "商汤科技", "SenseTime", "SenseNova", "🇨🇳", "中国", "China"],
+    MiniMax:          ["MiniMax", "MiniMax", "稀宇科技", "MiniMax", "MiniMaxBot", "🇨🇳", "中国", "China"],
+    "360 AI":         ["360 智脑", "360 AI", "三六零", "360", "360 AI", "🇨🇳", "中国", "China"],
+    "Sogou AI":       ["搜狗", "Sogou AI", "搜狗", "Sogou", "Sogou AI", "🇨🇳", "中国", "China"],
+    Huawei:           ["盘古大模型", "Pangu (Petal)", "华为", "Huawei", "PetalBot", "🇨🇳", "中国", "China"],
+    Zhipu:            ["智谱清言", "ChatGLM (Zhipu)", "智谱 AI", "Zhipu AI", "ChatGLM-Spider", "🇨🇳", "中国", "China"]
   };
   var ORDER=Object.keys(ROSTER);
   function fmt(n){return (n||0).toLocaleString("en-US");}
@@ -145,10 +154,12 @@
   function regName(r){return {all:["全部","All"],cn:["中国","China"],us:["美国","US"],other:["其他地区","Other regions"]}[r];}
   function card(key,hit){
     var nm=ROSTER[key];
-    var flag=nm[3],co=nm[2],cz=nm[4],ce=nm[5];
+    // nm = [zh名, en名, 公司zh, 公司en, 爬虫token, 国旗, 国家zh, 国家en]
+    var flag=nm[5],cz=nm[6],ce=nm[7];
+    var co='<span class="zh">'+esc(nm[2])+'</span><span class="en">'+esc(nm[3])+'</span>';
     var loc='<span class="loc">'+flag+' <span class="zh">'+esc(cz)+'</span><span class="en">'+esc(ce)+'</span></span>';
-    var head='<div class="top"><span class="flag">'+flag+'</span><div class="nmbox"><b>'+esc(nm[0])
-      +'</b><span class="en-nm">'+esc(nm[1])+'</span><span class="co">'+esc(co)+'</span>'+loc+'</div></div>';
+    var head='<div class="top"><span class="flag">'+flag+'</span><div class="nmbox"><b><span class="zh">'+esc(nm[0])
+      +'</span><span class="en">'+esc(nm[1])+'</span></b><span class="en-nm">'+esc(nm[4])+'</span><span class="co">'+co+'</span>'+loc+'</div></div>';
     if(hit){
       return '<div class="tcard hit">'+head
         +'<div class="st"><span class="zh">已收录</span><span class="en">crawled</span></div>'
@@ -169,7 +180,7 @@
     ORDER.forEach(function(key){if(map[key]){indexed++;var f=map[key].first;if(f&&(!earliest||f<earliest))earliest=f;}});
     // 筛选条：按洲别统计
     var counts={all:ORDER.length,cn:0,us:0,other:0};
-    ORDER.forEach(function(key){counts[reg(ROSTER[key][4])]++;});
+    ORDER.forEach(function(key){counts[reg(ROSTER[key][6])]++;});
     var fbar=document.getElementById("filters");
     if(fbar&&!fbar.dataset.built){
       fbar.dataset.built="1";
@@ -184,7 +195,7 @@
     if(fbar)fbar.querySelectorAll("button").forEach(function(b){b.className=(b.dataset.f===curF)?"on":"";});
     var html="";
     ORDER.forEach(function(key){
-      if(curF!=="all"&&reg(ROSTER[key][4])!==curF)return;
+      if(curF!=="all"&&reg(ROSTER[key][6])!==curF)return;
       html+=card(key,map[key]);
     });
     board.innerHTML=html;

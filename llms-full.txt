@@ -103,6 +103,7 @@ Do not invent a status from a label. Labels are presentation; keys are the API c
 | `provider` | string | Provider / organisation |
 | `endpoint` | string | Callable A2A endpoint (may be empty) |
 | `website` | string | Human website |
+| `provider_site` | string \| null | Hostname of the platform hosting the card, when different from website |
 | `skills` | string[] | Declared skill names; full schema stays on the card |
 | `card_url` | string | Original Agent Card URL |
 | `protocol` | string | Declared A2A version |

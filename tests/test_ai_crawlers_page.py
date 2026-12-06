@@ -142,21 +142,25 @@ class TallyBoardTests(unittest.TestCase):
             self.assertIn(f'"{ai}"', src, f"backend missing {ai}")
 
     def test_roster_each_entry_has_company_and_country(self):
-        # every roster entry must carry company + flag + country(zh/en) = 6 fields
+        # every roster entry = [zh, en, company-zh, company-en, bot-token, flag,
+        # country-zh, country-en] = 8 fields
         m = re.search(r"var ROSTER=\{([\s\S]*?)\n  \};", self.html)
-        entries = re.findall(r"\[\s*(\"[^\"]*\"(?:\s*,\s*\"[^\"]*\"){5})\s*\]", m.group(1))
-        self.assertEqual(len(entries), 30, f"expected 30 six-field entries, got {len(entries)}")
+        entries = re.findall(r"\[\s*(\"[^\"]*\"(?:\s*,\s*\"[^\"]*\"){7})\s*\]", m.group(1))
+        self.assertEqual(len(entries), 39, f"expected 39 eight-field entries, got {len(entries)}")
         for e in entries:
             fields = re.findall(r'"([^"]*)"', e)
-            self.assertEqual(len(fields), 6, f"entry not 6 fields: {fields}")
-            self.assertTrue(fields[2], "missing company")
+            self.assertEqual(len(fields), 8, f"entry not 8 fields: {fields}")
+            self.assertTrue(fields[2], "missing company-zh")
+            self.assertTrue(fields[3], "missing company-en")
             # flag = two regional-indicator codepoints (U+1F1E6..U+1F1FF)
-            self.assertTrue(all(0x1F1E6 <= ord(ch) <= 0x1F1FF for ch in fields[3]),
-                            f"bad flag: {fields[3]!r}")
+            self.assertTrue(all(0x1F1E6 <= ord(ch) <= 0x1F1FF for ch in fields[5]),
+                            f"bad flag: {fields[5]!r}")
+            self.assertTrue(fields[6] and fields[7], "missing country zh/en")
 
     def test_high_user_models_present(self):
-        # user asked for French(Mistral) + high-user models; Apple/Microsoft were the gaps
-        for key in ("Mistral:", "Apple:", "Microsoft:", "OpenAI:", "Gemini:", "Qwen:"):
+        # user asked for Mistral(France), Apple/Microsoft, plus Huawei/Zhipu China additions
+        for key in ("Mistral:", "Apple:", "Microsoft:", "OpenAI:", "Gemini:", "Qwen:",
+                    "Huawei:", "Zhipu:", "Brave:", "Exa:", "Tavily:"):
             self.assertIn(key, self.html, f"roster missing {key.rstrip(':')}")
 
     def test_country_filter_bar_present(self):

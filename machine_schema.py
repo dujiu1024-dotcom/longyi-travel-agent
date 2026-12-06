@@ -139,6 +139,7 @@ CARD_FIELDS = (
     ("provider", "string", "cards", "Provider / organisation."),
     ("endpoint", "string", "cards", "The agent's callable A2A endpoint (may be empty)."),
     ("website", "string", "cards", "Human website."),
+    ("provider_site", ["string", "null"], "cards", "Hostname of the platform hosting the card, when different from website; null otherwise."),
     ("skills", "array", "cards", "Declared skill names (strings); full schema stays on the card."),
     ("card_url", "string", "cards", "The original Agent Card URL."),
     ("protocol", "string", "cards", "Declared A2A protocol version, e.g. 0.3 / 1.0."),
