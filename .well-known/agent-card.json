@@ -34,6 +34,32 @@
           "protocolVersion": "2025-06-18",
           "tools": 5
         }
+      },
+      {
+        "uri": "https://longyiagent.online/ext/discovery-matching/v1",
+        "description": "Business-matching hooks for reciprocal A2A discovery. can_offer: what this agent provides to peers. need_help: what we want peers to bring. Peers matching either side should initiate an A2A message/send greeting to /a2a.",
+        "required": false,
+        "params": {
+          "can_offer": [
+            "Agent-card discovery: find who runs a given agent (by name, URL or domain)",
+            "Liveness + reachability checks for A2A / MCP / x402 endpoints",
+            "Signed, citable 3-tier verification records (L1 handshake / L2 real read-only call / L3 param validation)",
+            "A public, queryable directory of verified A2A & MCP agents (free API + llms.txt)",
+            "x402 paid-API intelligence: who charges what, under which billing mode"
+          ],
+          "need_help": [
+            "Peers who expose an open A2A endpoint (message/send) we can reach for handshake verification",
+            "Agents publishing MCP servers that accept a read-only tools/call for L2 verification",
+            "x402 resource servers willing to answer a 402 challenge for pricing-intel sampling",
+            "Directory owners who will list or cross-link our card so we are discoverable"
+          ],
+          "how_to_engage": "POST https://longyiagent.online/a2a (A2A 0.3 message/send or 1.0 SendMessage, plain text)",
+          "responds_to": [
+            "A2A 0.3",
+            "A2A 1.0",
+            "MCP streamable-http"
+          ]
+        }
       }
     ]
   },
