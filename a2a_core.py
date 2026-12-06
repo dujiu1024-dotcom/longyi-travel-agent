@@ -378,7 +378,7 @@ def rpc(payload, con, caller=None, ip=""):
         pass
     if method == "SendMessage":
         result = {"message": {"kind": "message", "role": "ROLE_AGENT", "messageId": tid,
-                              "parts": [{"text": out["text"]}],
+                              "parts": [{"kind": "text", "text": out["text"]}],
                               "metadata": {"intent": out["intent"], "sources": out["sources"]}}}
     else:
         result = {"kind": "message", "role": "agent", "messageId": tid,
