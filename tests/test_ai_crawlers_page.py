@@ -140,3 +140,25 @@ class TallyBoardTests(unittest.TestCase):
         src = open(os.path.join(ROOT, "server.py"), encoding="utf-8").read()
         for ai in ("iFlytek", "SenseTime", "MiniMax", "Naver", "Yandex AI", "360 AI", "Sogou AI", "Baidu AI"):
             self.assertIn(f'"{ai}"', src, f"backend missing {ai}")
+
+    def test_roster_each_entry_has_company_and_country(self):
+        # every roster entry must carry company + flag + country(zh/en) = 6 fields
+        m = re.search(r"var ROSTER=\{([\s\S]*?)\n  \};", self.html)
+        entries = re.findall(r"\[\s*(\"[^\"]*\"(?:\s*,\s*\"[^\"]*\"){5})\s*\]", m.group(1))
+        self.assertEqual(len(entries), 30, f"expected 30 six-field entries, got {len(entries)}")
+        for e in entries:
+            fields = re.findall(r'"([^"]*)"', e)
+            self.assertEqual(len(fields), 6, f"entry not 6 fields: {fields}")
+            self.assertTrue(fields[2], "missing company")
+            # flag = two regional-indicator codepoints (U+1F1E6..U+1F1FF)
+            self.assertTrue(all(0x1F1E6 <= ord(ch) <= 0x1F1FF for ch in fields[3]),
+                            f"bad flag: {fields[3]!r}")
+
+    def test_high_user_models_present(self):
+        # user asked for French(Mistral) + high-user models; Apple/Microsoft were the gaps
+        for key in ("Mistral:", "Apple:", "Microsoft:", "OpenAI:", "Gemini:", "Qwen:"):
+            self.assertIn(key, self.html, f"roster missing {key.rstrip(':')}")
+
+    def test_country_filter_bar_present(self):
+        self.assertIn('id="filters"', self.html)
+        self.assertIn("filters button", self.html)
