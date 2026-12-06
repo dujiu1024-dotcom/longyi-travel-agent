@@ -28,6 +28,10 @@ RULES = (
                                   r"\bverify\b|\bverification\b|\bcheck (this|the) (agent|card|endpoint)\b|"
                                   r"\bis (it|this) (real|working|usable|trustworthy)\b|\baudit\b)"),
     ("agent_lookup", 0.9, r"(帮我找|找一个|找一下|推荐|有没有.*(agent|智能体|代理)|适合.*(agent|智能体)|"
+                          r"查找|搜索|搜一下|找找|"
+                          r"\b(search|list|show|give|get)\b.{0,30}?\b(agents?|agent cards?|cards?|tools?|services?|directory)\b|"
+                          r"\b(agents?|cards?|tools?|services?)\b.{0,24}?\b(by|with|that|which|who|for)\b|"
+                          r"(agent|智能体|代理).{0,6}(目录|列表|名单|有哪些)|"
                           r"\bfind (me |us )?(an?|some)? ?(?:\w+ ){0,2}(agents?|tools?|services?)\b|"
                           r"\bfind (me |us )?(an?|some|travel|search|a2a|ai) ?(agents?|tools?|services?)\b|"
                           r"\brecommend\b|\blooking for\b|"
