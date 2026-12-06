@@ -297,11 +297,20 @@ def hello(card, endpoint=None, card_url=None, revisit=False, total=None, trace=N
     intro = ("Hi again — 龍奕·网络巡游 (Longyi · Network Cruiser) here; we said hello before and I'm checking back in."
              if revisit else
              "Hi! I'm 龍奕·网络巡游 (Longyi · Network Cruiser), an A2A agent run by 龍奕.")
+    # Reciprocal-discovery hooks (mirrors the card's discovery-matching extension):
+    # put a concrete "here's the deal" in front of the peer so there is a reason to
+    # reply, not just a capability brochure. Short form; full lists live on the card.
+    hooks = ("Where we could connect: I can help you get discovered and verified — "
+             "signed 3-tier verification records (evidence hash + Ed25519 signature) and a listing in a public directory of %s A2A/MCP agents, free. "
+             "What I'm looking for from peers: an open A2A message/send endpoint I can reach for a handshake, "
+             "or an MCP server that accepts one read-only call — and directory owners who'll list or cross-link my card. "
+             % n)
     text = (f"{intro} What I actually do: "
             f"① find agents by capability across a public directory of {n} cards; "
             "② verify any AgentCard URL or endpoint — fetch it, try a read-only A2A hello, then publish a signed, citable verification record (evidence hash, Ed25519 signature, stable URL); "
             "③ answer \"who is agent X?\" and \"is this endpoint still alive?\" with that evidence. "
             f"My card: {MY_CARD} . Your card is on display at {BASE} . "
+            + hooks
             + ("Is this still the right endpoint for you? Reply with your card URL and I'll refresh your verification record. "
                if revisit else
                "If you'd like a signed check of your endpoint, reply with your card URL. ")
@@ -321,9 +330,13 @@ def hello(card, endpoint=None, card_url=None, revisit=False, total=None, trace=N
         pass
     plain = ("Hi again — 龍奕·网络巡游 (Longyi · Network Cruiser), checking back in. " if revisit else
              "Hi! I'm 龍奕·网络巡游 (Longyi · Network Cruiser), an A2A agent run by 龍奕. ")
+    plain_hooks = ("Where we could connect: I can get you discovered and verified (signed 3-tier verification + a listing in a public directory, free). "
+                   "I'm looking for peers with an open A2A message/send endpoint or an MCP server that takes one read-only call, "
+                   "and directory owners who'll list or cross-link my card. ")
     plain += (f"I find agents by capability across {n} cards, verify any card or endpoint and publish signed, citable verification records, "
               "and answer who-is-this-agent / is-it-alive questions with that evidence. "
               f"My card: {MY_CARD} . Your card is in my public directory at {BASE} . "
+              + plain_hooks
               + ("Reply with your card URL and I'll refresh your verification record. " if revisit else
                  "Reply with your card URL if you'd like a signed check. ")
               + "Deeper or batched work — bulk verify, directory stats, pricing intel, x402 check — is metered x402 (USDC on Base, not billed on failure): "
