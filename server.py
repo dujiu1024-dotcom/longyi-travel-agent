@@ -8,7 +8,7 @@ server or on a laptop before the server exists. Caddy sits in front in productio
 import base64, datetime, functools, hashlib, ipaddress, json, mimetypes, os, posixpath, re, socket, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, actions, atlas, authorization as authz, citation_track, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, mcp_tools, monitor, netguard, payments, pricing_intel, ratelimit, readers, settlement, status, trust, verification, x402_check
+import a2a_core, actions, ai_catalog, atlas, authorization as authz, citation_track, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, mcp_tools, monitor, netguard, payments, pricing_intel, ratelimit, readers, settlement, status, trust, verification, x402_check
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -1511,6 +1511,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/.well-known/mcp.json":
             return self._json(200, mcp_tools.manifest(),
                               {"Cache-Control": "no-store", **self._cors()}, head)
+        if path == "/.well-known/ai-catalog.json":
+            return self._json(200, ai_catalog.build(),
+                              {"Cache-Control": "public, max-age=300", **self._cors()}, head)
         if path == "/.well-known/x402":
             return self._json(200, payments.well_known_doc(),
                               {"Cache-Control": "public, max-age=300", **self._cors()}, head)
