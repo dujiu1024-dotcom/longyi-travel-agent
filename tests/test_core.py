@@ -508,9 +508,9 @@ class A2AReplyTests(unittest.TestCase):
             "params": {"message": {"role": "user", "parts": [{"kind": "text", "text": "你能做什么"}]}},
         }
         res = a2a_core.rpc(payload, self.con)
-        self.assertEqual(res["result"]["kind"], "message")
-        self.assertEqual(res["result"]["role"], "agent")
-        self.assertTrue(res["result"]["parts"][0]["text"])
+        self.assertEqual(res["result"]["message"]["kind"], "message")
+        self.assertEqual(res["result"]["message"]["role"], "ROLE_AGENT")
+        self.assertTrue(res["result"]["message"]["parts"][0]["text"])
 
 
 class AtlasTests(unittest.TestCase):
