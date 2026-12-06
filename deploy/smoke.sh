@@ -26,19 +26,36 @@ failures=()
 fail() { failures+=("$1"); printf 'FAIL: %s\n' "$1" >&2; }
 ok() { printf 'ok: %s\n' "$1"; }
 
-# A restart can leave Caddy briefly answering with an empty 200 body. Retry only
-# the empty case; the assertions below still run against the real page.
-fetch_page() {
-  local url=$1 body i
+# Fetch a page until EVERY needle is present (or attempts run out), then print it.
+# Pages read straight after the web restart can be transiently partial: non-empty
+# but missing a needle. Retrying only while the body is empty would not help — a
+# partial page fails one needle and rolls back a good release. This retries the
+# whole fetch until all needles land (or attempts run out, returning the last
+# body so the caller reports the real missing needle). Judgement criteria
+# unchanged.
+fetch_page_all() {
+  local url=$1; shift
+  local body i needle missing
   for i in 1 2 3 4 5; do
     body=$(curl -fsS --max-time "$TIMEOUT" "$url" 2>/dev/null || true)
     if [ -n "$body" ]; then
-      printf '%s' "$body"
-      return 0
+      missing=""
+      for needle in "$@"; do
+        if ! printf '%s' "$body" | grep -qF -- "$needle"; then
+          missing="$needle"
+          break
+        fi
+      done
+      if [ -z "$missing" ]; then
+        printf '%s' "$body"
+        return 0
+      fi
     fi
     sleep 1
   done
-  return 1
+  # exhausted: return the last body so the caller reports the real missing needle
+  printf '%s' "$body"
+  return 0
 }
 
 json_check() {
@@ -115,7 +132,7 @@ mcp_call '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"search
 
 # The policy page is a working entry, not prose: both languages and the
 # control/link forms must be present in the served HTML.
-policy_body=$(fetch_page "$BASE/policy")
+policy_body=$(fetch_page_all "$BASE/policy" 'class="zh"' 'class="en"' 'not_requested' 'requested' 'authorized' 'denied' 'sandbox' 'L1' 'L2' 'L3' '/control' '/authorize' '/deny' '/stop')
 if [ -z "$policy_body" ]; then
   fail "/policy: not reachable"
 else
@@ -131,7 +148,7 @@ fi
 # Paid skills: pricing page is bilingual, machine price list is complete, and
 # the existing free API still needs no payment. The paid endpoint must answer
 # 402 with an accepts entry when called without a receipt.
-pricing_body=$(fetch_page "$BASE/pricing")
+pricing_body=$(fetch_page_all "$BASE/pricing" 'card_lookup' 'card_verify' 'stats_snapshot' 'batch_status' 'x402_check' 'pricing_intel' 'class="zh"' 'class="en"' 'X-PAYMENT' 'EIP-3009' 'Base' '$0.02' '$0.03' '$0.01')
 if [ -z "$pricing_body" ]; then
   fail "/pricing: not reachable"
 else
@@ -236,23 +253,10 @@ for pair in \
 done
 # The HTML must declare the brand assets, including the English mirror.
 # The brand refs are read straight after the web restart, so a single fetch can
-# catch a transient partial page mid-restart. Retry the whole page until every
-# needle is present (or attempts are exhausted) before failing.
+# catch a transient partial page mid-restart. fetch_page_all retries the whole
+# page until every needle is present before failing.
 for page in "/" "/en/"; do
-  for _attempt in 1 2 3 4 5; do
-    body=$(curl -fsS --max-time "$TIMEOUT" "$BASE$page" 2>/dev/null || true)
-    missing=""
-    for needle in 'rel="icon"' 'apple-touch-icon' 'rel="manifest"' '/logo-mark.png'; do
-      if ! printf '%s' "$body" | grep -q "$needle"; then
-        missing="$needle"
-        break
-      fi
-    done
-    if [ -z "$missing" ]; then
-      break
-    fi
-    sleep 1
-  done
+  body=$(fetch_page_all "$BASE$page" 'rel="icon"' 'apple-touch-icon' 'rel="manifest"' '/logo-mark.png')
   for needle in 'rel="icon"' 'apple-touch-icon' 'rel="manifest"' '/logo-mark.png'; do
     if printf '%s' "$body" | grep -q "$needle"; then
       ok "brand refs $page ($needle)"
