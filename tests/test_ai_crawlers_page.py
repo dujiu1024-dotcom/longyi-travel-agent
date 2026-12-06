@@ -97,3 +97,46 @@ class BoardPageTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TallyBoardTests(unittest.TestCase):
+    """The rewritten standalone page must keep full nav + list ALL major AIs."""
+
+    def setUp(self):
+        self.html = open(os.path.join(ROOT, "ai-crawlers.html"), encoding="utf-8").read()
+
+    def test_has_full_desktop_nav_with_09_current(self):
+        self.assertIn('aria-label="主导航"', self.html, "missing full sidebar nav")
+        self.assertIn('aria-current="page"><b>09</b>', self.html, "09 not marked current")
+        for n in ("01", "07", "08", "09"):
+            self.assertIn(f"<b>{n}</b>", self.html)
+
+    def test_roster_covers_all_backend_ai_identities(self):
+        # frontend roster keys must exactly equal backend ai identities, else a
+        # crawled AI would render as pending or a pending as crawled.
+        import importlib.util
+        import json as _json
+        import sys
+        spec = importlib.util.spec_from_file_location("_srv_roster", os.path.join(ROOT, "server.py"))
+        srv = importlib.util.module_from_spec(spec)
+        sys.modules["_srv_roster"] = srv
+        spec.loader.exec_module(srv)
+        backend = {k for k, v in srv._UA_KIND.items() if v == "ai"}
+        m = re.search(r"var ROSTER=\{([\s\S]*?)\n  \};", self.html)
+        self.assertTrue(m, "ROSTER not found")
+        keys = set(re.findall(r"^\s*\"?([A-Za-z0-9.\- ]+)\"?\s*:\s*\[", m.group(1), re.M))
+        self.assertEqual(keys, backend,
+                         f"roster mismatch: extra={keys - backend} missing={backend - keys}")
+
+    def test_board_lists_pending_ai_too(self):
+        self.assertIn("tcard miss", self.html, "no pending-card styling")
+        self.assertIn("待收录", self.html)
+
+    def test_hero_shows_indexed_and_total(self):
+        for fid in ("h-total", "h-indexed", "h-roster2", "h-first"):
+            self.assertIn(f'id="{fid}"', self.html)
+
+    def test_backends_new_regional_ais_exist(self):
+        src = open(os.path.join(ROOT, "server.py"), encoding="utf-8").read()
+        for ai in ("iFlytek", "SenseTime", "MiniMax", "Naver", "Yandex AI", "360 AI", "Sogou AI", "Baidu AI"):
+            self.assertIn(f'"{ai}"', src, f"backend missing {ai}")

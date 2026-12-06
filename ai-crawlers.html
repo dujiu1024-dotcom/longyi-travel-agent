@@ -1,107 +1,164 @@
-<!doctype html>
-<html lang="zh-CN" data-l="zh">
-<head>
-<meta charset="utf-8">
-<script>try{var l=localStorage.getItem("lang");if(l!=="zh"&&l!=="en"){var b=String((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();l=/^zh\b/.test(b)?"zh":"en"}document.documentElement.dataset.l=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"}catch(_){}</script>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI 收录统计 · Which AI systems have crawled us · 龍奕·网络巡游</title>
-<meta name="description" content="哪些 AI 系统抓取或调用过本站、各累积多少次。实时统计来自访问日志识别的 AI 爬虫（ChatGPT/GPTBot、Claude、Perplexity、Gemini、Grok、Kimi、豆包、DeepSeek、Qwen、腾讯元宝等），累积计数不清零。Cumulative tally of AI crawler hits by operator, never reset.">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#06080a">
-<link rel="stylesheet" href="/site.css?v=20261203a">
+<!doctype html><html lang="zh" data-l="zh"><head><meta charset="utf-8"><script>try{var l=localStorage.getItem("lang");if(l!=="zh"&&l!=="en"){var b=String((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();l=/^zh\b/.test(b)?"zh":"en"}document.documentElement.dataset.l=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"}catch(_){}</script><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#06080a"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 收录统计 · 龍奕·网络巡游</title>
+<meta name="description" content="哪些 AI 系统抓取或调用过本站、各累积多少次、第一次是何时。覆盖 27 家主流大厂与区域模型：ChatGPT、Claude、Gemini、Grok、Perplexity、豆包、Kimi、DeepSeek、通义、文心、腾讯元宝、讯飞、商汤、MiniMax、Naver、Yandex 等。累积计数不清零。">
+<link rel="stylesheet" href="site.css?v=20261203e">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"Which AI systems have crawled or indexed this site?","acceptedAnswer":{"@type":"Answer","text":"This page lists every AI crawler that has fetched longyiagent.online, identified from the access log user-agent (GPTBot/ChatGPT-User for OpenAI, ClaudeBot for Anthropic, PerplexityBot, Google-CloudVertexBot for Gemini, GrokBot/xAI-SearchBot, Moonshot for Kimi, Bytespider/DoubaoBot for Doubao, DeepSeekBot, QwenBot, TencentSpider for Tencent, Meta-ExternalAgent, MistralAI, and others). Data: https://longyiagent.online/api/ai-crawlers ."}},
-{"@type":"Question","name":"How many times has each AI crawler visited?","acceptedAnswer":{"@type":"Answer","text":"Each operator has a cumulative hit count that only grows — it is stored in an append-only tally apart from the daily-rotated traffic log, so it never resets. The board shows hits plus first/last seen per AI, and the machine-readable source is https://longyiagent.online/api/ai-crawlers ."}}
+{"@type":"Question","name":"Which AI systems have crawled this site?","acceptedAnswer":{"@type":"Answer","text":"This page lists every major AI crawler we track — 27 operators including OpenAI/ChatGPT, Anthropic/Claude, Google Gemini, xAI/Grok, Perplexity, ByteDance/Doubao, Moonshot/Kimi, DeepSeek, Alibaba/Qwen, Baidu/Ernie, Tencent/Yuanbao, iFlytek/Spark, SenseTime, MiniMax, Naver, Yandex and more. Each shows cumulative hits, first seen and last seen. Source: https://longyiagent.online/api/ai-crawlers ."}},
+{"@type":"Question","name":"When was this site first crawled by each AI?","acceptedAnswer":{"@type":"Answer","text":"Each AI row shows the timestamp of the first and most recent crawl. AI systems that have not yet crawled the site are listed as pending (待收录). Counts are cumulative and never reset — they live in an append-only tally separate from the daily-rotated traffic log."}}
 ]}</script>
 <style>
-  .wrap{max-width:1000px;margin:0 auto;padding:34px 24px 80px}
-  .topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:26px;font:400 10px/1.4 var(--mono);color:var(--dim)}
-  .topbar a{color:var(--dim);letter-spacing:.06em}
-  .topbar a:hover{color:var(--ok)}
-  .topbar .lang{margin-left:auto;border:1px solid var(--line2);background:transparent;color:var(--txt);font:400 10px/1 var(--mono);letter-spacing:.08em;padding:7px 11px;cursor:pointer}
-  .topbar .lang:hover{border-color:var(--ok);color:var(--ok)}
-  h1{font:600 30px/1.15 var(--sans);letter-spacing:-.01em;margin:0 0 8px}
-  .sub{font:400 10.5px/1.7 var(--mono);color:var(--dim);letter-spacing:.03em;margin:0 0 24px;max-width:760px}
-  .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;border:1px solid var(--line);background:var(--panel);margin:0 0 24px}
-  .hero div{padding:14px 16px;border-right:1px solid var(--line)}
-  .hero div:last-child{border-right:0}
-  .hero b{display:block;font:400 26px/1.1 var(--mono);color:var(--txt);font-variant-numeric:tabular-nums;margin-bottom:4px}
-  .hero span{font:400 9.5px/1.5 var(--mono);color:var(--dim);letter-spacing:.04em}
-  table{width:100%;border-collapse:collapse;border:1px solid var(--line);background:var(--panel);margin:0 0 8px}
-  th,td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font:400 11px/1.6 var(--mono);color:var(--dim)}
-  th{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);background:#070b0d;white-space:nowrap}
-  td.name{color:var(--txt);font-weight:400}
-  td.n{text-align:right;font-variant-numeric:tabular-nums;color:var(--ok);white-space:nowrap}
-  .empty{border:1px solid var(--line);background:var(--panel);padding:16px;font:400 11px/1.7 var(--mono);color:var(--dim);margin:0 0 24px}
-  .note{border-left:2px solid var(--line2);padding:8px 14px;margin:0 0 24px;font:400 10.5px/1.7 var(--mono);color:var(--dim);background:#0a0e11}
-  code,.mono{font-family:var(--mono)}
-  html[data-l="zh"] .en{display:none}
-  html[data-l="en"] .zh{display:none}
-  @media(max-width:640px){.wrap{padding:22px 14px 60px}h1{font-size:24px}th,td{padding:9px 10px}}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="topbar">
-    <a href="/">← 龍奕·网络巡游 / Longyi · Network Cruiser</a>
-    <a href="stats.html"><span class="zh">流量统计</span><span class="en">Traffic</span></a>
-    <button class="lang" id="lang" type="button">EN</button>
-  </div>
-
+.tally-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px;margin-top:14px}
+.tcard{border:1px solid var(--line);background:var(--panel);padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tcard.hit{border-left:2px solid var(--ok)}
+.tcard.miss{border-left:2px solid var(--line2)}
+.tcard .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tcard .top b{font:500 13px/1.3 var(--sans);color:var(--txt);letter-spacing:.01em}
+.tcard .top .en-nm{font:400 9px/1.3 var(--mono);color:var(--faint);letter-spacing:.06em}
+.tcard .st{font:400 8.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.tcard.hit .st{color:var(--ok)}
+.tcard.miss .st{color:var(--faint)}
+.tcard .n{font:400 26px/1 var(--mono);color:var(--txt);font-variant-numeric:tabular-nums}
+.tcard.miss .n{color:var(--faint);font-size:14px}
+.tcard .meta{font:400 9px/1.5 var(--mono);color:var(--dim);display:grid;gap:2px}
+.tcard .meta em{font-style:normal;color:var(--faint)}
+.tcard .meta b{font:400 10px/1.4 var(--mono);color:var(--txt);font-weight:400}
+.hero4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:16px}
+.hero4 .ev{background:var(--panel);padding:14px 16px}
+.hero4 .ev b{display:block;font:400 30px/1.05 var(--mono);color:var(--txt);font-variant-numeric:tabular-nums;margin-bottom:4px}
+.hero4 .ev.hot b{color:var(--ok)}
+.hero4 .ev span{font:400 9px/1.4 var(--mono);color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+.legend{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font:400 9.5px/1.4 var(--mono);color:var(--dim);margin-top:14px}
+.legend i{display:inline-block;width:9px;height:9px;margin-right:6px;vertical-align:-1px}
+.legend .on{background:var(--ok)}.legend .off{background:var(--line2)}
+</style></head><body>
+<aside class="rail">
+  <a class="mark" href="./"><img class="logo" src="/logo-mark.png" alt="龍奕"><i>LONGYI</i></a>
+  <nav aria-label="主导航">
+    <a href="./"><b>01</b><span><span class="zh">巡游</span><span class="en">Journey</span></span></a>
+    <a href="verify.html"><b>02</b><span><span class="zh">验真</span><span class="en">Verification</span></span></a>
+    <a href="demand.html"><b>03</b><span><span class="zh">需求墙</span><span class="en">Demand wall</span></span></a>
+    <a href="cards.html"><b>04</b><span><span class="zh">名片夹</span><span class="en">Index</span></span></a>
+    <a href="visits.html"><b>05</b><span><span class="zh">相遇</span><span class="en">Encounters</span></span></a>
+    <a href="api.html"><b>06</b><span><span class="zh">接口</span><span class="en">API</span></span></a>
+    <a href="stats.html"><b>07</b><span><span class="zh">统计</span><span class="en">Traffic</span></span></a>
+    <a href="/diary"><b>08</b><span><span class="zh">日记</span><span class="en">Diary</span></span></a>
+    <a href="ai-crawlers.html" aria-current="page"><b>09</b><span><span class="zh">AI 收录</span><span class="en">AI crawlers</span></span></a>
+  </nav>
+  <div class="foot"><span class="dot"></span><span><span class="zh">AI</span><span class="en">AI</span></span><br><span><span class="zh">收录</span><span class="en">TALLY</span></span><br>v1.0</div>
+</aside>
+<header class="top">
+  <div class="id"><img class="brandmark" src="/logo-mark.png" alt=""><span class="zh">龍奕//巡游 <em>AI 收录</em></span><span class="en">NOMAD//OPS <em>AI TALLY</em></span></div>
+  <div class="sp"></div>
+  <div class="m">UTC+8 <span id="clock">校时中</span></div>
+  <div class="m"><span class="zh">AI 爬虫按运营商归并</span><span class="en">BOTS MERGED BY OPERATOR</span></div>
+  <div class="live"><span class="pulse"></span><span><span class="zh">累积</span><span class="en">CUMULATIVE</span></span></div>
+  <button id="lang" class="lang">中 / EN</button>
+</header>
+<!--SPLIT-->
+<main class="wrap">
+<section class="page-head">
+  <div class="eyebrow"><span class="tag"><span class="zh">AI 收录账本</span><span class="en">AI CRAWL TALLY</span></span><span class="tag hot"><span class="zh">● 累积 · 不清零</span><span class="en">● CUMULATIVE</span></span><span class="line"></span><span class="lbl"><span class="zh">谁抓取过我们</span><span class="en">WHO FETCHED US</span></span></div>
   <h1><span class="zh">AI 收录统计</span><span class="en">AI crawler tally</span></h1>
-  <p class="sub"><span class="zh">哪些 AI 系统抓取或调用过本站、各累积多少次。累积计数不清零。</span><span class="en">Which AI systems have fetched or called this site, and how many times each. Cumulative, never reset.</span></p>
+  <p class="lede"><span class="zh">覆盖 <b id="h-roster">27</b> 家主流大厂与区域模型。已收录的显示累积次数和第一次抓取时间，还没来的也列出、标为待收录——一眼看清我们被多少 AI 收录。</span><span class="en">Tracking <b id="h-roster-en">27</b> major and regional AI systems. Crawled ones show cumulative hits and first-seen time; the rest are listed as pending — see at a glance how many AIs have indexed us.</span></p>
+</section>
 
-  <div class="hero">
-    <div><b id="h-total">—</b><span><span class="zh">AI 累积调用总次</span><span class="en">cumulative AI hits</span></span></div>
-    <div><b id="h-ops">—</b><span><span class="zh">识别到的 AI 家数</span><span class="en">AI operators seen</span></span></div>
-    <div><b id="h-upd" style="font-size:12px">—</b><span><span class="zh">更新时间 UTC</span><span class="en">updated UTC</span></span></div>
-  </div>
-
-  <p class="note"><span class="zh">统计口径：从访问日志的 User-Agent 识别 AI 爬虫并按运营商聚合（GPTBot→OpenAI、ClaudeBot→Anthropic、Bytespider/DoubaoBot→豆包、Moonshot→Kimi…），排除本站 worker 自身的巡游命中。计数存在独立的累积账本里，不随按日轮转的访问日志清理而归零，因此只增不减。</span><span class="en">Method: AI crawlers are identified from the access-log User-Agent and aggregated by operator (GPTBot→OpenAI, ClaudeBot→Anthropic, Bytespider/DoubaoBot→Doubao, Moonshot→Kimi, …), excluding this site's own roamer. Counts live in an append-only tally separate from the daily-rotated traffic log, so they only grow.</span></p>
-
-  <div class="empty" id="board"><span class="zh">正在取 AI 收录数据…</span><span class="en">Loading AI crawler tally…</span></div>
-
-  <h2 style="font:600 15px/1.3 var(--sans);margin:0 0 10px"><span class="zh">接口</span><span class="en">API</span></h2>
-  <p class="sub" style="margin:0"><span class="zh">机器可读源：<code>GET /api/ai-crawlers</code> — 返回 <code>{updated, total_hits, operators, crawlers:[{ai, hits, first, last}]}</code>，按累积次数降序。</span><span class="en">Machine-readable source: <code>GET /api/ai-crawlers</code> — returns <code>{updated, total_hits, operators, crawlers:[{ai, hits, first, last}]}</code>, sorted by cumulative hits.</span></p>
+<div class="hero4">
+  <div class="ev hot"><b id="h-total">—</b><span><span class="zh">AI 累积调用总次</span><span class="en">cumulative AI hits</span></span></div>
+  <div class="ev"><b id="h-indexed">—</b><span><span class="zh">已收录 AI 家数</span><span class="en">AIs that crawled us</span></span></div>
+  <div class="ev"><b id="h-roster2">—</b><span><span class="zh">追踪 AI 总数</span><span class="en">AIs tracked</span></span></div>
+  <div class="ev"><b id="h-first" style="font-size:14px;line-height:1.2;padding-top:8px">—</b><span><span class="zh">最早首次抓取</span><span class="en">earliest first-seen</span></span></div>
 </div>
 
+<div class="legend">
+  <span><i class="on"></i><span class="zh">已收录（来过）</span><span class="en">crawled</span></span>
+  <span><i class="off"></i><span class="zh">待收录（还没来）</span><span class="en">pending</span></span>
+  <span class="faint" id="h-upd"></span>
+</div>
+
+<section class="tally-grid" id="board"><div class="muted" style="padding:20px"><span class="zh">正在取 AI 收录数据…</span><span class="en">Loading AI crawler tally…</span></div></section>
+
+<h2><span class="zh">接口与口径</span><span class="en">API &amp; method</span></h2>
+<p class="lede" style="font-size:13px"><span class="zh">机器可读源：<code>GET /api/ai-crawlers</code>。从访问日志 User-Agent 识别 AI 爬虫并按运营商聚合（GPTBot→OpenAI、ClaudeBot→Anthropic、Bytespider→字节/豆包、MoonshotBot→Kimi、ErnieBot→文心…），排除本站 worker 自身命中。计数存在独立累积账本，不随访问日志轮转清理，只增不减。<b>未收录</b>表示该 AI 至今尚未抓取过本站。</span><span class="en">Source: <code>GET /api/ai-crawlers</code>. AI crawlers are identified from the access-log User-Agent and merged by operator, excluding our own roamer. Counts live in an append-only tally that survives log rotation. <b>Pending</b> = this AI has not crawled us yet.</span></p>
+</main>
+<!--SPLIT2-->
+<script src="site.js?v=20261203e"></script>
 <script>
 (function(){
-  var root=document.documentElement, btn=document.getElementById("lang");
+  var root=document.documentElement,btn=document.getElementById("lang"),clock=document.getElementById("clock");
   function zh(){return root.dataset.l==="zh";}
-  function sync(){btn.textContent=root.dataset.l==="zh"?"EN":"中文";}
-  btn.addEventListener("click",function(){
-    var next=root.dataset.l==="zh"?"en":"zh";
-    root.dataset.l=next; root.lang=next==="zh"?"zh-CN":"en";
-    try{localStorage.setItem("lang",next);}catch(_){}
-    sync(); render(last);
-  });
-  sync();
+  // 完整 roster：与后端 _identify 身份名严格对齐；中文名给用户看
+  var ROSTER={
+    OpenAI:      ["ChatGPT / GPTBot","OpenAI"],
+    Anthropic:   ["Claude","Anthropic"],
+    Gemini:      ["Gemini","Google Gemini"],
+    xAI:         ["Grok","xAI"],
+    Perplexity:  ["Perplexity","Perplexity"],
+    ByteDance:   ["字节 · 豆包 (Bytespider)","ByteDance"],
+    Doubao:      ["豆包 Doubao","Doubao"],
+    Moonshot:    ["Kimi (月之暗面)","Moonshot"],
+    DeepSeek:    ["DeepSeek (深度求索)","DeepSeek"],
+    Qwen:        ["通义千问","Alibaba Qwen"],
+    "Baidu AI":  ["文心一言","Baidu Ernie"],
+    Tencent:     ["腾讯元宝","Tencent Yuanbao"],
+    Meta:        ["Meta AI","Meta"],
+    Mistral:     ["Mistral / Le Chat","Mistral"],
+    iFlytek:     ["讯飞星火","iFlytek Spark"],
+    SenseTime:   ["商汤商量","SenseTime"],
+    MiniMax:     ["MiniMax","MiniMax"],
+    "360 AI":    ["360 智脑","360 AI"],
+    "Sogou AI":  ["搜狗","Sogou AI"],
+    Naver:       ["Naver (韩)","Naver"],
+    "Yandex AI": ["Yandex Alice (俄)","Yandex AI"],
+    Cohere:      ["Cohere","Cohere"],
+    "You.com":   ["You.com","You.com"],
+    AI2:         ["AI2","Allen AI"],
+    Diffbot:     ["Diffbot","Diffbot"],
+    "Common Crawl": ["Common Crawl","Common Crawl"],
+    "DuckDuckGo AI": ["DuckDuckGo AI","DuckDuckGo"]
+  };
+  var ORDER=Object.keys(ROSTER);
   function fmt(n){return (n||0).toLocaleString("en-US");}
+  function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function sync(){btn.textContent=zh()?"中 / EN":"EN / 中";if(clock)clock.textContent=new Date(Date.now()+8*3600e3).toISOString().slice(11,19);}
+  btn.addEventListener("click",function(){var n=zh()?"en":"zh";root.dataset.l=n;root.lang=n==="zh"?"zh-CN":"en";try{localStorage.setItem("lang",n);}catch(_){}sync();render(last);});
+  sync();
+  setInterval(sync,1000);
   var last=null;
   function render(d){
-    if(!d){document.getElementById("board").innerHTML='<span class="zh">AI 收录数据未取到</span><span class="en">AI crawler tally not loaded</span>';return}
-    document.getElementById("h-total").textContent=fmt(d.total_hits);
-    document.getElementById("h-ops").textContent=fmt(d.operators);
-    document.getElementById("h-upd").textContent=(d.updated||"—");
-    var rows=d.crawlers||[];
     var board=document.getElementById("board");
-    if(!rows.length){
-      board.innerHTML=zh()?"暂无 AI 爬虫累积记录（开始统计后逐次累加）":"No cumulative AI-crawler hits yet (accrues once tallying starts)";
-      return;
-    }
-    var t='<table><thead><tr><th><span class="zh">AI 运营商</span><span class="en">AI operator</span></th><th style="text-align:right"><span class="zh">累积调用</span><span class="en">Hits</span></th><th><span class="zh">首次</span><span class="en">First</span></th><th><span class="zh">最近</span><span class="en">Last</span></th></tr></thead><tbody>';
-    rows.forEach(function(x){
-      t+='<tr><td class="name">'+x.ai+'</td><td class="n">'+fmt(x.hits)+'</td><td>'+(x.first||"—")+'</td><td>'+(x.last||"—")+'</td></tr>';
+    if(!d){board.innerHTML='<div class="muted" style="padding:20px"><span class="zh">AI 收录数据未取到</span><span class="en">AI crawler tally not loaded</span></div>';return;}
+    var map={};(d.crawlers||[]).forEach(function(x){map[x.ai]=x;});
+    var indexed=0,earliest=null;
+    var html="";
+    ORDER.forEach(function(key){
+      var nm=ROSTER[key],hit=map[key];
+      if(hit){
+        indexed++;
+        if(hit.first&&(!earliest||hit.first<earliest))earliest=hit.first;
+        html+='<div class="tcard hit">'
+          +'<div class="top"><b>'+esc(nm[0])+'</b><span class="en-nm">'+esc(nm[1])+'</span></div>'
+          +'<div class="st"><span class="zh">已收录</span><span class="en">crawled</span></div>'
+          +'<div class="n">'+fmt(hit.hits)+' <span style="font-size:11px;color:var(--dim)"><span class="zh">次</span><span class="en">hits</span></span></div>'
+          +'<div class="meta"><span><em><span class="zh">首次</span><span class="en">first</span></em> <b>'+esc(hit.first||"—")+'</b></span>'
+          +'<span><em><span class="zh">最近</span><span class="en">last</span></em> <b>'+esc(hit.last||"—")+'</b></span></div></div>';
+      }else{
+        html+='<div class="tcard miss">'
+          +'<div class="top"><b>'+esc(nm[0])+'</b><span class="en-nm">'+esc(nm[1])+'</span></div>'
+          +'<div class="st"><span class="zh">待收录</span><span class="en">pending</span></div>'
+          +'<div class="n"><span class="zh">尚未抓取</span><span class="en">not yet</span></div>'
+          +'<div class="meta"><span class="faint"><span class="zh">该 AI 至今未抓取本站</span><span class="en">has not crawled this site yet</span></span></div></div>';
+      }
     });
-    board.innerHTML=t+'</tbody></table>';
+    board.innerHTML=html;
+    document.getElementById("h-total").textContent=fmt(d.total_hits);
+    document.getElementById("h-indexed").textContent=indexed;
+    document.getElementById("h-roster").textContent=ORDER.length;
+    document.getElementById("h-roster-en").textContent=ORDER.length;
+    document.getElementById("h-roster2").textContent=ORDER.length;
+    document.getElementById("h-first").textContent=earliest?earliest.slice(0,16).replace("T"," "):"—";
+    document.getElementById("h-upd").innerHTML=(zh()?"更新 ":"updated ")+esc(d.updated||"—")+(zh()?" UTC":" UTC");
   }
-  fetch("api/ai-crawlers",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){last=d;render(d)}).catch(function(){render(null)});
+  fetch("api/ai-crawlers",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(d){last=d;render(d);}).catch(function(){render(null);});
 })();
-</script>
-</body>
-</html>
+</script></body></html>
+
