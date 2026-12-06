@@ -1705,7 +1705,12 @@ class Handler(BaseHTTPRequestHandler):
         caller = readers.claimed(self.headers, parsed.query, payload)
         con = db.connect()
         try:
-            out = a2a_core.rpc(payload, con, caller=caller, ip=ip)
+            # Negotiated protocol version drives the response shape
+            # (v1.0 drops the `kind` discriminator and wraps SendMessage
+            # in SendMessageResponse).
+            version = (self.headers.get("A2A-Version") or
+                       urllib.parse.parse_qs(parsed.query).get("A2A-Version", [""])[0])
+            out = a2a_core.rpc(payload, con, caller=caller, ip=ip, version=version)
         finally:
             con.close()
         self._json(200, out, self._cors())

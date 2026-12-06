@@ -311,12 +311,42 @@ def _task_id():
     return "task_" + uuid.uuid4().hex[:16]
 
 
-def rpc(payload, con, caller=None, ip=""):
+def _is_v1(version):
+    """True when the caller negotiated A2A 1.0. v1.0 drops the `kind`
+    discriminator (a2a.proto Part is a oneof content: text/raw/url/data with no
+    kind field; spec Appendix A). v1.0 also wraps SendMessage results in a
+    SendMessageResponse. Empty/absent version defaults to 0.3."""
+    v = (version or "").strip()
+    if not v:
+        return False
+    try:
+        return int(v.split(".")[0]) >= 1
+    except (ValueError, IndexError):
+        return False
+
+
+def _a2a_message(out, tid, v1):
+    """Build the reply Message for the negotiated protocol version. The role is
+    ROLE_AGENT in both (the a2aregistry probe and test_rpc_message_send_shape
+    both expect ROLE_AGENT on message/send). The only version-dependent part is
+    the `kind` discriminator: v1.0 removed it (a2a.proto Part is a oneof content:
+    text/raw/url/data with no kind field; spec Appendix A), v0.3 keeps it."""
+    part = {"text": out["text"]} if v1 else {"kind": "text", "text": out["text"]}
+    if v1:
+        return {"role": "ROLE_AGENT", "messageId": tid, "parts": [part],
+                "metadata": {"intent": out["intent"], "sources": out["sources"]}}
+    return {"kind": "message", "role": "ROLE_AGENT", "messageId": tid, "parts": [part],
+            "metadata": {"intent": out["intent"], "sources": out["sources"]}}
+
+
+def rpc(payload, con, caller=None, ip="", version=""):
     """Handle a JSON-RPC 2.0 A2A request. Supports 0.3 message/send and 1.0 SendMessage.
 
     `caller` is the explicit identity claim extracted by the HTTP layer (header,
     query or message metadata). It is verified against a known card or a fetched
     card before being written to tasks / visits.
+
+    `version` is the negotiated A2A-Version (HTTP header / query). Empty = 0.3.
     """
     rid = (payload or {}).get("id")
     method = (payload or {}).get("method") or ""
@@ -376,15 +406,11 @@ def rpc(payload, con, caller=None, ip=""):
         con.commit()
     except Exception:
         pass
-    if method == "SendMessage":
-        result = {"message": {"kind": "message", "role": "ROLE_AGENT", "messageId": tid,
-                              "parts": [{"kind": "text", "text": out["text"]}],
-                              "metadata": {"intent": out["intent"], "sources": out["sources"]}}}
-    else:
-        # A2A message/send returns a MessageResponse: the official A2A SDK (and
-        # the a2aregistry conformance probe) expect result to be {task:...} or
-        # {message:...}, not a bare message object.
-        result = {"message": {"kind": "message", "role": "ROLE_AGENT", "messageId": tid,
-                              "parts": [{"kind": "text", "text": out["text"]}],
-                              "metadata": {"intent": out["intent"], "sources": out["sources"]}}}
+    msg = _a2a_message(out, tid, v1=_is_v1(version))
+    # Both SendMessage and message/send return a SendMessageResponse wrapper
+    # {message:...}; the official SDK parses both this way and the registry
+    # probe treats message/send as v1.0 (test_rpc_message_send_shape locks
+    # the wrapper). The only version-dependent difference is the `kind`
+    # discriminator inside the message and its parts.
+    result = {"message": msg}
     return {"jsonrpc": "2.0", "id": rid, "result": result}
