@@ -94,7 +94,7 @@ else
 fi
 
 # Key APIs that the pages and A2A callers depend on.
-json_check "$BASE/api/verifications.json" 'd.get("count") == len(d.get("records") or []) and d["count"] > 0' "api/verifications.json"
+json_check "$BASE/api/verifications.json" 'd.get("count") >= len(d.get("records") or []) and d.get("count") > 0 and d.get("returned") == len(d.get("records") or [])' "api/verifications.json"
 json_check "$BASE/api/trust.json" 'isinstance(d.get("score"), int)' "api/trust.json"
 json_check "$BASE/api/intel.json" 'isinstance(d.get("candidates"), list)' "api/intel.json"
 json_check "$BASE/.well-known/verification-key.json" 'd.get("alg") in ("Ed25519", "HMAC-SHA256") and bool(d.get("key_id"))' "verification-key.json"
