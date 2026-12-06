@@ -322,7 +322,7 @@ def detail_html(c, sim, base):
   <button class="lang" onclick="var l=document.documentElement.dataset.l==='zh'?'en':'zh';document.documentElement.dataset.l=l;document.documentElement.lang=l;localStorage.lang=l">中 / EN</button>
 </header>
 <nav class="mnav" aria-label="移动导航">
-  <a href="../">01 {L("巡游","Journey")}</a><a href="../verify.html">02 {L("验真","Verify")}</a><a href="../demand.html">03 {L("需求墙","Demand wall")}</a><a href="../cards.html" aria-current="page">04 {L("名片夹","Index")}</a><a href="../visits.html">05 {L("相遇","Encounters")}</a><a href="../api.html">06 {L("接口","API")}</a><a href="../stats.html">07 {L("统计","Traffic")}</a><a href="/diary">08 {L("日记","Diary")}</a>
+  <a href="../">01 {L("巡游","Journey")}</a><a href="../verify.html">02 {L("验真","Verify")}</a><a href="../demand.html">03 {L("需求墙","Demand wall")}</a><a href="../cards.html" aria-current="page">04 {L("名片夹","Index")}</a><a href="../visits.html">05 {L("相遇","Encounters")}</a><a href="../api.html">06 {L("接口","API")}</a><a href="../stats.html">07 {L("统计","Traffic")}</a><a href="/diary">08 {L("日记","Diary")}</a><a href="../ai-crawlers.html">09 {L("AI 收录","AI crawlers")}</a>
 </nav>
 <main class="wrap detail">
 <div class="crumb"><b>LONGYI /</b><i>/</i>CREDENTIAL<i>/</i>{e(c['slug'])}</div>

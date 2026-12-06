@@ -912,7 +912,7 @@ def _sitemap_docs(db, slim, extra, diary_rows, base, ms_rows=()):
     last = {}
     for p in ("", "llms.txt", "cards.md", "api/cards.json", "api/categories.json", "api/discovery.json",
               "openapi.json", "agent-card.json", "visits.html", "api/visits.json", "demand.html", "api.html",
-              "stats.html", "diary", "diary/milestones"):
+              "stats.html", "diary", "diary/milestones", "ai-crawlers.html"):
         last[p] = updated
     for p in extra:
         last[p] = updated

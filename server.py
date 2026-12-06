@@ -13,7 +13,7 @@ import a2a_core, actions, ai_catalog, atlas, authorization as authz, citation_tr
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
     "index.html", "cards.html", "visits.html", "startups.html", "verify.html", "demand.html", "api.html",
-    "stats.html", "for-ai.md", "atlas.html", "pricing.html",
+    "stats.html", "for-ai.md", "atlas.html", "pricing.html", "ai-crawlers.html",
     "site.js", "heartbeat.js", "site.css", "cards.json", "cards.md", "llms.txt", "llms-full.txt", "ai.txt", "openapi.json",
     "worldmap.js", "worldmap.css",
     "sitemap.xml", "sitemap_index.xml", "sitemap-diary.xml", "robots.txt", ".nojekyll", "agent-card.json",

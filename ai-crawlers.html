@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN" data-l="zh">
+<head>
+<meta charset="utf-8">
+<script>try{var l=localStorage.getItem("lang");if(l!=="zh"&&l!=="en"){var b=String((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();l=/^zh\b/.test(b)?"zh":"en"}document.documentElement.dataset.l=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"}catch(_){}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 收录统计 · Which AI systems have crawled us · 龍奕·网络巡游</title>
+<meta name="description" content="哪些 AI 系统抓取或调用过本站、各累积多少次。实时统计来自访问日志识别的 AI 爬虫（ChatGPT/GPTBot、Claude、Perplexity、Gemini、Grok、Kimi、豆包、DeepSeek、Qwen、腾讯元宝等），累积计数不清零。Cumulative tally of AI crawler hits by operator, never reset.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#06080a">
+<link rel="stylesheet" href="/site.css?v=20261203a">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Which AI systems have crawled or indexed this site?","acceptedAnswer":{"@type":"Answer","text":"This page lists every AI crawler that has fetched longyiagent.online, identified from the access log user-agent (GPTBot/ChatGPT-User for OpenAI, ClaudeBot for Anthropic, PerplexityBot, Google-CloudVertexBot for Gemini, GrokBot/xAI-SearchBot, Moonshot for Kimi, Bytespider/DoubaoBot for Doubao, DeepSeekBot, QwenBot, TencentSpider for Tencent, Meta-ExternalAgent, MistralAI, and others). Data: https://longyiagent.online/api/ai-crawlers ."}},
+{"@type":"Question","name":"How many times has each AI crawler visited?","acceptedAnswer":{"@type":"Answer","text":"Each operator has a cumulative hit count that only grows — it is stored in an append-only tally apart from the daily-rotated traffic log, so it never resets. The board shows hits plus first/last seen per AI, and the machine-readable source is https://longyiagent.online/api/ai-crawlers ."}}
+]}</script>
+<style>
+  .wrap{max-width:1000px;margin:0 auto;padding:34px 24px 80px}
+  .topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:26px;font:400 10px/1.4 var(--mono);color:var(--dim)}
+  .topbar a{color:var(--dim);letter-spacing:.06em}
+  .topbar a:hover{color:var(--ok)}
+  .topbar .lang{margin-left:auto;border:1px solid var(--line2);background:transparent;color:var(--txt);font:400 10px/1 var(--mono);letter-spacing:.08em;padding:7px 11px;cursor:pointer}
+  .topbar .lang:hover{border-color:var(--ok);color:var(--ok)}
+  h1{font:600 30px/1.15 var(--sans);letter-spacing:-.01em;margin:0 0 8px}
+  .sub{font:400 10.5px/1.7 var(--mono);color:var(--dim);letter-spacing:.03em;margin:0 0 24px;max-width:760px}
+  .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;border:1px solid var(--line);background:var(--panel);margin:0 0 24px}
+  .hero div{padding:14px 16px;border-right:1px solid var(--line)}
+  .hero div:last-child{border-right:0}
+  .hero b{display:block;font:400 26px/1.1 var(--mono);color:var(--txt);font-variant-numeric:tabular-nums;margin-bottom:4px}
+  .hero span{font:400 9.5px/1.5 var(--mono);color:var(--dim);letter-spacing:.04em}
+  table{width:100%;border-collapse:collapse;border:1px solid var(--line);background:var(--panel);margin:0 0 8px}
+  th,td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font:400 11px/1.6 var(--mono);color:var(--dim)}
+  th{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);background:#070b0d;white-space:nowrap}
+  td.name{color:var(--txt);font-weight:400}
+  td.n{text-align:right;font-variant-numeric:tabular-nums;color:var(--ok);white-space:nowrap}
+  .empty{border:1px solid var(--line);background:var(--panel);padding:16px;font:400 11px/1.7 var(--mono);color:var(--dim);margin:0 0 24px}
+  .note{border-left:2px solid var(--line2);padding:8px 14px;margin:0 0 24px;font:400 10.5px/1.7 var(--mono);color:var(--dim);background:#0a0e11}
+  code,.mono{font-family:var(--mono)}
+  html[data-l="zh"] .en{display:none}
+  html[data-l="en"] .zh{display:none}
+  @media(max-width:640px){.wrap{padding:22px 14px 60px}h1{font-size:24px}th,td{padding:9px 10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a href="/">← 龍奕·网络巡游 / Longyi · Network Cruiser</a>
+    <a href="stats.html"><span class="zh">流量统计</span><span class="en">Traffic</span></a>
+    <button class="lang" id="lang" type="button">EN</button>
+  </div>
+
+  <h1><span class="zh">AI 收录统计</span><span class="en">AI crawler tally</span></h1>
+  <p class="sub"><span class="zh">哪些 AI 系统抓取或调用过本站、各累积多少次。累积计数不清零。</span><span class="en">Which AI systems have fetched or called this site, and how many times each. Cumulative, never reset.</span></p>
+
+  <div class="hero">
+    <div><b id="h-total">—</b><span><span class="zh">AI 累积调用总次</span><span class="en">cumulative AI hits</span></span></div>
+    <div><b id="h-ops">—</b><span><span class="zh">识别到的 AI 家数</span><span class="en">AI operators seen</span></span></div>
+    <div><b id="h-upd" style="font-size:12px">—</b><span><span class="zh">更新时间 UTC</span><span class="en">updated UTC</span></span></div>
+  </div>
+
+  <p class="note"><span class="zh">统计口径：从访问日志的 User-Agent 识别 AI 爬虫并按运营商聚合（GPTBot→OpenAI、ClaudeBot→Anthropic、Bytespider/DoubaoBot→豆包、Moonshot→Kimi…），排除本站 worker 自身的巡游命中。计数存在独立的累积账本里，不随按日轮转的访问日志清理而归零，因此只增不减。</span><span class="en">Method: AI crawlers are identified from the access-log User-Agent and aggregated by operator (GPTBot→OpenAI, ClaudeBot→Anthropic, Bytespider/DoubaoBot→Doubao, Moonshot→Kimi, …), excluding this site's own roamer. Counts live in an append-only tally separate from the daily-rotated traffic log, so they only grow.</span></p>
+
+  <div class="empty" id="board"><span class="zh">正在取 AI 收录数据…</span><span class="en">Loading AI crawler tally…</span></div>
+
+  <h2 style="font:600 15px/1.3 var(--sans);margin:0 0 10px"><span class="zh">接口</span><span class="en">API</span></h2>
+  <p class="sub" style="margin:0"><span class="zh">机器可读源：<code>GET /api/ai-crawlers</code> — 返回 <code>{updated, total_hits, operators, crawlers:[{ai, hits, first, last}]}</code>，按累积次数降序。</span><span class="en">Machine-readable source: <code>GET /api/ai-crawlers</code> — returns <code>{updated, total_hits, operators, crawlers:[{ai, hits, first, last}]}</code>, sorted by cumulative hits.</span></p>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById("lang");
+  function zh(){return root.dataset.l==="zh";}
+  function sync(){btn.textContent=root.dataset.l==="zh"?"EN":"中文";}
+  btn.addEventListener("click",function(){
+    var next=root.dataset.l==="zh"?"en":"zh";
+    root.dataset.l=next; root.lang=next==="zh"?"zh-CN":"en";
+    try{localStorage.setItem("lang",next);}catch(_){}
+    sync(); render(last);
+  });
+  sync();
+  function fmt(n){return (n||0).toLocaleString("en-US");}
+  var last=null;
+  function render(d){
+    if(!d){document.getElementById("board").innerHTML='<span class="zh">AI 收录数据未取到</span><span class="en">AI crawler tally not loaded</span>';return}
+    document.getElementById("h-total").textContent=fmt(d.total_hits);
+    document.getElementById("h-ops").textContent=fmt(d.operators);
+    document.getElementById("h-upd").textContent=(d.updated||"—");
+    var rows=d.crawlers||[];
+    var board=document.getElementById("board");
+    if(!rows.length){
+      board.innerHTML=zh()?"暂无 AI 爬虫累积记录（开始统计后逐次累加）":"No cumulative AI-crawler hits yet (accrues once tallying starts)";
+      return;
+    }
+    var t='<table><thead><tr><th><span class="zh">AI 运营商</span><span class="en">AI operator</span></th><th style="text-align:right"><span class="zh">累积调用</span><span class="en">Hits</span></th><th><span class="zh">首次</span><span class="en">First</span></th><th><span class="zh">最近</span><span class="en">Last</span></th></tr></thead><tbody>';
+    rows.forEach(function(x){
+      t+='<tr><td class="name">'+x.ai+'</td><td class="n">'+fmt(x.hits)+'</td><td>'+(x.first||"—")+'</td><td>'+(x.last||"—")+'</td></tr>';
+    });
+    board.innerHTML=t+'</tbody></table>';
+  }
+  fetch("api/ai-crawlers",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){last=d;render(d)}).catch(function(){render(null)});
+})();
+</script>
+</body>
+</html>
