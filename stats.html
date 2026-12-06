@@ -215,6 +215,12 @@
       <div class="scard-h"><h2><span class="zh">最近活动</span><span class="en">Latest activity</span></h2><small id="ovsub"><span class="zh">未取</span><span class="en">Not loaded</span></small></div>
       <div class="scard-b" id="ovrecent"><div class="loading"><span class="zh">正在取最近活动…</span><span class="en">Loading latest activity…</span></div></div>
     </div>
+    <div class="scard">
+      <div class="scard-h"><h2><span class="zh">AI 收录累计</span><span class="en">AI crawler tally</span></h2><small><a href="api/ai-crawlers">api/ai-crawlers</a> · <a href="#panel-traffic" data-tab="traffic" class="no-hl"><span class="zh">流量页</span><span class="en">Traffic tab</span></a></small></div>
+      <small id="aictotsub" style="display:block;margin:0 0 6px;color:var(--faint);font:400 9px/1.4 var(--mono)"><span class="zh">未测</span><span class="en">Not measured</span></small>
+      <div class="scard-b"><div class="panel ai-panel" id="aic"><div class="mute"><span class="zh">暂无 AI 爬虫累积记录</span><span class="en">No cumulative AI-crawler hits yet</span></div></div>
+      <p class="note"><span class="zh">哪些 AI（豆包/ChatGPT/Kimi/Grok/Perplexity/DeepSeek…）抓取或调用过本站、各多少次。累积计数，不清零。</span><span class="en">Which AI systems (ChatGPT/Doubao/Kimi/Grok/Perplexity/DeepSeek...) have fetched or called this site, and how many times each. Cumulative, never reset.</span></p></div>
+    </div>
   </div>
 </section>
 
@@ -295,9 +301,6 @@
       <p class="note" id="ainote" hidden></p>
       <h2 style="font-size:11px;margin:16px 0 8px"><span class="zh">今日 AI 来访</span><span class="en">AI visitors today</span> <small id="aisub" style="margin-left:8px;color:var(--faint);font:400 9px/1.4 var(--mono)"><span class="zh">未测</span><span class="en">Not measured</span></small></h2>
       <div class="panel ai-panel" id="ai"><div class="mute"><span class="zh">今天还没有 AI 爬虫来访</span><span class="en">No AI crawlers yet today</span></div></div>
-      <h2 style="font-size:11px;margin:20px 0 8px"><span class="zh">AI 收录累计（累积调用，不清零）</span><span class="en">AI crawler tally (cumulative, never reset)</span> <small id="aictotsub" style="margin-left:8px;color:var(--faint);font:400 9px/1.4 var(--mono)"><span class="zh">未测</span><span class="en">Not measured</span></small></h2>
-      <p class="note" style="margin:0 0 8px"><span class="zh">哪些 AI 抓取/调用过本站、各多少次。计数从开始统计起累加，独立于按日轮转的访问日志，因此只增不减。数据：<a href="api/ai-crawlers">api/ai-crawlers</a></span><span class="en">Which AI systems have fetched/called this site and how many times. Counts accrue since tallying began and are stored apart from the daily-rotated traffic log, so they only grow. Data: <a href="api/ai-crawlers">api/ai-crawlers</a></span></p>
-      <div class="panel ai-panel" id="aic"><div class="mute"><span class="zh">暂无 AI 爬虫累积记录</span><span class="en">No cumulative AI-crawler hits yet</span></div></div>
     </div>
   </details>
 
@@ -854,7 +857,7 @@ function showTab(name,opt){
  if(location.hash==="#readers"){const f=$("readsFold");if(f){f.open=true;setTimeout(()=>f.scrollIntoView({block:"start"}),30)}}
  if(opt&&opt.scroll)scrollTo({top:$("statTabs").offsetTop-8,behavior:"smooth"});
 }
-document.querySelectorAll("#statTabs [data-tab]").forEach(a=>a.addEventListener("click",e=>{
+document.querySelectorAll("[data-tab]").forEach(a=>a.addEventListener("click",e=>{
  e.preventDefault();const t=a.dataset.tab;
  if(location.hash!==`#${t}`)history.pushState(null,"",`#${t}`);
  showTab(t,{scroll:true});
