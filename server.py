@@ -5,7 +5,7 @@ Routes the static travel journal, the A2A endpoint, verification pages and the
 small JSON API. It is intentionally dependency-free so it can run on the new
 server or on a laptop before the server exists. Caddy sits in front in production.
 """
-import base64, datetime, functools, hashlib, ipaddress, json, mimetypes, os, posixpath, re, socket, sqlite3, sys, threading, time, urllib.parse
+import base64, datetime, email.utils, functools, hashlib, ipaddress, json, mimetypes, os, posixpath, re, socket, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import a2a_core, actions, ai_catalog, atlas, authorization as authz, citation_track, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, mcp_tools, monitor, netguard, payments, pricing_intel, ratelimit, readers, settlement, status, trust, verification, x402_check
@@ -1649,13 +1649,39 @@ class Handler(BaseHTTPRequestHandler):
         full = _safe_path(path)
         if not full or not os.path.isfile(full):
             return self._send(404, b"not found", "text/plain; charset=utf-8", head=head)
+        return self._serve_static(full, head=head)
+
+    def _serve_static(self, full, head=False):
+        """Serve a file from disk with ETag/Last-Modified and 304 conditional support."""
         ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"
         if ctype.startswith("text/") or ctype in ("application/javascript", "application/json"):
             ctype += "; charset=utf-8"
+        stat = os.stat(full)
+        etag = '"%x-%x"' % (stat.st_mtime_ns, stat.st_size)
+        last_mod = time.strftime("%a, %d %b %Y %H:%M:%S GMT", time.gmtime(stat.st_mtime))
+        if self._not_modified(etag, stat.st_mtime):
+            return self._send(304, b"", ctype,
+                              {"Cache-Control": "public, max-age=300",
+                               "ETag": etag, "Last-Modified": last_mod}, head=head)
         with open(full, "rb") as f:
             body = f.read()
         cache = "no-cache" if full.endswith((".html", ".json")) else "public, max-age=300"
-        self._send(200, body, ctype, {"Cache-Control": cache}, head)
+        self._send(200, body, ctype,
+                   {"Cache-Control": cache, "ETag": etag, "Last-Modified": last_mod}, head)
+
+    def _not_modified(self, etag, mtime):
+        """Conditional-request check: honour If-None-Match (ETag) then If-Modified-Since."""
+        if self.headers.get("If-None-Match"):
+            tags = [t.strip() for t in self.headers.get("If-None-Match").split(",")]
+            return etag in tags or "*" in tags
+        ims = self.headers.get("If-Modified-Since")
+        if ims:
+            try:
+                since = email.utils.parsedate_to_datetime(ims).timestamp()
+                return int(mtime) <= int(since)
+            except (TypeError, ValueError):
+                return False
+        return False
 
     def _observe_read(self, path, query, head):
         """Record an identifiable machine read of a citable surface."""
