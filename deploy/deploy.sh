@@ -49,7 +49,7 @@ SMOKE_BROWSER=${SMOKE_BROWSER:-1}
 
 WEB_FILES=(
   index.html cards.html visits.html verify.html startups.html demand.html api.html stats.html atlas.html
-  site.css site.js heartbeat.js worldmap.css worldmap.js openapi.json robots.txt llms.txt llms-full.txt ai.txt METHOD.md for-ai.md agent-card.json pricing.html
+  site.css site.js heartbeat.js worldmap.css worldmap.js openapi.json robots.txt llms.txt llms-full.txt ai.txt METHOD.md for-ai.md agent-card.json pricing.html ai-crawlers.html
   favicon.ico favicon-16.png favicon-32.png apple-touch-icon.png icon-192.png icon-512.png maskable-192.png maskable-512.png logo-mark.png og-image.png manifest.webmanifest
   .well-known/agent-card.json 5120e40f7bb7d33467b5018a3d6f1f7d.txt .well-known/allagents-proof.txt
 )
