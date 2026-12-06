@@ -98,6 +98,14 @@ def _verification_summaries():
         con.close()
 
 
+def _trust_doc():
+    con = db.connect()
+    try:
+        return trust.metrics(con)
+    finally:
+        con.close()
+
+
 def _doc(name):
     full = os.path.join(ROOT, name)
     try:
@@ -2035,12 +2043,9 @@ class Handler(BaseHTTPRequestHandler):
         self._json(200, doc, {"Cache-Control": "no-store"}, head)
 
     def _trust(self, head):
-        con = db.connect()
-        try:
-            doc = trust.metrics(con)
-        finally:
-            con.close()
-        self._json(200, doc, {"Cache-Control": "no-store"}, head)
+        # trust.metrics scans cards + verifications + laps on every call; cache it so a
+        # cold deploy-time probe doesn't time out waiting on a full rebuild.
+        self._json(200, _ttl("trust", 60, _trust_doc), {"Cache-Control": "no-store"}, head)
 
     def _actions(self, query, head):
         qs = urllib.parse.parse_qs(query)
