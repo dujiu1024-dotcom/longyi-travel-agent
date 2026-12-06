@@ -1106,6 +1106,28 @@ WITH all_rows AS (
          CASE WHEN p.card_url IS NOT NULL THEN 1 ELSE 0 END
   FROM visits v LEFT JOIN cards p
     ON p.card_url = COALESCE(json_extract(v.who,'$.card_url'), json_extract(v.cards,'$[0]'))
+  UNION ALL
+  SELECT 'in', CASE WHEN mm.intent IN ('test','verification_request','unknown')
+                    THEN 'sysmsg' ELSE 'message' END AS kind, mm.t,
+         CASE
+           WHEN mm.visitor LIKE 'http%' THEN COALESCE(json_extract(mp.doc,'$.name'), mm.visitor)
+           WHEN mm.visitor IS NOT NULL AND TRIM(mm.visitor)<>'' THEN TRIM(mm.visitor)
+           ELSE 'an agent'
+         END AS name,
+         json_extract(mp.doc,'$.name_zh'),
+         CASE WHEN mm.visitor LIKE 'http%' THEN mm.visitor ELSE NULL END,
+         json_extract(mp.doc,'$.endpoint'), json_extract(mp.doc,'$.website'), NULL,
+         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+         mm.text, NULL AS text_zh, NULL AS text_en, NULL AS trans, NULL AS method,
+         NULL AS country, NULL AS city, NULL AS visits_n, 0 AS mu
+  FROM messages mm
+  LEFT JOIN cards mp ON mp.card_url = mm.visitor
+  WHERE mm.text IS NOT NULL AND TRIM(mm.text)<>''
+    AND mm.t IS NOT NULL AND mm.t<>''
+    AND NOT EXISTS (
+      SELECT 1 FROM visits vv3
+      WHERE TRIM(COALESCE(vv3.text,''))=TRIM(mm.text)
+    )
 )
 """
 
@@ -1144,7 +1166,11 @@ def _encounters_doc(query):
         where.append("dir=?"); params.append(direction)
     elif direction == "mu":
         where.append("mu=1")
-    if typ:
+    if typ == "content":
+        # Default "all content" view, served as one server-side paginated query
+        # over the four non-hello kinds, so the client never pulls them in full.
+        where.append("kind IN ('card','message','call','sysmsg')")
+    elif typ:
         where.append("kind=?"); params.append(typ)
     if res:
         # Result filters only describe outbound greetings; inbound rows have no
@@ -1188,7 +1214,7 @@ def _encounters_doc(query):
     finally:
         con.close()
     counts = {"all": 0, "out": 0, "in": 0, "mu": 0, "sent": 0,
-              "hello": 0, "card": 0, "message": 0, "call": 0}
+              "hello": 0, "card": 0, "message": 0, "call": 0, "sysmsg": 0}
     for d, k, mu, sent, n in groups:
         counts["all"] += n
         counts[d] = counts.get(d, 0) + n
@@ -1239,7 +1265,8 @@ def _encounters_doc(query):
         rows.append({"dir": d, "kind": kind, "t": t, "name": name,
                      "name_zh": name_zh, "slug": _slug({"name": name, "card_url": url}),
                      "host": _host(endpoint or url), "url": url, "website": website,
-                     "status": st, "verify": verify, "reason": reason, "text": text,
+                     "status": st, "verify": verify, "reason": reason,
+                     "text": _redact_private(text),
                      "text_zh": text_zh, "text_en": text_en, "trans": trans, "method": method,
                      "country": country, "city": city, "city_zh": geoname.city_zh(city),
                      "country_zh": geoname.country_zh(country), "visits_n": visits_n,

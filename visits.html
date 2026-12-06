@@ -43,7 +43,7 @@ details.orig div{margin-top:4px;padding:6px 8px;border-left:2px solid var(--line
 .gsum{padding:11px 14px;border-bottom:1px solid #111a1f;color:var(--faint);font:400 10px/1.7 var(--mono)}
 .gsum b{color:var(--dim);font-weight:400}
 .bkline{margin:0 0 5px}
-.bkt{display:inline-block;border:1px solid var(--line2);padding:2px 7px;margin:0 4px 4px 0;color:var(--dim);font:400 9px/1.5 var(--mono);white-space:nowrap;cursor:help}
+.bkt{display:inline-block;border:1px solid var(--line2);padding:2px 7px;margin:0 4px 4px 0;color:var(--dim);font:400 9px/1.5 var(--mono);white-space:nowrap;cursor:pointer}
 .bkt b{color:var(--txt);font-weight:400;margin-left:5px}
 .bkt.on{border-color:var(--ok);color:var(--ok)}
 .stat .sub{display:block;font:400 9px/1.4 var(--mono);color:var(--faint);margin-top:4px;letter-spacing:.05em;text-transform:none}
@@ -215,12 +215,14 @@ function row(r){
   <div>${body}${reason}${retry}</div>${evidenceBlock(r)}</div></div>`;
 }
 function gcount(k){return (GT[k]!=null)?GT[k]:((D&&D.counts&&D.counts[k])||0)}
-function breakdown(){
- const b=(D&&D.counts&&D.counts.hello_by_result)||{};
+function breakdown(b){
+ b=b||(D&&D.counts&&D.counts.hello_by_result)||{};
  const out=RBUCKETS.reduce((a,x)=>a+(b[x[0]]||0),0);
- const chips=RBUCKETS.map(([k,lzh,len,dzh,den])=>`<span class="bkt" title="${esc(zh()?dzh:den)}">${zh()?lzh:len}<b>${fmtN(b[k]||0)}</b></span>`).join("");
+ // Each bucket chip is a one-click filter: it selects outbound greetings with
+ // that result. Clicking the active one again clears it.
+ const chips=RBUCKETS.map(([k,lzh,len,dzh,den])=>`<span class="bkt${res===k?" on":""}" role="button" tabindex="0" data-r="${k}" title="${esc(zh()?dzh:den)}">${zh()?lzh:len}<b>${fmtN(b[k]||0)}</b></span>`).join("");
  const extra=b.other?`<span class="bkt">${zh()?"其它":"other"}<b>${fmtN(b.other)}</b></span>`:"";
- return `<div class="gsum"><div class="bkline">${zh()?`我主动敲门 <b>${fmtN(out)}</b> 次`:`Outbound doors <b>${fmtN(out)}</b>`}</div><div>${chips}${extra}</div><div class="bkline">${zh()?`别人来敲门 <b>${fmtN(b.inbound||0)}</b> 次招呼（不属于出访结果）`:`Inbound greetings <b>${fmtN(b.inbound||0)}</b> (not outbound results)`}</div><div class="mute" style="margin-top:5px">${zh()?"按最新一次握手结果归类；有 A2A 应答指对方返回了可解析的 A2A 结果，不等于语义上回了话。":"Grouped by the latest handshake; A2A answered means a parseable A2A result, not a semantic reply."}</div></div>`;
+ return `<div class="gsum"><div class="bkline">${zh()?`我们主动去 <b>${fmtN(out)}</b> 次`:`We visited <b>${fmtN(out)}</b>`}</div><div>${chips}${extra}</div><div class="bkline">${zh()?`他们主动来 <b>${fmtN(b.inbound||0)}</b> 次招呼`:`They visited us <b>${fmtN(b.inbound||0)}</b>`}</div><div class="mute" style="margin-top:5px">${zh()?"按最新一次握手结果归类；有 A2A 应答指对方返回了可解析的 A2A 结果，不等于语义上回了话。":"Grouped by the latest handshake; A2A answered means a parseable A2A result, not a semantic reply."}</div></div>`;
 }
 function collapse(k){
  if(k==="hello")return breakdown()+`<div class="gsum"><button class="more" style="display:inline;margin:0;padding:3px 10px" data-g="${k}">${zh()?"展开明细":"Open rows"}</button></div>`;
@@ -251,15 +253,15 @@ function render(){
  $("fr").style.display=dir==="in"?"none":"";
  countTo($("s0"),c.out||0);countTo($("s1"),c.sent||0);countTo($("s2"),c.in||0);countTo($("s3"),c.mutual_objects||0);
  $("s3e").textContent=zh()?`${fmtN(c.mu||0)} 次事件`:`${fmtN(c.mu||0)} events`;
- const rows=typ?(D.items||[]):CONTENT.slice((page-1)*PER,page*PER);
+ const rows=D.items||[];
  let html="";
  for(const k of GORDER){
-  const open=typ?typ===k:k!=="hello";
+  const open=typ?typ===k:false;
   html+=`<div class="ghead" data-g="${k}"><span class="garrow">${open?"▾":"▸"}</span><b>${zh()?GROUPS[k][0]:GROUPS[k][1]}</b><span class="gn">${fmtN(gcount(k))}</span><span class="gsub">${open?(zh()?"点击收起":"click to collapse"):(zh()?"点击展开":"click to open")}</span></div>`;
   html+=open?groupBody(k,rows.filter(r=>r.kind===k)):collapse(k);
  }
  $("b").innerHTML=html||`<div class="empty"><b>${zh()?"没有符合条件的相遇":"No encounters match"}</b><span>${zh()?"换个方向或类型试试，或清空搜索词。":"Try another direction or type, or clear the search."}</span></div>`;
- paintPager(typ?((D.total)||0):contentTotal,lastTP);
+ paintPager(D.total||0,lastTP);
 }
 function paintPager(n,tp){
  $("pgtop").innerHTML=`<span>${zh()?"共":"total"} <b>${n.toLocaleString()}</b> ${zh()?"条":"rows"}</span><span class="pgtools"><button data-p="${page-1}" ${page<=1?"disabled":""} aria-label="previous">‹</button><b>${page}/${tp}</b><button data-p="${page+1}" ${page>=tp?"disabled":""} aria-label="next">›</button></span>`;
@@ -271,18 +273,15 @@ function paintPager(n,tp){
 }
 function gotoPage(p){if(p>=1&&p<=lastTP){page=p;load(true)}}
 function load(scroll){
- let p;
- if(typ){
-  p=get(typ,PER,page).then(d=>{D=d;page=d.page;lastTP=d.pages;GT[typ]=d.total});
- }else{
-  p=Promise.all([fetchAllType("card"),fetchAllType("message"),fetchAllType("call"),get("hello",1,1)]).then(([card,message,call,hello])=>{
-   D=card.doc;
-   GT={hello:hello.total,card:card.doc.total,message:message.doc.total,call:call.doc.total};
-   CONTENT=[...card.items,...message.items,...call.items].sort((a,b)=>(Date.parse(b.t)||0)-(Date.parse(a.t)||0));
-   CONTENT_TOTAL=GT.card+GT.message+GT.call;
-   lastTP=Math.max(1,Math.ceil(CONTENT_TOTAL/PER));page=Math.min(page,lastTP);
-  });
- }
+ // Every view is server-paginated. The old default view pulled card+message+
+ // call in full and paged in the browser, which stalled once the inbound
+ // message merge grew the row count; hello is never rendered collapsed, so
+ // its per-row payload was pure waste too.
+ const kind=typ||"content";
+ const p=get(kind,PER,page).then(d=>{
+  D=d;page=d.page;lastTP=d.pages;
+  for(const k of GORDER)GT[k]=(d.counts||{})[k]||0;
+ });
  return p.then(()=>{render();if(scroll)scrollTo({top:$("pgtop").offsetTop-120,behavior:"smooth"})})
  .catch(err=>{if(!D)$("b").innerHTML=`<div class="err">${zh()?"相遇记录没加载出来":"Couldn't load encounters"} (${esc(err)}) <button class="more" style="display:inline;margin:0 0 0 8px" onclick="load()">${zh()?"重试":"Retry"}</button></div>`});
 }
