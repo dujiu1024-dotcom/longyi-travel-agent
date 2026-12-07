@@ -1017,6 +1017,8 @@ def recheck(con, have, limit=3, seconds=120):
     t0 = time.time()
     for c in cand[:max(0, limit)]:
         if time.time() - t0 > seconds: break
+        if agentdb.card_probe_blocked(con, c.get("card_url")):
+            continue
         try:
             u = base + "/api/verify?" + urllib.parse.urlencode({"url": c["card_url"]})
             with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=90) as r:
@@ -1284,6 +1286,8 @@ def main():
         # 360s) so MAX_HELLO (144) is the ceiling and the pass stays bounded.
         if hellos >= MAX_HELLO or time.time() - th > HELLO_WINDOW: break
         st = c.get("exchange", "pending")
+        if agentdb.card_probe_blocked(con, c.get("card_url")):
+            continue
         if is_self_url(c.get("card_url")) or is_self_url(c.get("endpoint")): continue
         revisit = st == "sent"
         ep = c.get("endpoint")

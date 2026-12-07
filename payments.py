@@ -21,6 +21,7 @@ so deploying it does not require web3/eth-account on the server.
 from __future__ import annotations
 
 import base64
+import calendar
 import hashlib
 import hmac
 import json
@@ -471,7 +472,9 @@ CREATE TABLE IF NOT EXISTS payments (
     confirmations INTEGER,
     settled_at TEXT,
     settle_error TEXT,
-    facilitator TEXT
+    facilitator TEXT,
+    request_hash TEXT,
+    response_json TEXT
 );
 CREATE TABLE IF NOT EXISTS credits (
     payer TEXT PRIMARY KEY,
@@ -501,6 +504,15 @@ def now_iso(ts: float | None = None) -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ts if ts is not None else time.time()))
 
 
+def iso_age_seconds(value: str, now: float | None = None) -> float:
+    """Age of a UTC timestamp without depending on the host timezone."""
+    try:
+        created = calendar.timegm(time.strptime(value or "", "%Y-%m-%dT%H:%M:%SZ"))
+        return (time.time() if now is None else now) - created
+    except (ValueError, OverflowError):
+        return 0.0
+
+
 def connect(path: str | None = None):
     path = path or config.X402_PAYMENTS_DB
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -514,6 +526,7 @@ def connect(path: str | None = None):
             ("payments", "tx_hash", "TEXT"), ("payments", "block_number", "INTEGER"),
             ("payments", "confirmations", "INTEGER"), ("payments", "settled_at", "TEXT"),
             ("payments", "settle_error", "TEXT"), ("payments", "facilitator", "TEXT"),
+            ("payments", "request_hash", "TEXT"), ("payments", "response_json", "TEXT"),
             ("ledger", "tx_hash", "TEXT")):
         try:
             con.execute("ALTER TABLE %s ADD COLUMN %s %s" % (table, column, ddl))
@@ -608,27 +621,63 @@ def record_payment(con, verified: dict, sku: str, units: int,
             "credit_expires_at": expires, "overpayment": over, "mode": "x402"}
 
 
-def reserve_payment(con, verified: dict, sku: str, units: int) -> bool:
+def request_fingerprint(sku: str, units: int, payload: dict) -> str:
+    """Bind a receipt to one exact paid request, excluding payment/session fields."""
+    body = {k: v for k, v in payload.items() if k not in ("payment", "session")}
+    raw = json.dumps({"sku": sku, "units": int(units), "payload": body},
+                     sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def payment_state(con, nonce: str) -> dict | None:
+    row = con.execute(
+        "SELECT nonce,status,tx_hash,block_number,confirmations,sku,charged,ledger_id,"
+        "request_hash,response_json,settle_error,used_at FROM payments WHERE nonce=?",
+        (nonce.lower(),)).fetchone()
+    if not row:
+        return None
+    keys = ("nonce", "status", "tx_hash", "block_number", "confirmations", "sku", "charged",
+            "ledger_id", "request_hash", "response_json", "settle_error", "used_at")
+    return dict(zip(keys, row))
+
+
+def reserve_payment(con, verified: dict, sku: str, units: int, request_hash: str = "") -> bool:
     """Claim a receipt before calling the facilitator.
 
     The nonce is the primary key, so a concurrent or repeated request loses the
-    insert and must be rejected with 409.  Reserving before settlement is what
-    makes exactly-once forwarding to the facilitator safe.
+    insert.  Reserving before settlement makes exactly-once forwarding safe.
+    Retry/recovery uses payment_state for rows that already exist.
     """
     con.execute("BEGIN IMMEDIATE")
     try:
         cur = con.execute(
             "INSERT OR IGNORE INTO payments "
-            "(nonce,payer,payee,value,asset,chain_id,authorization_hash,signature,used_at,sku,charged,status) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?,'settling')",
+            "(nonce,payer,payee,value,asset,chain_id,authorization_hash,signature,used_at,"
+            "sku,charged,status,request_hash) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,'settling',?)",
             (verified["nonce"], verified["payer"], verified["payee"], str(verified["value"]),
              verified["asset"], int(verified["chain_id"]), verified["authorization_hash"],
-             verified["signature"], now_iso(), sku, str(units)))
+             verified["signature"], now_iso(), sku, str(units), request_hash))
         con.commit()
         return cur.rowcount == 1
     except Exception:
         con.rollback()
         raise
+
+
+def mark_payment_pending(con, nonce: str, tx_hash: str, status: str = "pending",
+                         detail: str = "") -> None:
+    """Persist a broadcast transaction before waiting for its receipt."""
+    con.execute("UPDATE payments SET status=?, tx_hash=?, settle_error=? "
+                "WHERE nonce=? AND ledger_id IS NULL",
+                (status, tx_hash, str(detail)[:500], nonce.lower()))
+    con.commit()
+
+
+def save_payment_response(con, nonce: str, response: dict) -> None:
+    con.execute("UPDATE payments SET response_json=? WHERE nonce=?",
+                (json.dumps(response, ensure_ascii=False, separators=(",", ":")), nonce.lower()))
+    con.commit()
 
 
 def release_payment(con, nonce: str) -> None:
@@ -640,13 +689,13 @@ def release_payment(con, nonce: str) -> None:
 
 def fail_payment(con, nonce: str, status: str, reason: str) -> None:
     con.execute("UPDATE payments SET status=?, settle_error=?, settled_at=? "
-                "WHERE nonce=? AND status='settling'",
+                "WHERE nonce=? AND status IN ('settling','pending') AND ledger_id IS NULL",
                 (status, str(reason)[:500], now_iso(), nonce))
     con.commit()
 
 
 def finalize_payment(con, verified: dict, sku: str, units: int, settlement: dict,
-                     credit_ttl: int | None = None) -> dict:
+                     credit_ttl: int | None = None, recover: bool = False) -> dict:
     """Record the on-chain outcome and the one charge for this call."""
     credit_ttl = int(credit_ttl if credit_ttl is not None else config.X402_CREDIT_TTL)
     now = time.time()
@@ -656,13 +705,29 @@ def finalize_payment(con, verified: dict, sku: str, units: int, settlement: dict
     try:
         cur = con.execute(
             "UPDATE payments SET status=?, tx_hash=?, block_number=?, confirmations=?, "
-            "settled_at=?, facilitator=? WHERE nonce=? AND status='settling'",
+            "settled_at=?, facilitator=? WHERE nonce=? AND status IN ('settling','pending') "
+            "AND ledger_id IS NULL",
             (settlement.get("status") or "settled", settlement.get("tx_hash"),
              settlement.get("block_number"), settlement.get("confirmations"),
              now_iso(now), settlement.get("facilitator"), nonce))
-        if cur.rowcount != 1:
+        if cur.rowcount != 1 and not (recover and cur.rowcount == 0):
             con.rollback()
             raise PaymentError("state", "payment is not reserved or was already settled", 409)
+        if recover and cur.rowcount == 0:
+            row = con.execute(
+                "SELECT ledger_id,payer,sku,charged FROM payments WHERE nonce=?", (nonce,)).fetchone()
+            if not row or not row[0]:
+                con.rollback()
+                raise PaymentError("state", "payment has no completed ledger entry", 409)
+            ledger = con.execute(
+                "SELECT remaining FROM ledger WHERE id=?", (row[0],)).fetchone()
+            con.commit()
+            return {"ledger_id": row[0], "remaining": int(ledger[0]) if ledger else 0,
+                    "credit_expires_at": "", "overpayment": 0, "mode": "x402",
+                    "tx_hash": settlement.get("tx_hash"),
+                    "block_number": settlement.get("block_number"),
+                    "confirmations": settlement.get("confirmations"),
+                    "settlement_status": "settled"}
         remaining, expires = 0, ""
         if over > 0:
             row = con.execute("SELECT balance, expires_at FROM credits WHERE payer=?",

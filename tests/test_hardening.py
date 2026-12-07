@@ -434,6 +434,62 @@ class StatusMachineTests(unittest.TestCase):
         self.assertEqual(doc["exchange"], "sent")
         self.assertEqual(doc["status"], "verified")
 
+    def test_worker_snapshot_cannot_erase_card_denial(self):
+        import db as agentdb
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE cards (identity TEXT PRIMARY KEY, card_url TEXT UNIQUE, name TEXT, "
+                    "endpoint TEXT, exchange TEXT, first_seen TEXT, last_seen TEXT, doc TEXT NOT NULL)")
+        con.execute("CREATE TABLE aliases (url TEXT PRIMARY KEY, identity TEXT NOT NULL)")
+        con.execute("CREATE TABLE authorization_stops (subject_type TEXT, subject TEXT, active INTEGER)")
+        url = "https://guard.test/card"
+        denied = {"card_url": url, "name": "Guard", "exchange": "pending",
+                  "exchanged_at": "2026-12-02T00:00:00Z",
+                  "probe_authorization": "denied", "authorization_updated_at": "2026-12-02T01:00:00Z",
+                  "auth_paused": True, "terminal": True}
+        con.execute("INSERT INTO cards VALUES (?,?,?,?,?,?,?,?)",
+                    ("id", url, "Guard", "", "pending", "", "", json.dumps(denied)))
+        # Worker loaded before /deny, then finishes a probe with a newer exchanged_at.
+        stale = {"card_url": url, "name": "Guard", "exchange": "sent",
+                 "exchanged_at": "2026-12-02T02:00:00Z", "status": "verified"}
+        agentdb.save_cards(con, {url: stale}, lambda c: "id")
+        doc = json.loads(con.execute("SELECT doc FROM cards").fetchone()[0])
+        self.assertEqual(doc["exchange"], "sent")  # probe evidence may advance
+        self.assertEqual(doc["probe_authorization"], "denied")
+        self.assertTrue(doc["auth_paused"])
+        self.assertTrue(doc["terminal"])
+        self.assertTrue(agentdb.card_probe_blocked(con, url))
+
+    def test_explicit_reauthorization_clears_stale_worker_pause(self):
+        import db as agentdb
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE cards (identity TEXT PRIMARY KEY, card_url TEXT UNIQUE, name TEXT, "
+                    "endpoint TEXT, exchange TEXT, first_seen TEXT, last_seen TEXT, doc TEXT NOT NULL)")
+        con.execute("CREATE TABLE aliases (url TEXT PRIMARY KEY, identity TEXT NOT NULL)")
+        con.execute("CREATE TABLE authorization_stops (subject_type TEXT, subject TEXT, active INTEGER)")
+        url = "https://guard.test/card"
+        authorized = {"card_url": url, "name": "Guard", "probe_authorization": "authorized",
+                      "authorization_updated_at": "2026-12-02T03:00:00Z"}
+        con.execute("INSERT INTO cards VALUES (?,?,?,?,?,?,?,?)",
+                    ("id", url, "Guard", "", "sent", "", "", json.dumps(authorized)))
+        stale = {"card_url": url, "name": "Guard", "probe_authorization": "denied",
+                 "authorization_updated_at": "2026-12-01T00:00:00Z",
+                 "auth_paused": True, "terminal": True}
+        agentdb.save_cards(con, {url: stale}, lambda c: "id")
+        doc = json.loads(con.execute("SELECT doc FROM cards").fetchone()[0])
+        self.assertEqual(doc["probe_authorization"], "authorized")
+        self.assertNotIn("auth_paused", doc)
+        self.assertFalse(agentdb.card_probe_blocked(con, url))
+
+    def test_active_domain_stop_blocks_probe_for_any_card_on_host(self):
+        import db as agentdb
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE cards (identity TEXT PRIMARY KEY, card_url TEXT UNIQUE, name TEXT, "
+                    "endpoint TEXT, exchange TEXT, first_seen TEXT, last_seen TEXT, doc TEXT NOT NULL)")
+        con.execute("CREATE TABLE authorization_stops (subject_type TEXT, subject TEXT, active INTEGER)")
+        con.execute("INSERT INTO authorization_stops VALUES ('domain','guard.test',1)")
+        self.assertTrue(agentdb.card_probe_blocked(con, "https://agent.guard.test/card"))
+        self.assertFalse(agentdb.card_probe_blocked(con, "https://other.test/card"))
+
     def test_older_verification_does_not_overwrite_newer(self):
         import verification
         con = sqlite3.connect(":memory:")

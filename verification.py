@@ -690,6 +690,14 @@ def verify_card(url: str, do_handshake=None, con=None):
     if do_handshake is None:
         do_handshake = config.VERIFY_HANDSHAKE
     checked = now_iso()
+    if con is not None and agentdb.card_probe_blocked(con, url):
+        card = {"card_url": url, "name": url, "endpoint": "", "exchange": "denied",
+                "status": "denied", "probe_authorization": "denied", "auth_paused": True}
+        rec = build_record(card, checked_at=checked,
+                           evidence_note="probe skipped: active card/domain authorization stop")
+        upsert(con, rec)
+        con.commit()
+        return rec
     if not is_public_url(url):
         # A relative path, mailto: or private target can never be probed: record
         # a terminal state instead of retrying it every hour.

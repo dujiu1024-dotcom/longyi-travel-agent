@@ -383,11 +383,84 @@ def probe_history(con, subject_url, limit=12):
         return []
     return [{"checked_at": r[0], "network": r[1], "status": r[2]} for r in rows]
 
+AUTHORIZATION_FIELDS = (
+    "probe_authorization", "authorization_updated_at", "authorization_source",
+    "authorization_domain", "auth_paused",
+)
+
+
+def card_probe_blocked(con, card_url):
+    """Authoritative stop check immediately before an outbound probe.
+
+    The in-memory card used by a worker can predate a /deny or /stop request.
+    Read the current persisted document on the same connection instead of
+    trusting that snapshot. Domain stops are also checked here so a stop that
+    arrives between queue selection and the HTTP request is honoured.
+    """
+    url = str(card_url or "")
+    if not url or con is None:
+        return False
+    try:
+        try:
+            row = con.execute("SELECT doc FROM cards WHERE card_url=?", (url,)).fetchone()
+        except sqlite3.OperationalError as exc:
+            # Small unit-test schemas often contain only the table under test.
+            # A missing optional cards table means no card-level decision;
+            # other database errors still fail closed below.
+            if "no such table: cards" in str(exc).lower():
+                row = None
+            else:
+                raise
+        if row:
+            doc = json.loads(row[0])
+            if str(doc.get("probe_authorization") or "").lower() == "denied" or doc.get("auth_paused"):
+                return True
+        host = domain_of(url)
+        return any(host_matches_domain(host, domain) for domain in active_stops(con, "domain"))
+    except Exception:
+        # A transient database read error must not bypass an earlier stop.
+        return True
+
+
+def _preserve_authorization(doc, old, new):
+    """Merge authorization decisions independently of probe evidence time.
+
+    `terminal` is also set for invalid endpoints, so only preserve it when the
+    stored decision was a denial/pause. An explicit authorize/deny transition
+    always carries a newer authorization_updated_at and wins over stale worker
+    data, regardless of exchanged_at.
+    """
+    old_at = str(old.get("authorization_updated_at") or "")
+    new_at = str(new.get("authorization_updated_at") or "")
+    winner = old if old_at and old_at >= new_at else (new if new_at else None)
+    if winner is not None:
+        for key in AUTHORIZATION_FIELDS:
+            if key in winner:
+                doc[key] = winner[key]
+            elif key in doc:
+                doc.pop(key, None)
+    denied = str(doc.get("probe_authorization") or "").lower() == "denied"
+    if denied or doc.get("auth_paused"):
+        doc["auth_paused"] = True
+        doc["terminal"] = True
+    elif winner is not None and (old.get("auth_paused") or new.get("auth_paused")
+                                 or old.get("probe_authorization") == "denied"
+                                 or new.get("probe_authorization") == "denied"):
+        # Explicit reauthorization removes only the pause it created. A
+        # terminal state independently retained by the winning probe evidence
+        # (for example an invalid endpoint) remains untouched.
+        doc.pop("auth_paused", None)
+        if not winner.get("terminal"):
+            doc.pop("terminal", None)
+    return doc
+
+
 def save_cards(con, have, identity):
     """Conditional per-card merge; never DELETE the table.
 
     A worker lap can finish after another lap already wrote fresher evidence.
-    `exchanged_at` decides: the older document keeps the newer stored fields.
+    `exchanged_at` decides probe evidence; authorization fields have their own
+    version clock so a late worker snapshot cannot erase a stop.
     """
     # A domain-level stop already recorded through /stop applies to cards
     # discovered later too, without a second authorization state.
@@ -408,6 +481,7 @@ def save_cards(con, have, identity):
             new_at = str(c.get("exchanged_at") or "")
             if old_at and old_at >= new_at:
                 doc = {**c, **old}  # newer (or same-second) sample wins
+            doc = _preserve_authorization(doc, old, c)
         if stopped:
             host = domain_of(doc.get("card_url"))
             for domain in stopped:

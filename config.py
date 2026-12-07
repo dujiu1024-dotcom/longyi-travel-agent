@@ -48,6 +48,11 @@ SIGNING_KEY_ENCRYPTED = bool(
     os.environ.get("VERIFICATION_KEY_ENC_PATH") or _CREDENTIALS_DIR
 )
 VERIFY_HANDSHAKE = _env("VERIFY_HANDSHAKE", "0") == "1"
+# Internal sales/ops endpoints. Keep this separate from payment and signing keys.
+# The legacy probe secret is accepted only as a temporary compatibility fallback;
+# production should set OPS_ADMIN_TOKEN explicitly.
+OPS_ADMIN_TOKEN = _env("OPS_ADMIN_TOKEN")
+PROBE_AUTH_SECRET = _env("PROBE_AUTH_SECRET")
 PORT = int(os.environ.get("PORT", "8000") or 8000)
 DB_PATH = os.environ.get("AGENT_DB_PATH") or os.path.join(HERE, "data", "agent.db")
 

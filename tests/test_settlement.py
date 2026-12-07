@@ -4,6 +4,7 @@ import os
 import tempfile
 import threading
 import unittest
+from unittest import mock
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import config
@@ -117,6 +118,35 @@ class ReservationTest(unittest.TestCase):
         self.assertEqual(self.con.execute("SELECT COUNT(*) FROM ledger").fetchone()[0], 1)
         row = self.con.execute("SELECT status,tx_hash,confirmations FROM payments").fetchone()
         self.assertEqual(row, ("settled", TX, 3))
+
+    def test_pending_is_persisted_without_ledger_then_finalized_once(self):
+        request_hash = payments.request_fingerprint("stats_snapshot", 10000, {"limit": 1})
+        payments.reserve_payment(self.con, self.v, "stats_snapshot", 10000, request_hash)
+        payments.mark_payment_pending(self.con, NONCE, TX)
+        state = payments.payment_state(self.con, NONCE)
+        self.assertEqual(state["status"], "pending")
+        self.assertEqual(state["tx_hash"], TX)
+        self.assertEqual(self.con.execute("SELECT COUNT(*) FROM ledger").fetchone()[0], 0)
+        info = {"tx_hash": TX, "block_number": 123, "confirmations": 1, "status": "settled"}
+        rec = payments.finalize_payment(self.con, self.v, "stats_snapshot", 10000, info)
+        self.assertEqual(rec["settlement_status"], "settled")
+        self.assertEqual(self.con.execute("SELECT COUNT(*) FROM ledger").fetchone()[0], 1)
+        # A racing retry sees the existing ledger row, never a second charge.
+        again = payments.finalize_payment(self.con, self.v, "stats_snapshot", 10000,
+                                           info, recover=True)
+        self.assertEqual(again["ledger_id"], rec["ledger_id"])
+        self.assertEqual(self.con.execute("SELECT COUNT(*) FROM ledger").fetchone()[0], 1)
+
+    def test_reconcile_confirmed_transaction_finalizes_without_redelivery(self):
+        import payment_reconcile
+        payments.reserve_payment(self.con, self.v, "stats_snapshot", 10000)
+        payments.mark_payment_pending(self.con, NONCE, TX)
+        with mock.patch.object(payment_reconcile.settlement, "wait_receipt", return_value={
+                "tx_hash": TX, "block_number": 123, "confirmations": 1, "status": "settled"}):
+            stats = payment_reconcile.reconcile_once(self.con, timeout=1)
+        self.assertEqual(stats["settled"], 1)
+        self.assertEqual(self.con.execute("SELECT COUNT(*) FROM ledger").fetchone()[0], 1)
+        self.assertEqual(payments.payment_state(self.con, NONCE)["status"], "settled")
 
     def test_failure_releases_nothing_and_does_not_bill(self):
         payments.reserve_payment(self.con, self.v, "stats_snapshot", 10000)

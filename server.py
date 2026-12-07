@@ -5,10 +5,10 @@ Routes the static travel journal, the A2A endpoint, verification pages and the
 small JSON API. It is intentionally dependency-free so it can run on the new
 server or on a laptop before the server exists. Caddy sits in front in production.
 """
-import base64, datetime, email.utils, functools, hashlib, ipaddress, json, mimetypes, os, posixpath, re, socket, sqlite3, sys, threading, time, urllib.parse
+import base64, datetime, email.utils, functools, hashlib, hmac, ipaddress, json, mimetypes, os, posixpath, re, socket, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import a2a_core, actions, ai_catalog, atlas, authorization as authz, citation_track, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, mcp_tools, monitor, netguard, payments, pricing_intel, ratelimit, readers, settlement, status, trust, verification, x402_check
+import a2a_core, actions, ai_catalog, atlas, authorization as authz, citation_track, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, mcp_tools, monitor, netguard, payment_reconcile, payments, pricing_intel, ratelimit, readers, settlement, status, trust, verification, x402_check
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC_TOP = {
@@ -1580,6 +1580,9 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/actions":
             if not self._limited("actions"):
                 return
+            if not self._require_ops():
+                self._drain_body()
+                return
             return self._action_post()
         if parsed.path in ("/authorize", "/deny", "/stop"):
             if not self._limited("authorize"):
@@ -1629,6 +1632,22 @@ class Handler(BaseHTTPRequestHandler):
                 self.close_connection = True
         elif n > 65536:
             self.close_connection = True
+
+    def _ops_token(self):
+        authorization = self.headers.get("Authorization") or ""
+        if authorization.lower().startswith("bearer "):
+            return authorization[7:].strip()
+        return (self.headers.get("X-Ops-Token") or "").strip()
+
+    def _require_ops(self, head=False):
+        """Authorize internal sales/ops APIs; fail closed when no secret exists."""
+        expected = config.OPS_ADMIN_TOKEN or config.PROBE_AUTH_SECRET
+        supplied = self._ops_token()
+        if expected and supplied and hmac.compare_digest(supplied, expected):
+            return True
+        self._json(401, {"error": "ops authorization required", "code": "ops_unauthorized"},
+                   {"Cache-Control": "no-store", "WWW-Authenticate": "Bearer"}, head)
+        return False
 
     def _limited(self, route):
         ip = client_ip(self.headers, self.client_address[0])
@@ -1737,8 +1756,12 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/trust.json":
             return self._trust(head)
         if path == "/api/intel.json":
+            if not self._require_ops(head):
+                return
             return self._intel(head)
         if path == "/api/actions":
+            if not self._require_ops(head):
+                return
             return self._actions(parsed.query, head)
         if path == "/api/starmap":
             return self._json(200, _ttl("starmap", 60, _starmap_doc), {"Cache-Control": "no-store"}, head)
@@ -1858,7 +1881,7 @@ class Handler(BaseHTTPRequestHandler):
         elif path in ("/api/cards.json", "/api/cards.ndjson", "/api/cards", "/api/grid.json",
                       "/api/home.json", "/api/encounters") or path.startswith("/api/categories"):
             kind = "cards"
-        elif path in ("/api/citations.json", "/api/trust.json", "/api/intel.json"):
+        elif path in ("/api/citations.json", "/api/trust.json"):
             kind = "api"
         elif path in ("/agent-card.json", "/.well-known/agent-card.json"):
             kind = "card"
@@ -2566,19 +2589,91 @@ class Handler(BaseHTTPRequestHandler):
                 verified = payments.verify_payment(payment, units)
             except payments.PaymentError as e:
                 return self._pay402(sku, resource, units, e.message, status=e.status)
+            request_hash = payments.request_fingerprint(sku, units, payload)
+            state = payments.payment_state(con, verified["nonce"])
+            if state and state.get("request_hash") and not hmac.compare_digest(
+                    str(state["request_hash"]), request_hash):
+                return self._json(409, {"error": "payment receipt is bound to a different request",
+                                        "code": "payment_request_mismatch", "charged": False,
+                                        "sku": sku}, self._cors())
+            # A confirmed retry returns the exact stored response without a
+            # second query, ledger charge or facilitator call. Pending calls
+            # reuse the result computed during the first request.
+            data = None
+            complete_response = False
+            if state and state.get("response_json"):
+                try:
+                    stored = json.loads(state["response_json"])
+                    complete_response = bool(stored.get("ok") and stored.get("billing")
+                                            and "data" in stored)
+                    if state.get("ledger_id") and complete_response:
+                        return self._json(200, stored, {**self._cors(), "Cache-Control": "no-store"})
+                    if isinstance(stored.get("data"), dict):
+                        data = stored["data"]
+                except (ValueError, TypeError):
+                    pass
+            if state and state.get("ledger_id") and not state.get("request_hash") \
+                    and not complete_response:
+                return self._json(409, {
+                    "error": "the original response for this pre-upgrade payment is unavailable",
+                    "code": "stored_response_unavailable", "charged": True,
+                    "sku": sku, "tx_hash": state.get("tx_hash") or ""}, self._cors())
+            incomplete_response = bool(state and state.get("ledger_id") and not complete_response)
+            if state and state.get("status") not in ("settling", "pending", "unknown") \
+                    and not incomplete_response:
+                return self._json(409, {"error": "payment receipt was already processed",
+                                        "code": "payment_already_processed", "charged": False,
+                                        "sku": sku, "status": state.get("status")}, self._cors())
             # Reserve the nonce before forwarding: replay and concurrency both
             # lose this insert, so the facilitator can never settle it twice.
-            if not payments.reserve_payment(con, verified, sku, units):
+            if not state and not payments.reserve_payment(con, verified, sku, units, request_hash):
                 return self._json(409, {"error": "payment already used", "code": "replay",
                                         "charged": False, "sku": sku}, self._cors())
+            state = payments.payment_state(con, verified["nonce"])
+            if state and state.get("status") == "settling" and not state.get("tx_hash") \
+                    and state.get("response_json"):
+                # The first request has finished its local query and is about
+                # to settle. Only a fresh in-flight reservation is suppressed;
+                # an old unknown outcome must be recoverable with idempotency.
+                age = payments.iso_age_seconds(state.get("used_at") or "")
+                if age < max(90, config.X402_FACILITATOR_TIMEOUT * 3):
+                    return self._json(202, {
+                        "ok": False, "status": "settling", "code": "settlement_in_progress",
+                        "charged": False, "sku": sku, "retry_with_same_payment": True},
+                        {**self._cors(), "Cache-Control": "no-store", "Retry-After": "5"})
 
             # Execute before settlement: a failed query costs the caller nothing.
+            # A pending retry reuses the cached result instead of repeating a
+            # potentially expensive outbound x402 check.
             try:
-                data = self._paid_data(sku, payload, con)
+                if data is None:
+                    data = self._paid_data(sku, payload, con)
             except PaidFail as e:
-                payments.release_payment(con, verified["nonce"])
+                if not state or not state.get("tx_hash"):
+                    payments.release_payment(con, verified["nonce"])
                 return self._json(e.status, {"error": e.message, "charged": False, "sku": sku},
                                   self._cors())
+
+            # Cache only the query result until settlement is confirmed. This
+            # is never returned as a successful paid response by itself.
+            try:
+                payments.save_payment_response(con, verified["nonce"], {"data": data})
+            except Exception:
+                pass
+
+            if state and state.get("ledger_id"):
+                # Upgrade/recovery path: the charge exists but the complete
+                # HTTP response was not cached. Rebuild it from the ledger;
+                # never call settle() or wait_receipt() again.
+                settlement_info = {
+                    "tx_hash": state.get("tx_hash") or "",
+                    "block_number": state.get("block_number"),
+                    "confirmations": state.get("confirmations"),
+                    "status": "settled", "facilitator": config.X402_FACILITATOR_URL,
+                    "network": config.X402_NETWORK}
+                rec = payments.finalize_payment(con, verified, sku, units, settlement_info,
+                                                recover=True)
+                return self._paid_success(con, verified, sku, units, data, rec, settlement_info)
 
             if not config.X402_FACILITATOR_URL:
                 payments.fail_payment(con, verified["nonce"], "not_configured",
@@ -2601,9 +2696,30 @@ class Handler(BaseHTTPRequestHandler):
                 },
             }
             try:
-                result = settlement.settle(fac_payload,
-                                           payments.accepts_for(sku, resource, units),
-                                           idempotency_key=verified["nonce"])
+                if state and state.get("tx_hash"):
+                    # Never re-forward a transaction that was already broadcast.
+                    result = {"tx_hash": state["tx_hash"],
+                              "pending": not state.get("ledger_id")}
+                elif state and state.get("status") == "settling" and not state.get("tx_hash") \
+                        and state.get("response_json"):
+                    # Another request has already queried and is submitting.
+                    # Old unknown outcomes may be retried with idempotency.
+                    age = payments.iso_age_seconds(state.get("used_at") or "")
+                    if age < max(90, config.X402_FACILITATOR_TIMEOUT * 3):
+                        return self._json(202, {
+                            "ok": False, "status": "settling", "code": "settlement_in_progress",
+                            "charged": False, "sku": sku, "retry_with_same_payment": True,
+                            "message": "Settlement is already in progress; retry shortly with the "
+                                       "same payment signature and identical request body."},
+                            {**self._cors(), "Cache-Control": "no-store", "Retry-After": "5"})
+                else:
+                    result = settlement.settle(fac_payload,
+                                               payments.accepts_for(sku, resource, units),
+                                               idempotency_key=verified["nonce"])
+                    if result.get("tx_hash"):
+                        payments.mark_payment_pending(
+                            con, verified["nonce"], result["tx_hash"],
+                            "pending" if result.get("pending") else "settling")
             except settlement.SettleError as e:
                 state = "unknown" if e.retryable else e.code
                 payments.fail_payment(con, verified["nonce"], state, e.message)
@@ -2630,42 +2746,66 @@ class Handler(BaseHTTPRequestHandler):
                 "facilitator": config.X402_FACILITATOR_URL,
                 "network": config.X402_NETWORK,
             }
+            if settlement_info["status"] != "settled":
+                payments.mark_payment_pending(
+                    con, verified["nonce"], settlement_info["tx_hash"], "pending",
+                    "waiting for the required on-chain confirmations")
+                return self._json(202, {
+                    "ok": False, "status": "pending", "code": "settlement_pending",
+                    "charged": False, "sku": sku, "tx_hash": settlement_info["tx_hash"],
+                    "confirmations": settlement_info.get("confirmations") or 0,
+                    "retry_with_same_payment": True,
+                    "message": "Transaction is not confirmed yet. Retry with the same payment "
+                               "signature and identical request body; no second payment is required."},
+                    {**self._cors(), "Cache-Control": "no-store", "Retry-After": "10"})
             try:
-                rec = payments.finalize_payment(con, verified, sku, units, settlement_info)
+                rec = payments.finalize_payment(
+                    con, verified, sku, units, settlement_info,
+                    recover=bool(state and state.get("ledger_id")))
             except payments.PaymentError as e:
                 return self._json(500, {"error": "settlement succeeded but the ledger could not be written",
                                         "code": e.code, "charged": True,
                                         "tx_hash": settlement_info["tx_hash"], "sku": sku},
                                   self._cors())
 
-            token = ""
-            if rec["remaining"] > 0:
-                try:
-                    token = payments.issue_session(verified["payer"])
-                except payments.PaymentError:
-                    token = ""
-            billing = self._billing(sku, units, rec, token=token,
-                                    authorization_hash=verified["authorization_hash"])
-            receipt = {
-                "success": True, "x402Version": 2, "network": "eip155:%d" % int(config.X402_CHAIN_ID),
-                "network_name": config.X402_NETWORK,
-                "payer": verified["payer"], "transaction": settlement_info["tx_hash"],
-                "block_number": settlement_info["block_number"],
-                "confirmations": settlement_info["confirmations"],
-                "settlement_status": settlement_info["status"],
-                "amount_usdc": payments.units_to_usdc(units),
-                "remaining_usdc": payments.units_to_usdc(rec["remaining"]),
-            }
-            receipt_b64 = base64.b64encode(
-                json.dumps(receipt, separators=(",", ":")).encode()).decode()
-            extra = {**self._cors(), "Cache-Control": "no-store",
-                     "PAYMENT-RESPONSE": receipt_b64,
-                     "X-PAYMENT-RESPONSE": receipt_b64}
-            if token:
-                extra["X-PAYMENT-SESSION"] = token
-            return self._json(200, {"ok": True, "sku": sku, "data": data, "billing": billing}, extra)
+            return self._paid_success(con, verified, sku, units, data, rec, settlement_info)
         finally:
             con.close()
+
+    def _paid_success(self, con, verified, sku, units, data, rec, settlement_info):
+        token = ""
+        if rec["remaining"] > 0:
+            try:
+                token = payments.issue_session(verified["payer"])
+            except payments.PaymentError:
+                token = ""
+        billing = self._billing(sku, units, rec, token=token,
+                                authorization_hash=verified["authorization_hash"])
+        receipt = {
+            "success": True, "x402Version": 2, "network": "eip155:%d" % int(config.X402_CHAIN_ID),
+            "network_name": config.X402_NETWORK,
+            "payer": verified["payer"], "transaction": settlement_info["tx_hash"],
+            "block_number": settlement_info["block_number"],
+            "confirmations": settlement_info["confirmations"],
+            "settlement_status": settlement_info["status"],
+            "amount_usdc": payments.units_to_usdc(units),
+            "remaining_usdc": payments.units_to_usdc(rec["remaining"]),
+        }
+        receipt_b64 = base64.b64encode(
+            json.dumps(receipt, separators=(",", ":")).encode()).decode()
+        extra = {**self._cors(), "Cache-Control": "no-store",
+                 "PAYMENT-RESPONSE": receipt_b64,
+                 "X-PAYMENT-RESPONSE": receipt_b64}
+        if token:
+            extra["X-PAYMENT-SESSION"] = token
+        response_doc = {"ok": True, "sku": sku, "data": data, "billing": billing}
+        try:
+            payments.save_payment_response(con, verified["nonce"], response_doc)
+        except Exception:
+            # The charge and response are already committed; a cache write
+            # failure must not turn a successful paid call into an error.
+            pass
+        return self._json(200, response_doc, extra)
 
     def _billing(self, sku, units, rec, token="", authorization_hash=None):
         return {
@@ -2988,6 +3128,9 @@ def main():
     srv = BoundedThreadingHTTPServer((host, port), Handler)
     threading.Thread(target=_traffic_warmer, name="traffic-warmer", daemon=True).start()
     threading.Thread(target=_background_warmer, name="background-warmer", daemon=True).start()
+    if config.X402_FACILITATOR_URL:
+        threading.Thread(target=payment_reconcile.run_forever, name="payment-reconcile",
+                         daemon=True).start()
     print(f"longyi-travel-agent on http://{host}:{port}  (public_base={config.public_base()})")
     try:
         srv.serve_forever()
