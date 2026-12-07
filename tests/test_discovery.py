@@ -1,4 +1,5 @@
 """Tests for discoverability: static card links, sitemap lastmod/index, OG, AI UAs."""
+import json
 import os
 import re
 import sys
@@ -63,6 +64,22 @@ class OnboardingTests(unittest.TestCase):
         with open(os.path.join(ROOT, "deploy", "smoke.sh"), encoding="utf-8") as f:
             smoke = f.read()
         self.assertIn('"$BASE/onboarding"', smoke)
+
+
+class McpRegistryMetadataTests(unittest.TestCase):
+    def test_public_and_registry_metadata_copies_match_and_validate_basics(self):
+        paths = (os.path.join(ROOT, "server.json"),
+                 os.path.join(ROOT, ".well-known", "server.json"))
+        docs = []
+        for path in paths:
+            with open(path, encoding="utf-8") as f:
+                docs.append(json.load(f))
+        self.assertEqual(docs[0], docs[1])
+        for doc in docs:
+            self.assertLessEqual(len(doc["description"]), 100)
+            self.assertNotIn("@latest", doc["$schema"])
+            self.assertEqual(doc["name"], "io.github.dujiu1024-dotcom/longyi-directory")
+            self.assertEqual(doc["remotes"][0]["url"], "https://longyiagent.online/mcp")
 
 
 class StaticCardIndexTests(unittest.TestCase):

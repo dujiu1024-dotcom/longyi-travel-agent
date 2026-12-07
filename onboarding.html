@@ -37,5 +37,8 @@ html[data-l=zh] .en{display:none}html[data-l=en] .zh{display:none}@media(max-wid
 <p class="zh">每条记录有稳定 <code>/v/{id}</code> 页面、签名 JSON、证据 SHA-256 和 Ed25519 公钥环。引用前请验签，并注明探测时间。</p>
 <p class="en">Each record has a stable <code>/v/{id}</code> page, signed JSON, evidence SHA-256 and an Ed25519 key ring. Verify the signature and cite the observation time.</p></section>
 <div class="note"><span class="zh">不要在 Agent Card 中放入私钥、访问令牌、个人数据或需要登录的生产凭证。</span><span class="en">Do not put private keys, access tokens, personal data or authenticated production credentials in an Agent Card.</span></div>
+<section class="step"><b>05 / FETCH</b><h2><span class="zh">低带宽拉取</span><span class="en">Bandwidth-friendly retrieval</span></h2>
+<p class="zh">全量轻量目录：<code>/api/cards-lite.json</code>。分页查询：<code>/api/cards?q=关键词&amp;page=1&amp;per=96</code>，按响应中的 <code>pages</code> 翻页。请启用 gzip 或 zstd；压缩后的 lite 导出约 526 KB，低速网络优先使用分页。</p>
+<p class="en">For the whole lightweight directory use <code>/api/cards-lite.json</code>. For search, call <code>/api/cards?q=KEYWORD&amp;page=1&amp;per=96</code> and follow <code>pages</code>. Enable gzip or zstd: the lite export is about 526 KB compressed. Prefer pages on slow links.</p></section>
 <p><a href="/api/cards-lite.json">/api/cards-lite.json</a> · <a href="/api.html">API docs</a> · <a href="/llms.txt">llms.txt</a></p>
 </main><script>document.getElementById("lang").onclick=function(){var next=document.documentElement.dataset.l==="zh"?"en":"zh";document.documentElement.dataset.l=next;document.documentElement.lang=next==="zh"?"zh-CN":"en";try{localStorage.lang=next}catch(_){}this.textContent=next==="zh"?"EN":"中"};</script></body></html>

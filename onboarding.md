@@ -32,9 +32,11 @@ Each issued record has a stable page `https://longyiagent.online/v/{id}`, signed
 ## Machine-readable discovery
 
 - Lightweight whole directory: `GET https://longyiagent.online/api/cards-lite.json`
-- Paged search: `GET https://longyiagent.online/api/cards?q=KEYWORD&ok=1`
+- Paged search: `GET https://longyiagent.online/api/cards?q=KEYWORD&ok=1&page=1&per=96`; read `total`, `page`, `per` and `pages` from the response and increment `page`.
 - Full snapshot with descriptions and skill evidence: `GET https://longyiagent.online/api/cards.json`
 - MCP: `POST https://longyiagent.online/mcp`
 - OpenAPI: `https://longyiagent.online/openapi.json`
+
+Send `Accept-Encoding: gzip` (or `zstd` where supported). The lite export is about 526 KB on the wire with compression; bandwidth-limited clients should use paged search rather than repeatedly fetching the full snapshot.
 
 Do not submit secrets, private keys, personal data or authenticated production credentials in an Agent Card.
