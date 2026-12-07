@@ -121,7 +121,7 @@ STAMP=$(date +%Y%m%d-%H%M%S)
 BK="$BACKUP_DIR/$STAMP"
 mkdir -p "$BK"
 tar -czf "$BK/static.tar.gz" -C "$STATIC_DIR" .
-( cd "$APP_DIR" && tar -czf "$BK/app-code.tar.gz" ./*.py requirements.txt requirements.lock DEPLOY.md pricing.html 2>/dev/null || true )
+( cd "$APP_DIR" && tar -czf "$BK/app-code.tar.gz" ./*.py requirements.txt requirements.lock DEPLOY.md pricing.html onboarding.html onboarding.md 2>/dev/null || true )
 echo "backup: $BK"
 # Each release snapshot contains the whole static tree (~20MB); keep only the
 # newest few so /srv does not fill up over months of deploys.
@@ -164,7 +164,7 @@ STATIC_DIR="$STATIC_DIR" "$APP_DIR/.venv/bin/python" "$SNAP/deploy/build_en_mirr
   || die "build_en_mirror.py failed; not installing (a missing/stale /en/ mirror would fail smoke later)"
 
 log "sync app code"
-for f in "$SNAP"/*.py "$SNAP/requirements.txt" "$SNAP/requirements.lock" "$SNAP/DEPLOY.md" "$SNAP/pricing.html"; do
+for f in "$SNAP"/*.py "$SNAP/requirements.txt" "$SNAP/requirements.lock" "$SNAP/DEPLOY.md" "$SNAP/pricing.html" "$SNAP/onboarding.html" "$SNAP/onboarding.md"; do
   put "$f" "$APP_DIR/$(basename "$f")" 444
 done
 rm -rf "$APP_DIR/__pycache__"
@@ -308,7 +308,7 @@ if ! SMOKE_BASE=${SMOKE_BASE:-https://longyiagent.online} SMOKE_BROWSER="$SMOKE_
   find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chmod 444 {} + 2>/dev/null || true
   find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chown root:root {} + 2>/dev/null || true
   tar -xzf "$BK/app-code.tar.gz" -C "$APP_DIR" --overwrite >/dev/null 2>&1 || true
-  chmod 444 "$APP_DIR"/*.py "$APP_DIR/requirements.txt" "$APP_DIR/DEPLOY.md" "$APP_DIR/pricing.html" 2>/dev/null || true
+  chmod 444 "$APP_DIR"/*.py "$APP_DIR/requirements.txt" "$APP_DIR/requirements.lock" "$APP_DIR/DEPLOY.md" "$APP_DIR/pricing.html" "$APP_DIR/onboarding.html" "$APP_DIR/onboarding.md" 2>/dev/null || true
   rm -rf "$APP_DIR/__pycache__"
   systemctl restart "$WEB_SERVICE" || true
   systemctl try-restart "$WORKER_SERVICE" >/dev/null 2>&1 || true

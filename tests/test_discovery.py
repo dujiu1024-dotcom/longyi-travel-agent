@@ -55,6 +55,15 @@ class OnboardingTests(unittest.TestCase):
         with open(os.path.join(ROOT, "llms.txt"), encoding="utf-8") as f:
             self.assertIn("/onboarding.md", f.read())
 
+    def test_deploy_installs_runtime_template_and_smoke_checks_route(self):
+        with open(os.path.join(ROOT, "deploy", "deploy.sh"), encoding="utf-8") as f:
+            deploy = f.read()
+        sync = deploy.split('log "sync app code"', 1)[1].split('rm -rf "$APP_DIR/__pycache__"', 1)[0]
+        self.assertIn('"$SNAP/onboarding.html"', sync)
+        with open(os.path.join(ROOT, "deploy", "smoke.sh"), encoding="utf-8") as f:
+            smoke = f.read()
+        self.assertIn('"$BASE/onboarding"', smoke)
+
 
 class StaticCardIndexTests(unittest.TestCase):
     def test_build_replaces_marker_with_sorted_detail_links(self):

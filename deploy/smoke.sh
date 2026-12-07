@@ -145,6 +145,16 @@ json_check "$BASE/c/smoke/agent-card.json" 'isinstance(d.get("url"), str) and d[
 json_check "$BASE/a2a" 'isinstance(d.get("methods"), list) and bool(d["methods"])' "a2a"
 json_check "$BASE/api/authorization" 'set(d.get("states") or []) == {"not_requested","requested","authorized","denied","sandbox"} and str(d.get("policy") or "").endswith("/policy")' "api/authorization"
 
+# /onboarding is rendered by the Python app from APP_DIR, not just copied to
+# the static tree. A missing runtime copy otherwise becomes a 502 that the
+# browser page list does not cover.
+onboarding_body=$(fetch_page_all "$BASE/onboarding" 'agent-card.json' 'cards-lite.json')
+if grep -qF 'agent-card.json' <<<"$onboarding_body" && grep -qF 'cards-lite.json' <<<"$onboarding_body"; then
+  ok "/onboarding"
+else
+  fail "/onboarding: missing runtime template or expected content"
+fi
+
 # MCP: read-only discovery + JSON-RPC over Streamable HTTP.
 mcp_call() {
   local payload=$1 expr=$2 label=$3 body
