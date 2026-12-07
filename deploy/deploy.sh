@@ -258,16 +258,18 @@ log "detail pages + full JSON exports"
 # The worker already regenerates these after card changes. A docs/payment-only
 # deploy must not spend minutes rewriting 6000 detail pages. Hash the actual
 # card data plus generators/templates that affect their output.
-STATIC_INPUT_HASH=$(cd "$APP_DIR" && find . -maxdepth 1 -type f \
-  \( -name 'cards.json' -o -name 'exchange.py' -o -name 'sitegen.py' \
-     -o -name 'cards.md' \) -exec sha256sum {} + | sort -k2 \
-  | sha256sum | cut -d' ' -f1)
+static_input_hash() {
+  (cd "$APP_DIR" && find . -maxdepth 1 -type f \
+    \( -name 'cards.json' -o -name 'exchange.py' -o -name 'sitegen.py' \) \
+    -exec sha256sum {} + | sort -k2 | sha256sum | cut -d' ' -f1)
+}
+STATIC_INPUT_HASH=$(static_input_hash)
 STATIC_HASH_FILE="$APP_DIR/.static-input.sha"
 if [ "${FORCE_STATIC_BUILD:-0}" = 1 ] || [ "$(cat "$STATIC_HASH_FILE" 2>/dev/null || true)" != "$STATIC_INPUT_HASH" ] \
    || [ ! -s "$APP_DIR/api/cards-lite.json" ]; then
   if ( cd "$APP_DIR" && sudo -u longyi-roamer "$APP_DIR/.venv/bin/python" -c \
           'import json, exchange; exchange.build_static(json.load(open("cards.json", encoding="utf-8")))' ); then
-    printf '%s\n' "$STATIC_INPUT_HASH" > "$STATIC_HASH_FILE"
+    printf '%s\n' "$(static_input_hash)" > "$STATIC_HASH_FILE"
     chown longyi:longyi "$STATIC_HASH_FILE"
   else
     echo "warning: static build failed; the worker will retry on its next lap" >&2

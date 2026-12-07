@@ -37,6 +37,13 @@ class LiteExportTests(unittest.TestCase):
         self.assertNotIn("tries", item)
 
 
+class LiteStaticPathTests(unittest.TestCase):
+    def test_lite_snapshot_is_servable(self):
+        full = server._safe_path("/api/cards-lite.json")
+        self.assertIsNotNone(full)
+        self.assertTrue(full.endswith(os.path.join("api", "cards-lite.json")))
+
+
 class OnboardingTests(unittest.TestCase):
     def test_onboarding_documents_permissions_and_is_linked_from_llms(self):
         for name in ("onboarding.html", "onboarding.md"):
