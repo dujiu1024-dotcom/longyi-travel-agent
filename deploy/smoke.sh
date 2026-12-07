@@ -42,7 +42,7 @@ fetch_page_all() {
     if [ -n "$body" ]; then
       missing=""
       for needle in "$@"; do
-        if ! printf '%s' "$body" | grep -qF -- "$needle"; then
+        if ! grep -qF -- "$needle" <<<"$body"; then
           missing="$needle"
           break
         fi
@@ -179,7 +179,7 @@ if [ -z "$policy_body" ]; then
   fail "/policy: not reachable"
 else
   for needle in 'class="zh"' 'class="en"' 'not_requested' 'requested' 'authorized' 'denied' 'sandbox' 'L1' 'L2' 'L3' '/control' '/authorize' '/deny' '/stop'; do
-    if printf '%s' "$policy_body" | grep -q "$needle"; then
+    if grep -q "$needle" <<<"$policy_body"; then
       ok "/policy has $needle"
     else
       fail "/policy: missing $needle"
@@ -195,14 +195,14 @@ if [ -z "$pricing_body" ]; then
   fail "/pricing: not reachable"
 else
   for needle in 'card_lookup' 'card_verify' 'stats_snapshot' 'batch_status' 'x402_check' 'pricing_intel' 'class="zh"' 'class="en"' 'X-PAYMENT' 'EIP-3009' 'Base'; do
-    if printf '%s' "$pricing_body" | grep -qF -- "$needle"; then
+    if grep -qF -- "$needle" <<<"$pricing_body"; then
       ok "/pricing has $needle"
     else
       fail "/pricing: missing $needle"
     fi
   done
   for price in '$0.02' '$0.03' '$0.01'; do
-    if printf '%s' "$pricing_body" | grep -qF -- "$price"; then
+    if grep -qF -- "$price" <<<"$pricing_body"; then
       ok "/pricing shows $price"
     else
       fail "/pricing: missing price $price"
@@ -258,7 +258,7 @@ done
 if [ -n "${page:-}" ]; then
   slug=$(basename "$page")
   body=$(curl -fsS --max-time "$TIMEOUT" "$BASE/en/a/$slug" 2>/dev/null || true)
-  if printf '%s' "$body" | grep -q 'data-l="en"'; then
+  if grep -q 'data-l="en"' <<<"$body"; then
     ok "/en/a/ card mirror"
   else
     fail "/en/a/: $slug is missing or not forced to English"
@@ -300,7 +300,7 @@ done
 for page in "/" "/en/"; do
   body=$(fetch_page_all "$BASE$page" 'rel="icon"' 'apple-touch-icon' 'rel="manifest"' '/logo-mark.png')
   for needle in 'rel="icon"' 'apple-touch-icon' 'rel="manifest"' '/logo-mark.png'; do
-    if printf '%s' "$body" | grep -q "$needle"; then
+    if grep -q "$needle" <<<"$body"; then
       ok "brand refs $page ($needle)"
     else
       fail "brand refs $page: missing $needle"
@@ -308,7 +308,7 @@ for page in "/" "/en/"; do
   done
 done
 home=$(curl -fsS --max-time "$TIMEOUT" "$BASE/" 2>/dev/null || true)
-if printf '%s' "$home" | grep -q 'property="og:image" content="https://longyiagent.online/og-image.png"'; then
+if grep -q 'property="og:image" content="https://longyiagent.online/og-image.png"' <<<"$home"; then
   ok "og:image"
 else
   fail "og:image missing on home"
@@ -317,7 +317,7 @@ fi
 if [ "$SKIP_EDGE" != 1 ]; then
   # atlas host: the Caddy-local Bing verification file is deterministic.
   xml=$(curl -fsS --max-time "$TIMEOUT" "$ATLAS/BingSiteAuth.xml" 2>/dev/null || true)
-  if printf '%s' "$xml" | grep -q '<user>07C7E67A3DB76642F8A1A4F2F87221CC</user>'; then
+  if grep -q '<user>07C7E67A3DB76642F8A1A4F2F87221CC</user>' <<<"$xml"; then
     ok "atlas /BingSiteAuth.xml"
   else
     fail "atlas: /BingSiteAuth.xml missing or has the wrong user id"
