@@ -535,8 +535,9 @@ _BEACON_LOCK = threading.Lock()
 
 def _record_beacon(fp, ip, ua, cookie="", tz=None, lang=""):
     """A real browser just ran our JS and said hello. Store only the opaque
-    browser id, coarse timezone/language and the address used to classify the
-    network; no page content and no TLS fingerprint."""
+    browser id, IP fingerprint, precomputed coarse network/geo class,
+    timezone/language and UA; never the plaintext IP, page content or TLS
+    fingerprint."""
     fp = (fp or "").strip().lower()
     if not _BEACON_FP.match(fp) or "mozilla/" not in (ua or "").lower():
         return False
@@ -554,9 +555,20 @@ def _record_beacon(fp, ip, ua, cookie="", tz=None, lang=""):
         _BEACON_SEEN[fp] = now
         if len(_BEACON_SEEN) > 20000:
             _BEACON_SEEN.clear()
-    rec = {"t": _now(), "fp": fp, "ip": (ip or "")[:64],
+    rec = {"t": _now(), "fp": fp,
            "ipfp": hashlib.sha256((ip or "").encode()).hexdigest()[:12],
            "ua": (ua or "")[:300], "tz": tz, "lang": lang}
+    # Classify and geolocate at write time so beacon history does not need to
+    # retain the plaintext IP. Old rows without these fields remain readable.
+    try:
+        rec["asn_cat"] = geoip.asn_category(ip or "")
+        g = geoip.locate(ip or "")
+        if g.get("cc"):
+            rec["geo_cc"] = str(g["cc"]).upper()[:2]
+        if g.get("lon") is not None:
+            rec["geo_lon"] = round(float(g["lon"]), 1)
+    except Exception:
+        pass
     why = _self_reason(ua, ip, cookie)
     if why:
         rec["self"] = 1
@@ -594,7 +606,10 @@ def _beacon_geo_reason(rec):
     Language only vetoes when it has a specific home region and the IP is not
     in an ordinary expat/multilingual destination.
     """
-    g = geoip.locate(rec.get("ip") or "")
+    if rec.get("geo_cc") or rec.get("geo_lon") is not None:
+        g = {"cc": rec.get("geo_cc") or "", "lon": rec.get("geo_lon")}
+    else:
+        g = geoip.locate(rec.get("ip") or "")
     tz = rec.get("tz")
     if isinstance(tz, int) and g.get("lon") is not None:
         if abs(tz - float(g["lon"]) * 4) > 180:
@@ -650,7 +665,7 @@ def _human_today(include_self=False):
         ipfp = r.get("ipfp") or ""
         if ipfp:
             all_ipfps.add(ipfp)
-        cat = geoip.asn_category(r.get("ip") or "")
+        cat = r.get("asn_cat") or geoip.asn_category(r.get("ip") or "")
         if cat not in ("residential", "mobile"):
             if ipfp:
                 rejects[ipfp] = "hosting" if cat == "hosting" else "asn_unknown"
@@ -2801,10 +2816,12 @@ class Handler(BaseHTTPRequestHandler):
         response_doc = {"ok": True, "sku": sku, "data": data, "billing": billing}
         try:
             payments.save_payment_response(con, verified["nonce"], response_doc)
-        except Exception:
+        except Exception as e:
             # The charge and response are already committed; a cache write
             # failure must not turn a successful paid call into an error.
-            pass
+            print("payment response cache failed nonce=%s… %s: %s" %
+                  (verified["nonce"][:12], type(e).__name__, str(e)[:160]),
+                  file=sys.stderr, flush=True)
         return self._json(200, response_doc, extra)
 
     def _billing(self, sku, units, rec, token="", authorization_hash=None):

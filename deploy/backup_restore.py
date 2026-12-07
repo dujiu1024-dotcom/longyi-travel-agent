@@ -189,6 +189,8 @@ def main(argv=None):
     ap.add_argument("--min-verifications", type=int, default=1)
     ap.add_argument("--allow-empty", action="store_true")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--payments-db", default=None,
+                    help="also restore export/payments into this new SQLite DB")
     args = ap.parse_args(argv)
 
     result = restore(args.export_dir, args.db_path, args.force)
@@ -208,6 +210,29 @@ def main(argv=None):
         "total_rows": sum(result["actual"].values()),
         "verifications": checks,
     }
+    if args.payments_db:
+        payments_dir = os.path.join(args.export_dir, "payments")
+        if not os.path.isfile(os.path.join(payments_dir, "_tables.json")):
+            raise SystemExit("missing payments backup: %s" % payments_dir)
+        pay = restore(payments_dir, args.payments_db, args.force)
+        pay_mismatched = [t for t in pay["expected"]
+                          if pay["actual"].get(t) != pay["expected"][t]]
+        con = sqlite3.connect(args.payments_db)
+        try:
+            quick_check = con.execute("PRAGMA quick_check").fetchone()[0]
+            fk_violations = list(con.execute("PRAGMA foreign_key_check"))
+        finally:
+            con.close()
+        pay_ok = not pay_mismatched and quick_check == "ok" and not fk_violations
+        ok = ok and pay_ok
+        out["ok"] = ok
+        out["payments"] = {
+            "db": args.payments_db,
+            "tables": pay["actual"],
+            "mismatched_tables": pay_mismatched,
+            "quick_check": quick_check,
+            "foreign_key_violations": fk_violations,
+        }
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0 if ok else 1
 

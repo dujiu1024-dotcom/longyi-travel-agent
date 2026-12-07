@@ -18,7 +18,7 @@
       "L3": "A structurally valid but incomplete request triggers parameter validation. Nothing is executed."
     },
     "x-error-model": "JSON object with an `error` string; rate limits add `route` and `retry_after`.",
-    "x-guidance": "Free read-only endpoints stay free. Four paid endpoints under /api/paid are metered per call in USDC on Base via x402. Send the request without payment to receive HTTP 402, read the accepts array, pay the exact amount with an EIP-3009 TransferWithAuthorization in X-PAYMENT, then retry. Failed calls are not billed and a payment receipt can be used once.",
+    "x-guidance": "Free read-only endpoints stay free. Six paid endpoints under /api/paid are metered per call in USDC on Base via x402. Send the request without payment to receive HTTP 402, read the accepts array, pay the exact amount with an EIP-3009 TransferWithAuthorization in X-PAYMENT, then retry. Failed calls are not billed and a payment receipt can be used once.",
     "contact": {"name": "Longyi Network Cruiser", "email": "dev@xiyue.tech"}
   },
   "servers": [

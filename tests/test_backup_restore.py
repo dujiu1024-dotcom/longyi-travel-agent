@@ -107,6 +107,47 @@ class BackupRestoreTests(unittest.TestCase):
         )
 
 
+    def test_payments_export_restore_roundtrip(self):
+        import payments
+
+        src = os.path.join(self.work, "payments.db")
+        con = sqlite3.connect(src)
+        con.executescript(payments.SCHEMA)
+        con.execute("INSERT INTO credits (payer,balance,expires_at,updated_at) VALUES (?,?,?,?)",
+                    ("0xabc", "12", "2027-01-01T00:00:00Z", "2026-12-07T00:00:00Z"))
+        con.execute("INSERT INTO ledger (at,payer,sku,units,mode,remaining) VALUES (?,?,?,?,?,?)",
+                    ("2026-12-07T00:00:00Z", "0xabc", "cards", "1", "credit", "12"))
+        con.commit()
+        con.close()
+        agent_src = os.path.join(self.work, "agent.db")
+        con = sqlite3.connect(agent_src)
+        con.executescript(db.SCHEMA)
+        con.commit()
+        con.close()
+
+        export = os.path.join(self.work, "export-payments")
+        env = dict(os.environ, BACKUP_DB=agent_src, BACKUP_PAYMENTS_DB=src)
+        subprocess.run([sys.executable, os.path.join(ROOT, "deploy", "backup_export.py"), export],
+                       env=env, check=True, capture_output=True)
+        restored_agent = os.path.join(self.work, "restored-empty.db")
+        restored_pay = os.path.join(self.work, "restored-payments.db")
+        proc = subprocess.run(
+            [sys.executable, os.path.join(ROOT, "deploy", "backup_restore.py"),
+             export, restored_agent, "--allow-empty", "--payments-db", restored_pay],
+            check=True, capture_output=True, text=True)
+        doc = json.loads(proc.stdout)
+        self.assertTrue(doc["ok"], doc)
+        self.assertEqual(doc["payments"]["tables"]["credits"], 1)
+        self.assertEqual(doc["payments"]["tables"]["ledger"], 1)
+        self.assertEqual(doc["payments"]["quick_check"], "ok")
+        self.assertEqual(doc["payments"]["foreign_key_violations"], [])
+        con = sqlite3.connect(restored_pay)
+        try:
+            self.assertEqual(con.execute("SELECT balance FROM credits").fetchone()[0], "12")
+            self.assertEqual(con.execute("SELECT COUNT(*) FROM ledger").fetchone()[0], 1)
+        finally:
+            con.close()
+
     def test_restore_without_key_is_allowed(self):
         src = os.path.join(self.work, "agent.db")
         con = sqlite3.connect(src)

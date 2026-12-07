@@ -58,12 +58,18 @@ export_dir="$src/export"
 [ -d "$export_dir" ] || { echo "missing export directory: $export_dir" >&2; exit 1; }
 
 db="$work/restored.db"
+payments_db="$work/restored-payments.db"
 key="$src/keys/verification_key.pem"
 args=("$export_dir" "$db" "--min-verifications" "$DRILL_MIN_VERIFICATIONS")
 if [ -f "$key" ]; then
   args+=("--key" "$key")
 else
   echo "warning: no keys/verification_key.pem in backup; signatures will be unverified" >&2
+fi
+if [ -f "$export_dir/payments/_tables.json" ]; then
+  args+=("--payments-db" "$payments_db")
+else
+  echo "warning: no payments export in this backup; payment restore was not checked" >&2
 fi
 
 echo "restoring $export_dir -> $db"

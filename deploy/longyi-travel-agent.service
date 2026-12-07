@@ -20,6 +20,12 @@ ExecStart=/srv/longyi-travel-agent-app/.venv/bin/python server.py
 Restart=on-failure
 RestartSec=3
 TimeoutStopSec=20
+# Current steady-state RSS can reach ~850MiB. High triggers reclaim before the
+# hard limit; Max only contains runaway request handling and protects the host.
+MemoryHigh=768M
+MemoryMax=1G
+CPUQuota=150%
+TasksMax=128
 
 NoNewPrivileges=yes
 PrivateTmp=yes

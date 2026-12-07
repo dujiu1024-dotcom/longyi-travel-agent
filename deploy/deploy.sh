@@ -51,7 +51,7 @@ WEB_FILES=(
   index.html cards.html visits.html verify.html startups.html demand.html api.html stats.html atlas.html
   site.css site.js heartbeat.js worldmap.css worldmap.js openapi.json robots.txt llms.txt llms-full.txt ai.txt METHOD.md for-ai.md agent-card.json pricing.html ai-crawlers.html
   favicon.ico favicon-16.png favicon-32.png apple-touch-icon.png icon-192.png icon-512.png maskable-192.png maskable-512.png logo-mark.png og-image.png manifest.webmanifest
-  .well-known/agent-card.json .well-known/server.json server.json 5120e40f7bb7d33467b5018a3d6f1f7d.txt .well-known/allagents-proof.txt
+  .well-known/agent-card.json .well-known/agent.json .well-known/server.json server.json 5120e40f7bb7d33467b5018a3d6f1f7d.txt .well-known/allagents-proof.txt
 )
 
 log() { printf '\n== %s\n' "$*"; }
@@ -84,9 +84,18 @@ SNAP=$(mktemp -d /tmp/longyi-snap-XXXXXX)
 git -C "$REPO_DIR" archive "$REV" | tar -x -C "$SNAP"
 [ -s "$SNAP/server.py" ] || die "snapshot is empty"
 
-# Application code = top-level python modules + pinned requirements. The hash is
-# written only after a successful deploy, so a failed deploy retries the restart.
-APP_HASH=$(cd "$SNAP" && sha256sum ./*.py requirements.txt | sha256sum | cut -d' ' -f1)
+# Application/runtime code includes deployment Python helpers and unit files:
+# a change to backup_export.py or a systemd resource limit must not be skipped.
+# The hash is written only after a successful deploy, so failure retries it.
+if command -v sha256sum >/dev/null 2>&1; then
+  hash_files=(sha256sum)
+else
+  hash_files=(shasum -a 256)
+fi
+APP_HASH=$(cd "$SNAP" && find . -type f \
+  \( -name '*.py' -o -name '*.service' -o -name 'requirements.txt' \) \
+  -not -path './tests/*' -exec "${hash_files[@]}" {} + | sort -k2 \
+  | "${hash_files[@]}" | cut -d' ' -f1)
 APP_HASH_FILE="$APP_DIR/.app-code.sha"
 PREV_HASH=$(cat "$APP_HASH_FILE" 2>/dev/null || true)
 APP_CHANGED=0

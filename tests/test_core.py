@@ -738,6 +738,29 @@ class TrafficClassificationTests(unittest.TestCase):
         with mock.patch.object(server.geoip, "locate", return_value={"cc": "US", "lon": -74.0}):
             self.assertTrue(server._beacon_geo_ok({"ip": "2.2.2.2", "tz": -300, "lang": "zh-CN"}))
 
+    def test_beacon_persists_no_plaintext_ip(self):
+        d = tempfile.mkdtemp()
+        path = os.path.join(d, "human.jsonl")
+        browser = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/157.0 Safari/537.36"
+        with mock.patch.object(server, "_beacon_path", return_value=path), \
+                mock.patch.object(server.geoip, "asn_category", return_value="residential"), \
+                mock.patch.object(server.geoip, "locate",
+                                  return_value={"cc": "CN", "lon": 116.4}), \
+                mock.patch.object(server, "_self_reason", return_value=""):
+            server._BEACON_SEEN.clear()
+            self.assertTrue(server._record_beacon(
+                "abcdef12", "203.0.113.9", browser, tz=480, lang="zh-CN"))
+        with open(path, encoding="utf-8") as f:
+            rec = json.loads(f.readline())
+        self.assertNotIn("ip", rec)
+        self.assertEqual(rec["asn_cat"], "residential")
+        self.assertEqual(rec["geo_cc"], "CN")
+        self.assertEqual(rec["geo_lon"], 116.4)
+        self.assertEqual(rec["ipfp"], server.hashlib.sha256(
+            b"203.0.113.9").hexdigest()[:12])
+        # New records can still be classified and geo-checked after IP removal.
+        self.assertTrue(server._beacon_geo_ok(rec))
+
     def test_client_hints_must_agree_with_the_ua(self):
         chrome = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/157.0 Safari/537.36"
         good = {"Sec-CH-UA": '"Google Chrome";v="157"', "Sec-CH-UA-Platform": '"macOS"'}
