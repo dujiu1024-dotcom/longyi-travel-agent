@@ -446,6 +446,33 @@ def _content_words(text):
             if w not in _STOPWORDS and len(w) > 1}
 
 
+def _quote_entities(text):
+    """Entity-level signals a paraphrased quote can still hit.
+
+    A lighter model (e.g. flash-lite) often renders a real message as a loose
+    Chinese paraphrase that shares no single content word with the English
+    original. To stay tolerant without blessing wholly invented speech we
+    collect three kinds of small, checkable anchors from each fact text:
+      - every digit that appears (numbers are strong evidence),
+      - every non-stopword English word of 3+ letters (an entity such as
+        "agent", "lark", "endpoint"),
+      - every two-character slice of a Chinese run (so a Chinese paraphrase of
+        a Chinese message still shares a concrete term like 回声/名片).
+    A quote is grounded when it reproduces any ONE of these anchors from the
+    facts. Requiring a whole content word was too strict and killed genuine
+    entries; requiring nothing at all would accept fabrication, so we meet in
+    the middle at the level of a number or a two-character term.
+    """
+    t = str(text or "").lower()
+    ents = set(re.findall(r"\d+", t))
+    ents |= {w for w in re.findall(r"[a-z]+", t)
+             if len(w) >= 3 and w not in _STOPWORDS}
+    for run in re.findall(r"[\u4e00-\u9fff]+", t):
+        if len(run) >= 2:
+            ents |= {run[i:i + 2] for i in range(len(run) - 1)}
+    return ents
+
+
 def _fact_keywords(f):
     kws = set()
     if f.get("visits"):
@@ -502,9 +529,17 @@ def _claim_errors(title, body, f, day, same_day):
     """Check meaning, not just numbers: quotes, reported speech, causes, tone."""
     errors = []
     allowed_texts = [_normalise(t) for t in _allowed_texts(f) if _normalise(t)]
-    # Content words come from the RAW fact text (not the space-stripped
-    # _normalise form) so an English message still yields per-word tokens.
-    allowed_words = [w for t in _allowed_texts(f) for w in _content_words(t)]
+    # Entity anchors come from the RAW fact text (not the space-stripped
+    # _normalise form) so an English message still yields per-word entities and
+    # a Chinese message yields two-character terms. A paraphrased quote counts
+    # as grounded when it hits any one of these anchors.
+    allowed_ents = set()
+    for t in _allowed_texts(f):
+        allowed_ents |= _quote_entities(t)
+    # Numbers in the facts are strong, checkable evidence too: a quote that only
+    # repeats a real figure (a visit count, a cumulative total) is grounded even
+    # when no message text contains that digit as text.
+    allowed_nums = _allowed_numbers(f)
 
     def quote_supported(q):
         qn = _normalise(q)
@@ -512,11 +547,14 @@ def _claim_errors(title, body, f, day, same_day):
             return True
         if any(a and (a in qn or qn in a) for a in allowed_texts):
             return True
-        # A quote is grounded when it shares a content word with a real message,
-        # reply or card in the facts. This accepts a translated/paraphrased quote
-        # of a genuine message (frequent: English messages, Chinese diary) while
-        # still rejecting a quote made of wholly unrelated words.
-        return any(w in allowed_words for w in _content_words(q))
+        # Grounded when the quote reproduces any entity from the facts — a
+        # number, an English entity word, or a two-character Chinese term. This
+        # accepts a translated/paraphrased quote of a genuine message (frequent:
+        # a lighter model loosely rendering an English message into Chinese)
+        # while still rejecting a quote sharing nothing with any fact.
+        if any(e in qn for e in allowed_ents):
+            return True
+        return any(n in allowed_nums for n in re.findall(r"\d+", q))
 
     for match in list(_QUOTE_RE.finditer(body)) + list(_ASCII_QUOTE_RE.finditer(body)):
         if not quote_supported(match.group(1)):
@@ -534,6 +572,8 @@ def _claim_errors(title, body, f, day, same_day):
                 supported = any(a and a in sn for a in allowed_texts)
             if not supported:
                 supported = _reply_supported(sentence, f)
+            if not supported:
+                supported = bool(_quote_entities(sentence) & allowed_ents)
             if not supported:
                 errors.append("reported speech without a matching reply fact")
                 break

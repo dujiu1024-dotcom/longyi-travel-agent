@@ -318,6 +318,28 @@ class DiaryGenerateTests(unittest.TestCase):
         self.assertEqual(rec["status"], "failed")
         self.assertIn("quoted text", rec["error"])
 
+    def test_accepts_paraphrased_quote_sharing_a_chinese_term(self):
+        # A lighter model loosely renders a real Chinese message into a
+        # paraphrase. It shares no whole content word, but shares the
+        # two-character term 名片 with a fact → grounded.
+        message(self.con, "2026-12-02T01:00:00Z", "请问可以交换名片吗", "intro")
+        for i in range(2):
+            visit(self.con, f"2026-12-02T0{i + 2}:00:00Z")
+        item = {"title": "留言", "body": pad("有人开口就要名片，我递了过去。")}
+        llm = FakeLLM(generated=[item])
+        rec = diary.generate(self.con, DAY, llm=llm, now=NEXT_DAY)
+        self.assertEqual(rec["status"], "ok")
+
+    def test_accepts_quote_citing_a_real_number(self):
+        # A quote that only repeats a number already present in the facts is
+        # grounded — numbers are strong, checkable evidence.
+        for i in range(3):
+            visit(self.con, f"2026-12-02T0{i}:00:00Z")
+        item = {"title": "计数", "body": pad("我心里默念“又是 3 位访客”，把门带上。")}
+        llm = FakeLLM(generated=[item])
+        rec = diary.generate(self.con, DAY, llm=llm, now=NEXT_DAY)
+        self.assertEqual(rec["status"], "ok")
+
     def test_title_and_body_hard_limits(self):
         for i in range(3):
             visit(self.con, f"2026-12-02T0{i}:00:00Z")
