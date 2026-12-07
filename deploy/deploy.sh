@@ -102,7 +102,7 @@ else
   hash_files=(shasum -a 256)
 fi
 APP_HASH=$(cd "$SNAP" && find . -type f \
-  \( -name '*.py' -o -name '*.service' -o -name 'worker-loop' -o -name 'requirements.txt' \) \
+  \( -name '*.py' -o -name '*.service' -o -name 'worker-loop' -o -name 'requirements.txt' -o -name 'requirements.lock' \) \
   -not -path './tests/*' -exec "${hash_files[@]}" {} + | sort -k2 \
   | "${hash_files[@]}" | cut -d' ' -f1)
 APP_HASH_FILE="$APP_DIR/.app-code.sha"
@@ -121,7 +121,7 @@ STAMP=$(date +%Y%m%d-%H%M%S)
 BK="$BACKUP_DIR/$STAMP"
 mkdir -p "$BK"
 tar -czf "$BK/static.tar.gz" -C "$STATIC_DIR" .
-( cd "$APP_DIR" && tar -czf "$BK/app-code.tar.gz" ./*.py requirements.txt DEPLOY.md pricing.html 2>/dev/null || true )
+( cd "$APP_DIR" && tar -czf "$BK/app-code.tar.gz" ./*.py requirements.txt requirements.lock DEPLOY.md pricing.html 2>/dev/null || true )
 echo "backup: $BK"
 # Each release snapshot contains the whole static tree (~20MB); keep only the
 # newest few so /srv does not fill up over months of deploys.
