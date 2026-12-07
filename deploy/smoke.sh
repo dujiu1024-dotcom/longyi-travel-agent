@@ -13,6 +13,7 @@ REPO_DIR=${REPO_DIR:-/srv/longyi-travel-agent-src}
 TIMEOUT=${SMOKE_TIMEOUT:-15}
 HEALTH_WAIT=${SMOKE_HEALTH_WAIT:-20}
 SKIP_EDGE=${SMOKE_SKIP_EDGE:-0}
+OPS_ENV_FILE=${OPS_ENV_FILE:-/etc/longyi-travel-agent.env}
 
 PY=${SMOKE_PYTHON:-}
 if [ -z "$PY" ] && [ -x "$APP_DIR/.venv/bin/python" ]; then
@@ -59,8 +60,12 @@ fetch_page_all() {
 }
 
 json_check() {
-  local url=$1 expr=$2 label=${3:-$1} body
-  if ! body=$(curl -fsS --max-time "$TIMEOUT" "$url" 2>/dev/null); then
+  local url=$1 expr=$2 label=${3:-$1} body auth=${4:-}
+  local -a auth_header=()
+  if [ -n "$auth" ]; then
+    auth_header=(-H "Authorization: Bearer $auth")
+  fi
+  if ! body=$(curl -fsS --max-time "$TIMEOUT" "${auth_header[@]}" "$url" 2>/dev/null); then
     fail "$label: GET $url failed"
     return 0
   fi
@@ -93,10 +98,47 @@ else
   fail "healthz: ok/cards assertion failed"
 fi
 
+# Internal ops APIs must never be anonymously readable. The deploy shell reads
+# the service environment locally; the token is not printed or put in a URL.
+OPS_TOKEN=${OPS_ADMIN_TOKEN:-}
+if [ -z "$OPS_TOKEN" ] && [ -r "$OPS_ENV_FILE" ]; then
+  OPS_TOKEN=$("$PY" - "$OPS_ENV_FILE" <<'PY'
+import sys
+token = ""
+for raw in open(sys.argv[1], encoding="utf-8"):
+    line = raw.strip()
+    if not line or line.startswith("#") or "=" not in line:
+        continue
+    key, value = line.split("=", 1)
+    if key.strip() in ("OPS_ADMIN_TOKEN", "PROBE_AUTH_SECRET"):
+        value = value.strip().strip('"').strip("'")
+        if key.strip() == "OPS_ADMIN_TOKEN" and value:
+            token = value
+            break
+        if value and not token:
+            token = value
+print(token)
+PY
+)
+fi
+for path in "/api/actions" "/api/intel.json"; do
+  code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time "$TIMEOUT" "$BASE$path" 2>/dev/null || true)
+  if [ "$code" = 401 ]; then
+    ok "$path anonymously rejected"
+  else
+    fail "$path: expected anonymous HTTP 401, got ${code:-000}"
+  fi
+done
+if [ -z "$OPS_TOKEN" ]; then
+  fail "ops APIs: no OPS_ADMIN_TOKEN/PROBE_AUTH_SECRET available for authorized smoke"
+else
+  json_check "$BASE/api/intel.json" 'isinstance(d.get("candidates"), list)' "api/intel.json (authorized)" "$OPS_TOKEN"
+  json_check "$BASE/api/actions?per=1" 'isinstance(d.get("items"), list)' "api/actions (authorized)" "$OPS_TOKEN"
+fi
+
 # Key APIs that the pages and A2A callers depend on.
 json_check "$BASE/api/verifications.json" 'd.get("count") >= len(d.get("records") or []) and d.get("count") > 0 and d.get("returned") == len(d.get("records") or [])' "api/verifications.json"
 json_check "$BASE/api/trust.json" 'isinstance(d.get("score"), int)' "api/trust.json"
-json_check "$BASE/api/intel.json" 'isinstance(d.get("candidates"), list)' "api/intel.json"
 json_check "$BASE/.well-known/verification-key.json" 'd.get("alg") in ("Ed25519", "HMAC-SHA256") and bool(d.get("key_id"))' "verification-key.json"
 json_check "$BASE/agent-card.json" 'isinstance(d.get("url"), str) and d["url"].endswith("/a2a")' "agent-card.json"
 json_check "$BASE/c/smoke/agent-card.json" 'isinstance(d.get("url"), str) and d["url"].endswith("/a2a")' "personal return address"
