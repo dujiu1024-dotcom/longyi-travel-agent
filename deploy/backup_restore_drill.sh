@@ -21,6 +21,7 @@ DRILL_BRANCH=${BACKUP_BRANCH:-main}
 DRILL_SRC=${DRILL_SRC:-}
 DRILL_KEEP=${DRILL_KEEP:-0}
 DRILL_MIN_VERIFICATIONS=${DRILL_MIN_VERIFICATIONS:-1}
+DRILL_ALLOW_UNVERIFIED=${DRILL_ALLOW_UNVERIFIED:-0}
 
 PY=${DRILL_PYTHON:-}
 if [ -z "$PY" ] && [ -x /srv/longyi-travel-agent-app/.venv/bin/python ]; then
@@ -60,11 +61,20 @@ export_dir="$src/export"
 db="$work/restored.db"
 payments_db="$work/restored-payments.db"
 key="$src/keys/verification_key.pem"
+keyring="$src/keys/verification_keys.json"
 args=("$export_dir" "$db" "--min-verifications" "$DRILL_MIN_VERIFICATIONS")
+if [ -f "$keyring" ]; then
+  args+=("--keyring" "$keyring")
+fi
 if [ -f "$key" ]; then
   args+=("--key" "$key")
-else
-  echo "warning: no keys/verification_key.pem in backup; signatures will be unverified" >&2
+fi
+if [ "$DRILL_ALLOW_UNVERIFIED" != 1 ]; then
+  args+=("--require-signatures")
+fi
+if [ ! -f "$key" ] && [ ! -f "$keyring" ] && [ "$DRILL_ALLOW_UNVERIFIED" != 1 ]; then
+  echo "no public keyring or private key; set DRILL_ALLOW_UNVERIFIED=1 only for legacy drills" >&2
+  exit 1
 fi
 if [ -f "$export_dir/payments/_tables.json" ]; then
   args+=("--payments-db" "$payments_db")

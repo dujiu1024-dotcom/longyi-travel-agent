@@ -1,0 +1,15 @@
+[Unit]
+Description=Quarterly Longyi backup restore drill
+
+[Timer]
+# Quarterly. Persistent catches a missed run after downtime; randomized delay
+# avoids the backup window. The first post-deploy drill is run explicitly.
+OnCalendar=*-03-01 03:30:00
+OnCalendar=*-06-01 03:30:00
+OnCalendar=*-09-01 03:30:00
+OnCalendar=*-12-01 03:30:00
+Persistent=true
+RandomizedDelaySec=900
+
+[Install]
+WantedBy=timers.target

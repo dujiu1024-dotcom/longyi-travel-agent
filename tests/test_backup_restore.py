@@ -74,10 +74,18 @@ class BackupRestoreTests(unittest.TestCase):
         self.assertEqual(counts["cards"], 1)
         self.assertEqual(counts["verifications"], 1)
 
+        public_raw = verification._load_key()[1]
+        keyring = os.path.join(self.work, "public-keys.json")
+        with open(keyring, "w", encoding="utf-8") as f:
+            json.dump({"keys": [{
+                "key_id": record["signature"]["key_id"], "alg": "Ed25519",
+                "public_key_b64": base64.b64encode(public_raw).decode(),
+                "status": "active",
+            }]}, f)
         restored = os.path.join(self.work, "restored.db")
         proc = subprocess.run(
             [sys.executable, os.path.join(ROOT, "deploy", "backup_restore.py"),
-             export, restored, "--key", self.key],
+             export, restored, "--keyring", keyring, "--require-signatures"],
             check=True,
             capture_output=True,
             text=True,

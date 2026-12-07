@@ -1,0 +1,14 @@
+[Unit]
+Description=Longyi backup restore and signature drill
+After=network-online.target
+Wants=network-online.target
+OnFailure=longyi-alert@%n.service
+
+[Service]
+Type=oneshot
+# The drill clones the private backup repo and writes only throwaway DBs.
+# Root is required for the existing backup SSH key.
+ExecStart=/usr/bin/env bash /srv/longyi-travel-agent-src/deploy/backup_restore_drill.sh
+TimeoutStartSec=1800
+Nice=10
+IOSchedulingClass=idle

@@ -15,6 +15,7 @@ sys.path.insert(0, ROOT)
 
 import citation_track  # noqa: E402
 import config  # noqa: E402
+import verification  # noqa: E402
 
 SITE = config.site_base().rstrip("/")
 
@@ -225,6 +226,24 @@ class RequestTests(unittest.TestCase):
         self.assertEqual(doc["cards"], 2)
         self.assertEqual(doc["verified_cards"], 1)
         self.assertEqual({r["id"] for r in doc["records"]}, {"v_a", "v_b"})
+
+    def test_verification_page_has_parseable_jsonld_without_changing_record(self):
+        rec = json.loads(self.con.execute(
+            "SELECT record FROM verifications WHERE id='v_a'").fetchone()[0])
+        original = json.dumps(rec, sort_keys=True)
+        page = verification.render_page(rec)
+        marker = '<script type="application/ld+json">'
+        self.assertIn(marker, page)
+        raw = page.split(marker, 1)[1].split("</script>", 1)[0]
+        doc = json.loads(raw)
+        self.assertEqual(doc["@type"], "CreativeWork")
+        self.assertEqual(doc["@id"], "https://longyiagent.online/v/v_a")
+        self.assertEqual(doc["identifier"], "v_a")
+        self.assertEqual(doc["about"]["name"], "Agent A")
+        props = {p["name"]: p["value"] for p in doc["additionalProperty"]}
+        self.assertEqual(props["evidenceSha256"], "e" * 64)
+        self.assertEqual(props["signatureAlgorithm"], "Ed25519")
+        self.assertEqual(json.dumps(rec, sort_keys=True), original)
 
     def test_embed_snippets_point_at_verification_page_and_json(self):
         rec = json.loads(self.con.execute(
