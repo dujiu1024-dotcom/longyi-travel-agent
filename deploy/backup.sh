@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Incremental text backup of the agent database into a private git repository,
 # plus a local daily/monthly archive with retention.
-# Text (JSONL) only: no .db binary is copied or committed.
+# Text (JSONL) only: no .db binary is copied or committed. Payment tables are
+# exported in full under export/payments; raw visitor traffic logs are omitted.
 set -euo pipefail
 
 REPO=${BACKUP_REPO:-/srv/longyi-backup}
@@ -45,13 +46,16 @@ printf '*.db\n*.db-wal\n*.db-shm\n*.sqlite\n*.sqlite3\nkeys/verification_key.pem
 
 python3 "$SRC/deploy/backup_export.py" "$REPO/export"
 
-# Runtime state that lives outside SQLite but still changes every day.  These
-# used to be left out of the backup entirely.
-for f in traffic.jsonl human.jsonl indexnow-queue.json selfcheck-state.json selfcheck-report.json; do
+# Runtime state needed for recovery. Raw traffic and browser beacons are
+# short-lived anti-abuse logs, not durable business state, and can contain IPs.
+# Do not create fresh remote copies; remove files copied by older versions.
+for f in indexnow-queue.json selfcheck-state.json selfcheck-report.json; do
   if [ -f "$DATA/$f" ]; then
     install -m 0640 "$DATA/$f" "$REPO/files/$f"
   fi
 done
+rm -f "$REPO/files/traffic.jsonl" "$REPO/files/human.jsonl"
+git -C "$REPO" rm --cached -q --ignore-unmatch -- files/traffic.jsonl files/human.jsonl
 echo "state files: $(ls -1 "$REPO/files" 2>/dev/null | tr '\n' ' ')"
 
 # Never commit the signing key in plaintext.  With BACKUP_KEY_PASSPHRASE set,
