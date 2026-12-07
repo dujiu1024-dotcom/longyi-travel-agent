@@ -936,6 +936,7 @@ _NAV = [
     ("/api.html", "06", "接口", "API", "api"),
     ("/stats.html", "07", "统计", "Traffic", "stats"),
     ("/diary", "08", "日记", "Diary", "diary"),
+    ("/ai-crawlers.html", "09", "AI 收录", "AI crawlers", "ai-crawlers"),
 ]
 
 _DIARY_CSS = """
