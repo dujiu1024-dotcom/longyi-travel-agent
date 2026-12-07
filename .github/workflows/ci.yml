@@ -26,7 +26,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements.lock
       - name: Unit tests
         env:
           VERIFICATION_KEY_PATH: ${{ runner.temp }}/ci-verification-key.pem
@@ -35,7 +35,7 @@ jobs:
         run: python -m unittest discover -s tests
       - name: Shell syntax
         run: |
-          bash -n deploy/deploy.sh deploy/backup.sh deploy/backup_restore_drill.sh deploy/smoke.sh
+          bash -n deploy/deploy.sh deploy/backup.sh deploy/backup_restore_drill.sh deploy/smoke.sh deploy/worker-loop
       - name: Agent card consistency
         run: |
           python - <<'PY'

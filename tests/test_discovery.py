@@ -18,6 +18,37 @@ import exchange  # noqa: E402
 import server  # noqa: E402
 
 
+class LiteExportTests(unittest.TestCase):
+    def test_lite_export_preserves_discovery_fields_and_omits_long_evidence(self):
+        card = {
+            "name": "Agent A", "slug": "agent-a", "category": "other",
+            "card_url": "https://a.example/.well-known/agent-card.json",
+            "endpoint": "https://a.example/a2a", "verify": "verified", "vid": "v_a",
+            "description": "x" * 5000, "description_zh": "长描述" * 1000,
+            "skill_summary": "long skill evidence", "tries": [{"huge": "trail"}],
+        }
+        item = exchange._lite_cards([card], "https://agent.test/")[0]
+        self.assertEqual(item["verify"], "verified")
+        self.assertEqual(item["detail"], "https://agent.test/a/agent-a.html")
+        self.assertEqual(item["verification"], "https://agent.test/v/v_a")
+        self.assertNotIn("description", item)
+        self.assertNotIn("description_zh", item)
+        self.assertNotIn("skill_summary", item)
+        self.assertNotIn("tries", item)
+
+
+class OnboardingTests(unittest.TestCase):
+    def test_onboarding_documents_permissions_and_is_linked_from_llms(self):
+        for name in ("onboarding.html", "onboarding.md"):
+            with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+                text = f.read()
+            self.assertIn("agent-card.json", text)
+            self.assertIn("denied", text.lower()) if name.endswith(".md") else None
+            self.assertIn("/api/cards-lite.json", text)
+        with open(os.path.join(ROOT, "llms.txt"), encoding="utf-8") as f:
+            self.assertIn("/onboarding.md", f.read())
+
+
 class StaticCardIndexTests(unittest.TestCase):
     def test_build_replaces_marker_with_sorted_detail_links(self):
         tpl = "<ul><!--STATIC_CARDS_START--><!--STATIC_CARDS_END--></ul>"

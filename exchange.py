@@ -824,6 +824,24 @@ def hook_recall_stats(con):
     return {"sent": len(sent), "hook": cohort(True), "pre": cohort(False)}
 
 
+def _lite_cards(slim, base=BASE):
+    """Compact discovery projection, separate from the full compatibility snapshot."""
+    lite_keys = ("name", "name_zh", "category", "country", "provider", "endpoint",
+                 "website", "card_url", "protocol", "verify", "exchange",
+                 "first_seen", "last_seen", "verify_tier", "capability")
+    lite = []
+    for c in slim:
+        item = {k: c.get(k) for k in lite_keys}
+        slug = c.get("slug")
+        if slug:
+            item["slug"] = slug
+            item["detail"] = base + "a/%s.html" % slug
+            if c.get("vid"):
+                item["verification"] = base + "v/%s" % c["vid"]
+        lite.append(item)
+    return lite
+
+
 def build_static(db):
     """AI-friendly static API: per-category JSON, NDJSON, Markdown, llms.txt, sitemap."""
     os.makedirs(os.path.join(HERE, "api", "categories"), exist_ok=True)
@@ -843,6 +861,14 @@ def build_static(db):
         extra, changed = sitegen.build(cards, slim, db["updated"], CAT_LABELS, BASE, w)
     except Exception as e: print("sitegen failed:", str(e)[:200], flush=True)
     w("api/cards.json", json.dumps({"updated": db["updated"], "count": len(slim), "categories": CAT_LABELS, "cards": slim}, ensure_ascii=False, indent=1))
+    # Discovery-only full export: omit long descriptions, skill evidence and
+    # probing metadata. Clients needing those fields use the detail page or
+    # unchanged full /api/cards.json. Keep this compact enough for AI crawlers
+    # and bandwidth-limited clients to fetch the whole directory.
+    lite = _lite_cards(slim, BASE)
+    w("api/cards-lite.json", json.dumps(
+        {"updated": db["updated"], "count": len(lite), "cards": lite},
+        ensure_ascii=False, separators=(",", ":")))
     w("api/cards.ndjson", "\n".join(json.dumps(c, ensure_ascii=False) for c in slim) + "\n")
     idx = []
     for k, lab in CAT_LABELS.items():

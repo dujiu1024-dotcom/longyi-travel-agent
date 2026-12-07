@@ -15,7 +15,7 @@ STATIC_TOP = {
     "index.html", "cards.html", "visits.html", "startups.html", "verify.html", "demand.html", "api.html",
     "stats.html", "for-ai.md", "atlas.html", "pricing.html", "ai-crawlers.html",
     "site.js", "heartbeat.js", "site.css", "cards.json", "cards.md", "llms.txt", "llms-full.txt", "ai.txt", "openapi.json",
-    "worldmap.js", "worldmap.css",
+    "worldmap.js", "worldmap.css", "onboarding.html", "onboarding.md",
     "sitemap.xml", "sitemap_index.xml", "sitemap-diary.xml", "robots.txt", ".nojekyll", "agent-card.json",
 }
 STATIC_PREFIX = ("api/", "a/", "en/a/", "fonts/", ".well-known/")
@@ -531,6 +531,32 @@ def _beacon_path():
 _BEACON_FP = re.compile(r"^[a-z0-9-]{8,64}$")
 _BEACON_SEEN = {}
 _BEACON_LOCK = threading.Lock()
+_IP_FP_KEY = None
+
+
+def _ip_fingerprint(ip):
+    """Keyed, domain-separated IP fingerprint; resists known-IP dictionary lookups."""
+    global _IP_FP_KEY
+    if _IP_FP_KEY is None:
+        secret = config.IP_HASH_SECRET
+        if not secret:
+            try:
+                private, _, _, _ = verification._load_key()
+                from cryptography.hazmat.primitives import serialization
+                secret = private.private_bytes(
+                    encoding=serialization.Encoding.Raw,
+                    format=serialization.PrivateFormat.Raw,
+                    encryption_algorithm=serialization.NoEncryption(),
+                ).hex() if private is not None else ""
+            except Exception:
+                secret = ""
+        if not secret:
+            # Local development only; production has a signing key or explicit secret.
+            secret = "longyi-local-ip-fingerprint-v2"
+        _IP_FP_KEY = hashlib.sha256(
+            secret.encode("utf-8") + b"\nlongyi/ip-fingerprint/v2").digest()
+    return hmac.new(_IP_FP_KEY, (ip or "").encode("utf-8"),
+                    hashlib.sha256).hexdigest()[:16]
 
 
 def _record_beacon(fp, ip, ua, cookie="", tz=None, lang=""):
@@ -556,7 +582,7 @@ def _record_beacon(fp, ip, ua, cookie="", tz=None, lang=""):
         if len(_BEACON_SEEN) > 20000:
             _BEACON_SEEN.clear()
     rec = {"t": _now(), "fp": fp,
-           "ipfp": hashlib.sha256((ip or "").encode()).hexdigest()[:12],
+           "ipfp": _ip_fingerprint(ip), "ipfpv": 2,
            "ua": (ua or "")[:300], "tz": tz, "lang": lang}
     # Classify and geolocate at write time so beacon history does not need to
     # retain the plaintext IP. Old rows without these fields remain readable.
@@ -1725,8 +1751,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._control_verify(parsed.query, head)
         if path == "/api/authorization":
             return self._authorization_api(parsed.query, head)
-        if path in ("/pricing", "/pricing/"):
-            full = os.path.join(ROOT, "pricing.html")
+        if path in ("/pricing", "/pricing/", "/onboarding", "/onboarding/"):
+            name = "onboarding.html" if path.startswith("/onboarding") else "pricing.html"
+            full = os.path.join(ROOT, name)
             with open(full, "rb") as f:
                 body = f.read()
             return self._send(200, body, "text/html; charset=utf-8", {"Cache-Control": "no-cache"}, head)

@@ -59,6 +59,16 @@
         }
       }
     },
+    "/api/cards-lite.json": {
+      "get": {
+        "operationId": "listCardsLite",
+        "summary": "Compact full directory for AI ingestion",
+        "description": "Discovery fields only. Omits long descriptions, skill evidence and probe trails. Use /api/cards.json for the complete snapshot or /api/cards for filtered paged search.",
+        "responses": {
+          "200": {"description": "Compact cards", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CardsDoc"}}}}
+        }
+      }
+    },
     "/api/cards.ndjson": {
       "get": {
         "operationId": "streamCards",

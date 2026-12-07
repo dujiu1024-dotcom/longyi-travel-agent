@@ -53,6 +53,10 @@ VERIFY_HANDSHAKE = _env("VERIFY_HANDSHAKE", "0") == "1"
 # production should set OPS_ADMIN_TOKEN explicitly.
 OPS_ADMIN_TOKEN = _env("OPS_ADMIN_TOKEN")
 PROBE_AUTH_SECRET = _env("PROBE_AUTH_SECRET")
+# Dedicated key for privacy-preserving IP fingerprints. When unset, the web
+# process derives a separate HMAC key from its signing private key. This is
+# intentionally not the payment session secret or ops token.
+IP_HASH_SECRET = _env("IP_HASH_SECRET")
 PORT = int(os.environ.get("PORT", "8000") or 8000)
 DB_PATH = os.environ.get("AGENT_DB_PATH") or os.path.join(HERE, "data", "agent.db")
 

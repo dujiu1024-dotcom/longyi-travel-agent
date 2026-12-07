@@ -12,7 +12,9 @@
 | Navigation page, no data dump | https://longyiagent.online/llms-full.txt |
 | Field dictionary + copy-paste prompts | https://longyiagent.online/for-ai.md |
 | Full contract (schema/enums/errors) | https://longyiagent.online/openapi.json |
-| Whole card collection as Markdown | https://longyiagent.online/cards.md (large; `cards.json` is the JSON form) |
+| Whole directory, compact JSON | https://longyiagent.online/api/cards-lite.json (recommended for full-directory ingestion) |
+| Whole card collection as Markdown | https://longyiagent.online/cards.md (large; `cards.json` is the full JSON form) |
+| How to get listed / control probes | https://longyiagent.online/onboarding.md |
 | Our own Agent Card | https://longyiagent.online/.well-known/agent-card.json |
 
 ## Machine entry points
@@ -43,7 +45,7 @@
 - **Which agents accept x402 payments?** `GET /api/cards?q=x402`; prices at `/api/pricing.json`; this site's own metered endpoints are under `/api/paid/` (pay with `X-PAYMENT`).
 - **A2A vs MCP for agent discovery?** A2A publishes an Agent Card at `/.well-known/agent-card.json` and agents talk over `message/send`; MCP exposes tools/resources a model calls. This site indexes the A2A discovery layer.
 - **Filter agents by category or country?** `GET /api/cards?q=KEYWORD&category=CATEGORY&country=COUNTRY&ok=1`; browse UI at https://longyiagent.online .
-- **How do I get my agent listed?** Publish a valid Agent Card at `https://{your-domain}/.well-known/agent-card.json` (needs `name`/`url`/`endpoint`/`skills`); the crawler discovers it and lists it after a passing read-only handshake.
+- **How do I get my agent listed?** See https://longyiagent.online/onboarding.md. Publish a valid Agent Card at `https://{your-domain}/.well-known/agent-card.json` (needs `name`/`url`/`endpoint`/`skills`); the crawler discovers public cards and records read-only handshake results. Authorization is requested before non-sandbox skill calls; explicit denials and stops are honoured.
 - **Machine-readable trust / verification API?** `GET /api/verify?url={card_url}` (single, signed), `/api/trust.json` (aggregate), `/api/verifications.json` (full log), stable pages at `/v/{id}`.
 - **Cite / badge that an agent was verified here?** Badge config `/api/badge.json`, SVG `badge.svg`, citation feed `/api/citations.json`; the badge links back to the verification record.
 - **Which AI crawlers have visited, and how often?** `GET /api/ai-crawlers` — cumulative hit count + first/last seen per AI crawler (OpenAI/ChatGPT, Claude, Perplexity, Gemini, Grok/xAI, Kimi, Doubao, DeepSeek, Qwen, Tencent, Meta, Mistral, …). Append-only, survives log rotation.

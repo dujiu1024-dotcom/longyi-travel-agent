@@ -756,8 +756,11 @@ class TrafficClassificationTests(unittest.TestCase):
         self.assertEqual(rec["asn_cat"], "residential")
         self.assertEqual(rec["geo_cc"], "CN")
         self.assertEqual(rec["geo_lon"], 116.4)
-        self.assertEqual(rec["ipfp"], server.hashlib.sha256(
+        self.assertEqual(rec["ipfpv"], 2)
+        self.assertEqual(rec["ipfp"], server._ip_fingerprint("203.0.113.9"))
+        self.assertNotEqual(rec["ipfp"], server.hashlib.sha256(
             b"203.0.113.9").hexdigest()[:12])
+        self.assertEqual(len(rec["ipfp"]), 16)
         # New records can still be classified and geo-checked after IP removal.
         self.assertTrue(server._beacon_geo_ok(rec))
 
