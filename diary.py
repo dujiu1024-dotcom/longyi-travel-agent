@@ -618,6 +618,98 @@ def _drop_invented_cutoff(body):
     return "".join(p for p in parts if "数据截至" not in p).strip()
 
 
+# One-sided switches: when the validator flags fabricated dialogue or an
+# ungrounded causal claim, prefer surgically removing just that flourish over
+# killing a mostly-genuine entry. A lighter model routinely mixes a real
+# verbatim quote with one invented line of dialogue or one inferred cause; the
+# old all-or-nothing check threw the whole entry away and the retry kept
+# inventing, so the day was lost. These flags make the entry salvageable.
+SCRUB_FABRICATED_QUOTES = True
+SCRUB_UNGROUNDED_CAUSAL = True
+
+# Validation errors the salvage pass can fix by removing the offending flourish.
+# Only fabricated dialogue and ungrounded causal connectives are salvageable —
+# a lighter model mixes one invented line of dialogue or one "所以/因为" into an
+# otherwise genuine entry, and stripping it keeps the real substance. Numbers
+# ("numbers not present"), structural faults ("not a one-item", "empty", "title
+# longer", "body empty") and a claimed verification failure cause ("有的链接打不开"
+# when the breakdown shows none) are NOT salvageable: those are hard
+# hallucinations that can't be stripped without leaving a hollow or misleading
+# sentence, so they still fail outright.
+_SALVAGEABLE_RE = re.compile(r"quoted text|reported speech|causal sentence")
+
+
+def _neutralise_dialogue(sentence, f, quote_supported, allowed_ents):
+    """Remove fabricated quotes from a dialogue sentence, keep the narration."""
+    s = sentence
+    for pattern in (_QUOTE_RE, _ASCII_QUOTE_RE):
+        def _repl(m):
+            return "" if not quote_supported(m.group(1)) else m.group(0)
+        s = pattern.sub(_repl, s)
+    if not _QUOTE_RE.search(s) and not _ASCII_QUOTE_RE.search(s):
+        s = _DIALOGUE_RE.sub("留意到", s)
+    return re.sub(r"[ \t]+", " ", s).strip()
+
+
+def _neutralise_causal(sentence, f, breakdown):
+    """Drop the causal connective and unsupported failure-cause claims."""
+    s = _CAUSAL_RE.sub("", sentence)
+    for pattern, keys in _CAUSE_CLAIMS:
+        if pattern.search(s) and not any(
+                int(breakdown.get(k) or 0) > 0 for k in keys):
+            s = pattern.sub("", s)
+    return re.sub(r"[ \t]+", " ", s).strip()
+
+
+def _scrub_problem_sentences(title, body, f, day, same_day):
+    """Strip fabricated dialogue and ungrounded causal claims from the body.
+
+    Returns the cleaned body. Only runs when the feature flags are on. Numbers
+    are re-checked by the caller after scrubbing, so removing a sentence that
+    carried invented figures also removes those figures.
+    """
+    breakdown = f.get("verify_failure_breakdown") or {}
+    # Local quote_supported mirrors _claim_errors' entity-level rule.
+    allowed_texts = [_normalise(t) for t in _allowed_texts(f) if _normalise(t)]
+    allowed_ents = set()
+    for t in _allowed_texts(f):
+        allowed_ents |= _quote_entities(t)
+    allowed_nums = _allowed_numbers(f)
+
+    def quote_supported(q):
+        qn = _normalise(q)
+        if len(qn) < 2:
+            return True
+        if any(a and (a in qn or qn in a) for a in allowed_texts):
+            return True
+        if any(e in qn for e in allowed_ents):
+            return True
+        return any(n in allowed_nums for n in re.findall(r"\d+", q))
+
+    out = []
+    for sentence in re.split(r"(?<=[。！？；\n])", body):
+        s = sentence.strip()
+        if not s:
+            continue
+        if SCRUB_FABRICATED_QUOTES and _DIALOGUE_RE.search(s):
+            quotes = [m.group(1) for m in _QUOTE_RE.finditer(s)]
+            quotes += [m.group(1) for m in _ASCII_QUOTE_RE.finditer(s)]
+            grounded = (any(quote_supported(q) for q in quotes)
+                        or _reply_supported(s, f)
+                        or bool(_quote_entities(s) & allowed_ents))
+            if quotes and not grounded:
+                s = _neutralise_dialogue(s, f, quote_supported, allowed_ents)
+        if SCRUB_UNGROUNDED_CAUSAL and s:
+            if (_CAUSAL_RE.search(s) and not _grounded(s, f)) or any(
+                    p.search(s) and not any(int(breakdown.get(k) or 0) > 0
+                                            for k in keys)
+                    for p, keys in _CAUSE_CLAIMS):
+                s = _neutralise_causal(s, f, breakdown)
+        if s:
+            out.append(s if s.endswith(("。", "！", "？", "；", "\n")) else s + "。")
+    return "".join(out).strip()
+
+
 def _accept(arr, f, day, same_day=False):
     if not isinstance(arr, list) or len(arr) != 1 or not isinstance(arr[0], dict):
         return False, "", "", "not a one-item JSON array"
@@ -637,9 +729,25 @@ def _accept(arr, f, day, same_day=False):
     errors = _claim_errors(title, body, f, day, same_day)
     if bad:
         errors.append("numbers not present in the facts: " + ", ".join(bad))
-    if errors:
-        return False, "", "", "; ".join(dict.fromkeys(errors))
-    return True, title, body, ""
+    if not errors:
+        return True, title, body, ""
+    # Salvage pass: fabricated dialogue and ungrounded causal claims are the two
+    # inventions a lighter model mixes into an otherwise genuine entry. Strip
+    # just those and re-validate rather than discarding the whole day. Numbers
+    # and structural faults are NOT salvageable — those still fail.
+    salvageable = [e for e in errors if _SALVAGEABLE_RE.search(e)]
+    if salvageable and (SCRUB_FABRICATED_QUOTES or SCRUB_UNGROUNDED_CAUSAL):
+        scrubbed = _scrub_problem_sentences(title, body, f, day, same_day)
+        if scrubbed and len(scrubbed) >= BODY_MIN:
+            bad2 = list(dict.fromkeys(_bad_numbers(title, allowed)
+                                      + _bad_numbers(scrubbed, allowed)))
+            errors2 = _claim_errors(title, scrubbed, f, day, same_day)
+            if bad2:
+                errors2.append("numbers not present in the facts: "
+                               + ", ".join(bad2))
+            if not errors2:
+                return True, title, scrubbed, ""
+    return False, "", "", "; ".join(dict.fromkeys(errors))
 
 
 def _call_llm(llm, prompt, n=1, meta=None):
