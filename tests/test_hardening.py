@@ -397,6 +397,53 @@ class VisitTranslationTests(unittest.TestCase):
                     os.environ[k] = v
 
 
+class LLMProviderCooldownTests(unittest.TestCase):
+    def setUp(self):
+        import exchange
+        self.exchange = exchange
+        self.saved_env = {k: os.environ.get(k) for k in exchange.LLM_KEY_ENVS}
+        self.saved_env["GROQ_MODEL"] = os.environ.get("GROQ_MODEL")
+        for k in exchange.LLM_KEY_ENVS:
+            os.environ.pop(k, None)
+        self.old_dead = dict(exchange.DEAD)
+        self.old_until = dict(exchange.DEAD_UNTIL)
+        exchange.DEAD.clear()
+        exchange.DEAD_UNTIL.clear()
+
+    def tearDown(self):
+        for k, v in self.saved_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        self.exchange.DEAD.clear()
+        self.exchange.DEAD.update(self.old_dead)
+        self.exchange.DEAD_UNTIL.clear()
+        self.exchange.DEAD_UNTIL.update(self.old_until)
+
+    def test_cooled_down_provider_is_retried(self):
+        ex = self.exchange
+        os.environ["GROQ_API_KEY"] = "test-key"
+        os.environ["GROQ_MODEL"] = "test-model"
+        ex.DEAD["GROQ_API_KEY"] = 2
+        ex.DEAD_UNTIL["GROQ_API_KEY"] = time.monotonic() + 300
+        with mock.patch.object(ex.urllib.request, "urlopen") as urlopen:
+            self.assertIsNone(ex.llm_json("prompt", 1))
+            urlopen.assert_not_called()
+
+        # Cooldown elapsed: the same provider is probed again automatically.
+        ex.DEAD_UNTIL["GROQ_API_KEY"] = 0
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps(
+            {"choices": [{"message": {"content": '[{"title":"t","body":"b"}]'}}]}).encode()
+        meta = {}
+        with mock.patch.object(ex.urllib.request, "urlopen", return_value=response):
+            arr = ex.llm_json("prompt", 1, meta=meta)
+        self.assertEqual(arr, [{"title": "t", "body": "b"}])
+        self.assertEqual(meta["provider"], "GROQ_API_KEY")
+        self.assertEqual(ex.DEAD.get("GROQ_API_KEY"), 0)
+
+
 class StatusMachineTests(unittest.TestCase):
     def test_hello_all_network_failure_is_transient(self):
         import exchange

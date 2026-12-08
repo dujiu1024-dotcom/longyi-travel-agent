@@ -199,6 +199,29 @@ def facts(con, day, cutoff=None):
     out["verify_failure_breakdown"] = {
         (k or "unknown"): int(n) for k, n in failures if (k or "") != "verified" and int(n) > 0
     }
+    # HTTP status codes are evidence too, not invented metrics. A faithful line
+    # such as "有的端点回了 404" used to be rejected by the number whitelist even
+    # when that exact 404 was stored in the verification record. Collect only
+    # the statuses observed in this day's own check attempts.
+    observed_codes = set()
+    for (record,) in con.execute(
+            "SELECT record FROM verifications WHERE checked_at>=? AND checked_at<?",
+            (start, end)).fetchall():
+        try:
+            doc = json.loads(record) if isinstance(record, (str, bytes)) else {}
+        except (TypeError, ValueError):
+            continue
+        check = doc.get("check") if isinstance(doc, dict) else {}
+        if not isinstance(check, dict):
+            continue
+        candidates = [check.get("http_status")]
+        attempts = check.get("attempts")
+        if isinstance(attempts, list):
+            candidates += [a.get("http_status") for a in attempts if isinstance(a, dict)]
+        for code in candidates:
+            if isinstance(code, int) and 100 <= code <= 599:
+                observed_codes.add(str(code))
+    out["observed_http_codes"] = sorted(observed_codes)
 
     laps = hellos = hello_ok = probed = 0
     for (doc,) in con.execute("SELECT doc FROM laps WHERE t>=? AND t<?", (start, end)).fetchall():
@@ -243,10 +266,9 @@ def short_entry(f):
 
     bits = []
     if f.get("visits"):
-        tail = f"，留下 {f['messages']} 条留言" if f.get("messages") else ""
-        bits.append(f"今天来了 {f['visits']} 位访客{tail}。")
-    elif f.get("messages"):
-        bits.append(f"今天收到 {f['messages']} 条留言。")
+        bits.append(f"今天记录了 {f['visits']} 位访客的来访。")
+    if f.get("messages"):
+        bits.append(f"收到 {f['messages']} 条留言。")
     if f.get("new_cards"):
         names = f.get("new_card_names") or []
         tail = f"，其中一张叫「{names[0]}」" if names else ""
@@ -257,9 +279,36 @@ def short_entry(f):
         bits.append(f"顺手做了 {f['verifications']} 次验真，{f['verified']} 次通过。")
     if f.get("laps"):
         bits.append(f"自己出门巡了 {f['laps']} 圈。")
-    bits.append("材料不多，就记到这里。")
+    bits.append("先把这些能核对的记录留在这里。" if material(f) >= FULL_MIN
+                else "材料不多，就记到这里。")
     title = "遇见新面孔" if f.get("new_cards") else ("有客来访" if (f.get("visits") or f.get("messages")) else "短短的今天")
     return title, "".join(bits)
+
+
+def milestone_entry(f, node):
+    """Deterministic milestone note used when every model provider fails.
+
+    The threshold/value and all daily counts already live in ``f`` and its
+    number whitelist, so this cannot invent a figure or a cause. It is less
+    literary than the model draft, but the day still gets a truthful entry.
+    """
+    ms = dict(f.get("milestone") or {})
+    label = str(ms.get("label") or node.get("label") or "累计记录")
+    threshold = ms.get("threshold", node.get("threshold"))
+    value = ms.get("value", node.get("value"))
+    if ms.get("is_first"):
+        bits = [f"翻册子时看到，{label}这一页留了下来，现在已经攒到 {value}。"]
+    else:
+        bits = [f"翻册子时看到，{label}第一次越过 {threshold} 这道刻度，现在累计到 {value}。"]
+    names = [str(n) for n in (f.get("new_card_names") or []) if n][:2]
+    if names:
+        bits.append("今天新收录的名片里有" + "、".join(names) + "。")
+    if f.get("verifications"):
+        bits.append(f"当天做了 {f['verifications']} 次验真，{f['verified']} 次通过。")
+    if f.get("laps"):
+        bits.append(f"我照旧出门巡了 {f['laps']} 圈。")
+    bits.append("这一页先折个角，留作记号。")
+    return "翻到越线的那一页", "".join(bits)
 
 
 # --- model -----------------------------------------------------------------
@@ -287,6 +336,7 @@ C. 至少一处真实情绪（高兴、意外、被晾、好奇等），由当�
 13. 口径唯一：一篇里对同一个量只用一套口径的数字。当天指标用 hellos/hello_ok/laps/new_cards/verifications/verified/messages（这些是本日 UTC+8 窗口）；「replies」里若出现「38 loops / 387 hellos / 74 replies / directory grew from X to Y」这类，是另一套（近24h 滚动）口径，和当天的 hellos/laps 不是同一个数——不要把它和当天指标混在同一句里说，否则读者会当成自相矛盾。要么只用当天指标，要么明确说"我这轮自己报过近24小时是387次hello"，不要无解释地并列两套数。
 14. 不要写 facts 里没有的城市、国家或具体时段；地点只用 facts.countries 和 facts.cities 里出现过的值。
 15. 地理口径要写对（最容易犯的错）。你是顺着公网域名到处跑的，敲的门散落世界各地，不是"只在本机网络里游荡"，也不是"没去任何城市"。区分两个概念：服务器在哪（运营者机房）不等于你敲门的目标地（全球端点）。日记写的是后者——你今天去过的地方。有 facts.countries / facts.cities 就点名（如"横跨了US、GB、FR，落脚过City of London"），没有就别硬编国家，只写敲过的域名。
+16. observed_http_codes 是当天验真记录里实际出现过的 HTTP 状态码。只有其中列出的数字（如 404、429）才能作为"某个端点返回的状态码"引用；它们不是失败次数，不能写成"404 次"。没有列出的状态码绝对不能写。
 
 今天的事实（JSON）：
 {facts}
@@ -351,20 +401,46 @@ TRANSLATE_PROMPT = """Translate this Chinese diary entry into natural English. K
 _QUOTE_RE = re.compile(r"[“「『]([^”」』]{1,80})[”」』]")
 _ASCII_QUOTE_RE = re.compile(r'"([^"\n]{1,80})"')
 _DIALOGUE_RE = re.compile(r"(回了|回复了|说了|问了|听见了|答道|回答说|跟我说|跟我讲|告诉我)")
+_HTTP_STATUS_PHRASE_RE = re.compile(
+    r"(?:回(?:复|应)?了(?:一个)?|返回(?:了)?|响应(?:了)?|给出(?:了)?)\s*"
+    r"(?:HTTP\s*)?[1-5]\d{2}(?!\d)", re.I)
+
+
+def _has_reported_speech(sentence):
+    """'回了 404' is an HTTP response, not a claimed visitor conversation."""
+    return bool(_DIALOGUE_RE.search(_HTTP_STATUS_PHRASE_RE.sub("", str(sentence or ""))))
+
+
 _CAUSAL_RE = re.compile(r"(因为|由于|所以|因此|于是|导致|之所以|结果)")
 _FINALITY_RE = re.compile(r"(今天就这样|今天就到(?:这|这里)|今天结束|今天到此|一天结束|"
                           r"今天就先到(?:这|这里)|明天见|明天再(?:出来|溜达|见))")
 _CAUSE_CLAIMS = (
     (re.compile(r"(?:链接|地址|站点)?(?:打不开|进不去|访问不了|连不上|不可达)"),
-     ("unreachable", "transient", "no_endpoint", "invalid_endpoint")),
+     ("unreachable", "transient", "no_endpoint", "invalid_endpoint", "http:404", "http:410")),
     (re.compile(r"(?:超时|timeout)", re.I), ("transient",)),
     (re.compile(r"(?:内容)?(?:对不上|不匹配|不符)"),
      ("version_mismatch", "method_mismatch", "input_shape_mismatch", "protocol_mismatch")),
-    (re.compile(r"(?:404|找不到端点|没有端点|无端点)"), ("no_endpoint",)),
-    (re.compile(r"(?:限流|太频繁|rate.?limit)", re.I), ("rate_limited",)),
-    (re.compile(r"(?:要授权|需要授权|要登录|需要登录|401|缺少凭证)"), ("auth_required",)),
-    (re.compile(r"(?:要付费|需要付费|要付款|需要付款|402)"), ("payment_required",)),
+    (re.compile(r"(?:404|找不到端点|没有端点|无端点)"),
+     ("no_endpoint", "http:404", "http:405", "http:410")),
+    (re.compile(r"(?:限流|太频繁|rate.?limit)", re.I), ("rate_limited", "http:429")),
+    (re.compile(r"(?:要授权|需要授权|要登录|需要登录|401|403|缺少凭证)"),
+     ("auth_required", "http:401", "http:403")),
+    (re.compile(r"(?:要付费|需要付费|要付款|需要付款|402)"),
+     ("payment_required", "http:402")),
 )
+
+
+def _cause_supported(f, keys):
+    """A failure-cause claim is grounded in a result bucket or observed code."""
+    breakdown = f.get("verify_failure_breakdown") or {}
+    observed = {str(c) for c in (f.get("observed_http_codes") or [])}
+    for key in keys:
+        if key.startswith("http:"):
+            if key.split(":", 1)[1] in observed:
+                return True
+        elif int(breakdown.get(key) or 0) > 0:
+            return True
+    return False
 
 
 def _normalise(s):
@@ -563,7 +639,7 @@ def _claim_errors(title, body, f, day, same_day):
 
     sentences = [s for s in re.split(r"[。！？；\n]+", body) if s.strip()]
     for sentence in sentences:
-        if _DIALOGUE_RE.search(sentence):
+        if _has_reported_speech(sentence):
             quotes = [m.group(1) for m in _QUOTE_RE.finditer(sentence)]
             quotes += [m.group(1) for m in _ASCII_QUOTE_RE.finditer(sentence)]
             supported = any(quote_supported(q) for q in quotes)
@@ -581,11 +657,10 @@ def _claim_errors(title, body, f, day, same_day):
             errors.append("causal sentence without a supporting fact")
             break
 
-    breakdown = f.get("verify_failure_breakdown") or {}
     for sentence in sentences:
         for pattern, keys in _CAUSE_CLAIMS:
             if pattern.search(sentence):
-                if not any(int(breakdown.get(k) or 0) > 0 for k in keys):
+                if not _cause_supported(f, keys):
                     errors.append("verification failure cause not in the facts")
                     break
         else:
@@ -651,12 +726,11 @@ def _neutralise_dialogue(sentence, f, quote_supported, allowed_ents):
     return re.sub(r"[ \t]+", " ", s).strip()
 
 
-def _neutralise_causal(sentence, f, breakdown):
+def _neutralise_causal(sentence, f):
     """Drop the causal connective and unsupported failure-cause claims."""
     s = _CAUSAL_RE.sub("", sentence)
     for pattern, keys in _CAUSE_CLAIMS:
-        if pattern.search(s) and not any(
-                int(breakdown.get(k) or 0) > 0 for k in keys):
+        if pattern.search(s) and not _cause_supported(f, keys):
             s = pattern.sub("", s)
     return re.sub(r"[ \t]+", " ", s).strip()
 
@@ -668,8 +742,6 @@ def _scrub_problem_sentences(title, body, f, day, same_day):
     are re-checked by the caller after scrubbing, so removing a sentence that
     carried invented figures also removes those figures.
     """
-    breakdown = f.get("verify_failure_breakdown") or {}
-    # Local quote_supported mirrors _claim_errors' entity-level rule.
     allowed_texts = [_normalise(t) for t in _allowed_texts(f) if _normalise(t)]
     allowed_ents = set()
     for t in _allowed_texts(f):
@@ -691,7 +763,7 @@ def _scrub_problem_sentences(title, body, f, day, same_day):
         s = sentence.strip()
         if not s:
             continue
-        if SCRUB_FABRICATED_QUOTES and _DIALOGUE_RE.search(s):
+        if SCRUB_FABRICATED_QUOTES and _has_reported_speech(s):
             quotes = [m.group(1) for m in _QUOTE_RE.finditer(s)]
             quotes += [m.group(1) for m in _ASCII_QUOTE_RE.finditer(s)]
             grounded = (any(quote_supported(q) for q in quotes)
@@ -701,10 +773,9 @@ def _scrub_problem_sentences(title, body, f, day, same_day):
                 s = _neutralise_dialogue(s, f, quote_supported, allowed_ents)
         if SCRUB_UNGROUNDED_CAUSAL and s:
             if (_CAUSAL_RE.search(s) and not _grounded(s, f)) or any(
-                    p.search(s) and not any(int(breakdown.get(k) or 0) > 0
-                                            for k in keys)
+                    p.search(s) and not _cause_supported(f, keys)
                     for p, keys in _CAUSE_CLAIMS):
-                s = _neutralise_causal(s, f, breakdown)
+                s = _neutralise_causal(s, f)
         if s:
             out.append(s if s.endswith(("。", "！", "？", "；", "\n")) else s + "。")
     return "".join(out).strip()
@@ -774,6 +845,47 @@ def _save(con, rec):
     con.commit()
 
 
+def _llm_audit(meta):
+    """Provider/model attempts for the stored basis; never contains secrets."""
+    if not isinstance(meta, dict) or not meta:
+        return None
+    out = {}
+    for key in ("provider", "model", "providers_tried", "last_error"):
+        if meta.get(key):
+            out[key] = meta[key]
+    return out or None
+
+
+def _save_rule_fallback(con, day, f, now, reason, after_attempts, audit=None):
+    """Publish a deterministic, facts-only entry after model retries are spent."""
+    title, body = short_entry(f)
+    cutoff = f.get("data_cutoff")
+    if cutoff and "数据截至" not in body:
+        body = f"数据截至 {cutoff}。" + body
+    same_day = bool(cutoff)
+    ok, title, body, err = _accept([{"title": title, "body": body}], f, day, same_day=same_day)
+    if not ok:
+        raise RuntimeError("rule fallback failed validation: " + err)
+    basis = dict(f)
+    basis["_fallback"] = {"kind": "rules", "reason": str(reason or "")[:300],
+                          "after_attempts": max(1, int(after_attempts))}
+    if audit:
+        basis["_llm"] = audit
+    rec = {"date": day, "title": title, "body": body, "basis": basis,
+           "model": "rules:fallback", "generated_at": _now_iso(now), "status": "ok",
+           "error": None, "title_en": None, "body_en": None, "translated_at": None}
+    _save(con, rec)
+    return rec
+
+
+def _fallback_from_failure(con, day, cutoff, failed_rec, now, attempts):
+    f = facts(con, day, cutoff=cutoff)
+    old_basis = (failed_rec or {}).get("basis") or {}
+    return _save_rule_fallback(
+        con, day, f, now, (failed_rec or {}).get("error") or "retry budget exhausted",
+        attempts, audit=old_basis.get("_llm"))
+
+
 def generate(con, day=None, force=False, llm=None, now=None, cutoff=None, attempt=1):
     """Generate (or return) one day's entry. Raises ValueError on a bad date."""
     now = now or datetime.datetime.now(datetime.timezone.utc)
@@ -807,6 +919,9 @@ def generate(con, day=None, force=False, llm=None, now=None, cutoff=None, attemp
     def failed(error):
         b = dict(basis)
         b["_attempts"] = max(1, int(attempt))
+        audit = _llm_audit(meta)
+        if audit:
+            b["_llm"] = audit
         rec = {"date": day, "title": "", "body": "", "basis": b,
                "model": meta.get("model") or meta.get("provider") or "",
                "generated_at": _now_iso(now), "status": "failed",
@@ -890,13 +1005,19 @@ def maybe_generate(con, now=None, llm=None):
         basis = existing.get("basis") or {}
         attempts = max(1, int(basis.get("_attempts") or 1))
         if attempts >= RETRY_MAX:
-            return None
+            return _fallback_from_failure(con, day, cutoff, existing, now, attempts)
         last = _parse_iso(existing.get("generated_at"))
         if last and now - last < datetime.timedelta(minutes=RETRY_MINUTES):
             return None
-        return generate(con, day, force=True, llm=llm, now=now, cutoff=cutoff,
-                        attempt=attempts + 1)
-    return generate(con, day, llm=llm, now=now, cutoff=cutoff, attempt=1)
+        rec = generate(con, day, force=True, llm=llm, now=now, cutoff=cutoff,
+                       attempt=attempts + 1)
+        if rec.get("status") != "ok" and attempts + 1 >= RETRY_MAX:
+            return _fallback_from_failure(con, day, cutoff, rec, now, attempts + 1)
+        return rec
+    rec = generate(con, day, llm=llm, now=now, cutoff=cutoff, attempt=1)
+    if rec.get("status") != "ok" and RETRY_MAX <= 1:
+        return _fallback_from_failure(con, day, cutoff, rec, now, 1)
+    return rec
 
 
 # --- persistence / API -----------------------------------------------------
@@ -1455,6 +1576,32 @@ def _milestone_allowed(f):
     return extra
 
 
+def _save_milestone_rule_fallback(con, node, now, reason, attempts, audit=None):
+    """Truthful deterministic milestone entry used after model retries fail."""
+    day = node["day"]
+    f = _milestone_facts(con, day, node)
+    title, body = milestone_entry(f, node)
+    ok, title, body, err = _accept(
+        [{"title": title, "body": body}], f, day, same_day=False)
+    if not ok:
+        raise RuntimeError("milestone rule fallback failed validation: " + err)
+    extra = _milestone_allowed(f)
+    allowed = _allowed_numbers(f) | _day_numbers(day) | extra
+    if _bad_numbers(title, allowed) or _bad_numbers(body, allowed):
+        raise RuntimeError("milestone rule fallback failed number validation")
+    basis = dict(f)
+    basis["_fallback"] = {"kind": "rules", "reason": str(reason or "")[:300],
+                          "after_attempts": max(1, int(attempts))}
+    if audit:
+        basis["_llm"] = audit
+    rec = {"date": day, "node_key": node["key"], "title": title, "body": body,
+           "basis": basis, "model": "rules:fallback", "generated_at": _now_iso(now),
+           "status": "ok", "error": None, "title_en": None, "body_en": None,
+           "translated_at": None}
+    _save_milestone(con, rec)
+    return rec
+
+
 def generate_milestone(con, node, llm=None, now=None, force=False):
     """Write one milestone entry, dated to the day the threshold was crossed."""
     now = now or datetime.datetime.now(datetime.timezone.utc)
@@ -1479,10 +1626,14 @@ def generate_milestone(con, node, llm=None, now=None, force=False):
     def failed(error):
         prev_rec = get_milestone(con, day, node["key"])
         prev_basis = (prev_rec.get("basis") or {}) if prev_rec else {}
-        attempts = max(1, int(prev_basis.get("_attempts") or 1)) + 1
+        attempts = max(0, int(prev_basis.get("_attempts") or 0)) + 1
         b = dict(basis); b["_attempts"] = attempts
+        audit = _llm_audit(meta)
+        if audit:
+            b["_llm"] = audit
         rec = {"date": day, "node_key": node["key"], "title": "", "body": "", "basis": b,
-               "model": "", "generated_at": _now_iso(now), "status": "failed",
+               "model": meta.get("model") or meta.get("provider") or "",
+               "generated_at": _now_iso(now), "status": "failed",
                "error": str(error)[:500], "title_en": None, "body_en": None,
                "translated_at": None}
         _save_milestone(con, rec)
@@ -1560,11 +1711,23 @@ def maybe_milestone(con, llm=None, now=None, limit=3):
             basis = existing.get("basis") or {}
             attempts = max(1, int(basis.get("_attempts") or 1))
             if attempts >= RETRY_MAX:
+                rec = _save_milestone_rule_fallback(
+                    con, node, now, existing.get("error") or "retry budget exhausted",
+                    attempts, audit=basis.get("_llm"))
+                print("milestone:", node["key"], node.get("threshold"), node["day"],
+                      rec.get("status"), rec.get("model"), flush=True)
                 continue
             g = _parse_iso(existing.get("generated_at"))
             if g and now - g < datetime.timedelta(minutes=RETRY_MINUTES):
                 continue
         rec = generate_milestone(con, node, llm=llm, now=now)
+        if rec and rec.get("status") != "ok":
+            prev_basis = rec.get("basis") or {}
+            attempts = max(1, int(prev_basis.get("_attempts") or 1))
+            if attempts >= RETRY_MAX:
+                rec = _save_milestone_rule_fallback(
+                    con, node, now, rec.get("error"), attempts,
+                    audit=prev_basis.get("_llm"))
         if rec:
             last = rec
             print("milestone:", node["key"], node.get("threshold"), node["day"],

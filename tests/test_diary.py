@@ -340,6 +340,30 @@ class DiaryGenerateTests(unittest.TestCase):
         rec = diary.generate(self.con, DAY, llm=llm, now=NEXT_DAY)
         self.assertEqual(rec["status"], "ok")
 
+    def test_accepts_observed_http_status_as_failure_cause(self):
+        # 404 is both a status code and a number. It must be accepted when that
+        # exact code appears in this day's verification attempts, rather than
+        # rejected as an invented metric.
+        for i in range(3):
+            visit(self.con, f"2026-12-02T0{i}:00:00Z")
+        verification(self.con, "2026-12-02T05:00:00Z", "not_a2a", 4)
+        self.con.execute("UPDATE verifications SET record=? WHERE id='v4'",
+                         (json.dumps({"check": {"attempts": [{"http_status": 404}]}}),))
+        item = {"title": "敲门", "body": pad("有的地址回了 404，我就记下这一扇没开的门。")}
+        llm = FakeLLM(generated=[item])
+        rec = diary.generate(self.con, DAY, llm=llm, now=NEXT_DAY)
+        self.assertEqual(rec["status"], "ok", rec.get("error"))
+        self.assertIn("404", rec["body"])
+
+    def test_rejects_unobserved_http_status(self):
+        for i in range(3):
+            visit(self.con, f"2026-12-02T0{i}:00:00Z")
+        item = {"title": "敲门", "body": pad("有的地址回了 404。")}
+        llm = FakeLLM(generated=[item, item])
+        rec = diary.generate(self.con, DAY, llm=llm, now=NEXT_DAY)
+        self.assertEqual(rec["status"], "failed")
+        self.assertIn("numbers not present", rec["error"])
+
     def test_title_and_body_hard_limits(self):
         for i in range(3):
             visit(self.con, f"2026-12-02T0{i}:00:00Z")
@@ -442,9 +466,29 @@ class DiaryScheduleTests(unittest.TestCase):
 
         third = diary.maybe_generate(
             self.con, now=t0 + datetime.timedelta(minutes=60), llm=llm)
-        self.assertEqual(third["basis"]["_attempts"], 3)
+        self.assertEqual(third["status"], "ok")
+        self.assertEqual(third["model"], "rules:fallback")
 
-        # Three failures is the cap.
+        # The fallback is final for the automatic scheduler.
+        self.assertIsNone(diary.maybe_generate(
+            self.con, now=t0 + datetime.timedelta(minutes=90), llm=llm))
+
+    def test_third_failure_publishes_truthful_rule_fallback(self):
+        for i in range(3):
+            visit(self.con, f"2026-12-02T0{i}:00:00Z")
+        bad = {"title": "编的", "body": pad("今天来了 999 位访客。")}
+        llm = FakeLLM(generated=[bad] * 6)
+        t0 = datetime.datetime(2026, 12, 3, 3, 0, tzinfo=diary.TZ)
+        self.assertEqual(diary.maybe_generate(self.con, now=t0, llm=llm)["status"], "failed")
+        self.assertEqual(diary.maybe_generate(
+            self.con, now=t0 + datetime.timedelta(minutes=30), llm=llm)["status"], "failed")
+        rec = diary.maybe_generate(
+            self.con, now=t0 + datetime.timedelta(minutes=60), llm=llm)
+        self.assertEqual(rec["status"], "ok")
+        self.assertEqual(rec["model"], "rules:fallback")
+        self.assertEqual(rec["basis"]["_fallback"]["after_attempts"], 3)
+        self.assertIn("3", rec["body"])
+        # The fallback is now the published entry and is not regenerated.
         self.assertIsNone(diary.maybe_generate(
             self.con, now=t0 + datetime.timedelta(minutes=90), llm=llm))
 

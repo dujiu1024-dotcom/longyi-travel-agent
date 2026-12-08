@@ -217,6 +217,30 @@ class GenerateTests(unittest.TestCase):
         pend = milestones.pending(self.con)
         self.assertIn(milestones.FIRST_KEY, {m["key"] for m in pend})
 
+    def test_third_failed_milestone_uses_truthful_rule_fallback(self):
+        node = {"key": milestones.FIRST_KEY, "group": "起点", "label": "刚接触这个世界",
+                "threshold": 1, "day": "2026-11-30", "value": 3, "is_first": True}
+
+        class BadLLM:
+            def __call__(self, prompt, n=1, meta=None):
+                if "Translate this Chinese diary entry" in prompt:
+                    return [{"title": "x", "body": "x."}]
+                return "not a one-item array"
+
+        llm = BadLLM()
+        now = datetime.datetime(2026, 12, 7, 12, 0, tzinfo=UTC)
+        rec = diary.generate_milestone(self.con, node, llm=llm, now=now)
+        self.assertEqual(rec["status"], "failed")
+        self.assertEqual(rec["basis"]["_attempts"], 1)
+        for minutes in (30, 60):
+            rec = diary.maybe_milestone(
+                self.con, llm=llm, now=now + datetime.timedelta(minutes=minutes))
+        self.assertEqual(rec["status"], "ok")
+        self.assertEqual(rec["model"], "rules:fallback")
+        self.assertIn("3", rec["body"])
+        self.assertEqual(rec["basis"]["milestone"]["threshold"], 1)
+        self.assertIn(milestones.FIRST_KEY, milestones.fired(self.con, "2026-11-30"))
+
     def test_milestone_is_independent_of_the_narrative_diary(self):
         # The crossing day already has a curated narrative entry. The milestone
         # still gets its OWN row in a separate table; the narrative is untouched.

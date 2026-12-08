@@ -558,6 +558,11 @@ def translate(text):
     return ""
 
 DEAD = {}
+DEAD_UNTIL = {}
+# A 429 or transient gateway failure must not disable a provider for the rest
+# of a long-running worker's life. After two consecutive failures, skip it for
+# this long and then probe it again automatically.
+PROVIDER_COOLDOWN = float(os.environ.get("LLM_PROVIDER_COOLDOWN_SECONDS", "300"))
 def llm_translate_batch(items):
     """items: list of (name, description). Uses a free model on Kilo gateway (KILO_API_KEY) or OpenRouter (OPENROUTER_API_KEY)."""
     prompt = ("Translate each item's name and description into natural Simplified Chinese. Keep product/brand names, URLs and code as-is "
@@ -589,7 +594,15 @@ def llm_json(prompt, n, meta=None):
         ("COHERE_API_KEY", "https://api.cohere.ai/compatibility/v1/chat/completions", "COHERE_MODEL", "command-a-03-2025"),
         ("NVIDIA_API_KEY", "https://integrate.api.nvidia.com/v1/chat/completions", "NVIDIA_MODEL", "meta/llama-3.3-70b-instruct")):
         key = os.environ.get(key_env)
-        if not key or DEAD.get(key_env, 0) >= 2: continue
+        if not key:
+            continue
+        now_mono = time.monotonic()
+        if DEAD.get(key_env, 0) >= 2:
+            if now_mono < DEAD_UNTIL.get(key_env, 0):
+                continue
+            # Cooldown elapsed: give this provider another full two-strike run.
+            DEAD[key_env] = 0
+            DEAD_UNTIL.pop(key_env, None)
         try:
             payload = {"model": os.environ.get(model_env, default_model), "messages": [{"role": "user", "content": prompt}], "temperature": 0}
             if key_env in ("SENSENOVA_API_KEY", "SENSENOVA_BACKUP_API_KEY"): payload["reasoning_effort"] = "none"
@@ -607,13 +620,22 @@ def llm_json(prompt, n, meta=None):
                     raise
                 arr = json.JSONDecoder().raw_decode(out, start)[0]
             if isinstance(arr, list) and len(arr) == n:
+                DEAD[key_env] = 0
+                DEAD_UNTIL.pop(key_env, None)
                 if meta is not None:
                     meta["provider"] = key_env
                     meta["model"] = payload["model"]
                 return arr
+            raise ValueError(f"unexpected model payload: expected a length-{n} JSON array")
         except Exception as e:
             DEAD[key_env] = DEAD.get(key_env, 0) + 1
-            print(key_env, "translate failed:", str(e)[:120], flush=True)
+            if DEAD[key_env] >= 2:
+                DEAD_UNTIL[key_env] = time.monotonic() + PROVIDER_COOLDOWN
+            if meta is not None:
+                tried = list(dict.fromkeys(meta.get("providers_tried", []) + [key_env]))
+                meta["providers_tried"] = tried
+                meta["last_error"] = f"{key_env}: {type(e).__name__}: {str(e)[:160]}"
+            print(key_env, "llm failed:", str(e)[:120], flush=True)
     return None
 
 
