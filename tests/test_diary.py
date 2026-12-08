@@ -222,6 +222,11 @@ class DiaryGenerateTests(unittest.TestCase):
         self.assertEqual(rec["model"], "test-model")
         self.assertEqual(rec["title"], "门铃响了三次")
         self.assertEqual(rec["title_en"], "Three rings")
+        calls = rec["basis"]["_llm"]["calls"]
+        self.assertEqual([c["step"] for c in calls], ["draft", "repair", "translate"])
+        self.assertFalse(calls[0]["accepted"])
+        self.assertTrue(calls[1]["accepted"])
+        self.assertEqual(calls[1]["model"], "test-model")
 
     def test_grouped_numbers_in_a_fact_can_be_quoted(self):
         message(self.con, "2026-12-02T01:00:00Z", "how big", "greeting",

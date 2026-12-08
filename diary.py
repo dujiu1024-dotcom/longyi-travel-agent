@@ -856,6 +856,28 @@ def _llm_audit(meta):
     return out or None
 
 
+def _audit_calls(audit):
+    if isinstance(audit, dict) and isinstance(audit.get("calls"), list):
+        return audit["calls"]
+    return []
+
+
+def _record_llm_call(trail, step, meta, accepted, error=None):
+    event = {"step": step, "accepted": bool(accepted)}
+    details = _llm_audit(meta)
+    if details:
+        event.update(details)
+    if error:
+        event["error"] = str(error)[:240]
+    trail.append(event)
+
+
+def _store_llm_audit(basis, prior_calls, trail):
+    calls = (list(prior_calls or []) + list(trail or []))[-50:]
+    if calls:
+        basis["_llm"] = {"calls": calls}
+
+
 def _save_rule_fallback(con, day, f, now, reason, after_attempts, audit=None):
     """Publish a deterministic, facts-only entry after model retries are spent."""
     title, body = short_entry(f)
@@ -869,8 +891,7 @@ def _save_rule_fallback(con, day, f, now, reason, after_attempts, audit=None):
     basis = dict(f)
     basis["_fallback"] = {"kind": "rules", "reason": str(reason or "")[:300],
                           "after_attempts": max(1, int(after_attempts))}
-    if audit:
-        basis["_llm"] = audit
+    _store_llm_audit(basis, _audit_calls(audit), [])
     rec = {"date": day, "title": title, "body": body, "basis": basis,
            "model": "rules:fallback", "generated_at": _now_iso(now), "status": "ok",
            "error": None, "title_en": None, "body_en": None, "translated_at": None}
@@ -915,13 +936,14 @@ def generate(con, day=None, force=False, llm=None, now=None, cutoff=None, attemp
                                if k not in ("window_start", "window_end")},
                               ensure_ascii=False)
     meta, errors = {}, []
+    prior_basis = (existing.get("basis") or {}) if existing else {}
+    prior_calls = _audit_calls(prior_basis.get("_llm"))
+    audit_trail = []
 
     def failed(error):
         b = dict(basis)
         b["_attempts"] = max(1, int(attempt))
-        audit = _llm_audit(meta)
-        if audit:
-            b["_llm"] = audit
+        _store_llm_audit(b, prior_calls, audit_trail)
         rec = {"date": day, "title": "", "body": "", "basis": b,
                "model": meta.get("model") or meta.get("provider") or "",
                "generated_at": _now_iso(now), "status": "failed",
@@ -945,6 +967,8 @@ def generate(con, day=None, force=False, llm=None, now=None, cutoff=None, attemp
                     draft=json.dumps(draft or {}, ensure_ascii=False))
             arr = _call_llm(llm, prompt, 1, meta)
             ok, title, body, err = _accept(arr, f, day, same_day=cutoff is not None)
+            _record_llm_call(audit_trail, "draft" if attempt_no == 0 else "repair",
+                             meta, ok, None if ok else err)
             if ok:
                 break
             errors.append(err)
@@ -965,15 +989,22 @@ def generate(con, day=None, force=False, llm=None, now=None, cutoff=None, attemp
     if title and body:
         entry = json.dumps({"title": title, "body": body}, ensure_ascii=False)
         for _ in range(2):
-            arr = _call_llm(llm, TRANSLATE_PROMPT.format(entry=entry), 1)
-            if isinstance(arr, list) and len(arr) == 1 and isinstance(arr[0], dict):
+            tmeta = {}
+            arr = _call_llm(llm, TRANSLATE_PROMPT.format(entry=entry), 1, tmeta)
+            translated_ok = (isinstance(arr, list) and len(arr) == 1
+                             and isinstance(arr[0], dict))
+            if translated_ok:
                 te = scrub(arr[0].get("title") or arr[0].get("title_en") or "")[:120]
                 be = scrub(arr[0].get("body") or arr[0].get("body_en") or "", keep_newlines=True)
-                if te and be:
-                    title_en, body_en = te, be
-                    translated_at = _now_iso(now)
-                    break
+                translated_ok = bool(te and be)
+            _record_llm_call(audit_trail, "translate", tmeta, translated_ok,
+                             None if translated_ok else "translation missing title/body")
+            if translated_ok:
+                title_en, body_en = te, be
+                translated_at = _now_iso(now)
+                break
 
+    _store_llm_audit(basis, prior_calls, audit_trail)
     rec = {"date": day, "title": title, "body": body, "basis": basis, "model": model,
            "generated_at": _now_iso(now), "status": "ok", "error": None,
            "title_en": title_en, "body_en": body_en, "translated_at": translated_at}
@@ -1593,7 +1624,7 @@ def _save_milestone_rule_fallback(con, node, now, reason, attempts, audit=None):
     basis["_fallback"] = {"kind": "rules", "reason": str(reason or "")[:300],
                           "after_attempts": max(1, int(attempts))}
     if audit:
-        basis["_llm"] = audit
+        _store_llm_audit(basis, _audit_calls(audit), [])
     rec = {"date": day, "node_key": node["key"], "title": title, "body": body,
            "basis": basis, "model": "rules:fallback", "generated_at": _now_iso(now),
            "status": "ok", "error": None, "title_en": None, "body_en": None,
@@ -1622,15 +1653,15 @@ def generate_milestone(con, node, llm=None, now=None, force=False):
     prompt_facts = json.dumps({k: v for k, v in f.items()
                                if k not in ("window_start", "window_end")},
                               ensure_ascii=False)
+    prev_rec = get_milestone(con, day, node["key"])
+    prior_calls = _audit_calls(((prev_rec or {}).get("basis") or {}).get("_llm"))
+    audit_trail = []
 
     def failed(error):
-        prev_rec = get_milestone(con, day, node["key"])
         prev_basis = (prev_rec.get("basis") or {}) if prev_rec else {}
         attempts = max(0, int(prev_basis.get("_attempts") or 0)) + 1
         b = dict(basis); b["_attempts"] = attempts
-        audit = _llm_audit(meta)
-        if audit:
-            b["_llm"] = audit
+        _store_llm_audit(b, prior_calls, audit_trail)
         rec = {"date": day, "node_key": node["key"], "title": "", "body": "", "basis": b,
                "model": meta.get("model") or meta.get("provider") or "",
                "generated_at": _now_iso(now), "status": "failed",
@@ -1653,11 +1684,19 @@ def generate_milestone(con, node, llm=None, now=None, force=False):
                 facts=prompt_facts, draft=json.dumps(draft or {}, ensure_ascii=False))
         arr = _call_llm(llm, prompt, 1, meta)
         ok, title, body, err = _accept(arr, f, day, same_day=False)
+        numbers_ok = True
         if ok:
             # milestone thresholds/snapshot are whitelisted for this entry only
             allowed = _allowed_numbers(f) | _day_numbers(day) | extra
-            if not (_bad_numbers(title, allowed) or _bad_numbers(body, allowed)):
-                break
+            bad_extra = _bad_numbers(title, allowed) or _bad_numbers(body, allowed)
+            numbers_ok = not bad_extra
+            if not numbers_ok:
+                err = "numbers not present in the facts: " + ", ".join(
+                    dict.fromkeys(_bad_numbers(title, allowed) + _bad_numbers(body, allowed)))
+        _record_llm_call(audit_trail, "milestone_draft" if attempt_no == 0 else "milestone_repair",
+                         meta, ok and numbers_ok, None if ok and numbers_ok else err)
+        if ok and numbers_ok:
+            break
         errors.append(err)
         if isinstance(arr, list) and arr and isinstance(arr[0], dict):
             draft = arr[0]
@@ -1671,14 +1710,21 @@ def generate_milestone(con, node, llm=None, now=None, force=False):
     if title and body:
         entry = json.dumps({"title": title, "body": body}, ensure_ascii=False)
         for _ in range(2):
-            arr = _call_llm(llm, TRANSLATE_PROMPT.format(entry=entry), 1)
-            if isinstance(arr, list) and len(arr) == 1 and isinstance(arr[0], dict):
+            tmeta = {}
+            arr = _call_llm(llm, TRANSLATE_PROMPT.format(entry=entry), 1, tmeta)
+            translated_ok = (isinstance(arr, list) and len(arr) == 1
+                             and isinstance(arr[0], dict))
+            if translated_ok:
                 te = scrub(arr[0].get("title") or arr[0].get("title_en") or "")[:120]
                 be = scrub(arr[0].get("body") or arr[0].get("body_en") or "", keep_newlines=True)
-                if te and be:
-                    title_en, body_en = te, be
-                    translated_at = _now_iso(now)
-                    break
+                translated_ok = bool(te and be)
+            _record_llm_call(audit_trail, "milestone_translate", tmeta, translated_ok,
+                             None if translated_ok else "translation missing title/body")
+            if translated_ok:
+                title_en, body_en = te, be
+                translated_at = _now_iso(now)
+                break
+    _store_llm_audit(basis, prior_calls, audit_trail)
     model = meta.get("model") or meta.get("provider") or "llm"
     rec = {"date": day, "node_key": node["key"], "title": title, "body": body,
            "basis": basis, "model": model, "generated_at": _now_iso(now),
