@@ -898,7 +898,7 @@ def run_round(con, limit=None, dry_run=False, now=None, emit=None, round_id=None
             continue
         # Re-check the two hard stops immediately before touching the network:
         # a /stop or a refusal can land while the queue is being processed.
-        if _stopped(con, card) or _refused(con, card_url, domain):
+        if agentdb.card_probe_blocked(con, card_url) or _stopped(con, card) or _refused(con, card_url, domain):
             results.append({"domain": domain, "outcome": "skipped_stop", "http_status": None})
             continue
         invite_id = "ri-" + uuid.uuid4().hex[:12]

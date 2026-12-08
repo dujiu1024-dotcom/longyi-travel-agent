@@ -14,7 +14,7 @@ EnvironmentFile=/etc/longyi-travel-agent-llm.env
 Environment=PYTHONUNBUFFERED=1
 Environment=PYTHONDONTWRITEBYTECODE=1
 Environment=LAP_INTERVAL=900
-ExecStart=/bin/sh -c 'while true; do .venv/bin/python exchange.py; rc=$?; echo "lap finished rc=$rc at $(date -Is)"; sleep ${LAP_INTERVAL:-900}; done'
+ExecStart=/usr/bin/env bash /srv/longyi-travel-agent-app/deploy/worker-loop
 Restart=on-failure
 RestartSec=60
 KillSignal=SIGTERM

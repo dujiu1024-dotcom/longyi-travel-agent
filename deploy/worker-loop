@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Long-running worker loop with reliable SIGTERM forwarding.
+# systemd owns restart-on-failure; this script owns only the 15-minute delay
+# between successful laps. Signals go directly to the Python child and the
+# interruptible wait, so `systemctl stop` does not hit the 120s SIGKILL timeout.
+set -u
+
+APP_DIR=${LONGYI_APP_DIR:-/srv/longyi-travel-agent-app}
+PYTHON_BIN=${LONGYI_PYTHON:-.venv/bin/python}
+child=""
+stopping=0
+
+forward_term() {
+  stopping=1
+  if [ -n "$child" ] && kill -0 "$child" 2>/dev/null; then
+    kill -TERM "$child" 2>/dev/null || true
+  fi
+}
+trap forward_term TERM INT
+
+cd "$APP_DIR" || exit 1
+export PYTHONUNBUFFERED=1
+
+while [ "$stopping" = 0 ]; do
+  "$PYTHON_BIN" exchange.py &
+  child=$!
+  set +e
+  wait "$child"
+  rc=$?
+  set -e
+  child=""
+  if [ "$stopping" = 1 ]; then
+    exit 0
+  fi
+  echo "lap finished rc=$rc at $(date -Is)"
+  # Preserve the old policy: a failed lap exits non-zero so systemd restarts
+  # after 60s; a successful lap sleeps LAP_INTERVAL and runs again.
+  if [ "$rc" -ne 0 ]; then
+    exit "$rc"
+  fi
+  sleep "${LAP_INTERVAL:-900}" &
+  child=$!
+  set +e
+  wait "$child"
+  rc=$?
+  set -e
+  child=""
+  if [ "$stopping" = 1 ] || [ "$rc" -gt 128 ]; then
+    exit 0
+  fi
+done

@@ -1,0 +1,66 @@
+name: external-watchdog
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: external-watchdog
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe public health
+        id: probe
+        shell: bash
+        run: |
+          set +e
+          for i in 1 2 3; do
+            body=$(curl -fsS --max-time 15 https://longyiagent.online/healthz)
+            rc=$?
+            if [ "$rc" -eq 0 ] && python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("ok") is True' <<<"$body"; then
+              echo "healthy"
+              echo "status=healthy" >>"$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "status=unhealthy" >>"$GITHUB_OUTPUT"
+          exit 0
+      - name: Open or update outage issue
+        if: steps.probe.outputs.status == 'unhealthy'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          title="[watchdog] longyiagent.online health check failing"
+          existing=$(gh issue list --state open --label watchdog --limit 1 --json number --jq '.[0].number // empty')
+          body="External GitHub-hosted probes could not retrieve a valid \`healthz\` response after three attempts. Check DNS, Caddy, the web service and host availability. This issue is closed automatically after a healthy probe."
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "Still failing at $(date -u +%Y-%m-%dT%H:%M:%SZ)." >/dev/null
+          else
+            gh issue create --title "$title" --body "$body" --label watchdog >/dev/null || \
+              gh issue create --title "$title" --body "$body" >/dev/null
+          fi
+          exit 1
+      - name: Close recovered outage issue
+        if: steps.probe.outputs.status == 'healthy'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          existing=$(gh issue list --state open --label watchdog --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "Recovered at $(date -u +%Y-%m-%dT%H:%M:%SZ); external health probe passed." >/dev/null
+            gh issue close "$existing" >/dev/null
+          fi

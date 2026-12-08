@@ -336,6 +336,13 @@ def probe_card_skills(card, *, rounds=MAX_ROUNDS, timeout=CALL_TIMEOUT,
         return {"tier": "", "skill": "", "attempts": attempts, "blocked": [],
                 "summary": "invalid card URL", "rounds": 0,
                 "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started))}
+    if con is not None and agentdb.card_probe_blocked(con, url):
+        return {"tier": "", "skill": "", "attempts": attempts,
+                "blocked": [{"skill": "", "mode": "", "executed": False,
+                             "reason": "active card/domain authorization stop"}],
+                "summary": "probe authorization denied", "rounds": 0,
+                "authorization": "denied",
+                "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started))}
     fresh, catt, raw, http_status, fetched_from = pm.discover_card(
         url, timeout=pm.CARD_READ_TIMEOUT, retries=pm.CARD_RETRIES,
         deadline=min(deadline, started + pm.CARD_DEADLINE))

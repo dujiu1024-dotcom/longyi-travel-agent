@@ -31,9 +31,9 @@ if [ "${DEPLOY_PINNED:-}" != "1" ]; then
   PIN="/tmp/longyi-deploy-run-$$.sh"
   cp "$0" "$PIN"
   chmod 700 "$PIN"
-  DEPLOY_PINNED=1 exec bash "$PIN" "$@"
+  DEPLOY_PINNED=1 DEPLOY_PIN_PATH="$PIN" exec bash "$PIN" "$@"
 fi
-trap 'rm -f "$0" 2>/dev/null || true; rm -rf "${SNAP:-/nonexistent}" 2>/dev/null || true' EXIT
+trap 'if [ -n "${DEPLOY_PIN_PATH:-}" ]; then rm -f "$DEPLOY_PIN_PATH" 2>/dev/null || true; fi; rm -rf "${SNAP:-/nonexistent}" 2>/dev/null || true' EXIT
 
 REPO_DIR=${REPO_DIR:-/srv/longyi-travel-agent-src}
 BRANCH=${DEPLOY_BRANCH:-main}
@@ -49,9 +49,9 @@ SMOKE_BROWSER=${SMOKE_BROWSER:-1}
 
 WEB_FILES=(
   index.html cards.html visits.html verify.html startups.html demand.html api.html stats.html atlas.html
-  site.css site.js heartbeat.js worldmap.css worldmap.js openapi.json robots.txt llms.txt llms-full.txt ai.txt METHOD.md for-ai.md agent-card.json pricing.html ai-crawlers.html
+  site.css site.js heartbeat.js worldmap.css worldmap.js openapi.json robots.txt llms.txt llms-full.txt ai.txt METHOD.md for-ai.md agent-card.json pricing.html ai-crawlers.html onboarding.html onboarding.md
   favicon.ico favicon-16.png favicon-32.png apple-touch-icon.png icon-192.png icon-512.png maskable-192.png maskable-512.png logo-mark.png og-image.png manifest.webmanifest
-  .well-known/agent-card.json .well-known/server.json server.json 5120e40f7bb7d33467b5018a3d6f1f7d.txt .well-known/allagents-proof.txt
+  .well-known/agent-card.json .well-known/agent.json .well-known/server.json server.json 5120e40f7bb7d33467b5018a3d6f1f7d.txt .well-known/allagents-proof.txt
 )
 
 log() { printf '\n== %s\n' "$*"; }
@@ -78,15 +78,33 @@ git -C "$REPO_DIR" reset --hard -q "origin/$BRANCH"
 REV=$(git -C "$REPO_DIR" rev-parse --short HEAD)
 echo "revision: $REV"
 
+# The first execution is pinned only to survive `git reset --hard`. Once the
+# new revision is checked out, re-exec its deploy entrypoint under the same
+# lock. Otherwise script/unit changes lag by one release because the old copy
+# keeps running for the whole deployment.
+if [ "${DEPLOY_REEXECUTED:-}" != "1" ] && ! cmp -s "$0" "$REPO_DIR/deploy/deploy.sh"; then
+  echo "switching to deploy script from $REV"
+  DEPLOY_PINNED=1 DEPLOY_REEXECUTED=1 exec bash "$REPO_DIR/deploy/deploy.sh" "$@"
+fi
+
 # Everything below installs from this immutable snapshot, not from the working
 # tree that the next pull (or another process) could change mid-run.
 SNAP=$(mktemp -d /tmp/longyi-snap-XXXXXX)
 git -C "$REPO_DIR" archive "$REV" | tar -x -C "$SNAP"
 [ -s "$SNAP/server.py" ] || die "snapshot is empty"
 
-# Application code = top-level python modules + pinned requirements. The hash is
-# written only after a successful deploy, so a failed deploy retries the restart.
-APP_HASH=$(cd "$SNAP" && sha256sum ./*.py requirements.txt | sha256sum | cut -d' ' -f1)
+# Application/runtime code includes deployment Python helpers and unit files:
+# a change to backup_export.py or a systemd resource limit must not be skipped.
+# The hash is written only after a successful deploy, so failure retries it.
+if command -v sha256sum >/dev/null 2>&1; then
+  hash_files=(sha256sum)
+else
+  hash_files=(shasum -a 256)
+fi
+APP_HASH=$(cd "$SNAP" && find . -type f \
+  \( -name '*.py' -o -name '*.service' -o -name 'worker-loop' -o -name 'requirements.txt' -o -name 'requirements.lock' \) \
+  -not -path './tests/*' -exec "${hash_files[@]}" {} + | sort -k2 \
+  | "${hash_files[@]}" | cut -d' ' -f1)
 APP_HASH_FILE="$APP_DIR/.app-code.sha"
 PREV_HASH=$(cat "$APP_HASH_FILE" 2>/dev/null || true)
 APP_CHANGED=0
@@ -103,7 +121,7 @@ STAMP=$(date +%Y%m%d-%H%M%S)
 BK="$BACKUP_DIR/$STAMP"
 mkdir -p "$BK"
 tar -czf "$BK/static.tar.gz" -C "$STATIC_DIR" .
-( cd "$APP_DIR" && tar -czf "$BK/app-code.tar.gz" ./*.py requirements.txt DEPLOY.md pricing.html 2>/dev/null || true )
+( cd "$APP_DIR" && tar -czf "$BK/app-code.tar.gz" ./*.py requirements.txt requirements.lock DEPLOY.md LICENSE SECURITY.md pricing.html onboarding.html onboarding.md 2>/dev/null || true )
 echo "backup: $BK"
 # Each release snapshot contains the whole static tree (~20MB); keep only the
 # newest few so /srv does not fill up over months of deploys.
@@ -146,15 +164,15 @@ STATIC_DIR="$STATIC_DIR" "$APP_DIR/.venv/bin/python" "$SNAP/deploy/build_en_mirr
   || die "build_en_mirror.py failed; not installing (a missing/stale /en/ mirror would fail smoke later)"
 
 log "sync app code"
-for f in "$SNAP"/*.py "$SNAP/requirements.txt" "$SNAP/DEPLOY.md" "$SNAP/pricing.html"; do
+for f in "$SNAP"/*.py "$SNAP/requirements.txt" "$SNAP/requirements.lock" "$SNAP/DEPLOY.md" "$SNAP/LICENSE" "$SNAP/SECURITY.md" "$SNAP/pricing.html" "$SNAP/onboarding.html" "$SNAP/onboarding.md"; do
   put "$f" "$APP_DIR/$(basename "$f")" 444
 done
 rm -rf "$APP_DIR/__pycache__"
 # The self-check module renders its health page from this template and reuses
 # the browser smoke script; both live next to the app at runtime.
 install -d -m 555 -o root -g root "$APP_DIR/deploy"
-for f in selfcheck_page.html browser_smoke.js alert.sh feishu_alert.py; do
-  put "$SNAP/deploy/$f" "$APP_DIR/deploy/$f" 444
+for f in selfcheck_page.html browser_smoke.js alert.sh feishu_alert.py worker-loop; do
+  put "$SNAP/deploy/$f" "$APP_DIR/deploy/$f" 555
 done
 rm -f "$APP_DIR/alert.py" "$APP_DIR/watchdog.py"   # retired in favour of deploy/alert.sh + probe.sh
 
@@ -174,7 +192,8 @@ for u in "$WEB_SERVICE.service" "$WORKER_SERVICE.service" longyi-backup.service 
          longyi-alert@.service longyi-probe.service longyi-probe.timer \
          longyi-maintenance.service longyi-maintenance.timer \
          longyi-selfcheck.service longyi-selfcheck.timer \
-         longyi-monitor.service longyi-monitor.timer; do
+         longyi-monitor.service longyi-monitor.timer \
+         longyi-restore-drill.service longyi-restore-drill.timer; do
   install -m 644 -o root -g root "$SNAP/deploy/$u" "/etc/systemd/system/$u"
 done
 # Encrypted signing-key credentials are a drop-in, not baked into the base
@@ -194,6 +213,14 @@ for old in longyi-watchdog.timer longyi-watchdog.service; do
   systemctl disable --now "$old" >/dev/null 2>&1 || true
   rm -f "/etc/systemd/system/$old"
 done
+if [ -f "$SNAP/deploy/longyi-logrotate" ]; then
+  put "$SNAP/deploy/longyi-logrotate" /etc/logrotate.d/longyi 644
+fi
+if [ -f "$SNAP/deploy/longyi-journald.conf" ]; then
+  install -d -m 755 /etc/systemd/journald.conf.d
+  put "$SNAP/deploy/longyi-journald.conf" /etc/systemd/journald.conf.d/longyi-size.conf 644
+  systemctl restart systemd-journald
+fi
 systemctl daemon-reload
 systemctl enable "$WEB_SERVICE" "$WORKER_SERVICE" >/dev/null 2>&1 || true
 systemctl enable --now longyi-backup.timer >/dev/null 2>&1 || true
@@ -201,6 +228,7 @@ systemctl enable --now longyi-probe.timer >/dev/null 2>&1 || true
 systemctl enable --now longyi-maintenance.timer >/dev/null 2>&1 || true
 systemctl enable --now longyi-selfcheck.timer >/dev/null 2>&1 || true
 systemctl enable --now longyi-monitor.timer >/dev/null 2>&1 || true
+systemctl enable --now longyi-restore-drill.timer >/dev/null 2>&1 || true
 
 log "install caddy config"
 cp -a /etc/caddy/Caddyfile "$BK/Caddyfile"
@@ -211,10 +239,12 @@ if ! caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/tmp/cadd
   die "caddy validation failed; config restored"
 fi
 
-REQ_SHA=$(sha256sum "$APP_DIR/requirements.txt" | cut -d' ' -f1)
+REQ_FILE="$APP_DIR/requirements.lock"
+[ -f "$REQ_FILE" ] || REQ_FILE="$APP_DIR/requirements.txt"
+REQ_SHA=$(sha256sum "$REQ_FILE" | cut -d' ' -f1)
 if [ "$(cat "$APP_DIR/.requirements.sha" 2>/dev/null || true)" != "$REQ_SHA" ]; then
   log "install python requirements"
-  sudo -u longyi "$APP_DIR/.venv/bin/pip" install -q -r "$APP_DIR/requirements.txt"
+  sudo -u longyi "$APP_DIR/.venv/bin/pip" install -q -r "$REQ_FILE"
   printf '%s\n' "$REQ_SHA" > "$APP_DIR/.requirements.sha"
   chown longyi:longyi "$APP_DIR/.requirements.sha"
 fi
@@ -224,10 +254,28 @@ for f in "$APP_DIR"/*.py; do
   "$APP_DIR/.venv/bin/python" -c 'import sys; compile(open(sys.argv[1]).read(), sys.argv[1], "exec")' "$f"
 done
 
-log "detail pages + english card mirrors"
-if ! ( cd "$APP_DIR" && sudo -u longyi-roamer "$APP_DIR/.venv/bin/python" -c \
-        'import json, exchange; exchange.build_static(json.load(open("cards.json", encoding="utf-8")))' ); then
-  echo "warning: static build failed; the worker will retry on its next lap" >&2
+log "detail pages + full JSON exports"
+# The worker already regenerates these after card changes. A docs/payment-only
+# deploy must not spend minutes rewriting 6000 detail pages. Hash the actual
+# card data plus generators/templates that affect their output.
+static_input_hash() {
+  (cd "$APP_DIR" && find . -maxdepth 1 -type f \
+    \( -name 'cards.json' -o -name 'exchange.py' -o -name 'sitegen.py' \) \
+    -exec sha256sum {} + | sort -k2 | sha256sum | cut -d' ' -f1)
+}
+STATIC_INPUT_HASH=$(static_input_hash)
+STATIC_HASH_FILE="$APP_DIR/.static-input.sha"
+if [ "${FORCE_STATIC_BUILD:-0}" = 1 ] || [ "$(cat "$STATIC_HASH_FILE" 2>/dev/null || true)" != "$STATIC_INPUT_HASH" ] \
+   || [ ! -s "$APP_DIR/api/cards-lite.json" ]; then
+  if ( cd "$APP_DIR" && sudo -u longyi-roamer "$APP_DIR/.venv/bin/python" -c \
+          'import json, exchange; exchange.build_static(json.load(open("cards.json", encoding="utf-8")))' ); then
+    printf '%s\n' "$(static_input_hash)" > "$STATIC_HASH_FILE"
+    chown longyi:longyi "$STATIC_HASH_FILE"
+  else
+    echo "warning: static build failed; the worker will retry on its next lap" >&2
+  fi
+else
+  echo "card inputs unchanged; skipped full detail-page rebuild"
 fi
 
 # Worker (longyi-roamer, group longyi) also signs probe records; keep the key
@@ -260,7 +308,7 @@ if ! SMOKE_BASE=${SMOKE_BASE:-https://longyiagent.online} SMOKE_BROWSER="$SMOKE_
   find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chmod 444 {} + 2>/dev/null || true
   find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chown root:root {} + 2>/dev/null || true
   tar -xzf "$BK/app-code.tar.gz" -C "$APP_DIR" --overwrite >/dev/null 2>&1 || true
-  chmod 444 "$APP_DIR"/*.py "$APP_DIR/requirements.txt" "$APP_DIR/DEPLOY.md" "$APP_DIR/pricing.html" 2>/dev/null || true
+  chmod 444 "$APP_DIR"/*.py "$APP_DIR/requirements.txt" "$APP_DIR/requirements.lock" "$APP_DIR/DEPLOY.md" "$APP_DIR/LICENSE" "$APP_DIR/SECURITY.md" "$APP_DIR/pricing.html" "$APP_DIR/onboarding.html" "$APP_DIR/onboarding.md" 2>/dev/null || true
   rm -rf "$APP_DIR/__pycache__"
   systemctl restart "$WEB_SERVICE" || true
   systemctl try-restart "$WORKER_SERVICE" >/dev/null 2>&1 || true

@@ -1,4 +1,5 @@
 """Tests for discoverability: static card links, sitemap lastmod/index, OG, AI UAs."""
+import json
 import os
 import re
 import sys
@@ -16,6 +17,69 @@ os.environ.setdefault("PUBLIC_BASE_URL", "https://agent.test")
 import build_cards_index  # noqa: E402
 import exchange  # noqa: E402
 import server  # noqa: E402
+
+
+class LiteExportTests(unittest.TestCase):
+    def test_lite_export_preserves_discovery_fields_and_omits_long_evidence(self):
+        card = {
+            "name": "Agent A", "slug": "agent-a", "category": "other",
+            "card_url": "https://a.example/.well-known/agent-card.json",
+            "endpoint": "https://a.example/a2a", "verify": "verified", "vid": "v_a",
+            "description": "x" * 5000, "description_zh": "长描述" * 1000,
+            "skill_summary": "long skill evidence", "tries": [{"huge": "trail"}],
+        }
+        item = exchange._lite_cards([card], "https://agent.test/")[0]
+        self.assertEqual(item["verify"], "verified")
+        self.assertEqual(item["detail"], "https://agent.test/a/agent-a.html")
+        self.assertEqual(item["verification"], "https://agent.test/v/v_a")
+        self.assertNotIn("description", item)
+        self.assertNotIn("description_zh", item)
+        self.assertNotIn("skill_summary", item)
+        self.assertNotIn("tries", item)
+
+
+class LiteStaticPathTests(unittest.TestCase):
+    def test_lite_snapshot_is_servable(self):
+        full = server._safe_path("/api/cards-lite.json")
+        self.assertIsNotNone(full)
+        self.assertTrue(full.endswith(os.path.join("api", "cards-lite.json")))
+
+
+class OnboardingTests(unittest.TestCase):
+    def test_onboarding_documents_permissions_and_is_linked_from_llms(self):
+        for name in ("onboarding.html", "onboarding.md"):
+            with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+                text = f.read()
+            self.assertIn("agent-card.json", text)
+            self.assertIn("denied", text.lower()) if name.endswith(".md") else None
+            self.assertIn("/api/cards-lite.json", text)
+        with open(os.path.join(ROOT, "llms.txt"), encoding="utf-8") as f:
+            self.assertIn("/onboarding.md", f.read())
+
+    def test_deploy_installs_runtime_template_and_smoke_checks_route(self):
+        with open(os.path.join(ROOT, "deploy", "deploy.sh"), encoding="utf-8") as f:
+            deploy = f.read()
+        sync = deploy.split('log "sync app code"', 1)[1].split('rm -rf "$APP_DIR/__pycache__"', 1)[0]
+        self.assertIn('"$SNAP/onboarding.html"', sync)
+        with open(os.path.join(ROOT, "deploy", "smoke.sh"), encoding="utf-8") as f:
+            smoke = f.read()
+        self.assertIn('"$BASE/onboarding"', smoke)
+
+
+class McpRegistryMetadataTests(unittest.TestCase):
+    def test_public_and_registry_metadata_copies_match_and_validate_basics(self):
+        paths = (os.path.join(ROOT, "server.json"),
+                 os.path.join(ROOT, ".well-known", "server.json"))
+        docs = []
+        for path in paths:
+            with open(path, encoding="utf-8") as f:
+                docs.append(json.load(f))
+        self.assertEqual(docs[0], docs[1])
+        for doc in docs:
+            self.assertLessEqual(len(doc["description"]), 100)
+            self.assertNotIn("@latest", doc["$schema"])
+            self.assertEqual(doc["name"], "io.github.dujiu1024-dotcom/longyi-directory")
+            self.assertEqual(doc["remotes"][0]["url"], "https://longyiagent.online/mcp")
 
 
 class StaticCardIndexTests(unittest.TestCase):

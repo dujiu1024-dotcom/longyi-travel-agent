@@ -111,9 +111,21 @@ def restore(export_dir: str, db_path: str, force: bool) -> dict:
     return {"expected": expected, "restored": restored, "actual": actual}
 
 
-def verify_records(db_path: str, key_path: str | None) -> dict:
+def verify_records(db_path: str, key_path: str | None, keyring_path: str | None = None) -> dict:
     public = None
+    keys = {}
     key_note = "no key supplied"
+    if keyring_path:
+        try:
+            with open(keyring_path, encoding="utf-8") as f:
+                doc = json.load(f)
+            entries = doc.get("keys") if isinstance(doc, dict) else doc
+            for entry in entries or []:
+                if isinstance(entry, dict) and entry.get("key_id") and entry.get("public_key_b64"):
+                    keys[str(entry["key_id"])] = entry
+            key_note = "public keyring: %d keys" % len(keys)
+        except Exception as e:
+            key_note = "keyring unreadable: %s: %s" % (type(e).__name__, str(e)[:120])
     if key_path:
         try:
             from cryptography.hazmat.primitives import serialization
@@ -128,7 +140,8 @@ def verify_records(db_path: str, key_path: str | None) -> dict:
                 public = serialization.load_pem_public_key(raw)
                 key_note = "public key"
         except Exception as e:  # missing cryptography or unreadable key
-            key_note = "unverified: %s: %s" % (type(e).__name__, str(e)[:120])
+            if not keys:
+                key_note = "unverified: %s: %s" % (type(e).__name__, str(e)[:120])
 
     con = sqlite3.connect(db_path)
     try:
@@ -162,14 +175,26 @@ def verify_records(db_path: str, key_path: str | None) -> dict:
         hashes_ok += 1
 
         sig = record.get("signature") or {}
-        if sig.get("alg") != "Ed25519" or public is None:
+        entry = keys.get(str(sig.get("key_id") or ""))
+        if entry:
+            try:
+                from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+                ring_public = Ed25519PublicKey.from_public_bytes(
+                    base64.b64decode(entry["public_key_b64"]))
+                ring_public.verify(base64.b64decode(sig.get("value") or ""), canonical(signed))
+                signatures_ok += 1
+            except Exception as e:
+                invalid.append({"id": rid, "reason": "signature keyring: %s" % type(e).__name__})
+        elif sig.get("alg") != "Ed25519" or public is None:
             unverified += 1
             continue
-        try:
-            public.verify(base64.b64decode(sig.get("value") or ""), canonical(signed))
-            signatures_ok += 1
-        except Exception as e:
-            invalid.append({"id": rid, "reason": "signature: %s" % type(e).__name__})
+        else:
+            try:
+                public.verify(base64.b64decode(sig.get("value") or ""), canonical(signed))
+                signatures_ok += 1
+            except Exception as e:
+                invalid.append({"id": rid, "reason": "signature: %s" % type(e).__name__})
 
     return {
         "total": total,
@@ -186,16 +211,24 @@ def main(argv=None):
     ap.add_argument("export_dir")
     ap.add_argument("db_path")
     ap.add_argument("--key", default=None)
+    ap.add_argument("--keyring", default=None,
+                    help="public verification_keys.json; verifies active and retired keys")
+    ap.add_argument("--require-signatures", action="store_true",
+                    help="fail when any record has no usable Ed25519 signature")
     ap.add_argument("--min-verifications", type=int, default=1)
     ap.add_argument("--allow-empty", action="store_true")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--payments-db", default=None,
+                    help="also restore export/payments into this new SQLite DB")
     args = ap.parse_args(argv)
 
     result = restore(args.export_dir, args.db_path, args.force)
     mismatched = [t for t in result["expected"] if result["actual"].get(t) != result["expected"][t]]
-    checks = verify_records(args.db_path, args.key)
+    checks = verify_records(args.db_path, args.key, args.keyring)
 
     ok = not mismatched and not checks["invalid"]
+    if args.require_signatures and checks["unverified"]:
+        ok = False
     if not args.allow_empty and checks["total"] < args.min_verifications:
         ok = False
 
@@ -208,6 +241,29 @@ def main(argv=None):
         "total_rows": sum(result["actual"].values()),
         "verifications": checks,
     }
+    if args.payments_db:
+        payments_dir = os.path.join(args.export_dir, "payments")
+        if not os.path.isfile(os.path.join(payments_dir, "_tables.json")):
+            raise SystemExit("missing payments backup: %s" % payments_dir)
+        pay = restore(payments_dir, args.payments_db, args.force)
+        pay_mismatched = [t for t in pay["expected"]
+                          if pay["actual"].get(t) != pay["expected"][t]]
+        con = sqlite3.connect(args.payments_db)
+        try:
+            quick_check = con.execute("PRAGMA quick_check").fetchone()[0]
+            fk_violations = list(con.execute("PRAGMA foreign_key_check"))
+        finally:
+            con.close()
+        pay_ok = not pay_mismatched and quick_check == "ok" and not fk_violations
+        ok = ok and pay_ok
+        out["ok"] = ok
+        out["payments"] = {
+            "db": args.payments_db,
+            "tables": pay["actual"],
+            "mismatched_tables": pay_mismatched,
+            "quick_check": quick_check,
+            "foreign_key_violations": fk_violations,
+        }
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0 if ok else 1
 

@@ -15,12 +15,11 @@ import json
 import os
 import threading
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 
 import config
 import netguard
+import polite
 
 _CACHE = {}
 _CACHE_LOCK = threading.Lock()
@@ -179,17 +178,24 @@ def _verify_card_signature(card):
 
 
 def _fetch_card(url):
-    req = urllib.request.Request(url, headers={"User-Agent": _UA,
-                                               "Accept": "application/json, application/agent+json;q=0.9"})
+    """Fetch an identity card with the same SSRF guard as discovery fetches.
+
+    polite.fetch validates every redirect hop, pins DNS for the actual socket
+    connection and bounds the decoded response. robots is disabled because this
+    is a one-off identity fetch triggered by an inbound agent, not crawling.
+    """
     try:
-        with urllib.request.urlopen(req, timeout=5) as r:
-            if r.status != 200:
-                return None, "HTTP %s" % r.status
-            body = r.read(_MAX_BYTES)
-        obj = json.loads(body.decode("utf-8", "replace"))
+        body = polite.fetch(
+            url, timeout=5, max_bytes=_MAX_BYTES, robots=False,
+            accept="application/json, application/agent+json;q=0.9",
+            headers={"User-Agent": _UA})
+        if body is None:
+            outcome = polite.last_outcome(url)
+            if outcome and outcome[0] == "http":
+                return None, "HTTP %s" % outcome[1]
+            return None, "card fetch blocked or failed: %s" % (outcome[0] if outcome else "unknown")
+        obj = json.loads(body)
         return obj if isinstance(obj, dict) else None, ""
-    except urllib.error.HTTPError as e:
-        return None, "HTTP %s" % e.code
     except Exception as e:
         return None, "%s: %s" % (type(e).__name__, str(e)[:120])
 

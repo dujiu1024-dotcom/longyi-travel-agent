@@ -71,6 +71,17 @@ class VocabularyTest(unittest.TestCase):
                 self.assertIn(new, text, f"{doc} does not map {old} to {new}")
 
 
+class AgentCardTest(unittest.TestCase):
+    def test_legacy_well_known_card_is_identical_to_canonical(self):
+        with open(os.path.join(ROOT, "agent-card.json"), "rb") as f:
+            canonical = json.load(f)
+        for rel in (".well-known/agent-card.json", ".well-known/agent.json"):
+            with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+                card = json.load(f)
+            self.assertEqual(card, canonical, f"{rel} drifted from agent-card.json")
+            self.assertEqual(card["url"], "https://longyiagent.online/a2a")
+
+
 class OpenAPITest(unittest.TestCase):
     def setUp(self):
         self.doc = json.loads(read("openapi.json"))

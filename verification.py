@@ -690,6 +690,14 @@ def verify_card(url: str, do_handshake=None, con=None):
     if do_handshake is None:
         do_handshake = config.VERIFY_HANDSHAKE
     checked = now_iso()
+    if con is not None and agentdb.card_probe_blocked(con, url):
+        card = {"card_url": url, "name": url, "endpoint": "", "exchange": "denied",
+                "status": "denied", "probe_authorization": "denied", "auth_paused": True}
+        rec = build_record(card, checked_at=checked,
+                           evidence_note="probe skipped: active card/domain authorization stop")
+        upsert(con, rec)
+        con.commit()
+        return rec
     if not is_public_url(url):
         # A relative path, mailto: or private target can never be probed: record
         # a terminal state instead of retrying it every hour.
@@ -776,6 +784,54 @@ def verify_card(url: str, do_handshake=None, con=None):
     return rec
 
 
+def verification_jsonld(rec: dict) -> dict:
+    """Schema.org metadata for the public credential HTML page.
+
+    This is deliberately separate from the signed record: adding metadata to
+    the page must never change evidence hashes or invalidates signatures.
+    """
+    subject = rec.get("subject") or {}
+    check = rec.get("check") or {}
+    evidence = rec.get("evidence") or {}
+    signature = rec.get("signature") or {}
+    page = evidence.get("page") or ""
+    name = subject.get("name") or subject.get("url") or rec.get("id")
+    claim = rec.get("claim") or {}
+    description = claim.get("en") or claim.get("zh") or "Signed agent verification record"
+    doc = {
+        "@context": "https://schema.org",
+        "@type": "CreativeWork",
+        "@id": page,
+        "identifier": rec.get("id"),
+        "name": "Verification record: %s" % name,
+        "description": description,
+        "url": page,
+        "dateCreated": check.get("checked_at"),
+        "about": {
+            "@type": "SoftwareAgent",
+            "name": name,
+            "url": subject.get("url"),
+        },
+        "additionalProperty": [
+            {"@type": "PropertyValue", "name": "verificationResult",
+             "value": check.get("result")},
+            {"@type": "PropertyValue", "name": "verificationStatus",
+             "value": check.get("status")},
+            {"@type": "PropertyValue", "name": "verificationTier",
+             "value": check.get("tier") or "L1"},
+            {"@type": "PropertyValue", "name": "evidenceSha256",
+             "value": evidence.get("sha256")},
+            {"@type": "PropertyValue", "name": "signatureAlgorithm",
+             "value": signature.get("alg")},
+            {"@type": "PropertyValue", "name": "signatureKeyId",
+             "value": signature.get("key_id")},
+            {"@type": "PropertyValue", "name": "evidenceJson",
+             "value": evidence.get("url")},
+        ],
+    }
+    return {k: v for k, v in doc.items() if v is not None}
+
+
 def render_page(rec: dict) -> str:
     e = lambda x: html.escape(str(x if x is not None else ""), quote=True)
     c = rec["check"]; s = rec["subject"]; sig = rec.get("signature") or {}
@@ -807,11 +863,14 @@ def render_page(rec: dict) -> str:
         att_html += f"<div>{e(a.get('method'))} {e(a.get('url'))} → {e(a.get('state'))}{e(st)}{e(pr)}{e(nt)}</div>"
     att_block = f'<dt>尝试</dt><dd class="tries">{att_html}</dd>' if att_html else ""
     cite = f"[龍奕·网络巡游 {rec['id']}]({ev.get('page')}) — {s.get('name') or s.get('url')}, {c.get('checked_at')}"
+    jsonld = json.dumps(verification_jsonld(rec), ensure_ascii=False,
+                        sort_keys=True, separators=(",", ":")).replace("<", "\\u003c")
     return f"""<!doctype html><html lang="zh" data-l="zh"><head><meta charset="utf-8"><script>try{{var l=localStorage.getItem("lang");if(l!=="zh"&&l!=="en"){{var b=String((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();l=/^zh\\b/.test(b)?"zh":"en"}}document.documentElement.dataset.l=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"}}catch(_){{}}</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(s.get('name') or 'Agent')} · 验真凭证 · 龍奕·网络巡游</title>
 <meta name="description" content="Signed verification credential for {e(s.get('url'))}">
 <link rel="canonical" href="{e(ev.get('page'))}"><link rel="stylesheet" href="/site.css">
-<style>.cred{{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 16px;padding:12px 14px;font-size:11.5px}}.cred dt{{font:400 9px/1.8 var(--mono);letter-spacing:.06em;color:var(--faint);text-transform:uppercase}}.cred dd{{margin:0;word-break:break-all;color:var(--txt)}}.cred a{{color:var(--cyan)}}.cred pre{{grid-column:1/-1;margin:8px 0 0;background:#070b0d;border:1px solid var(--line);color:var(--dim);padding:10px;overflow:auto;font:400 9.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-all}}.tries div{{font:400 9.5px/1.7 var(--mono);color:var(--dim);border-top:1px solid #111a1f;padding:4px 0}}.cite{{font:400 10px/1.7 var(--mono);color:var(--dim);background:#070b0d;border:1px solid var(--line);padding:10px;word-break:break-all}}@media(max-width:720px){{.cred{{grid-template-columns:1fr}}}}</style></head>
+<style>.cred{{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 16px;padding:12px 14px;font-size:11.5px}}.cred dt{{font:400 9px/1.8 var(--mono);letter-spacing:.06em;color:var(--faint);text-transform:uppercase}}.cred dd{{margin:0;word-break:break-all;color:var(--txt)}}.cred a{{color:var(--cyan)}}.cred pre{{grid-column:1/-1;margin:8px 0 0;background:#070b0d;border:1px solid var(--line);color:var(--dim);padding:10px;overflow:auto;font:400 9.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-all}}.tries div{{font:400 9.5px/1.7 var(--mono);color:var(--dim);border-top:1px solid #111a1f;padding:4px 0}}.cite{{font:400 10px/1.7 var(--mono);color:var(--dim);background:#070b0d;border:1px solid var(--line);padding:10px;word-break:break-all}}@media(max-width:720px){{.cred{{grid-template-columns:1fr}}}}</style>
+<script type="application/ld+json">{jsonld}</script></head>
 <body>
 <aside class="rail"><a class="mark" href="/">龍<i>LONGYI</i></a><nav aria-label="主导航">
 <a href="/"><b>01</b><span data-en="Journey">巡游</span></a><a href="/verify.html" aria-current="page"><b>02</b><span data-en="Verification">验真</span></a><a href="/demand.html"><b>03</b><span data-en="Demand wall">需求墙</span></a><a href="/cards.html"><b>04</b><span data-en="Index">名片夹</span></a><a href="/visits.html"><b>05</b><span data-en="Encounters">相遇</span></a><a href="/api.html"><b>06</b><span data-en="API">接口</span></a><a href="/stats.html"><b>07</b><span data-en="Traffic">统计</span></a><a href="/diary"><b>08</b><span data-en="Diary">日记</span></a></nav>

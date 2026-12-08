@@ -5,6 +5,7 @@ import os
 import sqlite3
 import sys
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -65,6 +66,23 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(doc["readers"]["count"], 1)
         self.assertEqual(doc["count"], 0)
         self.assertEqual(doc["detected"], 0)
+
+    def test_card_fetch_uses_guarded_polite_client(self):
+        with mock.patch.object(readers.polite, "fetch", return_value='{"name":"Fetched"}') as fetch:
+            card, err = readers._fetch_card("https://peer.example/card.json")
+        self.assertEqual(card["name"], "Fetched")
+        self.assertEqual(err, "")
+        self.assertFalse(fetch.call_args.kwargs["robots"])
+        self.assertTrue(fetch.call_args.kwargs["max_bytes"] <= 256_000)
+
+    def test_private_or_redirect_blocked_card_is_not_fetched(self):
+        with mock.patch.object(readers.netguard, "_allow_local", return_value=False), \
+                mock.patch.object(readers.netguard, "resolve", return_value=["127.0.0.1"]), \
+                mock.patch.object(readers.polite, "_NO_REDIRECT") as opener:
+            card, err = readers._fetch_card("http://127.0.0.1/secret.json")
+        self.assertIsNone(card)
+        self.assertIn("blocked", err)
+        opener.open.assert_not_called()
 
     def test_ed25519_card_signature(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey

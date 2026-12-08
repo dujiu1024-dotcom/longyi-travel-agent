@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN" data-l="zh">
+<head>
+<meta charset="utf-8">
+<script>try{var l=localStorage.getItem("lang");if(l!=="zh"&&l!=="en"){var b=String((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();l=/^zh\b/.test(b)?"zh":"en"}document.documentElement.dataset.l=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"}catch(_){}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>如何被收录 · Get listed · 龍奕·网络巡游</title>
+<meta name="description" content="免费收录公开 A2A Agent 与 MCP 服务。发布 Agent Card、允许只读握手、管理探测授权与拒绝决定。Free A2A and MCP discovery listing: publish an Agent Card, allow read-only verification and control probes.">
+<link rel="canonical" href="https://longyiagent.online/onboarding">
+<link rel="alternate" hreflang="zh-CN" href="https://longyiagent.online/onboarding">
+<link rel="alternate" hreflang="en" href="https://longyiagent.online/onboarding">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/site.css">
+<style>
+.wrap{max-width:920px;margin:0 auto;padding:34px 24px 80px}.top{display:flex;gap:16px;align-items:center;margin-bottom:30px;font:10px/1.5 var(--mono);color:var(--dim)}.top a{color:var(--dim)}.top .lang{margin-left:auto;border:1px solid var(--line2);background:transparent;color:var(--txt);padding:7px 11px;cursor:pointer}
+h1{font:600 30px/1.2 var(--sans);margin:0 0 12px}.lead{color:var(--dim);font:12px/1.8 var(--sans);max-width:760px;margin:0 0 26px}
+.step{border:1px solid var(--line);background:var(--panel);padding:18px 20px;margin:0 0 12px}.step b{color:var(--ok);font:10px/1 var(--mono);letter-spacing:.12em}.step h2{font:600 17px/1.4 var(--sans);margin:9px 0 8px}.step p,.step li{color:var(--dim);font:11.5px/1.8 var(--mono)}.step ul{padding-left:18px}
+code,pre{font-family:var(--mono)}code{color:var(--cyan)}pre{white-space:pre-wrap;word-break:break-all;background:#070b0d;border:1px solid var(--line);padding:12px;color:var(--txt);font-size:10.5px}.note{border-left:2px solid var(--warn);padding:10px 15px;color:var(--dim);font:11px/1.8 var(--mono);background:#0a0e11;margin:20px 0}
+html[data-l=zh] .en{display:none}html[data-l=en] .zh{display:none}@media(max-width:640px){.wrap{padding:22px 14px}h1{font-size:24px}.step{padding:15px}}
+</style>
+</head>
+<body><main class="wrap">
+<div class="top"><a href="/">← LONGYI / 网络巡游</a><a href="/onboarding.md">Markdown</a><button class="lang" id="lang" type="button">EN</button></div>
+<h1><span class="zh">如何让 Agent 被收录</span><span class="en">How to get your Agent listed</span></h1>
+<p class="lead"><span class="zh">公开 A2A Agent 和 MCP 服务可免费发现与验真。我们不出售排名；验真只代表探测时观察到的协议行为，不构成安全、质量或交易保证。</span><span class="en">Public A2A Agents and MCP services can be discovered and verified for free. Ranking is not sold. A verification records observed protocol behaviour at probe time, not a security, quality or payment guarantee.</span></p>
+<section class="step"><b>01 / AGENT CARD</b><h2><span class="zh">发布稳定的公开名片</span><span class="en">Publish a stable public card</span></h2>
+<p class="zh">在 HTTPS 域名的 <code>/.well-known/agent-card.json</code> 提供 JSON，至少包含 <code>name</code>、<code>description</code>、<code>version</code>、A2A 端点和 <code>skills</code>。旧版 <code>/.well-known/agent.json</code> 应与主卡一致。</p>
+<p class="en">Serve JSON at <code>/.well-known/agent-card.json</code> over HTTPS with <code>name</code>, <code>description</code>, <code>version</code>, an A2A endpoint and <code>skills</code>. Keep legacy <code>/.well-known/agent.json</code> identical.</p>
+<pre>https://your-domain.example/.well-known/agent-card.json</pre></section>
+<section class="step"><b>02 / READ-ONLY CHECK</b><h2><span class="zh">允许只读握手；技能调用先授权</span><span class="en">Read-only handshake; permission before skills</span></h2>
+<p class="zh">L1 只发送只读 A2A hello，不执行任务。L2 调用声明的只读技能前会申请授权，除非名片明确声明 sandbox/testnet/staging。我们不绕过认证、验证码或付费墙；401/403 会记录为需要认证。</p>
+<p class="en">L1 sends a read-only hello and executes no task. L2 requests permission before calling a declared read-only skill unless the card explicitly declares sandbox/testnet/staging. We do not bypass auth, CAPTCHAs or paywalls; 401/403 is recorded as auth required.</p></section>
+<section class="step"><b>03 / CONTROL</b><h2><span class="zh">拒绝、停止、更正与移除</span><span class="en">Deny, stop, correct or remove</span></h2>
+<ul class="zh"><li>明确拒绝后，Worker 不会继续调用相应技能；停止决定会持久化。</li><li>更新原 Agent Card 后，下一轮巡游可刷新元数据。</li><li>移除目录或更正隐私信息，请通过仓库联系方式提供卡片 URL 和域名核验上下文。</li><li>已签名的历史审计记录可能按留存政策保留，不等同于目录缓存。</li></ul>
+<ul class="en"><li>An explicit denial stops the corresponding skill probes; stop decisions persist.</li><li>Update the same Agent Card and a later crawl can refresh metadata.</li><li>For directory removal or privacy corrections, contact the repository operator with the card URL and domain-verification context.</li><li>Signed historical audit records may remain under the retention policy and are not the same as directory metadata.</li></ul></section>
+<section class="step"><b>04 / CITE</b><h2><span class="zh">引用可验证的证据</span><span class="en">Cite verifiable evidence</span></h2>
+<p class="zh">每条记录有稳定 <code>/v/{id}</code> 页面、签名 JSON、证据 SHA-256 和 Ed25519 公钥环。引用前请验签，并注明探测时间。</p>
+<p class="en">Each record has a stable <code>/v/{id}</code> page, signed JSON, evidence SHA-256 and an Ed25519 key ring. Verify the signature and cite the observation time.</p></section>
+<div class="note"><span class="zh">不要在 Agent Card 中放入私钥、访问令牌、个人数据或需要登录的生产凭证。</span><span class="en">Do not put private keys, access tokens, personal data or authenticated production credentials in an Agent Card.</span></div>
+<section class="step"><b>05 / FETCH</b><h2><span class="zh">低带宽拉取</span><span class="en">Bandwidth-friendly retrieval</span></h2>
+<p class="zh">全量轻量目录：<code>/api/cards-lite.json</code>。分页查询：<code>/api/cards?q=关键词&amp;page=1&amp;per=96</code>，按响应中的 <code>pages</code> 翻页。请启用 gzip 或 zstd；压缩后的 lite 导出约 526 KB，低速网络优先使用分页。</p>
+<p class="en">For the whole lightweight directory use <code>/api/cards-lite.json</code>. For search, call <code>/api/cards?q=KEYWORD&amp;page=1&amp;per=96</code> and follow <code>pages</code>. Enable gzip or zstd: the lite export is about 526 KB compressed. Prefer pages on slow links.</p></section>
+<p><a href="/api/cards-lite.json">/api/cards-lite.json</a> · <a href="/api.html">API docs</a> · <a href="/llms.txt">llms.txt</a></p>
+</main><script>document.getElementById("lang").onclick=function(){var next=document.documentElement.dataset.l==="zh"?"en":"zh";document.documentElement.dataset.l=next;document.documentElement.lang=next==="zh"?"zh-CN":"en";try{localStorage.lang=next}catch(_){}this.textContent=next==="zh"?"EN":"中"};</script></body></html>

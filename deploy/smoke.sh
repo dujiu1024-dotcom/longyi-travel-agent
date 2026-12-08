@@ -13,6 +13,7 @@ REPO_DIR=${REPO_DIR:-/srv/longyi-travel-agent-src}
 TIMEOUT=${SMOKE_TIMEOUT:-15}
 HEALTH_WAIT=${SMOKE_HEALTH_WAIT:-20}
 SKIP_EDGE=${SMOKE_SKIP_EDGE:-0}
+OPS_ENV_FILE=${OPS_ENV_FILE:-/etc/longyi-travel-agent.env}
 
 PY=${SMOKE_PYTHON:-}
 if [ -z "$PY" ] && [ -x "$APP_DIR/.venv/bin/python" ]; then
@@ -41,7 +42,7 @@ fetch_page_all() {
     if [ -n "$body" ]; then
       missing=""
       for needle in "$@"; do
-        if ! printf '%s' "$body" | grep -qF -- "$needle"; then
+        if ! grep -qF -- "$needle" <<<"$body"; then
           missing="$needle"
           break
         fi
@@ -59,8 +60,12 @@ fetch_page_all() {
 }
 
 json_check() {
-  local url=$1 expr=$2 label=${3:-$1} body
-  if ! body=$(curl -fsS --max-time "$TIMEOUT" "$url" 2>/dev/null); then
+  local url=$1 expr=$2 label=${3:-$1} body auth=${4:-}
+  local -a auth_header=()
+  if [ -n "$auth" ]; then
+    auth_header=(-H "Authorization: Bearer $auth")
+  fi
+  if ! body=$(curl -fsS --max-time "$TIMEOUT" "${auth_header[@]}" "$url" 2>/dev/null); then
     fail "$label: GET $url failed"
     return 0
   fi
@@ -93,15 +98,62 @@ else
   fail "healthz: ok/cards assertion failed"
 fi
 
+# Internal ops APIs must never be anonymously readable. The deploy shell reads
+# the service environment locally; the token is not printed or put in a URL.
+OPS_TOKEN=${OPS_ADMIN_TOKEN:-}
+if [ -z "$OPS_TOKEN" ] && [ -r "$OPS_ENV_FILE" ]; then
+  OPS_TOKEN=$("$PY" - "$OPS_ENV_FILE" <<'PY'
+import sys
+token = ""
+for raw in open(sys.argv[1], encoding="utf-8"):
+    line = raw.strip()
+    if not line or line.startswith("#") or "=" not in line:
+        continue
+    key, value = line.split("=", 1)
+    if key.strip() in ("OPS_ADMIN_TOKEN", "PROBE_AUTH_SECRET"):
+        value = value.strip().strip('"').strip("'")
+        if key.strip() == "OPS_ADMIN_TOKEN" and value:
+            token = value
+            break
+        if value and not token:
+            token = value
+print(token)
+PY
+)
+fi
+for path in "/api/actions" "/api/intel.json"; do
+  code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time "$TIMEOUT" "$BASE$path" 2>/dev/null || true)
+  if [ "$code" = 401 ]; then
+    ok "$path anonymously rejected"
+  else
+    fail "$path: expected anonymous HTTP 401, got ${code:-000}"
+  fi
+done
+if [ -z "$OPS_TOKEN" ]; then
+  fail "ops APIs: no OPS_ADMIN_TOKEN/PROBE_AUTH_SECRET available for authorized smoke"
+else
+  json_check "$BASE/api/intel.json" 'isinstance(d.get("candidates"), list)' "api/intel.json (authorized)" "$OPS_TOKEN"
+  json_check "$BASE/api/actions?per=1" 'isinstance(d.get("items"), list)' "api/actions (authorized)" "$OPS_TOKEN"
+fi
+
 # Key APIs that the pages and A2A callers depend on.
 json_check "$BASE/api/verifications.json" 'd.get("count") >= len(d.get("records") or []) and d.get("count") > 0 and d.get("returned") == len(d.get("records") or [])' "api/verifications.json"
 json_check "$BASE/api/trust.json" 'isinstance(d.get("score"), int)' "api/trust.json"
-json_check "$BASE/api/intel.json" 'isinstance(d.get("candidates"), list)' "api/intel.json"
 json_check "$BASE/.well-known/verification-key.json" 'd.get("alg") in ("Ed25519", "HMAC-SHA256") and bool(d.get("key_id"))' "verification-key.json"
 json_check "$BASE/agent-card.json" 'isinstance(d.get("url"), str) and d["url"].endswith("/a2a")' "agent-card.json"
 json_check "$BASE/c/smoke/agent-card.json" 'isinstance(d.get("url"), str) and d["url"].endswith("/a2a")' "personal return address"
 json_check "$BASE/a2a" 'isinstance(d.get("methods"), list) and bool(d["methods"])' "a2a"
 json_check "$BASE/api/authorization" 'set(d.get("states") or []) == {"not_requested","requested","authorized","denied","sandbox"} and str(d.get("policy") or "").endswith("/policy")' "api/authorization"
+
+# /onboarding is rendered by the Python app from APP_DIR, not just copied to
+# the static tree. A missing runtime copy otherwise becomes a 502 that the
+# browser page list does not cover.
+onboarding_body=$(fetch_page_all "$BASE/onboarding" 'agent-card.json' 'cards-lite.json')
+if grep -qF 'agent-card.json' <<<"$onboarding_body" && grep -qF 'cards-lite.json' <<<"$onboarding_body"; then
+  ok "/onboarding"
+else
+  fail "/onboarding: missing runtime template or expected content"
+fi
 
 # MCP: read-only discovery + JSON-RPC over Streamable HTTP.
 mcp_call() {
@@ -137,7 +189,7 @@ if [ -z "$policy_body" ]; then
   fail "/policy: not reachable"
 else
   for needle in 'class="zh"' 'class="en"' 'not_requested' 'requested' 'authorized' 'denied' 'sandbox' 'L1' 'L2' 'L3' '/control' '/authorize' '/deny' '/stop'; do
-    if printf '%s' "$policy_body" | grep -q "$needle"; then
+    if grep -q "$needle" <<<"$policy_body"; then
       ok "/policy has $needle"
     else
       fail "/policy: missing $needle"
@@ -153,14 +205,14 @@ if [ -z "$pricing_body" ]; then
   fail "/pricing: not reachable"
 else
   for needle in 'card_lookup' 'card_verify' 'stats_snapshot' 'batch_status' 'x402_check' 'pricing_intel' 'class="zh"' 'class="en"' 'X-PAYMENT' 'EIP-3009' 'Base'; do
-    if printf '%s' "$pricing_body" | grep -qF -- "$needle"; then
+    if grep -qF -- "$needle" <<<"$pricing_body"; then
       ok "/pricing has $needle"
     else
       fail "/pricing: missing $needle"
     fi
   done
   for price in '$0.02' '$0.03' '$0.01'; do
-    if printf '%s' "$pricing_body" | grep -qF -- "$price"; then
+    if grep -qF -- "$price" <<<"$pricing_body"; then
       ok "/pricing shows $price"
     else
       fail "/pricing: missing price $price"
@@ -216,7 +268,7 @@ done
 if [ -n "${page:-}" ]; then
   slug=$(basename "$page")
   body=$(curl -fsS --max-time "$TIMEOUT" "$BASE/en/a/$slug" 2>/dev/null || true)
-  if printf '%s' "$body" | grep -q 'data-l="en"'; then
+  if grep -q 'data-l="en"' <<<"$body"; then
     ok "/en/a/ card mirror"
   else
     fail "/en/a/: $slug is missing or not forced to English"
@@ -258,7 +310,7 @@ done
 for page in "/" "/en/"; do
   body=$(fetch_page_all "$BASE$page" 'rel="icon"' 'apple-touch-icon' 'rel="manifest"' '/logo-mark.png')
   for needle in 'rel="icon"' 'apple-touch-icon' 'rel="manifest"' '/logo-mark.png'; do
-    if printf '%s' "$body" | grep -q "$needle"; then
+    if grep -q "$needle" <<<"$body"; then
       ok "brand refs $page ($needle)"
     else
       fail "brand refs $page: missing $needle"
@@ -266,7 +318,7 @@ for page in "/" "/en/"; do
   done
 done
 home=$(curl -fsS --max-time "$TIMEOUT" "$BASE/" 2>/dev/null || true)
-if printf '%s' "$home" | grep -q 'property="og:image" content="https://longyiagent.online/og-image.png"'; then
+if grep -q 'property="og:image" content="https://longyiagent.online/og-image.png"' <<<"$home"; then
   ok "og:image"
 else
   fail "og:image missing on home"
@@ -275,7 +327,7 @@ fi
 if [ "$SKIP_EDGE" != 1 ]; then
   # atlas host: the Caddy-local Bing verification file is deterministic.
   xml=$(curl -fsS --max-time "$TIMEOUT" "$ATLAS/BingSiteAuth.xml" 2>/dev/null || true)
-  if printf '%s' "$xml" | grep -q '<user>07C7E67A3DB76642F8A1A4F2F87221CC</user>'; then
+  if grep -q '<user>07C7E67A3DB76642F8A1A4F2F87221CC</user>' <<<"$xml"; then
     ok "atlas /BingSiteAuth.xml"
   else
     fail "atlas: /BingSiteAuth.xml missing or has the wrong user id"

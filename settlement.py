@@ -9,9 +9,10 @@ Facilitator failures are classified so the HTTP layer can be explicit:
 
 * definitive rejection (bad signature, insufficient funds) -> no charge, 402/422
 * facilitator/network error or timeout -> no delivery, no charge, 502/504
-* ``settlement_pending`` (broadcast, not yet confirmed) -> the tx hash is kept
-  and the call is recorded with confirmation count 0; the client receives the
-  data and the billing block states ``settlement_status=pending``.
+* ``settlement_pending`` (broadcast, not yet confirmed) -> the tx hash and
+  request are persisted; no data, credit or ledger charge is delivered until
+  the required confirmations arrive. The client retries with the same payment
+  and identical body, while the background reconciler also checks the chain.
 """
 from __future__ import annotations
 
