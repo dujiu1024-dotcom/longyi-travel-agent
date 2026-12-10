@@ -164,13 +164,24 @@ STATIC_DIR="$STATIC_DIR" "$APP_DIR/.venv/bin/python" "$SNAP/deploy/build_en_mirr
   || die "build_en_mirror.py failed; not installing (a missing/stale /en/ mirror would fail smoke later)"
 
 log "sync app code"
+# Worker runs as longyi-roamer, not root; APP_DIR root + a/ need to be owned
+# by longyi so fsutil.atomic_write (tempfile.mkstemp) can create sibling .tmp-*
+# files during sitegen.  These two lines are the root cause of the 2026-12-10
+# 1.5h outage where sitegen failed with PermissionError on /srv/.../.tmp-xxx.
+install -d -m 775 -o longyi -g longyi "$APP_DIR"
+install -d -m 775 -o longyi -g longyi "$APP_DIR/a"
 for f in "$SNAP"/*.py "$SNAP/requirements.txt" "$SNAP/requirements.lock" "$SNAP/DEPLOY.md" "$SNAP/LICENSE" "$SNAP/SECURITY.md" "$SNAP/pricing.html" "$SNAP/onboarding.html" "$SNAP/onboarding.md"; do
   put "$f" "$APP_DIR/$(basename "$f")" 444
 done
 rm -rf "$APP_DIR/__pycache__"
 # The self-check module renders its health page from this template and reuses
 # the browser smoke script; both live next to the app at runtime.
-install -d -m 555 -o root -g root "$APP_DIR/deploy"
+# Directory must be writable during put loop; files are still 555 after install.
+# install -d -m 555 here used to silently block new files (worker-loop,
+# monitor.sh) from ever being copied in — the root cause of the 2026-12-10
+# exit-127 crash loop where systemd ExecStart pointed to a file that never
+# reached APP_DIR/deploy.
+install -d -m 755 -o root -g root "$APP_DIR/deploy"
 for f in selfcheck_page.html browser_smoke.js alert.sh feishu_alert.py worker-loop; do
   put "$SNAP/deploy/$f" "$APP_DIR/deploy/$f" 555
 done
