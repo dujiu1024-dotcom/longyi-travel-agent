@@ -867,7 +867,12 @@ def _lite_cards(slim, base=BASE):
 def build_static(db):
     """AI-friendly static API: per-category JSON, NDJSON, Markdown, llms.txt, sitemap."""
     os.makedirs(os.path.join(HERE, "api", "categories"), exist_ok=True)
-    cards = [c for c in db["cards"] if c.get("description_zh") or not c.get("description")]  # publish only once translated
+    # terminal=True cards (including localhost/private-endpoint POCs) never reach
+    # the public directory — they can't be probed and their "endpoint" strings
+    # pollute selfcheck/internal_leak.
+    cards = [c for c in db["cards"]
+             if not c.get("terminal")
+             and (c.get("description_zh") or not c.get("description"))]
     db = {**db, "cards": cards}
     def w(rel, txt):
         fsutil.atomic_write(os.path.join(HERE, rel), txt)
@@ -1529,7 +1534,10 @@ def main():
         pass
     fsutil.atomic_write(os.path.join(HERE, "api", "visits.json"), json.dumps(v, ensure_ascii=False, indent=1))
     con.commit(); con.close()  # VACUUM moved to deploy/longyi-maintenance.timer (needs an exclusive lock)
-    cards = sorted(have.values(), key=lambda c: c.get("first_seen", ""), reverse=True)
+    # Exclude terminal cards (localhost/private endpoint POCs) from the public
+    # root cards.json export — they pollute selfcheck/internal_leak.
+    cards = sorted([c for c in have.values() if not c.get("terminal")],
+                   key=lambda c: c.get("first_seen", ""), reverse=True)
     fsutil.atomic_write(DB, json.dumps({"updated": now, "agent": "龍奕·网络巡游", "count": len(cards), "categories": CAT_LABELS, "cards": cards}, ensure_ascii=False, indent=1))
     build_static(json.load(open(DB)))
     try:

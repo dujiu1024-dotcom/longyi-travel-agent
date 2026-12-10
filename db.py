@@ -455,6 +455,49 @@ def _preserve_authorization(doc, old, new):
     return doc
 
 
+_PRIVATE_ENDPOINT_RX = re.compile(
+    r"^(?:https?://)?(?:localhost|127(?:\.\d{1,3}){3}|0\.0\.0\.0|\[::1\]|"
+    r"10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|"
+    r"172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})(?::\d+)?(?:[/?#]|$)", re.I)
+
+
+def _is_private_endpoint(url):
+    """True if the endpoint points at localhost, RFC1918 or loopback.
+
+    These are almost always demo/POC cards committed to a repo unchanged.
+    We mark the card terminal rather than drop it silently — the row can't
+    be mistaken for a real service, and selfcheck won't false-alert on
+    `localhost:8000` once `terminal=True` stops it being exported.
+    """
+    if not url:
+        return False
+    try:
+        hp = urllib.parse.urlparse(str(url)).hostname or ""
+    except Exception:
+        hp = ""
+    if not hp:
+        return False
+    hp_l = hp.lower().rstrip(".")
+    if hp_l in ("localhost", "0.0.0.0"):
+        return True
+    if hp_l == "::1":
+        return True
+    parts = hp_l.split(".")
+    if len(parts) == 4 and all(p.isdigit() and 0 <= int(p) <= 255 for p in parts):
+        if parts[0] == "10":
+            return True
+        if parts[0] == "127":
+            return True
+        if parts[0] == "172" and 16 <= int(parts[1]) <= 31:
+            return True
+        if parts[0] == "192" and parts[1] == "168":
+            return True
+    # Tailscale / local magicDNS names
+    if hp_l.endswith(".ts.net") and hp_l.startswith("localhost-"):
+        return True
+    return False
+
+
 def save_cards(con, have, identity):
     """Conditional per-card merge; never DELETE the table.
 
@@ -482,6 +525,12 @@ def save_cards(con, have, identity):
             if old_at and old_at >= new_at:
                 doc = {**c, **old}  # newer (or same-second) sample wins
             doc = _preserve_authorization(doc, old, c)
+        # 1. Mark cards with localhost/private endpoints as terminal — they can
+        #    never be reached from the public internet and their "endpoint" value
+        #    pollutes selfcheck/internal_leak.
+        if _is_private_endpoint(doc.get("endpoint") or ""):
+            doc["terminal"] = True
+            doc["terminal_reason"] = "private_endpoint"
         if stopped:
             host = domain_of(doc.get("card_url"))
             for domain in stopped:
