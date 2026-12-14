@@ -447,6 +447,20 @@ def _normalise(s):
     return re.sub(r"[\s，。！？；、：,.!?;:\"'“”‘’「」『』（）()【】\[\]…—_-]+", "", str(s or "")).lower()
 
 
+_NUMBER_RE = re.compile(r"(?<!\d)\d{1,3}(?:[,\uFF0C]\d{3})+(?!\d)|\d+")
+
+
+def _number_tokens(text):
+    """Return integers with optional thousands separators normalised away.
+
+    Fact values are integers while model prose may faithfully write ``7,825``
+    or ``7，825``. Splitting the grouped spelling into 7 and 825 rejects a true
+    sentence whose only mistake is punctuation; one shared extractor keeps
+    facts, prose, quotes and validation on the same definition.
+    """
+    return [re.sub(r"[,\uFF0C]", "", n) for n in _NUMBER_RE.findall(str(text or ""))]
+
+
 def _allowed_numbers(obj):
     nums = set()
 
@@ -457,11 +471,7 @@ def _allowed_numbers(obj):
             nums.add(str(int(x)))
             return
         if isinstance(x, str):
-            nums.update(re.findall(r"\d+", x))
-            # A fact such as "2,118" is the number 2118; accept the grouped
-            # spelling too, otherwise a faithful quote is rejected.
-            for grouped in re.findall(r"\d{1,3}(?:[,\uFF0C]\d{3})+", x):
-                nums.add(re.sub(r"[,\uFF0C]", "", grouped))
+            nums.update(_number_tokens(x))
             return
         if isinstance(x, dict):
             for k, v in x.items():
@@ -484,7 +494,7 @@ def _day_numbers(day):
 
 
 def _bad_numbers(text, allowed):
-    return [n for n in dict.fromkeys(re.findall(r"\d+", text)) if n not in allowed]
+    return [n for n in dict.fromkeys(_number_tokens(text)) if n not in allowed]
 
 
 def _allowed_texts(f):
@@ -540,7 +550,7 @@ def _quote_entities(text):
     the middle at the level of a number or a two-character term.
     """
     t = str(text or "").lower()
-    ents = set(re.findall(r"\d+", t))
+    ents = set(_number_tokens(t))
     ents |= {w for w in re.findall(r"[a-z]+", t)
              if len(w) >= 3 and w not in _STOPWORDS}
     for run in re.findall(r"[\u4e00-\u9fff]+", t):
@@ -576,7 +586,7 @@ def _fact_keywords(f):
 
 def _grounded(sentence, f):
     allowed_nums = _allowed_numbers(f)
-    if any(n in allowed_nums for n in re.findall(r"\d+", sentence)):
+    if any(n in allowed_nums for n in _number_tokens(sentence)):
         return True
     sn = _normalise(sentence)
     for text in _allowed_texts(f):
@@ -630,7 +640,7 @@ def _claim_errors(title, body, f, day, same_day):
         # while still rejecting a quote sharing nothing with any fact.
         if any(e in qn for e in allowed_ents):
             return True
-        return any(n in allowed_nums for n in re.findall(r"\d+", q))
+        return any(n in allowed_nums for n in _number_tokens(q))
 
     for match in list(_QUOTE_RE.finditer(body)) + list(_ASCII_QUOTE_RE.finditer(body)):
         if not quote_supported(match.group(1)):
@@ -756,7 +766,7 @@ def _scrub_problem_sentences(title, body, f, day, same_day):
             return True
         if any(e in qn for e in allowed_ents):
             return True
-        return any(n in allowed_nums for n in re.findall(r"\d+", q))
+        return any(n in allowed_nums for n in _number_tokens(q))
 
     out = []
     for sentence in re.split(r"(?<=[。！？；\n])", body):

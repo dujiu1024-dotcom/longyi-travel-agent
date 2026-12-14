@@ -237,6 +237,19 @@ class DiaryGenerateTests(unittest.TestCase):
         rec = diary.generate(self.con, DAY, llm=FakeLLM(generated=[item]), now=NEXT_DAY)
         self.assertEqual(rec["status"], "ok")
 
+    def test_grouped_prose_numbers_match_integer_facts(self):
+        f = {"visits": 3, "probed": 7825}
+        body = pad("今天来了 3 位访客，沿途探测 7,825 个地址。")
+        ok, _, _, err = diary._accept(
+            [{"title": "巡游", "body": body}], f, DAY)
+        self.assertTrue(ok, err)
+
+        body_bad = pad("今天来了 3 位访客，沿途探测 7,826 个地址。")
+        ok, _, _, err = diary._accept(
+            [{"title": "巡游", "body": body_bad}], f, DAY)
+        self.assertFalse(ok)
+        self.assertIn("7826", err)
+
     def test_closed_day_drops_an_invented_cutoff(self):
         for i in range(3):
             visit(self.con, f"2026-12-02T0{i}:00:00Z")
