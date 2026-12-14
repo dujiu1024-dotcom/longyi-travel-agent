@@ -16,8 +16,8 @@ DB = os.environ.get("BACKUP_DB", "/srv/longyi-travel-agent-app/data/agent.db")
 PAYMENTS_DB = os.environ.get(
     "BACKUP_PAYMENTS_DB", "/srv/longyi-travel-agent-app/data/payments.db")
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/srv/longyi-backup/export"
-# 0 keeps everything (old behaviour). Set e.g. 180 to stop append-only event
-# tables from growing the text backup and git history forever.
+# 0 disables row pruning and keeps all history permanently. Set e.g. 180 to
+# stop append-only event tables from growing the text backup forever.
 RETENTION_DAYS = int(os.environ.get("BACKUP_RETENTION_DAYS", "180") or 0)
 
 # table -> column holding the timestamp; ISO strings for visits/messages,

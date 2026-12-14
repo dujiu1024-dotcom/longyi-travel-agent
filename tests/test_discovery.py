@@ -5,6 +5,7 @@ import re
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -60,7 +61,8 @@ class OnboardingTests(unittest.TestCase):
         with open(os.path.join(ROOT, "deploy", "deploy.sh"), encoding="utf-8") as f:
             deploy = f.read()
         sync = deploy.split('log "sync app code"', 1)[1].split('rm -rf "$APP_DIR/__pycache__"', 1)[0]
-        self.assertIn('"$SNAP/onboarding.html"', sync)
+        self.assertIn('"$SNAP"/*.html', sync)
+        self.assertTrue(os.path.isfile(os.path.join(ROOT, "onboarding.html")))
         with open(os.path.join(ROOT, "deploy", "smoke.sh"), encoding="utf-8") as f:
             smoke = f.read()
         self.assertIn('"$BASE/onboarding"', smoke)
@@ -147,6 +149,24 @@ class SitemapTests(unittest.TestCase):
         self.assertIn("https://x/sitemap.xml", idx)
         self.assertIn("https://x/sitemap-diary.xml", idx)
         self.assertIn("<lastmod>2026-12-02</lastmod>", idx)
+
+    def test_robots_allows_public_api_and_private_paths_stay_blocked(self):
+        text = open(os.path.join(ROOT, "robots.txt"), encoding="utf-8").read()
+        self.assertIn("Allow: /", text)
+        self.assertNotIn("Disallow: /api/", text)
+        self.assertIn("Disallow: /private/", text)
+        self.assertIn("Sitemap: https://longyiagent.online/sitemap_index.xml", text)
+
+    def test_generated_sitemaps_use_public_site_not_test_runtime(self):
+        with mock.patch.dict(os.environ, {"SITE_BASE_URL": "https://longyiagent.online",
+                                          "PUBLIC_BASE_URL": "https://agent.test"}):
+            base = exchange.public_site_base()
+            main, dx, idx = exchange._sitemap_docs(
+                {"updated": "2026-12-15T00:00:00Z"}, [], [], [], base)
+        for doc in (main, dx, idx):
+            self.assertNotIn("agent.test", doc)
+        self.assertIn("<loc>https://longyiagent.online/</loc>", main)
+        self.assertIn("https://longyiagent.online/sitemap.xml", idx)
 
     def test_empty_diary_index_falls_back_to_main_lastmod(self):
         db = {"updated": "2026-12-14T10:00:00Z"}
@@ -263,6 +283,23 @@ class EnglishMirrorTests(unittest.TestCase):
         self.assertIn("<loc>https://x/en/a/a.html</loc>", main)
         self.assertIn('hreflang="en" href="https://x/en/a/a.html"', main)
         self.assertIn('xmlns:xhtml=', main)
+
+    def test_app_serves_public_brand_assets_and_english_home(self):
+        for path in ("/favicon.ico", "/manifest.webmanifest", "/logo-mark.png",
+                     "/og-image.png"):
+            full = server._safe_path(path)
+            self.assertIsNotNone(full, path)
+            self.assertTrue(os.path.isfile(full), path)
+        self.assertTrue(server._safe_path("/en/").endswith("/en/index.html"))
+        self.assertTrue(server._safe_path("/en/cards.html").endswith("/en/cards.html"))
+        self.assertEqual(server._safe_path("/en/"), server._safe_path("/en/index.html"))
+        self.assertIsNone(server._safe_path("/en/../server.py"))
+        self.assertIsNone(server._safe_path("/c/smoke/agent-card.json"))
+
+    def test_personal_return_address_route(self):
+        self.assertIsNotNone(server._PERSONAL_CARD_RX.fullmatch("c/smoke/agent-card.json"))
+        self.assertIsNone(server._PERSONAL_CARD_RX.fullmatch("c/../server.py"))
+        self.assertIsNone(server._PERSONAL_CARD_RX.fullmatch("c/a/b/agent-card.json"))
 
     def test_build_en_mirror_sends_unmirrored_links_to_root(self):
         import build_en_mirror

@@ -18,7 +18,7 @@ longyi-travel-agent-app/
 ├── verification.py        # 验真记录与签名
 ├── db.py / live.py / sitegen.py / exchange.py / explore.py / startups.py
 ├── requirements.txt       # cryptography>=42
-├── data/agent.db          # 1,632 张名片、25 条来访、101 圈行程
+├── data/agent.db          # 名片、来访、行程；数量以 /api/stats.json 为准
 ├── agent-card.json        # url = https://longyiagent.online/a2a
 ├── .well-known/           # agent-card.json、agent.json
 ├── api/                   # /api/* 由 Caddy 反代到本应用，需保留
@@ -122,7 +122,10 @@ AES-256-CBC/PBKDF2（与 `deploy/backup.sh` 相同）写到
 `/etc/longyi/verification-key.pass`（均 0600 root）；`deploy.sh` 安装 systemd
 `LoadCredential` drop-in，进程只在内存里解密。旧公钥写入
 `data/verification_keys.json`，按 `signature.key_id` 继续验签旧记录。
-只在本地开发时才回退到自动生成明文 `VERIFICATION_KEY_PATH`。
+只有显式 `LONGYI_ENV=test|dev` 或 unittest 环境才允许自动生成临时明文密钥；
+`LONGYI_ENV=production`、公开 HTTPS 基线或缺少 cryptography 时一律 fail-closed，
+不会静默换钥或退回 HMAC。生产还必须设置非空 `OPS_ADMIN_TOKEN`；
+`PROBE_AUTH_SECRET` 仅作双 token 过渡回退，完成后设 `STRICT_OPS_TOKENS=1`。
 
 首次启动前先播种一次：
 
@@ -134,7 +137,7 @@ sudo -u longyi bash -lc '
 '
 ```
 
-这会为 1,632 张名片生成验真记录并生成新密钥。随后立即备份：
+这会为库里每张名片生成验真记录并生成新密钥。随后立即备份：
 
 ```bash
 sudo cp -a /srv/longyi-travel-agent-app/data/verification_key.pem \
@@ -144,11 +147,39 @@ sudo chmod 600 /root/longyi-verification-key-*.pem
 
 公钥通过 `https://longyiagent.online/.well-known/verification-key.json` 公开。
 
-> 若你已有旧私钥并希望延续旧签名：把旧 `verification_key.pem` 放到
-> `VERIFICATION_KEY_PATH`（0600，属主 longyi），并确保 `data/agent.db` 中
-> 的 `verifications` 记录是同一把钥匙签的；否则删除 `verifications` 表记录后重新播种。
+> 若你已有旧私钥：把旧 `verification_key.pem` 放到 `VERIFICATION_KEY_PATH`
+> （0600，属主 longyi），旧公钥保留在 `data/verification_keys.json`。
+> **不要删除 `verifications` 表，也不要批量重签旧记录。** 缺钥会让生产启动失败，
+> 而不是生成新身份；确需新钥时走 `deploy/rotate_key.py`，旧 `key_id` 继续验签。
 >
 > 私钥丢失或更换 = 旧记录无法再验签。备份私钥与 `agent.db` 同等重要。
+
+### 6.1 首次启用不可变版本表（4b）
+
+版本迁移只追加 `verification_versions`，不修改 `verifications` 里的旧 payload。
+先确认部署前快照成功、磁盘可容纳额外版本数据，并在维护窗口执行：
+
+```bash
+sudo -u longyi bash -lc '
+  set -a; . /etc/longyi-travel-agent.env; set +a
+  cd /srv/longyi-travel-agent-app
+  .venv/bin/python deploy/migrate_verification_versions.py \
+    --db /srv/longyi-travel-agent-app/data/agent.db \
+    --snapshot-dir /var/backups/longyi-agent/pre-versions \
+    --strict
+'
+```
+
+`--strict` 会逐条验证 evidence hash 和 Ed25519 签名；缺少旧公钥会计为
+`unknown_key` 并非零退出。先补齐旧公钥环；只有在明确只做证据哈希迁移、
+接受“未验证签名”的报告时，才使用 `--no-signatures`。命令可重复执行，
+相同 payload 不会重复插入。若另有历史 JSON/JSONL/文本备份，使用
+`--archive-json <file>` 只追加历史版本，不移动最新别名。
+
+此前已经被 `INSERT OR REPLACE` 覆盖且没有原始 payload 的记录无法凭空恢复；
+版本表只能保存迁移时仍存在的当前记录及可导入的归档。上线前必须用真实库的
+副本评估行数、备份增长和耗时（计划中的 0.6→2–3 GB 仅为待实测估算），
+并先做一次恢复演练。
 
 启动：
 
@@ -196,12 +227,12 @@ sudo systemctl reload caddy
 
 ```bash
 curl -s https://longyiagent.online/healthz
-# {"ok":true,"cards":1632,"verifications":1632,...}
+# {"ok":true,"cards":<N>,"verifications":<N>,...}  ← 数字以响应本身为准，不写死
 
 curl -s https://longyiagent.online/agent-card.json | jq -r '.name, .url, .version'
 # 龍奕·网络巡游
 # https://longyiagent.online/a2a
-# 1.2.2
+# <agent-card.json 里的 version>（页脚版本由部署脚本从同一文件注入，必须一致）
 
 curl -s https://longyiagent.online/api/verifications.json | jq '.count'
 
@@ -229,8 +260,12 @@ JSONL、`schema.sql`、`_tables.json`），同时把 `data/` 下仍在写入的
 
 除 git 仓库外，同一份内容还会打成
 `/var/backups/longyi-agent/daily/<YYYY-MM-DD>/backup.tar.gz`，保留最近 90 天；
-每月第一次成功备份另存到 `monthly/<YYYY-MM>/`，保留最近 12 个月。按当前
-数据量，90 天日备 + 12 份月备约 0.6 GB。
+每月第一次成功备份另存到 `monthly/<YYYY-MM>/`；`BACKUP_DAILY_KEEP=90`、
+`BACKUP_MONTHLY_KEEP=12` 分别控制本地日/月目录保留数，设为 `0` 表示不清理该类目录。
+文本导出的 `BACKUP_RETENTION_DAYS=0` 表示**禁用行级清理、永久保留**；正数才按
+`visits/messages/events` 时间截断。部署前的 `agent.db`、`payments.db` 在线快照
+是独立的二进制回滚点，不替代上述文本备份。按旧数据量估算 90 天日备 + 12 份月备
+约 0.6 GB；启用版本表后必须重新实测，不能沿用该估算。
 
 手动跑一次：
 
@@ -254,12 +289,35 @@ sudo bash /srv/longyi-travel-agent-src/deploy/backup_restore_drill.sh
 DRILL_SRC=/srv/longyi-backup sudo -E bash deploy/backup_restore_drill.sh
 ```
 
-回滚：
+回滚只使用带测试的 `deploy/rollback.sh`，不要执行旧的内联 `|| true` 回滚：
 
-1. `sudo systemctl stop longyi-travel-agent`
-2. 恢复上一版应用目录与 `data/agent.db`、`verification_key.pem`
-3. `sudo systemctl start longyi-travel-agent`
-4. 需要时把 Caddy `root` 指回上一版静态目录，`systemctl reload caddy`
+```bash
+sudo BK=/srv/longyi-deploy-backups/<STAMP> \
+  STATIC_DIR=/srv/longyi-travel-agent \
+  APP_DIR=/srv/longyi-travel-agent-app \
+  REPO_DIR=/srv/longyi-travel-agent-src \
+  bash /srv/longyi-travel-agent-src/deploy/rollback.sh
+```
+
+它恢复静态树、应用与 `deploy/`、依赖锁、Caddyfile、全部 unit/worker、签名
+drop-in、sudoers、logrotate/journald，并重启服务。`$BK/REV` 保存部署前的完整
+Git 修订；回滚也会把 `REPO_DIR` 复位到该修订，因为 backup/probe/monitor/alert/
+restore-drill 等 timer 直接运行其中的 `deploy/*.sh`。若 `previous_revision` 为
+`unknown`、提交不可用或源码目录不是 Git checkout，回滚会明确失败而不是留下
+“Web 已回滚、定时任务仍跑新脚本”的混合状态。
+
+若 `REPO_DIR` 有未提交的 tracked 修改，脚本默认拒绝 `git reset --hard`。确认
+这些修改无需保留后可先自行提交/stash；确需脚本自动保存时显式设置
+`ROLLBACK_ALLOW_DIRTY_REPO=1`，它会先创建可恢复的 `longyi-rollback-*` stash。
+未跟踪的 `data/` 运行数据和日志不在清理范围内。
+
+任一步失败都会非零并列出未完成项，不能报告“已回滚”。部署失败时 `deploy.sh`
+会自动调用它，但生产仍需在维护窗口做一次真实演练。
+
+**数据库默认不随代码回滚。** `$BK/agent.db`、`$BK/payments.db` 是部署前在线
+一致性快照，只在确认需要撤销迁移/恢复业务状态时人工停止写入后恢复，并保留当前
+库的另一份快照。直接覆盖正在写入的 SQLite/WAL 会造成损坏。签名私钥和公钥环
+也不从发布备份中盲目覆盖；先用现有钥验证旧记录。
 
 ---
 
@@ -333,18 +391,21 @@ sudo /srv/longyi-travel-agent-src/deploy/deploy.sh
 2. `git fetch/reset` 到 `origin/main`。
 3. **单测门禁**：用应用 venv 跑 `python -m unittest discover -s tests -v`，
    失败立即中止，不触碰线上文件。
-4. 备份静态站、应用代码和 Caddyfile。
+4. 备份静态站、完整应用/`deploy/`、系统配置，并对 `agent.db`、`payments.db`
+   做 SQLite 在线快照和 `integrity_check`；任一失败停止发布。
 5. 同步页面/字体、`*.py`，安装全部 systemd units（含告警与探活），安装并校验
    Caddyfile（失败自动回滚），依赖变化时 `pip install`，再做语法检查。
 6. **按应用代码 hash 决定是否重启**：hash 覆盖顶层 `*.py` 与 `requirements.txt`。
    - 变化：`restart` Web、`try-restart` worker（worker 未运行则保持不启动），
      并把重启写入 `/var/lib/longyi-deploy/restarts.log`；
    - 不变：纯静态或 Caddy 部署，不重启 Web/worker，只 `reload caddy`。
-7. **冒烟测试**：`deploy/smoke.sh` 断言 `/healthz`、`/api/verifications.json`、
-   `/api/trust.json`、`/api/intel.json`、`/.well-known/verification-key.json`、
-   `agent-card.json`、`/a2a`、一个 `/a/` 详情页、atlas 的
-   `/BingSiteAuth.xml`、atlas 可达、www 永久跳转。任一失败非零退出；失败时
-   新 hash 不落盘，下次部署会重试重启。
+7. **冒烟测试**：`deploy/smoke.sh` 对每个断言计数并打印 passed/failed/skipped/total，
+   覆盖 `/healthz`、关键 API、授权 ops、`/onboarding`、至少两个 `/a/` 和两个 `/v/`
+   页面的 title/JSON-LD，并用 `deploy/verify_record.py` 真算 evidence SHA-256、
+   Ed25519 签名和页面状态，另做篡改拒绝自检。`SMOKE_BROWSER=1` 时浏览器同样访问
+   `/a/`、`/v/`。缺少 `OPS_ADMIN_TOKEN` 默认失败；仅本地夹具可显式设置
+   `SMOKE_ALLOW_MISSING_OPS_TOKEN=1` 并记录 skip。任一失败非零退出并调用唯一
+   `rollback.sh`；失败时新 hash 不落盘。
 8. 成功后写入新的 `.app-code.sha`。
 
 冒烟测试也可以单独对本地或预发跑：

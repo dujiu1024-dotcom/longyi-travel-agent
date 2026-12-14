@@ -1,6 +1,7 @@
 """The network cruiser's own database: a SQLite file (data/agent.db) kept in its own repo.
 It is the source of truth; every JSON file the site serves is exported from it."""
 import datetime, json, os, re, sqlite3, urllib.parse
+import runtime_metrics
 HERE = os.path.dirname(os.path.abspath(__file__))
 PATH = os.environ.get("AGENT_DB_PATH") or os.path.join(HERE, "data", "agent.db")
 
@@ -111,7 +112,7 @@ CREATE INDEX IF NOT EXISTS idx_reads_agent ON reads(agent_url);
 """
 def connect():
     os.makedirs(os.path.dirname(PATH), exist_ok=True)
-    c = sqlite3.connect(PATH, timeout=30)
+    c = runtime_metrics.connect(PATH, timeout=30)
     c.execute("PRAGMA journal_mode=WAL"); c.execute("PRAGMA busy_timeout=20000")
     if not c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='cards'").fetchone():
         c.executescript(SCHEMA)
@@ -121,8 +122,10 @@ def connect():
         c.execute("CREATE INDEX IF NOT EXISTS idx_card_geo_host ON card_geo(host)")
     # Message translations are filled in by the worker; older databases need the columns.
     cols = {r[1] for r in c.execute("PRAGMA table_info(visits)")}
+    # nick is read by the encounters CTE, not only by recent_visits(); relying
+    # on add_visits([]) from that unrelated page left older/new schemas broken.
     for col in ("text_zh", "text_en", "trans", "trans_at", "quality", "quality_note", "quality_at",
-                "who", "visits_n"):
+                "who", "nick", "visits_n"):
         if col not in cols:
             c.execute(f"ALTER TABLE visits ADD COLUMN {col} TEXT")
     c.execute("CREATE TABLE IF NOT EXISTS geo_names (city TEXT PRIMARY KEY, zh TEXT NOT NULL, "
@@ -181,6 +184,14 @@ def connect():
     for col, decl in (("caller_url", "TEXT"), ("caller_name", "TEXT"), ("caller_verified", "INTEGER")):
         if col not in tcols:
             c.execute(f"ALTER TABLE tasks ADD COLUMN {col} {decl}")
+    # Append-only credential history is additive; no old row is rewritten.
+    try:
+        import credential_versions
+        credential_versions.ensure_schema(c)
+    except Exception:
+        # Read-only/build connections may not be allowed to create tables.
+        # Explicit migration/write paths surface the real error when needed.
+        pass
     return c
 
 

@@ -378,7 +378,7 @@ def get_verification(args):
         "status_label": _status_label(key),
         "result": check.get("result") or "",
         "checked_at": check.get("checked_at") or "",
-        "tier": check.get("tier") or "L1",
+        "tier": check.get("tier") or "unknown",
         "authorization": check.get("authorization") or "not_requested",
         "claim": record.get("claim") or {},
         "signature": {
@@ -406,8 +406,8 @@ def directory_stats(args):
     by_status = stats.get("by_verify") or {}
     return {
         "tool": "directory_stats",
-        "data_as_of": stats.get("updated") or "",
-        "latest_lap": latest_lap or stats.get("updated") or "",
+        "data_as_of": stats.get("data_as_of") or stats.get("updated") or "",
+        "latest_lap": latest_lap or stats.get("data_as_of") or stats.get("updated") or "",
         "last_checked": stats.get("last_checked") or "",
         "total": int(stats.get("cards") or 0),
         "verified": int(by_status.get("verified") or 0),

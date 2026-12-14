@@ -6,7 +6,7 @@ drift. Definitions are printed next to the numbers so the metric can be audited.
 """
 import datetime, json, time
 
-import citations, verification
+import citations, runtime_metrics, verification
 
 HELLO_WINDOW_DAYS = 7
 FRESH_DAYS = 7
@@ -129,6 +129,13 @@ def metrics(con):
     passed = sum(1 for c in checks.values() if c["ok"])
     score = round(100 * passed / len(checks))
 
+    try:
+        version_rows = con.execute("SELECT COUNT(*) FROM verification_versions").fetchone()[0]
+        subject_rows = con.execute(
+            "SELECT COUNT(DISTINCT subject_id) FROM verification_versions").fetchone()[0]
+    except Exception:
+        version_rows, subject_rows = 0, 0
+
     return {
         "updated": verification.now_iso(),
         "score": score,
@@ -176,6 +183,14 @@ def metrics(con):
                           "instead of A2A; excluded from the A2A coverage denominator",
         },
         "citations": {"count": cite_count},
+        "verification_versions": {
+            "current_subjects": len(record_urls),
+            "immutable_versions": version_rows,
+            "version_subjects": subject_rows,
+            "definition": "current_subjects counts latest subject aliases; immutable_versions "
+                          "counts distinct signed payloads and must not be added to card totals",
+        },
+        "runtime": runtime_metrics.snapshot(),
         "verification_results": by_result,
         "signing": {"alg": verification.public_key_doc()["alg"]},
     }

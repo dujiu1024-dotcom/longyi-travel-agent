@@ -17,6 +17,7 @@ import sys
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -77,11 +78,32 @@ def _save(q):
         pass
 
 
+def indexable_url(url):
+    """Only canonical public http(s) URLs may be submitted to IndexNow."""
+    try:
+        p = urllib.parse.urlparse(str(url or "").strip())
+    except Exception:
+        return False
+    host = (p.hostname or "").lower()
+    if p.scheme != "https" or not host or host in ("agent.test", "localhost", "127.0.0.1"):
+        return False
+    if host.endswith((".test", ".invalid", ".example", ".localhost")):
+        return False
+    path = p.path or "/"
+    lowered = path.lower()
+    if (path.startswith(("/v/", "/api/", "/private/", "/data/"))
+            or lowered.endswith((".json", ".jsonl", ".xml", ".txt"))):
+        return False
+    if p.query or p.fragment:
+        return False
+    return True
+
+
 def urls_for(path):
     """Absolute URL(s) for one page. Card/home pages have an /en/ mirror."""
     p = str(path or "").strip()
     if p.startswith("http://") or p.startswith("https://"):
-        return [p]
+        return [p] if indexable_url(p) else []
     p = p.lstrip("/")
     if p in ("", "index.html"):
         return [BASE + "/", BASE + "/en/"]
@@ -141,7 +163,9 @@ def _accepted(code):
 
 def submit(urls, endpoints=None, batch=None):
     """Synchronous submission, used by the deploy step and manual tests."""
-    urls = list(dict.fromkeys(str(u) for u in urls if u))
+    urls = list(dict.fromkeys(str(u) for u in urls if u and indexable_url(u)))
+    if not urls:
+        return []
     endpoints = tuple(endpoints or ENDPOINTS)
     batch = max(1, min(10000, int(batch or MAX_BATCH)))
     results = []
@@ -165,7 +189,8 @@ def flush(force=False, max_batches=2):
         if not force and time.time() - _last_flush < FLUSH_SECONDS and len(q) < MAX_BATCH:
             return {"queued": len(q), "sent": 0, "remaining": len(q),
                     "skipped": "not due", "results": []}
-        items = [(u, v) for u, v in q.items() if v.get("tries", 0) < MAX_TRIES]
+        items = [(u, v) for u, v in q.items()
+                 if indexable_url(u) and v.get("tries", 0) < MAX_TRIES]
     batches = [items[i:i + MAX_BATCH] for i in range(0, len(items), MAX_BATCH)][:max_batches]
     sent = 0
     results = []
@@ -182,6 +207,8 @@ def flush(force=False, max_batches=2):
             q = _load()
             for u in urls:
                 if delivered:
+                    q.pop(u, None)
+                elif not indexable_url(u):
                     q.pop(u, None)
                 elif u in q:
                     q[u]["tries"] = int(q[u].get("tries", 0)) + 1

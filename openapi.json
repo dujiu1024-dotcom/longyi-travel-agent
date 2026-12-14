@@ -19,7 +19,17 @@
     },
     "x-error-model": "JSON object with an `error` string; rate limits add `route` and `retry_after`.",
     "x-guidance": "Free read-only endpoints stay free. Six paid endpoints under /api/paid are metered per call in USDC on Base via x402. Send the request without payment to receive HTTP 402, read the accepts array, pay the exact amount with an EIP-3009 TransferWithAuthorization in X-PAYMENT, then retry. Failed calls are not billed and a payment receipt can be used once.",
-    "contact": {"name": "Longyi Network Cruiser", "email": "dev@xiyue.tech"}
+    "contact": {
+      "name": "Longyi Network Cruiser",
+      "email": "dev@xiyue.tech"
+    },
+    "x-product-version": "1.5.1",
+    "x-card-contract-version": "1.0",
+    "x-version-definitions": {
+      "product": "Published release/product version; same source as agent-card.json version.",
+      "card_contract": "Agent Card document/schema compatibility, independent of API version.",
+      "api": "HTTP API contract version; changes with public request/response semantics."
+    }
   },
   "servers": [
     {
@@ -33,20 +43,111 @@
         "operationId": "searchCards",
         "summary": "Paged, filtered card search",
         "parameters": [
-          {"name": "q", "in": "query", "schema": {"type": "string"}, "description": "Keyword over name, description, provider, endpoint, card_url and skills."},
-          {"name": "category", "in": "query", "schema": {"$ref": "#/components/schemas/CategoryId"}},
-          {"name": "protocol", "in": "query", "schema": {"type": "string"}},
-          {"name": "country", "in": "query", "schema": {"type": "string", "description": "ISO 3166-1 alpha-2."}},
-          {"name": "status", "in": "query", "schema": {"$ref": "#/components/schemas/Status"}},
-          {"name": "ok", "in": "query", "schema": {"type": "string", "enum": ["1", "true"]}, "description": "Only verify=verified."},
-          {"name": "price", "in": "query", "schema": {"type": "string", "enum": ["1", "true"]}},
-          {"name": "sort", "in": "query", "schema": {"type": "string", "enum": ["recent", "name"]}},
-          {"name": "page", "in": "query", "schema": {"type": "integer", "minimum": 1, "default": 1}},
-          {"name": "per", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 96, "default": 24}}
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Keyword over name, description, provider, endpoint, card_url and skills."
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/CategoryId"
+            }
+          },
+          {
+            "name": "protocol",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "ISO 3166-1 alpha-2."
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Status"
+            }
+          },
+          {
+            "name": "ok",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1",
+                "true"
+              ]
+            },
+            "description": "Only verify=verified."
+          },
+          {
+            "name": "price",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1",
+                "true"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "recent",
+                "name"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "per",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 96,
+              "default": 24
+            }
+          }
         ],
         "responses": {
-          "200": {"description": "Page of cards", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CardPage"}}}},
-          "429": {"$ref": "#/components/responses/RateLimited"}
+          "200": {
+            "description": "Page of cards",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardPage"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
         }
       }
     },
@@ -55,7 +156,16 @@
         "operationId": "listCards",
         "summary": "All collected cards",
         "responses": {
-          "200": {"description": "Cards", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CardsDoc"}}}}
+          "200": {
+            "description": "Cards",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardsDoc"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -65,7 +175,16 @@
         "summary": "Compact full directory for AI ingestion",
         "description": "Discovery fields only. Omits long descriptions, skill evidence and probe trails. Use /api/cards.json for the complete snapshot or /api/cards for filtered paged search.",
         "responses": {
-          "200": {"description": "Compact cards", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CardsDoc"}}}}
+          "200": {
+            "description": "Compact cards",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardsDoc"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -74,7 +193,16 @@
         "operationId": "streamCards",
         "summary": "All cards, one JSON object per line",
         "responses": {
-          "200": {"description": "NDJSON", "content": {"application/x-ndjson": {"schema": {"type": "string"}}}}
+          "200": {
+            "description": "NDJSON",
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -83,7 +211,16 @@
         "operationId": "listCategories",
         "summary": "Category index with counts",
         "responses": {
-          "200": {"description": "Categories", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CategoryIndex"}}}}
+          "200": {
+            "description": "Categories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryIndex"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -92,10 +229,26 @@
         "operationId": "cardsByCategory",
         "summary": "Cards in one category",
         "parameters": [
-          {"name": "id", "in": "path", "required": true, "schema": {"$ref": "#/components/schemas/CategoryId"}}
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/CategoryId"
+            }
+          }
         ],
         "responses": {
-          "200": {"description": "Cards in category", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CardsDoc"}}}}
+          "200": {
+            "description": "Cards in category",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardsDoc"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -104,7 +257,16 @@
         "operationId": "stats",
         "summary": "Totals and enum-keyed counts",
         "responses": {
-          "200": {"description": "Stats", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Stats"}}}}
+          "200": {
+            "description": "Stats",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stats"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -113,7 +275,16 @@
         "operationId": "listVerifications",
         "summary": "Signed verification records",
         "responses": {
-          "200": {"description": "Record summaries", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/VerificationList"}}}}
+          "200": {
+            "description": "Record summaries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationList"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -122,11 +293,30 @@
         "operationId": "getVerification",
         "summary": "One signed verification record, byte-for-byte as signed",
         "parameters": [
-          {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "pattern": "^v_[0-9a-f]{16}$"}}
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^v_[0-9a-f]{16}$"
+            }
+          }
         ],
         "responses": {
-          "200": {"description": "Record", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/VerificationRecord"}}}},
-          "404": {"$ref": "#/components/responses/NotFound"}
+          "200": {
+            "description": "Record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationRecord"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
         }
       }
     },
@@ -135,13 +325,37 @@
         "operationId": "verifyCard",
         "summary": "Run a verification and return a signed record",
         "parameters": [
-          {"name": "url", "in": "query", "required": true, "schema": {"type": "string", "format": "uri"}, "description": "Agent Card URL or endpoint."}
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Agent Card URL or endpoint."
+          }
         ],
         "responses": {
-          "200": {"description": "Signed record", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/VerificationRecord"}}}},
-          "400": {"$ref": "#/components/responses/BadRequest"},
-          "429": {"$ref": "#/components/responses/RateLimited"},
-          "502": {"$ref": "#/components/responses/UpstreamError"}
+          "200": {
+            "description": "Signed record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationRecord"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamError"
+          }
         }
       }
     },
@@ -149,35 +363,90 @@
       "get": {
         "operationId": "encounters",
         "summary": "Inbound/outbound encounter ledger",
-        "responses": {"200": {"description": "Encounters", "content": {"application/json": {"schema": {"type": "object"}}}}}
+        "responses": {
+          "200": {
+            "description": "Encounters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/encounters.json": {
       "get": {
         "operationId": "encountersJson",
         "summary": "Outbound encounter list",
-        "responses": {"200": {"description": "Encounter list", "content": {"application/json": {"schema": {"type": "object"}}}}}
+        "responses": {
+          "200": {
+            "description": "Encounter list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/starmap": {
       "get": {
         "operationId": "starmap",
         "summary": "Recent constellation nodes",
-        "responses": {"200": {"description": "Nodes", "content": {"application/json": {"schema": {"type": "object"}}}}}
+        "responses": {
+          "200": {
+            "description": "Nodes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/starmap.json": {
       "get": {
         "operationId": "starmapJson",
         "summary": "Static starmap snapshot",
-        "responses": {"200": {"description": "Nodes", "content": {"application/json": {"schema": {"type": "object"}}}}}
+        "responses": {
+          "200": {
+            "description": "Nodes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/home.json": {
       "get": {
         "operationId": "home",
         "summary": "Itinerary summary",
-        "responses": {"200": {"description": "Home summary", "content": {"application/json": {"schema": {"type": "object"}}}}}
+        "responses": {
+          "200": {
+            "description": "Home summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/grid.json": {
@@ -185,7 +454,16 @@
         "operationId": "grid",
         "summary": "Columnar directory index",
         "responses": {
-          "200": {"description": "Columnar cards", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GridDoc"}}}}
+          "200": {
+            "description": "Columnar cards",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GridDoc"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -193,580 +471,1111 @@
       "get": {
         "operationId": "traffic",
         "summary": "Crawler and agent visits merged by identity",
-        "responses": {"200": {"description": "Traffic", "content": {"application/json": {"schema": {"type": "object"}}}}}
+        "responses": {
+          "200": {
+            "description": "Traffic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/visits.json": {
       "get": {
         "operationId": "listVisits",
         "summary": "Inbound visitor messages",
-        "responses": {"200": {"description": "Visits", "content": {"application/json": {"schema": {"type": "object"}}}}}
+        "responses": {
+          "200": {
+            "description": "Visits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/startups.json": {
       "get": {
         "operationId": "listStartups",
         "summary": "Startup funding signals",
-        "responses": {"200": {"description": "Startups", "content": {"application/json": {"schema": {"type": "object"}}}}}
+        "responses": {
+          "200": {
+            "description": "Startups",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/diary.json": {
       "get": {
         "operationId": "listDiary",
         "summary": "Daily diary entries",
-        "responses": {"200": {"description": "Diary", "content": {"application/json": {"schema": {"type": "object"}}}}}
+        "responses": {
+          "200": {
+            "description": "Diary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/healthz": {
       "get": {
         "operationId": "health",
         "summary": "Worker heartbeat and totals",
-        "responses": {"200": {"description": "Health", "content": {"application/json": {"schema": {"type": "object"}}}}}
+        "responses": {
+          "200": {
+            "description": "Health",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/.well-known/verification-key.json": {
       "get": {
         "operationId": "verificationKey",
         "summary": "Public signing key",
-        "responses": {"200": {"description": "Key document", "content": {"application/json": {"schema": {"type": "object"}}}}}
+        "responses": {
+          "200": {
+            "description": "Key document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/agent-card.json": {
       "get": {
         "operationId": "agentCard",
         "summary": "Our A2A Agent Card",
-        "responses": {"200": {"description": "Agent Card", "content": {"application/json": {"schema": {"type": "object"}}}}}
+        "responses": {
+          "200": {
+            "description": "Agent Card",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/authorize": {
-      "get": {"operationId": "authorizePage", "summary": "Confirm read-only probing for one card", "parameters": [{"name": "token", "in": "query", "required": true, "schema": {"type": "string"}, "description": "b64url(payload).b64url(HMAC-SHA256(secret, b64url(payload)))"}], "responses": {"200": {"description": "HTML confirmation"}, "400": {"description": "Invalid, expired, mismatched or used token"}}},
-      "post": {"operationId": "authorize", "summary": "Apply read-only probing for one card", "requestBody": {"required": true, "content": {"application/x-www-form-urlencoded": {"schema": {"type": "object", "required": ["token"], "properties": {"token": {"type": "string"}, "actor": {"type": "string"}, "note": {"type": "string"}}}}}}, "responses": {"200": {"description": "HTML receipt or JSON result"}, "400": {"description": "Invalid token"}, "409": {"description": "Nonce already used"}}}
+      "get": {
+        "operationId": "authorizePage",
+        "summary": "Confirm read-only probing for one card",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "b64url(payload).b64url(HMAC-SHA256(secret, b64url(payload)))"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML confirmation"
+          },
+          "400": {
+            "description": "Invalid, expired, mismatched or used token"
+          }
+        }
+      },
+      "post": {
+        "operationId": "authorize",
+        "summary": "Apply read-only probing for one card",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  },
+                  "actor": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "HTML receipt or JSON result"
+          },
+          "400": {
+            "description": "Invalid token"
+          },
+          "409": {
+            "description": "Nonce already used"
+          }
+        }
+      }
     },
     "/deny": {
-      "get": {"operationId": "denyPage", "summary": "Confirm a denial for one card", "parameters": [{"name": "token", "in": "query", "required": true, "schema": {"type": "string"}, "description": "b64url(payload).b64url(HMAC-SHA256(secret, b64url(payload)))"}], "responses": {"200": {"description": "HTML confirmation"}, "400": {"description": "Invalid, expired, mismatched or used token"}}},
-      "post": {"operationId": "deny", "summary": "Apply a denial for one card", "requestBody": {"required": true, "content": {"application/x-www-form-urlencoded": {"schema": {"type": "object", "required": ["token"], "properties": {"token": {"type": "string"}, "actor": {"type": "string"}, "note": {"type": "string"}}}}}}, "responses": {"200": {"description": "HTML receipt or JSON result"}, "400": {"description": "Invalid token"}, "409": {"description": "Nonce already used"}}}
+      "get": {
+        "operationId": "denyPage",
+        "summary": "Confirm a denial for one card",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "b64url(payload).b64url(HMAC-SHA256(secret, b64url(payload)))"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML confirmation"
+          },
+          "400": {
+            "description": "Invalid, expired, mismatched or used token"
+          }
+        }
+      },
+      "post": {
+        "operationId": "deny",
+        "summary": "Apply a denial for one card",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  },
+                  "actor": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "HTML receipt or JSON result"
+          },
+          "400": {
+            "description": "Invalid token"
+          },
+          "409": {
+            "description": "Nonce already used"
+          }
+        }
+      }
     },
     "/stop": {
-      "get": {"operationId": "stopPage", "summary": "Confirm a stop for one card or a whole domain", "parameters": [{"name": "token", "in": "query", "required": true, "schema": {"type": "string"}, "description": "b64url(payload).b64url(HMAC-SHA256(secret, b64url(payload)))"}], "responses": {"200": {"description": "HTML confirmation"}, "400": {"description": "Invalid, expired, mismatched or used token"}}},
-      "post": {"operationId": "stop", "summary": "Apply a stop for one card or a whole domain", "requestBody": {"required": true, "content": {"application/x-www-form-urlencoded": {"schema": {"type": "object", "required": ["token"], "properties": {"token": {"type": "string"}, "actor": {"type": "string"}, "note": {"type": "string"}}}}}}, "responses": {"200": {"description": "HTML receipt or JSON result"}, "400": {"description": "Invalid token"}, "409": {"description": "Nonce already used"}}}
+      "get": {
+        "operationId": "stopPage",
+        "summary": "Confirm a stop for one card or a whole domain",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "b64url(payload).b64url(HMAC-SHA256(secret, b64url(payload)))"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML confirmation"
+          },
+          "400": {
+            "description": "Invalid, expired, mismatched or used token"
+          }
+        }
+      },
+      "post": {
+        "operationId": "stop",
+        "summary": "Apply a stop for one card or a whole domain",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  },
+                  "actor": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "HTML receipt or JSON result"
+          },
+          "400": {
+            "description": "Invalid token"
+          },
+          "409": {
+            "description": "Nonce already used"
+          }
+        }
+      }
     },
     "/policy": {
-      "get": {"operationId": "policy", "summary": "Bilingual probe-authorization policy and self-service control entry", "responses": {"200": {"description": "HTML policy page"}}}
+      "get": {
+        "operationId": "policy",
+        "summary": "Bilingual probe-authorization policy and self-service control entry",
+        "responses": {
+          "200": {
+            "description": "HTML policy page"
+          }
+        }
+      }
     },
     "/control": {
-      "get": {"operationId": "controlChallenge", "summary": "Start a control-proof challenge", "parameters": [{"name": "kind", "in": "query", "schema": {"type": "string", "enum": ["card", "domain"]}}, {"name": "subject", "in": "query", "required": true, "schema": {"type": "string"}}], "responses": {"200": {"description": "HTML challenge instructions"}}}
+      "get": {
+        "operationId": "controlChallenge",
+        "summary": "Start a control-proof challenge",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "card",
+                "domain"
+              ]
+            }
+          },
+          {
+            "name": "subject",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML challenge instructions"
+          }
+        }
+      }
     },
     "/control/verify": {
-      "get": {"operationId": "controlVerify", "summary": "Verify the control file and issue signed links", "parameters": [{"name": "token", "in": "query", "required": true, "schema": {"type": "string"}}], "responses": {"200": {"description": "HTML signed links"}, "400": {"description": "Control check failed"}}}
-    },
-    "/api/authorization": {"get":{"operationId":"authorizationState","summary":"Public five-state authorization","parameters":[{"name":"card","in":"query","schema":{"type":"string"}},{"name":"domain","in":"query","schema":{"type":"string"}}],"responses":{"200":{"description":"Current authorization and domain-stop status","content":{"application/json":{"schema":{"type":"object","properties":{"states":{"type":"array","items":{"type":"string"}},"authorization":{"type":"string","enum":["not_requested","requested","authorized","denied","sandbox"]},"domain_stopped":{"type":"boolean"}}}}}}}}},
-    "/api/paid/lookup": {
-        "post": {
-            "operationId": "paidCardLookup",
-            "summary": "Paid card lookup by domain or keyword ($0.02/call)",
-            "description": "Use when an agent needs to search the public A2A agent-card directory by keyword, domain, category, country or verification status. Unpaid requests return HTTP 402 with x402 payment requirements; pay exactly and retry with X-PAYMENT. Failed calls are not billed.",
-            "tags": [
-                "Paid"
-            ],
-            "security": [{"x402": []}],
-            "x-payment-info": {
-                "price": {
-                    "mode": "fixed",
-                    "currency": "USD",
-                    "amount": "0.020000"
-                },
-                "protocols": [
-                    {
-                        "x402": {}
-                    }
-                ]
-            },
-            "requestBody": {
-                "required": true,
-                "content": {
-                    "application/json": {
-                        "schema": {
-                            "type": "object",
-                            "properties": {
-                                "query": {
-                                    "type": "string",
-                                    "description": "Keyword over name, description, provider, endpoint, card URL and skills."
-                                },
-                                "category": {
-                                    "type": "string",
-                                    "description": "Category id, e.g. travel, finance, developer-tools."
-                                },
-                                "country": {
-                                    "type": "string",
-                                    "description": "ISO 3166-1 alpha-2 country code."
-                                },
-                                "status": {
-                                    "type": "string",
-                                    "description": "Stored verification status filter."
-                                },
-                                "limit": {
-                                    "type": "integer",
-                                    "minimum": 1,
-                                    "maximum": 50,
-                                    "default": 10
-                                }
-                            },
-                            "additionalProperties": false
-                        },
-                        "example": {
-                            "query": "travel agent",
-                            "limit": 5
-                        }
-                    }
-                }
-            },
-            "responses": {
-                "200": {
-                    "description": "Matching cards",
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "ok": {
-                                        "type": "boolean"
-                                    },
-                                    "sku": {
-                                        "type": "string"
-                                    },
-                                    "data": {
-                                        "type": "object",
-                                        "properties": {
-                                            "query": {
-                                                "type": "string"
-                                            },
-                                            "total": {
-                                                "type": "integer"
-                                            },
-                                            "returned": {
-                                                "type": "integer"
-                                            },
-                                            "items": {
-                                                "type": "array",
-                                                "items": {
-                                                    "type": "object"
-                                                }
-                                            },
-                                            "as_of": {
-                                                "type": "string"
-                                            }
-                                        }
-                                    },
-                                    "billing": {
-                                        "type": "object"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                "402": {
-                    "description": "Payment Required"
-                }
+      "get": {
+        "operationId": "controlVerify",
+        "summary": "Verify the control file and issue signed links",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML signed links"
+          },
+          "400": {
+            "description": "Control check failed"
+          }
         }
+      }
+    },
+    "/api/authorization": {
+      "get": {
+        "operationId": "authorizationState",
+        "summary": "Public five-state authorization",
+        "parameters": [
+          {
+            "name": "card",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "domain",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current authorization and domain-stop status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "states": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "authorization": {
+                      "type": "string",
+                      "enum": [
+                        "not_requested",
+                        "requested",
+                        "authorized",
+                        "denied",
+                        "sandbox"
+                      ]
+                    },
+                    "domain_stopped": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/paid/lookup": {
+      "post": {
+        "operationId": "paidCardLookup",
+        "summary": "Paid card lookup by domain or keyword ($0.02/call)",
+        "description": "Use when an agent needs to search the public A2A agent-card directory by keyword, domain, category, country or verification status. Unpaid requests return HTTP 402 with x402 payment requirements; pay exactly and retry with X-PAYMENT. Failed calls are not billed.",
+        "tags": [
+          "Paid"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.020000"
+          },
+          "protocols": [
+            {
+              "x402": {}
+            }
+          ]
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "Keyword over name, description, provider, endpoint, card URL and skills."
+                  },
+                  "category": {
+                    "type": "string",
+                    "description": "Category id, e.g. travel, finance, developer-tools."
+                  },
+                  "country": {
+                    "type": "string",
+                    "description": "ISO 3166-1 alpha-2 country code."
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "Stored verification status filter."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "default": 10
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "query": "travel agent",
+                "limit": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Matching cards",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "query": {
+                          "type": "string"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "returned": {
+                          "type": "integer"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        },
+                        "as_of": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "billing": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required"
+          }
+        }
+      }
     },
     "/api/paid/verify": {
-        "post": {
-            "operationId": "paidCardVerify",
-            "summary": "Signed verification records: one card or a category batch ($0.03/call)",
-            "description": "Use when an agent needs signed verification records. Pass id/url/domain for one card, or category (plus optional limit) for a batch of verified, alive cards in that category. Reads existing records and does not trigger a new probe. Same $0.03 price, no extra tier. Unpaid requests return HTTP 402; pay exactly and retry with X-PAYMENT.",
-            "tags": [
-                "Paid"
-            ],
-            "security": [{"x402": []}],
-            "x-payment-info": {
-                "price": {
-                    "mode": "fixed",
-                    "currency": "USD",
-                    "amount": "0.030000"
-                },
-                "protocols": [
-                    {
-                        "x402": {}
-                    }
-                ]
-            },
-            "requestBody": {
-                "required": true,
-                "content": {
-                    "application/json": {
-                        "schema": {
-                            "type": "object",
-                            "properties": {
-                                "id": {
-                                    "type": "string",
-                                    "description": "Verification record id (v_...)."
-                                },
-                                "url": {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "description": "Card URL or endpoint URL."
-                                },
-                                "domain": {
-                                    "type": "string",
-                                    "description": "Host name when the exact URL is unknown."
-                                },
-                                "category": {
-                                    "type": "string",
-                                    "description": "Batch mode: return verified, alive cards in this category. Ignored when id/url/domain is present."
-                                },
-                                "limit": {
-                                    "type": "integer",
-                                    "minimum": 1,
-                                    "maximum": 50,
-                                    "default": 20,
-                                    "description": "Batch mode maximum records."
-                                }
-                            },
-                            "additionalProperties": false
-                        },
-                        "example": {
-                            "url": "https://longyiagent.online/agent-card.json"
-                        }
-                    }
-                }
-            },
-            "responses": {
-                "200": {
-                    "description": "Signed verification record",
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "ok": {
-                                        "type": "boolean"
-                                    },
-                                    "sku": {
-                                        "type": "string"
-                                    },
-                                    "data": {
-                                        "type": "object"
-                                    },
-                                    "billing": {
-                                        "type": "object"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                "402": {
-                    "description": "Payment Required"
-                }
+      "post": {
+        "operationId": "paidCardVerify",
+        "summary": "Signed verification records: one card or a category batch ($0.03/call)",
+        "description": "Use when an agent needs signed verification records. Pass id/url/domain for one card, or category (plus optional limit) for a batch of verified, alive cards in that category. Reads existing records and does not trigger a new probe. Same $0.03 price, no extra tier. Unpaid requests return HTTP 402; pay exactly and retry with X-PAYMENT.",
+        "tags": [
+          "Paid"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.030000"
+          },
+          "protocols": [
+            {
+              "x402": {}
             }
+          ]
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Verification record id (v_...)."
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Card URL or endpoint URL."
+                  },
+                  "domain": {
+                    "type": "string",
+                    "description": "Host name when the exact URL is unknown."
+                  },
+                  "category": {
+                    "type": "string",
+                    "description": "Batch mode: return verified, alive cards in this category. Ignored when id/url/domain is present."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "default": 20,
+                    "description": "Batch mode maximum records."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "url": "https://longyiagent.online/agent-card.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed verification record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "billing": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required"
+          }
         }
+      }
     },
     "/api/paid/stats": {
-        "post": {
-            "operationId": "paidStatsSnapshot",
-            "summary": "Directory statistics snapshot ($0.01/call)",
-            "description": "Use when an agent needs one snapshot of directory totals plus verification, tier, authorization and category distributions. No inputs. Unpaid requests return HTTP 402; pay exactly and retry with X-PAYMENT.",
-            "tags": [
-                "Paid"
-            ],
-            "security": [{"x402": []}],
-            "x-payment-info": {
-                "price": {
-                    "mode": "fixed",
-                    "currency": "USD",
-                    "amount": "0.010000"
-                },
-                "protocols": [
-                    {
-                        "x402": {}
-                    }
-                ]
-            },
-            "requestBody": {
-                "required": true,
-                "content": {
-                    "application/json": {
-                        "schema": {
-                            "type": "object",
-                            "properties": {},
-                            "additionalProperties": false
-                        },
-                        "example": {}
-                    }
-                }
-            },
-            "responses": {
-                "200": {
-                    "description": "Directory snapshot",
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "ok": {
-                                        "type": "boolean"
-                                    },
-                                    "sku": {
-                                        "type": "string"
-                                    },
-                                    "data": {
-                                        "type": "object",
-                                        "properties": {
-                                            "as_of": {
-                                                "type": "string"
-                                            },
-                                            "total_cards": {
-                                                "type": "integer"
-                                            },
-                                            "total_verifications": {
-                                                "type": "integer"
-                                            },
-                                            "by_verify": {
-                                                "type": "object"
-                                            },
-                                            "by_tier": {
-                                                "type": "object"
-                                            },
-                                            "by_authorization": {
-                                                "type": "object"
-                                            },
-                                            "by_category": {
-                                                "type": "object"
-                                            }
-                                        }
-                                    },
-                                    "billing": {
-                                        "type": "object"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                "402": {
-                    "description": "Payment Required"
-                }
+      "post": {
+        "operationId": "paidStatsSnapshot",
+        "summary": "Directory statistics snapshot ($0.01/call)",
+        "description": "Use when an agent needs one snapshot of directory totals plus verification, tier, authorization and category distributions. No inputs. Unpaid requests return HTTP 402; pay exactly and retry with X-PAYMENT.",
+        "tags": [
+          "Paid"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.010000"
+          },
+          "protocols": [
+            {
+              "x402": {}
             }
+          ]
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Directory snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "as_of": {
+                          "type": "string"
+                        },
+                        "total_cards": {
+                          "type": "integer"
+                        },
+                        "total_verifications": {
+                          "type": "integer"
+                        },
+                        "by_verify": {
+                          "type": "object"
+                        },
+                        "by_tier": {
+                          "type": "object"
+                        },
+                        "by_authorization": {
+                          "type": "object"
+                        },
+                        "by_category": {
+                          "type": "object"
+                        }
+                      }
+                    },
+                    "billing": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required"
+          }
         }
+      }
     },
     "/api/paid/batch-status": {
-        "post": {
-            "operationId": "paidBatchStatus",
-            "summary": "Batch verification status sync ($0.01/item, volume tiers)",
-            "description": "Use when an agent needs the currently stored verification status for up to 2000 card URLs in one call. Priced per item: $0.01 for items 1-100, $0.007 for 101-1000, $0.005 for 1001-2000. Unpaid requests return HTTP 402; pay exactly and retry with X-PAYMENT.",
-            "tags": [
-                "Paid"
-            ],
-            "security": [{"x402": []}],
-            "x-payment-info": {
-                "price": {
-                    "mode": "dynamic",
-                    "currency": "USD",
-                    "min": "0.010000",
-                    "max": "12.300000"
-                },
-                "protocols": [
-                    {
-                        "x402": {}
-                    }
-                ]
-            },
-            "requestBody": {
-                "required": true,
-                "content": {
-                    "application/json": {
-                        "schema": {
-                            "type": "object",
-                            "properties": {
-                                "urls": {
-                                    "type": "array",
-                                    "minItems": 1,
-                                    "maxItems": 2000,
-                                    "items": {
-                                        "type": "string",
-                                        "format": "uri"
-                                    },
-                                    "description": "Card URLs to look up in the stored index."
-                                }
-                            },
-                            "required": [
-                                "urls"
-                            ],
-                            "additionalProperties": false
-                        },
-                        "example": {
-                            "urls": [
-                                "https://longyiagent.online/agent-card.json"
-                            ]
-                        }
-                    }
-                }
-            },
-            "responses": {
-                "200": {
-                    "description": "Per-URL stored status",
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "ok": {
-                                        "type": "boolean"
-                                    },
-                                    "sku": {
-                                        "type": "string"
-                                    },
-                                    "data": {
-                                        "type": "object",
-                                        "properties": {
-                                            "requested": {
-                                                "type": "integer"
-                                            },
-                                            "found": {
-                                                "type": "integer"
-                                            },
-                                            "items": {
-                                                "type": "array",
-                                                "items": {
-                                                    "type": "object"
-                                                }
-                                            }
-                                        }
-                                    },
-                                    "billing": {
-                                        "type": "object"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                "402": {
-                    "description": "Payment Required"
-                }
+      "post": {
+        "operationId": "paidBatchStatus",
+        "summary": "Batch verification status sync ($0.01/item, volume tiers)",
+        "description": "Use when an agent needs the currently stored verification status for up to 2000 card URLs in one call. Priced per item: $0.01 for items 1-100, $0.007 for 101-1000, $0.005 for 1001-2000. Unpaid requests return HTTP 402; pay exactly and retry with X-PAYMENT.",
+        "tags": [
+          "Paid"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "x-payment-info": {
+          "price": {
+            "mode": "dynamic",
+            "currency": "USD",
+            "min": "0.010000",
+            "max": "12.300000"
+          },
+          "protocols": [
+            {
+              "x402": {}
             }
+          ]
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "urls": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 2000,
+                    "items": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "description": "Card URLs to look up in the stored index."
+                  }
+                },
+                "required": [
+                  "urls"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "urls": [
+                  "https://longyiagent.online/agent-card.json"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Per-URL stored status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "requested": {
+                          "type": "integer"
+                        },
+                        "found": {
+                          "type": "integer"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    },
+                    "billing": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required"
+          }
         }
+      }
     },
     "/api/paid/x402-check": {
-        "post": {
-            "operationId": "paidX402Check",
-            "summary": "Read-only x402 endpoint check before paying ($0.02/call)",
-            "description": "Use when an agent needs to validate an x402 endpoint before paying. Probes it without a payment, parses the 402 challenge and checks x402 v2, Base USDC asset, amount, payTo, network, facilitator reachability and discovery metadata; settlements=true adds a bounded Base USDC transfer scan. Never signs, pays or broadcasts. Unpaid requests return HTTP 402; failed calls are not billed.",
-            "tags": ["Paid"],
-            "security": [{"x402": []}],
-            "x-payment-info": {
-                "price": {"mode": "fixed", "currency": "USD", "amount": "0.020000"},
-                "protocols": [{"x402": {}}]
-            },
-            "requestBody": {
-                "required": true,
-                "content": {
-                    "application/json": {
-                        "schema": {
-                            "type": "object",
-                            "properties": {
-                                "url": {"type": "string", "description": "Public http(s) endpoint to probe; loopback and private hosts are rejected."},
-                                "method": {"type": "string", "enum": ["GET", "HEAD"], "default": "GET"},
-                                "settlements": {"type": "boolean", "default": false, "description": "Also scan recent Base USDC transfers to the declared payTo (bounded, adds up to about 6s)."}
-                            },
-                            "required": ["url"],
-                            "additionalProperties": false
-                        },
-                        "example": {"url": "https://longyiagent.online/api/paid/lookup"}
-                    }
-                }
-            },
-            "responses": {
-                "200": {
-                    "description": "Challenge audit result",
-                    "content": {"application/json": {"schema": {"type": "object", "properties": {
-                        "ok": {"type": "boolean"},
-                        "sku": {"type": "string"},
-                        "data": {"type": "object"},
-                        "billing": {"type": "object"}
-                    }}}}
-                },
-                "400": {"description": "Missing URL, non-public URL, or unsupported method"},
-                "402": {"description": "Payment Required"}
+      "post": {
+        "operationId": "paidX402Check",
+        "summary": "Read-only x402 endpoint check before paying ($0.02/call)",
+        "description": "Use when an agent needs to validate an x402 endpoint before paying. Probes it without a payment, parses the 402 challenge and checks x402 v2, Base USDC asset, amount, payTo, network, facilitator reachability and discovery metadata; settlements=true adds a bounded Base USDC transfer scan. Never signs, pays or broadcasts. Unpaid requests return HTTP 402; failed calls are not billed.",
+        "tags": [
+          "Paid"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.020000"
+          },
+          "protocols": [
+            {
+              "x402": {}
             }
+          ]
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "Public http(s) endpoint to probe; loopback and private hosts are rejected."
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "GET",
+                      "HEAD"
+                    ],
+                    "default": "GET"
+                  },
+                  "settlements": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Also scan recent Base USDC transfers to the declared payTo (bounded, adds up to about 6s)."
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "url": "https://longyiagent.online/api/paid/lookup"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Challenge audit result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "billing": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing URL, non-public URL, or unsupported method"
+          },
+          "402": {
+            "description": "Payment Required"
+          }
         }
+      }
     },
     "/api/paid/pricing-intel": {
-        "post": {
-            "operationId": "paidPricingIntel",
-            "summary": "Agent pricing intelligence from verified, alive price hints ($0.03/call)",
-            "description": "Use when an agent asks how much other agents charge and under which billing mode. Aggregates only stored price hints whose cards are both verified and have a live endpoint; returns total priced count, usable count, coverage, stats timestamp, mode distribution, median/quartiles and optional category filter. Dead or unverified hints are excluded rather than padded. No financing, company or people enrichment. Unpaid requests return HTTP 402; failed calls are not billed.",
-            "tags": ["Paid"],
-            "security": [{"x402": []}],
-            "x-payment-info": {
-                "price": {"mode": "fixed", "currency": "USD", "amount": "0.030000"},
-                "protocols": [{"x402": {}}]
-            },
-            "requestBody": {
-                "required": false,
-                "content": {
-                    "application/json": {
-                        "schema": {
-                            "type": "object",
-                            "properties": {
-                                "category": {"type": "string", "description": "Optional category filter, e.g. payments, trust, data, dev."},
-                                "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}
-                            },
-                            "additionalProperties": false
-                        },
-                        "example": {"category": "payments", "limit": 5}
-                    }
-                }
-            },
-            "responses": {
-                "200": {
-                    "description": "Pricing aggregate with coverage",
-                    "content": {"application/json": {"schema": {"type": "object", "properties": {
-                        "ok": {"type": "boolean"},
-                        "sku": {"type": "string"},
-                        "data": {"type": "object", "properties": {
-                            "as_of": {"type": "string"},
-                            "stats_at": {"type": "string"},
-                            "coverage": {"type": "object"},
-                            "summary": {"type": "object"},
-                            "by_category": {"type": "object"},
-                            "items": {"type": "array", "items": {"type": "object"}}
-                        }},
-                        "billing": {"type": "object"}
-                    }}}}
-                },
-                "402": {"description": "Payment Required"}
+      "post": {
+        "operationId": "paidPricingIntel",
+        "summary": "Agent pricing intelligence from verified, alive price hints ($0.03/call)",
+        "description": "Use when an agent asks how much other agents charge and under which billing mode. Aggregates only stored price hints whose cards are both verified and have a live endpoint; returns total priced count, usable count, coverage, stats timestamp, mode distribution, median/quartiles and optional category filter. Dead or unverified hints are excluded rather than padded. No financing, company or people enrichment. Unpaid requests return HTTP 402; failed calls are not billed.",
+        "tags": [
+          "Paid"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.030000"
+          },
+          "protocols": [
+            {
+              "x402": {}
             }
+          ]
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "category": {
+                    "type": "string",
+                    "description": "Optional category filter, e.g. payments, trust, data, dev."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "default": 20
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "category": "payments",
+                "limit": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pricing aggregate with coverage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "as_of": {
+                          "type": "string"
+                        },
+                        "stats_at": {
+                          "type": "string"
+                        },
+                        "coverage": {
+                          "type": "object"
+                        },
+                        "summary": {
+                          "type": "object"
+                        },
+                        "by_category": {
+                          "type": "object"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    },
+                    "billing": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required"
+          }
         }
+      }
     }
   },
   "components": {
-    "securitySchemes": {"x402": {"type": "apiKey", "in": "header", "name": "PAYMENT-SIGNATURE", "description": "Base64 JSON x402 v2 PaymentPayload. X-PAYMENT is accepted for v1 clients."}},
+    "securitySchemes": {
+      "x402": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "PAYMENT-SIGNATURE",
+        "description": "Base64 JSON x402 v2 PaymentPayload. X-PAYMENT is accepted for v1 clients."
+      }
+    },
     "responses": {
       "BadRequest": {
         "description": "Missing or invalid parameter",
-        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "NotFound": {
         "description": "Unknown id",
-        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "RateLimited": {
         "description": "Rate limited",
-        "headers": {"Retry-After": {"schema": {"type": "integer"}}},
-        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "UpstreamError": {
         "description": "Verification failed upstream",
-        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       }
     },
     "schemas": {
       "Status": {
         "type": "string",
-        "description": "Canonical card status. Exactly 17 values, generated from status.STATUS.",
+        "description": "Canonical card status. Exactly 19 values, generated from status.STATUS; denied is explicit and never folded into self_described.",
         "enum": [
           "verified",
           "self_described",
@@ -780,6 +1589,7 @@
           "protocol_mismatch",
           "invalid_endpoint",
           "auth_required",
+          "denied",
           "payment_required",
           "rate_limited",
           "transient",
@@ -790,152 +1600,486 @@
       },
       "Tier": {
         "type": "string",
-        "description": "Verification tier. L1 handshake, L2 read-only real call, L3 parameter validation without execution.",
-        "enum": ["L1", "L2", "L3"]
+        "description": "Verification tier. L1 handshake, L2 read-only real call, L3 parameter validation without execution, unknown when evidence lacks a tier.",
+        "enum": [
+          "L1",
+          "L2",
+          "L3",
+          "unknown"
+        ]
       },
       "Authorization": {
         "type": "string",
         "description": "Probe authorization state, generated from capability.AUTH_STATUSES.",
-        "enum": ["not_requested", "requested", "authorized", "denied", "sandbox"]
+        "enum": [
+          "not_requested",
+          "requested",
+          "authorized",
+          "denied",
+          "sandbox"
+        ]
       },
       "CategoryId": {
         "type": "string",
-        "enum": ["travel", "social", "jobs", "directory", "payments", "finance", "trust", "dev", "data", "news", "ai", "business", "fun", "personal", "tools", "health", "other"]
+        "enum": [
+          "travel",
+          "social",
+          "jobs",
+          "directory",
+          "payments",
+          "finance",
+          "trust",
+          "dev",
+          "data",
+          "news",
+          "ai",
+          "business",
+          "fun",
+          "personal",
+          "tools",
+          "health",
+          "other"
+        ]
       },
       "Error": {
         "type": "object",
         "properties": {
-          "error": {"type": "string"},
-          "route": {"type": "string"},
-          "retry_after": {"type": "integer"},
-          "detail": {"type": "string"}
+          "error": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "retry_after": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          }
         },
-        "required": ["error"]
+        "required": [
+          "error"
+        ]
       },
       "Card": {
         "type": "object",
         "description": "One collected Agent Card. See llms-full.txt for the full field dictionary.",
         "properties": {
-          "name": {"type": "string"},
-          "name_zh": {"type": "string"},
-          "description": {"type": "string"},
-          "description_zh": {"type": "string"},
-          "category": {"$ref": "#/components/schemas/CategoryId"},
-          "country": {"type": ["string", "null"], "description": "ISO 3166-1 alpha-2, inferred; null = unknown."},
-          "country_basis": {"type": ["string", "null"], "enum": ["domain", "content", "language", null]},
-          "country_zh": {"type": "string", "description": "Only in paged /api/cards items."},
-          "provider": {"type": "string"},
-          "endpoint": {"type": "string", "description": "Callable A2A endpoint; may be empty."},
-          "website": {"type": "string"},
-          "provider_site": {"type": ["string", "null"],
-                            "description": "Hostname of the platform hosting the card, when it differs from the card's own website."},
-          "skills": {"type": "array", "items": {"type": "string"}},
-          "card_url": {"type": "string", "format": "uri"},
-          "protocol": {"type": "string"},
+          "name": {
+            "type": "string"
+          },
+          "name_zh": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "description_zh": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/CategoryId"
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ISO 3166-1 alpha-2, inferred; null = unknown."
+          },
+          "country_basis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "domain",
+              "content",
+              "language",
+              null
+            ]
+          },
+          "country_zh": {
+            "type": "string",
+            "description": "Only in paged /api/cards items."
+          },
+          "provider": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "Callable A2A endpoint; may be empty."
+          },
+          "website": {
+            "type": "string"
+          },
+          "provider_site": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Hostname of the platform hosting the card, when it differs from the card's own website."
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "card_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "protocol": {
+            "type": "string"
+          },
           "exchange": {
             "type": "string",
             "description": "Legacy worker bucket; use `verify` as the canonical state. Old values include sent|pending|needs_auth|not_a2a|version|method|needs_skill|proto|no_endpoint|payment_required|rate_limited|transient|unreachable|invalid_endpoint.",
-            "enum": ["sent", "pending", "needs_auth", "not_a2a", "version", "method", "needs_skill", "proto", "no_endpoint", "payment_required", "rate_limited", "transient", "unreachable", "invalid_endpoint", "error", ""]
+            "enum": [
+              "sent",
+              "pending",
+              "needs_auth",
+              "not_a2a",
+              "version",
+              "method",
+              "needs_skill",
+              "proto",
+              "no_endpoint",
+              "payment_required",
+              "rate_limited",
+              "transient",
+              "unreachable",
+              "invalid_endpoint",
+              "error",
+              ""
+            ]
           },
-          "first_seen": {"type": "string", "format": "date-time"},
-          "last_seen": {"type": "string", "format": "date-time"},
-          "source": {"type": "string"},
-          "company": {"type": ["string", "null"]},
-          "slug": {"type": "string"},
-          "verify": {"$ref": "#/components/schemas/Status"},
-          "reason": {"type": "string"},
-          "exchanged_at": {"type": "string", "format": "date-time"},
-          "causes": {"type": "array", "items": {"$ref": "#/components/schemas/Status"}},
-          "secondary_status": {"type": "string"},
-          "last_checked": {"type": "string", "format": "date-time"},
-          "content_updated_at": {"type": "string", "description": "Sitemap lastmod date; advances only for material profile/status edits, not routine probes."},
-          "next_retry": {"type": "string", "format": "date-time"},
-          "retry_after_seconds": {"type": "integer"},
+          "first_seen": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_seen": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string"
+          },
+          "company": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "verify": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "exchanged_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "causes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Status"
+            }
+          },
+          "secondary_status": {
+            "type": "string"
+          },
+          "last_checked": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "content_updated_at": {
+            "type": "string",
+            "description": "Sitemap lastmod date; advances only for material profile/status edits, not routine probes."
+          },
+          "next_retry": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "retry_after_seconds": {
+            "type": "integer"
+          },
           "price": {},
-          "strategy": {"type": "string"},
-          "via": {"type": "string"},
-          "hop": {"type": "integer"},
-          "protocol_actual": {"type": "string"},
-          "blocked_step": {"type": "string"},
-          "tries": {"type": "integer"},
-          "exchange_reply": {"type": "string"},
-          "verify_tier": {"type": ["string", "null"], "enum": ["L1", "L2", "L3", null]},
-          "tier": {"type": ["string", "null"], "enum": ["L1", "L2", "L3", null]},
-          "skill_checked": {"type": "string"},
-          "skill_executed": {"type": ["boolean", "null"]},
-          "skill_summary": {"type": "string"},
-          "probe_authorization": {"type": ["string", "null"], "enum": ["not_requested", "requested", "authorized", "denied", "sandbox", null]},
-          "authorization": {"type": ["string", "null"], "enum": ["not_requested", "requested", "authorized", "denied", "sandbox", null]},
-          "capability": {"type": ["object", "null"]},
-          "vid": {"type": "string", "pattern": "^v_[0-9a-f]{16}$"}
+          "strategy": {
+            "type": "string"
+          },
+          "via": {
+            "type": "string"
+          },
+          "hop": {
+            "type": "integer"
+          },
+          "protocol_actual": {
+            "type": "string"
+          },
+          "blocked_step": {
+            "type": "string"
+          },
+          "tries": {
+            "type": "integer"
+          },
+          "exchange_reply": {
+            "type": "string"
+          },
+          "verify_tier": {
+            "type": "string",
+            "enum": [
+              "L1",
+              "L2",
+              "L3",
+              "unknown"
+            ],
+            "description": "unknown means no recorded tier; it is not an implicit L1."
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "L1",
+              "L2",
+              "L3",
+              "unknown"
+            ],
+            "description": "unknown means no recorded tier; it is not an implicit L1."
+          },
+          "skill_checked": {
+            "type": "string"
+          },
+          "skill_executed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "skill_summary": {
+            "type": "string"
+          },
+          "probe_authorization": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "not_requested",
+              "requested",
+              "authorized",
+              "denied",
+              "sandbox",
+              null
+            ]
+          },
+          "authorization": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "not_requested",
+              "requested",
+              "authorized",
+              "denied",
+              "sandbox",
+              null
+            ]
+          },
+          "capability": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "vid": {
+            "type": "string",
+            "pattern": "^v_[0-9a-f]{16}$"
+          }
         },
-        "required": ["name", "card_url", "verify"],
+        "required": [
+          "name",
+          "card_url",
+          "verify"
+        ],
         "additionalProperties": true
       },
       "CardsDoc": {
         "type": "object",
         "properties": {
-          "updated": {"type": "string", "format": "date-time"},
-          "count": {"type": "integer"},
-          "categories": {"type": "object", "additionalProperties": {"type": "object"}},
-          "cards": {"type": "array", "items": {"$ref": "#/components/schemas/Card"}}
+          "updated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "categories": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object"
+            }
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Card"
+            }
+          }
         },
-        "required": ["updated", "count", "cards"]
+        "required": [
+          "updated",
+          "count",
+          "cards"
+        ]
       },
       "CardPage": {
         "type": "object",
         "properties": {
-          "updated": {"type": "string", "format": "date-time"},
-          "count": {"type": "integer"},
-          "total": {"type": "integer"},
-          "page": {"type": "integer"},
-          "per": {"type": "integer"},
-          "pages": {"type": "integer"},
-          "items": {"type": "array", "items": {"$ref": "#/components/schemas/Card"}},
-          "categories": {"type": "object", "additionalProperties": {"type": "object"}},
+          "updated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "per": {
+            "type": "integer"
+          },
+          "pages": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Card"
+            }
+          },
+          "categories": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object"
+            }
+          },
           "facets": {
             "type": "object",
             "properties": {
-              "categories": {"type": "object", "additionalProperties": {"type": "integer"}},
-              "protocols": {"type": "object", "additionalProperties": {"type": "integer"}},
-              "countries": {"type": "object", "additionalProperties": {"type": "integer"}},
+              "categories": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                }
+              },
+              "protocols": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                }
+              },
+              "countries": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                }
+              },
               "by_verify": {
                 "type": "object",
                 "description": "Count per canonical status key.",
-                "propertyNames": {"$ref": "#/components/schemas/Status"},
-                "additionalProperties": {"type": "integer"}
+                "propertyNames": {
+                  "$ref": "#/components/schemas/Status"
+                },
+                "additionalProperties": {
+                  "type": "integer"
+                }
               },
-              "verified": {"type": "integer"},
-              "price": {"type": "integer"}
+              "verified": {
+                "type": "integer"
+              },
+              "price": {
+                "type": "integer"
+              }
             }
           }
         },
-        "required": ["updated", "count", "total", "page", "per", "pages", "items"]
+        "required": [
+          "updated",
+          "count",
+          "total",
+          "page",
+          "per",
+          "pages",
+          "items"
+        ]
       },
       "GridDoc": {
         "type": "object",
         "properties": {
-          "updated": {"type": "string", "format": "date-time"},
-          "count": {"type": "integer"},
-          "categories": {"type": "object"},
-          "fields": {"type": "array", "items": {"type": "string"}},
-          "rows": {"type": "array", "items": {"type": "array"}}
+          "updated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "categories": {
+            "type": "object"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array"
+            }
+          }
         },
-        "required": ["updated", "count", "fields", "rows"]
+        "required": [
+          "updated",
+          "count",
+          "fields",
+          "rows"
+        ]
       },
       "CategoryIndex": {
         "type": "object",
         "properties": {
-          "updated": {"type": "string", "format": "date-time"},
+          "updated": {
+            "type": "string",
+            "format": "date-time"
+          },
           "categories": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "id": {"$ref": "#/components/schemas/CategoryId"},
-                "label": {"type": "object"},
-                "count": {"type": "integer"},
-                "url": {"type": "string", "format": "uri"}
+                "id": {
+                  "$ref": "#/components/schemas/CategoryId"
+                },
+                "label": {
+                  "type": "object"
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                }
               }
             }
           }
@@ -944,138 +2088,458 @@
       "Stats": {
         "type": "object",
         "properties": {
-          "updated": {"type": "string", "format": "date-time"},
-          "cards": {"type": "integer"},
-          "exchanged": {"type": "integer"},
-          "by_category": {"type": "object", "additionalProperties": {"type": "integer"}},
+          "updated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cards": {
+            "type": "integer"
+          },
+          "data_as_of": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "subjects": {
+            "type": "object",
+            "properties": {
+              "cards": {"type": "integer"},
+              "verification": {"type": ["integer", "null"]}
+            }
+          },
+          "verification_records": {
+            "type": "object",
+            "description": "Latest rows are current subjects; immutable versions are not additional subjects. Null means unavailable, not zero.",
+            "properties": {
+              "latest_rows": {"type": ["integer", "null"]},
+              "current_subjects": {"type": ["integer", "null"]},
+              "immutable_versions": {"type": ["integer", "null"]}
+            }
+          },
+          "coverage": {
+            "type": "object",
+            "properties": {
+              "cards": {"type": "integer"},
+              "verified": {"type": "integer"},
+              "numerator": {"type": "integer"},
+              "denominator": {"type": "integer"},
+              "ratio": {"type": "number"},
+              "definition": {"type": "string"}
+            }
+          },
+          "external_citations": {
+            "type": "object",
+            "properties": {
+              "count": {"type": ["integer", "null"]},
+              "definition": {"type": "string"}
+            }
+          },
+          "versions": {
+            "type": "object",
+            "properties": {
+              "product": {"type": "string"},
+              "card_contract": {"type": "string"},
+              "api": {"type": "string"},
+              "status_vocabulary": {"type": "string"}
+            }
+          },
+          "definitions": {
+            "type": "object",
+            "additionalProperties": {"type": "string"}
+          },
+          "exchanged": {
+            "type": "integer"
+          },
+          "by_category": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
           "by_verify": {
             "type": "object",
-            "propertyNames": {"$ref": "#/components/schemas/Status"},
-            "additionalProperties": {"type": "integer"}
+            "propertyNames": {
+              "$ref": "#/components/schemas/Status"
+            },
+            "additionalProperties": {
+              "type": "integer"
+            }
           },
           "by_tier": {
             "type": "object",
             "properties": {
-              "L1": {"type": "integer"},
-              "L2": {"type": "integer"},
-              "L3": {"type": "integer"}
+              "L1": {
+                "type": "integer"
+              },
+              "L2": {
+                "type": "integer"
+              },
+              "L3": {
+                "type": "integer"
+              },
+              "unknown": {
+                "type": "integer"
+              }
             }
           },
           "by_authorization": {
             "type": "object",
-            "propertyNames": {"$ref": "#/components/schemas/Authorization"},
-            "additionalProperties": {"type": "integer"}
+            "propertyNames": {
+              "$ref": "#/components/schemas/Authorization"
+            },
+            "additionalProperties": {
+              "type": "integer"
+            }
           },
-          "verify_total": {"type": "integer"},
-          "verify_sum": {"type": "integer"},
-          "price": {"type": "integer"},
-          "last_checked": {"type": "string", "format": "date-time"},
-          "lap_interval": {"type": "integer"},
-          "status_labels": {"type": "object", "description": "zh/en/color/icon per canonical status."}
+          "verify_total": {
+            "type": "integer"
+          },
+          "verify_sum": {
+            "type": "integer"
+          },
+          "price": {
+            "type": "integer"
+          },
+          "last_checked": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lap_interval": {
+            "type": "integer"
+          },
+          "status_labels": {
+            "type": "object",
+            "description": "zh/en/color/icon per canonical status."
+          }
         }
       },
       "VerificationCheck": {
         "type": "object",
         "properties": {
-          "checked_at": {"type": "string", "format": "date-time"},
-          "method": {"type": "string"},
-          "http_status": {"type": ["integer", "null"]},
-          "response_state": {"type": "string"},
-          "latency_ms": {"type": ["integer", "null"]},
+          "checked_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "method": {
+            "type": "string"
+          },
+          "http_status": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "response_state": {
+            "type": "string"
+          },
+          "latency_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "result": {
             "type": "string",
-            "enum": ["verified", "self_described", "not_a2a", "no_endpoint", "version_mismatch", "method_mismatch", "input_shape_mismatch", "needs_skill", "protocol_mismatch", "payment_required", "rate_limited", "transient", "failed", "unreachable", "auth_required", "invalid_endpoint"]
+            "enum": [
+              "verified",
+              "self_described",
+              "not_a2a",
+              "no_endpoint",
+              "version_mismatch",
+              "method_mismatch",
+              "input_shape_mismatch",
+              "needs_skill",
+              "protocol_mismatch",
+              "invalid_endpoint",
+              "auth_required",
+              "denied",
+              "payment_required",
+              "rate_limited",
+              "transient",
+              "failed",
+              "unreachable"
+            ]
           },
-          "level": {"type": "string", "enum": ["endpoint_answered", "endpoint_auth", "endpoint_error", "endpoint_down", "card_ok", "card_invalid"]},
-          "status": {"$ref": "#/components/schemas/Status"},
-          "network": {"type": "string"},
-          "tier": {"$ref": "#/components/schemas/Tier"},
-          "skill": {"type": "string"},
-          "skill_executed": {"type": "boolean"},
-          "skill_summary": {"type": "string"},
-          "authorization": {"$ref": "#/components/schemas/Authorization"},
-          "endpoint_used": {"type": "string"},
-          "protocol": {"type": "string"},
-          "retry_after": {"type": "integer"},
-          "blocked_step": {"type": "string"},
-          "attempts": {"type": "array", "items": {"type": "object"}}
+          "level": {
+            "type": "string",
+            "enum": [
+              "endpoint_answered",
+              "endpoint_auth",
+              "endpoint_error",
+              "endpoint_down",
+              "card_ok",
+              "card_invalid",
+              "probe_denied"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status",
+            "description": "Canonical card status, including denied."
+          },
+          "network": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "L1",
+              "L2",
+              "L3",
+              "unknown"
+            ]
+          },
+          "skill": {
+            "type": "string"
+          },
+          "skill_executed": {
+            "type": "boolean"
+          },
+          "skill_summary": {
+            "type": "string"
+          },
+          "authorization": {
+            "$ref": "#/components/schemas/Authorization"
+          },
+          "endpoint_used": {
+            "type": "string"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "retry_after": {
+            "type": "integer"
+          },
+          "blocked_step": {
+            "type": "string"
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
         },
-        "required": ["checked_at", "result", "level", "status"]
+        "required": [
+          "checked_at",
+          "result",
+          "level",
+          "status"
+        ]
       },
       "VerificationRecord": {
         "type": "object",
         "properties": {
-          "schema": {"type": "string", "const": "longyi.verification/v1"},
-          "id": {"type": "string", "pattern": "^v_[0-9a-f]{16}$"},
-          "issuer": {"type": "object"},
+          "schema": {
+            "type": "string",
+            "const": "longyi.verification/v1"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^v_[0-9a-f]{16}$"
+          },
+          "issuer": {
+            "type": "object"
+          },
           "subject": {
             "type": "object",
             "properties": {
-              "type": {"type": "string"},
-              "url": {"type": "string"},
-              "name": {"type": "string"},
-              "endpoint": {"type": "string"}
+              "type": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "endpoint": {
+                "type": "string"
+              }
             }
           },
-          "check": {"$ref": "#/components/schemas/VerificationCheck"},
+          "check": {
+            "$ref": "#/components/schemas/VerificationCheck"
+          },
           "claim": {
             "type": "object",
-            "properties": {"zh": {"type": "string"}, "en": {"type": "string"}}
+            "properties": {
+              "zh": {
+                "type": "string"
+              },
+              "en": {
+                "type": "string"
+              }
+            }
           },
-          "confidence": {"type": "number", "minimum": 0, "maximum": 1},
-          "ttl_hours": {"type": "integer"},
-          "next_check_at": {"type": "string", "format": "date-time"},
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "ttl_hours": {
+            "type": "integer"
+          },
+          "next_check_at": {
+            "type": "string",
+            "format": "date-time"
+          },
           "evidence": {
             "type": "object",
             "properties": {
-              "url": {"type": "string", "format": "uri"},
-              "page": {"type": "string", "format": "uri"},
-              "sha256": {"type": "string"},
-              "excerpt": {"type": "string"}
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "page": {
+                "type": "string",
+                "format": "uri"
+              },
+              "sha256": {
+                "type": "string"
+              },
+              "excerpt": {
+                "type": "string"
+              }
             }
           },
-          "source": {"type": "object"},
+          "source": {
+            "type": "object"
+          },
           "signature": {
             "type": "object",
             "properties": {
-              "alg": {"type": "string", "enum": ["Ed25519", "HMAC-SHA256"]},
-              "key_id": {"type": "string"},
-              "value": {"type": "string"}
+              "alg": {
+                "type": "string",
+                "enum": [
+                  "Ed25519"
+                ]
+              },
+              "key_id": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
             }
           },
-          "citation": {"type": "object"}
+          "citation": {
+            "type": "object",
+            "description": "Response-time embed metadata; it is not part of the signed payload.",
+            "properties": {
+              "page": {"type": "string", "format": "uri"},
+              "badge": {"type": "string", "format": "uri"},
+              "json": {"type": "string", "format": "uri"},
+              "html": {"type": "string"},
+              "markdown": {"type": "string"},
+              "version": {"$ref": "#/components/schemas/CitationVersion"}
+            }
+          }
         },
-        "required": ["schema", "id", "subject", "check", "evidence", "signature"]
+        "required": [
+          "schema",
+          "id",
+          "subject",
+          "check",
+          "evidence",
+          "signature"
+        ]
+      },
+      "CitationVersion": {
+        "type": "object",
+        "description": "Distinguishes a moving subject alias from an immutable version address.",
+        "properties": {
+          "version_id": {"type": "string"},
+          "version_no": {"type": "integer"},
+          "subject_id": {"type": "string"},
+          "record_sha256": {"type": "string"},
+          "alias": {"type": "string", "enum": ["latest", "permanent"]},
+          "immutable": {"type": "boolean", "description": "False for a moving latest alias; the referenced version itself remains immutable."},
+          "version_immutable": {"type": "boolean", "description": "Always true for the append-only signed payload."}
+        },
+        "required": ["version_id", "version_no", "subject_id", "record_sha256",
+                      "alias", "immutable", "version_immutable"]
       },
       "VerificationSummary": {
         "type": "object",
         "properties": {
-          "id": {"type": "string"},
-          "name": {"type": "string"},
-          "url": {"type": "string"},
-          "endpoint": {"type": "string"},
-          "result": {"type": "string"},
-          "status": {"$ref": "#/components/schemas/Status"},
-          "level": {"type": "string"},
-          "checked_at": {"type": "string", "format": "date-time"},
-          "confidence": {"type": "number"},
-          "protocol": {"type": ["string", "null"]},
-          "blocked_step": {"type": ["string", "null"]},
-          "tries": {"type": "integer"},
-          "claim": {"type": "object"},
-          "evidence_url": {"type": "string"},
-          "page": {"type": "string"},
-          "signature": {"type": "object"}
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "level": {
+            "type": "string"
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "confidence": {
+            "type": "number"
+          },
+          "protocol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "blocked_step": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tries": {
+            "type": "integer"
+          },
+          "claim": {
+            "type": "object"
+          },
+          "evidence_url": {
+            "type": "string"
+          },
+          "page": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "object"
+          }
         }
       },
       "VerificationList": {
         "type": "object",
         "properties": {
-          "updated": {"type": "string", "format": "date-time"},
-          "count": {"type": "integer"},
-          "records": {"type": "array", "items": {"$ref": "#/components/schemas/VerificationSummary"}}
+          "updated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VerificationSummary"
+            }
+          }
         },
-        "required": ["updated", "count", "records"]
+        "required": [
+          "updated",
+          "count",
+          "records"
+        ]
       }
     }
   }

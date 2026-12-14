@@ -79,6 +79,9 @@ TIERS = {
     "L3": ("L3 仅参数校验", "L3 parameter check only",
            "用不完整参数触发了对方的参数校验；只证明技能与校验存在，未执行、无副作用。",
            "An incomplete request triggered parameter validation; it proves the skill and its validator exist. Nothing was executed."),
+    "unknown": ("层级未记录", "Tier not recorded",
+                "历史记录或当前证据没有可核验的 L1/L2/L3 层级；不得按 L1 展示。",
+                "No evidence records an L1/L2/L3 tier for this record; it must not be presented as L1."),
 }
 
 

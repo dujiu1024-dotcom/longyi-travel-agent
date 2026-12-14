@@ -4,7 +4,10 @@ Everything that depends on the machine or domain is read from the environment.
 Local development stays on relative URLs, so the site keeps working without a
 public host while the server is being prepared.
 """
+import json
 import os
+import sys
+import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -48,11 +51,28 @@ SIGNING_KEY_ENCRYPTED = bool(
     os.environ.get("VERIFICATION_KEY_ENC_PATH") or _CREDENTIALS_DIR
 )
 VERIFY_HANDSHAKE = _env("VERIFY_HANDSHAKE", "0") == "1"
+LONGYI_ENV = _env("LONGYI_ENV", "")
+
+
+def production_mode() -> bool:
+    """Fail-closed production detector; local/test runners may use temp keys."""
+    if LONGYI_ENV in ("production", "prod"):
+        return True
+    if LONGYI_ENV in ("test", "testing", "development", "dev"):
+        return False
+    if "unittest" in sys.modules or "PYTEST_CURRENT_TEST" in os.environ:
+        return False
+    host = (urllib.parse.urlparse(PUBLIC_BASE_URL).hostname or "").lower()
+    return PUBLIC_BASE_URL.startswith("https://") and bool(host) and host not in (
+        "agent.test", "localhost", "127.0.0.1") and not host.endswith((".test", ".invalid"))
 # Internal sales/ops endpoints. Keep this separate from payment and signing keys.
 # The legacy probe secret is accepted only as a temporary compatibility fallback;
 # production should set OPS_ADMIN_TOKEN explicitly.
 OPS_ADMIN_TOKEN = _env("OPS_ADMIN_TOKEN")
+OPS_ADMIN_TOKEN_PREVIOUS = _env("OPS_ADMIN_TOKEN_PREVIOUS")
 PROBE_AUTH_SECRET = _env("PROBE_AUTH_SECRET")
+# Set true only after all clients use OPS_ADMIN_TOKEN; disables the legacy fallback.
+STRICT_OPS_TOKENS = os.environ.get("STRICT_OPS_TOKENS", "0") == "1"
 # Dedicated key for privacy-preserving IP fingerprints. When unset, the web
 # process derives a separate HMAC key from its signing private key. This is
 # intentionally not the payment session secret or ops token.
@@ -102,6 +122,25 @@ SELF_FPS = {x.strip() for x in (os.environ.get("TRAFFIC_SELF_FPS") or "").split(
 OWN_TOKEN = _env("TRAFFIC_OWN_TOKEN")
 SELF_UA_NEEDLES = ("headlesschrome", "playwright", "longyi-smoke", "longyi-verify",
                    "longyinetworkcruiser", "longyiselfcheck", "ui-preview")
+
+_AGENT_CARD_VERSION = None
+
+
+def agent_card_version() -> str:
+    """Published product/card version, never a page-local literal."""
+    global _AGENT_CARD_VERSION
+    if _AGENT_CARD_VERSION is None:
+        _AGENT_CARD_VERSION = ""
+        for rel in ("agent-card.json", os.path.join(".well-known", "agent-card.json")):
+            try:
+                with open(os.path.join(HERE, rel), encoding="utf-8") as f:
+                    doc = json.load(f)
+            except (OSError, ValueError):
+                continue
+            if isinstance(doc, dict) and doc.get("version"):
+                _AGENT_CARD_VERSION = str(doc["version"])
+                break
+    return _AGENT_CARD_VERSION
 
 
 def public_base() -> str:

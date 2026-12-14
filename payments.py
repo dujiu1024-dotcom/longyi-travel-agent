@@ -31,6 +31,7 @@ import sqlite3
 import time
 
 import config
+import runtime_metrics
 
 USDC_DECIMALS = 6
 UNITS_PER_USDC = 10 ** USDC_DECIMALS
@@ -516,7 +517,7 @@ def iso_age_seconds(value: str, now: float | None = None) -> float:
 def connect(path: str | None = None):
     path = path or config.X402_PAYMENTS_DB
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    con = sqlite3.connect(path, timeout=30)
+    con = runtime_metrics.connect(path, timeout=30)
     con.execute("PRAGMA journal_mode=WAL")
     con.execute("PRAGMA busy_timeout=20000")
     con.executescript(SCHEMA)

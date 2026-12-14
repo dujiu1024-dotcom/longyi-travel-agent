@@ -1256,7 +1256,7 @@ def _shell(title, desc, canonical, content):
 {canonical_tag}
 <link rel="stylesheet" href="/site.css"><style>{_DIARY_CSS}</style>{_LANG_HEAD}</head><body>
 <aside class="rail"><a class="mark" href="/"><img class="logo" src="/logo-mark.png" alt="龍奕"><i>LONGYI</i></a><nav aria-label="主导航">{rail}</nav>
-<div class="foot"><span class="dot"></span>LIVE<br>A2A 0.3<br>v1.2.2</div></aside>
+<div class="foot"><span class="dot"></span>LIVE<br>A2A 0.3<br>{("v" + _e(config.agent_card_version())) if config.agent_card_version() else "—"}</div></aside>
 <header class="top"><div class="id"><img class="brandmark" src="/logo-mark.png" alt="">NOMAD//OPS <em>STREET DIARY</em></div><div class="sp"></div>
 <div class="m">UTC+8</div><div class="m">FACTS ONLY</div>
 <button class="lang" onclick="var l=document.documentElement.dataset.l==='zh'?'en':'zh';document.documentElement.dataset.l=l;document.documentElement.lang=l;localStorage.lang=l">中 / EN</button></header>

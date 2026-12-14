@@ -32,6 +32,40 @@ import verification  # noqa: E402
 from deploy import backup_export  # noqa: E402
 
 
+class LegacySchemaTests(unittest.TestCase):
+    def test_connect_adds_nick_before_encounters_query(self):
+        import db
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "agent.db")
+            old_path = db.PATH
+            db.PATH = path
+            con = sqlite3.connect(path)
+            con.executescript(db.SCHEMA)
+            con.executescript("""
+                CREATE TABLE visits_legacy(
+                    id INTEGER PRIMARY KEY AUTOINCREMENT, t TEXT, kind TEXT,
+                    method TEXT, from_name TEXT, text TEXT, cards TEXT,
+                    ip_country TEXT, city TEXT);
+                DROP TABLE visits;
+                ALTER TABLE visits_legacy RENAME TO visits;
+            """)
+            con.commit()
+            con.close()
+            try:
+                con = db.connect()
+                try:
+                    cols = {r[1] for r in con.execute("PRAGMA table_info(visits)")}
+                    self.assertIn("nick", cols)
+                    self.assertIn("who", cols)
+                    query = server._encounters_query("page=1&per=15&type=content")
+                    doc = server._encounters_doc(query)
+                    self.assertEqual(doc["items"], [])
+                finally:
+                    con.close()
+            finally:
+                db.PATH = old_path
+
+
 class NetguardTests(unittest.TestCase):
     def test_private_literal_and_metadata_blocked(self):
         self.assertFalse(netguard.is_public_url("http://127.0.0.1:2019/config/"))
@@ -313,6 +347,12 @@ class BackupRetentionTests(unittest.TestCase):
 
     def test_zero_days_keeps_everything(self):
         self.assertEqual(backup_export.retention_where("visits", days=0), ("", []))
+        with open(os.path.join(ROOT, "deploy", "longyi-backup.service"), encoding="utf-8") as f:
+            service = f.read()
+        self.assertIn("0 disables pruning", service)
+        with open(os.path.join(ROOT, "deploy", "backup_export.py"), encoding="utf-8") as f:
+            exporter = f.read()
+        self.assertIn("0 disables row pruning", exporter)
 
 
 class ConfigRegressionTests(unittest.TestCase):

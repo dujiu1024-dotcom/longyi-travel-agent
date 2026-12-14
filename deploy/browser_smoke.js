@@ -30,6 +30,14 @@ function arg(name, fallback) {
 const BASE = (arg("base", "https://longyiagent.online")).replace(/\/+$/, "");
 const WAIT_MS = Number(arg("wait", "3500"));
 const LANG = arg("lang", "");
+// Pages the caller resolved at run time, e.g. two /a/<slug>.html detail pages and
+// two /v/<id> credentials. smoke.sh passes what it just asserted over HTTP, so
+// the browser check covers the same URLs instead of a fixed page list that knew
+// nothing about them.
+const EXTRA = (arg("extra", "") || "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
 const PAGES = [
   ["home", "/"],
   ["cards", "/cards.html"],
@@ -45,6 +53,7 @@ const PAGES = [
   ["pricing", "/pricing"],
   ["en_home", "/en/"],
   ["en_cards", "/en/cards.html"],
+  ...EXTRA.map((rel) => ["extra:" + rel, rel]),
 ];
 
 function chromePath() {
@@ -106,6 +115,11 @@ function describeConsole(e) {
 async function visit(browserWs, name, url) {
   const target = await json("http://127.0.0.1:" + browserPort + "/json/new?about:blank", "PUT");
   const page = await connect(target.webSocketDebuggerUrl);
+  // Runtime-resolved pages are checked for the failures that matter on them —
+  // console error, uncaught exception, blank body — but they are not shells with
+  // the fixed icon/manifest contract, and their language is set by the page
+  // itself rather than by the mirrored /en/ tree.
+  const extra = name.startsWith("extra:");
   const errors = [];
   try {
     await page.send("Page.enable");
@@ -146,15 +160,30 @@ async function visit(browserWs, name, url) {
     // Brand assets must actually resolve in the browser, not just be declared:
     // a 404 icon is invisible to an innerText/console check on some pages.
     const assets = [...new Set((shape.icons || []).filter(Boolean).map((u) => new URL(u, url).href))];
-    if (!assets.length) errors.push("no icon/apple-touch/manifest link");
+    if (!extra && !assets.length) errors.push("no icon/apple-touch/manifest link");
     for (const asset of assets) {
       try {
+        const isManifest = /\.webmanifest(?:[?#]|$)/i.test(asset);
+        const expression = isManifest
+          ? // The manifest is JSON, not an image. Same-origin fetch validates
+            // that the linked URL exists without trying to decode it.
+            `fetch(${JSON.stringify(asset)},{cache:"no-store"})
+               .then(r=>r.ok?"ok":"http-"+r.status).catch(e=>"fetch-error")`
+          : // Image decoding is the check that matters for icons/OG artwork and
+            // does not impose CORS on an <img>/<meta property="og:image"> URL.
+            // fetch() would reject a valid cross-origin OG image merely because
+            // the image host does not send Access-Control-Allow-Origin.
+            `new Promise(resolve=>{
+               const im=new Image();
+               im.onload=()=>resolve(im.naturalWidth>0?"ok":"decode-error");
+               im.onerror=()=>resolve("load-error");
+               im.src=${JSON.stringify(asset)};
+             })`;
         const r = await page.send("Runtime.evaluate", {
-          expression: `fetch(${JSON.stringify(asset)},{cache:"no-store"}).then(r=>r.status)`,
-          awaitPromise: true, returnByValue: true,
+          expression, awaitPromise: true, returnByValue: true,
         });
         const status = r.result && r.result.value;
-        if (!(status >= 200 && status < 300)) errors.push(`asset ${asset} -> ${status || "error"}`);
+        if (status !== "ok") errors.push(`asset ${asset} -> ${status || "error"}`);
       } catch (e) {
         errors.push(`asset ${asset}: ${e.message}`);
       }
@@ -193,8 +222,9 @@ async function visit(browserWs, name, url) {
         }
         // A quiet day legitimately renders the empty state instead of slices;
         // accept either the bar or its explicit empty message.
-        const bf = await ev('(function(){var s=document.getElementById("bfstack");if(!s)return "missing";'
-                            + 'return s.querySelectorAll("i").length>0 || /没有|未取|No browser|not loaded/i.test(s.textContent)'
+        const bf = await ev('(function(){var s=document.getElementById("bfstack"),l=document.getElementById("bflegend");'
+                            + 'if(!s||!l)return "missing";'
+                            + 'return s.querySelectorAll("i").length>0 || /没有|未取|No browser|not loaded/i.test(s.textContent+l.textContent)'
                             + ' ? "ok" : "empty";})()');
         if (bf !== "ok") errors.push("browser share bar missing: " + bf);
         const method = await ev('!!document.getElementById("method")');
@@ -222,7 +252,7 @@ async function visit(browserWs, name, url) {
         }
       }
     }
-    if (name !== "atlas") {
+    if (!extra && name !== "atlas") {
       const expected = name.startsWith("en_") ? "en" : (/^zh\b/i.test(shape.nav || "") ? "zh" : "en");
       if (shape.lang !== expected) errors.push(`language ${shape.lang || "(unset)"} but browser wants ${expected}`);
       if (expected === "en" && shape.zhVisible) errors.push(`Chinese visible in English mode (${shape.zhVisible} nodes)`);

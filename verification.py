@@ -5,9 +5,10 @@ was checked at this time, by this method, with this result, and here is the
 evidence". Records are stable by subject URL, stored in SQLite, and published at
 /v/<id> and /api/verifications/<id>.json.
 
-Signing is Ed25519 when `cryptography` is available; otherwise the code falls
-back to HMAC-SHA256 so local development still works. The public key is served
-at /.well-known/verification-key.json.
+Signing is Ed25519 only. Production fails closed when `cryptography` or the
+configured key is unavailable; explicit test/development mode may generate a
+temporary local key. The public key is served at
+/.well-known/verification-key.json and old key ids remain in the key ring.
 """
 import base64, copy, hashlib, html, json, os, re, sqlite3, subprocess, tempfile, time
 import urllib.error, urllib.request
@@ -43,6 +44,17 @@ def sha256_hex(data: bytes) -> str:
 
 def record_id(url: str) -> str:
     return "v_" + hashlib.sha256((url or "").strip().encode("utf-8")).hexdigest()[:16]
+
+
+def subject_key(record: dict) -> str:
+    """Stable DB key even when a private URL was redacted from public payload.
+
+    The record id is derived from the original target before redaction, so it
+    keeps distinct invalid/private targets separate without storing that target
+    in the public subject field.
+    """
+    url = str((record.get("subject") or {}).get("url") or "").strip()
+    return url or ("withheld:" + str(record.get("id") or ""))
 
 
 def is_public_url(url: str) -> bool:
@@ -99,6 +111,29 @@ def encrypt_private_pem(pem: bytes, out_path: str, pass_file: str) -> str:
     return out_path
 
 
+def assert_signing_configured():
+    """Preflight active signing capability without generating an identity."""
+    try:
+        from cryptography.hazmat.primitives import serialization  # noqa: F401
+    except ImportError as exc:
+        raise RuntimeError("cryptography is required for Ed25519 signing; refusing HMAC fallback") from exc
+    if config.SIGNING_KEY_ENCRYPTED:
+        if not config.SIGNING_KEY_ENC_PATH or not os.path.isfile(config.SIGNING_KEY_ENC_PATH):
+            raise RuntimeError("encrypted signing key is missing; set VERIFICATION_KEY_ENC_PATH")
+        if not config.SIGNING_KEY_PASSPHRASE_FILE or not os.path.isfile(
+                config.SIGNING_KEY_PASSPHRASE_FILE):
+            raise RuntimeError("encrypted signing-key passphrase file is missing")
+        return
+    if not config.SIGNING_KEY_PATH or not os.path.isfile(config.SIGNING_KEY_PATH):
+        if config.production_mode():
+            raise RuntimeError(
+                "signing key is missing in production; restore it or configure the encrypted "
+                "key before starting. Refusing to generate a new identity silently")
+        return
+    with open(config.SIGNING_KEY_PATH, "rb") as f:
+        serialization.load_pem_private_key(f.read(), password=None)
+
+
 def _load_private_key():
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -111,11 +146,12 @@ def _load_private_key():
         return serialization.load_pem_private_key(pem, password=None)
 
     path = config.SIGNING_KEY_PATH
-    os.makedirs(os.path.dirname(path), exist_ok=True)
     if os.path.exists(path):
         with open(path, "rb") as f:
             return serialization.load_pem_private_key(f.read(), password=None)
-
+    if config.production_mode():
+        raise RuntimeError("refusing to generate a new production signing key; restore the existing key")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     private = Ed25519PrivateKey.generate()
     pem = private.private_bytes(
         encoding=serialization.Encoding.PEM,
@@ -129,17 +165,14 @@ def _load_private_key():
 
 
 def _load_key():
-    """Return (private_key, public_raw, alg, key_id) or an HMAC fallback."""
+    """Return the configured Ed25519 key; never silently fall back to HMAC."""
     if "key" in _KEY_CACHE:
         return _KEY_CACHE["key"]
     try:
         from cryptography.hazmat.primitives import serialization  # noqa: F401
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: F401
-    except Exception:
-        secret = (os.environ.get("VERIFICATION_HMAC_KEY") or "local-dev-only").encode()
-        key = (None, None, "HMAC-SHA256", sha256_hex(secret)[:16])
-        _KEY_CACHE["key"] = key
-        return key
+    except ImportError as exc:
+        raise RuntimeError("cryptography is required; silent HMAC fallback is disabled") from exc
 
     private = _load_private_key()
     public_raw = private.public_key().public_bytes(
@@ -227,6 +260,8 @@ def verify_record(record: dict, keys: dict = None) -> dict:
         public = Ed25519PublicKey.from_public_bytes(base64.b64decode(entry["public_key_b64"]))
         signed = copy.deepcopy(record)
         signed.pop("signature", None)
+        # citation is response-time presentation metadata, attached after signing.
+        signed.pop("citation", None)
         if isinstance(signed.get("evidence"), dict):
             signed["evidence"].pop("raw", None)  # raw is attached after signing
         hashed = copy.deepcopy(signed)
@@ -243,15 +278,11 @@ def verify_record(record: dict, keys: dict = None) -> dict:
 
 
 def sign(unsigned: dict) -> dict:
-    private, public_raw, alg, key_id = _load_key()
-    data = canonical(unsigned)
-    if alg == "Ed25519":
-        sig = private.sign(data)
-        value = base64.b64encode(sig).decode()
-    else:
-        secret = (os.environ.get("VERIFICATION_HMAC_KEY") or "local-dev-only").encode()
-        import hmac
-        value = base64.b64encode(hmac.new(secret, data, hashlib.sha256).digest()).decode()
+    private, _public_raw, alg, key_id = _load_key()
+    if alg != "Ed25519":
+        raise RuntimeError("unsupported signing algorithm: %s" % alg)
+    sig = private.sign(canonical(unsigned))
+    value = base64.b64encode(sig).decode()
     return {"alg": alg, "key_id": key_id, "value": value}
 
 
@@ -276,7 +307,7 @@ def public_key_doc() -> dict:
         doc["retired_key_ids"] = [e["key_id"] for e in keys.values()
                                   if e.get("status") == "retired"]
     else:
-        doc["note"] = "HMAC fallback: verification requires the shared key; set up Ed25519 for public verification."
+        doc["note"] = "Ed25519 public key unavailable; configure the signing key and cryptography."
     return doc
 
 
@@ -293,6 +324,8 @@ def _result_of(exchange: str):
         return "self_described", "card_ok", 0.2
     if st in ("needs_auth", "auth_required"):
         return "auth_required", "endpoint_auth", 0.65
+    if st == "denied":
+        return "denied", "probe_denied", 0.9
     if st in ("version", "version_mismatch"):
         return "version_mismatch", "endpoint_answered", 0.6
     if st in ("method", "method_mismatch"):
@@ -332,6 +365,7 @@ STATUS_RESULT = {
     "needs_skill": ("needs_skill", "endpoint_answered", 0.6),
     "invalid_endpoint": ("invalid_endpoint", "card_invalid", 0.9),
     "auth_required": ("auth_required", "endpoint_auth", 0.65),
+    "denied": ("denied", "probe_denied", 0.9),
     "payment_required": ("payment_required", "endpoint_answered", 0.6),
     "rate_limited": ("rate_limited", "endpoint_answered", 0.55),
     "transient": ("transient", "endpoint_error", 0.5),
@@ -374,9 +408,12 @@ def build_record(card: dict, *, checked_at=None, method="a2a.message/send", http
     else:
         result, level, confidence = _result_of(card.get("exchange"))
     checked_at = checked_at or card.get("exchanged_at") or card.get("last_seen") or card.get("first_seen") or now_iso()
-    note = evidence_note if evidence_note is not None else (card.get("exchange_note") or "")
+    # Redact before hashing/signing. Rewriting a stored record at read time
+    # would make every later evidence/signature check fail.
+    note = redact_text(evidence_note if evidence_note is not None
+                       else (card.get("exchange_note") or ""))
     claim_zh, claim_en = CLAIMS.get(result, CLAIMS["self_described"])
-    tier = str(card.get("verify_tier") or "")
+    tier = str(card.get("verify_tier") or "unknown")
     skill = str(card.get("skill_checked") or "")
     if tier == "L2" and skill:
         claim_zh += " 并按其声明的只读技能「%s」真实调用一次，拿到结果；只读、无副作用。" % skill
@@ -395,9 +432,9 @@ def build_record(card: dict, *, checked_at=None, method="a2a.message/send", http
         "issuer": {"name": "龍奕·网络巡游", "card": "agent-card.json"},
         "subject": {
             "type": "agent_card",
-            "url": url,
-            "name": card.get("name"),
-            "endpoint": card.get("endpoint") or card.get("url"),
+            "url": redact_url(url),
+            "name": redact_text(card.get("name")),
+            "endpoint": redact_url(card.get("endpoint") or card.get("url")),
         },
         "check": {
             "checked_at": checked_at,
@@ -421,28 +458,29 @@ def build_record(card: dict, *, checked_at=None, method="a2a.message/send", http
             "excerpt": (note or "")[:1200],
         },
         "source": {
-            "card_url": url,
+            "card_url": redact_url(url),
             "card_sha256": sha256_hex(canonical(card.get("doc") or card)),
-            "discovered_via": card.get("source"),
+            "discovered_via": redact_text(card.get("source")),
         },
     }
     if endpoint_used:
-        unsigned["check"]["endpoint_used"] = endpoint_used
+        unsigned["check"]["endpoint_used"] = redact_url(endpoint_used)
     if protocol:
         unsigned["check"]["protocol"] = protocol
     if card.get("retry_after_seconds"):
         unsigned["check"]["retry_after"] = int(card["retry_after_seconds"])
     if blocked_step:
-        unsigned["check"]["blocked_step"] = blocked_step
+        unsigned["check"]["blocked_step"] = redact_text(blocked_step)
     if attempts:
-        unsigned["check"]["attempts"] = attempts
+        unsigned["check"]["attempts"] = _redact_walk(attempts)
     if tier:
         unsigned["check"]["tier"] = tier
     if skill:
-        unsigned["check"]["skill"] = skill
+        unsigned["check"]["skill"] = redact_text(skill)
         unsigned["check"]["skill_executed"] = bool(card.get("skill_executed"))
     if card.get("skill_summary"):
-        unsigned["check"]["skill_summary"] = str(card["skill_summary"])[:400]
+        unsigned["check"]["skill_summary"] = redact_text(
+            str(card["skill_summary"])[:400])
     auth = str(card.get("probe_authorization") or "")
     if auth:
         unsigned["check"]["authorization"] = auth
@@ -463,7 +501,7 @@ def _record_check(con, record):
         return
     try:
         chk = record.get("check") or {}
-        url = (record.get("subject") or {}).get("url")
+        url = subject_key(record)
         row = con.execute("SELECT checked_at FROM probe_history WHERE subject_url=? "
                           "ORDER BY checked_at DESC, id DESC LIMIT 1", (url,)).fetchone()
         if row and row[0] and str(row[0]) > str(chk.get("checked_at") or ""):
@@ -478,30 +516,87 @@ def _record_check(con, record):
 
 
 def upsert(con: sqlite3.Connection, record: dict, force=False):
-    # checked_at is the ordering guard: an older batch must not replace a record
-    # that was written from fresher evidence.  Equal timestamps are ambiguous
-    # (same-second race), so only an explicit authoritative re-sign replaces them.
+    """Append an immutable version, then atomically update the latest projection.
+
+    ``force`` now means "allow an equal checked_at payload to be considered"; it
+    never overwrites an old version.  Older evidence still cannot replace the
+    current alias.  Identical payloads are idempotent and return False because
+    the latest projection did not change.
+    """
+    import credential_versions
+    record = copy.deepcopy(record)
+    record.pop("citation", None)  # response-time metadata is not signed/stored
     at = str((record.get("check") or {}).get("checked_at") or "")
-    row = con.execute("SELECT checked_at FROM verifications WHERE subject_url=? "
-                      "ORDER BY checked_at DESC LIMIT 1",
-                      (record["subject"]["url"],)).fetchone()
-    if row and row[0] and (str(row[0]) > at or (str(row[0]) == at and not force)):
-        return False
-    sql = """INSERT OR REPLACE INTO verifications
+    subject_url = subject_key(record)
+    raw = json.dumps(record, ensure_ascii=False)
+    now = now_iso()
+    insert_sql = """INSERT INTO verifications
            (id, subject_url, subject_name, result, level, confidence, checked_at,
             record, signature, signature_alg, key_id, created_at)
            VALUES (?,?,?,?,?,?,?,?,?,?,?,?)"""
-    args = (record["id"], record["subject"]["url"], record["subject"].get("name"),
+    update_sql = """UPDATE verifications SET
+            id=?, subject_name=?, result=?, level=?, confidence=?, checked_at=?,
+            record=?, signature=?, signature_alg=?, key_id=?, created_at=?
+            WHERE rowid=?"""
+    args = (record["id"], record["subject"].get("name"),
             record["check"]["result"], record["check"]["level"], record["confidence"],
-            record["check"]["checked_at"], json.dumps(record, ensure_ascii=False),
-            record["signature"]["value"], record["signature"]["alg"], record["signature"]["key_id"],
-            now_iso())
+            at, raw, record["signature"]["value"], record["signature"]["alg"],
+            record["signature"]["key_id"], now)
+    insert_args = (record["id"], subject_url) + args[1:]
     for i in range(4):
         try:
-            con.execute(sql, args)
-            con.commit()
+            credential_versions.ensure_schema(con)
+            # Serialize the read/decide/write sequence across processes. Unlike
+            # ON CONFLICT(subject_url), this also works on older/test schemas
+            # where subject_url is not declared UNIQUE. credential_versions
+            # .ensure_schema() is called before this and must not implicitly
+            # commit after the write lock is acquired.
+            if con.in_transaction:
+                # Already inside a caller transaction; participate in it and do
+                # not commit their unrelated work on an early return.
+                con.execute("SAVEPOINT verification_upsert")
+                own_transaction = False
+            else:
+                con.execute("BEGIN IMMEDIATE")
+                own_transaction = True
+            row = con.execute(
+                "SELECT rowid, checked_at, record, subject_url FROM verifications "
+                "WHERE subject_url=? OR id=? ORDER BY checked_at DESC, rowid DESC LIMIT 1",
+                (subject_url, record["id"])).fetchone()
+            if row and row[3] != subject_url and not (row[3] or "").startswith("withheld:"):
+                # One-time key migration for a legacy private target whose
+                # stored record has an empty public subject URL. Do not alter
+                # the signed payload; only the internal lookup key changes.
+                con.execute("UPDATE verifications SET subject_url=? WHERE rowid=?",
+                            (subject_url, row[0]))
+                row = (row[0], row[1], row[2], subject_url)
+            # Append even when this is older evidence; immutable history is not
+            # conditional on winning the latest-projection compare-and-swap.
+            credential_versions.append(con, record)
+            if row:
+                old_at = str(row[1] or "")
+                if old_at > at or (old_at == at and not force):
+                    if own_transaction:
+                        con.commit()
+                    else:
+                        con.execute("RELEASE SAVEPOINT verification_upsert")
+                    return False
+                if row[2] == raw and not force:
+                    if own_transaction:
+                        con.commit()
+                    else:
+                        con.execute("RELEASE SAVEPOINT verification_upsert")
+                    return False
+                con.execute(update_sql, args + (row[0],))
+            else:
+                con.execute(insert_sql, insert_args)
+            if own_transaction:
+                con.commit()
+            else:
+                con.execute("RELEASE SAVEPOINT verification_upsert")
             return True
         except sqlite3.OperationalError as e:
+            con.rollback()
             if "locked" not in str(e).lower() or i == 3:
                 raise
             time.sleep(1.5)
@@ -509,8 +604,14 @@ def upsert(con: sqlite3.Connection, record: dict, force=False):
 
 
 def get(con, rid: str):
+    """Resolve a latest alias (v_<subject>) or an immutable version id."""
     row = con.execute("SELECT record FROM verifications WHERE id=?", (rid,)).fetchone()
-    return json.loads(row[0]) if row else None
+    if row:
+        return json.loads(row[0])
+    if str(rid or "").startswith("v_"):
+        import credential_versions
+        return credential_versions.get_version(con, rid)
+    return None
 
 
 def seed_from_cards(con: sqlite3.Connection, limit=None):
@@ -537,7 +638,8 @@ def seed_from_cards(con: sqlite3.Connection, limit=None):
 
 
 def list_records(con, limit=None):
-    seed_from_cards(con, limit=limit)
+    # Read-only by contract. Use `python3 -c 'import verification; ...'` or the
+    # explicit seed/backfill command when missing initial records are intended.
     q = "SELECT record FROM verifications ORDER BY checked_at DESC"
     if limit:
         q += f" LIMIT {int(limit)}"
@@ -595,18 +697,53 @@ def _redact_walk(o):
     return o
 
 
+def contains_private_evidence(record: dict) -> bool:
+    """Check signed fields only; citation/raw are explicitly post-signature."""
+    try:
+        signed = copy.deepcopy(record)
+        signed.pop("citation", None)
+        if isinstance(signed.get("evidence"), dict):
+            signed["evidence"].pop("raw", None)
+        return _redact_walk(signed) != signed
+    except Exception:
+        return True
+
+
 def public_record(record: dict) -> dict:
-    """Copy a record with every private host removed (old rows included)."""
+    """Return the stored public payload, or a non-verifiable withheld marker.
+
+    Redaction happens in build_record *before* hashing/signing. Rewriting an
+    old signed record here would make its published evidence hash and signature
+    false. Legacy records that still contain private hosts must therefore be
+    withheld rather than returned in a modified but seemingly signed form.
+    """
     import copy
     rec = copy.deepcopy(record or {})
-    ev = rec.get("evidence")
-    if isinstance(ev, dict):
-        ev["url"] = redact_url(ev.get("url"))
-        ev["page"] = redact_url(ev.get("page"))
-    return _redact_walk(rec)
+    if contains_private_evidence(rec):
+        return {
+            "schema": rec.get("schema") or SCHEMA,
+            "id": rec.get("id") or "",
+            "withheld": True,
+            "reason": "legacy record contains private internal evidence; "
+                      "the original signed payload is not published",
+        }
+    if isinstance(rec.get("evidence"), dict) and "raw" in rec["evidence"]:
+        # evidence.raw is attached after signing and never covered by the hash.
+        rec["evidence"]["raw"] = _redact_walk(rec["evidence"]["raw"])
+    if isinstance(rec.get("citation"), dict):
+        rec["citation"] = _redact_walk(rec["citation"])
+    return rec
 
 
 def summary(record: dict) -> dict:
+    if record.get("withheld"):
+        return {"id": record.get("id") or "", "withheld": True,
+                "result": "withheld", "level": "withheld",
+                "name": "", "url": "", "endpoint": "",
+                "checked_at": "", "confidence": 0.0,
+                "protocol": "", "blocked_step": "", "tries": 0,
+                "claim": {}, "evidence_url": "", "page": "",
+                "signature": record.get("signature") or {}}
     return {
         "id": record["id"],
         "name": redact_text(record["subject"].get("name")),
@@ -680,7 +817,7 @@ def _run_handshake(card, deadline):
             out.get("protocol") or "unknown", out.get("blocked_step") or "", out.get("state") or "")
 
 
-def verify_card(url: str, do_handshake=None, con=None):
+def verify_card(url: str, do_handshake=None, con=None, deadline=None):
     """Fetch a card and (optionally) say hello over A2A, then build a record.
 
     Only read-only "what can you do?" calls are sent. If the first call shape
@@ -708,10 +845,13 @@ def verify_card(url: str, do_handshake=None, con=None):
             upsert(con, rec)
         return rec
     started = time.time()
-    # Card GET: connect 5s / read 15s, two retries, one 30s budget.
+    if deadline is None:
+        deadline = started + probe_matrix.CARD_DEADLINE + 30
+    # One absolute budget covers discovery and handshake for this request.
+    card_deadline = min(deadline, started + probe_matrix.CARD_DEADLINE)
     card, attempts, raw, http_status, fetched_from = probe_matrix.discover_card(
         url, timeout=probe_matrix.CARD_READ_TIMEOUT, retries=probe_matrix.CARD_RETRIES,
-        deadline=started + probe_matrix.CARD_DEADLINE)
+        deadline=card_deadline)
     note = ""
     if not card:
         codes = {a.get("http_status") for a in attempts if isinstance(a.get("http_status"), int)}
@@ -737,8 +877,13 @@ def verify_card(url: str, do_handshake=None, con=None):
     result, note = "card_ok", note or f"GET {http_status}: card parsed"
     method, endpoint_used, protocol, blocked_step, probe_state = "card.get", "", None, "", ""
     if do_handshake and card.get("endpoint") and is_public_url(card["endpoint"]):
-        result, hnote, method, endpoint_used, h_attempts, protocol, blocked_step, probe_state = _run_handshake(
-            card, time.time() + 30)
+        if time.time() >= deadline:
+            result, hnote, method, endpoint_used, h_attempts, protocol, blocked_step, probe_state = (
+                "transient", "verification deadline exhausted before handshake", "a2a.deadline",
+                "", [], "", "deadline", "transient")
+        else:
+            result, hnote, method, endpoint_used, h_attempts, protocol, blocked_step, probe_state = _run_handshake(
+                card, deadline)
         attempts += h_attempts
         note = f"{method} {endpoint_used}: {hnote}" if result == "verified" else hnote
     elif do_handshake:
@@ -784,7 +929,8 @@ def verify_card(url: str, do_handshake=None, con=None):
     return rec
 
 
-def verification_jsonld(rec: dict) -> dict:
+def verification_jsonld(rec: dict, *, page_url: str = "",
+                        evidence_json_url: str = "") -> dict:
     """Schema.org metadata for the public credential HTML page.
 
     This is deliberately separate from the signed record: adding metadata to
@@ -794,7 +940,7 @@ def verification_jsonld(rec: dict) -> dict:
     check = rec.get("check") or {}
     evidence = rec.get("evidence") or {}
     signature = rec.get("signature") or {}
-    page = evidence.get("page") or ""
+    page = page_url or evidence.get("page") or ""
     name = subject.get("name") or subject.get("url") or rec.get("id")
     claim = rec.get("claim") or {}
     description = claim.get("en") or claim.get("zh") or "Signed agent verification record"
@@ -818,7 +964,7 @@ def verification_jsonld(rec: dict) -> dict:
             {"@type": "PropertyValue", "name": "verificationStatus",
              "value": check.get("status")},
             {"@type": "PropertyValue", "name": "verificationTier",
-             "value": check.get("tier") or "L1"},
+             "value": check.get("tier") or "unknown"},
             {"@type": "PropertyValue", "name": "evidenceSha256",
              "value": evidence.get("sha256")},
             {"@type": "PropertyValue", "name": "signatureAlgorithm",
@@ -826,13 +972,14 @@ def verification_jsonld(rec: dict) -> dict:
             {"@type": "PropertyValue", "name": "signatureKeyId",
              "value": signature.get("key_id")},
             {"@type": "PropertyValue", "name": "evidenceJson",
-             "value": evidence.get("url")},
+             "value": evidence_json_url or evidence.get("url")},
         ],
     }
     return {k: v for k, v in doc.items() if v is not None}
 
 
-def render_page(rec: dict) -> str:
+def render_page(rec: dict, version_meta: dict | None = None,
+                latest_alias: bool = False) -> str:
     e = lambda x: html.escape(str(x if x is not None else ""), quote=True)
     c = rec["check"]; s = rec["subject"]; sig = rec.get("signature") or {}
     status = vstatus.key(c.get("status") or c["result"])
@@ -840,6 +987,11 @@ def render_page(rec: dict) -> str:
     claim = rec.get("claim") or {}
     ev = rec.get("evidence") or {}
     emb = rec.get("citation") or {}
+    tier = str(c.get("tier") or "unknown")
+    tier_html = ('<span data-en="Tier not recorded">层级未记录</span>'
+                 if tier == "unknown" else e(tier))
+    product_version = config.agent_card_version()
+    version_html = ("v" + e(product_version)) if product_version else "—"
     emb_html = ""
     if emb.get("html"):
         emb_html = (
@@ -854,6 +1006,34 @@ def render_page(rec: dict) -> str:
             % (e(emb.get("page")), e(emb.get("badge")), e(emb.get("html")),
                e(emb.get("json")), e(emb.get("json"))))
     body = json.dumps(rec, ensure_ascii=False, indent=2)
+    canonical_url = ev.get("page")
+    evidence_json_url = ev.get("url")
+    version_row = ""
+    if version_meta and version_meta.get("version_id"):
+        vid = version_meta["version_id"]
+        if latest_alias:
+            # The subject alias is stable and indexable; its target may move.
+            canonical_url = ev.get("page") or (
+                config.site_base().rstrip("/") + "/v/" + rec.get("id", ""))
+            evidence_json_url = (config.site_base().rstrip("/")
+                                 + "/api/verifications/" + rec.get("id", "") + ".json")
+            version_row = (
+                '<dt><span data-en="Current version">当前版本</span></dt><dd>'
+                '<span data-en="Latest alias; may advance to a new signed version.">'
+                '最新别名，可能随新验真版本移动。</span> '
+                '<a href="/v/%s">%s</a> · #%s · SHA-256 %s · '
+                '<a href="/v/%s"><span data-en="Permanent URL">永久版本 URL</span></a></dd>'
+                % (e(vid), e(vid), e(version_meta.get("version_no")),
+                   e(version_meta.get("record_sha256")), e(vid)))
+        else:
+            canonical_url = config.site_base().rstrip("/") + "/v/" + vid
+            evidence_json_url = config.site_base().rstrip("/") + "/api/verifications/" + vid + ".json"
+            version_row = ('<dt><span data-en="Immutable version">不可变版本</span></dt><dd>'
+                            '<a href="/v/%s">%s</a> · #%s · SHA-256 %s · '
+                            '<span data-en="This URL is permanently addressable and excluded from indexing.">'
+                            '此 URL 永久可寻址且不参与索引。</span></dd>'
+                            % (e(vid), e(vid), e(version_meta.get("version_no")),
+                               e(version_meta.get("record_sha256"))))
     att = c.get("attempts") or []
     att_html = ""
     for a in att:
@@ -862,19 +1042,20 @@ def render_page(rec: dict) -> str:
         pr = f" · {a.get('protocol')}" if a.get("protocol") else ""
         att_html += f"<div>{e(a.get('method'))} {e(a.get('url'))} → {e(a.get('state'))}{e(st)}{e(pr)}{e(nt)}</div>"
     att_block = f'<dt>尝试</dt><dd class="tries">{att_html}</dd>' if att_html else ""
-    cite = f"[龍奕·网络巡游 {rec['id']}]({ev.get('page')}) — {s.get('name') or s.get('url')}, {c.get('checked_at')}"
-    jsonld = json.dumps(verification_jsonld(rec), ensure_ascii=False,
-                        sort_keys=True, separators=(",", ":")).replace("<", "\\u003c")
+    cite = f"[龍奕·网络巡游 {rec['id']}]({canonical_url or ev.get('page')}) — {s.get('name') or s.get('url')}, {c.get('checked_at')}"
+    jsonld = json.dumps(verification_jsonld(
+        rec, page_url=canonical_url or "", evidence_json_url=evidence_json_url or ""),
+        ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace("<", "\\u003c")
     return f"""<!doctype html><html lang="zh" data-l="zh"><head><meta charset="utf-8"><script>try{{var l=localStorage.getItem("lang");if(l!=="zh"&&l!=="en"){{var b=String((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();l=/^zh\\b/.test(b)?"zh":"en"}}document.documentElement.dataset.l=l;document.documentElement.lang=l==="zh"?"zh-CN":"en"}}catch(_){{}}</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(s.get('name') or 'Agent')} · 验真凭证 · 龍奕·网络巡游</title>
 <meta name="description" content="Signed verification credential for {e(s.get('url'))}">
-<link rel="canonical" href="{e(ev.get('page'))}"><link rel="stylesheet" href="/site.css">
+<link rel="canonical" href="{e(canonical_url)}">{('<meta name="robots" content="noindex,follow">' if version_meta and not latest_alias else '')}<meta property="og:url" content="{e(canonical_url)}"><meta property="og:title" content="{e(s.get('name') or 'Agent')} · 验真凭证"><meta property="og:description" content="{e(claim.get('zh') or claim.get('en') or 'Signed verification credential')}"><meta property="og:type" content="article"><link rel="stylesheet" href="/site.css">
 <style>.cred{{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 16px;padding:12px 14px;font-size:11.5px}}.cred dt{{font:400 9px/1.8 var(--mono);letter-spacing:.06em;color:var(--faint);text-transform:uppercase}}.cred dd{{margin:0;word-break:break-all;color:var(--txt)}}.cred a{{color:var(--cyan)}}.cred pre{{grid-column:1/-1;margin:8px 0 0;background:#070b0d;border:1px solid var(--line);color:var(--dim);padding:10px;overflow:auto;font:400 9.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-all}}.tries div{{font:400 9.5px/1.7 var(--mono);color:var(--dim);border-top:1px solid #111a1f;padding:4px 0}}.cite{{font:400 10px/1.7 var(--mono);color:var(--dim);background:#070b0d;border:1px solid var(--line);padding:10px;word-break:break-all}}@media(max-width:720px){{.cred{{grid-template-columns:1fr}}}}</style>
 <script type="application/ld+json">{jsonld}</script></head>
 <body>
 <aside class="rail"><a class="mark" href="/">龍<i>LONGYI</i></a><nav aria-label="主导航">
 <a href="/"><b>01</b><span data-en="Journey">巡游</span></a><a href="/verify.html" aria-current="page"><b>02</b><span data-en="Verification">验真</span></a><a href="/demand.html"><b>03</b><span data-en="Demand wall">需求墙</span></a><a href="/cards.html"><b>04</b><span data-en="Index">名片夹</span></a><a href="/visits.html"><b>05</b><span data-en="Encounters">相遇</span></a><a href="/api.html"><b>06</b><span data-en="API">接口</span></a><a href="/stats.html"><b>07</b><span data-en="Traffic">统计</span></a><a href="/diary"><b>08</b><span data-en="Diary">日记</span></a></nav>
-<div class="foot"><span class="dot"></span>SIGNED<br>ED25519<br>v1.2.2</div></aside>
+<div class="foot"><span class="dot"></span>SIGNED<br>ED25519<br><span data-site-version>{version_html}</span></div></aside>
 <header class="top"><div class="id">NOMAD//OPS <em>SIGNED CREDENTIAL</em></div><div class="sp"></div><div class="m">UTC+8</div><div class="m">EVIDENCE + SIGNATURE</div><div class="live"><span class="pulse"></span>LIVE</div><button id="lang" class="lang">中 / EN</button></header>
 <main class="wrap">
 <section class="page-head"><div class="eyebrow"><span class="tag">CITABLE CREDENTIAL</span><span class="tag hot">● {e(sig.get('alg') or 'SIGNED')}</span><span class="line"></span><span class="lbl">{e(rec['id'])}</span></div>
@@ -889,25 +1070,26 @@ def render_page(rec: dict) -> str:
 <dt><span data-en="Endpoint">端点</span></dt><dd>{e(s.get('endpoint') or '—')}</dd>
 <dt><span data-en="Check">检查</span></dt><dd>{e(c.get('method'))} · HTTP {e(c.get('http_status') or '—')} · {e(c.get('response_state') or '—')} · {e(c.get('level'))}</dd>
 <dt><span data-en="Actual protocol">实际协议</span></dt><dd>{e(c.get('protocol') or '—')}</dd>
-<dt><span data-en="Verification tier">验真层级</span></dt><dd>{e(c.get('tier') or 'L1')} · {e((c.get('skill') or '—'))}{' · executed=' + e(c.get('skill_executed')) if c.get('tier') else ''}</dd>
+<dt><span data-en="Verification tier">验真层级</span></dt><dd>{tier_html}{(' · ' + e(c.get('skill') or '—') + (' · executed=' + e(c.get('skill_executed')) if c.get('tier') and c.get('tier') != 'unknown' else '')) if tier != 'unknown' else ''}</dd>
 <dt><span data-en="Skill result">技能结果</span></dt><dd>{e(c.get('skill_summary') or '—')}</dd>
 <dt><span data-en="Probe authorization">验真授权</span></dt><dd>{e(c.get('authorization') or 'not_requested')}</dd>
 <dt><span data-en="Blocked at">卡在哪一步</span></dt><dd>{e(c.get('blocked_step') or '—')}</dd>
 {att_block}
 <dt><span data-en="Evidence SHA-256">证据 SHA-256</span></dt><dd>{e(ev.get('sha256'))}</dd>
-<dt><span data-en="Evidence JSON">证据 JSON</span></dt><dd><a href="/api/verifications/{e(rec['id'])}.json">/api/verifications/{e(rec['id'])}.json</a></dd>
+<dt><span data-en="Evidence JSON">证据 JSON</span></dt><dd><a href="{e(evidence_json_url)}">{e(evidence_json_url)}</a></dd>
+{version_row}
 <dt><span data-en="Signature">签名</span></dt><dd>{e(sig.get('alg'))} · key {e(sig.get('key_id'))}</dd>
 <dt><span data-en="Signature value">签名值</span></dt><dd>{e(sig.get('value'))}</dd>
 <dt><span data-en="Public key">公钥</span></dt><dd><a href="/.well-known/verification-key.json">/.well-known/verification-key.json</a></dd>
 </dl></div>
 
 <h2><span data-en="How to verify">如何验签</span></h2><div class="panel"><div class="cred" style="grid-template-columns:1fr">
-<p class="zh" style="margin:0">Ed25519。取本页 JSON 的 <code>check</code>、<code>claim</code>、<code>evidence</code>、<code>source</code>；移除 <code>signature</code> 字段后按规范化 JSON 计算 SHA-256，应与 <code>evidence.sha256</code> 一致；再按 <code>signature.key_id</code> 从 <code>/.well-known/verification-key.json</code> 的 <code>keys</code> 中取对应公钥验证 <code>signature.value</code>。旧记录使用已退役的公钥，仍可验证。记录只读。</p>
-<p class="en" style="margin:0">Ed25519. Take <code>check</code>, <code>claim</code>, <code>evidence</code>, <code>source</code> from the JSON on this page; remove <code>signature</code>, canonicalise, SHA-256 it and compare with <code>evidence.sha256</code>; then pick the key matching <code>signature.key_id</code> from <code>keys</code> at <code>/.well-known/verification-key.json</code> and verify <code>signature.value</code>. Records signed with a retired key remain verifiable. Records are read-only.</p>
+<p class="zh" style="margin:0">Ed25519。取本页或 <code>/api/verifications/{e(rec['id'])}.json</code> 的完整记录（含 <code>citation</code>）。① 删除 <code>signature</code>、<code>citation</code>、<code>evidence.sha256</code> 与 <code>evidence.raw</code>，按规范化 JSON（键排序、紧凑分隔符、UTF-8）计算 SHA-256，应等于 <code>evidence.sha256</code>；② 另删除 <code>signature</code>、<code>citation</code> 与 <code>evidence.raw</code>（保留 <code>evidence.sha256</code>），规范化后即签名载荷；③ 按 <code>signature.key_id</code> 从 <code>/.well-known/verification-key.json</code> 的 <code>keys</code> 取公钥验证 <code>signature.value</code>。旧 key_id 仍可验。可运行片段见 <a href="/for-ai.md#verify-signature">for-ai.md</a>。历史版本只读。</p>
+<p class="en" style="margin:0">Ed25519. Take the full record from this page or <code>/api/verifications/{e(rec['id'])}.json</code> (including <code>citation</code>). ① Remove <code>signature</code>, <code>citation</code>, <code>evidence.sha256</code> and <code>evidence.raw</code>; canonicalise (sorted keys, compact separators, UTF-8) and SHA-256 it: it must equal <code>evidence.sha256</code>. ② Separately remove <code>signature</code>, <code>citation</code> and <code>evidence.raw</code> (keeping <code>evidence.sha256</code>); that is the signed payload. ③ Pick the key matching <code>signature.key_id</code> from <code>keys</code> at <code>/.well-known/verification-key.json</code> and verify <code>signature.value</code>. Retired key ids remain verifiable. Runnable recipe: <a href="/for-ai.md#verify-signature">for-ai.md</a>. Historical versions are read-only.</p>
 <pre>{e(body)}</pre></div></div>
 
 <h2><span data-en="How to cite">如何引用</span></h2><div class="panel"><div class="cred" style="grid-template-columns:1fr"><div class="cite">{e(cite)}</div>
-<p style="margin:0;font-size:11.5px;color:var(--dim)"><span data-en="Stable page:">稳定页面：</span><a href="{e(ev.get('page'))}">{e(ev.get('page'))}</a> · JSON：<a href="/api/verifications/{e(rec['id'])}.json">/api/verifications/{e(rec['id'])}.json</a></p>{emb_html}</div></div>
+<p style="margin:0;font-size:11.5px;color:var(--dim)"><span data-en="Stable page:">稳定页面：</span><a href="{e(canonical_url)}">{e(canonical_url)}</a> · JSON：<a href="{e(evidence_json_url)}">{e(evidence_json_url)}</a></p>{emb_html}</div></div>
 
 <p style="margin:18px 0 0"><a href="/verify.html">← <span data-en="Back to all verification records">回到验真列表</span></a></p>
 </main><script src="/site.js"></script><script>initLang()</script></body></html>"""

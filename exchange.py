@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """龍奕·网络巡游 — travels registries, fetches Agent Cards, says hello (card exchange)."""
 import live, json, os, re, signal, sys, threading, time, uuid, urllib.request, urllib.parse, urllib.error
-import hashlib, traceback
+import hashlib, sqlite3, traceback
 import config
 import atlas
 import db as agentdb
@@ -762,7 +762,12 @@ def guess_country(c):
     if re.search(r"[\u4e00-\u9fff]", text): return "CN", "language"
     return None, None
 
-BASE = config.site_base().rstrip("/") + "/"
+def public_site_base():
+    """Canonical public origin for generated files, independent of test/PUBLIC_BASE_URL."""
+    return (os.environ.get("SITE_BASE_URL") or "https://longyiagent.online").strip().rstrip("/") + "/"
+
+
+BASE = public_site_base()
 
 # Discovery strategies shown on the stats page's card tab.  Kept in sync with
 # DIR_STRATS / PEER_STRATS in stats.html so the compact counters match what the
@@ -905,13 +910,74 @@ def build_static(db):
     w("api/categories.json", json.dumps({"updated": db["updated"], "categories": idx}, ensure_ascii=False, indent=1))
     by_verify = {k: sum(1 for c in slim if c.get("verify") == k) for k in vstatus.ORDER}
     by_tier = {t: sum(1 for c in slim if c.get("verify") == "verified"
-                      and (c.get("verify_tier") or "L1") == t) for t in ("L1", "L2", "L3")}
+                      and (c.get("verify_tier") or "unknown") == t)
+               for t in ("L1", "L2", "L3", "unknown")}
     by_auth = {a: sum(1 for c in slim
                       if (c.get("probe_authorization") or
                           ("sandbox" if (c.get("capability") or {}).get("sandbox") else "not_requested")) == a)
                for a in ("not_requested", "requested", "authorized", "denied", "sandbox")}
+    # None means unavailable/unknown; it must not be rendered as a real zero.
+    verification_facts = {"latest_rows": None, "current_subjects": None,
+                          "immutable_versions": None}
+    import machine_schema
+    external_citations = None
+    try:
+        import db as agentdb
+        import citation_track
+        con = agentdb.connect()
+        try:
+            row = con.execute("SELECT COUNT(*) FROM verifications").fetchone()
+            verification_facts["latest_rows"] = int(row[0] or 0)
+            verification_facts["current_subjects"] = int(row[0] or 0)
+            try:
+                verification_facts["immutable_versions"] = int(con.execute(
+                    "SELECT COUNT(*) FROM verification_versions").fetchone()[0] or 0)
+            except sqlite3.Error:
+                verification_facts["immutable_versions"] = None
+            try:
+                external_citations = int(citation_track.stats(con)["offsite"]["pairs"])
+            except Exception:
+                external_citations = None
+        finally:
+            con.close()
+    except Exception:
+        external_citations = None
+    product_version = ""
+    card_contract_version = "1.0"
+    try:
+        with open(os.path.join(HERE, "agent-card.json"), encoding="utf-8") as f:
+            product_version = str(json.load(f).get("version") or "")
+    except Exception:
+        pass
     w("api/stats.json", json.dumps({
-        "updated": db["updated"], "cards": len(slim),
+        "updated": db["updated"],
+        "data_as_of": db["updated"],
+        "cards": len(slim),
+        "subjects": {"cards": len(slim), "verification": verification_facts["current_subjects"]},
+        "verification_records": verification_facts,
+        "coverage": {
+            "cards": len(slim), "verified": by_verify.get("verified", 0),
+            "numerator": by_verify.get("verified", 0), "denominator": len(slim),
+            "ratio": round(by_verify.get("verified", 0) / len(slim), 4) if slim else 0.0,
+            "definition": "verified card subjects / public card subjects; versions are not additional subjects",
+        },
+        "freshness": {"window_days": 7, "source": "/api/trust.json"},
+        "external_citations": {"count": external_citations,
+                               "definition": "distinct offsite referring domain + card pairs"},
+        "versions": {
+            "product": product_version,
+            "card_contract": card_contract_version,
+            "api": machine_schema.API_VERSION,
+            "status_vocabulary": machine_schema.STATUS_VOCABULARY_VERSION,
+        },
+        "definitions": {
+            "cards": "public directory card subjects after terminal/description filters",
+            "verification_current_subjects": "latest verification rows, one per subject_url",
+            "immutable_versions": "distinct append-only signed payloads; not a card count",
+            "coverage": "by_verify.verified / cards; numerator and denominator are explicit",
+            "tier_unknown": "no recorded L1/L2/L3 evidence; never inferred as L1",
+            "denied": "explicitly denied probing/authorization, not self_described",
+        },
         "exchanged": sum(1 for c in slim if c.get("exchange") == "sent"),
         "by_category": {i["id"]: i["count"] for i in idx},
         "cardstats": _cardstats(slim, CAT_LABELS),

@@ -8,13 +8,16 @@ import os
 import sqlite3
 import sys
 import unittest
+import unittest.mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
 import citation_track  # noqa: E402
+import citations  # noqa: E402
 import config  # noqa: E402
+import readers  # noqa: E402
 import verification  # noqa: E402
 
 SITE = config.site_base().rstrip("/")
@@ -96,6 +99,18 @@ class ClassifyTests(unittest.TestCase):
         self.assertEqual(citation_track.classify(
             "android-app://com.example", CHROME, "agent.example"), "no_referer")
 
+    def test_project_github_pages_is_not_a_self_citation_host(self):
+        url = "https://dujiu1024-dotcom.github.io/longyi-travel-agent/"
+        self.assertFalse(citations.is_self_url(url))
+        self.assertFalse(readers._self_url(url))
+        self.assertEqual(citation_track.classify(url, CHROME, "agent.example"), "offsite")
+
+    def test_explicit_cite_hosts_remain_self(self):
+        with unittest.mock.patch.dict(os.environ, {"CITE_HOSTS": "owned.example"}):
+            self.assertTrue(citations.is_self_url("https://www.owned.example/page"))
+            self.assertEqual(citation_track.classify(
+                "https://owned.example/page", CHROME, "agent.example"), "self")
+
 
 class RecordTests(unittest.TestCase):
     def setUp(self):
@@ -145,6 +160,19 @@ class RecordTests(unittest.TestCase):
         self.assertEqual(doc["buckets"]["same_domain"]["pairs"], 1)
         self.assertEqual(doc["buckets"]["self"]["pairs"], 1)
         self.assertEqual(doc["buckets"]["no_referer"]["pairs"], 1)
+
+    def test_historical_misclassified_github_pages_self_row_is_recomputed(self):
+        citation_track.record(self.con, "v_a", "agent.example",
+                              "https://dujiu1024-dotcom.github.io/longyi-travel-agent/",
+                              CHROME, ts=1764720000.0)
+        # Simulate the old classifier's persisted bucket without changing hits.
+        self.con.execute("UPDATE citation_hits SET bucket='self'")
+        self.con.commit()
+        doc = citation_track.stats(self.con)
+        self.assertEqual(doc["offsite"]["pairs"], 1)
+        self.assertEqual(doc["buckets"]["self"]["pairs"], 0)
+        again = citation_track.stats(self.con)
+        self.assertEqual(again["offsite"]["pairs"], 1)
 
     def test_two_referring_domains_are_two_citations(self):
         citation_track.record(self.con, "v_a", "agent.example",
@@ -219,6 +247,8 @@ class RequestTests(unittest.TestCase):
         self.assertEqual(doc["evidence_sha256"], "e" * 64)
         self.assertIn("/v/v_a", doc["embed"]["html"])
         self.assertIn("/badge.svg?id=v_a", doc["embed"]["html"])
+        self.assertIn('referrerpolicy="origin"', doc["embed"]["html"])
+        self.assertEqual(doc["embed"]["referrerpolicy"], "origin")
 
     def test_domain_summary_lists_cards(self):
         doc = citation_track.summary_doc(self.con, domain="agent.example")

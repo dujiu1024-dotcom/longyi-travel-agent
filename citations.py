@@ -18,7 +18,6 @@ def _hosts():
     """Hostnames that count as "us" (apex + subdomains + the older fronts)."""
     out = set()
     for u in (config.site_base(), config.public_base(), config.INBOUND_URL,
-              "https://dujiu1024-dotcom.github.io/longyi-travel-agent",
               "https://longyi-travel-agent.netlify.app"):
         try:
             h = (urllib.parse.urlparse(u).hostname or "").lower()
@@ -219,7 +218,8 @@ def index(con):
         "claims_unverified": [c for c in claims_rows if not c["verified"]][:50],
         "badge": {
             "svg": badge,
-            "html": '<a href="%s"><img src="%s" alt="read by %d agents" height="20"></a>' % (page, badge, reader_total),
+            "html": '<a href="%s"><img src="%s" alt="read by %d agents" height="20" '
+                    'referrerpolicy="origin"></a>' % (page, badge, reader_total),
             "markdown": "[![read by %d agents](%s)](%s)" % (reader_total, badge, page),
         },
         "api": {"index": page, "claim": _site() + "/api/cite", "badge_for_record": badge + "?id=<verification id>"},

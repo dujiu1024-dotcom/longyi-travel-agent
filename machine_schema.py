@@ -33,6 +33,16 @@ API_VERSION_HEADER = "X-Longyi-API-Version"
 STATUS = status.STATUS
 STATUS_ORDER = tuple(status.ORDER)
 STATUS_KEYS = frozenset(STATUS)
+# check.result is the probe result vocabulary, not the card-status vocabulary.
+# Keep this in sync with verification.STATUS_RESULT/_result_of without importing
+# verification (which would create a module cycle); the test compares both.
+CHECK_RESULT_ORDER = (
+    "verified", "self_described", "not_a2a", "no_endpoint",
+    "version_mismatch", "method_mismatch", "input_shape_mismatch",
+    "needs_skill", "protocol_mismatch", "invalid_endpoint", "auth_required",
+    "denied", "payment_required", "rate_limited", "transient", "failed",
+    "unreachable",
+)
 LEGACY_STATUS = dict(status.LEGACY)
 MISMATCH_STATUSES = tuple(status.MISMATCH_STATUSES)
 
@@ -109,6 +119,16 @@ VERIFICATION_LAYERS = {
         "what": capability.TIERS["L3"][2],
         "what_en": capability.TIERS["L3"][3],
     },
+    "unknown": {
+        "id": "unknown",
+        "key": "not_recorded",
+        "zh": capability.TIERS["unknown"][0],
+        "en": capability.TIERS["unknown"][1],
+        "executes_task": False,
+        "side_effects": False,
+        "what": capability.TIERS["unknown"][2],
+        "what_en": capability.TIERS["unknown"][3],
+    },
 }
 TIER_ORDER = tuple(VERIFICATION_LAYERS)
 
@@ -166,8 +186,8 @@ CARD_FIELDS = (
     ("blocked_step", "string", "cards", "The step that blocked the check, when any."),
     ("tries", "integer", "cards", "Number of probe attempts in the last check."),
     ("exchange_reply", "string", "cards", "Short target reply kept for display."),
-    ("verify_tier", ["string", "null"], "cards", "L1 | L2 | L3 | empty. Internal card field."),
-    ("tier", ["string", "null"], "cards/grid", "L1 | L2 | L3 | empty. Public enriched field."),
+    ("verify_tier", "string", "cards", "L1 | L2 | L3 | unknown; missing evidence is unknown, never inferred L1."),
+    ("tier", "string", "cards/grid", "L1 | L2 | L3 | unknown; public enriched field."),
     ("skill_checked", "string", "cards", "Skill id used for L2/L3, or empty."),
     ("skill_executed", ["boolean", "null"], "cards", "true only for a real L2 call, false for L3/validation."),
     ("skill_summary", "string", "cards", "Short result of the L2 call or L3 validation."),
@@ -196,10 +216,10 @@ VERIFICATION_FIELDS = (
     ("check.method", "string", "A2A call shape used"),
     ("check.http_status", ["integer", "null"], "HTTP status when one exists"),
     ("check.response_state", "string", "Worker response state"),
-    ("check.result", "string", "verified | self_described | not_a2a | no_endpoint | version_mismatch | method_mismatch | input_shape_mismatch | needs_skill | protocol_mismatch | payment_required | rate_limited | transient | failed | unreachable | auth_required | invalid_endpoint"),
-    ("check.level", "string", "endpoint_answered | endpoint_auth | endpoint_error | endpoint_down | card_ok | card_invalid"),
-    ("check.status", "string", "Canonical card status (17 values)"),
-    ("check.tier", "string", "L1 | L2 | L3"),
+    ("check.result", "string", " | ".join(CHECK_RESULT_ORDER)),
+    ("check.level", "string", "endpoint_answered | endpoint_auth | endpoint_error | endpoint_down | card_ok | card_invalid | probe_denied"),
+    ("check.status", "string", "Canonical card status (19 values, including denied)"),
+    ("check.tier", "string", "L1 | L2 | L3 | unknown"),
     ("check.skill", "string", "Skill id used, when any"),
     ("check.skill_executed", "boolean", "true only for a real L2 call"),
     ("check.skill_summary", "string", "Short skill result"),
@@ -240,7 +260,7 @@ API_CHANGELOG = (
             ("cards[].verify", "ok|self|down|auth|proto", "17 canonical statuses", "switch on the new enum; map unknown values to self_described"),
             ("cards[].verify label", "协议不符 / 版本不符 / 方法不符", "可达·未完成握手 / 可达·版本未对上 / 可达·方法未对上", "display-only; keys are unchanged"),
             ("check.result", "protocol_mismatch for every mismatch", "version_mismatch | method_mismatch | input_shape_mismatch | needs_skill | protocol_mismatch", "handle all five values; old records keep working"),
-            ("check.tier / cards[].tier", "absent (L1 was implicit)", "L1 | L2 | L3", "treat an absent tier as L1"),
+            ("check.tier / cards[].tier", "absent (L1 was incorrectly inferred)", "L1 | L2 | L3 | unknown", "absent evidence is explicitly unknown; never infer L1"),
             ("check.authorization / cards[].authorization", "absent", "not_requested | requested | authorized | denied | sandbox", "treat an absent value as not_requested"),
             ("cards[].verify / check.status", "transient or unreachable for a malformed URL", "invalid_endpoint", "terminal; stop retrying"),
             ("API version", "1.0.0", "2.0.0", "send X-Longyi-API-Version: 2.0.0 when you cache responses"),

@@ -88,6 +88,11 @@ STATUS = {
         "端点存在，但要求凭据；本次没有带凭据去试。",
         "The endpoint exists but asks for credentials; the probe did not send any.",
     ),
+    "denied": (
+        "已拒绝验真", "Verification denied", "#ff7b72", "rgba(255,123,114,.07)", "⊘",
+        "对方或运营策略明确拒绝探测；这不是“仅自述”，也不是网络故障。",
+        "The target or operator explicitly denied probing; this is neither self-description nor a network failure.",
+    ),
     "payment_required": (
         "付费墙 / 非 A2A", "Paywall / non-A2A", "#e3b341", "rgba(227,179,65,.08)", "¤",
         "返回了 HTTP 402 / x402 付费墙；这不等于它是一个可用的 A2A 端点。",
@@ -122,7 +127,7 @@ STATUS = {
 
 ORDER = ("verified", "self_described", "mcp_endpoint", "non_a2a", "no_endpoint",
          "version_mismatch", "method_mismatch", "input_shape_mismatch", "needs_skill",
-         "protocol_mismatch", "invalid_endpoint", "auth_required", "payment_required",
+         "protocol_mismatch", "invalid_endpoint", "auth_required", "denied", "payment_required",
          "rate_limited", "transient", "unreachable", "dormant", "self_node")
 
 # Old five-bucket names still appear in stored cards and cached JSON.

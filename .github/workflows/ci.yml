@@ -35,7 +35,11 @@ jobs:
         run: python -m unittest discover -s tests
       - name: Shell syntax
         run: |
-          bash -n deploy/deploy.sh deploy/backup.sh deploy/backup_restore_drill.sh deploy/smoke.sh deploy/worker-loop
+          for script in deploy/*.sh deploy/worker-loop; do
+            [ -f "$script" ] || continue
+            bash -n "$script"
+            bash -n deploy/rollback.sh
+          done
       - name: Agent card consistency
         run: |
           python - <<'PY'

@@ -6,7 +6,8 @@ Kept dependency-free and fast (~2000 cards in well under 10s)."""
 import hashlib, html, json, os, re, sqlite3, time, urllib.parse
 
 import atlas
-import db, fsutil, verification
+import config
+import db, fsutil, sitefacts, verification
 import status as vstatus
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -162,7 +163,7 @@ def enrich_slim(cards, slim):
                   "protocol_actual": c.get("protocol_actual"), "blocked_step": c.get("blocked_step"),
                   "tries": (c.get("probe") or {}).get("tries"), "probe": c.get("probe"),
                   "exchange_reply": c.get("exchange_reply"),
-                  "tier": c.get("verify_tier") or ("L1" if st == "verified" else ""),
+                  "tier": c.get("verify_tier") or "unknown",
                   "skill_checked": c.get("skill_checked") or "",
                   "skill_executed": c.get("skill_executed"),
                   "skill_summary": c.get("skill_summary") or "",
@@ -191,6 +192,11 @@ AUTH = {"not_requested": ("未申请", "Not requested"),
         "denied": ("已拒绝", "Denied"),
         "sandbox": ("对方声明沙盒", "Declared sandbox")}
 e = lambda x: html.escape(str(x if x is not None else ""), quote=True)
+def cardver():
+    # Keep a neutral data hook in generated pages; deploy/stamp_site_facts.py
+    # fills it from the installed Agent Card at release time.
+    return '<span data-site-version>%s</span>' % (
+        "v" + e(config.agent_card_version()) if config.agent_card_version() else "—")
 def L(zh, en): return f'<span class="zh">{zh}</span><span class="en">{en}</span>'
 
 CSS = """.detail{max-width:1040px;overflow-wrap:anywhere}
@@ -324,7 +330,7 @@ def detail_html(c, sim, base):
     why_en = "Why it's here: found " + (f"via {e(st[1])} " if st else "") + (f"from {e(via)} " if via else "") + (f"at hop {hop}" if hop is not None else "") + f", collected {e((c.get('first_seen') or '')[:10])}."
     skill_names = [str(s) for s in (c.get("skills") or []) if s]
     skills = "".join(f'<span class="pill">{e(s)}</span>' for s in skill_names) or '<span class="sub">—</span>'
-    tier = c.get("tier") or ("L1" if c.get("verify") == "verified" else "")
+    tier = c.get("tier") or "unknown"
     auth = c.get("authorization") or "not_requested"
     tier_zh, tier_en = TIER.get(tier, ("—", "—"))
     auth_zh, auth_en = AUTH.get(auth, (auth, auth))
@@ -350,7 +356,7 @@ def detail_html(c, sim, base):
     <a href="../visits.html"><b>05</b><span>{L("相遇","Encounters")}</span></a>
     <a href="../api.html"><b>06</b><span>{L("接口","API")}</span></a>
   </nav>
-  <div class="foot"><span class="dot"></span>CARD<br>A2A NODE<br>v1.2.2</div>
+  <div class="foot"><span class="dot"></span>CARD<br>A2A NODE<br>{cardver()}</div>
 </aside>
 <header class="top">
   <div class="id"><img class="brandmark" src="/logo-mark.png" alt="">NOMAD//OPS <em>AGENT CARD</em></div>
@@ -395,7 +401,7 @@ def detail_html(c, sim, base):
 <div><span class="lbl">{L("证据文件","Evidence file")}</span><b>{f'<a href="/api/verifications/{e(c["vid"])}.json">/api/verifications/{e(c["vid"])}.json</a>' if c.get("vid") else '—'}</b></div>
 <div><span class="lbl">{L("公钥","Public key")}</span><b><a href="../.well-known/verification-key.json">/.well-known/verification-key.json</a></b></div>
 </div>
-<div class="crednote">{L("验签：取记录 JSON，移除 signature 字段后按规范化 JSON 计算 SHA-256，与 evidence.sha256 比对，再按 signature.key_id 从密钥环取对应公钥验证 signature.value。旧记录用已退役公钥仍可验。记录只读，不构成交易承诺。","Verify: take the record JSON, remove signature, canonicalise and SHA-256 it, compare with evidence.sha256, then pick the key matching signature.key_id from the keyring and verify signature.value. Retired-key records remain verifiable. Records are read-only.")}</div></div>
+<div class="crednote">{L("验签：取记录 JSON（含 citation）。① 删掉 signature、citation、evidence.sha256、evidence.raw，按规范化 JSON（键排序、紧凑分隔符、UTF-8）计算 SHA-256，应等于 evidence.sha256；② 另删 signature、citation、evidence.raw（保留 evidence.sha256）即签名载荷；③ 按 signature.key_id 从 /.well-known/verification-key.json 的 keys 取公钥验证 signature.value。旧记录用已退役公钥仍可验。可直接运行的脚本见 <a href=\"/for-ai.md#verify-signature\">for-ai.md#verify-signature</a>。记录只读，不构成交易承诺。","Verify: take the record JSON (citing block included). ① Remove signature, citation, evidence.sha256 and evidence.raw, canonicalise (sorted keys, compact separators, UTF-8) and SHA-256 it: it must equal evidence.sha256. ② Separately remove signature, citation and evidence.raw (keeping evidence.sha256) to get the signed payload. ③ Pick the key matching signature.key_id from keys at /.well-known/verification-key.json and verify signature.value. Retired-key records remain verifiable. Runnable checker: <a href=\"/for-ai.md#verify-signature\">for-ai.md#verify-signature</a>. Records are read-only, not a transaction promise.")}</div></div>
 
 {probe_block(c)}
 {reply_block(c)}
@@ -518,6 +524,7 @@ def refresh_cards_shell(slim):
                   '<span class="en">Show all %s</span></button></li>'
                   % (len(items), more, more))
     block = "<!--STATIC_CARDS_START-->%s<!--STATIC_CARDS_END-->" % links
+    facts = sitefacts.facts(HERE)  # version + counts from the served files, never prose
     for rel in ("cards.html", os.path.join("en", "cards.html")):
         path = os.path.join(HERE, rel)
         try:
@@ -528,6 +535,7 @@ def refresh_cards_shell(slim):
         if not STATIC_CARDS_MARK.search(page):
             continue
         updated = STATIC_CARDS_MARK.sub(lambda _: block, page, count=1)
+        updated = sitefacts.stamp(updated, facts)
         if updated != page:
             fsutil.atomic_write(path, updated)
 

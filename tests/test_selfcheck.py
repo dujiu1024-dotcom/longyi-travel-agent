@@ -312,15 +312,37 @@ class SelfcheckTest(unittest.TestCase):
                                next_retry="2026-01-01T00:00:00Z"))
         self.con.commit()
         state = {}
+        alerts = []
         for _ in range(2):
             res = selfcheck.check_retry_backlog(self.con, threshold=0)
             selfcheck.evaluate([res], state, dry_run=True, con=self.con,
-                               alert_fn=lambda *a: None)
+                               alert_fn=lambda *a: alerts.append(a))
         before = json.loads(self.con.execute("SELECT doc FROM cards").fetchone()[0])
         self.assertEqual(res["heal"]["decision"], "dry_run")
         self.assertEqual(state["actions"], [])
         self.assertEqual(len(state["dry_actions"]), 1)
         self.assertEqual(before["next_retry"], "2026-01-01T00:00:00Z")
+        # Medium failures still use the existing escalation policy after two runs.
+        self.assertEqual(len(alerts), 1)
+        self.assertNotIn("dry-run 检测到 high", alerts[0][1])
+
+    def test_dry_run_high_still_escalates_without_healing(self):
+        self.add_record("https://d.example/card.json", result="verified", status="verified")
+        doc = {"count": 1, "updated": "2026-12-02T12:30:00Z",
+               "cards": [{"card_url": "https://d.example/card.json", "verify": "no_endpoint",
+                          "last_checked": "2026-12-02T12:00:00Z"}]}
+        res = selfcheck.check_status_vs_records(self.con, doc)
+        res["severity"] = "high"
+        state = {"checks": {"status_vs_records": {"consecutive_fail": 2, "last_alert": 0,
+                                                   "heals": []}}}
+        alerts = []
+        selfcheck.evaluate([res], state, dry_run=True, con=self.con,
+                           now=1_800_000_000, alert_fn=lambda *a: alerts.append(a))
+        self.assertEqual(res["heal"]["decision"], "dry_run")
+        self.assertEqual(len(alerts), 1)
+        self.assertIn("dry-run", alerts[0][1])
+        self.assertEqual(state.get("actions", []), [])
+        self.assertEqual(len(state["dry_actions"]), 1)
 
     def test_send_alert_delegates_without_webhook(self):
         d = tempfile.mkdtemp()

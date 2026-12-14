@@ -163,8 +163,32 @@ def stats(con, recent=20):
     agg = {b: empty() for b in BUCKETS}
     off_hosts = {}
     latest = []
+    card_domains = {}
     for day, domain, card_id, bucket, first_ts, last_ts, hits in rows:
         b = bucket if bucket in agg else "script"
+        # Apply current self-host policy to historical aggregate rows.  Removing
+        # a mistakenly broad host must not leave genuine off-site citations
+        # hidden in `self` forever.  Raw hits are preserved and re-bucketed only
+        # in this read model, so repeated stats calls cannot double-count them.
+        if domain and b in ("self", "offsite", "same_domain"):
+            self_now = is_self_host(domain)
+            if self_now:
+                b = "self"
+            elif b == "self":
+                if card_id not in card_domains:
+                    if str(card_id).startswith("domain:"):
+                        card_domains[card_id] = normalize_domain(str(card_id)[7:])
+                    else:
+                        try:
+                            row = con.execute(
+                                "SELECT subject_url FROM verifications WHERE id=?",
+                                (card_id,)).fetchone()
+                            url = row[0] if row else ""
+                            card_domains[card_id] = normalize_domain(
+                                urllib.parse.urlparse(url or "").hostname or "")
+                        except Exception:
+                            card_domains[card_id] = ""
+                b = ("same_domain" if card_domains[card_id] == domain else "offsite")
         agg[b]["pairs"].add((domain, card_id))
         if domain:
             agg[b]["domains"].add(domain)
@@ -268,30 +292,35 @@ def _site():
     return config.site_base().rstrip("/")
 
 
-def embed_for_record(rec):
-    """Ready-to-paste snippet for one verification record."""
+def embed_for_record(rec, version_id=None):
+    """Ready-to-paste snippet for one record or one immutable version."""
     if not rec:
         return {}
     rid = str(rec.get("id") or "")
     if not rid:
         return {}
-    page = _site() + "/v/" + rid
-    svg = _site() + "/badge.svg?id=" + rid
-    meta = _site() + "/api/badge.json?card=" + rid
+    # The subject id is the latest alias.  A permanent version page/badge must
+    # keep addressing the version payload instead of silently moving to latest.
+    target = str(version_id or rid)
+    page = _site() + "/v/" + target
+    svg = _site() + "/badge.svg?id=" + target
+    meta = _site() + "/api/badge.json?card=" + target
     name = (rec.get("subject") or {}).get("name") or "this agent"
     alt = "Verified by longyiagent.online"
     return {
         "page": page,
         "html": '<a href="%s" rel="noopener" target="_blank"><img src="%s" alt="%s" height="20" '
-                'loading="lazy"></a>' % (page, svg, alt),
+                'loading="lazy" referrerpolicy="origin"></a>' % (page, svg, alt),
         "markdown": "[![%s](%s)](%s)" % (alt, svg, page),
         "json": meta,
         "badge": svg,
+        "referrerpolicy": "origin",
         "result": (rec.get("check") or {}).get("result"),
         "checked_at": (rec.get("check") or {}).get("checked_at"),
         "key_id": (rec.get("signature") or {}).get("key_id"),
         "evidence_sha256": (rec.get("evidence") or {}).get("sha256"),
-        "note": "Do not set referrerpolicy=no-referrer; the Referer is what proves the off-site embed.",
+        "note": "Keep referrerpolicy=origin (or another policy that sends the embedding origin); "
+                "it is what proves the off-site embed.",
     }
 
 
@@ -306,12 +335,14 @@ def embed_for_domain(domain):
     return {
         "page": page,
         "html": '<a href="%s" rel="noopener" target="_blank"><img src="%s" alt="%s" height="20" '
-                'loading="lazy"></a>' % (page, svg, alt),
+                'loading="lazy" referrerpolicy="origin"></a>' % (page, svg, alt),
         "markdown": "[![%s](%s)](%s)" % (alt, svg, page),
         "json": meta,
         "badge": svg,
+        "referrerpolicy": "origin",
         "domain": domain,
-        "note": "Counts once per referring domain per card per day; the badge points at all cards on this domain.",
+        "note": "Counts once per referring domain per card per day; keep referrerpolicy=origin. "
+                "The badge points at all cards on this domain.",
     }
 
 
@@ -357,6 +388,7 @@ def badge_request(con, query, headers, ts=None):
         if not rec:
             return badge_for_record(None), "no-store"
         try:
+            # Keep per-version embed observations distinct from the latest alias.
             record(con, rid, card_domain(rec), referer, ua, headers, ts=ts)
         except Exception:
             pass
@@ -381,6 +413,15 @@ def summary_doc(con, card=None, domain=None):
         if not rec:
             return {"ok": False, "error": "verification not found", "card": card}
         rec = verification.public_record(rec)
+        version_id = None
+        try:
+            row = con.execute("SELECT 1 FROM verifications WHERE id=?", (str(card),)).fetchone()
+            if not row:
+                import credential_versions
+                meta = credential_versions.version_meta(con, str(card))
+                version_id = (meta or {}).get("version_id")
+        except Exception:
+            pass
         check = rec.get("check") or {}
         sig = rec.get("signature") or {}
         out = {
@@ -400,7 +441,7 @@ def summary_doc(con, card=None, domain=None):
             "signature_alg": sig.get("alg"),
             "evidence_sha256": (rec.get("evidence") or {}).get("sha256"),
             "page": (rec.get("evidence") or {}).get("page"),
-            "embed": embed_for_record(rec),
+            "embed": embed_for_record(rec, version_id=version_id),
         }
         return out
     if domain:

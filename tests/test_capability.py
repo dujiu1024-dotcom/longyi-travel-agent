@@ -103,20 +103,46 @@ class CopyAndRedactionTest(unittest.TestCase):
         self.assertEqual(verification.redact_url("https://example.com/v/v_1"),
                          "https://example.com/v/v_1")
 
-    def test_public_record_strips_page_and_url(self):
-        rec = {"evidence": {"url": "http://127.0.0.1:8000/a", "page": "http://localhost/v"}}
+    def test_public_record_withholds_signed_private_urls_instead_of_rewriting(self):
+        rec = {"id": "v_old", "subject": {"url": "http://127.0.0.1:8000/a"},
+               "evidence": {"url": "http://127.0.0.1:8000/a",
+                            "page": "http://localhost/v"}}
         out = verification.public_record(rec)
-        self.assertEqual(out["evidence"]["url"], "")
-        self.assertEqual(out["evidence"]["page"], "")
-
-    def test_public_record_redacts_private_subject_everywhere(self):
-        rec = {"subject": {"name": "http://127.0.0.1:2019/config", "url": "https://localhost-0.ts.net/x",
-                           "endpoint": "https://127.0.0.1:8830/a2a"},
-               "check": {"attempts": [{"note": "redirect to http://10.0.0.2/x"}]}}
-        out = verification.public_record(rec)
+        self.assertTrue(out["withheld"])
         self.assertNotIn("127.0.0.1", str(out))
-        self.assertNotIn("10.0.0.2", str(out))
         self.assertNotIn("localhost", str(out))
+
+    def test_public_record_redacts_only_post_signature_raw_and_citation(self):
+        rec = {"subject": {"url": "https://public.example/card.json"},
+               "check": {"attempts": [{"url": "https://public.example/a2a"}]},
+               "evidence": {"raw": {"note": "http://10.0.0.2/private"}},
+               "citation": {"page": "http://127.0.0.1:8000/v/x"}}
+        out = verification.public_record(rec)
+        self.assertNotIn("withheld", out)
+        self.assertNotIn("10.0.0.2", str(out))
+        self.assertNotIn("127.0.0.1", str(out))
+        self.assertEqual(out["subject"]["url"], "https://public.example/card.json")
+
+    def test_new_signed_record_is_already_public_and_verifiable(self):
+        card = {"card_url": "https://public.example/card.json",
+                "name": "Peer", "endpoint": "https://public.example/a2a",
+                "exchange": "sent", "exchange_note": "tried http://127.0.0.1:2019/config"}
+        rec = verification.build_record(card)
+        self.assertNotIn("127.0.0.1", str(rec))
+        self.assertTrue(verification.verify_record(rec)["ok"])
+        self.assertFalse(verification.contains_private_evidence(rec))
+
+    def test_private_targets_keep_distinct_internal_subject_keys(self):
+        first = verification.build_record({
+            "card_url": "http://127.0.0.1:2019/first", "name": "private",
+            "exchange": "invalid_endpoint"}, checked_at="2026-12-25T00:00:00Z")
+        second = verification.build_record({
+            "card_url": "http://127.0.0.1:2019/second", "name": "private",
+            "exchange": "invalid_endpoint"}, checked_at="2026-12-25T00:00:00Z")
+        self.assertNotEqual(first["id"], second["id"])
+        self.assertNotEqual(verification.subject_key(first), verification.subject_key(second))
+        self.assertEqual(first["subject"]["url"], "")
+        self.assertEqual(verification.subject_key(first), "withheld:" + first["id"])
 
 
 if __name__ == "__main__":

@@ -46,6 +46,27 @@ class IndexNowTests(unittest.TestCase):
         self.assertEqual([r["count"] for r in res], [5, 5, 2])
         self.assertEqual(post.call_count, 3)
 
+    def test_only_public_indexable_html_urls_are_submitted(self):
+        allowed = "https://longyiagent.online/a/good.html"
+        self.assertTrue(indexnow.indexable_url(allowed))
+        for blocked in (
+            "https://agent.test/a/test.html",
+            "http://longyiagent.online/a/insecure.html",
+            "https://longyiagent.online/v/v_old",
+            "https://longyiagent.online/api/cards.json",
+            "https://longyiagent.online/sitemap.xml",
+            "https://longyiagent.online/llms.txt",
+            "https://longyiagent.online/a/x.html?utm=test",
+        ):
+            self.assertFalse(indexnow.indexable_url(blocked), blocked)
+        with mock.patch.object(indexnow, "_post", return_value=200) as post:
+            self.assertEqual(indexnow.submit(
+                ["https://agent.test/v/x"], endpoints=("https://one.test/indexnow",)), [])
+            self.assertEqual(post.call_count, 0)
+            res = indexnow.submit([allowed], endpoints=("https://one.test/indexnow",))
+            self.assertEqual([r["count"] for r in res], [1])
+            self.assertEqual(post.call_count, 1)
+
     def test_flush_keeps_failures_then_clears_on_success(self):
         indexnow.enqueue(["a/x.html"])
         with mock.patch.object(indexnow, "_post", return_value=500):

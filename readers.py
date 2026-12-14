@@ -41,7 +41,6 @@ def _now():
 def _self_hosts():
     out = set()
     for u in (config.site_base(), config.public_base(), config.INBOUND_URL,
-              "https://dujiu1024-dotcom.github.io/longyi-travel-agent",
               "https://longyi-travel-agent.netlify.app"):
         try:
             h = (urllib.parse.urlparse(u).hostname or "").lower()

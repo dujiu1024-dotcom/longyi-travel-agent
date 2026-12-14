@@ -1003,6 +1003,8 @@ def _alert_message(r, reason):
     if example:
         impact = example + "，" + impact
     user = spec[2]
+    if "dry-run" in reason:
+        user = "当前是 dry-run，未自动修改；请人工确认，或显式使用 --apply"
     if "自愈执行失败" in reason:
         if r.get("id") == "worker":
             user = "需要你看一眼服务器"
@@ -1057,10 +1059,13 @@ def evaluate(results, state, dry_run=True, now=None, alert_fn=None, con=None):
             continue
         if dry_run:
             r["heal"] = {"decision": "dry_run", "would": healer.__name__,
-                         "note": "dry-run：未写入、未重启、未发请求"}
+                         "note": "dry-run：未写入、未重启、未发请求；high 故障仍会告警"}
             state.setdefault("dry_actions", []).insert(0, {
                 "ts": _iso(now), "check": cid, "action": healer.__name__, "dry_run": True,
                 "would": _would_summary(r), "severity": r["severity"], "count": r.get("count")})
+            if r.get("severity") == "high":
+                _escalate(r, st, now, alert_fn,
+                          "dry-run 检测到 high 故障；未自动写入，请人工确认或显式 --apply")
             continue
         started = time.time()
         try:
@@ -1452,7 +1457,8 @@ def main(argv=None):
         print(json.dumps(report, ensure_ascii=False, indent=1))
     else:
         _print_text(report)
-    return 0
+    s = report.get("summary") or {}
+    return 1 if int(s.get("failed") or 0) else 0
 
 
 if __name__ == "__main__":

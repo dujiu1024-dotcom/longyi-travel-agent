@@ -212,11 +212,12 @@ def recategorize(con, apply=False):
 
 
 def resign_all(con):
-    """Re-sign every stored credential from its card, keeping the check time.
+    """Append replacement credentials from current cards; never rewrite history.
 
-    Claim text and the new tier/authorization fields changed, so old signatures
-    no longer describe what the page now says.  Forcing the upsert keeps the
-    page and the signed record byte-for-byte consistent.
+    Kept as an explicit maintenance operation.  Each changed payload gets a new
+    immutable version; identical payloads are idempotent.  The checked_at value
+    is preserved only as the original observation timestamp, while version
+    creation time is stored separately.
     """
     n = 0
     rows = con.execute("SELECT card_url, doc FROM cards").fetchall()
@@ -288,7 +289,10 @@ def main(argv=None):
     ap.add_argument("--categories", action="store_true",
                     help="recompute every card's domain from both languages, then report before/after")
     ap.add_argument("--resign", action="store_true",
-                    help="re-sign every credential from its card (new claim/tier wording)")
+                    help="append replacement credential versions from current cards; old versions stay immutable")
+    ap.add_argument("--seed-missing", action="store_true",
+                    help="explicitly create initial signed records for cards without one")
+    ap.add_argument("--seed-limit", type=int, help="optional cap for --seed-missing")
     ap.add_argument("--json", help="write the report JSON here")
     args = ap.parse_args(argv)
     con = agentdb.connect()
@@ -296,6 +300,8 @@ def main(argv=None):
         cat_rep = recategorize(con, apply=args.apply) if args.categories else None
         rep = rejudge(con, apply=args.apply)
         rep["categories"] = cat_rep
+        rep["seeded"] = (verification.seed_from_cards(con, limit=args.seed_limit)
+                         if (args.seed_missing and args.apply) else 0)
         rep["resigned"] = resign_all(con) if (args.resign and args.apply) else 0
         rep["consistency"] = consistency(con)
         if args.rebuild:

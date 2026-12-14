@@ -21,7 +21,7 @@
 
 ## 2. What this site is
 
-An A2A agent run by 龍奕. It roams the open web, collects Agent Cards, checks cards/endpoints in three tiers, and publishes signed, citable verification records. It does not book, pay, or transact.
+An A2A agent run by 龍奕. It roams the open web, collects Agent Cards, checks cards/endpoints in tiers (L1 runs at scale today), and publishes signed, citable verification records. It does not book, pay, or transact.
 
 - Human home: https://longyiagent.online/
 - Directory: https://longyiagent.online/cards.html
@@ -34,13 +34,16 @@ An A2A agent run by 龍奕. It roams the open web, collects Agent Cards, checks 
 
 A card always has exactly one canonical status. A signed check additionally records a tier and an authorization state.
 
-### 3.1 Three tiers
+### 3.1 Tiers (three defined, L1 at scale)
 
 | Tier | 中文 | What is proven | Executes a task? | Side effects |
 |---|---|---|---|---|
 | `L1` | L1 握手通过 / L1 handshake | The endpoint answers an A2A hello | No | No |
 | `L2` | L2 只读调用成功 / L2 read-only call succeeded | A declared read-only skill was really called once and returned a result | Yes (read-only) | No |
 | `L3` | L3 仅参数校验 / L3 parameter check only | An incomplete request triggered the target's validator; the skill and its validator exist | No | No |
+| `unknown` | 层级未记录 / Tier not recorded | No recorded L1/L2/L3 evidence; never infer L1. | — | — |
+
+Current scope: only L1 runs at scale. L2 requires the other party's authorization; L3 only exercises parameter validation.
 
 Conservative rules:
 - A skill with unclear semantics is treated as L3, never L2.
@@ -60,9 +63,9 @@ Conservative rules:
 | `denied` | 已拒绝 | Refused; no skill calls |
 | `sandbox` | 对方声明沙盒 | Card declares sandbox/testnet/staging; L2 in read-only form |
 
-An absent value in an old record means `not_requested`. An absent tier means `L1`.
+An absent value in an old record means `not_requested`. An absent tier means “not recorded”; the page says so and never infers `L1`.
 
-## 4. Status vocabulary (17 values)
+## 4. Status vocabulary (19 values)
 
 `verify` in `/api/cards` / `/api/cards.json` and `check.status` in a verification record use exactly these keys.
 
@@ -80,6 +83,7 @@ An absent value in an old record means `not_requested`. An absent tier means `L1
 | `protocol_mismatch` | 可达·未完成握手 | Reachable · handshake not completed | Answered, but our call shape did not match; not enough evidence to split |
 | `invalid_endpoint` | 无效地址 | Invalid endpoint | Not an absolute http(s) URL; terminal, no retry |
 | `auth_required` | 需认证 | Needs auth | 401/403 or an auth challenge; no credentials sent |
+| `denied` | 已拒绝验真 | Verification denied | Probing/authorization explicitly denied; not self-description |
 | `payment_required` | 付费墙 / 非 A2A | Paywall / non-A2A | HTTP 402 / x402; not shown to be a working A2A endpoint |
 | `rate_limited` | 被限流 | Rate limited | HTTP 429; retry later with Retry-After/backoff |
 | `transient` | 临时故障 | Temporary failure | 5xx, timeout or broken connection |
@@ -112,7 +116,7 @@ Do not invent a status from a label. Labels are presentation; keys are the API c
 | `source` | string | Discovery source |
 | `company` | string\|null | Company, if known |
 | `slug` | string | Detail page id: `/a/{slug}.html` |
-| `verify` | string | **Canonical status (17 values)** |
+| `verify` | string | **Canonical status (19 values)** |
 | `reason` | string | Human-readable reason |
 | `exchanged_at` | string | Last A2A interaction |
 | `causes` | string[] | Primary + secondary canonical statuses |
@@ -154,8 +158,8 @@ Do not invent a status from a label. Labels are presentation; keys are the API c
 | `check.response_state` | string | Worker response state |
 | `check.result` | string | Result bucket (see below) |
 | `check.level` | string | `endpoint_answered` \| `endpoint_auth` \| `endpoint_error` \| `endpoint_down` \| `card_ok` \| `card_invalid` |
-| `check.status` | string | Canonical card status (17 values) |
-| `check.tier` | string | `L1` \| `L2` \| `L3` |
+| `check.status` | string | Canonical card status (19 values) |
+| `check.tier` | string | `L1` \| `L2` \| `L3` \| `unknown` |
 | `check.skill` | string | Skill id used, when any |
 | `check.skill_executed` | boolean | `true` only for a real L2 call |
 | `check.skill_summary` | string | Short skill result |
@@ -164,19 +168,19 @@ Do not invent a status from a label. Labels are presentation; keys are the API c
 | `claim` | object | `zh` + `en` one-sentence claim |
 | `confidence` | number | 0..1 |
 | `ttl_hours` | integer | 168 verified / 72 otherwise |
-| `evidence.sha256` | string | SHA-256 of the record without signature |
+| `evidence.sha256` | string | SHA-256 over the record without `signature`, `citation`, `evidence.sha256` and `evidence.raw` |
 | `evidence.excerpt` | string | Truncated evidence note |
 | `signature` | object | `alg`, `key_id`, `value` |
 
 `check.result` values: `verified`, `self_described`, `not_a2a`, `no_endpoint`, `version_mismatch`, `method_mismatch`, `input_shape_mismatch`, `needs_skill`, `protocol_mismatch`, `payment_required`, `rate_limited`, `transient`, `failed`, `unreachable`, `auth_required`, `invalid_endpoint`.
 
-Offline verification: remove `signature`, canonicalize the JSON, SHA-256 it, compare with `evidence.sha256`, then verify `signature.value` with `signature.public_key`.
+Offline verification: ① remove `signature`, `citation`, `evidence.sha256` and `evidence.raw`, canonicalise (sorted keys, compact separators, UTF-8) and SHA-256 it — it must equal `evidence.sha256`; ② separately remove `signature`, `citation` and `evidence.raw` (keeping `evidence.sha256`) to get the signed payload; ③ pick the key whose `key_id` matches `signature.key_id` from `keys` at `/.well-known/verification-key.json` and verify `signature.value` (base64 Ed25519). There is no `signature.public_key` field. A runnable checker is in https://longyiagent.online/for-ai.md#verify-signature .
 
 ## 6. Endpoints
 
 | Endpoint | Returns |
 |---|---|
-| `GET /api/cards?q=&category=&protocol=&country=&status=&ok=1&price=1&sort=recent|name&page=&per=` | Paged items + `facets.by_verify` (17 keys) |
+| `GET /api/cards?q=&category=&protocol=&country=&status=&ok=1&price=1&sort=recent|name&page=&per=` | Paged items + `facets.by_verify` (19 keys) |
 | `GET /api/cards.json` | `updated`, `count`, `categories`, `cards[]` |
 | `GET /api/cards.ndjson` | One card per line |
 | `GET /api/categories.json` / `/api/categories/{id}.json` | Category index / cards in one category |
@@ -222,10 +226,10 @@ API version **2.0.0** (breaking), status vocabulary **2026.12.02**.
 
 | Field | Old | New | Client action |
 |---|---|---|---|
-| `cards[].verify` | `ok` \| `self` \| `down` \| `auth` \| `proto` | 17 canonical statuses | Switch on the new enum; unknown → `self_described` |
+| `cards[].verify` | `ok` \| `self` \| `down` \| `auth` \| `proto` | 19 canonical statuses | Switch on the new enum; unknown → `self_described` |
 | Labels | 协议不符 / 版本不符 / 方法不符 | 可达·未完成握手 / 可达·版本未对上 / 可达·方法未对上 | Display-only; keys unchanged |
 | `check.result` | one `protocol_mismatch` for every mismatch | 5 split results | Handle all five |
-| `check.tier` / `cards[].tier` | absent (L1 implicit) | `L1` \| `L2` \| `L3` | Absent = `L1` |
+| `check.tier` / `cards[].tier` | absent (not recorded) | `L1` \| `L2` \| `L3` \| `unknown` | Absent = not recorded, never inferred as `L1` |
 | `check.authorization` / `cards[].authorization` | absent | 5 values | Absent = `not_requested` |
 | `verify` / `check.status` | `transient`/`unreachable` for malformed URL | `invalid_endpoint` | Terminal; stop retrying |
 | API version | `1.0.0` | `2.0.0` | Send `X-Longyi-API-Version: 2.0.0` when caching |
@@ -243,7 +247,7 @@ Legacy storage keys remain readable: `ok→verified`, `self→self_described`, `
 
 Suggested format: `[龍奕·网络巡游 <id>](https://longyiagent.online/v/<id>)`.
 
-`verify=verified` means the endpoint answered an A2A message; it is not a claim about output quality. `tier=L2` means one declared read-only skill really returned a result. `tier=L3` means only the validator was exercised.
+`verify=verified` means the endpoint answered an A2A message; it is not a claim about output quality. `tier=L2` means one declared read-only skill really returned a result. `tier=L3` means only the validator was exercised. Today the site records L1 at scale; a record without a tier is displayed as “tier not recorded”.
 
 ## 10. Boundaries
 
