@@ -32,6 +32,19 @@ longyiagent.online {
 	@personal path /c/*/agent-card.json
 	rewrite @personal /agent-card.json
 
+	# Worker-refreshed directory shells acquire new crawlable card links every
+	# lap without granting the worker write access to the static document root.
+	handle /cards.html {
+		root * /srv/longyi-travel-agent-app
+		header Cache-Control "no-cache"
+		file_server
+	}
+	handle /en/cards.html {
+		root * /srv/longyi-travel-agent-app
+		header Cache-Control "no-cache"
+		file_server
+	}
+
 	# A2A, verification API/pages, detail pages and worker-generated metadata
 	# (sitemap/cards.md) go to the Python app; everything else is static.
 	@app path /a2a /a2a/* /api/* /mcp /mcp/* /v/* /a/* /en/a/* /badge.svg /cite/* /sitemap.xml /sitemap_index.xml /sitemap-diary.xml /cards.md /.well-known/verification-key.json /.well-known/mcp.json /.well-known/ai-catalog.json /.well-known/ai-plugin.json /.well-known/brick-blue.json /.well-known/x402 /healthz /diary /diary/* /policy /policy/ /authorize /deny /stop /control /control/* /pricing /pricing/ /onboarding /onboarding/

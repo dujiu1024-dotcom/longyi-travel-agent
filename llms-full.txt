@@ -118,6 +118,7 @@ Do not invent a status from a label. Labels are presentation; keys are the API c
 | `causes` | string[] | Primary + secondary canonical statuses |
 | `secondary_status` | string | Second cause or empty |
 | `last_checked` | string | Last verification time |
+| `content_updated_at` | string | Sitemap lastmod date; changes only for material profile/status edits, not routine probes |
 | `next_retry` | string | Next retry, or empty for terminal states |
 | `retry_after_seconds` | integer | Target Retry-After, if supplied |
 | `price` | any | Price hint; null when unknown |

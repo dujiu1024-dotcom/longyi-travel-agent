@@ -270,6 +270,45 @@ def provider_site(c):
     return re.sub(r"^https?://", "", u, flags=re.I).split("/")[0].lower()
 
 
+# Fields whose change is worth telling search engines about. Probe timestamps,
+# next-retry hints, attempt trails and raw replies change on every lap but do
+# not represent a material edit to the indexable card page.
+SEO_CONTENT_FIELDS = (
+    "name", "name_zh", "description", "description_zh", "category", "provider",
+    "endpoint", "website", "card_url", "skills", "protocol", "verify",
+    "secondary_status", "tier", "authorization", "price", "vid", "skill_summary",
+    "protocol_actual", "blocked_step",
+)
+
+
+def card_content_signature(c):
+    payload = {k: c.get(k) for k in SEO_CONTENT_FIELDS}
+    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+
+
+CONTENT_VERSION_FILE = os.path.join("data", "seo-content-versions.json")
+
+
+def load_content_versions():
+    """Load slug -> [signature, content_date] without reading every HTML page."""
+    try:
+        with open(os.path.join(HERE, CONTENT_VERSION_FILE), encoding="utf-8") as f:
+            data = json.load(f)
+        rows = data.get("versions", data) if isinstance(data, dict) else {}
+        return {str(k): v for k, v in rows.items()
+                if isinstance(v, (list, tuple)) and len(v) == 2}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_content_versions(versions):
+    path = os.path.join(HERE, CONTENT_VERSION_FILE)
+    payload = {"version": 1, "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+               "versions": versions}
+    fsutil.atomic_write(path, json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+
+
 def detail_html(c, sim, base):
     vb = VB[c["verify"]]
     ep = c.get("endpoint") or ""
@@ -406,25 +445,91 @@ def write_pages(slim, cat_labels, base):
     for v in bycat.values(): v.sort(key=lambda s: (rank.get(s["verify"], 9), s.get("first_seen") or "", s["slug"]))
     keep, keep_en, written, changed = {"style.css"}, set(), 0, set()
     fsutil.atomic_write(os.path.join(d, "style.css"), CSS)
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    previous_versions = load_content_versions()
+    versions = {}
     for s in slim:
+        slug = s["slug"]
+        zh_path = os.path.join(d, slug + ".html")
+        existed = os.path.isfile(zh_path)
+        signature = card_content_signature(s)
+        previous = previous_versions.get(slug)
+        first_seen = (s.get("first_seen") or "")[:10]
+        if previous and previous[0] == signature and previous[1]:
+            content_updated = previous[1]
+        elif previous and previous[0] != signature:
+            content_updated = today
+        elif not existed:
+            content_updated = first_seen or today
+        else:
+            # First release of the manifest: preserve the latest known probe
+            # date as a stable baseline instead of marking every URL edited today.
+            content_updated = (s.get("exchanged_at") or s.get("last_checked")
+                               or first_seen or today)[:10]
+        versions[slug] = [signature, content_updated]
+        s["content_updated_at"] = content_updated
         sim = [x for x in bycat.get(s.get("category") or "other", []) if x is not s][:5]
         labels = cat_labels.get(s.get("category") or "other") or {}
         page = detail_html({**s, "category_label_zh": labels.get("zh", ""),
                             "category_label_en": labels.get("en", "")}, sim, base)
-        for folder, body, names in ((d, page, keep), (ed, _en_mirror(page, s["slug"], base), keep_en)):
-            p = os.path.join(folder, s["slug"] + ".html"); names.add(s["slug"] + ".html")
+        material_change = (not existed) or bool(previous and previous[0] != signature)
+        for folder, body, names in ((d, page, keep), (ed, _en_mirror(page, slug, base), keep_en)):
+            p = os.path.join(folder, slug + ".html"); names.add(slug + ".html")
             try:
                 with open(p, encoding="utf-8") as f:
                     if f.read() == body: continue
             except FileNotFoundError: pass
             fsutil.atomic_write(p, body)
             written += 1
-            changed.add(s["slug"])
+        if material_change:
+            changed.add(slug)
     for f in os.listdir(d):
         if f.endswith((".html", ".css")) and f not in keep: os.remove(os.path.join(d, f))
     for f in os.listdir(ed):
         if f.endswith(".html") and f not in keep_en: os.remove(os.path.join(ed, f))
+    save_content_versions(versions)
+    refresh_cards_shell(slim)
     return written, sorted(changed)
+
+
+STATIC_CARDS_MARK = re.compile(r"<!--STATIC_CARDS_START-->.*?<!--STATIC_CARDS_END-->", re.S)
+
+
+def refresh_cards_shell(slim):
+    """Keep the crawlable directory index current between static deploys.
+
+    Caddy serves APP_DIR/cards.html and APP_DIR/en/cards.html when present. The
+    source shells retain their markers, so replacing only this block preserves
+    the design, filters and bilingual metadata.
+    """
+    items = sorted({(str(s.get("name") or s.get("name_zh") or s["slug"]), s["slug"])
+                    for s in slim if s.get("slug")}, key=lambda item: item[0].lower())
+    try:
+        inline = max(1, int(os.environ.get("CARDS_STATIC_INLINE", "300") or 300))
+    except ValueError:
+        inline = 300
+    prefix = items[:inline]
+    links = "".join('<li><a href="a/%s.html">%s</a></li>' % (html.escape(slug, quote=True), html.escape(name))
+                    for name, slug in prefix)
+    if len(items) > inline:
+        more = len(items) - inline
+        links += ('<li id="staticMore"><button type="button" onclick="expandStatic(this)" '
+                  'data-total="%d"><span class="zh">展开全部 %s 条</span>'
+                  '<span class="en">Show all %s</span></button></li>'
+                  % (len(items), more, more))
+    block = "<!--STATIC_CARDS_START-->%s<!--STATIC_CARDS_END-->" % links
+    for rel in ("cards.html", os.path.join("en", "cards.html")):
+        path = os.path.join(HERE, rel)
+        try:
+            with open(path, encoding="utf-8") as f:
+                page = f.read()
+        except OSError:
+            continue
+        if not STATIC_CARDS_MARK.search(page):
+            continue
+        updated = STATIC_CARDS_MARK.sub(lambda _: block, page, count=1)
+        if updated != page:
+            fsutil.atomic_write(path, updated)
 
 # ---------- home + encounters ----------
 def _ts(s):

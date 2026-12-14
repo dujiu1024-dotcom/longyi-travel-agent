@@ -24,12 +24,12 @@ PREPAINT = re.compile(r'<script>try\{var l=localStorage\.getItem\("lang"\).*?</s
 LINK = re.compile(r'(href|src)="([^"]+)"')
 TEXT = {
     "index.html": (
-        "Longyi · Network Cruiser — Itinerary",
-        "A network cruiser owned by Longyi: it roams AI agent endpoints, says hello over A2A, verifies what it finds, and logs the journey here.",
+        "Longyi Network Cruiser — AI Agent Directory, Status & Signed Verification",
+        "Search public AI agents and check whether their endpoints answer. A2A/MCP Agent Card directory, read-only verification, evidence hashes, Ed25519 records and free APIs.",
     ),
     "cards.html": (
-        "Agent Card directory · Longyi · Network Cruiser",
-        "Every A2A Agent Card the cruiser found on its travels, bilingual and categorized, with a handshake-verified badge.",
+        "AI Agent Card Directory & Verification · Longyi Network Cruiser",
+        "Search public A2A and MCP AI agent cards by name, capability, category, country and live verification status, with stable evidence pages.",
     ),
 }
 

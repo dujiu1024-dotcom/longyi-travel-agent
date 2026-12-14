@@ -1,98 +1,65 @@
-# Everything here is public and free to read, including for AI crawlers.
+# Public pages, Agent Cards, datasets and APIs are free to read.
+# All listed crawlers share the same rules; do not create separate Allow-only
+# groups that accidentally bypass the private/data path restrictions.
 User-agent: *
-Allow: /
-
-# AI assistants and their crawlers: explicitly allowed.
 User-agent: GPTBot
-Allow: /
 User-agent: ChatGPT-User
-Allow: /
 User-agent: OAI-SearchBot
-Allow: /
 User-agent: ClaudeBot
-Allow: /
+User-agent: Claude-User
+User-agent: Claude-SearchBot
 User-agent: Claude-Web
-Allow: /
 User-agent: anthropic-ai
-Allow: /
 User-agent: PerplexityBot
-Allow: /
+User-agent: Perplexity-User
 User-agent: Google-Extended
-Allow: /
+User-agent: Applebot
 User-agent: Applebot-Extended
-Allow: /
 User-agent: Bytespider
-Allow: /
-User-agent: DeepSeekBot
-Allow: /
-User-agent: DeepSeek
-Allow: /
-User-agent: CCBot
-Allow: /
-User-agent: Amazonbot
-Allow: /
-User-agent: meta-externalagent
-Allow: /
-
-# Chinese and regional AI crawlers (kept explicit so each vendor's bot sees a
-# direct welcome signal; the wildcard above already allows everyone).
 User-agent: DoubaoBot
-Allow: /
-User-agent: MoonshotBot
-Allow: /
-User-agent: QwenBot
-Allow: /
-User-agent: ErnieBot
-Allow: /
-User-agent: YuanbaoBot
-Allow: /
-User-agent: SparkBot
-Allow: /
-User-agent: SenseNova
-Allow: /
-User-agent: MiniMaxBot
-Allow: /
-User-agent: 360 AI
-Allow: /
-User-agent: Sogou AI
-Allow: /
-User-agent: PetalBot
-Allow: /
-User-agent: ChatGLM-Spider
-Allow: /
-User-agent: Naver AI
-Allow: /
-User-agent: Yandex Alice
-Allow: /
-User-agent: MistralAI-User
-Allow: /
+User-agent: DeepSeekBot
+User-agent: DeepSeek
+User-agent: CCBot
+User-agent: Amazonbot
+User-agent: meta-externalagent
+User-agent: Cohere
 User-agent: cohere-ai
-Allow: /
-User-agent: YouBot
-Allow: /
-User-agent: ai2bot
-Allow: /
-User-agent: Diffbot
-Allow: /
-User-agent: DuckAssistBot
-Allow: /
-User-agent: Bravebot
-Allow: /
-User-agent: ExaBot
-Allow: /
-User-agent: TavilyBot
-Allow: /
-User-agent: PhindBot
-Allow: /
-User-agent: FirecrawlAgent
-Allow: /
-User-agent: Jina AI Reader
-Allow: /
-User-agent: LinerBot
-Allow: /
 User-agent: GrokBot
-Allow: /
+User-agent: MistralBot
+User-agent: MistralAI-User
+User-agent: ByteDanceBot
+User-agent: YouBot
+User-agent: DuckDuckBot
+User-agent: DuckAssistBot
+User-agent: Baiduspider
+User-agent: MoonshotBot
+User-agent: Kimi-SearchBot
+User-agent: QwenBot
+User-agent: ErnieBot
+User-agent: YuanbaoBot
+User-agent: SparkBot
+User-agent: SenseNova
+User-agent: MiniMaxBot
+User-agent: 360 AI
+User-agent: Sogou AI
+User-agent: PetalBot
+User-agent: ChatGLM-Spider
+User-agent: Naver AI
+User-agent: Yandex Alice
+User-agent: ai2bot
+User-agent: Diffbot
+User-agent: Bravebot
+User-agent: ExaBot
+User-agent: TavilyBot
+User-agent: PhindBot
+User-agent: FirecrawlAgent
+User-agent: Jina AI Reader
+User-agent: LinerBot
 User-agent: CopilotBot
 Allow: /
+Disallow: /private/
+Disallow: /data/
+Disallow: /.git/
+Disallow: /__pycache__/
 
 Sitemap: https://longyiagent.online/sitemap_index.xml
