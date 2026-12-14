@@ -24,8 +24,14 @@ if [ -z "$PY" ]; then
 fi
 
 failures=()
+checks_ok=0
+checks_skipped=0
 fail() { failures+=("$1"); printf 'FAIL: %s\n' "$1" >&2; }
-ok() { printf 'ok: %s\n' "$1"; }
+ok() { checks_ok=$((checks_ok + 1)); printf 'ok: %s\n' "$1"; }
+# A skipped check is not a pass: it says out loud which assertion did not run and
+# why, so a host installed straight from the env template is not rolled back over
+# a value the template deliberately leaves empty.
+skip() { checks_skipped=$((checks_skipped + 1)); printf 'skip: %s\n' "$1"; }
 
 # Fetch a page until EVERY needle is present (or attempts run out), then print it.
 # Pages read straight after the web restart can be transiently partial: non-empty
@@ -65,7 +71,10 @@ json_check() {
   if [ -n "$auth" ]; then
     auth_header=(-H "Authorization: Bearer $auth")
   fi
-  if ! body=$(curl -fsS --max-time "$TIMEOUT" "${auth_header[@]}" "$url" 2>/dev/null); then
+  # Bash 3.2 (macOS) treats an empty array expansion under `set -u` as unbound.
+  # The + guard expands to zero arguments when there is no Authorization header.
+  if ! body=$(curl -fsS --max-time "$TIMEOUT" \
+       ${auth_header[@]+"${auth_header[@]}"} "$url" 2>/dev/null); then
     fail "$label: GET $url failed"
     return 0
   fi
@@ -130,7 +139,14 @@ for path in "/api/actions" "/api/intel.json"; do
   fi
 done
 if [ -z "$OPS_TOKEN" ]; then
-  fail "ops APIs: no OPS_ADMIN_TOKEN/PROBE_AUTH_SECRET available for authorized smoke"
+  # Empty is not a pass: a fresh production install must configure this secret.
+  # Local fixtures that intentionally omit authorized checks must opt out with
+  # SMOKE_ALLOW_MISSING_OPS_TOKEN=1, and the skip is still reported separately.
+  if [ "${SMOKE_ALLOW_MISSING_OPS_TOKEN:-0}" = 1 ]; then
+    skip "ops APIs authorized checks skipped by explicit SMOKE_ALLOW_MISSING_OPS_TOKEN=1"
+  else
+    fail "ops APIs: no OPS_ADMIN_TOKEN/PROBE_AUTH_SECRET available; refusing to treat missing authorized smoke as success"
+  fi
 else
   json_check "$BASE/api/intel.json" 'isinstance(d.get("candidates"), list)' "api/intel.json (authorized)" "$OPS_TOKEN"
   json_check "$BASE/api/actions?per=1" 'isinstance(d.get("items"), list)' "api/actions (authorized)" "$OPS_TOKEN"
@@ -139,7 +155,7 @@ fi
 # Key APIs that the pages and A2A callers depend on.
 json_check "$BASE/api/verifications.json" 'd.get("count") >= len(d.get("records") or []) and d.get("count") > 0 and d.get("returned") == len(d.get("records") or [])' "api/verifications.json"
 json_check "$BASE/api/trust.json" 'isinstance(d.get("score"), int)' "api/trust.json"
-json_check "$BASE/.well-known/verification-key.json" 'd.get("alg") in ("Ed25519", "HMAC-SHA256") and bool(d.get("key_id"))' "verification-key.json"
+json_check "$BASE/.well-known/verification-key.json" 'd.get("alg") == "Ed25519" and bool(d.get("key_id"))' "verification-key.json"
 json_check "$BASE/agent-card.json" 'isinstance(d.get("url"), str) and d["url"].endswith("/a2a")' "agent-card.json"
 json_check "$BASE/c/smoke/agent-card.json" 'isinstance(d.get("url"), str) and d["url"].endswith("/a2a")' "personal return address"
 json_check "$BASE/a2a" 'isinstance(d.get("methods"), list) and bool(d["methods"])' "a2a"
@@ -239,25 +255,108 @@ else
   fail "paid GET probe: expected 402 + accepts, got HTTP ${get_code:-000}"
 fi
 
-# A representative detail page, served by the app (worker refreshes these).
-page=""
-if [ -d "$APP_DIR/a" ]; then
-  page=$(find "$APP_DIR/a" -maxdepth 1 -type f -name '*.html' 2>/dev/null | LC_ALL=C sort | head -n 1)
-fi
-if [ -z "$page" ] && [ -d "$REPO_DIR/a" ]; then
-  page=$(find "$REPO_DIR/a" -maxdepth 1 -type f -name '*.html' 2>/dev/null | LC_ALL=C sort | head -n 1)
-fi
-if [ -z "$page" ]; then
-  fail "/a/: no detail page found under $APP_DIR/a"
-else
-  rel=${page#"$APP_DIR"/}
-  rel=${rel#"$REPO_DIR"/}
-  code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time "$TIMEOUT" "$BASE/$rel" 2>/dev/null || true)
-  if [ "$code" = 200 ]; then
-    ok "/a/ detail page ($rel)"
-  else
-    fail "/a/ detail page: $rel returned HTTP ${code:-000}"
+# Detail pages and verification credentials are the surfaces other sites and
+# agents cite by URL. HTTP 200 alone does not make one usable: a page whose
+# <title> is empty or whose JSON-LD does not parse is invisible to a search
+# engine and to an agent that reads structure, not prose. Each check below is
+# three separate assertions so a failure names what actually broke.
+structured_check() {
+  local path=$1 label=$2 code body title bodyfile
+  bodyfile=$(mktemp "${TMPDIR:-/tmp}/longyi-smoke-body-XXXXXX") || {
+    fail "$label $path: cannot create a temporary file"
+    return 0
+  }
+  code=$(curl -sS -o "$bodyfile" -w '%{http_code}' --max-time "$TIMEOUT" "$BASE$path" 2>/dev/null || true)
+  body=$(cat "$bodyfile" 2>/dev/null || true)
+  rm -f "$bodyfile"
+  if [ "$code" != 200 ]; then
+    fail "$label $path: HTTP ${code:-000}"
+    return 0
   fi
+  ok "$label $path: HTTP 200"
+  if [ -z "$PY" ]; then
+    fail "$label $path: python3 not available for title/JSON-LD assertion"
+    return 0
+  fi
+  title=$(printf '%s' "$body" | "$PY" -c 'import re,sys; m=re.search(r"<title[^>]*>(.*?)</title>", sys.stdin.read(), re.S | re.I); print((m.group(1) if m else "").strip())' 2>/dev/null || true)
+  if [ -n "$title" ]; then
+    ok "$label $path: title $(printf '%s' "$title" | cut -c1-40)"
+  else
+    fail "$label $path: empty or missing <title>"
+  fi
+  if printf '%s' "$body" | "$PY" -c 'import json,re,sys
+blocks = re.findall(r"<script[^>]*type=\"application/ld\+json\"[^>]*>(.*?)</script>",
+                    sys.stdin.read(), re.S | re.I)
+assert blocks, "no application/ld+json block"
+for block in blocks:
+    json.loads(block)
+' 2>/dev/null; then
+    ok "$label $path: JSON-LD parses"
+  else
+    fail "$label $path: missing or unparseable JSON-LD"
+  fi
+}
+
+# Two detail pages, from the runtime tree first and the checkout second.
+detail_slugs() {
+  local dir
+  for dir in "$APP_DIR/a" "$REPO_DIR/a"; do
+    [ -d "$dir" ] || continue
+    find "$dir" -maxdepth 1 -type f -name '*.html' 2>/dev/null | LC_ALL=C sort \
+      | while IFS= read -r f; do basename "$f"; done
+  done | awk '!seen[$0]++'
+}
+slugs=$(detail_slugs | head -n 2)
+if [ "$(printf '%s\n' "$slugs" | grep -c . || true)" -lt 2 ]; then
+  fail "/a/: fewer than two detail pages to smoke (looked in $APP_DIR/a and $REPO_DIR/a)"
+else
+  while IFS= read -r slug; do
+    structured_check "/a/$slug" "/a/ detail"
+  done <<<"$slugs"
+fi
+
+# Two verification credentials: the stable URL an outside site cites.
+ver_body=$(curl -fsS --max-time "$TIMEOUT" "$BASE/api/verifications.json" 2>/dev/null || true)
+ver_ids=$(printf '%s' "$ver_body" | "$PY" -c 'import json,sys
+try:
+    doc = json.load(sys.stdin)
+except Exception:
+    raise SystemExit(0)
+out = []
+for rec in doc.get("records") or []:
+    rid = str(rec.get("id") or "")
+    if rid and rid not in out:
+        out.append(rid)
+print("\n".join(out[:2]))' 2>/dev/null || true)
+if [ "$(printf '%s\n' "$ver_ids" | grep -c . || true)" -lt 2 ]; then
+  fail "/v/: fewer than two verification records in api/verifications.json to smoke"
+else
+  while IFS= read -r rid; do
+    structured_check "/v/$rid" "/v/ credential"
+  done <<<"$ver_ids"
+fi
+
+# Real Ed25519 + evidence-hash verification and a deliberate tamper check.
+# This must never be replaced by "record contains a signature.key_id".
+VERIFY_RECORD="$REPO_DIR/deploy/verify_record.py"
+if [ ! -f "$VERIFY_RECORD" ]; then VERIFY_RECORD="$APP_DIR/deploy/verify_record.py"; fi
+if [ ! -f "$VERIFY_RECORD" ] && [ -f "$(dirname "$0")/verify_record.py" ]; then
+  VERIFY_RECORD="$(dirname "$0")/verify_record.py"
+fi
+if [ -f "$VERIFY_RECORD" ] && [ -n "$PY" ]; then
+  if "$PY" "$VERIFY_RECORD" --base "$BASE" --timeout "$TIMEOUT" \
+       --status-module "$APP_DIR" --status-module "$REPO_DIR"; then
+    ok "signature: real record hash + Ed25519 + /v/ status"
+  else
+    fail "signature: real verification gate failed"
+  fi
+  if "$PY" "$VERIFY_RECORD" --self-test-tamper >/dev/null 2>&1; then
+    ok "signature: tampered payload rejected"
+  else
+    fail "signature: tamper self-test did not reject the modified record"
+  fi
+else
+  fail "signature: verify_record.py or python unavailable (required release gate)"
 fi
 
 # English mirror: home, directory and the same card page must be English.
@@ -265,13 +364,13 @@ for path in "/en/" "/en/cards.html"; do
   code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time "$TIMEOUT" "$BASE$path" 2>/dev/null || true)
   [ "$code" = 200 ] && ok "en mirror $path" || fail "en mirror: $path returned HTTP ${code:-000}"
 done
-if [ -n "${page:-}" ]; then
-  slug=$(basename "$page")
-  body=$(curl -fsS --max-time "$TIMEOUT" "$BASE/en/a/$slug" 2>/dev/null || true)
+first_slug=$(printf '%s\n' "$slugs" | head -n 1)
+if [ -n "$first_slug" ]; then
+  body=$(curl -fsS --max-time "$TIMEOUT" "$BASE/en/a/$first_slug" 2>/dev/null || true)
   if grep -q 'data-l="en"' <<<"$body"; then
     ok "/en/a/ card mirror"
   else
-    fail "/en/a/: $slug is missing or not forced to English"
+    fail "/en/a/: $first_slug is missing or not forced to English"
   fi
 fi
 
@@ -294,10 +393,11 @@ done
 # The directory must expose real detail links in the initial HTML. Sitemap-only
 # discovery and a JS grid are not substitutes for crawlable internal links.
 cards_body=$(curl -fsS --compressed --max-time 60 "$BASE/cards.html" 2>/dev/null || true)
-if [ -n "$cards_body" ] && "$PY" -c 'import re,sys; s=sys.stdin.read(); m=re.search(r"<!--STATIC_CARDS_START-->(.*?)<!--STATIC_CARDS_END-->",s,re.S); n=len(re.findall(r"href=\"a/[^\"]+\.html\"",m.group(1))) if m else 0; assert n >= 100, n' <<<"$cards_body" 2>/dev/null; then
-  ok "cards.html crawlable static index"
+MIN_STATIC_CARD_LINKS=${SMOKE_MIN_STATIC_CARD_LINKS:-100}
+if [ -n "$cards_body" ] && MIN_LINKS="$MIN_STATIC_CARD_LINKS" "$PY" -c 'import os,re,sys; s=sys.stdin.read(); m=re.search(r"<!--STATIC_CARDS_START-->(.*?)<!--STATIC_CARDS_END-->",s,re.S); n=len(re.findall(r"href=\"a/[^\"]+\.html\"",m.group(1))) if m else 0; assert n >= int(os.environ["MIN_LINKS"]), n' <<<"$cards_body" 2>/dev/null; then
+  ok "cards.html crawlable static index (>= $MIN_STATIC_CARD_LINKS)"
 else
-  fail "cards.html static detail links missing or below 100"
+  fail "cards.html static detail links missing or below $MIN_STATIC_CARD_LINKS"
 fi
 
 # Brand assets: every icon/manifest the pages reference must be served, not 404.
@@ -405,6 +505,16 @@ if [ "${SMOKE_BROWSER:-0}" = 1 ]; then
   # Warm the traffic aggregation: its first run after a restart can take tens
   # of seconds, and the stats page fetches it on load.
   curl -sS --max-time 90 "$BASE/api/traffic" >/dev/null 2>&1 || true
+  # The detail and credential pages checked above are also loaded in a real
+  # browser: a ReferenceError in their shared site.js leaves them blank while
+  # still answering HTTP 200.
+  EXTRA_PAGES=""
+  for slug in $slugs; do
+    EXTRA_PAGES="${EXTRA_PAGES:+$EXTRA_PAGES,}/a/$slug"
+  done
+  for rid in $ver_ids; do
+    EXTRA_PAGES="${EXTRA_PAGES:+$EXTRA_PAGES,}/v/$rid"
+  done
   if ! command -v node >/dev/null 2>&1 || [ -z "$CHROME_BIN" ] || [ ! -f "$BROWSER_JS" ]; then
     fail "browser smoke: SMOKE_BROWSER=1 but Node/Chrome/browser_smoke.js is missing"
   else
@@ -412,19 +522,31 @@ if [ "${SMOKE_BROWSER:-0}" = 1 ]; then
     # Both languages: the policy and every page must render cleanly when the
     # browser asks for Chinese and when it asks for English.
     for smoke_lang in zh-CN en-US; do
+      browser_args=(--base "$BASE" --chrome "$CHROME_BIN" --lang "$smoke_lang")
+      if [ -n "$EXTRA_PAGES" ]; then
+        browser_args+=(--extra "$EXTRA_PAGES")
+      fi
       if ! NODE_PATH="${NODE_PATH:-/opt/browser-smoke/node_modules}" \
-           node "$BROWSER_JS" --base "$BASE" --chrome "$CHROME_BIN" --lang "$smoke_lang"; then
+           node "$BROWSER_JS" "${browser_args[@]}"; then
         browser_ok=0
         fail "browser smoke ($smoke_lang): console error or uncaught exception on a page"
       fi
     done
-    [ "$browser_ok" = 1 ] && ok "browser console (all pages, zh-CN + en-US, incl. /policy and /en/)"
+    [ "$browser_ok" = 1 ] && ok "browser console (all pages, zh-CN + en-US, incl. /policy, /en/, /a/ and /v/)"
   fi
 fi
 
+# Always print the assertion count, pass or fail: "N checks" is how a release
+# reviewer tells a 3-assertion smoke from a 60-assertion one, and how a failed
+# deploy report proves the gate actually ran.
+total=$((checks_ok + ${#failures[@]}))
 if [ ${#failures[@]} -gt 0 ]; then
   printf '\nSMOKE FAILED (%d check(s)):\n' "${#failures[@]}" >&2
   printf '  - %s\n' "${failures[@]}" >&2
+  printf 'smoke: passed=%d failed=%d skipped=%d total=%d (%d/%d passed)\n' \
+    "$checks_ok" "${#failures[@]}" "$checks_skipped" "$total" \
+    "$checks_ok" "$total" >&2
   exit 1
 fi
-echo "smoke: all checks passed"
+printf 'smoke: passed=%d failed=0 skipped=%d total=%d\n' \
+  "$checks_ok" "$checks_skipped" "$total"

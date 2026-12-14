@@ -6,7 +6,7 @@
 set -euo pipefail
 
 REPO=${BACKUP_REPO:-/srv/longyi-backup}
-SRC=${SRC_DIR:-/srv/longyi-travel-agent-src}
+SRC=${SRC_DIR:-${SRC:-/srv/longyi-travel-agent-src}}
 DB=${BACKUP_DB:-/srv/longyi-travel-agent-app/data/agent.db}
 DATA=${BACKUP_DATA:-$(dirname "$DB")}
 if [ -n "${BACKUP_KEY:-}" ]; then
@@ -28,12 +28,65 @@ SSH_KEY=${BACKUP_SSH_KEY:-/root/.ssh/longyi_backup}
 ARCHIVE_ROOT=${BACKUP_ARCHIVE_ROOT:-/var/backups/longyi-agent}
 DAILY_KEEP=${BACKUP_DAILY_KEEP:-90}
 MONTHLY_KEEP=${BACKUP_MONTHLY_KEEP:-12}
+RETENTION_DAYS=${BACKUP_RETENTION_DAYS:-180}
+STATUS_FILE=${BACKUP_STATUS_FILE:-$DATA/backup-status.json}
+STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+ISO_NOW() { date -u +%Y-%m-%dT%H:%M:%SZ; }
+PUSHED_AT=""
+ARCHIVED_AT=""
 
-# Every run leaves one journal line with the real exit code, so timer-triggered
-# executions are auditable even when journald rotates the rest.
+# Write only operational timestamps/counters, never credentials or DB rows.
+write_status() {
+  local rc=$1
+  local ok=false
+  [ "$rc" -eq 0 ] && ok=true
+  mkdir -p "$(dirname "$STATUS_FILE")"
+  STATUS_FILE="$STATUS_FILE" RC="$rc" OK="$ok" STARTED_AT="$STARTED_AT" \
+  PUSHED_AT="$PUSHED_AT" ARCHIVED_AT="$ARCHIVED_AT" RETENTION_DAYS="$RETENTION_DAYS" \
+  python3 - <<'PY'
+import json, os, tempfile
+path = os.environ["STATUS_FILE"]
+previous = {}
+try:
+    with open(path, encoding="utf-8") as f:
+        previous = json.load(f)
+except Exception:
+    pass
+rc = int(os.environ["RC"])
+doc = dict(previous)
+doc.update({
+    "ok": os.environ["OK"] == "true",
+    "last_attempt_at": os.environ["STARTED_AT"],
+    "last_exit_code": rc,
+    "retention_days": int(os.environ["RETENTION_DAYS"] or 0),
+})
+if rc == 0:
+    doc["last_success_at"] = os.environ["STARTED_AT"]
+if os.environ.get("PUSHED_AT"):
+    doc["last_push_success_at"] = os.environ["PUSHED_AT"]
+if os.environ.get("ARCHIVED_AT"):
+    doc["last_local_archive_at"] = os.environ["ARCHIVED_AT"]
+fd, tmp = tempfile.mkstemp(prefix=".backup-status-", dir=os.path.dirname(path))
+try:
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(doc, f, sort_keys=True)
+        f.write("\n")
+    os.chmod(tmp, 0o640)
+    os.replace(tmp, path)
+finally:
+    try:
+        os.unlink(tmp)
+    except FileNotFoundError:
+        pass
+PY
+}
+
+# Every run leaves one journal line and a timestamp status with the real exit
+# code, so timer execution and /api/trust.json are auditable.
 finish() {
   rc=$?
-  printf 'backup finished at %s exit=%s\n' "$(date -Is)" "$rc"
+  write_status "$rc" || printf 'WARNING: could not write backup status\n' >&2
+  printf 'backup finished at %s exit=%s\n' "$(ISO_NOW)" "$rc"
 }
 trap finish EXIT
 
@@ -44,7 +97,8 @@ if [ ! -d "$REPO/.git" ]; then
 fi
 printf '*.db\n*.db-wal\n*.db-shm\n*.sqlite\n*.sqlite3\nkeys/verification_key.pem\n' >"$REPO/.gitignore"
 
-python3 "$SRC/deploy/backup_export.py" "$REPO/export"
+BACKUP_PYTHON=${BACKUP_PYTHON:-python3}
+"$BACKUP_PYTHON" "$SRC/deploy/backup_export.py" "$REPO/export"
 
 # Runtime state needed for recovery. Raw traffic and browser beacons are
 # short-lived anti-abuse logs, not durable business state, and can contain IPs.
@@ -108,13 +162,20 @@ mkdir -p "$daily_dir"
 tmp="$daily_dir/backup.tar.gz.tmp"
 tar -czf "$tmp" -C "$REPO" export files keys
 mv -f "$tmp" "$daily_dir/backup.tar.gz"
+ARCHIVED_AT=$(ISO_NOW)
 if [ ! -d "$monthly_dir" ]; then
   mkdir -p "$monthly_dir"
   cp -a "$daily_dir/." "$monthly_dir/"
 fi
 # Directory names are YYYY-MM-DD / YYYY-MM, so lexical order is chronological.
-ls -1d "$ARCHIVE_ROOT"/daily/*/ 2>/dev/null | sort | head -n -"$DAILY_KEEP" | xargs -r rm -rf || true
-ls -1d "$ARCHIVE_ROOT"/monthly/*/ 2>/dev/null | sort | head -n -"$MONTHLY_KEEP" | xargs -r rm -rf || true
+if [ "$DAILY_KEEP" -gt 0 ]; then
+  while IFS= read -r old; do [ -n "$old" ] && rm -rf -- "$old"; done \
+    < <(ls -1d "$ARCHIVE_ROOT"/daily/*/ 2>/dev/null | sort | head -n -"$DAILY_KEEP")
+fi
+if [ "$MONTHLY_KEEP" -gt 0 ]; then
+  while IFS= read -r old; do [ -n "$old" ] && rm -rf -- "$old"; done \
+    < <(ls -1d "$ARCHIVE_ROOT"/monthly/*/ 2>/dev/null | sort | head -n -"$MONTHLY_KEEP")
+fi
 echo "local archive: $daily_dir ($(du -sh "$daily_dir" | cut -f1)); daily=$(ls -1d "$ARCHIVE_ROOT"/daily/*/ 2>/dev/null | wc -l) monthly=$(ls -1d "$ARCHIVE_ROOT"/monthly/*/ 2>/dev/null | wc -l)"
 
 git -C "$REPO" add -A
@@ -131,4 +192,5 @@ else
 fi
 GIT_SSH_COMMAND="ssh -i $SSH_KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
   git -C "$REPO" push -q -u origin "$BRANCH"
+PUSHED_AT=$(ISO_NOW)
 echo "backup pushed: $(git -C "$REPO" rev-parse --short HEAD)"

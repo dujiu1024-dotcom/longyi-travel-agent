@@ -73,6 +73,12 @@ flock -n 9 || die "another deploy holds $DEPLOY_LOCK; refusing to run concurrent
 LOCK_INODE=$(stat -c %i "$DEPLOY_LOCK" 2>/dev/null || echo "?")
 echo "deploy lock: $DEPLOY_LOCK (inode $LOCK_INODE, pid $$)"
 
+# Capture the running checkout before reset --hard. Reading it afterwards made
+# every BK/REV say "unknown", so rollback.sh could not restore REPO_DIR's deploy
+# helpers used by backup/probe/monitor/alert units.
+PREV_REV=${DEPLOY_PREV_REV:-$(git -C "$REPO_DIR" rev-parse HEAD 2>/dev/null || echo unknown)}
+export DEPLOY_PREV_REV="$PREV_REV"
+
 log "pull $BRANCH"
 git -C "$REPO_DIR" fetch --prune origin "$BRANCH"
 git -C "$REPO_DIR" checkout -q "$BRANCH"
@@ -123,8 +129,47 @@ STAMP=$(date +%Y%m%d-%H%M%S)
 BK="$BACKUP_DIR/$STAMP"
 mkdir -p "$BK"
 tar -czf "$BK/static.tar.gz" -C "$STATIC_DIR" .
-( cd "$APP_DIR" && tar -czf "$BK/app-code.tar.gz" ./*.py requirements.txt requirements.lock DEPLOY.md LICENSE SECURITY.md pricing.html onboarding.html onboarding.md cards.html en/cards.html 2>/dev/null || true )
+( cd "$APP_DIR" && tar -czf "$BK/app-code.tar.gz" \
+    ./*.py ./*.html requirements.txt requirements.lock DEPLOY.md LICENSE SECURITY.md \
+    deploy cards.html en/cards.html )
 echo "backup: $BK"
+# The /etc files this deploy overwrites (Caddyfile, units, signing-key drop-in,
+# sudoers, logrotate, journald) get a rollback point for the same reason static
+# and app code do: without one, a failed release leaves a new unit or drop-in in
+# place and the "previous release" never actually comes back. rollback.sh owns
+# the file list so the snapshot and the restore cannot drift apart.
+if ! bash "$SNAP/deploy/rollback.sh" --snapshot-system "$BK"; then
+  die "cannot snapshot system config into $BK; refusing to deploy without a rollback point"
+fi
+snapshot_sqlite() {
+  local name=$1 src=$2 dest="$BK/${name}.db"
+  [ -f "$src" ] || die "pre-deploy snapshot: missing $name at $src"
+  "$APP_DIR/.venv/bin/python" - "$src" "$dest" "$REV" <<'PY'
+import json, os, sqlite3, sys, time
+src, dest, rev = sys.argv[1:4]
+if os.path.exists(dest):
+    raise SystemExit("snapshot already exists: " + dest)
+s = sqlite3.connect(src, timeout=60)
+d = sqlite3.connect(dest)
+try:
+    s.backup(d)
+    result = d.execute("PRAGMA integrity_check").fetchone()[0]
+    if result != "ok":
+        raise SystemExit("integrity_check failed: " + result)
+finally:
+    d.close(); s.close()
+print(json.dumps({"database": os.path.basename(dest), "bytes": os.path.getsize(dest),
+                  "integrity": "ok", "revision": rev,
+                  "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}))
+PY
+}
+snapshot_sqlite agent.db "${AGENT_DB_PATH:-$APP_DIR/data/agent.db}"
+if [ -f "${X402_PAYMENTS_DB:-$APP_DIR/data/payments.db}" ]; then
+  snapshot_sqlite payments.db "${X402_PAYMENTS_DB:-$APP_DIR/data/payments.db}"
+else
+  die "pre-deploy snapshot: payments.db is required (set X402_PAYMENTS_DB or create it before deploy)"
+fi
+printf 'previous_revision=%s\nnew_revision=%s\n' "$PREV_REV" "$REV" > "$BK/REV"
 # Each release snapshot contains the whole static tree (~20MB); keep only the
 # newest few so /srv does not fill up over months of deploys.
 BACKUP_KEEP=${BACKUP_KEEP:-5}
@@ -187,7 +232,8 @@ log "sync app code"
 # 1.5h outage where sitegen failed with PermissionError on /srv/.../.tmp-xxx.
 install -d -m 775 -o longyi -g longyi "$APP_DIR"
 install -d -m 775 -o longyi -g longyi "$APP_DIR/a"
-for f in "$SNAP"/*.py "$SNAP/requirements.txt" "$SNAP/requirements.lock" "$SNAP/DEPLOY.md" "$SNAP/LICENSE" "$SNAP/SECURITY.md" "$SNAP/pricing.html" "$SNAP/onboarding.html" "$SNAP/onboarding.md"; do
+for f in "$SNAP"/*.py "$SNAP"/sitefacts.py "$SNAP"/requirements.txt "$SNAP"/requirements.lock \
+         "$SNAP"/DEPLOY.md "$SNAP"/LICENSE "$SNAP"/SECURITY.md "$SNAP"/*.html; do
   put "$f" "$APP_DIR/$(basename "$f")" 444
 done
 rm -rf "$APP_DIR/__pycache__"
@@ -199,7 +245,8 @@ rm -rf "$APP_DIR/__pycache__"
 # exit-127 crash loop where systemd ExecStart pointed to a file that never
 # reached APP_DIR/deploy.
 install -d -m 755 -o root -g root "$APP_DIR/deploy"
-for f in selfcheck_page.html browser_smoke.js alert.sh feishu_alert.py worker-loop; do
+for f in selfcheck_page.html browser_smoke.js alert.sh feishu_alert.py worker-loop \
+         verify_record.py rollback.sh migrate_verification_versions.py; do
   put "$SNAP/deploy/$f" "$APP_DIR/deploy/$f" 555
 done
 rm -f "$APP_DIR/alert.py" "$APP_DIR/watchdog.py"   # retired in favour of deploy/alert.sh + probe.sh
@@ -297,6 +344,8 @@ if [ "${FORCE_STATIC_BUILD:-0}" = 1 ] || [ "$(cat "$STATIC_HASH_FILE" 2>/dev/nul
    || [ ! -s "$APP_DIR/api/cards-lite.json" ]; then
   if ( cd "$APP_DIR" && sudo -u longyi-roamer "$APP_DIR/.venv/bin/python" -c \
           'import json, exchange; exchange.build_static(json.load(open("cards.json", encoding="utf-8")))' ); then
+    STATIC_DIR="$STATIC_DIR" APP_DIR="$APP_DIR" "$APP_DIR/.venv/bin/python" \
+      "$SNAP/deploy/stamp_site_facts.py" || die "stamp_site_facts.py failed"
     printf '%s\n' "$(static_input_hash)" > "$STATIC_HASH_FILE"
     chown longyi:longyi "$STATIC_HASH_FILE"
   else
@@ -304,6 +353,9 @@ if [ "${FORCE_STATIC_BUILD:-0}" = 1 ] || [ "$(cat "$STATIC_HASH_FILE" 2>/dev/nul
   fi
 else
   echo "card inputs unchanged; skipped full detail-page rebuild"
+  # The product version can change without card inputs; always refresh facts.
+  STATIC_DIR="$STATIC_DIR" APP_DIR="$APP_DIR" "$APP_DIR/.venv/bin/python" \
+    "$SNAP/deploy/stamp_site_facts.py" || die "stamp_site_facts.py failed"
 fi
 
 # Worker (longyi-roamer, group longyi) also signs probe records; keep the key
@@ -329,18 +381,15 @@ systemctl reload caddy
 log "post-deploy smoke tests"
 if ! SMOKE_BASE=${SMOKE_BASE:-https://longyiagent.online} SMOKE_BROWSER="$SMOKE_BROWSER" \
        APP_DIR="$APP_DIR" REPO_DIR="$REPO_DIR" bash "$SNAP/deploy/smoke.sh"; then
-  log "smoke failed; rolling back static and app code"
-  # The backup was taken before install, so this restores the last serving release.
-  tar -xzf "$BK/static.tar.gz" -C "$STATIC_DIR" --overwrite >/dev/null 2>&1 || true
-  find "$STATIC_DIR" -type d -exec chmod 555 {} + 2>/dev/null || true
-  find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chmod 444 {} + 2>/dev/null || true
-  find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chown root:root {} + 2>/dev/null || true
-  tar -xzf "$BK/app-code.tar.gz" -C "$APP_DIR" --overwrite >/dev/null 2>&1 || true
-  chmod 444 "$APP_DIR"/*.py "$APP_DIR/requirements.txt" "$APP_DIR/requirements.lock" "$APP_DIR/DEPLOY.md" "$APP_DIR/LICENSE" "$APP_DIR/SECURITY.md" "$APP_DIR/pricing.html" "$APP_DIR/onboarding.html" "$APP_DIR/onboarding.md" 2>/dev/null || true
-  rm -rf "$APP_DIR/__pycache__"
-  systemctl restart "$WEB_SERVICE" || true
-  systemctl try-restart "$WORKER_SERVICE" >/dev/null 2>&1 || true
-  systemctl reload caddy >/dev/null 2>&1 || true
+  log "smoke failed; rolling back static, app code and system config"
+  # The backup was taken before install, so this restores the last serving
+  # release. A rollback that only partly succeeds must not be reported as a
+  # rollback: rollback.sh exits non-zero and names the steps that failed.
+  if ! BK="$BK" STATIC_DIR="$STATIC_DIR" APP_DIR="$APP_DIR" REPO_DIR="$REPO_DIR" \
+         WEB_SERVICE="$WEB_SERVICE" WORKER_SERVICE="$WORKER_SERVICE" \
+         bash "$SNAP/deploy/rollback.sh"; then
+    die "smoke failed AND rollback reported failed steps; the host needs manual recovery (backup: $BK, failed revision: $REV)"
+  fi
   die "smoke failed; rolled back to the previous release (new revision $REV was not activated)"
 fi
 
