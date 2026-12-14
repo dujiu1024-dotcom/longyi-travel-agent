@@ -96,6 +96,65 @@ class FaqJsonLdTests(unittest.TestCase):
         self.assertNotIn("5,799", html, "stale hard-coded directory count in FAQ")
 
 
+class VerifyFaqTests(unittest.TestCase):
+    """The verification page must answer 'how do I check this record' in text.
+
+    Search and RAG engines quote the record page far more often than the home
+    page for verification-intent queries, so the page needs its own FAQPage
+    block plus the same answers in the initial HTML.
+    """
+
+    MIN_VERIFY_QUESTIONS = 8
+
+    def setUp(self):
+        self.html = open(os.path.join(ROOT, "verify.html"), encoding="utf-8").read()
+        blocks = re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>', self.html, re.S
+        )
+        faq_blocks = [b for b in blocks if '"FAQPage"' in b]
+        self.assertEqual(len(faq_blocks), 1, "verify.html needs one FAQPage block")
+        self.page = json.loads(faq_blocks[0])
+        self.questions = self.page["mainEntity"]
+
+    def test_page_type_is_faqpage(self):
+        self.assertEqual(self.page["@type"], "FAQPage")
+
+    def test_at_least_min_questions(self):
+        self.assertGreaterEqual(len(self.questions), self.MIN_VERIFY_QUESTIONS)
+
+    def test_unique_question_names(self):
+        names = [q["name"] for q in self.questions]
+        self.assertEqual(len(names), len(set(names)), "duplicate question names")
+
+    def test_every_answer_names_a_real_endpoint(self):
+        for q in self.questions:
+            self.assertEqual(q["@type"], "Question")
+            text = q.get("acceptedAnswer", {}).get("text", "")
+            self.assertTrue(text.strip(), f"empty answer: {q['name']}")
+            self.assertIn("longyiagent.online", text, f"no site link: {q['name']}")
+
+    def test_covers_record_integrity_and_citation(self):
+        names = " ".join(q["name"] for q in self.questions).lower()
+        self.assertIn("altered", names, "no answer on checking record integrity")
+        self.assertIn("cite", names, "no answer on citing a record")
+
+    def test_every_answer_is_visible_in_static_html(self):
+        import html as html_lib
+
+        block = re.search(r"<!--VERIFY_FAQ_START-->(.*?)<!--VERIFY_FAQ_END-->",
+                          self.html, re.S)
+        self.assertIsNotNone(block, "visible verify FAQ block is missing")
+        visible = block.group(1)
+        for q in self.questions:
+            answer = q["acceptedAnswer"]["text"]
+            self.assertIn(html_lib.escape(q["name"]), visible, q["name"])
+            self.assertIn(html_lib.escape(answer), visible, q["name"])
+
+    def test_page_declares_canonical(self):
+        self.assertIn('rel="canonical" href="https://longyiagent.online/verify.html"',
+                      self.html)
+
+
 class LlmsQuestionsTests(unittest.TestCase):
     def test_at_least_min_question_lines(self):
         lines = _llms_questions()
