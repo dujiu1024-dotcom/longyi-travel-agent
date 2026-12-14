@@ -149,6 +149,7 @@ curl -s https://longyiagent.online/a2a \
 | `causes` | string[] | 主因 + 次因（都是规范状态键） |
 | `secondary_status` | string | 次因，或空 |
 | `last_checked` | string | 最近验真时间 |
+| `content_updated_at` | string | sitemap 使用的内容更新日期；仅资料/状态等实质变化推进，不随每次探测变化 |
 | `next_retry` | string | 下次重试；终态为空 |
 | `retry_after_seconds` | integer | 对方给的 Retry-After |
 | `price` | any | 价格提示；未知为 null |

@@ -155,6 +155,7 @@ CARD_FIELDS = (
     ("causes", "array", "cards", "Primary plus secondary causes (canonical status keys)."),
     ("secondary_status", "string", "cards", "Second cause, or empty."),
     ("last_checked", "string", "cards", "Last verification time."),
+    ("content_updated_at", "string", "cards", "Date used for sitemap lastmod; advances only when indexable profile/status content changes, not on every probe."),
     ("next_retry", "string", "cards", "Next scheduled retry, or empty for terminal states."),
     ("retry_after_seconds", "integer", "cards", "Retry-After supplied by the target, when any."),
     ("price", "any", "cards", "Known price hint; null when unknown."),

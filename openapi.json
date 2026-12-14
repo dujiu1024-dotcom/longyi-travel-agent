@@ -848,6 +848,7 @@
           "causes": {"type": "array", "items": {"$ref": "#/components/schemas/Status"}},
           "secondary_status": {"type": "string"},
           "last_checked": {"type": "string", "format": "date-time"},
+          "content_updated_at": {"type": "string", "description": "Sitemap lastmod date; advances only for material profile/status edits, not routine probes."},
           "next_retry": {"type": "string", "format": "date-time"},
           "retry_after_seconds": {"type": "integer"},
           "price": {},

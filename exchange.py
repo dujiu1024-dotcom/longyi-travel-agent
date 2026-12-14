@@ -967,13 +967,23 @@ def _sitemap_docs(db, slim, extra, diary_rows, base, ms_rows=()):
               "openapi.json", "agent-card.json", "visits.html", "api/visits.json", "demand.html", "api.html",
               "stats.html", "diary", "diary/milestones", "ai-crawlers.html"):
         last[p] = updated
+    # Static documents and shells only change on deploy. Their filesystem date
+    # is more honest than the worker's every-lap `updated` timestamp.
+    for p in ("", "cards.html", "startups.html", "verify.html", "llms.txt", "openapi.json",
+              "agent-card.json", "visits.html", "demand.html", "api.html", "stats.html",
+              "ai-crawlers.html"):
+        path = os.path.join(HERE, "index.html" if p == "" else p)
+        try:
+            last[p] = time.strftime("%Y-%m-%d", time.gmtime(os.path.getmtime(path)))
+        except OSError:
+            pass
     for p in extra:
-        last[p] = updated
+        last.setdefault(p, updated)
     for s in slim:
         slug = s.get("slug")
         if slug:
-            last["a/%s.html" % slug] = (s.get("last_checked") or s.get("exchanged_at")
-                                        or s.get("first_seen") or updated)[:10]
+            last["a/%s.html" % slug] = (s.get("content_updated_at") or s.get("first_seen")
+                                        or updated)[:10]
     # Home, the directory and every card page have an /en/ mirror. List both
     # URLs and point them at each other with hreflang alternates.
     def alt(zh, en):
@@ -998,19 +1008,20 @@ def _sitemap_docs(db, slim, extra, diary_rows, base, ms_rows=()):
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             'xmlns:xhtml="http://www.w3.org/1999/xhtml">'
             + "".join(entries) + "</urlset>\n")
-    diary_last = updated
+    main_last = max((lm for lm in last.values() if lm), default=updated)
+    diary_last = ""
     diary = []
     for date, generated_at, _status in diary_rows:
         if not date:
             continue
         lm = (generated_at or updated)[:10]
-        diary_last = max(diary_last, lm)
+        diary_last = max(diary_last, lm) if diary_last else lm
         diary.append('<url><loc>%sdiary/%s</loc><lastmod>%s</lastmod></url>' % (base, date, lm))
     for date, node_key, generated_at, _status in ms_rows:
         if not date or not node_key:
             continue
         lm = (generated_at or updated)[:10]
-        diary_last = max(diary_last, lm)
+        diary_last = max(diary_last, lm) if diary_last else lm
         diary.append('<url><loc>%sdiary/milestone/%s/%s</loc><lastmod>%s</lastmod></url>'
                      % (base, date, node_key, lm))
     diary_xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -1020,7 +1031,7 @@ def _sitemap_docs(db, slim, extra, diary_rows, base, ms_rows=()):
                  '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                  '<sitemap><loc>%ssitemap.xml</loc><lastmod>%s</lastmod></sitemap>'
                  '<sitemap><loc>%ssitemap-diary.xml</loc><lastmod>%s</lastmod></sitemap>'
-                 "</sitemapindex>\n" % (base, updated, base, diary_last))
+                 "</sitemapindex>\n" % (base, main_last, base, diary_last or main_last))
     return main, diary_xml, index_xml
 
 def _norm(u):

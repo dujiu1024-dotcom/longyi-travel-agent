@@ -52,6 +52,8 @@ WEB_FILES=(
   site.css site.js heartbeat.js worldmap.css worldmap.js openapi.json robots.txt llms.txt llms-full.txt ai.txt METHOD.md for-ai.md agent-card.json pricing.html ai-crawlers.html onboarding.html onboarding.md
   favicon.ico favicon-16.png favicon-32.png apple-touch-icon.png icon-192.png icon-512.png maskable-192.png maskable-512.png logo-mark.png og-image.png manifest.webmanifest
   .well-known/agent-card.json .well-known/agent.json .well-known/server.json server.json 5120e40f7bb7d33467b5018a3d6f1f7d.txt .well-known/allagents-proof.txt
+  googlea8c787c5315de5a3.html baidu_verify_codeva-vAkTTaevx1.html BingSiteAuth.xml
+  yandex_a12a7ff2a46bdbd.html yandex_a121a7ff2a46dbdb.html
 )
 
 log() { printf '\n== %s\n' "$*"; }
@@ -121,7 +123,7 @@ STAMP=$(date +%Y%m%d-%H%M%S)
 BK="$BACKUP_DIR/$STAMP"
 mkdir -p "$BK"
 tar -czf "$BK/static.tar.gz" -C "$STATIC_DIR" .
-( cd "$APP_DIR" && tar -czf "$BK/app-code.tar.gz" ./*.py requirements.txt requirements.lock DEPLOY.md LICENSE SECURITY.md pricing.html onboarding.html onboarding.md 2>/dev/null || true )
+( cd "$APP_DIR" && tar -czf "$BK/app-code.tar.gz" ./*.py requirements.txt requirements.lock DEPLOY.md LICENSE SECURITY.md pricing.html onboarding.html onboarding.md cards.html en/cards.html 2>/dev/null || true )
 echo "backup: $BK"
 # Each release snapshot contains the whole static tree (~20MB); keep only the
 # newest few so /srv does not fill up over months of deploys.
@@ -153,7 +155,19 @@ find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chmod 444 {} +
 find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chown root:root {} +
 
 log "static card index"
-APP_DIR="$APP_DIR" STATIC_DIR="$STATIC_DIR" "$APP_DIR/.venv/bin/python" "$SNAP/deploy/build_cards_index.py" || true
+# An empty index removes the only crawlable in-page links to thousands of card
+# details. Fail the release instead of silently shipping an empty marker block.
+APP_DIR="$APP_DIR" STATIC_DIR="$STATIC_DIR" "$APP_DIR/.venv/bin/python" "$SNAP/deploy/build_cards_index.py" \
+  || die "build_cards_index.py failed; refusing to ship an empty crawlable directory"
+"$APP_DIR/.venv/bin/python" - "$STATIC_DIR/cards.html" <<'PY' || die "static card index validation failed"
+import re, sys
+page = open(sys.argv[1], encoding="utf-8").read()
+m = re.search(r"<!--STATIC_CARDS_START-->(.*?)<!--STATIC_CARDS_END-->", page, re.S)
+n = len(re.findall(r'<a href="a/[A-Za-z0-9._-]+\.html">', m.group(1))) if m else 0
+if n < 100:
+    raise SystemExit("only %d crawlable card links" % n)
+print("static card links:", n)
+PY
 chmod 444 "$STATIC_DIR/cards.html"
 
 log "english mirror (home + directory)"
@@ -162,6 +176,9 @@ log "english mirror (home + directory)"
 # back a good release. Fail the deploy here instead of masking it with `|| true`.
 STATIC_DIR="$STATIC_DIR" "$APP_DIR/.venv/bin/python" "$SNAP/deploy/build_en_mirror.py" \
   || die "build_en_mirror.py failed; not installing (a missing/stale /en/ mirror would fail smoke later)"
+install -d -m 775 -o longyi -g longyi "$APP_DIR/en"
+install -m 664 -o longyi -g longyi "$STATIC_DIR/cards.html" "$APP_DIR/cards.html"
+install -m 664 -o longyi -g longyi "$STATIC_DIR/en/cards.html" "$APP_DIR/en/cards.html"
 
 log "sync app code"
 # Worker runs as longyi-roamer, not root; APP_DIR root + a/ need to be owned
@@ -332,7 +349,14 @@ chmod 644 "$APP_HASH_FILE"
 chown root:root "$APP_HASH_FILE"
 
 log "indexnow"
+# Do not re-submit the whole 15k-URL sitemap on every deploy. The worker already
+# enqueues material card/page changes; announce only stable entry points here.
 "$APP_DIR/.venv/bin/python" "$SNAP/deploy/indexnow.py" \
-  --sitemap "$APP_DIR/sitemap.xml" --sitemap "$APP_DIR/sitemap-diary.xml" || true
+  --url https://longyiagent.online/ \
+  --url https://longyiagent.online/cards.html \
+  --url https://longyiagent.online/verify.html \
+  --url https://longyiagent.online/for-ai.md \
+  --url https://longyiagent.online/llms.txt \
+  --url https://longyiagent.online/sitemap_index.xml || true
 
 echo "deployed $REV at $(date -Is)"

@@ -275,6 +275,31 @@ if [ -n "${page:-}" ]; then
   fi
 fi
 
+# Search-engine ownership files must survive every static sync. These are public
+# verification documents, not secrets; a 404 blocks Search Console/Baidu audits.
+for pair in \
+  "/googlea8c787c5315de5a3.html google-site-verification:" \
+  "/baidu_verify_codeva-vAkTTaevx1.html 9e5f567393cfff60a83cd3f3359267da" \
+  "/yandex_a12a7ff2a46bdbd.html a12a7ff2a46bdbd"; do
+  set -- $pair
+  path=$1 needle=$2
+  body=$(curl -fsS --max-time "$TIMEOUT" "$BASE$path" 2>/dev/null || true)
+  if grep -qF "$needle" <<<"$body"; then
+    ok "search verification $path"
+  else
+    fail "search verification $path missing or wrong"
+  fi
+done
+
+# The directory must expose real detail links in the initial HTML. Sitemap-only
+# discovery and a JS grid are not substitutes for crawlable internal links.
+cards_body=$(curl -fsS --compressed --max-time 60 "$BASE/cards.html" 2>/dev/null || true)
+if [ -n "$cards_body" ] && "$PY" -c 'import re,sys; s=sys.stdin.read(); m=re.search(r"<!--STATIC_CARDS_START-->(.*?)<!--STATIC_CARDS_END-->",s,re.S); n=len(re.findall(r"href=\"a/[^\"]+\.html\"",m.group(1))) if m else 0; assert n >= 100, n' <<<"$cards_body" 2>/dev/null; then
+  ok "cards.html crawlable static index"
+else
+  fail "cards.html static detail links missing or below 100"
+fi
+
 # Brand assets: every icon/manifest the pages reference must be served, not 404.
 asset_check() {
   local path=$1 want=$2 code ctype

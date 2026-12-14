@@ -131,20 +131,105 @@ class StaticCardIndexTests(unittest.TestCase):
 
 
 class SitemapTests(unittest.TestCase):
-    def test_per_card_lastmod_and_diary_index(self):
-        db = {"updated": "2026-12-02T10:00:00Z"}
-        slim = [{"slug": "a", "last_checked": "2026-12-01T08:00:00Z", "first_seen": "2026-11-01T00:00:00Z"},
+    def test_per_card_lastmod_uses_content_date_not_probe_time(self):
+        db = {"updated": "2026-12-14T10:00:00Z"}
+        slim = [{"slug": "a", "content_updated_at": "2026-11-30T08:00:00Z",
+                 "last_checked": "2026-12-14T08:00:00Z", "first_seen": "2026-11-01T00:00:00Z"},
                 {"slug": "b", "first_seen": "2026-11-20T00:00:00Z"}]
         diary = [("2026-12-02", "2026-12-02T21:00:00Z", "ok"),
                  ("2026-12-01", "2026-12-01T21:00:00Z", "failed")]
-        main, dx, idx = exchange._sitemap_docs(db, slim, ["cards.html", "a/a.html"], diary, "https://x/")
-        self.assertIn("<loc>https://x/a/a.html</loc><lastmod>2026-12-01</lastmod>", main)
+        main, dx, idx = exchange._sitemap_docs(db, slim, ["a/a.html"], diary, "https://x/")
+        self.assertIn("<loc>https://x/a/a.html</loc><lastmod>2026-11-30</lastmod>", main)
         self.assertIn("<loc>https://x/a/b.html</loc><lastmod>2026-11-20</lastmod>", main)
+        self.assertNotIn("<loc>https://x/a/a.html</loc><lastmod>2026-12-14</lastmod>", main)
         self.assertIn("<loc>https://x/diary/2026-12-02</loc><lastmod>2026-12-02</lastmod>", dx)
         self.assertIn("<loc>https://x/diary/2026-12-01</loc>", dx)  # failed entries still have a page
         self.assertIn("https://x/sitemap.xml", idx)
         self.assertIn("https://x/sitemap-diary.xml", idx)
         self.assertIn("<lastmod>2026-12-02</lastmod>", idx)
+
+    def test_empty_diary_index_falls_back_to_main_lastmod(self):
+        db = {"updated": "2026-12-14T10:00:00Z"}
+        main, dx, idx = exchange._sitemap_docs(db, [], [], [], "https://x/")
+        self.assertEqual(dx.count("<url>"), 0)
+        main_date = re.search(r"<loc>https://x/sitemap.xml</loc><lastmod>([^<]+)</lastmod>", idx).group(1)
+        diary_date = re.search(r"<loc>https://x/sitemap-diary.xml</loc><lastmod>([^<]+)</lastmod>", idx).group(1)
+        self.assertEqual(diary_date, main_date)
+        self.assertIn("https://x/sitemap-diary.xml", idx)
+
+
+class ContentVersionTests(unittest.TestCase):
+    def test_volatile_probe_fields_do_not_change_signature(self):
+        import sitegen
+        a = {"name": "A", "verify": "transient", "exchanged_at": "2026-12-14T01:00:00Z",
+             "next_retry": "2026-12-15T01:00:00Z", "tries": 3,
+             "exchange_reply": {"replies": [1, 2, 3]}}
+        b = {**a, "exchanged_at": "2026-12-14T02:00:00Z", "next_retry": "2026-12-16T02:00:00Z",
+             "tries": 4, "exchange_reply": {"replies": [1, 2, 3, 4]}}
+        self.assertEqual(sitegen.card_content_signature(a), sitegen.card_content_signature(b))
+        b["verify"] = "verified"
+        self.assertNotEqual(sitegen.card_content_signature(a), sitegen.card_content_signature(b))
+        b["verify"] = "transient"
+        b["description_zh"] = "新的公开简介"
+        self.assertNotEqual(sitegen.card_content_signature(a), sitegen.card_content_signature(b))
+
+    def test_content_version_manifest_roundtrip(self):
+        import sitegen
+        with tempfile.TemporaryDirectory() as td:
+            old_here = sitegen.HERE
+            sitegen.HERE = td
+            try:
+                os.makedirs(os.path.join(td, "data"))
+                sitegen.save_content_versions({"demo": ["0123456789abcdef", "2026-12-01"]})
+                self.assertEqual(sitegen.load_content_versions(),
+                                 {"demo": ["0123456789abcdef", "2026-12-01"]})
+            finally:
+                sitegen.HERE = old_here
+
+    def test_write_pages_only_reports_material_changes(self):
+        import sitegen
+        with tempfile.TemporaryDirectory() as td:
+            old_here = sitegen.HERE
+            sitegen.HERE = td
+            try:
+                card = {"slug": "demo", "name": "Demo", "description": "English",
+                        "description_zh": "中文", "verify": "verified", "exchange": "sent",
+                        "first_seen": "2026-11-01", "card_url": "https://demo.test/card.json",
+                        "endpoint": "https://demo.test/a2a", "category": "dev", "skills": ["x"]}
+                _, changed_new = sitegen.write_pages([card], {}, "https://x/")
+                self.assertEqual(changed_new, ["demo"])
+                card.update({"exchanged_at": "2026-12-14T01:00:00Z", "last_checked": "2026-12-14T01:00:00Z",
+                             "next_retry": "2026-12-15T01:00:00Z", "tries": 9})
+                _, changed_same = sitegen.write_pages([card], {}, "https://x/")
+                self.assertEqual(changed_same, [])
+                card["description_zh"] = "更新后的公开简介"
+                _, changed_edit = sitegen.write_pages([card], {}, "https://x/")
+                self.assertEqual(changed_edit, ["demo"])
+            finally:
+                sitegen.HERE = old_here
+
+
+class SearchVerificationFilesTests(unittest.TestCase):
+    def test_verification_files_are_servable(self):
+        expected = {
+            "googlea8c787c5315de5a3.html": "google-site-verification:",
+            "baidu_verify_codeva-vAkTTaevx1.html": "9e5f567393cfff60a83cd3f3359267da",
+            "BingSiteAuth.xml": "07C7E67A3DB76642F8A1A4F2F87221CC",
+            "yandex_a12a7ff2a46bdbd.html": "a12a7ff2a46bdbd",
+            "yandex_a121a7ff2a46dbdb.html": "a121a7ff2a46dbdb",
+        }
+        for name, needle in expected.items():
+            full = server._safe_path("/" + name)
+            self.assertIsNotNone(full, name)
+            with open(full, encoding="utf-8") as f:
+                self.assertIn(needle, f.read(), name)
+
+    def test_deploy_installs_and_smoke_checks_verification_files(self):
+        deploy = open(os.path.join(ROOT, "deploy", "deploy.sh"), encoding="utf-8").read()
+        smoke = open(os.path.join(ROOT, "deploy", "smoke.sh"), encoding="utf-8").read()
+        for name in ("googlea8c787c5315de5a3.html", "baidu_verify_codeva-vAkTTaevx1.html"):
+            self.assertIn(name, deploy)
+            self.assertIn(name, smoke)
 
 
 class HomeMetadataTests(unittest.TestCase):

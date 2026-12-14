@@ -81,6 +81,20 @@ class FaqJsonLdTests(unittest.TestCase):
         hits = [q["name"] for q in self.questions if COMPARE_RE.search(q["name"])]
         self.assertTrue(hits, "no comparison-style question (A2A vs MCP)")
 
+    def test_every_answer_is_visible_in_static_html(self):
+        html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+        block = re.search(r"<!--SEO_FAQ_START-->(.*?)<!--SEO_FAQ_END-->", html, re.S)
+        self.assertIsNotNone(block, "visible FAQ block is missing")
+        visible = block.group(1)
+        for q in self.questions:
+            answer = q["acceptedAnswer"]["text"]
+            # The visible English answer is HTML-escaped and must be present in
+            # the initial response, not only inside machine-readable JSON-LD.
+            import html as html_lib
+            self.assertIn(html_lib.escape(answer), visible, q["name"])
+            self.assertIn(html_lib.escape(q["name"]), visible, q["name"])
+        self.assertNotIn("5,799", html, "stale hard-coded directory count in FAQ")
+
 
 class LlmsQuestionsTests(unittest.TestCase):
     def test_at_least_min_question_lines(self):
