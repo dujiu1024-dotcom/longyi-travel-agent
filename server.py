@@ -5,7 +5,7 @@ Routes the static travel journal, the A2A endpoint, verification pages and the
 small JSON API. It is intentionally dependency-free so it can run on the new
 server or on a laptop before the server exists. Caddy sits in front in production.
 """
-import base64, datetime, email.utils, functools, hashlib, hmac, ipaddress, json, mimetypes, os, posixpath, re, socket, sqlite3, sys, threading, time, urllib.parse
+import base64, datetime, email.utils, functools, hashlib, hmac, ipaddress, json, mimetypes, os, posixpath, queue, re, socket, sqlite3, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import a2a_core, actions, ai_catalog, atlas, authorization as authz, citation_track, citations, config, db, diary, geoip, geoname, intel, intents, machine_schema, mcp_tools, monitor, netguard, payment_reconcile, payments, pricing_intel, ratelimit, readers, settlement, status, trust, verification, x402_check
@@ -33,6 +33,34 @@ _TTL_LOCK = threading.Lock()
 _TTL_MAX = 256
 # One rebuild lock per key so a burst never stacks duplicate builds. See _ttl.
 _TTL_BUILD_LOCKS = {}
+# The lock table needs its own ceiling: any caller-controlled key space (see
+# _encounters_query) could otherwise mint one forever-retained lock per request.
+# Idle locks beyond this are dropped; a dropped lock only costs an extra build.
+_TTL_LOCKS_MAX = 256
+
+
+def _prune_build_locks_locked():
+    """Evict idle rebuild locks past _TTL_LOCKS_MAX. Caller holds _TTL_LOCK.
+
+    A lock that is currently held belongs to an in-flight rebuild, so it is kept;
+    a lock whose key is still cached is kept so single-flight survives. Anything
+    else is discarded without blocking, so pruning never waits on a build.
+    """
+    excess = len(_TTL_BUILD_LOCKS) - _TTL_LOCKS_MAX
+    if excess <= 0:
+        return
+    for key in list(_TTL_BUILD_LOCKS):
+        if excess <= 0:
+            break
+        if key in _TTL_CACHE:
+            continue
+        lock = _TTL_BUILD_LOCKS.get(key)
+        if lock is not None and lock.acquire(blocking=False):
+            try:
+                _TTL_BUILD_LOCKS.pop(key, None)
+                excess -= 1
+            finally:
+                lock.release()
 
 
 def _ttl(key, seconds, build):
@@ -53,6 +81,7 @@ def _ttl(key, seconds, build):
         if build_lock is None:
             build_lock = threading.Lock()
             _TTL_BUILD_LOCKS[key] = build_lock
+            _prune_build_locks_locked()
     if hit and hit[0] > now:
         return hit[1]
     # Fast path: nobody else is rebuilding -> do it ourselves.
@@ -63,6 +92,7 @@ def _ttl(key, seconds, build):
                 if len(_TTL_CACHE) >= _TTL_MAX:
                     oldest = min(_TTL_CACHE, key=lambda k: _TTL_CACHE[k][0])
                     _TTL_CACHE.pop(oldest, None)
+                    _TTL_BUILD_LOCKS.pop(oldest, None)
                 _TTL_CACHE[key] = (now + seconds, value)
             return value
         finally:
@@ -1303,6 +1333,46 @@ _ENC_BUCKETS = (
 _ENC_BUCKETS_D = dict(_ENC_BUCKETS)
 _ENC_BUCKET_STATUS = {s: k for k, states in _ENC_BUCKETS for s in states}
 
+# Everything /api/encounters actually implements. Anything else a caller sends
+# is not a filter: it is cache-key noise (see _encounters_query).
+_ENC_DIRS = frozenset(("out", "in", "mu"))
+_ENC_TYPES = frozenset(("hello", "card", "message", "call", "sysmsg", "content"))
+_ENC_RESULTS = frozenset(("sent", "not_sent")) | frozenset(_ENC_BUCKETS_D)
+_ENC_Q_MAX = 64
+_ENC_PAGE_MAX = 100000
+
+
+def _encounters_query(query):
+    """Canonical query string for /api/encounters, used as cache key and input.
+
+    The raw query used to be the cache key, so `?junk=<random>` minted a new key
+    (and rebuild) per request while each miss ran the six aggregate scans over
+    the whole cards table.  Keep only implemented filters, clamp them to the
+    documented vocabulary and ranges, drop defaults, then sort the pairs: any
+    reordering, junk parameter or absurd page number collapses onto one key, so
+    the key space is bounded and the cached document matches its key.
+    """
+    qs = urllib.parse.parse_qs(query or "")
+    parts = {}
+    page, per = _page_args(qs, default=20, limit=60)
+    if page != 1:
+        parts["page"] = str(min(page, _ENC_PAGE_MAX))
+    if per != 20:
+        parts["per"] = str(per)
+    direction = (qs.get("dir") or ["all"])[0].strip().lower()
+    if direction in _ENC_DIRS:
+        parts["dir"] = direction
+    typ = (qs.get("type") or [""])[0].strip().lower()
+    if typ in _ENC_TYPES:
+        parts["type"] = typ
+    res = (qs.get("result") or [""])[0].strip().lower()
+    if res in _ENC_RESULTS:
+        parts["result"] = res
+    q = " ".join((qs.get("q") or [""])[0].split())[:_ENC_Q_MAX].lower()
+    if q:
+        parts["q"] = q
+    return urllib.parse.urlencode(sorted(parts.items()))
+
 
 def _enc_call_ok(method):
     """True only for an implemented A2A method; unknown-method probes are not calls."""
@@ -1480,20 +1550,46 @@ def client_ip(headers, peer):
 class BoundedThreadingHTTPServer(ThreadingHTTPServer):
     """Thread-per-request server with a hard concurrency ceiling.
 
-    Once the slots are exhausted new connections get a fast 503 instead of
-    spawning unbounded threads (a slow /a2a or /api/verify could otherwise pin
-    one thread per request for tens of seconds).
+    Public work is capped at MAX_WORKERS - RESERVED_WORKERS. The reserved slots
+    are held back for /healthz only, so a burst that pins every public thread
+    (slow /a2a, /api/encounters rebuilds, a stuck client) can no longer turn the
+    liveness probe into a 503. Connections that land on a reserve slot but ask
+    for anything else are refused immediately, which keeps the reserve from
+    becoming extra public capacity.
     """
     daemon_threads = True
 
-    def __init__(self, *args, max_workers=None, **kwargs):
+    def __init__(self, *args, max_workers=None, reserved=None, **kwargs):
         super().__init__(*args, **kwargs)
         if max_workers is None:
             max_workers = int(os.environ.get("MAX_WORKERS", "64"))
-        self._slots = threading.BoundedSemaphore(max(1, max_workers))
+        if reserved is None:
+            reserved = int(os.environ.get("RESERVED_WORKERS", "8") or "8")
+        self.max_workers = max(1, int(max_workers))
+        # Always leave at least one public slot; a tiny ceiling wins over reserve.
+        self.reserved_workers = max(0, min(int(reserved), self.max_workers - 1))
+        self._slots = threading.BoundedSemaphore(self.max_workers - self.reserved_workers)
+        self._reserved_slots = (threading.BoundedSemaphore(self.reserved_workers)
+                                if self.reserved_workers else None)
+        self._tls = threading.local()
+
+    def _acquire_slot(self):
+        if self._slots.acquire(blocking=False):
+            return True, False
+        if self._reserved_slots is not None and self._reserved_slots.acquire(blocking=False):
+            return True, True
+        return False, False
+
+    def _release_slot(self, reserved):
+        (self._reserved_slots if reserved else self._slots).release()
+
+    def is_reserve_connection(self):
+        """True only inside the connection thread admitted on a reserve slot."""
+        return bool(getattr(self._tls, "reserved", False))
 
     def process_request(self, request, client_address):
-        if not self._slots.acquire(blocking=False):
+        acquired, reserved = self._acquire_slot()
+        if not acquired:
             try:
                 request.sendall(b"HTTP/1.1 503 Service Unavailable\r\n"
                                 b"Content-Length: 0\r\nConnection: close\r\n\r\n")
@@ -1502,16 +1598,129 @@ class BoundedThreadingHTTPServer(ThreadingHTTPServer):
             self.shutdown_request(request)
             return
         try:
-            super().process_request(request, client_address)
+            threading.Thread(target=self._process_request, args=(request, client_address, reserved),
+                             daemon=self.daemon_threads).start()
         except Exception:
-            self._slots.release()
+            self._release_slot(reserved)
+            self.shutdown_request(request)
             raise
 
-    def process_request_thread(self, request, client_address):
+    def _process_request(self, request, client_address, reserved):
+        self._tls.reserved = reserved
         try:
             super().process_request_thread(request, client_address)
         finally:
-            self._slots.release()
+            self._release_slot(reserved)
+
+
+# --- outbound verification probes ------------------------------------------
+# /api/verify performs a real network probe (card GET plus optional read-only
+# A2A handshake, up to ~60s of connect/read timeouts). It must never run on a
+# public request thread: VERIFY_CONCURRENCY probes may exist at once, a caller
+# waits at most VERIFY_TIMEOUT, and a probe that outlives its deadline keeps its
+# pool slot until it really returns. Saturation answers 503 immediately instead
+# of queueing, so the cheapest possible failure is also the fastest.
+VERIFY_CONCURRENCY = max(1, int(os.environ.get("VERIFY_CONCURRENCY", "2") or "2"))
+VERIFY_TIMEOUT = max(0.5, float(os.environ.get("VERIFY_TIMEOUT", "8") or "8"))
+
+
+class VerifyBusy(Exception):
+    """Every verification worker is occupied; callers should retry shortly."""
+
+
+class VerifyTimeout(Exception):
+    """The probe outlived its hard deadline; its worker keeps running."""
+
+
+class _ProbeJob:
+    __slots__ = ("fn", "done", "value", "error")
+
+    def __init__(self, fn):
+        self.fn = fn
+        self.done = threading.Event()
+        self.value = None
+        self.error = None
+
+
+class _ProbePool:
+    """Fixed-size daemon pool for outbound verification probes.
+
+    Deliberately not concurrent.futures.ThreadPoolExecutor: its worker threads
+    are non-daemon and joined at interpreter exit, so one abandoned 60s probe
+    would block shutdown. Jobs are never queued beyond the worker count.
+    """
+
+    def __init__(self, workers):
+        self.workers = max(1, int(workers))
+        self._slots = threading.BoundedSemaphore(self.workers)
+        self._queue = queue.Queue()
+        self._lock = threading.Lock()
+        self._threads = 0
+        self._closed = False
+
+    def submit(self, fn):
+        """Return a job, or None when every worker is busy (caller fails fast)."""
+        if not self._slots.acquire(blocking=False):
+            return None
+        job = _ProbeJob(fn)
+        with self._lock:
+            if self._closed:
+                self._slots.release()
+                return None
+            if self._threads < self.workers:
+                threading.Thread(target=self._worker, name="verify-probe", daemon=True).start()
+                self._threads += 1
+            self._queue.put(job)
+        return job
+
+    def close(self):
+        with self._lock:
+            self._closed = True
+            for _ in range(self._threads):
+                self._queue.put(None)
+
+    def _worker(self):
+        while True:
+            job = self._queue.get()
+            if job is None:
+                return
+            try:
+                job.value = job.fn()
+            except BaseException as e:  # handed back to the waiting request thread
+                job.error = e
+            finally:
+                job.done.set()
+                self._slots.release()
+
+
+_VERIFY_POOL = _ProbePool(VERIFY_CONCURRENCY)
+
+
+def _probe_verify(url):
+    """One outbound verification probe, on a connection owned by its worker."""
+    con = db.connect()
+    try:
+        return verification.verify_card(url, do_handshake=True, con=con)
+    finally:
+        con.close()
+
+
+def run_verify_probe(url, timeout=None):
+    """Run one probe on the dedicated pool and stop waiting at the deadline.
+
+    Raises VerifyBusy when the pool is saturated, VerifyTimeout when the probe
+    outlives `timeout` (the worker keeps its slot until the probe really
+    returns), or whatever _probe_verify raised.
+    """
+    limit = VERIFY_TIMEOUT if timeout is None else timeout
+    job = _VERIFY_POOL.submit(lambda: _probe_verify(url))
+    if job is None:
+        raise VerifyBusy("all verification workers are busy")
+    if not job.done.wait(limit):
+        raise VerifyTimeout("verification probe exceeded %.1fs" % limit)
+    if job.error is not None:
+        raise job.error
+    return job.value
 
 
 PAID_SKUS = {
@@ -1594,6 +1803,8 @@ class Handler(BaseHTTPRequestHandler):
         self._handle(head=False)
 
     def do_POST(self):
+        if self._refused_on_reserve():
+            return
         parsed = urllib.parse.urlparse(self.path)
         self._hit(parsed.path)
         if parsed.path.rstrip("/") in ("/mcp", "/api/mcp"):
@@ -1704,9 +1915,30 @@ class Handler(BaseHTTPRequestHandler):
                        {**self._cors(), "Retry-After": str(retry), "Connection": "close"})
         return ok
 
+    def _reserve_only(self):
+        """True when this connection was admitted on a health reserve slot."""
+        check = getattr(self.server, "is_reserve_connection", None)
+        return bool(check and check())
+
+    def _refused_on_reserve(self, head=False):
+        """Refuse non-health work on a reserve slot; keep the reserve health-only."""
+        if not self._reserve_only() or urllib.parse.urlparse(self.path).path == "/healthz":
+            return False
+        self.close_connection = True
+        self._json(503, {"error": "server busy", "code": "overloaded", "retry_after": 1},
+                   {"Retry-After": "1", "Connection": "close", **self._cors()}, head)
+        return True
+
     def _handle(self, head=False):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+        # A connection admitted on a reserve slot exists only for /healthz, and
+        # /api/encounters is refused before any hit/read bookkeeping so a single
+        # abusive remote cannot spend CPU, memory or DB writes per request.
+        if self._refused_on_reserve(head):
+            return
+        if path == "/api/encounters" and not self._limited("encounters"):
+            return
         self._hit(path)
         self._observe_read(path, parsed.query, head)
         if path == "/api/own":
@@ -1812,7 +2044,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/worldmap":
             return self._json(200, _ttl("worldmap", 60, _worldmap_doc), {"Cache-Control": "no-store"}, head)
         if path == "/api/encounters":
-            return self._json(200, _ttl(("encounters", parsed.query), 30, lambda: _encounters_doc(parsed.query)),
+            key = _encounters_query(parsed.query)
+            return self._json(200, _ttl(("encounters", key), 30, lambda: _encounters_doc(key)),
                               {"Cache-Control": "no-store"}, head)
         if path == "/api/reads.json":
             con = db.connect()
@@ -2528,13 +2761,18 @@ class Handler(BaseHTTPRequestHandler):
     def _verify(self, url):
         if not url:
             return self._json(400, {"error": "url is required"}, self._cors())
-        con = db.connect()
         try:
-            rec = verification.verify_card(url, do_handshake=True, con=con)
+            rec = run_verify_probe(url)
+        except VerifyBusy:
+            return self._json(503, {"error": "verification busy, retry shortly",
+                                    "code": "verify_busy", "retry_after": 5},
+                              {"Retry-After": "5", **self._cors()})
+        except VerifyTimeout:
+            return self._json(504, {"error": "verification timed out", "code": "verify_timeout",
+                                    "retry_after": 5},
+                              {"Retry-After": "5", **self._cors()})
         except Exception as e:
             return self._json(502, {"error": "verification failed", "detail": type(e).__name__ + ": " + str(e)[:200]}, self._cors())
-        finally:
-            con.close()
         self._json(200, rec, self._cors())
 
     def _pay402(self, sku, resource, units, reason="payment required", status=402, head=False):
@@ -3156,6 +3394,9 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
+    # Fail closed before binding: without a real secret the /stop control links
+    # would be forgeable, so refuse to start instead of degrading silently.
+    authz.assert_configured()
     netguard.assert_production_safe()
     port = int(os.environ.get("PORT", "8000"))
     host = os.environ.get("HOST", "0.0.0.0")

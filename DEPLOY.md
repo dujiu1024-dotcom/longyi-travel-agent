@@ -81,6 +81,11 @@ HOST=127.0.0.1
 PORT=8000
 VERIFY_HANDSHAKE=0
 PROBE_AUTH_SECRET=<shared-secret-for-/authorize-/deny-/stop>
+# 可选调优（默认值见下）
+MAX_WORKERS=64
+RESERVED_WORKERS=8
+VERIFY_CONCURRENCY=2
+VERIFY_TIMEOUT=8
 ```
 
 ```bash
@@ -95,6 +100,19 @@ sudo editor /etc/longyi-travel-agent.env
 - `HOST=127.0.0.1`：只让 Caddy 访问，不直接暴露。
 - `VERIFY_HANDSHAKE=0`：批量播种验真记录时不做额外握手；显式「验一下 URL」仍会做只读握手。
 - `LIVE_URL` 留空：实时事件写入本地 `events` 表。
+- `PROBE_AUTH_SECRET`（或 `AUTHORIZATION_SECRET`、可读的 `VERIFICATION_KEY_PATH`、
+  `VERIFICATION_HMAC_KEY`，按此顺序取第一个可用值）：签 `/authorize` `/deny` `/stop`
+  控制链接。**全部缺失时进程启动即失败**（fail-closed），不再退回内置默认密钥——否则
+  漏配一个环境变量就能伪造 `/stop`。升级到该版本前先确认该变量已在
+  `/etc/longyi-travel-agent.env` 中，且 `systemctl restart longyi-travel-agent` 后
+  `journalctl -u longyi-travel-agent` 没有 `SecretUnavailable`。
+- `VERIFY_CONCURRENCY`（默认 2）/ `VERIFY_TIMEOUT`（默认 8 秒）：`/api/verify` 在独立
+  探测池里执行，池满立刻 503 `verify_busy`，超过等待上限返回 504 `verify_timeout`，
+  不再占用公共请求线程；被放弃的探测仍占用池内名额直到真正返回。
+- `MAX_WORKERS`（默认 64）/ `RESERVED_WORKERS`（默认 8）：公共线程上限为两者之差，
+  预留槽位只服务 `/healthz`，其余请求落到预留槽位会立刻 503，保证存活探针始终可用。
+- `/api/encounters` 每 IP 限速 60 次/分钟（见 `ratelimit.RULES`），缓存键只保留
+  `page/per/dir/type/result/q` 并按固定顺序归一化，未知参数不再生成新缓存。
 
 ---
 

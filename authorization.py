@@ -57,6 +57,17 @@ class TokenError(Exception):
         self.code = code
 
 
+class SecretUnavailable(RuntimeError):
+    """No usable signing secret exists; control links must not be signed."""
+
+
+def _secret_help() -> str:
+    return ("authorization signing secret unavailable: set PROBE_AUTH_SECRET (or "
+            "AUTHORIZATION_SECRET), or make the signing key readable at "
+            f"{config.SIGNING_KEY_PATH}, or set VERIFICATION_HMAC_KEY. Refusing to "
+            "fall back to a built-in default, which would let anyone mint /stop links.")
+
+
 def _secret() -> bytes:
     raw = (os.environ.get("PROBE_AUTH_SECRET") or os.environ.get("AUTHORIZATION_SECRET") or "").encode()
     if raw:
@@ -68,7 +79,15 @@ def _secret() -> bytes:
             return hashlib.sha256(raw + b"\nlongyi-authorization-v1").digest()
     except OSError:
         pass
-    return (os.environ.get("VERIFICATION_HMAC_KEY") or "local-dev-only").encode()
+    raw = (os.environ.get("VERIFICATION_HMAC_KEY") or "").encode()
+    if raw:
+        return raw
+    raise SecretUnavailable(_secret_help())
+
+
+def assert_configured() -> None:
+    """Fail startup (fail-closed) when control links could not be signed."""
+    _secret()
 
 
 def _b64e(raw: bytes) -> str:
