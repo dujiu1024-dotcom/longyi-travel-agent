@@ -128,9 +128,12 @@ class TallyBoardTests(unittest.TestCase):
         self.assertEqual(keys, backend,
                          f"roster mismatch: extra={keys - backend} missing={backend - keys}")
 
-    def test_board_lists_pending_ai_too(self):
-        self.assertIn("tcard tc-miss", self.html, "no pending-card styling")
-        self.assertIn("待收录", self.html)
+    def test_board_lists_uncrawled_ai_and_does_not_equate_crawl_with_indexing(self):
+        self.assertIn("tcard tc-miss", self.html, "no uncrawled-card styling")
+        self.assertIn("尚未抓取", self.html)
+        self.assertNotIn("待收录", self.html)
+        self.assertIn("不等于已建立搜索索引", self.html)
+        self.assertIn("not proof of indexing, citation or recommendation", self.html)
 
     def test_hero_shows_indexed_and_total(self):
         for fid in ("h-total", "h-indexed", "h-roster2", "h-first"):

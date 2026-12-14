@@ -181,7 +181,7 @@ CARD_FIELDS = (
 GRID_FIELDS = (
     "name", "name_zh", "category", "country", "provider", "endpoint", "card_url",
     "website", "protocol", "exchange", "first_seen", "slug", "verify", "reason",
-    "price", "strategy", "via", "hop", "exchanged_at", "last_checked", "next_retry",
+    "price", "strategy", "via", "hop", "exchanged_at", "last_checked", "content_updated_at", "next_retry",
     "description", "description_zh", "skills", "vid", "protocol_actual",
     "blocked_step", "tries", "exchange_reply", "tier", "skill_checked",
     "skill_executed", "skill_summary", "authorization",
