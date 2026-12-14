@@ -227,6 +227,7 @@ def verify_record(record: dict, keys: dict = None) -> dict:
         public = Ed25519PublicKey.from_public_bytes(base64.b64decode(entry["public_key_b64"]))
         signed = copy.deepcopy(record)
         signed.pop("signature", None)
+        signed.pop("citation", None)  # badge block the server adds after signing
         if isinstance(signed.get("evidence"), dict):
             signed["evidence"].pop("raw", None)  # raw is attached after signing
         hashed = copy.deepcopy(signed)
@@ -818,7 +819,7 @@ def verification_jsonld(rec: dict) -> dict:
             {"@type": "PropertyValue", "name": "verificationStatus",
              "value": check.get("status")},
             {"@type": "PropertyValue", "name": "verificationTier",
-             "value": check.get("tier") or "L1"},
+             "value": check.get("tier")},
             {"@type": "PropertyValue", "name": "evidenceSha256",
              "value": evidence.get("sha256")},
             {"@type": "PropertyValue", "name": "signatureAlgorithm",
@@ -829,6 +830,8 @@ def verification_jsonld(rec: dict) -> dict:
              "value": evidence.get("url")},
         ],
     }
+    doc["additionalProperty"] = [p for p in doc["additionalProperty"]
+                                 if p["value"] is not None]
     return {k: v for k, v in doc.items() if v is not None}
 
 
@@ -840,6 +843,10 @@ def render_page(rec: dict) -> str:
     claim = rec.get("claim") or {}
     ev = rec.get("evidence") or {}
     emb = rec.get("citation") or {}
+    tier = str(c.get("tier") or "")
+    tier_html = e(tier) if tier else '<span data-en="Tier not recorded">层级未记录</span>'
+    version = config.agent_card_version()
+    version_html = "v" + e(version) if version else "—"
     emb_html = ""
     if emb.get("html"):
         emb_html = (
@@ -874,7 +881,7 @@ def render_page(rec: dict) -> str:
 <body>
 <aside class="rail"><a class="mark" href="/">龍<i>LONGYI</i></a><nav aria-label="主导航">
 <a href="/"><b>01</b><span data-en="Journey">巡游</span></a><a href="/verify.html" aria-current="page"><b>02</b><span data-en="Verification">验真</span></a><a href="/demand.html"><b>03</b><span data-en="Demand wall">需求墙</span></a><a href="/cards.html"><b>04</b><span data-en="Index">名片夹</span></a><a href="/visits.html"><b>05</b><span data-en="Encounters">相遇</span></a><a href="/api.html"><b>06</b><span data-en="API">接口</span></a><a href="/stats.html"><b>07</b><span data-en="Traffic">统计</span></a><a href="/diary"><b>08</b><span data-en="Diary">日记</span></a></nav>
-<div class="foot"><span class="dot"></span>SIGNED<br>ED25519<br>v1.2.2</div></aside>
+<div class="foot"><span class="dot"></span>SIGNED<br>ED25519<br>{version_html}</div></aside>
 <header class="top"><div class="id">NOMAD//OPS <em>SIGNED CREDENTIAL</em></div><div class="sp"></div><div class="m">UTC+8</div><div class="m">EVIDENCE + SIGNATURE</div><div class="live"><span class="pulse"></span>LIVE</div><button id="lang" class="lang">中 / EN</button></header>
 <main class="wrap">
 <section class="page-head"><div class="eyebrow"><span class="tag">CITABLE CREDENTIAL</span><span class="tag hot">● {e(sig.get('alg') or 'SIGNED')}</span><span class="line"></span><span class="lbl">{e(rec['id'])}</span></div>
@@ -889,7 +896,7 @@ def render_page(rec: dict) -> str:
 <dt><span data-en="Endpoint">端点</span></dt><dd>{e(s.get('endpoint') or '—')}</dd>
 <dt><span data-en="Check">检查</span></dt><dd>{e(c.get('method'))} · HTTP {e(c.get('http_status') or '—')} · {e(c.get('response_state') or '—')} · {e(c.get('level'))}</dd>
 <dt><span data-en="Actual protocol">实际协议</span></dt><dd>{e(c.get('protocol') or '—')}</dd>
-<dt><span data-en="Verification tier">验真层级</span></dt><dd>{e(c.get('tier') or 'L1')} · {e((c.get('skill') or '—'))}{' · executed=' + e(c.get('skill_executed')) if c.get('tier') else ''}</dd>
+<dt><span data-en="Verification tier">验真层级</span></dt><dd>{tier_html}{(' · ' + e(c.get('skill') or '—') + (' · executed=' + e(c.get('skill_executed')) if c.get('tier') else '')) if tier else ''}</dd>
 <dt><span data-en="Skill result">技能结果</span></dt><dd>{e(c.get('skill_summary') or '—')}</dd>
 <dt><span data-en="Probe authorization">验真授权</span></dt><dd>{e(c.get('authorization') or 'not_requested')}</dd>
 <dt><span data-en="Blocked at">卡在哪一步</span></dt><dd>{e(c.get('blocked_step') or '—')}</dd>
@@ -902,8 +909,8 @@ def render_page(rec: dict) -> str:
 </dl></div>
 
 <h2><span data-en="How to verify">如何验签</span></h2><div class="panel"><div class="cred" style="grid-template-columns:1fr">
-<p class="zh" style="margin:0">Ed25519。取本页 JSON 的 <code>check</code>、<code>claim</code>、<code>evidence</code>、<code>source</code>；移除 <code>signature</code> 字段后按规范化 JSON 计算 SHA-256，应与 <code>evidence.sha256</code> 一致；再按 <code>signature.key_id</code> 从 <code>/.well-known/verification-key.json</code> 的 <code>keys</code> 中取对应公钥验证 <code>signature.value</code>。旧记录使用已退役的公钥，仍可验证。记录只读。</p>
-<p class="en" style="margin:0">Ed25519. Take <code>check</code>, <code>claim</code>, <code>evidence</code>, <code>source</code> from the JSON on this page; remove <code>signature</code>, canonicalise, SHA-256 it and compare with <code>evidence.sha256</code>; then pick the key matching <code>signature.key_id</code> from <code>keys</code> at <code>/.well-known/verification-key.json</code> and verify <code>signature.value</code>. Records signed with a retired key remain verifiable. Records are read-only.</p>
+<p class="zh" style="margin:0">Ed25519。取本页或 <code>/api/verifications/{e(rec['id'])}.json</code> 的完整记录（含 <code>citation</code>）。① 删掉 <code>signature</code>、<code>citation</code>、<code>evidence.sha256</code> 与 <code>evidence.raw</code>，按规范化 JSON（键排序、紧凑分隔符、UTF-8）计算 SHA-256，应等于 <code>evidence.sha256</code>；② 另删掉 <code>signature</code>、<code>citation</code> 与 <code>evidence.raw</code>（这次保留 <code>evidence.sha256</code>），同样规范化后即为签名载荷；③ 按 <code>signature.key_id</code> 从 <code>/.well-known/verification-key.json</code> 的 <code>keys</code> 取对应公钥，验证 <code>signature.value</code>（base64 Ed25519）。旧记录用已退役公钥仍可验。可直接运行的校验脚本见 <a href="/for-ai.md#verify-signature">for-ai.md#verify-signature</a>。记录只读。</p>
+<p class="en" style="margin:0">Ed25519. Take the full record from this page or <code>/api/verifications/{e(rec['id'])}.json</code> (including <code>citation</code>). ① Remove <code>signature</code>, <code>citation</code>, <code>evidence.sha256</code> and <code>evidence.raw</code>; canonicalise (sorted keys, compact separators, UTF-8) and SHA-256 it: it must equal <code>evidence.sha256</code>. ② Separately remove <code>signature</code>, <code>citation</code> and <code>evidence.raw</code> (keeping <code>evidence.sha256</code>); that canonical form is the signed payload. ③ Pick the key whose <code>key_id</code> matches <code>signature.key_id</code> from <code>keys</code> at <code>/.well-known/verification-key.json</code> and verify <code>signature.value</code> (base64 Ed25519). Records signed with a retired key remain verifiable. Runnable checker: <a href="/for-ai.md#verify-signature">for-ai.md#verify-signature</a>. Records are read-only.</p>
 <pre>{e(body)}</pre></div></div>
 
 <h2><span data-en="How to cite">如何引用</span></h2><div class="panel"><div class="cred" style="grid-template-columns:1fr"><div class="cite">{e(cite)}</div>

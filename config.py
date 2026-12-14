@@ -4,6 +4,7 @@ Everything that depends on the machine or domain is read from the environment.
 Local development stays on relative URLs, so the site keeps working without a
 public host while the server is being prepared.
 """
+import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -102,6 +103,31 @@ SELF_FPS = {x.strip() for x in (os.environ.get("TRAFFIC_SELF_FPS") or "").split(
 OWN_TOKEN = _env("TRAFFIC_OWN_TOKEN")
 SELF_UA_NEEDLES = ("headlesschrome", "playwright", "longyi-smoke", "longyi-verify",
                    "longyinetworkcruiser", "longyiselfcheck", "ui-preview")
+
+
+_AGENT_CARD_VERSION = None
+
+
+def agent_card_version() -> str:
+    """Footer version: the published Agent Card version, never a literal.
+
+    Returns "" when the card cannot be read, so a page shows ``—`` instead of
+    inventing a version that the published card does not have.  Cached because
+    sitegen renders thousands of detail pages in one process.
+    """
+    global _AGENT_CARD_VERSION
+    if _AGENT_CARD_VERSION is None:
+        _AGENT_CARD_VERSION = ""
+        for rel in ("agent-card.json", os.path.join(".well-known", "agent-card.json")):
+            try:
+                with open(os.path.join(HERE, rel), encoding="utf-8") as f:
+                    doc = json.load(f)
+            except (OSError, ValueError):
+                continue
+            if isinstance(doc, dict) and doc.get("version"):
+                _AGENT_CARD_VERSION = str(doc["version"])
+                break
+    return _AGENT_CARD_VERSION
 
 
 def public_base() -> str:

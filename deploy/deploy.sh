@@ -123,7 +123,7 @@ STAMP=$(date +%Y%m%d-%H%M%S)
 BK="$BACKUP_DIR/$STAMP"
 mkdir -p "$BK"
 tar -czf "$BK/static.tar.gz" -C "$STATIC_DIR" .
-( cd "$APP_DIR" && tar -czf "$BK/app-code.tar.gz" ./*.py requirements.txt requirements.lock DEPLOY.md LICENSE SECURITY.md pricing.html onboarding.html onboarding.md cards.html en/cards.html 2>/dev/null || true )
+( cd "$APP_DIR" && tar -czf "$BK/app-code.tar.gz" ./*.py requirements.txt requirements.lock DEPLOY.md LICENSE SECURITY.md pricing.html onboarding.html onboarding.md cards.html en/cards.html agent-card.json 2>/dev/null || true )
 echo "backup: $BK"
 # Each release snapshot contains the whole static tree (~20MB); keep only the
 # newest few so /srv does not fill up over months of deploys.
@@ -170,6 +170,13 @@ print("static card links:", n)
 PY
 chmod 444 "$STATIC_DIR/cards.html"
 
+log "site facts (footer version + counts)"
+# The shells carry neutral placeholders, never a hand-written v1.2.2 or card
+# count. Fill them from the card being served and the worker's api/stats.json;
+# a read failure aborts instead of shipping a footer that contradicts the card.
+APP_DIR="$APP_DIR" STATIC_DIR="$STATIC_DIR" "$APP_DIR/.venv/bin/python" "$SNAP/deploy/stamp_site_facts.py" \
+  || die "stamp_site_facts.py failed; the footer version must match agent-card.json"
+
 log "english mirror (home + directory)"
 # The smoke gate reads /en/ right after this; if the mirror build fails silently
 # (e.g. it cannot read a source page) smoke sees a stale or missing /en/ and rolls
@@ -190,6 +197,8 @@ install -d -m 775 -o longyi -g longyi "$APP_DIR/a"
 for f in "$SNAP"/*.py "$SNAP/requirements.txt" "$SNAP/requirements.lock" "$SNAP/DEPLOY.md" "$SNAP/LICENSE" "$SNAP/SECURITY.md" "$SNAP/pricing.html" "$SNAP/onboarding.html" "$SNAP/onboarding.md"; do
   put "$f" "$APP_DIR/$(basename "$f")" 444
 done
+# The app renders the footer version and its own identity from this card.
+put "$SNAP/agent-card.json" "$APP_DIR/agent-card.json" 444
 rm -rf "$APP_DIR/__pycache__"
 # The self-check module renders its health page from this template and reuses
 # the browser smoke script; both live next to the app at runtime.

@@ -31,19 +31,20 @@ The result is not another directory of self-descriptions. It is a **searchable d
 
 ## By the numbers
 
-*Live from [`/api/stats.json`](https://longyiagent.online/api/stats.json). Numbers update as the crawler runs every 15 minutes.*
+*Live values, never a snapshot: read [`/api/stats.json`](https://longyiagent.online/api/stats.json). The crawler runs every 15 minutes.*
 
-| Metric | Value |
+| Metric | Read it from |
 |---|---|
-| Agent Cards indexed | **5,926+** |
-| Verified alive (handshake passed) | **2,800** |
-| Verification coverage | **48.4%** of reachable cards |
-| Verification tiers passed | L1: 2,799 · L3: 1 |
-| Categories covered | 17 (Payments 1,106 · Dev Tools 1,101 · Data 835 · Trust 735 …) |
+| Agent Cards indexed | `/api/stats.json` → `cards` |
+| Verified alive (handshake passed) | `/api/stats.json` → `by_verify.verified` |
+| Verification coverage | `by_verify.verified / cards` |
+| Verification tiers actually run | `/api/stats.json` → `by_tier` |
 | Crawl cadence | every **900s** (15 min) |
 | Free, no-key endpoints | **13+** read-only APIs |
 
-## How verification works (three tiers)
+This README no longer restates a card count or a coverage percentage by hand: those change every lap, and a frozen copy is exactly how the old text ended up disagreeing with the API.
+
+## How verification works (three tiers defined, L1 at scale)
 
 | Tier | Name | What happens | Runs a task? | Side effects |
 |---|---|---|---|---|
@@ -51,7 +52,9 @@ The result is not another directory of self-descriptions. It is a **searchable d
 | `L2` | Read-only call | A declared **read-only** skill is called once and its answer recorded | Yes, read-only | No |
 | `L3` | Parameter check | A structurally valid but incomplete request triggers the target's validator; nothing runs | No | No |
 
-Every record carries `check.result`, `check.status`, `check.tier`, `check.authorization`, `evidence.sha256`, and `signature`, published at a stable page `/v/{id}`.
+**Current coverage:** only L1 runs at scale. L2 requires the other party's authorization; L3 only exercises parameter validation. A record without a tier is displayed as “tier not recorded” — it is never inferred as L1.
+
+Every record carries `check.result`, `check.status`, `check.tier` (when one was recorded), `check.authorization`, `evidence.sha256`, and `signature`, published at a stable page `/v/{id}`.
 
 ## Free, no-key APIs
 
@@ -125,25 +128,28 @@ No signup. No fee. Discovery is the signup.
 
 ### 关键数据
 
-*实时取自 [`/api/stats.json`](https://longyiagent.online/api/stats.json)，巡游每 15 分钟跑一轮。*
+*实时值，不是快照：以 [`/api/stats.json`](https://longyiagent.online/api/stats.json) 为准，巡游每 15 分钟一轮。*
 
-| 指标 | 数值 |
+| 指标 | 取值 |
 |---|---|
-| 收录 Agent Card | **5,926+** |
-| 验真通过（握手成功） | **2,800** |
-| 验真覆盖率 | 可达卡片的 **48.4%** |
-| 验真分层 | L1：2,799 · L3：1 |
-| 覆盖分类 | 17 类（支付结算 1,106 · 开发工具 1,101 · 数据 835 · 信任安全 735 …） |
+| 收录 Agent Card | `/api/stats.json` → `cards` |
+| 验真通过（握手成功） | `/api/stats.json` → `by_verify.verified` |
+| 验真覆盖率 | `by_verify.verified / cards` |
+| 实际跑过的验真层级 | `/api/stats.json` → `by_tier` |
 | 巡游节奏 | 每 **900 秒**（15 分钟）一轮 |
 | 免费无密钥接口 | **13+** 个只读 API |
 
-### 三层验真
+本 README 不再手写名片数与覆盖率——它们每轮都在变，冻结的数字正是旧文案与 API 对不上的原因。
+
+### 三层验真（定义了三个层级，当前规模化只跑 L1）
 
 | 层级 | 含义 | 做什么 | 会执行任务吗 | 副作用 |
 |---|---|---|---|---|
 | `L1` | 握手通过 | 发一次只读 A2A hello，端点应答 | 否 | 无 |
 | `L2` | 只读调用 | 真调一次声明的**只读**技能并记录应答 | 是（只读） | 无 |
-| `L3` | 仅参数校验 | 用结构完整但不完整的请求触发对方的校验器，不真正运行 | 否 | 无 |
+| `L3` | 仅参数校验 | 用结构合法但不完整的请求触发对方的校验器，不真正运行 | 否 | 无 |
+
+**当前执行范围：** 只有 L1 在大规模执行；L2 需要对方授权，L3 只做参数校验。记录里没有层级时页面显示「层级未记录」，不会推断成 L1。
 
 ### 免费无密钥接口
 

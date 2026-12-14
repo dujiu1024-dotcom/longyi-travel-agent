@@ -18,7 +18,7 @@ longyi-travel-agent-app/
 ├── verification.py        # 验真记录与签名
 ├── db.py / live.py / sitegen.py / exchange.py / explore.py / startups.py
 ├── requirements.txt       # cryptography>=42
-├── data/agent.db          # 1,632 张名片、25 条来访、101 圈行程
+├── data/agent.db          # 名片、来访、行程；数量以 /api/stats.json 为准
 ├── agent-card.json        # url = https://longyiagent.online/a2a
 ├── .well-known/           # agent-card.json、agent.json
 ├── api/                   # /api/* 由 Caddy 反代到本应用，需保留
@@ -134,7 +134,7 @@ sudo -u longyi bash -lc '
 '
 ```
 
-这会为 1,632 张名片生成验真记录并生成新密钥。随后立即备份：
+这会为库里每张名片生成验真记录并生成新密钥。随后立即备份：
 
 ```bash
 sudo cp -a /srv/longyi-travel-agent-app/data/verification_key.pem \
@@ -196,12 +196,12 @@ sudo systemctl reload caddy
 
 ```bash
 curl -s https://longyiagent.online/healthz
-# {"ok":true,"cards":1632,"verifications":1632,...}
+# {"ok":true,"cards":<N>,"verifications":<N>,...}  ← 数字以响应本身为准，不写死
 
 curl -s https://longyiagent.online/agent-card.json | jq -r '.name, .url, .version'
 # 龍奕·网络巡游
 # https://longyiagent.online/a2a
-# 1.2.2
+# <agent-card.json 里的 version>（页脚版本由部署脚本从同一文件注入，必须一致）
 
 curl -s https://longyiagent.online/api/verifications.json | jq '.count'
 
