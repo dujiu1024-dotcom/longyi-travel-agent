@@ -408,8 +408,14 @@ sudo journalctl -t longyi-alert --since -24h --no-pager
 - `https://www.longyiagent.online/` 永久跳转到 apex
 - Caddy 证书剩余天数 < 14 天告警
 - `/`、`/srv` 磁盘使用率 > 85% 告警
-- 私有备份仓库最后一次提交超过 60 小时告警（checkout 不存在则跳过）
+- 私有备份仓库 **已推送** 的最新提交超过 60 小时告警（只比 `origin/<branch>`，
+  本地有提交没推上去也会告警；checkout 不存在则跳过）
 - 仅在本机：Web、worker、backup timer 是否 active（unit 内 `PROBE_LOCAL_SERVICES=1`）
+- 仅在本机：Web、worker 的 cgroup `MemoryCurrent` 占 `MemoryMax` 超过 96% 告警
+  （`PROBE_MEM_MAX_PCT`，自检里 90% 只是 warn）
+- 仅在本机：journal 最近 24 小时内 `database is locked` 超过 10 次告警
+- 每次运行打印一行 `trust ...`：hello 回应率、`needs_skill` 占比、验真覆盖率，
+  取自 `/api/trust.json`（见 13.4）
 
 失败会调用 `alert.sh` 并让 probe unit 失败：
 
@@ -440,4 +446,61 @@ sudo bash /srv/longyi-travel-agent-src/deploy/inspect.sh
   统计 `lap finished rc!=0` 的失败轮次；
 - **部署重启**：从 `/var/lib/longyi-deploy/restarts.log` 读取并由 deploy.sh
   单列记录，不计入崩溃统计。
+
+### 13.4 阶段零新增指标：从哪读、阈值、边界
+
+| 指标 | 读哪里 | 阈值（默认，可用环境变量改） | 本机才可读 |
+| --- | --- | --- | --- |
+| `database is locked` 次数 | worker：`data/worker-errors.log`（及 `.1`），selfcheck 检查 `db_locked`；web+worker：`journalctl -u longyi-travel-agent -u longyi-travel-agent-worker \| grep -c 'database \(table \)\?is locked'`，probe 每 5 分钟一次 | `DB_LOCKED_MAX_24H=10` 次 / 24h；probe 用 `PROBE_LOCK_MAX=10`、`PROBE_LOCK_WINDOW_H=24` | 是 |
+| web / worker 内存 | `systemctl show -p MemoryCurrent,MemoryMax,MemoryHigh,MainPID <unit>`（selfcheck `memory` 检查，另读 `/proc/<MainPID>/status` 的 VmRSS）；probe 只读 `MemoryCurrent/MemoryMax` | `MEM_WARN_PCT=90`、`MEM_FAIL_PCT=96`（占 `MemoryMax`）：web 1G 即约 922M warn / 983M fail，worker 512M 即 461M / 492M；probe 只在 ≥96% 时告警（`PROBE_MEM_MAX_PCT=96`）。web 稳态约 850MiB（≈87%），warn 不要低于 90；worker 在 `MemoryHigh=384M` 就被节流，要更早发现爬升需单独调阈值。无 `MemoryMax` 时用 `MEM_RSS_WARN_MB=900` | 是 |
+| 备份成功推送时间 | `git -C /srv/longyi-backup log -1 --format=%ct origin/main`，并用 `git rev-list --count origin/main..HEAD` 判断是否领先；selfcheck `backup_push`、probe 第 6 段 | `BACKUP_MAX_AGE_HOURS=48`（selfcheck）/ `PROBE_BACKUP_MAX_AGE_HOURS=60`（probe）；`ahead>0` 一律算失败 | 需 checkout |
+| hello 回应率 / `needs_skill` 占比 | `GET /api/trust.json`：`hello.reply_rate`（`hello.ok / hello.sent`，7 天窗口）、`hello.sent`、`hello.ok`、`needs_skill.ratio`（`needs_skill.count / needs_skill.attempts`）、`coverage.ratio`、`coverage.recorded_ratio`、`updated`。probe 每次把数字写进 journal；也可直接 `curl -s …/api/trust.json \| jq '.hello, .needs_skill, .coverage'` | 目标值见 `trust.py` 的 `TARGETS`：reply ≥ 0.50、needs_skill ≤ 0.10、coverage ≥ 0.40；probe 默认只报数不告警，需要门禁时设 `PROBE_TRUST_MIN_REPLY=0.5` | 否（HTTP） |
+| 发布预检：密钥是否配置 | `sudo bash deploy/probe.sh --preflight`：先读 `/etc/longyi-travel-agent.env`（systemd 交给应用的同一份），读不到再看进程环境；selfcheck 检查 `secrets` 读自身环境 | `PROBE_AUTH_SECRET` 必须 SET（否则 `/authorize`、`/deny`、`/stop` 会退化为签名派生密钥）；`OPS_ADMIN_TOKEN` 未设时 `/api/actions` 回退用 `PROBE_AUTH_SECRET`。只输出 SET/UNSET，不打印值、长度或前缀 | 是（读 0600 env 文件） |
+
+四个新检查已并入 `selfcheck.py` 的 `CHECK_ORDER`，会出现在
+`data/selfcheck-report.json`、`/api/selfcheck.html` 和告警文本里。
+`db_locked` / `memory` / `backup_push` 为 high，`secrets` 为 medium；
+`secrets` 只在 `PROBE_AUTH_SECRET` 未配置时判失败（此时 alert.sh 按 6 小时
+冷却提醒一次，`OPS_ADMIN_TOKEN` 未设只写进摘要，因为 `/api/actions` 仍会回退）：
+
+```bash
+sudo systemctl start longyi-selfcheck.service
+sudo journalctl -u longyi-selfcheck -n 40 --no-pager
+# 只跑新增的四项
+sudo -u longyi-roamer /srv/longyi-travel-agent-app/.venv/bin/python \
+  /srv/longyi-travel-agent-app/selfcheck.py --check db_locked --check memory \
+  --check backup_push --check secrets --no-browser
+```
+
+查看最近 24 小时的原始数字（不依赖 selfcheck 页面）：
+
+```bash
+# 推送时间与本地领先量
+sudo git -C /srv/longyi-backup log -1 --format='pushed %ci' origin/main
+sudo git -C /srv/longyi-backup rev-list --count origin/main..HEAD
+
+# 内存（字节）
+systemctl show -p MemoryCurrent,MemoryMax,MemoryHigh longyi-travel-agent longyi-travel-agent-worker
+
+# 锁冲突（两个 unit）
+sudo journalctl -u longyi-travel-agent -u longyi-travel-agent-worker \
+  --since -24h --no-pager -o cat | grep -ic 'database \(table \)\?is locked'
+```
+
+边界（这些数字不是全量，读的时候要带上口径）：
+
+- `database is locked`：`db.connect()` 设了 `busy_timeout=20000`，SQLite 在 C 层
+  重试，20 秒内的等待不会抛错，也就不会进日志。现在统计到的是「超过 20 秒
+  才失败」的那部分，是下限。要统计无声重试次数，需要在 `db.py` 的
+  `connect()` 挂一个计数（该文件归后端 owner）。
+- web 进程不写 `data/worker-errors.log`，所以 selfcheck 的 `db_locked` 只覆盖
+  worker；web 侧由 probe 的 journal 扫描覆盖，两者相加才是全部可见事件。
+- 内存读的是 cgroup v2；cgroup v1 或容器里探测不到时 probe 打印 `skip`，
+  selfcheck 标为「跳过」，不当作故障。
+- 备份推送用本地已知的 `origin/<branch>` 引用比较：`backup.sh` 成功 push 时
+  会更新它，因此 push 失败必然体现为 `ahead>0`；但它不会自己联网 fetch，
+  远端被外部改动不会在这里暴露（恢复演练会单独核对内容）。
+- hello 回应率来自 `/api/trust.json` 的 7 天窗口，`needs_skill` 比例的分母是
+  真正尝试过的名片数（`attempts`），不是全部名片，读数和页面口径要一致。
+
 

@@ -13,6 +13,10 @@ Every check below exists because the site really broke that way once:
     internal_leak       a public document exposed 127.0.0.1:8000
     white_screen        a deploy left a page blank (real-browser smoke)
     traffic             spoofed crawler UAs or an abnormal share of our own traffic
+    db_locked           SQLite lock waits surfaced as "database is locked"
+    memory              the web or worker cgroup approached MemoryMax
+    backup_push         the local backup commit never reached origin
+    secrets             a release ran without PROBE_AUTH_SECRET / OPS_ADMIN_TOKEN
 
 Layer 1 is read-only: a check never writes.  Layer 2 is the small, explicit
 whitelist in HEALERS: regenerate pages, re-sign a stale record, put overdue
@@ -701,6 +705,115 @@ def check_traffic(doc=None, jsonl_text="", sample_n=SAMPLE_N) -> dict:
                            "self_ratio": round(self_ratio, 3), "spoof": spoof})
 
 
+def _short_unit(unit):
+    return {"longyi-travel-agent": "web", "longyi-travel-agent-worker": "worker",
+            "longyi-travel-agent.service": "web",
+            "longyi-travel-agent-worker.service": "worker"}.get(str(unit), str(unit))
+
+
+def _mb(value):
+    return "-" if value is None else "%.0fM" % (value / 1048576.0)
+
+
+def check_db_locked(window_h=None, sample_n=SAMPLE_N) -> dict:
+    """Surfaced "database is locked" errors in the window.
+
+    db.connect() sets busy_timeout=20000, so SQLite retries inside the C layer
+    and most contention never raises.  What can be counted here is the subset
+    that outlived the timeout and reached data/worker-errors.log; the web
+    process never writes that file, so deploy/probe.sh also scans journald for
+    the same string across both units.  Both are a floor, not a total.
+    """
+    import monitor
+    try:
+        doc = monitor.db_lock_events(window_hours=window_h)
+    except Exception as e:
+        return _skipped("db_locked", "database is locked 次数", "high",
+                        "读取 worker-errors.log 失败：" + _text(e, 120))
+    ok = bool(doc.get("ok"))
+    source = "%d 个日志" % len(doc.get("sources") or [])
+    if not doc.get("sources"):
+        source = "无 worker-errors.log（worker 未报错）"
+    summary = "%d 次 / %.0fh（阈值 %d，%s；只统计超过 busy_timeout 的）" % (
+        doc.get("count", 0), doc.get("window_h", 0), doc.get("max", 0), source)
+    return _result("db_locked", "database is locked 次数", "high", ok, summary,
+                   doc.get("count", 0), doc.get("events") or [], detail=doc)
+
+
+def check_memory(sample_n=SAMPLE_N) -> dict:
+    """cgroup MemoryCurrent against MemoryMax for the web and worker units."""
+    import monitor
+    try:
+        doc = monitor.memory_usage()
+    except Exception as e:
+        return _skipped("memory", "进程内存（cgroup/RSS）", "high",
+                        "无法读取 cgroup 内存：" + _text(e, 120))
+    if not doc.get("known"):
+        return _skipped("memory", "进程内存（cgroup/RSS）", "high",
+                        "systemctl / cgroup v2 不可用（本地或容器）")
+    pieces = []
+    for r in doc.get("units") or []:
+        if r.get("state") == "unknown":
+            continue
+        pct = "-" if r.get("pct") is None else "%.1f%%" % r["pct"]
+        limit = _mb(r.get("max")) if r.get("max") else "无限制"
+        pieces.append("%s %s (%s/%s, RSS %s)" % (_short_unit(r["unit"]), pct,
+                                                _mb(r.get("current")), limit, _mb(r.get("rss"))))
+    ok = bool(doc.get("ok"))
+    summary = "；".join(pieces) + "（warn %.0f%% / fail %.0f%% of MemoryMax）" % (
+        doc.get("warn_pct", 0), doc.get("fail_pct", 0))
+    return _result("memory", "进程内存（cgroup/RSS）", "high", ok, summary,
+                   doc.get("over", 0), doc.get("units") or [], detail=doc)
+
+
+def check_backup_push(sample_n=SAMPLE_N) -> dict:
+    """Local backup commit vs origin/<branch>: freshness must mean "pushed"."""
+    import monitor
+    try:
+        doc = monitor.backup_age()
+    except Exception as e:
+        return _skipped("backup_push", "备份推送（本地 vs 远端）", "high",
+                        "无法读取备份仓库：" + _text(e, 120))
+    if not doc.get("present"):
+        return _skipped("backup_push", "备份推送（本地 vs 远端）", "high",
+                        "备份 checkout 不在本机：" + str(doc.get("repo")))
+    ok = bool(doc.get("ok"))
+    pieces = ["本地 HEAD %s %s" % (doc.get("local_commit") or "-", doc.get("local_commit_at") or "-"),
+              "远端 %s %s" % (doc.get("remote_ref"), doc.get("remote_commit_at") or "缺失")]
+    if doc.get("remote_age_h") is not None:
+        pieces.append("远端 %.1fh 前（阈值 %.0fh）" % (doc["remote_age_h"], doc.get("max_age_h", 0)))
+    pieces.append("领先 %s / 落后 %s" % (doc.get("ahead"), doc.get("behind")))
+    if doc.get("error"):
+        pieces.append(doc["error"])
+    return _result("backup_push", "备份推送（本地 vs 远端）", "high", ok,
+                   "；".join(pieces), 0 if ok else 1,
+                   [{"branch": doc.get("branch"), "ahead": doc.get("ahead"),
+                     "behind": doc.get("behind"), "remote_age_h": doc.get("remote_age_h")}],
+                   detail=doc)
+
+
+SECRET_KEYS = ("PROBE_AUTH_SECRET", "OPS_ADMIN_TOKEN")
+
+
+def check_secrets(env=None) -> dict:
+    """Release preflight: are the two operational secrets configured?
+
+    Only presence is reported -- never the value, its length or a prefix.  The
+    process environment under systemd already contains EnvironmentFile entries,
+    so no root-only file read is needed here; deploy/probe.sh --preflight does
+    the same check on the file itself before a release.
+    """
+    env = os.environ if env is None else env
+    state = {k: ("SET" if str(env.get(k) or "").strip() else "UNSET") for k in SECRET_KEYS}
+    ok = state["PROBE_AUTH_SECRET"] == "SET"
+    summary = "；".join("%s=%s" % (k, v) for k, v in state.items())
+    if state["OPS_ADMIN_TOKEN"] == "UNSET":
+        summary += "（/api/actions 会回退用 PROBE_AUTH_SECRET）"
+    return _result("secrets", "发布预检：密钥是否已配置", "medium", ok, summary,
+                   0 if ok else 1, [{"key": k, "state": v} for k, v in state.items()],
+                   detail={"keys": state, "note": "只报告 SET/UNSET，不打印值"})
+
+
 # ---------------------------------------------------------------------------
 # Layer 2: reversible, idempotent healers.  No deletes, no semantic guesses.
 # ---------------------------------------------------------------------------
@@ -941,6 +1054,10 @@ PLAIN_CHECKS = {
     "internal_leak": ("内部信息可能露到公网了", "别人可能看到不该公开的内容", "请尽快看一眼"),
     "white_screen": ("网站首页白屏了", "访客打开首页会看到空白，其他页面可能正常", "请打开网站确认"),
     "traffic": ("访问量突然不正常", "可能有假流量，正常访客会变慢", "请确认流量口径"),
+    "db_locked": ("数据库锁等待变多了", "写入排队会让新名片和验真更新变慢", "请查看 worker / web 日志里的锁冲突"),
+    "memory": ("服务器内存吃紧了", "接近 systemd 的硬上限，可能被 OOM 杀掉重启", "请确认是否有内存泄漏或流量突增"),
+    "backup_push": ("备份没有推上去", "本地有提交但远端没更新，出事时可能没有新备份", "请检查 git push 的 SSH key 与网络"),
+    "secrets": ("发布密钥没配齐", "控制接口或内部接口的鉴权会退化或失效", "请在 /etc/longyi-travel-agent.env 补齐"),
 }
 
 HEAL_PLAIN = {
@@ -1115,7 +1232,8 @@ def _escalate(r, st, now, alert_fn, reason):
 # Health page
 # ---------------------------------------------------------------------------
 CHECK_ORDER = ("status_vs_records", "ghost_cards", "category_counts", "doc_enums", "worker",
-               "retry_backlog", "indexnow", "internal_leak", "white_screen", "traffic")
+               "retry_backlog", "indexnow", "internal_leak", "white_screen", "traffic",
+               "db_locked", "memory", "backup_push", "secrets")
 
 
 def _render_page(report):
@@ -1315,6 +1433,14 @@ def collect(con, opts):
                 pass
             traffic_doc = _traffic_from_jsonl(text) if text else None
         results.append(check_traffic(traffic_doc))
+    if want("db_locked"):
+        results.append(check_db_locked())
+    if want("memory"):
+        results.append(check_memory())
+    if want("backup_push"):
+        results.append(check_backup_push())
+    if want("secrets"):
+        results.append(check_secrets())
     return results
 
 
