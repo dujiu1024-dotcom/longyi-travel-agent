@@ -1,6 +1,6 @@
 # 龍奕·网络巡游 — Agent Card collection
 
-Updated 2026-12-03T03:29:12Z · 1 cards. JSON: https://agent.test/api/cards.json
+Updated 2026-12-14T16:51:41Z · 1 cards. JSON: https://agent.test/api/cards.json
 
 
 ## Uncategorized / 未分类 (1)
