@@ -256,6 +256,19 @@ DRILL_SRC=/srv/longyi-backup sudo -E bash deploy/backup_restore_drill.sh
 
 回滚：
 
+发布门禁（`deploy.sh` 的 smoke）失败时自动执行，无需手工介入：
+
+```bash
+BK=/srv/backups/<时间戳> sudo -E bash /srv/longyi-travel-agent-src/deploy/rollback.sh
+```
+
+它按 `static.tar.gz`、`app-code.tar.gz`、`system.tar.gz`（Caddyfile、systemd
+unit、签名密钥 drop-in、sudoers、logrotate、journald）恢复上一版，把这次发布
+新增的 `/etc` 文件删掉，然后重启服务。任何一步失败都会打印步骤名并非零退出，
+不会把半恢复的主机报成「已回滚」。
+
+完全手工时按以下顺序：
+
 1. `sudo systemctl stop longyi-travel-agent`
 2. 恢复上一版应用目录与 `data/agent.db`、`verification_key.pem`
 3. `sudo systemctl start longyi-travel-agent`

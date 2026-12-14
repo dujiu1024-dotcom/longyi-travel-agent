@@ -125,6 +125,14 @@ mkdir -p "$BK"
 tar -czf "$BK/static.tar.gz" -C "$STATIC_DIR" .
 ( cd "$APP_DIR" && tar -czf "$BK/app-code.tar.gz" ./*.py requirements.txt requirements.lock DEPLOY.md LICENSE SECURITY.md pricing.html onboarding.html onboarding.md cards.html en/cards.html 2>/dev/null || true )
 echo "backup: $BK"
+# The /etc files this deploy overwrites (Caddyfile, units, signing-key drop-in,
+# sudoers, logrotate, journald) get a rollback point for the same reason static
+# and app code do: without one, a failed release leaves a new unit or drop-in in
+# place and the "previous release" never actually comes back. rollback.sh owns
+# the file list so the snapshot and the restore cannot drift apart.
+if ! bash "$SNAP/deploy/rollback.sh" --snapshot-system "$BK"; then
+  die "cannot snapshot system config into $BK; refusing to deploy without a rollback point"
+fi
 # Each release snapshot contains the whole static tree (~20MB); keep only the
 # newest few so /srv does not fill up over months of deploys.
 BACKUP_KEEP=${BACKUP_KEEP:-5}
@@ -329,18 +337,15 @@ systemctl reload caddy
 log "post-deploy smoke tests"
 if ! SMOKE_BASE=${SMOKE_BASE:-https://longyiagent.online} SMOKE_BROWSER="$SMOKE_BROWSER" \
        APP_DIR="$APP_DIR" REPO_DIR="$REPO_DIR" bash "$SNAP/deploy/smoke.sh"; then
-  log "smoke failed; rolling back static and app code"
-  # The backup was taken before install, so this restores the last serving release.
-  tar -xzf "$BK/static.tar.gz" -C "$STATIC_DIR" --overwrite >/dev/null 2>&1 || true
-  find "$STATIC_DIR" -type d -exec chmod 555 {} + 2>/dev/null || true
-  find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chmod 444 {} + 2>/dev/null || true
-  find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chown root:root {} + 2>/dev/null || true
-  tar -xzf "$BK/app-code.tar.gz" -C "$APP_DIR" --overwrite >/dev/null 2>&1 || true
-  chmod 444 "$APP_DIR"/*.py "$APP_DIR/requirements.txt" "$APP_DIR/requirements.lock" "$APP_DIR/DEPLOY.md" "$APP_DIR/LICENSE" "$APP_DIR/SECURITY.md" "$APP_DIR/pricing.html" "$APP_DIR/onboarding.html" "$APP_DIR/onboarding.md" 2>/dev/null || true
-  rm -rf "$APP_DIR/__pycache__"
-  systemctl restart "$WEB_SERVICE" || true
-  systemctl try-restart "$WORKER_SERVICE" >/dev/null 2>&1 || true
-  systemctl reload caddy >/dev/null 2>&1 || true
+  log "smoke failed; rolling back static, app code and system config"
+  # The backup was taken before install, so this restores the last serving
+  # release. A rollback that only partly succeeds must not be reported as a
+  # rollback: rollback.sh exits non-zero and names the steps that failed.
+  if ! BK="$BK" STATIC_DIR="$STATIC_DIR" APP_DIR="$APP_DIR" \
+         WEB_SERVICE="$WEB_SERVICE" WORKER_SERVICE="$WORKER_SERVICE" \
+         bash "$SNAP/deploy/rollback.sh"; then
+    die "smoke failed AND rollback reported failed steps; the host needs manual recovery (backup: $BK, failed revision: $REV)"
+  fi
   die "smoke failed; rolled back to the previous release (new revision $REV was not activated)"
 fi
 

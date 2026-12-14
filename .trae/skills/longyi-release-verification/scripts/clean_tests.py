@@ -63,7 +63,7 @@ def main() -> int:
     keep = args.keep
     try:
         copy_tree(repo, dest, files)
-        for rel in ("deploy/deploy.sh", "deploy/smoke.sh", "deploy/worker-loop"):
+        for rel in ("deploy/deploy.sh", "deploy/rollback.sh", "deploy/smoke.sh", "deploy/worker-loop"):
             if (dest / rel).is_file():
                 subprocess.run(["bash", "-n", rel], cwd=dest, check=True)
 
