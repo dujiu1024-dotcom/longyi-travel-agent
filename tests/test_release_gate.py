@@ -24,6 +24,7 @@ ENV_EXAMPLE = os.path.join(ROOT, "deploy", "longyi-travel-agent.env.example")
 APP_FILE_NAMES = (
     "server.py", "requirements.txt", "requirements.lock", "DEPLOY.md", "LICENSE",
     "SECURITY.md", "pricing.html", "onboarding.html", "onboarding.md", "sitefacts.py",
+    "agent-card.json",
 )
 
 

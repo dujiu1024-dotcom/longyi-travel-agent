@@ -37,7 +37,7 @@ APP_FILES=(
   requirements.txt requirements.lock
   DEPLOY.md LICENSE SECURITY.md
   pricing.html onboarding.html onboarding.md
-  sitefacts.py
+  sitefacts.py agent-card.json
 )
 
 # Every path deploy.sh overwrites under /. Listed here once: --snapshot-system

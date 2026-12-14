@@ -23,7 +23,7 @@
       "name": "Longyi Network Cruiser",
       "email": "dev@xiyue.tech"
     },
-    "x-product-version": "1.5.1",
+    "x-product-version": "1.5.4",
     "x-card-contract-version": "1.0",
     "x-version-definitions": {
       "product": "Published release/product version; same source as agent-card.json version.",
@@ -2102,49 +2102,100 @@
           "subjects": {
             "type": "object",
             "properties": {
-              "cards": {"type": "integer"},
-              "verification": {"type": ["integer", "null"]}
+              "cards": {
+                "type": "integer"
+              },
+              "verification": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
             }
           },
           "verification_records": {
             "type": "object",
             "description": "Latest rows are current subjects; immutable versions are not additional subjects. Null means unavailable, not zero.",
             "properties": {
-              "latest_rows": {"type": ["integer", "null"]},
-              "current_subjects": {"type": ["integer", "null"]},
-              "immutable_versions": {"type": ["integer", "null"]}
+              "latest_rows": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "current_subjects": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "immutable_versions": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
             }
           },
           "coverage": {
             "type": "object",
             "properties": {
-              "cards": {"type": "integer"},
-              "verified": {"type": "integer"},
-              "numerator": {"type": "integer"},
-              "denominator": {"type": "integer"},
-              "ratio": {"type": "number"},
-              "definition": {"type": "string"}
+              "cards": {
+                "type": "integer"
+              },
+              "verified": {
+                "type": "integer"
+              },
+              "numerator": {
+                "type": "integer"
+              },
+              "denominator": {
+                "type": "integer"
+              },
+              "ratio": {
+                "type": "number"
+              },
+              "definition": {
+                "type": "string"
+              }
             }
           },
           "external_citations": {
             "type": "object",
             "properties": {
-              "count": {"type": ["integer", "null"]},
-              "definition": {"type": "string"}
+              "count": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "definition": {
+                "type": "string"
+              }
             }
           },
           "versions": {
             "type": "object",
             "properties": {
-              "product": {"type": "string"},
-              "card_contract": {"type": "string"},
-              "api": {"type": "string"},
-              "status_vocabulary": {"type": "string"}
+              "product": {
+                "type": "string"
+              },
+              "card_contract": {
+                "type": "string"
+              },
+              "api": {
+                "type": "string"
+              },
+              "status_vocabulary": {
+                "type": "string"
+              }
             }
           },
           "definitions": {
             "type": "object",
-            "additionalProperties": {"type": "string"}
+            "additionalProperties": {
+              "type": "string"
+            }
           },
           "exchanged": {
             "type": "integer"
@@ -2425,12 +2476,27 @@
             "type": "object",
             "description": "Response-time embed metadata; it is not part of the signed payload.",
             "properties": {
-              "page": {"type": "string", "format": "uri"},
-              "badge": {"type": "string", "format": "uri"},
-              "json": {"type": "string", "format": "uri"},
-              "html": {"type": "string"},
-              "markdown": {"type": "string"},
-              "version": {"$ref": "#/components/schemas/CitationVersion"}
+              "page": {
+                "type": "string",
+                "format": "uri"
+              },
+              "badge": {
+                "type": "string",
+                "format": "uri"
+              },
+              "json": {
+                "type": "string",
+                "format": "uri"
+              },
+              "html": {
+                "type": "string"
+              },
+              "markdown": {
+                "type": "string"
+              },
+              "version": {
+                "$ref": "#/components/schemas/CitationVersion"
+              }
             }
           }
         },
@@ -2447,16 +2513,43 @@
         "type": "object",
         "description": "Distinguishes a moving subject alias from an immutable version address.",
         "properties": {
-          "version_id": {"type": "string"},
-          "version_no": {"type": "integer"},
-          "subject_id": {"type": "string"},
-          "record_sha256": {"type": "string"},
-          "alias": {"type": "string", "enum": ["latest", "permanent"]},
-          "immutable": {"type": "boolean", "description": "False for a moving latest alias; the referenced version itself remains immutable."},
-          "version_immutable": {"type": "boolean", "description": "Always true for the append-only signed payload."}
+          "version_id": {
+            "type": "string"
+          },
+          "version_no": {
+            "type": "integer"
+          },
+          "subject_id": {
+            "type": "string"
+          },
+          "record_sha256": {
+            "type": "string"
+          },
+          "alias": {
+            "type": "string",
+            "enum": [
+              "latest",
+              "permanent"
+            ]
+          },
+          "immutable": {
+            "type": "boolean",
+            "description": "False for a moving latest alias; the referenced version itself remains immutable."
+          },
+          "version_immutable": {
+            "type": "boolean",
+            "description": "Always true for the append-only signed payload."
+          }
         },
-        "required": ["version_id", "version_no", "subject_id", "record_sha256",
-                      "alias", "immutable", "version_immutable"]
+        "required": [
+          "version_id",
+          "version_no",
+          "subject_id",
+          "record_sha256",
+          "alias",
+          "immutable",
+          "version_immutable"
+        ]
       },
       "VerificationSummary": {
         "type": "object",
