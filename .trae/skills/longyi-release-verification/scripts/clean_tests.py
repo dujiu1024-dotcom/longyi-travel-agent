@@ -63,9 +63,12 @@ def main() -> int:
     keep = args.keep
     try:
         copy_tree(repo, dest, files)
-        for rel in ("deploy/deploy.sh", "deploy/smoke.sh", "deploy/worker-loop"):
-            if (dest / rel).is_file():
-                subprocess.run(["bash", "-n", rel], cwd=dest, check=True)
+        # Every deploy shell script, matching the CI gate, not a fixed shortlist.
+        scripts = sorted(str(p.relative_to(dest)) for p in (dest / "deploy").glob("*.sh"))
+        if (dest / "deploy" / "worker-loop").is_file():
+            scripts.append("deploy/worker-loop")
+        for rel in scripts:
+            subprocess.run(["bash", "-n", rel], cwd=dest, check=True)
 
         env = os.environ.copy()
         env.update(

@@ -140,6 +140,26 @@ fi
 json_check "$BASE/api/verifications.json" 'd.get("count") >= len(d.get("records") or []) and d.get("count") > 0 and d.get("returned") == len(d.get("records") or [])' "api/verifications.json"
 json_check "$BASE/api/trust.json" 'isinstance(d.get("score"), int)' "api/trust.json"
 json_check "$BASE/.well-known/verification-key.json" 'd.get("alg") in ("Ed25519", "HMAC-SHA256") and bool(d.get("key_id"))' "verification-key.json"
+
+# --- real signature gate ---------------------------------------------------
+# Row counts and a key_id string prove nothing. Take one real record, fetch the
+# public key named by its own key_id, recompute the evidence SHA-256 and verify
+# the Ed25519 signature locally, then require /v/<id> to display the same status
+# word from status.py. Any failure fails the release and deploy.sh rolls back.
+SIG_GATE="$(dirname "$0")/verify_record.py"
+if [ ! -f "$SIG_GATE" ]; then
+  fail "signature: $SIG_GATE is missing from the release snapshot"
+elif [ -z "$PY" ]; then
+  fail "signature: python3 not available for the Ed25519 gate"
+elif sig_report=$("$PY" "$SIG_GATE" --base "$BASE" --timeout "$TIMEOUT" \
+                    --status-module "$APP_DIR" --status-module "$REPO_DIR" 2>&1); then
+  ok "$(printf '%s\n' "$sig_report" | head -n 1 | sed 's/^PASS //')"
+  printf '%s\n' "$sig_report" | tail -n +2
+else
+  fail "signature: $(printf '%s\n' "$sig_report" | tail -n 1)"
+  printf '%s\n' "$sig_report" >&2
+fi
+
 json_check "$BASE/agent-card.json" 'isinstance(d.get("url"), str) and d["url"].endswith("/a2a")' "agent-card.json"
 json_check "$BASE/c/smoke/agent-card.json" 'isinstance(d.get("url"), str) and d["url"].endswith("/a2a")' "personal return address"
 json_check "$BASE/a2a" 'isinstance(d.get("methods"), list) and bool(d["methods"])' "a2a"

@@ -41,8 +41,24 @@ STATIC_DIR=${STATIC_DIR:-/srv/longyi-travel-agent}
 APP_DIR=${APP_DIR:-/srv/longyi-travel-agent-app}
 BACKUP_DIR=${BACKUP_DIR:-/srv/backups}
 RESTART_LOG=${RESTART_LOG:-/var/lib/longyi-deploy/restarts.log}
+STATE_DIR=$(dirname "$RESTART_LOG")
+# One append-only record per deploy attempt: the snapshot (and the revision it
+# was taken at) and every rollback outcome.  "Rolled back" is only evidence if
+# the restore steps and the post-rollback smoke result are written down.
+SNAPSHOT_LOG=${SNAPSHOT_LOG:-$STATE_DIR/snapshots.log}
+ROLLBACK_LOG=${ROLLBACK_LOG:-$STATE_DIR/rollbacks.log}
 WEB_SERVICE=longyi-travel-agent
 WORKER_SERVICE=longyi-travel-agent-worker
+# Every unit this script owns.  The same list is backed up, installed and
+# restored, so a rollback cannot leave a half-updated systemd unit behind.
+UNITS=(
+  "$WEB_SERVICE.service" "$WORKER_SERVICE.service" longyi-backup.service longyi-backup.timer
+  longyi-alert@.service longyi-probe.service longyi-probe.timer
+  longyi-maintenance.service longyi-maintenance.timer
+  longyi-selfcheck.service longyi-selfcheck.timer
+  longyi-monitor.service longyi-monitor.timer
+  longyi-restore-drill.service longyi-restore-drill.timer
+)
 # Real-browser console smoke is part of the gate by default. Set
 # SMOKE_BROWSER=0 only for a host deliberately without Node/Chromium.
 SMOKE_BROWSER=${SMOKE_BROWSER:-1}
@@ -74,6 +90,11 @@ LOCK_INODE=$(stat -c %i "$DEPLOY_LOCK" 2>/dev/null || echo "?")
 echo "deploy lock: $DEPLOY_LOCK (inode $LOCK_INODE, pid $$)"
 
 log "pull $BRANCH"
+# The revision that is serving right now, captured before the reset.  The first
+# execution resets and then re-execs, so it is handed to the re-exec through the
+# environment; otherwise the rollback target would read back as the new revision.
+PREV_REV=${DEPLOY_PREV_REV:-$(git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null || echo unknown)}
+echo "previous revision: $PREV_REV"
 git -C "$REPO_DIR" fetch --prune origin "$BRANCH"
 git -C "$REPO_DIR" checkout -q "$BRANCH"
 git -C "$REPO_DIR" reset --hard -q "origin/$BRANCH"
@@ -86,7 +107,7 @@ echo "revision: $REV"
 # keeps running for the whole deployment.
 if [ "${DEPLOY_REEXECUTED:-}" != "1" ] && ! cmp -s "$0" "$REPO_DIR/deploy/deploy.sh"; then
   echo "switching to deploy script from $REV"
-  DEPLOY_PINNED=1 DEPLOY_REEXECUTED=1 exec bash "$REPO_DIR/deploy/deploy.sh" "$@"
+  DEPLOY_PINNED=1 DEPLOY_REEXECUTED=1 DEPLOY_PREV_REV="$PREV_REV" exec bash "$REPO_DIR/deploy/deploy.sh" "$@"
 fi
 
 # Everything below installs from this immutable snapshot, not from the working
@@ -121,9 +142,54 @@ record_restart() {
 
 STAMP=$(date +%Y%m%d-%H%M%S)
 BK="$BACKUP_DIR/$STAMP"
-mkdir -p "$BK"
-tar -czf "$BK/static.tar.gz" -C "$STATIC_DIR" .
-( cd "$APP_DIR" && tar -czf "$BK/app-code.tar.gz" ./*.py requirements.txt requirements.lock DEPLOY.md LICENSE SECURITY.md pricing.html onboarding.html onboarding.md cards.html en/cards.html 2>/dev/null || true )
+mkdir -p "$BK" || die "cannot create backup directory $BK"
+log "snapshot $BK (revision $PREV_REV -> $REV)"
+# Nothing below this point is reversible unless the snapshot exists, so every
+# archive failure aborts the deploy instead of leaving a silently partial one.
+tar -czf "$BK/static.tar.gz" -C "$STATIC_DIR" . \
+  || die "backup failed: cannot archive $STATIC_DIR; refusing to deploy without a rollback point"
+# App snapshot covers what the install steps touch: top-level code, the deploy
+# helpers installed into $APP_DIR/deploy, the English mirror and the generated
+# detail pages in a/ (those change when the card data is rebuilt).
+app_items=()
+for f in "$APP_DIR"/*.py "$APP_DIR"/requirements.txt "$APP_DIR"/requirements.lock \
+         "$APP_DIR"/DEPLOY.md "$APP_DIR"/LICENSE "$APP_DIR"/SECURITY.md \
+         "$APP_DIR"/pricing.html "$APP_DIR"/onboarding.html "$APP_DIR"/onboarding.md \
+         "$APP_DIR"/cards.html; do
+  if [ -e "$f" ]; then app_items+=("$(basename "$f")"); fi
+done
+for d in a en deploy; do
+  if [ -d "$APP_DIR/$d" ]; then app_items+=("$d"); fi
+done
+[ "${#app_items[@]}" -gt 0 ] || die "backup failed: nothing to archive under $APP_DIR"
+tar -czf "$BK/app-code.tar.gz" -C "$APP_DIR" "${app_items[@]}" \
+  || die "backup failed: cannot archive app code under $APP_DIR; refusing to deploy"
+# Caddyfile and systemd units are installed by this script, so they must be part
+# of the same snapshot; otherwise a rollback leaves a new proxy/unit config
+# running with old code.
+[ -f /etc/caddy/Caddyfile ] || die "backup failed: /etc/caddy/Caddyfile missing; rollback could not restore it"
+cp -a /etc/caddy/Caddyfile "$BK/Caddyfile" || die "backup failed: cannot copy /etc/caddy/Caddyfile"
+install -d -m 700 "$BK/system" || die "backup failed: cannot create $BK/system"
+printf '%s\n' "${UNITS[@]}" > "$BK/units.list" || die "backup failed: cannot write $BK/units.list"
+for u in "${UNITS[@]}"; do
+  if [ -f "/etc/systemd/system/$u" ]; then
+    cp -a "/etc/systemd/system/$u" "$BK/system/$u" || die "backup failed: systemd unit $u"
+  fi
+done
+for unit in "$WEB_SERVICE" "$WORKER_SERVICE"; do
+  conf="/etc/systemd/system/$unit.service.d/signing-key.conf"
+  if [ -f "$conf" ]; then
+    install -d -m 700 "$BK/system/$unit.service.d" || die "backup failed: $unit.service.d"
+    cp -a "$conf" "$BK/system/$unit.service.d/signing-key.conf" || die "backup failed: $conf"
+  fi
+done
+for pair in "longyi-selfcheck.sudoers:/etc/sudoers.d/longyi-selfcheck" \
+            "longyi-logrotate:/etc/logrotate.d/longyi"; do
+  name=${pair%%:*}; src=${pair#*:}
+  if [ -f "$src" ]; then
+    cp -a "$src" "$BK/system/$name" || die "backup failed: $src"
+  fi
+done
 echo "backup: $BK"
 # Each release snapshot contains the whole static tree (~20MB); keep only the
 # newest few so /srv does not fill up over months of deploys.
@@ -137,6 +203,50 @@ if ! ( cd "$SNAP" && PYTHONDONTWRITEBYTECODE=1 VERIFICATION_KEY_PATH="$(mktemp -
         PUBLIC_BASE_URL="https://agent.test" "$APP_DIR/.venv/bin/python" -m unittest discover -s tests -v ); then
   die "unit tests failed; nothing was installed"
 fi
+
+# Online SQLite snapshot, taken with the services still running and before any
+# install step.  sqlite3's backup API gives a consistent copy without stopping
+# the web process; the file is never restored automatically (it is the forensic
+# rollback point for data, not a reason to overwrite newer rows).
+log "database snapshot"
+snapshot_sqlite() {
+  local name=$1 src="$APP_DIR/data/$1" dst="$BK/$1"
+  if [ ! -f "$src" ]; then
+    echo "snapshot: $src does not exist; skipped" >&2
+    return 0
+  fi
+  if "$APP_DIR/.venv/bin/python" - "$src" "$dst" <<'PY'
+import sqlite3, sys
+
+src, dst = sys.argv[1], sys.argv[2]
+source = sqlite3.connect("file:%s?mode=ro" % src, uri=True, timeout=30)
+target = sqlite3.connect(dst)
+try:
+    with target:
+        source.backup(target)
+finally:
+    target.close()
+    source.close()
+PY
+  then
+    echo "snapshot: $BK/$name"
+  else
+    die "database snapshot failed: $name; refusing to deploy without a rollback point"
+  fi
+}
+snapshot_sqlite agent.db
+snapshot_sqlite payments.db
+{
+  printf 'revision=%s\n' "$REV"
+  printf 'previous_revision=%s\n' "$PREV_REV"
+  printf 'app_code_sha256=%s\n' "$APP_HASH"
+  printf 'taken_at=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+} > "$BK/manifest.txt" || die "backup failed: cannot write $BK/manifest.txt"
+mkdir -p "$STATE_DIR" || die "cannot create $STATE_DIR"
+printf '%s\tsnapshot\trevision=%s\tprevious=%s\tbackup=%s\n' \
+  "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$REV" "$PREV_REV" "$BK" >> "$SNAPSHOT_LOG" \
+  || die "cannot append to $SNAPSHOT_LOG; a snapshot without a record is not evidence"
+echo "snapshot recorded: $SNAPSHOT_LOG ($REV, previous $PREV_REV)"
 
 put() {  # put <src> <dst> <mode> -- atomic replace, readers never see a partial file
   local tmp="$2.deploy.$$"
@@ -216,13 +326,9 @@ if [ -f "$SNAP/deploy/longyi-selfcheck.sudoers" ]; then
     die "invalid selfcheck sudoers drop-in"
   }
 fi
-for u in "$WEB_SERVICE.service" "$WORKER_SERVICE.service" longyi-backup.service longyi-backup.timer \
-         longyi-alert@.service longyi-probe.service longyi-probe.timer \
-         longyi-maintenance.service longyi-maintenance.timer \
-         longyi-selfcheck.service longyi-selfcheck.timer \
-         longyi-monitor.service longyi-monitor.timer \
-         longyi-restore-drill.service longyi-restore-drill.timer; do
-  install -m 644 -o root -g root "$SNAP/deploy/$u" "/etc/systemd/system/$u"
+for u in "${UNITS[@]}"; do
+  install -m 644 -o root -g root "$SNAP/deploy/$u" "/etc/systemd/system/$u" \
+    || die "cannot install systemd unit $u"
 done
 # Encrypted signing-key credentials are a drop-in, not baked into the base
 # units: a host without /etc/longyi keys keeps starting on the legacy key, and
@@ -259,7 +365,6 @@ systemctl enable --now longyi-monitor.timer >/dev/null 2>&1 || true
 systemctl enable --now longyi-restore-drill.timer >/dev/null 2>&1 || true
 
 log "install caddy config"
-cp -a /etc/caddy/Caddyfile "$BK/Caddyfile"
 put "$SNAP/deploy/Caddyfile" /etc/caddy/Caddyfile 644
 if ! caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/tmp/caddy-validate.log 2>&1; then
   cat /tmp/caddy-validate.log >&2
@@ -327,21 +432,143 @@ fi
 systemctl reload caddy
 
 log "post-deploy smoke tests"
-if ! SMOKE_BASE=${SMOKE_BASE:-https://longyiagent.online} SMOKE_BROWSER="$SMOKE_BROWSER" \
-       APP_DIR="$APP_DIR" REPO_DIR="$REPO_DIR" bash "$SNAP/deploy/smoke.sh"; then
-  log "smoke failed; rolling back static and app code"
-  # The backup was taken before install, so this restores the last serving release.
-  tar -xzf "$BK/static.tar.gz" -C "$STATIC_DIR" --overwrite >/dev/null 2>&1 || true
-  find "$STATIC_DIR" -type d -exec chmod 555 {} + 2>/dev/null || true
-  find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chmod 444 {} + 2>/dev/null || true
-  find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chown root:root {} + 2>/dev/null || true
-  tar -xzf "$BK/app-code.tar.gz" -C "$APP_DIR" --overwrite >/dev/null 2>&1 || true
-  chmod 444 "$APP_DIR"/*.py "$APP_DIR/requirements.txt" "$APP_DIR/requirements.lock" "$APP_DIR/DEPLOY.md" "$APP_DIR/LICENSE" "$APP_DIR/SECURITY.md" "$APP_DIR/pricing.html" "$APP_DIR/onboarding.html" "$APP_DIR/onboarding.md" 2>/dev/null || true
-  rm -rf "$APP_DIR/__pycache__"
-  systemctl restart "$WEB_SERVICE" || true
-  systemctl try-restart "$WORKER_SERVICE" >/dev/null 2>&1 || true
-  systemctl reload caddy >/dev/null 2>&1 || true
-  die "smoke failed; rolled back to the previous release (new revision $REV was not activated)"
+run_smoke() {
+  SMOKE_BASE=${SMOKE_BASE:-https://longyiagent.online} SMOKE_BROWSER="$SMOKE_BROWSER" \
+    APP_DIR="$APP_DIR" REPO_DIR="$REPO_DIR" bash "$SNAP/deploy/smoke.sh"
+}
+
+# Rollback is part of the gate, not a best-effort afterthought: every restore
+# step reports its own failure, every outcome is appended to $ROLLBACK_LOG, and
+# the previous release has to pass smoke again before the release is declared
+# rolled back.  Nothing here is allowed to fail silently.
+ROLLBACK_ERRORS=0
+POST_ROLLBACK_SMOKE=0
+rollback_record() {  # rollback_record <ok|fail> <message>
+  if ! printf '%s\trollback-%s\t%s\tfrom=%s\tto=%s\n' \
+       "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$2" "$REV" "$PREV_REV" >> "$ROLLBACK_LOG" 2>/dev/null; then
+    echo "ROLLBACK ERROR: cannot append the rollback record to $ROLLBACK_LOG" >&2
+  fi
+}
+rollback_note() {
+  ROLLBACK_ERRORS=$((ROLLBACK_ERRORS + 1))
+  echo "ROLLBACK ERROR: $*" >&2
+  rollback_record fail "$*"
+}
+rollback_ok() { rollback_record ok "$*"; }
+
+restore_archive() {  # restore_archive <archive> <dir> <label>
+  local archive=$1 dir=$2 label=$3
+  if [ ! -s "$archive" ]; then
+    rollback_note "$label: snapshot $archive is missing"
+    return 0
+  fi
+  if tar -xzf "$archive" -C "$dir" --overwrite; then
+    rollback_ok "$label restored from $archive"
+  else
+    rollback_note "$label: tar failed for $archive (restore is partial)"
+  fi
+}
+
+rollback() {
+  local unit rel dest name src pair
+  rollback_record start "backup=$BK"
+  # The snapshot was taken before install, so it holds the last serving release.
+  log "rollback: static tree"
+  restore_archive "$BK/static.tar.gz" "$STATIC_DIR" "static tree"
+  find "$STATIC_DIR" -type d -exec chmod 555 {} + || rollback_note "static tree: chmod directories failed"
+  find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chmod 444 {} + || rollback_note "static tree: chmod files failed"
+  find "$STATIC_DIR" -type f ! -name '*.deploy.*' -exec chown root:root {} + || rollback_note "static tree: chown failed"
+
+  log "rollback: app code, deploy helpers, a/ and en/"
+  restore_archive "$BK/app-code.tar.gz" "$APP_DIR" "app code"
+  chmod 444 "$APP_DIR"/*.py "$APP_DIR"/requirements.txt "$APP_DIR"/requirements.lock \
+    "$APP_DIR"/DEPLOY.md "$APP_DIR"/LICENSE "$APP_DIR"/SECURITY.md \
+    "$APP_DIR"/pricing.html "$APP_DIR"/onboarding.html "$APP_DIR"/onboarding.md \
+    || rollback_note "app code: chmod failed"
+  rm -rf "$APP_DIR/__pycache__" || rollback_note "app code: cannot remove __pycache__"
+
+  log "rollback: Caddyfile"
+  if [ -s "$BK/Caddyfile" ]; then
+    if cp -a "$BK/Caddyfile" /etc/caddy/Caddyfile; then
+      if caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/tmp/caddy-validate-rollback.log 2>&1; then
+        rollback_ok "Caddyfile restored and validates"
+      else
+        cat /tmp/caddy-validate-rollback.log >&2
+        rollback_note "restored Caddyfile fails caddy validate"
+      fi
+    else
+      rollback_note "cannot restore /etc/caddy/Caddyfile from $BK/Caddyfile"
+    fi
+  else
+    rollback_note "Caddyfile: snapshot $BK/Caddyfile is missing"
+  fi
+
+  log "rollback: systemd units"
+  if [ -s "$BK/units.list" ]; then
+    while IFS= read -r unit; do
+      [ -n "$unit" ] || continue
+      if [ -f "$BK/system/$unit" ]; then
+        install -m 644 -o root -g root "$BK/system/$unit" "/etc/systemd/system/$unit" \
+          || rollback_note "unit $unit: cannot restore"
+      elif [ -e "/etc/systemd/system/$unit" ]; then
+        # The unit did not exist before this release, so rollback removes it.
+        if ! systemctl disable --now "$unit" >/dev/null 2>&1; then
+          echo "rollback: $unit was not enabled/active; removing its file" >&2
+        fi
+        rm -f "/etc/systemd/system/$unit" || rollback_note "unit $unit: cannot remove"
+      fi
+    done < "$BK/units.list"
+  else
+    rollback_note "systemd units: $BK/units.list is missing"
+  fi
+  for unit in "$WEB_SERVICE" "$WORKER_SERVICE"; do
+    rel="$unit.service.d/signing-key.conf"
+    dest="/etc/systemd/system/$rel"
+    if [ -f "$BK/system/$rel" ]; then
+      install -D -m 644 -o root -g root "$BK/system/$rel" "$dest" \
+        || rollback_note "drop-in $rel: cannot restore"
+    elif [ -e "$dest" ]; then
+      rm -f "$dest" || rollback_note "drop-in $rel: cannot remove"
+    fi
+  done
+  for pair in "longyi-selfcheck.sudoers:/etc/sudoers.d/longyi-selfcheck" \
+              "longyi-logrotate:/etc/logrotate.d/longyi"; do
+    name=${pair%%:*}; dest=${pair#*:}
+    if [ -f "$BK/system/$name" ]; then
+      cp -a "$BK/system/$name" "$dest" || rollback_note "config $dest: cannot restore"
+    elif [ -e "$dest" ]; then
+      rm -f "$dest" || rollback_note "config $dest: cannot remove"
+    fi
+  done
+  if [ -f /etc/sudoers.d/longyi-selfcheck ]; then
+    visudo -cf /etc/sudoers.d/longyi-selfcheck >/dev/null || rollback_note "restored sudoers drop-in is invalid"
+  fi
+  systemctl daemon-reload || rollback_note "systemctl daemon-reload failed"
+
+  log "rollback: services on the restored code"
+  systemctl restart "$WEB_SERVICE" || rollback_note "restart $WEB_SERVICE failed"
+  if systemctl is-active --quiet "$WORKER_SERVICE"; then
+    systemctl try-restart "$WORKER_SERVICE" >/dev/null 2>&1 || rollback_note "try-restart $WORKER_SERVICE failed"
+  fi
+  systemctl reload caddy || rollback_note "caddy reload failed"
+
+  log "post-rollback smoke (must prove $PREV_REV still serves)"
+  if run_smoke; then
+    POST_ROLLBACK_SMOKE=1
+    rollback_ok "post-rollback smoke passed"
+  else
+    rollback_note "post-rollback smoke failed"
+  fi
+
+  if [ "$ROLLBACK_ERRORS" -eq 0 ] && [ "$POST_ROLLBACK_SMOKE" -eq 1 ]; then
+    die "smoke failed; rolled back to $PREV_REV and the post-rollback smoke passed (revision $REV was not activated). Evidence: $ROLLBACK_LOG"
+  fi
+  die "smoke failed; ROLLBACK INCOMPLETE: ${ROLLBACK_ERRORS} restore error(s), post-rollback smoke ok=$POST_ROLLBACK_SMOKE; manual action required. Evidence: $ROLLBACK_LOG"
+}
+
+if ! run_smoke; then
+  log "smoke failed; rolling back $REV -> $PREV_REV"
+  rollback
 fi
 
 printf '%s\n' "$APP_HASH" > "$APP_HASH_FILE"

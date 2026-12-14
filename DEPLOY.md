@@ -256,10 +256,23 @@ DRILL_SRC=/srv/longyi-backup sudo -E bash deploy/backup_restore_drill.sh
 
 回滚：
 
-1. `sudo systemctl stop longyi-travel-agent`
-2. 恢复上一版应用目录与 `data/agent.db`、`verification_key.pem`
-3. `sudo systemctl start longyi-travel-agent`
-4. 需要时把 Caddy `root` 指回上一版静态目录，`systemctl reload caddy`
+`deploy.sh` 冒烟失败时会自动回滚（见第 12 节第 8 步），恢复静态站、应用代码、
+`Caddyfile`、systemd unit/drop-in，重启服务并补跑冒烟，全部结果写入
+`/var/lib/longyi-deploy/rollbacks.log`。需要人工介入时：
+
+1. 取最近一次快照：`ls -1dt /srv/backups/*/ | head -1`，先看 `manifest.txt` 的
+   `revision` / `previous_revision`。
+2. 若 Web/worker 已无法启动：`sudo systemctl stop longyi-travel-agent longyi-travel-agent-worker`
+3. 从该快照恢复 `app-code.tar.gz`、`static.tar.gz`、`Caddyfile`、`system/` 下的
+   unit 与 drop-in，`systemctl daemon-reload`；`data/` 保持现状（快照里的
+   `agent.db`、`payments.db` 只作取证，覆盖会丢新数据）。
+4. `sudo systemctl start longyi-travel-agent longyi-travel-agent-worker`，
+   `systemctl reload caddy`。
+5. `bash deploy/smoke.sh` 必须通过，才算回滚完成；结果补记到
+   `rollbacks.log`。
+
+`pip` 安装过的依赖不会随文件回滚卸载；若新版本升级了依赖，回滚后需按恢复出的
+`requirements.lock` 重跑一次 `pip install`。
 
 ---
 
@@ -316,8 +329,10 @@ sudo journalctl -u longyi-travel-agent-worker -f
 /srv/longyi-travel-agent-src   # git checkout（部署源）
 /srv/longyi-travel-agent       # 静态站（由 deploy.sh 同步，root 只读）
 /srv/longyi-travel-agent-app   # 应用 + data/（代码由 deploy.sh 同步，data/ 保留）
-/srv/backups/<时间戳>/          # 每次部署前的 static.tar.gz 与 app-code.tar.gz
-/var/lib/longyi-deploy/restarts.log  # 部署导致的重启记录（巡检单列）
+/srv/backups/<时间戳>/          # 每次部署前的快照（static/app-code/Caddyfile/system/两个库 + manifest.txt）
+/var/lib/longyi-deploy/restarts.log   # 部署导致的重启记录（巡检单列）
+/var/lib/longyi-deploy/snapshots.log  # 快照记录：REV、上一 REV、快照目录
+/var/lib/longyi-deploy/rollbacks.log  # 回滚记录：每个恢复步骤的成功/失败与回滚后冒烟结果
 ```
 
 发布：
@@ -330,10 +345,15 @@ sudo /srv/longyi-travel-agent-src/deploy/deploy.sh
 
 1. **入口固定副本**：先把自身复制到临时目录再执行，避免 `git reset --hard`
    在运行中替换 `deploy.sh`，导致后续步骤被静默跳过。
-2. `git fetch/reset` 到 `origin/main`。
+2. `git fetch/reset` 到 `origin/main`；重置前记下当前 `PREV_REV`，并通过环境变量
+   传给 re-exec 后的新脚本，作为回滚目标。
 3. **单测门禁**：用应用 venv 跑 `python -m unittest discover -s tests -v`，
    失败立即中止，不触碰线上文件。
-4. 备份静态站、应用代码和 Caddyfile。
+4. 备份静态站、应用代码（含 `deploy/` 助手、`a/`、`en/`）、`Caddyfile`、
+   `/etc/systemd/system` 下的全部纳管 unit 与 drop-in；随后用 sqlite3 backup API
+   对 `data/agent.db`、`data/payments.db` 做**在线快照**（服务不停）。任一步失败
+   即中止，不带着残缺快照继续发布。快照写入 `manifest.txt`（含 REV/PREV_REV/
+   app hash）并追加到 `snapshots.log`。
 5. 同步页面/字体、`*.py`，安装全部 systemd units（含告警与探活），安装并校验
    Caddyfile（失败自动回滚），依赖变化时 `pip install`，再做语法检查。
 6. **按应用代码 hash 决定是否重启**：hash 覆盖顶层 `*.py` 与 `requirements.txt`。
@@ -343,9 +363,18 @@ sudo /srv/longyi-travel-agent-src/deploy/deploy.sh
 7. **冒烟测试**：`deploy/smoke.sh` 断言 `/healthz`、`/api/verifications.json`、
    `/api/trust.json`、`/api/intel.json`、`/.well-known/verification-key.json`、
    `agent-card.json`、`/a2a`、一个 `/a/` 详情页、atlas 的
-   `/BingSiteAuth.xml`、atlas 可达、www 永久跳转。任一失败非零退出；失败时
-   新 hash 不落盘，下次部署会重试重启。
-8. 成功后写入新的 `.app-code.sha`。
+   `/BingSiteAuth.xml`、atlas 可达、www 永久跳转。其中
+   `deploy/verify_record.py` 会取一条真实记录，按 `key_id` 从
+   `/.well-known/verification-key.json` 取公钥，重算 `evidence.sha256` 并验证
+   Ed25519 签名，再核对 `/v/<id>` 页面显示的 status 与记录一致。任一失败非零退出；
+   失败时新 hash 不落盘，下次部署会重试重启。
+8. **失败即回滚并有记录**：冒烟失败时恢复静态站、应用代码、`Caddyfile`、systemd
+   unit 与 drop-in，`daemon-reload` 后重启 Web/worker、reload Caddy，再补跑一次
+   冒烟。每个恢复步骤失败都会打印 `ROLLBACK ERROR` 并写入 `rollbacks.log`；只有
+   「全部恢复成功 + 回滚后冒烟通过」才报「已回滚」，否则明确报
+   `ROLLBACK INCOMPLETE`。`agent.db`/`payments.db` 快照只作为取证与手工恢复点，
+   不会被自动覆盖。
+9. 成功后写入新的 `.app-code.sha`。
 
 冒烟测试也可以单独对本地或预发跑：
 
