@@ -341,6 +341,11 @@ def detail_html(c, sim, base):
     title = f"{name} · A2A Agent Card · 龍奕·网络巡游"
     ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": name, "description": desc_en[:300], "url": c.get("website") or ep or c.get("card_url"), "applicationCategory": "AI agent"}
     ld_json = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
+    # Compute outside the f-string: Python 3.10 rejects backslashes inside an
+    # f-string expression, while 3.12 accepts them.
+    verify_note = L(
+        "验签：取记录 JSON（含 citation）。① 删掉 signature、citation、evidence.sha256、evidence.raw，按规范化 JSON（键排序、紧凑分隔符、UTF-8）计算 SHA-256，应等于 evidence.sha256；② 另删 signature、citation、evidence.raw（保留 evidence.sha256）即签名载荷；③ 按 signature.key_id 从 /.well-known/verification-key.json 的 keys 取公钥验证 signature.value。旧记录用已退役公钥仍可验。可直接运行的脚本见 <a href=\"/for-ai.md#verify-signature\">for-ai.md#verify-signature</a>。记录只读，不构成交易承诺。",
+        "Verify: take the record JSON (citing block included). ① Remove signature, citation, evidence.sha256 and evidence.raw, canonicalise (sorted keys, compact separators, UTF-8) and SHA-256 it: it must equal evidence.sha256. ② Separately remove signature, citation and evidence.raw (keeping evidence.sha256) to get the signed payload. ③ Pick the key matching signature.key_id from keys at /.well-known/verification-key.json and verify signature.value. Retired-key records remain verifiable. Runnable checker: <a href=\"/for-ai.md#verify-signature\">for-ai.md#verify-signature</a>. Records are read-only, not a transaction promise.")
     return f"""<!doctype html><html lang="zh" data-l="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc_en[:180])}"><link rel="canonical" href="{base}a/{e(c['slug'])}.html">
 <link rel="alternate" hreflang="zh-CN" href="{base}a/{e(c['slug'])}.html"><link rel="alternate" hreflang="en" href="{base}en/a/{e(c['slug'])}.html"><link rel="alternate" hreflang="x-default" href="{base}en/a/{e(c['slug'])}.html">
@@ -401,7 +406,7 @@ def detail_html(c, sim, base):
 <div><span class="lbl">{L("证据文件","Evidence file")}</span><b>{f'<a href="/api/verifications/{e(c["vid"])}.json">/api/verifications/{e(c["vid"])}.json</a>' if c.get("vid") else '—'}</b></div>
 <div><span class="lbl">{L("公钥","Public key")}</span><b><a href="../.well-known/verification-key.json">/.well-known/verification-key.json</a></b></div>
 </div>
-<div class="crednote">{L("验签：取记录 JSON（含 citation）。① 删掉 signature、citation、evidence.sha256、evidence.raw，按规范化 JSON（键排序、紧凑分隔符、UTF-8）计算 SHA-256，应等于 evidence.sha256；② 另删 signature、citation、evidence.raw（保留 evidence.sha256）即签名载荷；③ 按 signature.key_id 从 /.well-known/verification-key.json 的 keys 取公钥验证 signature.value。旧记录用已退役公钥仍可验。可直接运行的脚本见 <a href=\"/for-ai.md#verify-signature\">for-ai.md#verify-signature</a>。记录只读，不构成交易承诺。","Verify: take the record JSON (citing block included). ① Remove signature, citation, evidence.sha256 and evidence.raw, canonicalise (sorted keys, compact separators, UTF-8) and SHA-256 it: it must equal evidence.sha256. ② Separately remove signature, citation and evidence.raw (keeping evidence.sha256) to get the signed payload. ③ Pick the key matching signature.key_id from keys at /.well-known/verification-key.json and verify signature.value. Retired-key records remain verifiable. Runnable checker: <a href=\"/for-ai.md#verify-signature\">for-ai.md#verify-signature</a>. Records are read-only, not a transaction promise.")}</div></div>
+<div class="crednote">{verify_note}</div></div>
 
 {probe_block(c)}
 {reply_block(c)}
