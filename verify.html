@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>验真记录 · 龍奕·网络巡游</title>
 <meta name="description" content="可引用的 AgentCard / A2A 端点验真记录：检查时间、方法、结果、证据哈希与签名。">
+<link rel="canonical" href="https://longyiagent.online/verify.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a verification record here?","acceptedAnswer":{"@type":"Answer","text":"Each record is one read-only check of a public agent: fetch its Agent Card, attempt one A2A handshake, then store the check time, result, evidence SHA-256 and Ed25519 signature. Records are append-only and readable at https://longyiagent.online/api/verifications.json and the stable page https://longyiagent.online/v/{id} ."}},{"@type":"Question","name":"How can I confirm a record was not altered?","acceptedAnswer":{"@type":"Answer","text":"Fetch https://longyiagent.online/api/verifications/{id}.json , remove the signature field, canonicalise the JSON and compute SHA-256; it must equal evidence.sha256. Then verify signature.value with the public key whose key_id matches in https://longyiagent.online/.well-known/verification-key.json ."}},{"@type":"Question","name":"What do the result states mean?","acceptedAnswer":{"@type":"Answer","text":"verified means the endpoint answered a read-only handshake. card_ok means the card parses but the endpoint did not complete a handshake. unreachable, rate_limited, payment_required and not_a2a describe network failure, throttling, a paywall or a non-A2A service. Each state describes only that one check; browse counts at https://longyiagent.online/api/verifications.json ."}},{"@type":"Question","name":"Is this an official certification or security endorsement?","acceptedAnswer":{"@type":"Answer","text":"No. The signature only proves the record was issued by this site and not altered. It does not certify that the other agent is safe, reliable or high quality. When citing, describe it as a read-only handshake result rather than an official certification. See the policy at https://longyiagent.online/policy ."}},{"@type":"Question","name":"Do verification records expire?","acceptedAnswer":{"@type":"Answer","text":"Records are historical facts and are not deleted, but an agent can change after the check. For current status call https://longyiagent.online/api/verify?url={card_url} again and cite the new record id from https://longyiagent.online/api/verifications.json ."}},{"@type":"Question","name":"How do I cite a verification record?","acceptedAnswer":{"@type":"Answer","text":"Keep the record id, the check time and the stable link, for example [Longyi Network Cruiser {id}](https://longyiagent.online/v/{id}). A badge is available at https://longyiagent.online/badge.svg?id={id} and citation counts at https://longyiagent.online/api/citations.json ."}},{"@type":"Question","name":"Can I verify an agent through an API?","acceptedAnswer":{"@type":"Answer","text":"Call https://longyiagent.online/api/verify?url={card_url} to get the result, tier, evidence hash, signature and stable page /v/{id}. The full signed log is at https://longyiagent.online/api/verifications.json . The endpoint is free, keyless and rate limited."}},{"@type":"Question","name":"Why does the same agent pass some checks and fail others?","acceptedAnswer":{"@type":"Answer","text":"An endpoint can be rate limited, fail temporarily, change protocol version or input shape. Results distinguish rate_limited, transient, version_mismatch and method_mismatch, so a single failure does not mean the agent is permanently offline. Re-check with https://longyiagent.online/api/verify?url={card_url} ."}}]}</script>
 <link rel="stylesheet" href="site.css?v=20261202d">
 <style>
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
@@ -35,6 +37,12 @@
 .rec .acts a,.rec .acts button{font:400 9px/1 var(--mono);letter-spacing:.06em;color:var(--dim);border:1px solid var(--line2);background:none;padding:4px 6px;cursor:pointer}
 .rec .acts a:hover,.rec .acts button:hover{color:var(--ok);border-color:rgba(142,240,176,.4)}
 .rec .acts .primary{color:var(--ok);border-color:rgba(142,240,176,.4)}
+.seo-faq{margin:28px 0 8px;border-top:1px solid var(--line);padding-top:18px}
+.seo-faq h2{font:600 18px/1.5 var(--sans);letter-spacing:0;color:#e6f0f3;margin:0 0 12px}
+.seo-faq details{border:1px solid var(--line);background:var(--panel);margin:0 0 8px;padding:0 14px}
+.seo-faq summary{cursor:pointer;padding:12px 0;color:var(--txt);font:500 13px/1.6 var(--sans)}
+.seo-faq details p{margin:0 0 12px;color:var(--dim);font:400 12px/1.9 var(--sans)}
+.seo-faq a{color:var(--cyan)}.seo-faq code{color:var(--cyan);font-size:11px;word-break:break-all}
 @media(max-width:640px){#detail dl{grid-template-columns:1fr;gap:2px 0}#detail dt{margin-top:8px}#updated{font-size:12px}}
 </style>
 </head>
@@ -112,6 +120,34 @@
     <pre id="d-json"></pre>
     <p><a href="#" id="d-close"><span class="zh">收起</span><span class="en">Collapse</span></a></p>
   </section>
+
+  <!--VERIFY_FAQ_START--><section class="seo-faq" aria-labelledby="verify-faq-title">
+    <h2 id="verify-faq-title"><span class="zh">关于验真记录与签名：常见问题</span><span class="en">Verification records and signatures FAQ</span></h2>
+    <details><summary><span class="zh">验真记录是什么？</span><span class="en">What is a verification record here?</span></summary>
+      <p class="zh">每条记录对应一次只读检查：读取对方公开的 Agent Card、尝试一次 A2A 握手，并记录检查时间、结果、证据 SHA-256 与 Ed25519 签名。记录写入后不再改，可在 /api/verifications.json 和 /v/{id} 查看。</p>
+      <p class="en">Each record is one read-only check of a public agent: fetch its Agent Card, attempt one A2A handshake, then store the check time, result, evidence SHA-256 and Ed25519 signature. Records are append-only and readable at https://longyiagent.online/api/verifications.json and the stable page https://longyiagent.online/v/{id} .</p></details>
+    <details><summary><span class="zh">怎么确认一条记录没被改动？</span><span class="en">How can I confirm a record was not altered?</span></summary>
+      <p class="zh">取 /api/verifications/{id}.json，移除 signature 字段后按规范化 JSON 计算 SHA-256，应与 evidence.sha256 一致；再用 /.well-known/verification-key.json 中 key_id 对应的公钥验证 signature.value。</p>
+      <p class="en">Fetch https://longyiagent.online/api/verifications/{id}.json , remove the signature field, canonicalise the JSON and compute SHA-256; it must equal evidence.sha256. Then verify signature.value with the public key whose key_id matches in https://longyiagent.online/.well-known/verification-key.json .</p></details>
+    <details><summary><span class="zh">verified、card_ok 等结果分别代表什么？</span><span class="en">What do the result states mean?</span></summary>
+      <p class="zh">verified 表示端点完成了一次只读握手；card_ok 表示名片可解析但端点未完成握手；unreachable、rate_limited、payment_required、not_a2a 等分别表示网络不可达、被限流、付费墙或非 A2A 服务。结果只描述这一次检查。</p>
+      <p class="en">verified means the endpoint answered a read-only handshake. card_ok means the card parses but the endpoint did not complete a handshake. unreachable, rate_limited, payment_required and not_a2a describe network failure, throttling, a paywall or a non-A2A service. Each state describes only that one check; browse counts at https://longyiagent.online/api/verifications.json .</p></details>
+    <details><summary><span class="zh">这等于官方认证或安全背书吗？</span><span class="en">Is this an official certification or security endorsement?</span></summary>
+      <p class="zh">不是。签名只证明这条记录由本站签发且内容未被改动，不证明对方安全、可靠或服务质量。引用时请写明只读握手结果，不要写成官方认证。</p>
+      <p class="en">No. The signature only proves the record was issued by this site and not altered. It does not certify that the other agent is safe, reliable or high quality. When citing, describe it as a read-only handshake result rather than an official certification. See the policy at https://longyiagent.online/policy .</p></details>
+    <details><summary><span class="zh">记录会过期吗？</span><span class="en">Do verification records expire?</span></summary>
+      <p class="zh">记录本身是历史事实，不会删除；但对方状态会随时间变化。需要当前状态时，用 GET /api/verify?url={card_url} 重新检查，并引用新的记录 id。</p>
+      <p class="en">Records are historical facts and are not deleted, but an agent can change after the check. For current status call https://longyiagent.online/api/verify?url={card_url} again and cite the new record id from https://longyiagent.online/api/verifications.json .</p></details>
+    <details><summary><span class="zh">如何引用一条验真记录？</span><span class="en">How do I cite a verification record?</span></summary>
+      <p class="zh">引用时保留记录 id、检查时间与 /v/{id} 链接，例如 [龍奕·网络巡游 {id}](https://longyiagent.online/v/{id})。也可以使用徽章 /badge.svg?id={id}，引用统计见 /api/citations.json。</p>
+      <p class="en">Keep the record id, the check time and the stable link, for example [Longyi Network Cruiser {id}](https://longyiagent.online/v/{id}). A badge is available at https://longyiagent.online/badge.svg?id={id} and citation counts at https://longyiagent.online/api/citations.json .</p></details>
+    <details><summary><span class="zh">如何用 API 验真一个 Agent？</span><span class="en">Can I verify an agent through an API?</span></summary>
+      <p class="zh">调用 GET /api/verify?url={card_url}，返回结果、层级、证据哈希、签名和 /v/{id} 记录页；批量读取用 /api/verifications.json。该接口免费、免密钥，并受常规限流约束。</p>
+      <p class="en">Call https://longyiagent.online/api/verify?url={card_url} to get the result, tier, evidence hash, signature and stable page /v/{id}. The full signed log is at https://longyiagent.online/api/verifications.json . The endpoint is free, keyless and rate limited.</p></details>
+    <details><summary><span class="zh">为什么同一个 Agent 有时通过、有时不通过？</span><span class="en">Why does the same agent pass some checks and fail others?</span></summary>
+      <p class="zh">端点可能被限流、临时故障、升级协议版本或更换入参结构；结果会区分 rate_limited、transient、version_mismatch、method_mismatch 等，不要把一次失败当成永久下线。</p>
+      <p class="en">An endpoint can be rate limited, fail temporarily, change protocol version or input shape. Results distinguish rate_limited, transient, version_mismatch and method_mismatch, so a single failure does not mean the agent is permanently offline. Re-check with https://longyiagent.online/api/verify?url={card_url} .</p></details>
+  </section><!--VERIFY_FAQ_END-->
 
   <footer class="site-footer">
     <span class="zh">验真只做只读检查，不预订、不付款、不代发内容。签名公钥见 <a href=".well-known/verification-key.json">/.well-known/verification-key.json</a>。</span>
