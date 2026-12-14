@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="site.css?v=20261203e">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Which AI systems have crawled this site?","acceptedAnswer":{"@type":"Answer","text":"This page lists every major AI crawler we track — 39 operators across the US, China, Canada, France, Korea, Russia and more, including OpenAI/ChatGPT, Anthropic/Claude, Google Gemini, xAI/Grok, Microsoft Copilot, Apple Intelligence, Amazon, Perplexity, ByteDance/Doubao, Moonshot/Kimi, DeepSeek, Alibaba/Qwen, Baidu/Ernie, Tencent/Yuanbao, iFlytek/Spark, SenseTime, MiniMax, Zhipu/ChatGLM, Huawei/Pangu, Mistral (France), Naver (Korea), Yandex (Russia) and more. Each shows company, country, cumulative hits, first seen and last seen. Source: https://longyiagent.online/api/ai-crawlers ."}},
-{"@type":"Question","name":"When was this site first crawled by each AI?","acceptedAnswer":{"@type":"Answer","text":"Each AI row shows the timestamp of the first and most recent crawl. AI systems that have not yet crawled the site are listed as pending (待收录). Counts are cumulative and never reset — they live in an append-only tally separate from the daily-rotated traffic log."}}
+{"@type":"Question","name":"When was this site first crawled by each AI?","acceptedAnswer":{"@type":"Answer","text":"Each AI row shows the timestamp of the first and most recent crawl. AI systems that have not yet crawled the site are listed as pending (尚未抓取). Counts are cumulative and never reset — they live in an append-only tally separate from the daily-rotated traffic log. A crawl is not proof of indexing, citation or recommendation."}}
 ]}</script>
 <style>
 .tally-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:10px;margin-top:14px}
@@ -70,19 +70,19 @@
 <section class="page-head">
   <div class="eyebrow"><span class="tag"><span class="zh">AI 收录账本</span><span class="en">AI CRAWL TALLY</span></span><span class="tag hot"><span class="zh">● 累积 · 不清零</span><span class="en">● CUMULATIVE</span></span><span class="line"></span><span class="lbl"><span class="zh">谁抓取过我们</span><span class="en">WHO FETCHED US</span></span></div>
   <h1><span class="zh">AI 收录统计</span><span class="en">AI crawler tally</span></h1>
-  <p class="lede"><span class="zh">覆盖 <b id="h-roster">39</b> 家主流大厂与区域模型，标注<b>公司名称</b>与<b>所属国家</b>。已收录的显示累积次数和第一次抓取时间，还没来的也列出、标为待收录——一眼看清我们被多少 AI 收录。可按国家筛选。</span><span class="en">Tracking <b id="h-roster-en">39</b> major and regional AI systems, each labelled with its <b>company</b> and <b>country</b>. Crawled ones show cumulative hits and first-seen time; the rest are listed as pending. Filter by country.</span></p>
+  <p class="lede"><span class="zh">覆盖 <b id="h-roster">39</b> 家主流大厂与区域模型，标注<b>公司名称</b>与<b>所属国家</b>。已抓取的显示累积次数和第一次抓取时间，还没来的标为尚未抓取。这里的“抓取”只表示识别到爬虫请求，<b>不等于已建立搜索索引、被 AI 回答引用或推荐</b>；部分厂商也没有独立的同名爬虫 UA。可按国家筛选。</span><span class="en">Tracking <b id="h-roster-en">39</b> AI systems by <b>company</b> and <b>country</b>. Crawled rows show cumulative hits and first-seen time. A crawl is only an observed bot request, <b>not proof of indexing, citation or recommendation</b>; some vendors have no distinct crawler UA. Filter by country.</span></p>
 </section>
 
 <div class="hero4">
   <div class="ev hot"><b id="h-total">—</b><span><span class="zh">AI 累积调用总次</span><span class="en">cumulative AI hits</span></span></div>
-  <div class="ev"><b id="h-indexed">—</b><span><span class="zh">已收录 AI 家数</span><span class="en">AIs that crawled us</span></span></div>
+  <div class="ev"><b id="h-indexed">—</b><span><span class="zh">已抓取 AI 家数</span><span class="en">AIs that crawled us</span></span></div>
   <div class="ev"><b id="h-roster2">—</b><span><span class="zh">追踪 AI 总数</span><span class="en">AIs tracked</span></span></div>
   <div class="ev"><b id="h-first" style="font-size:14px;line-height:1.2;padding-top:8px">—</b><span><span class="zh">最早首次抓取</span><span class="en">earliest first-seen</span></span></div>
 </div>
 
 <div class="legend">
-  <span><i class="on"></i><span class="zh">已收录（来过）</span><span class="en">crawled</span></span>
-  <span><i class="off"></i><span class="zh">待收录（还没来）</span><span class="en">pending</span></span>
+  <span><i class="on"></i><span class="zh">已抓取（来过）</span><span class="en">crawled</span></span>
+  <span><i class="off"></i><span class="zh">尚未抓取（还没来）</span><span class="en">not crawled</span></span>
   <span class="faint" id="h-upd"></span>
 </div>
 
@@ -91,7 +91,7 @@
 <section class="tally-grid" id="board"><div class="muted" style="padding:20px"><span class="zh">正在取 AI 收录数据…</span><span class="en">Loading AI crawler tally…</span></div></section>
 
 <h2><span class="zh">接口与口径</span><span class="en">API &amp; method</span></h2>
-<p class="lede" style="font-size:13px"><span class="zh">机器可读源：<code>GET /api/ai-crawlers</code>。从访问日志 User-Agent 识别 AI 爬虫并按运营商聚合（GPTBot→OpenAI、ClaudeBot→Anthropic、Bytespider→字节/豆包、MoonshotBot→Kimi、ErnieBot→文心…），排除本站 worker 自身命中。计数存在独立累积账本，不随访问日志轮转清理，只增不减。<b>未收录</b>表示该 AI 至今尚未抓取过本站。</span><span class="en">Source: <code>GET /api/ai-crawlers</code>. AI crawlers are identified from the access-log User-Agent and merged by operator, excluding our own roamer. Counts live in an append-only tally that survives log rotation. <b>Pending</b> = this AI has not crawled us yet.</span></p>
+<p class="lede" style="font-size:13px"><span class="zh">机器可读源：<code>GET /api/ai-crawlers</code>。从访问日志 User-Agent 识别 AI 爬虫并按运营商聚合（GPTBot→OpenAI、ClaudeBot→Anthropic、Bytespider→字节/豆包、MoonshotBot→Kimi、ErnieBot→文心…），排除本站 worker 自身命中。计数存在独立累积账本，不随访问日志轮转清理，只增不减。<b>尚未抓取</b>表示该 AI 至今尚无符合识别规则的爬虫请求。</span><span class="en">Source: <code>GET /api/ai-crawlers</code>. AI crawlers are identified from the access-log User-Agent and merged by operator, excluding our own roamer. Counts live in an append-only tally that survives log rotation. <b>Not crawled</b> means no matching bot request has been observed; it does not prove non-indexing or absence from an AI answer.</span></p>
 </main>
 <!--SPLIT2-->
 <script src="site.js?v=20261203e"></script>
