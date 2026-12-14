@@ -62,6 +62,10 @@ class RollbackTest(unittest.TestCase):
     def test_snapshot_records_the_revision_and_both_databases(self):
         self.assertIn("snapshot_sqlite agent.db", self.text)
         self.assertIn("snapshot_sqlite payments.db", self.text)
+        # Regression: `local name=$1 dest="$BK/${name}.db"` expands $name
+        # before assignment under set -u and aborts every real deploy.
+        self.assertIn("  local name src dest\n  name=$1\n  src=$2\n", self.text)
+        self.assertIn('  dest="$BK/${name}.db"', self.text)
         self.assertIn("previous_revision=", self.text)
         self.assertIn('PREV_REV=${DEPLOY_PREV_REV:-$(git -C "$REPO_DIR" rev-parse HEAD', self.text)
         self.assertIn('"$BK/REV"', self.text)

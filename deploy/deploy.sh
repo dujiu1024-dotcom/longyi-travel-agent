@@ -142,7 +142,12 @@ if ! bash "$SNAP/deploy/rollback.sh" --snapshot-system "$BK"; then
   die "cannot snapshot system config into $BK; refusing to deploy without a rollback point"
 fi
 snapshot_sqlite() {
-  local name=$1 src=$2 dest="$BK/${name}.db"
+  # Assign separately: in bash, all variables in one `local a=$1 b=$a` statement
+  # are expanded before the assignments take effect, tripping `set -u`.
+  local name src dest
+  name=$1
+  src=$2
+  dest="$BK/${name}.db"
   [ -f "$src" ] || die "pre-deploy snapshot: missing $name at $src"
   "$APP_DIR/.venv/bin/python" - "$src" "$dest" "$REV" <<'PY'
 import json, os, sqlite3, sys, time
