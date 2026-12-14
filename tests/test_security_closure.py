@@ -244,11 +244,14 @@ class VerifyHttpTests(_HttpCase):
             self.assertIn("retry-after", headers)
             self.assertLess(elapsed, 1.5, "the request thread must stop waiting at the deadline")
 
-            # The probe still runs, but the public slot is free again.
-            status, _, _ = self.request("GET", "/agent-card.json")
-            self.assertEqual(status, 200)
+            # The caller stopped waiting at the deadline. The handler may need
+            # one scheduler turn to finish writing/release its worker slot; wait
+            # for that release instead of racing the first follow-up request on
+            # a two-thread Python 3.10 server.
             self.assertTrue(wait_for(lambda: self.httpd._slots._value > 0),
                             "the finished request must give its public slot back")
+            status, _, _ = self.request("GET", "/agent-card.json")
+            self.assertEqual(status, 200)
 
             # Saturation is a fast 503, not a queue.
             status, doc, _ = self.request("GET", "/api/verify?url=https://slow.test/card.json")
