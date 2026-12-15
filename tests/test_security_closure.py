@@ -87,7 +87,9 @@ class _HttpCase(unittest.TestCase):
     def request(self, method, path, timeout=10):
         con = http.client.HTTPConnection("127.0.0.1", self.port, timeout=timeout)
         try:
-            con.request(method, path)
+            # Do not let a two-worker test server keep handling an idle
+            # keep-alive connection while the next request tries to enter.
+            con.request(method, path, headers={"Connection": "close"})
             resp = con.getresponse()
             raw = resp.read()
             headers = {k.lower(): v for k, v in resp.getheaders()}
