@@ -548,7 +548,10 @@ def network_unreachable(history) -> bool:
 
 def classify_card(card: dict, history=None) -> str:
     """The one function every caller uses to name a card's state."""
-    if (card.get("mcp") or {}).get("ok"):
+    # Remote card fields are untrusted and not guaranteed to match our schema;
+    # some publishers use a string `mcp` member. Only a mapping can assert ok.
+    mcp = card.get("mcp")
+    if isinstance(mcp, dict) and mcp.get("ok"):
         return "mcp_endpoint"
     # A card whose observed protocol is MCP (or another non-A2A) never answers
     # A2A message/send; keep it apart from A2A cards so it cannot dilute them.

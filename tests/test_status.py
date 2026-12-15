@@ -175,6 +175,15 @@ class StatusTest(unittest.TestCase):
         self.assertIn("mcp_endpoint", status.STATUS)
         self.assertIn("mcp_endpoint", status.ORDER)
 
+    def test_non_mapping_mcp_field_does_not_crash_classification(self):
+        for base in ({"exchange": "no_endpoint", "exchange_note": "HTTP 404"},
+                     {"exchange": "method", "exchange_note": "HTTP 200: -32601"}):
+            expected = status.classify_card(dict(base))
+            for value in ("https://mcp.example/sse", "", ["mcp"], True):
+                with self.subTest(value=value):
+                    self.assertEqual(status.classify_card({**base, "mcp": value}), expected)
+            self.assertEqual(status.classify_card({**base, "mcp": {"ok": False}}), expected)
+
     def test_mcp_and_sse_are_not_method_mismatch(self):
         self.assertEqual(status.classify_card(
             {"exchange": "method", "endpoint": "https://x.test/mcp",
