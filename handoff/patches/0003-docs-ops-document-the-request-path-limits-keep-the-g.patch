@@ -1,0 +1,161 @@
+From a1cf76049fb4232e7faa60106aa83ea12d58fa40 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?=E6=B5=8B=E8=AF=95=E5=8F=91=E5=B8=83?=
+ <release-gate@longyiagent.online>
+Date: Wed, 16 Dec 2026 00:17:08 +0800
+Subject: [PATCH 3/3] docs(ops): document the request-path limits; keep the
+ gate's key cache out of later tests
+
+- deploy/longyi-travel-agent.env.example + DEPLOY.md: from
+  fix/remote-abuse-hardening-20261215 (f66ccf2). The code that landed on main
+  reads MAX_WORKERS / RESERVED_WORKERS / VERIFY_CONCURRENCY / VERIFY_TIMEOUT /
+  VERIFY_GLOBAL_RATE / VERIFY_GLOBAL_WINDOW, but none of them was documented, so
+  an operator could not tune the pool or know why /api/verify returns 503. The
+  branch documented exactly these knobs; that text is kept and extended with
+  the two process-wide quota variables main has and the branch did not.
+- .trae/skills/.../SKILL.md: from trae/agent-235ac459cc139cca (07df565). The
+  smoke output changed to 'smoke: passed=N failed=0 skipped=N total=N' but the
+  runbook still told reviewers to grep for 'smoke: all checks passed', i.e. the
+  documented success string no longer existed.
+- tests/test_security_closure.py: the fail-closed HMAC test assumed an empty
+  verification._KEY_CACHE. It now clears the cache itself, because signing
+  anywhere earlier in the run made it pass without exercising the import
+  failure. tests/test_release_gate.py restores the cache it fills.
+
+Also confirms two branch claims against main's code before merging: /healthz
+really does expose verify_stats(), and /api/encounters really is 60/min with a
+256-entry bounded lock table.
+---
+ .../longyi-release-verification/SKILL.md       |  2 +-
+ DEPLOY.md                                      | 12 ++++++++++++
+ deploy/longyi-travel-agent.env.example         | 13 +++++++++++++
+ tests/test_release_gate.py                     | 18 ++++++++++++++++++
+ tests/test_security_closure.py                 |  6 +++++-
+ 5 files changed, 49 insertions(+), 2 deletions(-)
+
+diff --git a/.trae/skills/longyi-release-verification/SKILL.md b/.trae/skills/longyi-release-verification/SKILL.md
+index c85d927..3e9b2bb 100644
+--- a/.trae/skills/longyi-release-verification/SKILL.md
++++ b/.trae/skills/longyi-release-verification/SKILL.md
+@@ -66,7 +66,7 @@ ssh -o BatchMode=yes longyi-agent \
+   'sudo bash /srv/longyi-travel-agent-src/deploy/deploy.sh'
+ ```
+ 
+-Long deployments can run in the background. Inspect the saved output selectively for `revision:`, `switching to deploy script`, `app code:`, `card inputs`, `FAIL`, `smoke: all checks passed` and `deployed`. Do not dump whole environment files.
++Long deployments can run in the background. Inspect the saved output selectively for `revision:`, `switching to deploy script`, `app code:`, `card inputs`, `FAIL`, `skip:`, `smoke: passed=<N> failed=0 skipped=<N> total=<N>` and `deployed`. The assertion count is part of the evidence: a 3-check smoke and a 60-check smoke both print `ok:` lines, only the total tells them apart. Do not dump whole environment files.
+ 
+ The real systemd units are:
+ 
+diff --git a/DEPLOY.md b/DEPLOY.md
+index dc6d30d..1310eef 100644
+--- a/DEPLOY.md
++++ b/DEPLOY.md
+@@ -95,6 +95,18 @@ sudo editor /etc/longyi-travel-agent.env
+ - `HOST=127.0.0.1`：只让 Caddy 访问，不直接暴露。
+ - `VERIFY_HANDSHAKE=0`：批量播种验真记录时不做额外握手；显式「验一下 URL」仍会做只读握手。
+ - `LIVE_URL` 留空：实时事件写入本地 `events` 表。
++- **请求侧限流与线程（可选，默认值即生产值）**：`MAX_WORKERS=64` /
++  `RESERVED_WORKERS=8`，公共线程上限是两者之差，预留槽位只服务 `/healthz`，
++  其余请求落到预留槽位会立刻 503，保证存活探针在突发流量下仍可用。
++  `/api/verify` 跑在独立探测池里：`VERIFY_CONCURRENCY=2`（池满立刻 503
++  `verify_busy`，不再占用公共请求线程）、`VERIFY_TIMEOUT=8`（超过等待上限返回
++  504 `verify_timeout`；被放弃的探测仍占用池内名额直到真正返回）。
++  `VERIFY_GLOBAL_RATE=30` / `VERIFY_GLOBAL_WINDOW=60` 是进程级配额（不区分 IP），
++  叠加在 `ratelimit.RULES` 的每 IP 桶之上；`/healthz` 的 `verify` 字段给出
++  `submitted/busy/timeout/rate_limited/window_calls` 计数。
++- `/api/encounters` 每 IP 60 次/分钟（见 `ratelimit.RULES`）；缓存键只保留
++  `page/per/dir/type/result/q` 并按固定顺序归一化，未知参数不再生成新的缓存条目，
++  构建锁表上限 256，过期即回收。
+ 
+ ---
+ 
+diff --git a/deploy/longyi-travel-agent.env.example b/deploy/longyi-travel-agent.env.example
+index 3b4d58c..8a6d1a6 100644
+--- a/deploy/longyi-travel-agent.env.example
++++ b/deploy/longyi-travel-agent.env.example
+@@ -18,6 +18,19 @@ AGENT_DB_PATH=/srv/longyi-travel-agent-app/data/agent.db
+ HOST=127.0.0.1
+ PORT=8000
+ VERIFY_HANDSHAKE=0
++# ---- request-path limits (optional; defaults shown) ----
++# Public request threads = MAX_WORKERS - RESERVED_WORKERS. The reserve only
++# serves /healthz, so the liveness probe survives a burst.
++MAX_WORKERS=64
++RESERVED_WORKERS=8
++# /api/verify runs on its own probe pool: at most VERIFY_CONCURRENCY probes at
++# once, each caller waits at most VERIFY_TIMEOUT seconds (503 busy / 504 timeout).
++VERIFY_CONCURRENCY=2
++VERIFY_TIMEOUT=8
++# Process-wide quota for /api/verify, independent of client IP, on top of the
++# per-IP bucket in ratelimit.RULES.
++VERIFY_GLOBAL_RATE=30
++VERIFY_GLOBAL_WINDOW=60
+ # REQUIRED for /api/actions, /api/intel.json and authenticated deploy smoke.
+ # Generate without printing it into shell history:
+ #   umask 077; openssl rand -hex 32 > /etc/longyi/ops-admin-token
+diff --git a/tests/test_release_gate.py b/tests/test_release_gate.py
+index 6936dd5..7c534c1 100644
+--- a/tests/test_release_gate.py
++++ b/tests/test_release_gate.py
+@@ -419,6 +419,19 @@ def _record(**kw):
+                                      evidence_note="HTTP 200")
+ 
+ 
++def _keep_key_cache_clean(case):
++    """Sign here, but leave verification._KEY_CACHE as found.
++
++    _load_key() memoises the signing key, and test_security_closure asserts
++    fail-closed behaviour by clearing sys.modules["cryptography"] and expecting
++    _load_key() to raise. A key cached by this module would short-circuit that
++    import and turn a real regression test into a silent pass.
++    """
++    saved = dict(verification._KEY_CACHE)
++    case.addCleanup(lambda: (verification._KEY_CACHE.clear(),
++                             verification._KEY_CACHE.update(saved)))
++
++
+ def _published(record):
+     """The shape /api/verifications/<id>.json returns: public record + citation."""
+     public = verification.public_record(copy.deepcopy(record))
+@@ -430,6 +443,7 @@ class VerifyRecordSignatureTest(unittest.TestCase):
+     """The gate must verify a real signature, not merely find a key_id."""
+ 
+     def setUp(self):
++        _keep_key_cache_clean(self)
+         self.record = _record()
+         self.keys = verification.public_key_doc()
+ 
+@@ -481,6 +495,7 @@ class VerifyRecordPageStatusTest(unittest.TestCase):
+     """The rendered /v/<id> page must show the status the record was signed with."""
+ 
+     def setUp(self):
++        _keep_key_cache_clean(self)
+         self.record = _record()
+         self.public = verification.public_record(copy.deepcopy(self.record))
+         self.page = verification.render_page(copy.deepcopy(self.public))
+@@ -537,6 +552,9 @@ class _CannedHandler(BaseHTTPRequestHandler):
+ class VerifyRecordGateHttpTest(unittest.TestCase):
+     """Whole-gate behaviour over HTTP, the way smoke.sh calls it."""
+ 
++    def setUp(self):
++        _keep_key_cache_clean(self)
++
+     def _serve(self, record):
+         public = verification.public_record(copy.deepcopy(record))
+         rid = public["id"]
+diff --git a/tests/test_security_closure.py b/tests/test_security_closure.py
+index d586b7e..de1664d 100644
+--- a/tests/test_security_closure.py
++++ b/tests/test_security_closure.py
+@@ -359,7 +359,11 @@ class FailClosedSigningTests(unittest.TestCase):
+                 self.assertTrue(os.path.exists(path))
+ 
+     def test_missing_cryptography_does_not_fall_back_to_hmac(self):
+-        with mock.patch.dict("sys.modules", {"cryptography": None,
++        # _load_key() memoises the key, so a cache filled by any earlier test
++        # would short-circuit the imports below and make this pass without ever
++        # exercising the fail-closed path.
++        with mock.patch.object(verification, "_KEY_CACHE", {}), \
++             mock.patch.dict("sys.modules", {"cryptography": None,
+                                              "cryptography.hazmat": None,
+                                              "cryptography.hazmat.primitives": None}):
+             with self.assertRaises(RuntimeError):
