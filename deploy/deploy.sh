@@ -395,7 +395,14 @@ if ! SMOKE_BASE=${SMOKE_BASE:-https://longyiagent.online} SMOKE_BROWSER="$SMOKE_
          bash "$SNAP/deploy/rollback.sh"; then
     die "smoke failed AND rollback reported failed steps; the host needs manual recovery (backup: $BK, failed revision: $REV)"
   fi
-  die "smoke failed; rolled back to the previous release (new revision $REV was not activated)"
+  # "Every restore step ran" is not the same claim as "the previous release is
+  # serving". Rollback is only reported as done after the same gate passes
+  # against the restored release; a rollback nobody verified is a guess.
+  if SMOKE_BASE=${SMOKE_BASE:-https://longyiagent.online} SMOKE_BROWSER="$SMOKE_BROWSER" \
+       APP_DIR="$APP_DIR" REPO_DIR="$REPO_DIR" bash "$SNAP/deploy/smoke.sh"; then
+    die "smoke failed; rolled back to the previous release and the post-rollback smoke passed (new revision $REV was not activated)"
+  fi
+  die "smoke failed; ROLLBACK INCOMPLETE: files were restored but the previous release still fails smoke; the host needs manual recovery (backup: $BK, failed revision: $REV)"
 fi
 
 printf '%s\n' "$APP_HASH" > "$APP_HASH_FILE"
