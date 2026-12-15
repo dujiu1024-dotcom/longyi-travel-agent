@@ -66,7 +66,7 @@ ssh -o BatchMode=yes longyi-agent \
   'sudo bash /srv/longyi-travel-agent-src/deploy/deploy.sh'
 ```
 
-Long deployments can run in the background. Inspect the saved output selectively for `revision:`, `switching to deploy script`, `app code:`, `card inputs`, `FAIL`, `smoke: all checks passed` and `deployed`. Do not dump whole environment files.
+Long deployments can run in the background. Inspect the saved output selectively for `revision:`, `switching to deploy script`, `app code:`, `card inputs`, `FAIL`, `skip:`, `smoke: passed=<N> failed=0 skipped=<N> total=<N>` and `deployed`. The assertion count is part of the evidence: a 3-check smoke and a 60-check smoke both print `ok:` lines, only the total tells them apart. Do not dump whole environment files.
 
 The real systemd units are:
 

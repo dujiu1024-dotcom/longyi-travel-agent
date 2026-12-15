@@ -359,7 +359,11 @@ class FailClosedSigningTests(unittest.TestCase):
                 self.assertTrue(os.path.exists(path))
 
     def test_missing_cryptography_does_not_fall_back_to_hmac(self):
-        with mock.patch.dict("sys.modules", {"cryptography": None,
+        # _load_key() memoises the key, so a cache filled by any earlier test
+        # would short-circuit the imports below and make this pass without ever
+        # exercising the fail-closed path.
+        with mock.patch.object(verification, "_KEY_CACHE", {}), \
+             mock.patch.dict("sys.modules", {"cryptography": None,
                                              "cryptography.hazmat": None,
                                              "cryptography.hazmat.primitives": None}):
             with self.assertRaises(RuntimeError):

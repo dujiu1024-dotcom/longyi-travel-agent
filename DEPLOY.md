@@ -95,6 +95,18 @@ sudo editor /etc/longyi-travel-agent.env
 - `HOST=127.0.0.1`：只让 Caddy 访问，不直接暴露。
 - `VERIFY_HANDSHAKE=0`：批量播种验真记录时不做额外握手；显式「验一下 URL」仍会做只读握手。
 - `LIVE_URL` 留空：实时事件写入本地 `events` 表。
+- **请求侧限流与线程（可选，默认值即生产值）**：`MAX_WORKERS=64` /
+  `RESERVED_WORKERS=8`，公共线程上限是两者之差，预留槽位只服务 `/healthz`，
+  其余请求落到预留槽位会立刻 503，保证存活探针在突发流量下仍可用。
+  `/api/verify` 跑在独立探测池里：`VERIFY_CONCURRENCY=2`（池满立刻 503
+  `verify_busy`，不再占用公共请求线程）、`VERIFY_TIMEOUT=8`（超过等待上限返回
+  504 `verify_timeout`；被放弃的探测仍占用池内名额直到真正返回）。
+  `VERIFY_GLOBAL_RATE=30` / `VERIFY_GLOBAL_WINDOW=60` 是进程级配额（不区分 IP），
+  叠加在 `ratelimit.RULES` 的每 IP 桶之上；`/healthz` 的 `verify` 字段给出
+  `submitted/busy/timeout/rate_limited/window_calls` 计数。
+- `/api/encounters` 每 IP 60 次/分钟（见 `ratelimit.RULES`）；缓存键只保留
+  `page/per/dir/type/result/q` 并按固定顺序归一化，未知参数不再生成新的缓存条目，
+  构建锁表上限 256，过期即回收。
 
 ---
 

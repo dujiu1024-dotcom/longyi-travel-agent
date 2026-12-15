@@ -419,6 +419,19 @@ def _record(**kw):
                                      evidence_note="HTTP 200")
 
 
+def _keep_key_cache_clean(case):
+    """Sign here, but leave verification._KEY_CACHE as found.
+
+    _load_key() memoises the signing key, and test_security_closure asserts
+    fail-closed behaviour by clearing sys.modules["cryptography"] and expecting
+    _load_key() to raise. A key cached by this module would short-circuit that
+    import and turn a real regression test into a silent pass.
+    """
+    saved = dict(verification._KEY_CACHE)
+    case.addCleanup(lambda: (verification._KEY_CACHE.clear(),
+                             verification._KEY_CACHE.update(saved)))
+
+
 def _published(record):
     """The shape /api/verifications/<id>.json returns: public record + citation."""
     public = verification.public_record(copy.deepcopy(record))
@@ -430,6 +443,7 @@ class VerifyRecordSignatureTest(unittest.TestCase):
     """The gate must verify a real signature, not merely find a key_id."""
 
     def setUp(self):
+        _keep_key_cache_clean(self)
         self.record = _record()
         self.keys = verification.public_key_doc()
 
@@ -481,6 +495,7 @@ class VerifyRecordPageStatusTest(unittest.TestCase):
     """The rendered /v/<id> page must show the status the record was signed with."""
 
     def setUp(self):
+        _keep_key_cache_clean(self)
         self.record = _record()
         self.public = verification.public_record(copy.deepcopy(self.record))
         self.page = verification.render_page(copy.deepcopy(self.public))
@@ -536,6 +551,9 @@ class _CannedHandler(BaseHTTPRequestHandler):
 
 class VerifyRecordGateHttpTest(unittest.TestCase):
     """Whole-gate behaviour over HTTP, the way smoke.sh calls it."""
+
+    def setUp(self):
+        _keep_key_cache_clean(self)
 
     def _serve(self, record):
         public = verification.public_record(copy.deepcopy(record))
