@@ -255,7 +255,10 @@ class VerifyHttpTests(_HttpCase):
             status, _, _ = self.request("GET", "/agent-card.json")
             self.assertEqual(status, 200)
 
-            # Saturation is a fast 503, not a queue.
+            # Saturation of the *probe pool* is a fast 503, not a queue. Wait
+            # for the previous HTTP handler to leave the two-thread server so
+            # this reaches run_verify_probe instead of the connection cap.
+            self.assertTrue(wait_for(lambda: self.httpd._slots._value > 0))
             status, doc, _ = self.request("GET", "/api/verify?url=https://slow.test/card.json")
             self.assertEqual(status, 503)
             self.assertEqual(doc["code"], "verify_busy")
