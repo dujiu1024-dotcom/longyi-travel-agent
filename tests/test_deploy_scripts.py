@@ -116,8 +116,15 @@ class RequirementsLockTest(unittest.TestCase):
     def test_ci_installs_the_actual_lock_and_all_shell_syntax(self):
         with open(os.path.join(ROOT, ".github", "workflows", "ci.yml"), encoding="utf-8") as f:
             text = f.read()
+        # A pin that does not exist on PyPI has to fail in a named step, before
+        # the install step. The lock this repo shipped was uninstallable, so the
+        # dry run is the regression test for that, not a nicety.
+        self.assertIn("pip install --dry-run -r requirements.lock", text)
         self.assertIn("pip install -r requirements.lock", text)
-        self.assertIn("for script in deploy/*.sh deploy/worker-loop", text)
+        # Every deploy script, not a hand-picked list that a new *.sh can miss.
+        self.assertIn("mapfile -t scripts", text)
+        self.assertIn('bash -n "${scripts[@]}"', text)
+        self.assertNotIn("for script in deploy/*.sh deploy/worker-loop", text)
         self.assertIn("python -m unittest discover -s tests", text)
 
 

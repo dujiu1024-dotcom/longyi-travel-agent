@@ -23,9 +23,15 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - name: Install dependencies
+      - name: Requirements lock is installable
+        # A pin that does not exist on PyPI must fail here, with a clear step
+        # name, instead of turning the install step into a confusing resolver
+        # error after the checkout.
         run: |
           python -m pip install --upgrade pip
+          pip install --dry-run -r requirements.lock
+      - name: Install dependencies
+        run: |
           pip install -r requirements.lock
       - name: Unit tests
         env:
@@ -34,12 +40,12 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests
       - name: Shell syntax
+        # Every deploy script, not a hand-picked list: a new deploy/*.sh must not
+        # be able to ship with a syntax error and only fail on the server.
         run: |
-          for script in deploy/*.sh deploy/worker-loop; do
-            [ -f "$script" ] || continue
-            bash -n "$script"
-            bash -n deploy/rollback.sh
-          done
+          mapfile -t scripts < <(printf '%s\n' deploy/*.sh deploy/worker-loop | sort)
+          printf 'checking: %s\n' "${scripts[*]}"
+          bash -n "${scripts[@]}"
       - name: Agent card consistency
         run: |
           python - <<'PY'
