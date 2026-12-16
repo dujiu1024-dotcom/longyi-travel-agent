@@ -320,7 +320,19 @@ class PreflightTest(unittest.TestCase):
     SCRIPT = os.path.join(ROOT, "deploy", "probe.sh")
 
     def _run(self, env, args=("--preflight",)):
-        base = {"PATH": "/usr/bin:/bin", "PROBE_LOCAL_SERVICES": "0"}
+        # The production checkout also has the real app dir, backup repo and
+        # systemd units. Point every host-dependent input at missing objects so
+        # this test exercises the same failure path on macOS, CI and the VPS.
+        missing = os.path.join(tempfile.mkdtemp(), "does-not-exist")
+        base = {
+            "PATH": "/usr/bin:/bin",
+            "PROBE_LOCAL_SERVICES": "0",
+            "APP_DIR": os.path.join(missing, "app"),
+            "REPO_DIR": os.path.join(missing, "repo"),
+            "BACKUP_REPO": os.path.join(missing, "backup"),
+            "PROBE_WEB_UNIT": "longyi-preflight-test-missing-web.service",
+            "PROBE_WORKER_UNIT": "longyi-preflight-test-missing-worker.service",
+        }
         base.update(env)
         return subprocess.run(["bash", self.SCRIPT] + list(args), capture_output=True,
                               text=True, env=base, timeout=60)
