@@ -600,9 +600,12 @@ def home_and_encounters(slim, updated, con, w):
     # homepage can label coverage and records instead of conflating them.
     try:
         home["verify_records"] = con.execute("SELECT COUNT(*) FROM verifications").fetchone()[0] if con else 0
+        # cards.card_url is the indexed unique key. Extracting card_url from
+        # c.doc inside the correlated subquery forces a full cards scan for
+        # every verification row (millions of JSON parses as the catalog grows).
         home["verify_offcatalog"] = con.execute(
             "SELECT COUNT(*) FROM verifications v WHERE NOT EXISTS "
-            "(SELECT 1 FROM cards c WHERE json_extract(c.doc,'$.card_url')=v.subject_url)"
+            "(SELECT 1 FROM cards c WHERE c.card_url=v.subject_url)"
         ).fetchone()[0] if con else 0
     except Exception:
         home["verify_records"], home["verify_offcatalog"] = 0, 0

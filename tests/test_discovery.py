@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -231,6 +232,29 @@ class ContentVersionTests(unittest.TestCase):
                 self.assertEqual(changed_edit, ["demo"])
             finally:
                 sitegen.HERE = old_here
+
+
+class HomeVerificationCountTests(unittest.TestCase):
+    def test_offcatalog_count_uses_indexed_card_url(self):
+        import sitegen
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE cards (card_url TEXT UNIQUE, doc TEXT NOT NULL)")
+        con.execute("CREATE TABLE verifications (subject_url TEXT)")
+        con.execute("INSERT INTO cards VALUES (?, ?)",
+                    ("https://known.test/card.json", '{"card_url":"https://known.test/card.json"}'))
+        con.executemany("INSERT INTO verifications VALUES (?)",
+                        [("https://known.test/card.json",), ("https://offcatalog.test/card.json",)])
+        plan = "\n".join(str(row[-1]) for row in con.execute(
+            "EXPLAIN QUERY PLAN SELECT COUNT(*) FROM verifications v WHERE NOT EXISTS "
+            "(SELECT 1 FROM cards c WHERE c.card_url=v.subject_url)"))
+        self.assertIn("SEARCH c", plan)
+        written = {}
+        sitegen.home_and_encounters([], "2026-12-16T00:00:00Z", con,
+                                    lambda rel, text: written.__setitem__(rel, text))
+        home = json.loads(written["api/home.json"])
+        self.assertEqual(home["verify_records"], 2)
+        self.assertEqual(home["verify_offcatalog"], 1)
+        con.close()
 
 
 class SearchVerificationFilesTests(unittest.TestCase):
