@@ -514,3 +514,63 @@ sudo bash /srv/longyi-travel-agent-src/deploy/inspect.sh
 - **部署重启**：从 `/var/lib/longyi-deploy/restarts.log` 读取并由 deploy.sh
   单列记录，不计入崩溃统计。
 
+### 13.4 验收指标出口与阈值
+
+四项 2 小时验收要看的数字各有唯一出口：`monitor.py`（watchdog）、
+`selfcheck.py`（每轮巡检，结果落在 `api/selfcheck.json` 的 `checks[].detail`）、
+`deploy/probe.sh`（外部探活，打到 stdout）。阈值只在这一节定义，改阈值先改这里。
+
+| 指标 | 从哪读 | 默认阈值 | 越界后果 |
+| --- | --- | --- | --- |
+| `database is locked` | journald（web+worker 两侧）+ `data/worker-errors.log` | 2 小时内 > 20 次 | selfcheck `db_locks` 失败并告警，probe 失败 |
+| web / worker 内存 | `systemctl show -p MemoryCurrent,MemoryMax` | 占 `MemoryMax` 的 90%（上限 web 1G、worker 512M） | selfcheck `memory` 失败并告警，probe 失败 |
+| 备份是否真的推送成功 | `git -C /srv/longyi-backup rev-list --count @{u}..HEAD`，再用 `ls-remote` 核对远端 head | `ahead > 0` 即失败 | selfcheck `backup_push` 失败并告警，probe 失败 |
+| hello 回复率 / `needs_skill` 比例 | `GET /api/trust.json` 的 `hello.reply_rate`、`needs_skill.ratio` | 不设阈值，只报数 | 只进报告，不告警、不阻断发布 |
+
+**读数字前先看的边界：**
+
+- **锁计数是下限，不是总量。** `db.py` 用 `timeout=30` 打开连接，随后
+  `PRAGMA busy_timeout=20000`：写锁在 20 秒内拿到就正常返回，既不抛
+  `OperationalError`，也不会出现在 journal 或 `worker-errors.log` 里。所以这个
+  数字是「等超过 20 秒的失败次数」，不是「锁等待次数」。它可以证明最坏情况的下
+  限，不能证明没有竞争——0 只说明没有等超 20 秒的，不说明没人排队。
+- 两个来源互不覆盖：journald 覆盖 web + worker 两侧，但受权限限制（需要 root 或
+  `systemd-journal` 组，读不到时 probe 打印 skip、selfcheck 在 summary 里注明）；
+  `worker-errors.log` 只覆盖 worker 自己捕获的异常，按 1MB 轮转，旧的落在 `.1`，
+  统计时两个文件一起算。
+- **内存是 cgroup v2 口径。** `MemoryCurrent` 是整个 unit 的记账（heap + anon +
+  rss + 部分页缓存），比 `resource.getrusage` 的 RSS 大；`MemoryMax` 是真正生效
+  的上限，读到 `infinity` 时回退到 1G / 512M。没有 cgroup v2 的环境（容器沙箱、
+  macOS）读不到 `MemoryCurrent`，此时 selfcheck 记 `skipped`、probe 不检查——
+  「读不到」和「没超」必须分开。
+- **备份按远端判，不看本地 `git log`。** 本地提交只证明数据写到了本机仓库，证明
+  不了推送落地，所以 `ahead>0` 一律算失败。`ls-remote` 需要连得上远端；连不上时
+  只记 `remote_checked=false`，不额外判失败，避免网络抖动变成假告警，但 `ahead`
+  仍然照判。
+- **hello 两项只报数。** 它们衡量沟通质量（对方回不回），不衡量可用性；低值不告
+  警、不阻断发布，`/api/trust.json` 自带的 `targets` 只用于展示。
+
+可覆盖的环境变量（默认值即上表）：
+
+```bash
+# monitor.py / selfcheck.py
+LOCK_WINDOW_HOURS=2          SELFCHECK_LOCK_WINDOW_HOURS=2
+LOCK_MAX=20                  SELFCHECK_LOCK_MAX=20
+MEMORY_FAIL_RATIO=0.9        WEB_MEMORY_LIMIT_BYTES=1073741824
+                             WORKER_MEMORY_LIMIT_BYTES=536870912
+# deploy/probe.sh
+PROBE_MEMORY_MAX_PCT=90      PROBE_LOCK_WINDOW_MIN=120     PROBE_LOCK_MAX=20
+```
+
+发布前预检只回答「输入齐不齐」，不打印任何值（输出会进部署日志和群聊）：
+
+```bash
+sudo bash /srv/longyi-travel-agent-src/deploy/probe.sh --preflight
+# SET    LONGYI_ENV
+# UNSET  OPS_ADMIN_TOKEN_PREVIOUS
+# preflight: 12 set, 5 unset, 1 required missing (values not printed)
+```
+
+退出码非零表示有**必填项缺失**，不表示值不对；`OPS_ADMIN_TOKEN_PREVIOUS`、
+`PROBE_AUTH_SECRET`、签名密钥三项属于可选，UNSET 不算失败。
+

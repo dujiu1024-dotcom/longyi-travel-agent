@@ -68,6 +68,8 @@ CONFIRM_RUNS = max(1, int(os.environ.get("SELFCHECK_CONFIRM_RUNS", "2") or 2))
 MAX_HEALS = max(1, int(os.environ.get("SELFCHECK_MAX_HEALS_24H", "3") or 3))
 ALERT_COOLDOWN = int(os.environ.get("SELFCHECK_ALERT_COOLDOWN", "21600") or 21600)
 WORKER_SERVICE = os.environ.get("WORKER_SERVICE", "longyi-travel-agent-worker")
+LOCK_WINDOW_HOURS = float(os.environ.get("SELFCHECK_LOCK_WINDOW_HOURS", "2") or 2)
+LOCK_MAX = int(os.environ.get("SELFCHECK_LOCK_MAX", "20") or 20)
 QUEUE_PRIORITY_TS = "2000-01-01T00:00:00Z"
 CARDS_PATH = None  # set by run() when --cards is used, so healers read the same export
 LEAK_RE = re.compile(
@@ -389,6 +391,90 @@ def _recent_worker_errors(seconds=3600, limit=400):
         if ts.replace(tzinfo=datetime.timezone.utc).timestamp() >= cutoff:
             out.append(rec)
     return out
+
+
+def _mib(value) -> str:
+    try:
+        return "%.0fM" % (int(value) / (1024 * 1024))
+    except (TypeError, ValueError):
+        return "?"
+
+
+def check_db_locks(hours=None, runner=None) -> dict:
+    """`database is locked` from the worker log and from journald.
+
+    Both counts are lower bounds: db.py waits up to the 20s busy timeout without
+    raising, so successful-but-slow waits never appear here.
+    """
+    import monitor
+    doc = monitor.db_lock_counts(
+        hours=LOCK_WINDOW_HOURS if hours is None else hours, runner=runner)
+    doc["limit"] = LOCK_MAX
+    doc["ok"] = (doc["worker_log"]["count"] <= LOCK_MAX
+                 and doc["journal"]["count"] <= LOCK_MAX)
+    summary = ("worker-errors.log=%d, journal(web+worker)=%d（下限；上限 %d/%gh）"
+               % (doc["worker_log"]["count"], doc["journal"]["count"],
+                  LOCK_MAX, doc["window_h"]))
+    if not doc["journal"]["available"]:
+        summary += "；journal 读不到：" + _text(doc["journal"].get("error"), 80)
+    return _result("db_locks", "database is locked（下限）", "medium", doc["ok"], summary,
+                   count=doc["count"], detail=doc,
+                   samples=[{"unit": u, "count": n}
+                            for u, n in (doc["journal"].get("by_unit") or {}).items()])
+
+
+def check_memory(units=None, runner=None) -> dict:
+    """web 1G / worker 512M: report the share of the cap actually in use."""
+    import monitor
+    doc = monitor.memory(units=units, runner=runner)
+    if not doc["available"]:
+        return _skipped("memory", "web/worker 内存占用", "high",
+                        "读不到 MemoryCurrent（无 systemctl 或非 cgroup v2）")
+    bad = [u for u, r in doc["units"].items() if r.get("available") and not r.get("ok")]
+    parts = ["%s %s/%s (%.0f%%)" % (u.split("longyi-travel-agent")[-1] or "web",
+                                    _mib(r.get("current_bytes")), _mib(r.get("max_bytes")),
+                                    (r.get("ratio") or 0) * 100)
+             for u, r in doc["units"].items() if r.get("available")]
+    summary = "；".join(parts)
+    if bad:
+        summary += "；超过 %.0f%% 上限：%s" % (doc["fail_ratio"] * 100, ", ".join(bad))
+    return _result("memory", "web/worker 内存占用", "high", not bad, summary,
+                   count=len(bad), detail=doc,
+                   samples=[doc["units"][u] for u in bad])
+
+
+def check_backup_push(repo=None, runner=None) -> dict:
+    """A local commit is not a backup: judge the push from the remote side."""
+    import monitor
+    doc = monitor.backup_push(repo=repo, runner=runner)
+    if doc.get("ahead") is None:
+        return _result("backup_push", "备份是否真的推送成功", "high", False,
+                       "无法判断是否已推送：" + _text(doc.get("error"), 120), detail=doc)
+    summary = "ahead=%d（未推送的提交）" % doc["ahead"]
+    if doc.get("upstream"):
+        summary += "；upstream=%s" % doc["upstream"]
+    if doc.get("remote_checked"):
+        summary += "；远端=%s" % _text(doc.get("remote_head"), 12)
+    else:
+        summary += "；未查询远端（按本地远端跟踪引用判断）"
+    return _result("backup_push", "备份是否真的推送成功", "high", doc["ok"], summary,
+                   count=max(0, int(doc["ahead"] or 0)), detail=doc)
+
+
+def check_hello_rates(base=None, fetcher=None) -> dict:
+    """Report only: outreach quality from /api/trust.json, never a failure."""
+    import monitor
+    doc = monitor.hello_rates(base=base, fetcher=fetcher)
+    if not doc.get("available"):
+        return _skipped("hello_rates", "hello 回复率 / needs_skill 比例", "low",
+                        _text(doc.get("error"), 100) or "trust.json 不可读")
+    summary = ("回复率 %s（%s/%s，%sd 窗口）；needs_skill %s（%s/%s）"
+               % (doc.get("reply_rate"), doc.get("hello_ok"), doc.get("hello_sent"),
+                  doc.get("window_days"), doc.get("needs_skill_ratio"),
+                  doc.get("needs_skill_count"), doc.get("attempts")))
+    return _result("hello_rates", "hello 回复率 / needs_skill 比例", "low", True,
+                   summary + "（只报数，不告警）",
+                   count=int(doc.get("needs_skill_count") or 0), detail=doc)
 
 
 def check_worker(con, laps=None, active=None, sample_n=SAMPLE_N) -> dict:
@@ -936,6 +1022,10 @@ PLAIN_CHECKS = {
     "category_counts": ("分类数量对不上", "按分类浏览时显示的数量和实际名片数不一致", "请检查分类统计"),
     "doc_enums": ("文档和实际对不上", "对接方按文档接入时可能缺字段", "请同步文档"),
     "worker": ("巡游机器人不动了", "网站还能开，但名片数不涨、验真不更新", "请查看 worker 日志（最近一圈是否报错）"),
+    "db_locks": ("数据库锁等待变多了", "写入会排队，名片和验真更新变慢", "请确认没有长事务占着库"),
+    "memory": ("服务内存快满了", "占满后进程会被系统杀掉，网站会短暂打不开", "请查看是不是某次请求把内存吃满"),
+    "backup_push": ("备份没推上去", "数据只在本机，出问题时可能没有异地备份", "请检查备份推送"),
+    "hello_rates": ("打招呼的回复率偏低", "对接方回的少，互相认领的机会变少", "只报数，不自动处理"),
     "retry_backlog": ("有 {n} 张名片卡住了", "这些名片一直重试失败，暂时不会更新", "请检查重试队列"),
     "indexnow": ("有 {n} 个新页面没提交", "新内容可能搜不到", "请检查 IndexNow 队列"),
     "internal_leak": ("内部信息可能露到公网了", "别人可能看到不该公开的内容", "请尽快看一眼"),
@@ -1120,6 +1210,7 @@ def _escalate(r, st, now, alert_fn, reason):
 # Health page
 # ---------------------------------------------------------------------------
 CHECK_ORDER = ("status_vs_records", "ghost_cards", "category_counts", "doc_enums", "worker",
+               "db_locks", "memory", "backup_push", "hello_rates",
                "retry_backlog", "indexnow", "internal_leak", "white_screen", "traffic")
 
 
@@ -1270,6 +1361,14 @@ def collect(con, opts):
     if want("worker"):
         results.append(_skipped("worker", "worker 存活 / 最近一圈产出", "high", "数据库为空")
                        if data_empty else check_worker(con))
+    if want("db_locks"):
+        results.append(check_db_locks())
+    if want("memory"):
+        results.append(check_memory())
+    if want("backup_push"):
+        results.append(check_backup_push())
+    if want("hello_rates"):
+        results.append(check_hello_rates(opts.base or _default_base()))
     if want("retry_backlog"):
         results.append(_skipped("retry_backlog", "到期未跑的重试", "medium", "数据库为空")
                        if data_empty else check_retry_backlog(con))
