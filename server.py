@@ -22,7 +22,7 @@ STATIC_TOP = {
     "icon-192.png", "icon-512.png", "maskable-192.png", "maskable-512.png",
     "logo-mark.png", "og-image.png", "manifest.webmanifest",
     "en/index.html", "en/cards.html",
-    "sitemap.xml", "sitemap_index.xml", "sitemap-diary.xml", "robots.txt", ".nojekyll", "agent-card.json",
+    "sitemap.xml", "sitemap_index.xml", "sitemap-diary.xml", "sitemap-verifications.xml", "robots.txt", ".nojekyll", "agent-card.json",
 }
 STATIC_PREFIX = ("api/", "a/", "en/a/", "fonts/", ".well-known/")
 _PERSONAL_CARD_RX = re.compile(r"c/[A-Za-z0-9._~-]+/agent-card\.json\Z")

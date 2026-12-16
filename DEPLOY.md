@@ -574,3 +574,52 @@ sudo bash /srv/longyi-travel-agent-src/deploy/probe.sh --preflight
 退出码非零表示有**必填项缺失**，不表示值不对；`OPS_ADMIN_TOKEN_PREVIOUS`、
 `PROBE_AUTH_SECRET`、签名密钥三项属于可选，UNSET 不算失败。
 
+### 13.5 robots 与 sitemap 分片
+
+**robots.txt 的原则：只挡体积大的导出，绝不挡证据面。** `/api/verify`、
+`/api/verifications/<id>.json`、`/.well-known/`、`/v/`、`/a/` 正是被引用的对象，
+整段 `Disallow: /api/` 会把它们一起挡掉，那是反向优化。
+
+- 全部 55 个 `User-agent` 在**同一个分组**内，`Allow` 全部写在 `Disallow` 之前。
+  robots.txt 以空行为分组边界，空行之后没有 `User-agent` 行的规则会被忽略；同一
+  分组内按**最长匹配**取规则，等长时 `Allow` 优先，所以 `Allow: /v/` 与更长的
+  `Disallow: /api/cards.json` 不会互相打架。
+- 放行：`/`、`/.well-known/`、`/v/`、`/a/`、`/api/verify`、`/api/verifications`、
+  `/sitemap`（覆盖 `sitemap.xml`、`sitemap_index.xml`、`sitemap-diary.xml`、
+  `sitemap-verifications.xml`）、`/llms.txt`、`/for-ai.md`、`/ai.txt`。
+- 屏蔽：`/api/cards.json`、`/api/cards-lite.json`、`/api/grid.json`、
+  `/api/visits.json`、`/cards.json`、`/cards.md`，以及 `/private/`、`/data/`、
+  `/.git/`、`/__pycache__/`。分页接口（`/api/cards?page=N`）等没有被屏蔽，仍可抓。
+- 改完自查：`grep -nE '^(Allow|Disallow)' robots.txt`，确认没有 `Disallow: /api/`
+  这一行，且 `Allow` 行全部在 `Disallow` 之前。
+
+**sitemap 分片 `sitemap-verifications.xml`** 由 `exchange.py` 在静态构建时生成，
+规则固定为：
+
+| 规则 | 取值 |
+| --- | --- |
+| 收录对象 | 每个主体的**最新凭证页** `/v/<别名>`；别名形如 `v_<sha256(url) 前 16 位>` |
+| 条数上限 | 5000 条（`VERIF_SITEMAP_LIMIT`），按 `checked_at` 倒序取最近的 |
+| `lastmod` | 该条记录的 `checked_at` 日期部分，不是导出时间 |
+| 不收 | 不可变版本页（`v_<sha256(payload)>`，64 位十六进制，页面为 `noindex`） |
+| 空数据 | 不生成文件、也不写进 `sitemap_index.xml` |
+| 路由 | Caddy 的 `/sitemap-*.xml` 已在 `@app` 规则内；`server.py` 的 `STATIC_TOP`
+  是精确白名单，所以该文件名必须同时列在那里，否则应用会返回 404 |
+
+主 sitemap（`sitemap.xml`）不混入 `/v/`，仍然是静态页 + `a/<slug>.html` + `diary`；
+凭证再多也不会把主 sitemap 撑大。超过 5000 条时 `_sitemap_verifications()` 返回
+`truncated=True`（数量与主体数在返回值里），此时只是没进分片，页面本身仍然可访问，
+不构成 404。
+
+自查：
+
+```bash
+curl -s https://longyiagent.online/sitemap_index.xml | grep -c sitemap-verifications
+curl -s https://longyiagent.online/sitemap-verifications.xml | grep -c '<url>'
+curl -s https://longyiagent.online/sitemap-verifications.xml | grep -c 'v_[0-9a-f]\{64\}'
+curl -s https://longyiagent.online/robots.txt | grep -nE '^(Allow|Disallow): /api'
+```
+
+第三条必须是 0（不可变版本页不进 sitemap）。注意：改 `exchange.py` 的 sitemap 生成
+会在下次部署时触发一次全量详情页重建，属预期行为；之后按应用代码 hash 判断是否重启。
+

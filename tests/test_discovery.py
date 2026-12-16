@@ -152,9 +152,13 @@ class SitemapTests(unittest.TestCase):
 
     def test_robots_allows_public_api_and_private_paths_stay_blocked(self):
         text = open(os.path.join(ROOT, "robots.txt"), encoding="utf-8").read()
-        self.assertIn("Allow: /", text)
-        self.assertNotIn("Disallow: /api/", text)
-        self.assertIn("Disallow: /private/", text)
+        rules = [ln.strip() for ln in text.splitlines() if ln.strip().startswith(("Allow:", "Disallow:"))]
+        self.assertIn("Allow: /", rules)
+        # Substring matching would flag a legitimate "Disallow: /api/cards.json";
+        # what matters is that no rule blocks the whole /api/ tree.
+        self.assertNotIn("Disallow: /api/", rules)
+        self.assertNotIn("Disallow: /api", rules)
+        self.assertIn("Disallow: /private/", rules)
         self.assertIn("Sitemap: https://longyiagent.online/sitemap_index.xml", text)
 
     def test_generated_sitemaps_use_public_site_not_test_runtime(self):

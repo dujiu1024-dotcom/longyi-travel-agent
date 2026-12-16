@@ -1,6 +1,8 @@
-# Public pages, Agent Cards, datasets and APIs are free to read.
-# All listed crawlers share the same rules; do not create separate Allow-only
-# groups that accidentally bypass the private/data path restrictions.
+# The evidence surface is the product: /.well-known/, /v/, /a/, /api/verify and
+# /api/verifications/*.json are exactly what gets cited, so they stay crawlable.
+# Only the bulk exports are blocked here.
+# Keep every crawler in ONE group and put Allow before Disallow: a blank line
+# starts a new group, and rules under a group with no User-agent line are ignored.
 User-agent: *
 User-agent: GPTBot
 User-agent: ChatGPT-User
@@ -57,6 +59,22 @@ User-agent: Jina AI Reader
 User-agent: LinerBot
 User-agent: CopilotBot
 Allow: /
+Allow: /.well-known/
+Allow: /v/
+Allow: /a/
+Allow: /api/verify
+Allow: /api/verifications
+Allow: /sitemap
+Allow: /llms.txt
+Allow: /for-ai.md
+Allow: /ai.txt
+# Bulk dataset dumps only; paged JSON (/api/cards?page=N) stays open.
+Disallow: /api/cards.json
+Disallow: /api/cards-lite.json
+Disallow: /api/grid.json
+Disallow: /api/visits.json
+Disallow: /cards.json
+Disallow: /cards.md
 Disallow: /private/
 Disallow: /data/
 Disallow: /.git/

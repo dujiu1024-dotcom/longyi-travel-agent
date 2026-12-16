@@ -1013,10 +1013,24 @@ def build_static(db):
             dcon.close()
     except Exception as e:
         print("diary sitemap skipped:", str(e)[:120], flush=True)
-    main_xml, diary_xml, index_xml = _sitemap_docs(db, slim, extra, diary_rows, BASE, ms_rows)
+    verif_rows = []
+    try:
+        vcon = agentdb.connect()
+        try:
+            verif_rows = list(vcon.execute(
+                "SELECT id, checked_at FROM verifications ORDER BY checked_at DESC"))
+        finally:
+            vcon.close()
+    except Exception as e:
+        print("verification sitemap skipped:", str(e)[:120], flush=True)
+    verif_xml, verif_last, _verif_meta = _sitemap_verifications(verif_rows, BASE)
+    main_xml, diary_xml, index_xml = _sitemap_docs(db, slim, extra, diary_rows, BASE, ms_rows,
+                                                   verif_last=verif_last)
     w("sitemap.xml", main_xml)
     w("sitemap-diary.xml", diary_xml)
     w("sitemap_index.xml", index_xml)
+    if verif_xml:
+        w("sitemap-verifications.xml", verif_xml)
     if changed:
         try:
             import indexnow
@@ -1025,7 +1039,46 @@ def build_static(db):
             print("indexnow enqueue failed (non-fatal):", str(e)[:160], flush=True)
 
 
-def _sitemap_docs(db, slim, extra, diary_rows, base, ms_rows=()):
+VERIF_SITEMAP_LIMIT = 5000
+
+
+def _is_verification_alias(value):
+    """Only the stable latest alias is indexable.
+
+    ``v_<sha256(url)[:16]>`` always resolves to the current payload; a frozen
+    version is addressed as ``v_<sha256(payload)>`` (64 hex) and is served
+    noindex, so it must never enter a sitemap.
+    """
+    return bool(re.fullmatch(r"v_[0-9a-f]{16}", str(value or "").strip()))
+
+
+def _sitemap_verifications(rows, base, limit=VERIF_SITEMAP_LIMIT):
+    """Latest credential pages only, newest first, capped at ``limit``.
+
+    ``lastmod`` is the record's own ``checked_at``: the page content is the
+    payload that was checked at that moment, not the export time.
+    """
+    best = {}
+    for rid, checked in rows:
+        if not _is_verification_alias(rid):
+            continue
+        day = str(checked or "")[:10]
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+            continue
+        if day > best.get(rid, ""):
+            best[rid] = day
+    ordered = sorted(best.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)
+    kept = ordered[:limit]
+    entries = ['<url><loc>%sv/%s</loc><lastmod>%s</lastmod></url>' % (base, rid, lm)
+               for rid, lm in kept]
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+           + "".join(entries) + "</urlset>\n")
+    meta = {"count": len(kept), "subjects": len(ordered), "truncated": len(ordered) > len(kept)}
+    return (xml if kept else ""), (kept[0][1] if kept else ""), meta
+
+
+def _sitemap_docs(db, slim, extra, diary_rows, base, ms_rows=(), verif_last=""):
     """Main URL set with per-card lastmod, a diary set, and an index of both."""
     updated = (db.get("updated") or "")[:10] or time.strftime("%Y-%m-%d")
     last = {}
@@ -1093,11 +1146,19 @@ def _sitemap_docs(db, slim, extra, diary_rows, base, ms_rows=()):
     diary_xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                  + "".join(diary) + "</urlset>\n")
-    index_xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
-                 '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-                 '<sitemap><loc>%ssitemap.xml</loc><lastmod>%s</lastmod></sitemap>'
-                 '<sitemap><loc>%ssitemap-diary.xml</loc><lastmod>%s</lastmod></sitemap>'
-                 "</sitemapindex>\n" % (base, main_last, base, diary_last or main_last))
+    index_parts = [
+        '<?xml version="1.0" encoding="UTF-8"?>\n',
+        '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        '<sitemap><loc>%ssitemap.xml</loc><lastmod>%s</lastmod></sitemap>'
+        % (base, main_last),
+        '<sitemap><loc>%ssitemap-diary.xml</loc><lastmod>%s</lastmod></sitemap>'
+        % (base, diary_last or main_last),
+    ]
+    if verif_last:
+        index_parts.append('<sitemap><loc>%ssitemap-verifications.xml</loc>'
+                           '<lastmod>%s</lastmod></sitemap>' % (base, verif_last))
+    index_parts.append("</sitemapindex>\n")
+    index_xml = "".join(index_parts)
     return main, diary_xml, index_xml
 
 def _norm(u):
