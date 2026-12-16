@@ -16,6 +16,9 @@ import config
 WORKER_STALE_SECONDS = int(os.environ.get("WORKER_STALE_SECONDS", "10800"))   # 3h
 BACKUP_MAX_AGE_HOURS = float(os.environ.get("BACKUP_MAX_AGE_HOURS", "48"))
 BACKUP_REPO = os.environ.get("BACKUP_REPO", "/srv/longyi-backup")
+BACKUP_STATUS_FILE = os.environ.get(
+    "BACKUP_STATUS_FILE",
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "backup-status.json"))
 
 # --- acceptance metrics -----------------------------------------------------
 LOCK_WINDOW_HOURS = float(os.environ.get("LOCK_WINDOW_HOURS", "2") or 2)
@@ -94,19 +97,66 @@ def _git_argv(repo, *args):
     return ["git", "-c", "safe.directory=" + repo, "-C", repo] + list(args)
 
 
+def _backup_status():
+    """Read the non-secret status written by the root backup service."""
+    try:
+        with open(BACKUP_STATUS_FILE, encoding="utf-8") as f:
+            doc = json.load(f)
+        return doc if isinstance(doc, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def _successful_backup_status():
+    """Only the latest run may vouch for a pushed head.
+
+    backup.sh resets PUSHED_HEAD on every invocation and retains the previous
+    hash in the JSON; a nonzero latest exit code therefore invalidates it.
+    """
+    doc = _backup_status()
+    if not doc or doc.get("last_exit_code") != 0:
+        return None
+    if doc.get("last_success_at") != doc.get("last_attempt_at"):
+        return None
+    head = str(doc.get("last_push_head") or "")
+    pushed_at = str(doc.get("last_push_success_at") or "")
+    if len(head) != 40 or not all(c in "0123456789abcdef" for c in head.lower()):
+        return None
+    if not pushed_at:
+        return None
+    return doc
+
+
+def _backup_age_from_status(doc):
+    try:
+        ts = calendar.timegm(time.strptime(doc["last_success_at"], "%Y-%m-%dT%H:%M:%SZ"))
+    except (KeyError, TypeError, ValueError):
+        return None
+    age_h = round((time.time() - ts) / 3600, 1)
+    return {"repo": BACKUP_REPO, "last_commit": doc["last_success_at"],
+            "age_h": age_h, "ok": age_h <= BACKUP_MAX_AGE_HOURS,
+            "source": "backup-status.json"}
+
+
 def backup_age():
+    err = ""
     try:
         out = subprocess.run(_git_argv(BACKUP_REPO, "log", "-1", "--format=%ct"),
                              capture_output=True, text=True, timeout=10)
-        if out.returncode != 0 or not out.stdout.strip():
-            return {"repo": BACKUP_REPO, "age_h": None, "ok": False, "error": out.stderr.strip()[:160]}
-        ts = int(out.stdout.strip())
-        age_h = round((time.time() - ts) / 3600, 1)
-        return {"repo": BACKUP_REPO, "last_commit": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ts)),
-                "age_h": age_h, "ok": age_h <= BACKUP_MAX_AGE_HOURS}
+        if out.returncode == 0 and out.stdout.strip():
+            ts = int(out.stdout.strip())
+            age_h = round((time.time() - ts) / 3600, 1)
+            return {"repo": BACKUP_REPO, "last_commit": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ts)),
+                    "age_h": age_h, "ok": age_h <= BACKUP_MAX_AGE_HOURS}
+        err = out.stderr.strip()[:160]
     except Exception as e:
-        return {"repo": BACKUP_REPO, "age_h": None, "ok": False,
-                "error": "%s: %s" % (type(e).__name__, str(e)[:160])}
+        err = "%s: %s" % (type(e).__name__, str(e)[:160])
+    status = _successful_backup_status()
+    if status:
+        age = _backup_age_from_status(status)
+        if age is not None:
+            return age
+    return {"repo": BACKUP_REPO, "age_h": None, "ok": False, "error": err or "no backup status"}
 
 
 def _count_worker_log(path, cutoff):
@@ -209,7 +259,15 @@ def backup_push(repo=None, runner=None):
         return runner(_git_argv(repo, *args))
     rc, head, err = git("rev-parse", "HEAD")
     head = head.strip()
+    status = _successful_backup_status() if repo == BACKUP_REPO else None
     if rc != 0 or not head:
+        if status:
+            status_head = status["last_push_head"]
+            return {"repo": repo, "ok": True, "ahead": 0, "head": status_head,
+                    "remote_checked": False, "source": "backup-status.json",
+                    "definition": BACKUP_DEFINITION,
+                    "error": ("git refs unreadable; using latest successful root backup status: "
+                              + (err or "")[:100])}
         return {"repo": repo, "ok": False, "ahead": None, "definition": BACKUP_DEFINITION,
                 "error": (err or "not a git checkout")[:160]}
     _rc, branch, _e = git("rev-parse", "--abbrev-ref", "HEAD")
@@ -222,6 +280,10 @@ def backup_push(repo=None, runner=None):
         # of silently reporting a clean tree.
         rc, out, _e = git("rev-list", "--count", "HEAD", "--not", "--remotes")
     ahead = int(out.strip()) if rc == 0 and out.strip().isdigit() else None
+    if ahead is None and status and head == status["last_push_head"]:
+        # The commit itself is readable, but root-only refs prevent rev-list
+        # from comparing upstream. The latest successful push attests this SHA.
+        ahead = 0
     remote_head, remote_checked = None, False
     if upstream:
         rc, out, _e = git("ls-remote", "--heads", "origin", "refs/heads/" + upstream.split("/", 1)[-1])

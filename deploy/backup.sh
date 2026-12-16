@@ -33,6 +33,7 @@ STATUS_FILE=${BACKUP_STATUS_FILE:-$DATA/backup-status.json}
 STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 ISO_NOW() { date -u +%Y-%m-%dT%H:%M:%SZ; }
 PUSHED_AT=""
+PUSHED_HEAD=""
 ARCHIVED_AT=""
 
 # Write only operational timestamps/counters, never credentials or DB rows.
@@ -42,7 +43,8 @@ write_status() {
   [ "$rc" -eq 0 ] && ok=true
   mkdir -p "$(dirname "$STATUS_FILE")"
   STATUS_FILE="$STATUS_FILE" RC="$rc" OK="$ok" STARTED_AT="$STARTED_AT" \
-  PUSHED_AT="$PUSHED_AT" ARCHIVED_AT="$ARCHIVED_AT" RETENTION_DAYS="$RETENTION_DAYS" \
+  PUSHED_AT="$PUSHED_AT" PUSHED_HEAD="$PUSHED_HEAD" \
+  ARCHIVED_AT="$ARCHIVED_AT" RETENTION_DAYS="$RETENTION_DAYS" \
   python3 - <<'PY'
 import json, os, tempfile
 path = os.environ["STATUS_FILE"]
@@ -64,6 +66,8 @@ if rc == 0:
     doc["last_success_at"] = os.environ["STARTED_AT"]
 if os.environ.get("PUSHED_AT"):
     doc["last_push_success_at"] = os.environ["PUSHED_AT"]
+if os.environ.get("PUSHED_HEAD"):
+    doc["last_push_head"] = os.environ["PUSHED_HEAD"]
 if os.environ.get("ARCHIVED_AT"):
     doc["last_local_archive_at"] = os.environ["ARCHIVED_AT"]
 fd, tmp = tempfile.mkstemp(prefix=".backup-status-", dir=os.path.dirname(path))
@@ -72,6 +76,11 @@ try:
         json.dump(doc, f, sort_keys=True)
         f.write("\n")
     os.chmod(tmp, 0o640)
+    try:
+        import grp
+        os.chown(tmp, -1, grp.getgrnam("longyi").gr_gid)
+    except (KeyError, PermissionError):
+        pass  # non-root test hosts may not have the production group
     os.replace(tmp, path)
 finally:
     try:
@@ -193,4 +202,5 @@ fi
 GIT_SSH_COMMAND="ssh -i $SSH_KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
   git -C "$REPO" push -q -u origin "$BRANCH"
 PUSHED_AT=$(ISO_NOW)
-echo "backup pushed: $(git -C "$REPO" rev-parse --short HEAD)"
+PUSHED_HEAD=$(git -C "$REPO" rev-parse HEAD)
+echo "backup pushed: ${PUSHED_HEAD:0:12}"

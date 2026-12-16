@@ -39,6 +39,12 @@ class IndexNowTests(unittest.TestCase):
         indexnow.enqueue(["a/x.html", "a/x.html"])
         self.assertEqual(len(indexnow._load()), 2)
 
+    def test_enqueue_rejects_credential_alias_before_writing(self):
+        self.assertEqual(indexnow.enqueue(["v/v_old"]), 0)
+        self.assertEqual(indexnow._load(), {})
+        self.assertEqual(indexnow.enqueue(["a/good.html"]), 2)
+        self.assertEqual(len(indexnow._load()), 2)
+
     def test_submit_splits_batches(self):
         urls = ["https://x/%d" % i for i in range(12)]
         with mock.patch.object(indexnow, "_post", return_value=200) as post:

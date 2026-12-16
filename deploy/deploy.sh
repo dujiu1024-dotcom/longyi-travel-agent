@@ -366,6 +366,12 @@ fi
 # Worker (longyi-roamer, group longyi) also signs probe records; keep the key
 # group-readable only, never world-readable.
 chmod 640 "$APP_DIR/data/verification_key.pem" 2>/dev/null || true
+# Backup status contains only timestamps, exit codes and commit hashes. Let
+# the unprivileged selfcheck read it when .git refs are root-only 0600.
+if [ -f "$APP_DIR/data/backup-status.json" ]; then
+  chgrp longyi "$APP_DIR/data/backup-status.json" 2>/dev/null || true
+  chmod 640 "$APP_DIR/data/backup-status.json" 2>/dev/null || true
+fi
 
 if [ "$APP_CHANGED" = 1 ]; then
   log "restart services (application code changed)"

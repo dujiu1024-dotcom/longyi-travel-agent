@@ -122,7 +122,9 @@ def enqueue(paths):
             urls.extend(urls_for(path))
         except Exception:
             continue
-    urls = list(dict.fromkeys(urls))
+    # Filter at the single write entry point: verification aliases used to be enqueued
+    # by the worker even though indexable_url() rejects /v/ pages.
+    urls = [u for u in dict.fromkeys(urls) if indexable_url(u)]
     if not urls:
         return 0
     now = time.time()

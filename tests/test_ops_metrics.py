@@ -198,6 +198,31 @@ class BackupPushTest(unittest.TestCase):
         self.assertFalse(doc["ok"])
         self.assertIn("repository", doc["error"])
 
+    def test_successful_root_status_is_a_fallback_when_refs_are_unreadable(self):
+        head = "a" * 40
+        status_path = os.path.join(tempfile.mkdtemp(), "backup-status.json")
+        with open(status_path, "w", encoding="utf-8") as f:
+            json.dump({"last_exit_code": 0, "last_attempt_at": "2026-12-16T14:00:00Z",
+                       "last_success_at": "2026-12-16T14:00:00Z",
+                       "last_push_success_at": "2026-12-16T14:01:00Z",
+                       "last_push_head": head}, f)
+        run = _git_runner({"rev-parse HEAD": (128, "", "ambiguous argument HEAD")})
+        with (mock.patch.object(monitor, "BACKUP_STATUS_FILE", status_path),
+              mock.patch.object(monitor, "BACKUP_REPO", os.path.join(tempfile.mkdtemp(), "missing-repo"))):
+            doc = monitor.backup_push(runner=run)
+            self.assertTrue(doc["ok"])
+            self.assertEqual(doc["ahead"], 0)
+            self.assertEqual(doc["source"], "backup-status.json")
+            self.assertFalse(doc["remote_checked"])
+            age = monitor.backup_age()
+            self.assertTrue(age["ok"])
+            self.assertEqual(age["source"], "backup-status.json")
+            with open(status_path, "w", encoding="utf-8") as f:
+                json.dump({"last_exit_code": 1, "last_attempt_at": "2026-12-16T15:00:00Z",
+                           "last_success_at": "2026-12-16T14:00:00Z",
+                           "last_push_head": head}, f)
+            self.assertFalse(monitor.backup_push(runner=run)["ok"])
+
     def test_unreachable_remote_does_not_flip_the_verdict_by_itself(self):
         run = _git_runner({
             "rev-parse HEAD": (0, "f" * 40 + "\n", ""),
