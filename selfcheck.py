@@ -64,6 +64,7 @@ STATUS_HIGH = int(os.environ.get("SELFCHECK_STATUS_HIGH", "50") or 50)
 CATEGORY_HIGH = int(os.environ.get("SELFCHECK_CATEGORY_HIGH", "20") or 20)
 SELF_RATIO_MAX = float(os.environ.get("SELFCHECK_SELF_RATIO_MAX", "0.5") or 0.5)
 SPOOF_RATIO_MAX = float(os.environ.get("SELFCHECK_SPOOF_RATIO_MAX", "0.1") or 0.1)
+SPOOF_MIN = int(os.environ.get("SELFCHECK_SPOOF_MIN", "20") or 20)
 CONFIRM_RUNS = max(1, int(os.environ.get("SELFCHECK_CONFIRM_RUNS", "2") or 2))
 MAX_HEALS = max(1, int(os.environ.get("SELFCHECK_MAX_HEALS_24H", "3") or 3))
 ALERT_COOLDOWN = int(os.environ.get("SELFCHECK_ALERT_COOLDOWN", "21600") or 21600)
@@ -537,10 +538,28 @@ def _terminal(card: dict) -> bool:
     return False
 
 
+# Operational failures are the only overdue items this check can safely call
+# "stuck retrying". Sent contacts have a routine seven-day check-in, while
+# pending cards are first-time greetings; neither belongs in that alert count.
+RETRY_FAILURE_EXCHANGES = {"transient", "unreachable", "rate_limited"}
+
+
+def _retry_kind(card: dict) -> str:
+    ex = str(card.get("exchange") or "pending")
+    if ex == "sent":
+        return "revisit"
+    if ex == "pending":
+        return "first_contact"
+    if ex in RETRY_FAILURE_EXCHANGES:
+        return "failure_retry"
+    return "scheduled_probe"
+
+
 def check_retry_backlog(con, now=None, threshold=RETRY_MAX, sample_n=SAMPLE_N) -> dict:
-    """Cards whose next_retry is already past but no lap has reached them."""
+    """Overdue operational retries, reported separately from routine visits."""
     now_iso = _iso(now)
     rows = []
+    kinds = {"failure_retry": 0, "revisit": 0, "first_contact": 0, "scheduled_probe": 0}
     try:
         for url, raw in con.execute("SELECT card_url, doc FROM cards"):
             try:
@@ -549,17 +568,27 @@ def check_retry_backlog(con, now=None, threshold=RETRY_MAX, sample_n=SAMPLE_N) -
                 continue
             nr = str(c.get("next_retry") or "")
             if nr and nr <= now_iso and not _terminal(c):
-                rows.append({"card_url": url, "next_retry": nr,
-                             "exchange": c.get("exchange"), "name": c.get("name")})
+                kind = _retry_kind(c)
+                kinds[kind] += 1
+                if kind == "failure_retry":
+                    rows.append({"card_url": url, "next_retry": nr,
+                                 "exchange": c.get("exchange"), "name": c.get("name"),
+                                 "kind": kind})
     except sqlite3.Error:
         return _skipped("retry_backlog", "到期未跑的重试", "medium", "no cards table")
     rows.sort(key=lambda r: r["next_retry"])
     count = len(rows)
+    due_total = sum(kinds.values())
     ok = count <= threshold
-    summary = ("%d 张到期未重试（阈值 %d）" % (count, threshold) if not ok
-               else "到期重试 %d 张（阈值 %d）" % (count, threshold))
-    return _result("retry_backlog", "到期未跑的重试", "medium" if count < threshold * 3 else "high",
-                   ok, summary, count, rows[:sample_n], detail={"threshold": threshold})
+    summary = ("%d 张失败重试已到期（阈值 %d；另有例行回访 %d / 首次联系 %d / 状态复查 %d，共 %d 张到期）"
+               % (count, threshold, kinds["revisit"], kinds["first_contact"],
+                  kinds["scheduled_probe"], due_total) if not ok
+               else "失败重试 %d 张（阈值 %d；例行回访 %d / 首次联系 %d / 状态复查 %d）"
+               % (count, threshold, kinds["revisit"], kinds["first_contact"],
+                  kinds["scheduled_probe"]))
+    return _result("retry_backlog", "到期失败重试", "medium" if count < threshold * 3 else "high",
+                   ok, summary, count, rows[:sample_n],
+                   detail={"threshold": threshold, "due_total": due_total, **kinds})
 
 
 def check_indexnow(queue=None, log_text="", threshold=INDEXNOW_MAX, sample_n=SAMPLE_N) -> dict:
@@ -570,6 +599,12 @@ def check_indexnow(queue=None, log_text="", threshold=INDEXNOW_MAX, sample_n=SAM
     """
     q = queue if isinstance(queue, dict) else _load_json(os.path.join(DATA, "indexnow-queue.json"), {})
     q = q if isinstance(q, dict) else {}
+    # Historical queues may contain /v/ or JSON URLs that indexnow no longer
+    # submits. They are undeliverable, not evidence of a current push failure.
+    import indexnow as indexnow_rules
+    raw_queued = len(q)
+    q = {u: v for u, v in q.items() if indexnow_rules.indexable_url(u)}
+    invalid = raw_queued - len(q)
     max_tries = int(os.environ.get("INDEXNOW_MAX_TRIES", "5") or 5)
     max_age_h = float(os.environ.get("INDEXNOW_MAX_AGE_H", "24") or 24)
     now = time.time()
@@ -610,7 +645,8 @@ def check_indexnow(queue=None, log_text="", threshold=INDEXNOW_MAX, sample_n=SAM
     if stale:
         samples.append({"state": "stale", "oldest_age_h": round(oldest_h, 1), "limit_h": max_age_h})
     return _result("indexnow", "IndexNow 积压 / 推送失败", severity, ok, summary, count, samples,
-                   detail={"queued": len(q), "stuck": len(stuck), "failures": len(failures),
+                   detail={"queued": len(q), "invalid_ignored": invalid,
+                           "stuck": len(stuck), "failures": len(failures),
                            "oldest_age_h": round(oldest_h, 1), "max_age_h": max_age_h,
                            "backlog_only": bool(len(q) > threshold and not stuck and not failures and not stale)})
 
@@ -773,7 +809,7 @@ def check_traffic(doc=None, jsonl_text="", sample_n=SAMPLE_N) -> dict:
     if self_ratio > SELF_RATIO_MAX:
         bad.append({"issue": "self_ratio", "value": round(self_ratio, 3),
                     "limit": SELF_RATIO_MAX, "self_hits": self_hits, "hits": hits})
-    if spoof and (spoof_ratio > SPOOF_RATIO_MAX or spoof >= 20):
+    if spoof >= SPOOF_MIN and spoof_ratio > SPOOF_RATIO_MAX:
         top = [x for x in (doc.get("by_identity") or [])
                if str(x.get("kind") or "") == "spoof" or str(x.get("id") or "").startswith("spoof")]
         bad.append({"issue": "spoof", "value": spoof, "ratio": round(spoof_ratio, 3),
@@ -889,7 +925,8 @@ def heal_requeue(con, result):
         except ValueError:
             continue
         nr = str(c.get("next_retry") or "")
-        if not nr or nr > _iso() or _terminal(c):
+        if (not nr or nr > _iso() or _terminal(c)
+                or _retry_kind(c) != "failure_retry"):
             continue
         c.setdefault("requeue_from", nr)
         c["requeued_at"] = _iso()
@@ -1026,7 +1063,7 @@ PLAIN_CHECKS = {
     "memory": ("服务内存快满了", "占满后进程会被系统杀掉，网站会短暂打不开", "请查看是不是某次请求把内存吃满"),
     "backup_push": ("备份没推上去", "数据只在本机，出问题时可能没有异地备份", "请检查备份推送"),
     "hello_rates": ("打招呼的回复率偏低", "对接方回的少，互相认领的机会变少", "只报数，不自动处理"),
-    "retry_backlog": ("有 {n} 张名片卡住了", "这些名片一直重试失败，暂时不会更新", "请检查重试队列"),
+    "retry_backlog": ("有 {n} 张失败重试到期", "网络或临时故障的名片尚未完成下一轮复查", "请检查重试队列；例行回访不计入该数字"),
     "indexnow": ("有 {n} 个新页面没提交", "新内容可能搜不到", "请检查 IndexNow 队列"),
     "internal_leak": ("内部信息可能露到公网了", "别人可能看到不该公开的内容", "请尽快看一眼"),
     "white_screen": ("网站首页白屏了", "访客打开首页会看到空白，其他页面可能正常", "请打开网站确认"),
@@ -1187,7 +1224,7 @@ def _would_summary(r):
     if cid == "category_counts":
         return "从数据库重建分类计数/页面"
     if cid == "retry_backlog":
-        return "把 %s 张到期重试移到下一圈队首" % r.get("count")
+        return "把 %s 张失败重试移到下一圈队首（不含例行回访）" % r.get("count")
     if cid == "worker":
         return "重启 %s（stale=%s）" % (WORKER_SERVICE, (d.get("heartbeat") or {}).get("stale"))
     if cid == "indexnow":

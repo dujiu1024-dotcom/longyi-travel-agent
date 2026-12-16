@@ -67,6 +67,16 @@ class IndexNowTests(unittest.TestCase):
             self.assertEqual([r["count"] for r in res], [1])
             self.assertEqual(post.call_count, 1)
 
+    def test_flush_discards_undeliverable_legacy_urls_without_posting(self):
+        legacy = "https://longyiagent.online/v/v_old"
+        indexnow._save({legacy: {"t": 1, "tries": 0}})
+        with mock.patch.object(indexnow, "_post") as post:
+            out = indexnow.flush(force=True)
+        self.assertEqual(out["discarded"], 1)
+        self.assertEqual(out["remaining"], 0)
+        self.assertEqual(indexnow._load(), {})
+        post.assert_not_called()
+
     def test_flush_keeps_failures_then_clears_on_success(self):
         indexnow.enqueue(["a/x.html"])
         with mock.patch.object(indexnow, "_post", return_value=500):

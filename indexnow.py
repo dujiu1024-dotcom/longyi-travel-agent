@@ -184,13 +184,22 @@ def flush(force=False, max_batches=2):
     global _last_flush
     with LOCK:
         q = _load()
+        # Older releases enqueued /v/ credential aliases and other URLs that
+        # indexable_url() now rejects. They can never be delivered or removed
+        # by a successful POST, so discard them during every flush attempt.
+        invalid = [u for u in q if not indexable_url(u)]
+        for u in invalid:
+            q.pop(u, None)
+        if invalid:
+            _save(q)
         if not q:
-            return {"queued": 0, "sent": 0, "remaining": 0, "results": []}
+            return {"queued": 0, "sent": 0, "remaining": 0, "results": [],
+                    "discarded": len(invalid)}
         if not force and time.time() - _last_flush < FLUSH_SECONDS and len(q) < MAX_BATCH:
             return {"queued": len(q), "sent": 0, "remaining": len(q),
-                    "skipped": "not due", "results": []}
+                    "skipped": "not due", "results": [], "discarded": len(invalid)}
         items = [(u, v) for u, v in q.items()
-                 if indexable_url(u) and v.get("tries", 0) < MAX_TRIES]
+                 if v.get("tries", 0) < MAX_TRIES]
     batches = [items[i:i + MAX_BATCH] for i in range(0, len(items), MAX_BATCH)][:max_batches]
     sent = 0
     results = []

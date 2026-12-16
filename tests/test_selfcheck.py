@@ -231,6 +231,34 @@ class SelfcheckTest(unittest.TestCase):
         self.assertEqual(r["detail"]["stuck"], 1)
         self.assertEqual(r["detail"]["failures"], 1)
 
+    def test_retry_backlog_separates_routine_visits_from_failures(self):
+        self.add_card(card_doc("https://revisit.example/card.json", exchange="sent",
+                               next_retry="2026-01-01T00:00:00Z"))
+        self.add_card(card_doc("https://first.example/card.json", exchange="pending",
+                               status="self_described", next_retry="2026-01-01T00:00:00Z"))
+        self.add_card(card_doc("https://failed.example/card.json", exchange="transient",
+                               status="transient", next_retry="2026-01-01T00:00:00Z"))
+        self.con.commit()
+        r = selfcheck.check_retry_backlog(self.con, threshold=0)
+        self.assertEqual(r["count"], 1)
+        self.assertEqual(r["detail"]["revisit"], 1)
+        self.assertEqual(r["detail"]["first_contact"], 1)
+        self.assertEqual(r["detail"]["failure_retry"], 1)
+        selfcheck.heal_requeue(self.con, r)
+        rows = {url: json.loads(raw)["next_retry"]
+                for url, raw in self.con.execute("SELECT card_url, doc FROM cards")}
+        self.assertEqual(rows["https://revisit.example/card.json"], "2026-01-01T00:00:00Z")
+        self.assertEqual(rows["https://first.example/card.json"], "2026-01-01T00:00:00Z")
+        self.assertEqual(rows["https://failed.example/card.json"], selfcheck.QUEUE_PRIORITY_TS)
+
+    def test_indexnow_ignores_undeliverable_legacy_urls(self):
+        queue = {"https://x/v/old": {"t": time.time() - 48 * 3600, "tries": 0},
+                 "https://x/a/good.html": {"t": time.time(), "tries": 0}}
+        r = selfcheck.check_indexnow(queue=queue, log_text="")
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["detail"]["queued"], 1)
+        self.assertEqual(r["detail"]["invalid_ignored"], 1)
+
     def test_indexnow_backlog_alone_is_ok(self):
         now = time.time()
         queue = {"https://x/%d" % i: {"t": now, "tries": 0} for i in range(1000)}
@@ -286,6 +314,15 @@ class SelfcheckTest(unittest.TestCase):
         self.assertEqual(r["count"], 2)
         small = selfcheck.check_traffic({"hits": 3, "self_hits": 1, "by_kind": {}})
         self.assertTrue(small["skipped"])
+
+    def test_spoof_needs_both_volume_and_ratio(self):
+        low_ratio = {"hits": 20000, "self_hits": 0, "by_kind": {"spoof": 966},
+                     "by_identity": [{"id": "伪装 UA · Ahrefs", "kind": "spoof", "hits": 966}]}
+        self.assertTrue(selfcheck.check_traffic(low_ratio)["ok"])
+        high_ratio = {"hits": 100, "self_hits": 0, "by_kind": {"spoof": 30}}
+        self.assertFalse(selfcheck.check_traffic(high_ratio)["ok"])
+        few = {"hits": 100, "self_hits": 0, "by_kind": {"spoof": 19}}
+        self.assertTrue(selfcheck.check_traffic(few)["ok"])
 
     # -- policy ----------------------------------------------------------
     def test_two_runs_before_heal_and_dry_run_does_nothing(self):

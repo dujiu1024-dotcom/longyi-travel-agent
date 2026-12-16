@@ -524,7 +524,10 @@ sudo bash /srv/longyi-travel-agent-src/deploy/inspect.sh
 | --- | --- | --- | --- |
 | `database is locked` | journald（web+worker 两侧）+ `data/worker-errors.log` | 2 小时内 > 20 次 | selfcheck `db_locks` 失败并告警，probe 失败 |
 | web / worker 内存 | `systemctl show -p MemoryCurrent,MemoryMax` | 占 `MemoryMax` 的 90%（上限 web 1G、worker 512M） | selfcheck `memory` 失败并告警，probe 失败 |
-| 备份是否真的推送成功 | `git -C /srv/longyi-backup rev-list --count @{u}..HEAD`，再用 `ls-remote` 核对远端 head | `ahead > 0` 即失败 | selfcheck `backup_push` 失败并告警，probe 失败 |
+| 备份是否真的推送成功 | 对 `/srv/longyi-backup` 单用 `safe.directory` 后执行 `rev-list --count @{u}..HEAD`，再用 `ls-remote` 核对远端 head | `ahead > 0` 即失败；Git 无法读取仓库是独立错误，不得当作已推送 | selfcheck `backup_push` 失败并告警，probe 失败 |
+| 到期失败重试 | `cards.doc.next_retry` 已到期，且 `exchange` 为 `transient` / `unreachable` / `rate_limited` | 默认 > 200；`sent` 的例行回访、`pending` 首次联系及其他状态复查只报明细，不计入失败数 | selfcheck `retry_backlog` 失败；自动 requeue 也只处理这三类失败重试 |
+| IndexNow 陈旧队列 | 仅统计 `indexnow.indexable_url()` 允许的 URL；`/v/`、JSON、XML、带查询参数等历史遗留地址不计入 | 可提交 URL 最老超过 24h、耗尽 tries 或持续失败才告警；不可提交条目在 flush 时自动丢弃 | selfcheck `indexnow`；普通积压本身不失败 |
+| 伪装爬虫 UA | `/api/traffic` 的 `by_kind.spoof` | 同时满足 `>=20` 次且占外部请求 `>10%`；单次绝对数量不再独立触发 | selfcheck `traffic`，只提示核对证据，不自动封禁或改流量 |
 | hello 回复率 / `needs_skill` 比例 | `GET /api/trust.json` 的 `hello.reply_rate`、`needs_skill.ratio` | 不设阈值，只报数 | 只进报告，不告警、不阻断发布 |
 
 **读数字前先看的边界：**

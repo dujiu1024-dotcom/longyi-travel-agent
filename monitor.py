@@ -85,9 +85,18 @@ def _run(argv, timeout=15):
         return 127, "", "%s: %s" % (type(e).__name__, str(e)[:120])
 
 
+def _git_argv(repo, *args):
+    """Read a root-owned backup checkout as an unprivileged service user.
+
+    safe.directory is scoped to this one repository; it does not disable Git's
+    ownership check globally for every repository the process may touch.
+    """
+    return ["git", "-c", "safe.directory=" + repo, "-C", repo] + list(args)
+
+
 def backup_age():
     try:
-        out = subprocess.run(["git", "-C", BACKUP_REPO, "log", "-1", "--format=%ct"],
+        out = subprocess.run(_git_argv(BACKUP_REPO, "log", "-1", "--format=%ct"),
                              capture_output=True, text=True, timeout=10)
         if out.returncode != 0 or not out.stdout.strip():
             return {"repo": BACKUP_REPO, "age_h": None, "ok": False, "error": out.stderr.strip()[:160]}
@@ -197,7 +206,7 @@ def backup_push(repo=None, runner=None):
     repo = repo or BACKUP_REPO
     runner = runner or _run
     def git(*args):
-        return runner(["git", "-C", repo] + list(args))
+        return runner(_git_argv(repo, *args))
     rc, head, err = git("rev-parse", "HEAD")
     head = head.strip()
     if rc != 0 or not head:

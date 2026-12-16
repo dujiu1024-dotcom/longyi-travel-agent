@@ -156,6 +156,8 @@ class BackupPushTest(unittest.TestCase):
         self.assertTrue(doc["ok"])
         self.assertEqual(doc["ahead"], 0)
         self.assertTrue(doc["remote_checked"])
+        head_call = next(argv for argv in run.calls if argv[:3] == ["git", "-c", "safe.directory=" + monitor.BACKUP_REPO])
+        self.assertEqual(head_call[3:6], ["-C", monitor.BACKUP_REPO, "rev-parse"])
 
     def test_any_unpushed_commit_fails_even_if_the_log_looks_fresh(self):
         run = _git_runner({

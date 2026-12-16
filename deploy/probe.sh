@@ -190,7 +190,10 @@ done
 # push is judged from the remote side: any commit the upstream has not taken
 # (ahead > 0) is a failure, whatever `git log` says locally.
 if [ -d "$BACKUP_REPO/.git" ]; then
-  last=$(git -C "$BACKUP_REPO" log -1 --format=%ct 2>/dev/null || echo 0)
+  # The selfcheck runs as longyi-roamer while this checkout is root-owned.
+  # Scope the ownership exception to this exact repo, never globally.
+  git_backup() { git -c "safe.directory=$BACKUP_REPO" -C "$BACKUP_REPO" "$@"; }
+  last=$(git_backup log -1 --format=%ct 2>/dev/null || echo 0)
   case "$last" in ''|*[!0-9]*) last=0 ;; esac
   if [ "$last" -le 0 ]; then
     fail "backup repository has no commit: $BACKUP_REPO"
@@ -202,11 +205,11 @@ if [ -d "$BACKUP_REPO/.git" ]; then
       ok "last backup ${age_h}h old"
     fi
   fi
-  head=$(git -C "$BACKUP_REPO" rev-parse HEAD 2>/dev/null || true)
-  upstream=$(git -C "$BACKUP_REPO" rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || true)
-  ahead=$(git -C "$BACKUP_REPO" rev-list --count '@{u}..HEAD' 2>/dev/null || true)
+  head=$(git_backup rev-parse HEAD 2>/dev/null || true)
+  upstream=$(git_backup rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || true)
+  ahead=$(git_backup rev-list --count '@{u}..HEAD' 2>/dev/null || true)
   if [ -z "$ahead" ]; then
-    ahead=$(git -C "$BACKUP_REPO" rev-list --count HEAD --not --remotes 2>/dev/null || true)
+    ahead=$(git_backup rev-list --count HEAD --not --remotes 2>/dev/null || true)
   fi
   case "$ahead" in
     ''|*[!0-9]*) fail "backup push state unreadable (no upstream, no remote refs) in $BACKUP_REPO" ;;
@@ -214,7 +217,7 @@ if [ -d "$BACKUP_REPO/.git" ]; then
     *) fail "backup has ${ahead} unpushed commit(s) in $BACKUP_REPO" ;;
   esac
   if [ -n "$upstream" ] && [ -n "$head" ]; then
-    remote=$(git -C "$BACKUP_REPO" ls-remote --heads origin "refs/heads/${upstream#*/}" 2>/dev/null \
+    remote=$(git_backup ls-remote --heads origin "refs/heads/${upstream#*/}" 2>/dev/null \
       | awk '{print $1}' | head -1)
     if [ -n "$remote" ] && [ "$remote" != "$head" ]; then
       fail "backup remote head ${remote:0:12} != local ${head:0:12}"
