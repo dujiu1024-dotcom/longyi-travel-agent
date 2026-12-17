@@ -495,6 +495,74 @@ def build_record(card: dict, *, checked_at=None, method="a2a.message/send", http
     return unsigned
 
 
+def sync_card_from_record(con, record, *, old_card_at="", old_card_raw=None, commit=True):
+    """Mirror a fresh probe into the card row used by public pages.
+
+    The signed verification table and the directory card document have separate
+    writers. Updating only the former leaves /a pages and /api/cards showing the
+    old status even after a successful re-probe. This function updates only
+    probe-owned fields and refuses to overwrite evidence another writer added
+    during the network probe. Historical records are never changed.
+    """
+    chk = record.get("check") or {}
+    checked_at = str(chk.get("checked_at") or "")
+    url = subject_key(record)
+    row = con.execute("SELECT doc FROM cards WHERE card_url=?", (url,)).fetchone()
+    if not row:
+        return "missing_card"
+    try:
+        card = json.loads(row[0])
+    except (TypeError, ValueError):
+        return "missing_card"
+    current_at = str(card.get("exchanged_at") or card.get("last_checked") or "")
+    if old_card_raw is not None and row[0] != old_card_raw:
+        return "skipped_newer"
+    if old_card_raw is None and current_at != old_card_at and current_at != checked_at:
+        return "skipped_newer"
+    st = chk.get("status") or chk.get("result")
+    if not st:
+        return "missing_status"
+    attempts = chk.get("attempts") or []
+    card.update({
+        "status": st,
+        "exchange": chk.get("response_state") or card.get("exchange"),
+        "exchanged_at": checked_at or current_at,
+        "exchange_note": ((record.get("evidence") or {}).get("excerpt") or "")[:1200],
+        "protocol_actual": chk.get("protocol") or None,
+        "blocked_step": chk.get("blocked_step") or "",
+        "rechecked_at": checked_at,
+        "recheck_method": chk.get("method"),
+        "probe": {
+            "result": chk.get("result"),
+            "protocol": chk.get("protocol"),
+            "blocked_step": chk.get("blocked_step") or "",
+            "tries": len(attempts),
+            "endpoint_used": chk.get("endpoint_used"),
+            "attempts": attempts[-14:],
+        },
+    })
+    if chk.get("retry_after"):
+        card["retry_after_seconds"] = int(chk["retry_after"])
+    else:
+        card.pop("retry_after_seconds", None)
+    card["next_retry"] = vstatus.next_retry_from(card)
+    for attempt in range(3):
+        try:
+            con.execute("UPDATE cards SET exchange=?,endpoint=?,name=?,doc=? WHERE card_url=?",
+                        (card.get("exchange"), card.get("endpoint"), card.get("name"),
+                         json.dumps(card, ensure_ascii=False), url))
+            if commit:
+                con.commit()
+            return "updated"
+        except sqlite3.OperationalError as exc:
+            if commit:
+                con.rollback()
+            if "locked" not in str(exc).lower() or attempt == 2:
+                raise
+            time.sleep(1.5 * (attempt + 1))
+    return "skipped_newer"
+
+
 def _record_check(con, record):
     """Append to the probe trail; repeated failures are what make a card unreachable."""
     if con is None:
@@ -827,6 +895,13 @@ def verify_card(url: str, do_handshake=None, con=None, deadline=None):
     if do_handshake is None:
         do_handshake = config.VERIFY_HANDSHAKE
     checked = now_iso()
+    old_card_raw = None
+    if con is not None:
+        try:
+            old_row = con.execute("SELECT doc FROM cards WHERE card_url=?", (url,)).fetchone()
+            old_card_raw = old_row[0] if old_row else None
+        except sqlite3.Error:
+            old_card_raw = None
     if con is not None and agentdb.card_probe_blocked(con, url):
         card = {"card_url": url, "name": url, "endpoint": "", "exchange": "denied",
                 "status": "denied", "probe_authorization": "denied", "auth_paused": True}
@@ -834,6 +909,7 @@ def verify_card(url: str, do_handshake=None, con=None, deadline=None):
                            evidence_note="probe skipped: active card/domain authorization stop")
         upsert(con, rec)
         con.commit()
+        rec["card_sync"] = sync_card_from_record(con, rec, old_card_raw=old_card_raw)
         return rec
     if not is_public_url(url):
         # A relative path, mailto: or private target can never be probed: record
@@ -843,6 +919,8 @@ def verify_card(url: str, do_handshake=None, con=None, deadline=None):
         rec = build_record(card, checked_at=checked, evidence_note="blocked: not a public HTTP(S) target")
         if con is not None:
             upsert(con, rec)
+            con.commit()
+            rec["card_sync"] = sync_card_from_record(con, rec, old_card_raw=old_card_raw)
         return rec
     started = time.time()
     if deadline is None:
@@ -870,6 +948,8 @@ def verify_card(url: str, do_handshake=None, con=None, deadline=None):
             upsert(con, rec)
             _record_check(con, rec)
             con.commit()
+            if do_handshake:
+                sync_card_from_record(con, rec, old_card_raw=old_card_raw)
         return rec
     note = f"GET {http_status}: card parsed" + ("" if fetched_from == url else f" (from {fetched_from})")
     card["card_url"] = url
@@ -926,6 +1006,8 @@ def verify_card(url: str, do_handshake=None, con=None, deadline=None):
         upsert(con, rec)
         _record_check(con, rec)
         con.commit()
+        if do_handshake:
+            rec["card_sync"] = sync_card_from_record(con, rec, old_card_raw=old_card_raw)
     return rec
 
 

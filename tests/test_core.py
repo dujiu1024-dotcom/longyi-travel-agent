@@ -261,6 +261,42 @@ class VerificationTests(unittest.TestCase):
         for url in ("http://127.0.0.1:8080/x", "http://localhost/x", "http://10.0.0.5/x"):
             self.assertFalse(verification.is_public_url(url), url)
 
+    def test_probe_record_syncs_card_probe_fields(self):
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE cards(card_url TEXT UNIQUE, name TEXT, endpoint TEXT, exchange TEXT, doc TEXT)")
+        old = _card(status="self_described", exchange="pending")
+        raw = json.dumps(old, ensure_ascii=False)
+        con.execute("INSERT INTO cards VALUES (?,?,?,?,?)",
+                    (old["card_url"], old["name"], old["endpoint"], old["exchange"], raw))
+        fresh = _card(status="verified", exchange="sent", exchanged_at="2026-12-17T01:00:00Z")
+        rec = verification.build_record(fresh, checked_at="2026-12-17T01:00:00Z")
+        self.assertEqual(verification.sync_card_from_record(con, rec, old_card_raw=raw), "updated")
+        saved = json.loads(con.execute("SELECT doc FROM cards WHERE card_url=?",
+                                       (old["card_url"],)).fetchone()[0])
+        self.assertEqual(saved["status"], "verified")
+        self.assertEqual(saved["exchange"], "sent")
+        self.assertEqual(saved["exchanged_at"], "2026-12-17T01:00:00Z")
+        self.assertEqual(saved["description"], "travel helper")
+        con.close()
+
+    def test_sync_refuses_to_overwrite_a_card_changed_during_probe(self):
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE cards(card_url TEXT UNIQUE, name TEXT, endpoint TEXT, exchange TEXT, doc TEXT)")
+        old = _card()
+        raw = json.dumps(old)
+        con.execute("INSERT INTO cards VALUES (?,?,?,?,?)",
+                    (old["card_url"], old["name"], old["endpoint"], old["exchange"], raw))
+        changed = {**old, "status": "auth_required", "exchange": "needs_auth"}
+        changed_raw = json.dumps(changed)
+        con.execute("UPDATE cards SET doc=? WHERE card_url=?", (changed_raw, old["card_url"]))
+        rec = verification.build_record(_card(status="verified", exchange="sent"),
+                                         checked_at="2026-12-17T01:00:00Z")
+        self.assertEqual(verification.sync_card_from_record(con, rec, old_card_raw=raw),
+                         "skipped_newer")
+        self.assertEqual(con.execute("SELECT doc FROM cards WHERE card_url=?",
+                                      (old["card_url"],)).fetchone()[0], changed_raw)
+        con.close()
+
 
 def _memory_db():
     con = sqlite3.connect(":memory:")
