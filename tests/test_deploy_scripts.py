@@ -101,7 +101,12 @@ class SignatureGateTest(unittest.TestCase):
         self.assertIn("evidence sha256 mismatch", text)
 
     def test_gate_treats_server_additions_as_unsigned(self):
-        self.assertIn('UNSIGNED_ADDITIONS = ("citation",)', read("verify_record.py"))
+        text = read("verify_record.py")
+        self.assertIn("UNSIGNED_ADDITIONS = (", text)
+        # Both are attached after signing; a verifier that keeps either one
+        # fails every published record on its own hash check.
+        self.assertIn('"citation"', text)
+        self.assertIn('"snapshot"', text)
 
 
 class RequirementsLockTest(unittest.TestCase):

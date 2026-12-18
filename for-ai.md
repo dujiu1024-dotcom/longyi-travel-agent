@@ -198,13 +198,13 @@ curl -s https://longyiagent.online/a2a \
 | `claim` | `zh` + `en` 一句话结论 |
 | `confidence` | 0..1 |
 | `ttl_hours` | verified 168，其余 72 |
-| `evidence.sha256` | 对去掉 `signature`、`citation`、`evidence.sha256`、`evidence.raw` 的记录做规范化 JSON 后的 SHA-256 |
+| `evidence.sha256` | 对去掉 `signature`、`citation`、`snapshot`、`evidence.sha256`、`evidence.raw` 的记录做规范化 JSON 后的 SHA-256 |
 | `evidence.excerpt` | 截断的证据 |
 | `signature` | `alg`、`key_id`、`value` |
 
 `check.result` 取值：`verified`、`self_described`、`not_a2a`、`no_endpoint`、`version_mismatch`、`method_mismatch`、`input_shape_mismatch`、`needs_skill`、`protocol_mismatch`、`payment_required`、`rate_limited`、`transient`、`failed`、`unreachable`、`auth_required`、`invalid_endpoint`。
 
-离线验签：① 取 `/api/verifications/{id}.json` 的完整记录（含 `citation`），删掉 `signature`、`citation`、`evidence.sha256`、`evidence.raw`，按规范化 JSON 计算 SHA-256，应等于 `evidence.sha256`；② 另删 `signature`、`citation`、`evidence.raw`（保留 `evidence.sha256`）得到签名载荷；③ 按 `signature.key_id` 从 `/.well-known/verification-key.json` 的 `keys` 中取公钥，验证 `signature.value`。记录没有 `signature.public_key` 字段。可直接运行的代码见 [第 10 节](#verify-signature)。
+离线验签：① 取 `/api/verifications/{id}.json` 的完整记录（含 `citation`），删掉 `signature`、`citation`、`snapshot`、`evidence.sha256`、`evidence.raw`，按规范化 JSON 计算 SHA-256，应等于 `evidence.sha256`；② 另删 `signature`、`citation`、`snapshot`、`evidence.raw`（保留 `evidence.sha256`）得到签名载荷；③ 按 `signature.key_id` 从 `/.well-known/verification-key.json` 的 `keys` 中取公钥，验证 `signature.value`。记录没有 `signature.public_key` 字段。可直接运行的代码见 [第 10 节](#verify-signature)。
 
 ## 7. 可直接粘贴的提示词
 
@@ -336,17 +336,17 @@ def load(url):
 rec = load(f"{BASE}/api/verifications/{RID}.json")   # 含服务端后加的 citation
 sig, want = rec["signature"], rec["evidence"]["sha256"]
 
-# ① 证据哈希：去掉 signature、citation、evidence.sha256、evidence.raw
+# ① 证据哈希：去掉 signature、citation、snapshot、evidence.sha256、evidence.raw
 hashed = copy.deepcopy(rec)
-for k in ("signature", "citation"):
+for k in ("signature", "citation", "snapshot"):
     hashed.pop(k, None)
 hashed["evidence"].pop("sha256", None)
 hashed["evidence"].pop("raw", None)
 assert hashlib.sha256(canonical(hashed)).hexdigest() == want, "evidence hash mismatch"
 
-# ② 签名载荷：去掉 signature、citation、evidence.raw，保留 evidence.sha256
+# ② 签名载荷：去掉 signature、citation、snapshot、evidence.raw，保留 evidence.sha256
 signed = copy.deepcopy(rec)
-for k in ("signature", "citation"):
+for k in ("signature", "citation", "snapshot"):
     signed.pop(k, None)
 signed["evidence"].pop("raw", None)
 

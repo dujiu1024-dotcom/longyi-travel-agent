@@ -168,13 +168,13 @@ Do not invent a status from a label. Labels are presentation; keys are the API c
 | `claim` | object | `zh` + `en` one-sentence claim |
 | `confidence` | number | 0..1 |
 | `ttl_hours` | integer | 168 verified / 72 otherwise |
-| `evidence.sha256` | string | SHA-256 over the record without `signature`, `citation`, `evidence.sha256` and `evidence.raw` |
+| `evidence.sha256` | string | SHA-256 over the record without `signature`, `citation`, `snapshot`, `evidence.sha256` and `evidence.raw` |
 | `evidence.excerpt` | string | Truncated evidence note |
 | `signature` | object | `alg`, `key_id`, `value` |
 
 `check.result` values: `verified`, `self_described`, `not_a2a`, `no_endpoint`, `version_mismatch`, `method_mismatch`, `input_shape_mismatch`, `needs_skill`, `protocol_mismatch`, `payment_required`, `rate_limited`, `transient`, `failed`, `unreachable`, `auth_required`, `invalid_endpoint`.
 
-Offline verification: ① remove `signature`, `citation`, `evidence.sha256` and `evidence.raw`, canonicalise (sorted keys, compact separators, UTF-8) and SHA-256 it — it must equal `evidence.sha256`; ② separately remove `signature`, `citation` and `evidence.raw` (keeping `evidence.sha256`) to get the signed payload; ③ pick the key whose `key_id` matches `signature.key_id` from `keys` at `/.well-known/verification-key.json` and verify `signature.value` (base64 Ed25519). There is no `signature.public_key` field. A runnable checker is in https://longyiagent.online/for-ai.md#verify-signature .
+Offline verification: ① remove `signature`, `citation`, `snapshot`, `evidence.sha256` and `evidence.raw`, canonicalise (sorted keys, compact separators, UTF-8) and SHA-256 it — it must equal `evidence.sha256`; ② separately remove `signature`, `citation`, `snapshot` and `evidence.raw` (keeping `evidence.sha256`) to get the signed payload; ③ pick the key whose `key_id` matches `signature.key_id` from `keys` at `/.well-known/verification-key.json` and verify `signature.value` (base64 Ed25519). There is no `signature.public_key` field. A runnable checker is in https://longyiagent.online/for-ai.md#verify-signature .
 
 ## 6. Endpoints
 

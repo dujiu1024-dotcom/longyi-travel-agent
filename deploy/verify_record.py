@@ -37,7 +37,7 @@ import urllib.request
 UA = "LongyiReleaseGate/1.0 (+signature smoke)"
 # Fields the server adds to the published record *after* signing.  They are not
 # covered by the signature, so a verifier has to drop them before canonicalising.
-UNSIGNED_ADDITIONS = ("citation",)
+UNSIGNED_ADDITIONS = ("citation", "snapshot")
 # evidence.raw is attached after signing; evidence.sha256 is blanked when the
 # hash of the signed body is computed.
 POST_SIGN_FIELDS = ("raw",)
