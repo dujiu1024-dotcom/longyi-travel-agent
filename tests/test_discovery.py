@@ -97,6 +97,18 @@ class StaticCardIndexTests(unittest.TestCase):
         self.assertNotIn("bad", out)
         self.assertIn("<!--STATIC_CARDS_START-->", out)  # markers survive for the next run
 
+    def test_partial_build_never_shrinks_the_crawlable_index(self):
+        """A worker build that saw part of the directory must keep the old block:
+        the release gate asserts >=100 detail links and a crawler would see the
+        short version."""
+        import sitegen
+        existing = "".join('<li><a href="a/c-%03d.html">C</a></li>' % i for i in range(300))
+        short = "".join('<li><a href="a/c-%03d.html">C</a></li>' % i for i in range(5))
+        grown = "".join('<li><a href="a/c-%03d.html">C</a></li>' % i for i in range(400))
+        self.assertTrue(sitegen._keep_existing_block(existing, short))
+        self.assertFalse(sitegen._keep_existing_block(existing, grown))
+        self.assertFalse(sitegen._keep_existing_block("", short))
+
     def test_missing_marker_is_a_no_op(self):
         tpl = "<html>no marker</html>"
         out, n = build_cards_index.build(tpl, [{"slug": "x", "name": "X"}])

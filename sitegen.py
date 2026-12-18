@@ -506,6 +506,12 @@ def write_pages(slim, cat_labels, base):
 STATIC_CARDS_MARK = re.compile(r"<!--STATIC_CARDS_START-->.*?<!--STATIC_CARDS_END-->", re.S)
 
 
+def _keep_existing_block(existing, links):
+    """True when a rebuild would shrink the crawlable index by more than half."""
+    old = existing.count('href="a/')
+    return old >= 100 and links.count('href="a/') * 2 < old
+
+
 def refresh_cards_shell(slim):
     """Keep the crawlable directory index current between static deploys.
 
@@ -537,7 +543,14 @@ def refresh_cards_shell(slim):
                 page = f.read()
         except OSError:
             continue
-        if not STATIC_CARDS_MARK.search(page):
+        match = STATIC_CARDS_MARK.search(page)
+        if not match:
+            continue
+        # A build that only saw part of the directory must never shrink the
+        # crawlable index: the release gate checks it, and a crawler hitting the
+        # short version loses detail links.  Keep the previous block unless the
+        # new one is at least half its size.
+        if _keep_existing_block(match.group(0), links):
             continue
         updated = STATIC_CARDS_MARK.sub(lambda _: block, page, count=1)
         updated = sitefacts.stamp(updated, facts)
