@@ -80,6 +80,13 @@ IP_HASH_SECRET = _env("IP_HASH_SECRET")
 PORT = int(os.environ.get("PORT", "8000") or 8000)
 DB_PATH = os.environ.get("AGENT_DB_PATH") or os.path.join(HERE, "data", "agent.db")
 
+# --- free-surface freshness lag -------------------------------------------
+# The free surface is a mirror magnet: anything published there gets copied
+# wholesale.  It therefore publishes nothing fresher than this many days; the
+# paid skills sell the current record and its freshness.  0 disables the lag and
+# restores latest-version behaviour everywhere (the rollback switch).
+PUBLIC_SNAPSHOT_LAG_DAYS = int(os.environ.get("PUBLIC_SNAPSHOT_LAG_DAYS", "7") or 0)
+
 # --- x402 paid skills (Base mainnet, USDC) --------------------------------
 # The receive-only address is the only public half of the collection wallet.
 # Its encrypted private key lives outside the app (see deploy/init_payment_wallet.py).

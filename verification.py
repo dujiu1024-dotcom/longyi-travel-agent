@@ -260,8 +260,10 @@ def verify_record(record: dict, keys: dict = None) -> dict:
         public = Ed25519PublicKey.from_public_bytes(base64.b64decode(entry["public_key_b64"]))
         signed = copy.deepcopy(record)
         signed.pop("signature", None)
-        # citation is response-time presentation metadata, attached after signing.
+        # citation and snapshot are response-time presentation metadata, attached
+        # after signing (snapshot says how old the published copy is).
         signed.pop("citation", None)
+        signed.pop("snapshot", None)
         if isinstance(signed.get("evidence"), dict):
             signed["evidence"].pop("raw", None)  # raw is attached after signing
         hashed = copy.deepcopy(signed)
@@ -682,6 +684,117 @@ def get(con, rid: str):
     return None
 
 
+def public_lag_days() -> int:
+    """Days the free surface lags behind the latest signed record (0 = off)."""
+    try:
+        return max(0, int(getattr(config, "PUBLIC_SNAPSHOT_LAG_DAYS", 0) or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
+def _published_row(con, subject_id, cutoff):
+    """Newest archived version at least `cutoff`-old, else the oldest archived one."""
+    try:
+        return con.execute(
+            "SELECT checked_at, record, version_id FROM ("
+            " SELECT checked_at, record, version_id, ROW_NUMBER() OVER ("
+            "  PARTITION BY subject_id ORDER BY"
+            "  CASE WHEN checked_at <= ? THEN 0 ELSE 1 END,"
+            "  CASE WHEN checked_at <= ? THEN checked_at END DESC,"
+            "  checked_at ASC) rn"
+            " FROM verification_versions WHERE subject_id=?) WHERE rn=1",
+            (cutoff, cutoff, subject_id)).fetchone()
+    except sqlite3.Error:
+        return None
+
+
+def _plus_days(stamp, days):
+    try:
+        dt = datetime.strptime(str(stamp), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+    return _iso(dt + timedelta(days=days))
+
+
+def published(con, rid: str, lag_days: int = None):
+    """Resolve one record for the free surface, never fresher than `lag_days`.
+
+    A permanent version id is immutable history already, so it is published as
+    is.  A latest alias (v_<subject>) resolves to the newest archived version at
+    least `lag_days` old.  While the archive is still warming up, the oldest
+    archived version is published instead so pages never go dark; the snapshot
+    block says so and names the date the fresher copy becomes free.
+
+    Returns (record, snapshot) or (None, None).  snapshot is None when the lag is
+    disabled.
+    """
+    lag = public_lag_days() if lag_days is None else max(0, int(lag_days))
+    rec = get(con, rid)
+    if not rec:
+        return None, None
+    if lag <= 0:
+        return rec, None
+    checked_at = (rec.get("check") or {}).get("checked_at")
+    if not con.execute("SELECT 1 FROM verifications WHERE id=?", (rid,)).fetchone():
+        return rec, {"state": "immutable", "lag_days": lag,
+                     "published_checked_at": checked_at,
+                     "available_at": checked_at}
+    cutoff = _iso(datetime.now(timezone.utc) - timedelta(days=lag))
+    row = _published_row(con, rid, cutoff)
+    if not row:
+        return rec, {"state": "unarchived", "lag_days": lag,
+                     "published_checked_at": checked_at,
+                     "available_at": _plus_days(checked_at, lag),
+                     "note": "no archived version yet; the delay starts once this "
+                             "record has an immutable version"}
+    old_at, doc, version_id = row
+    try:
+        old = json.loads(doc)
+    except (TypeError, ValueError):
+        return rec, {"state": "unarchived", "lag_days": lag,
+                     "published_checked_at": checked_at,
+                     "available_at": _plus_days(checked_at, lag)}
+    delayed = str(old_at or "") <= cutoff
+    snap = {"state": "delayed" if delayed else "warming", "lag_days": lag,
+            "published_checked_at": old_at, "version_id": version_id,
+            "available_at": _plus_days(old_at, lag)}
+    if not delayed:
+        snap["note"] = ("archive still warming up: publishing the oldest archived "
+                        "version until a %d-day-old one exists" % lag)
+    return old, snap
+
+
+def published_records(con, lag_days: int = None):
+    """Every record as the free surface may publish it (bulk view)."""
+    lag = public_lag_days() if lag_days is None else max(0, int(lag_days))
+    if lag <= 0:
+        return list_records(con)
+    cutoff = _iso(datetime.now(timezone.utc) - timedelta(days=lag))
+    docs = {}
+    try:
+        for sid, doc in con.execute(
+                "SELECT subject_id, record FROM ("
+                " SELECT subject_id, record, ROW_NUMBER() OVER ("
+                "  PARTITION BY subject_id ORDER BY"
+                "  CASE WHEN checked_at <= ? THEN 0 ELSE 1 END,"
+                "  CASE WHEN checked_at <= ? THEN checked_at END DESC,"
+                "  checked_at ASC) rn"
+                " FROM verification_versions) WHERE rn=1", (cutoff, cutoff)):
+            docs[sid] = doc
+    except sqlite3.Error:
+        docs = {}
+    for sid, doc in con.execute("SELECT id, record FROM verifications"):
+        docs.setdefault(sid, doc)
+    recs = []
+    for doc in docs.values():
+        try:
+            recs.append(json.loads(doc))
+        except (TypeError, ValueError):
+            continue
+    recs.sort(key=lambda r: str((r.get("check") or {}).get("checked_at") or ""), reverse=True)
+    return recs
+
+
 def seed_from_cards(con: sqlite3.Connection, limit=None):
     """Create the initial signed record for every card the roamer already has.
 
@@ -770,6 +883,7 @@ def contains_private_evidence(record: dict) -> bool:
     try:
         signed = copy.deepcopy(record)
         signed.pop("citation", None)
+        signed.pop("snapshot", None)
         if isinstance(signed.get("evidence"), dict):
             signed["evidence"].pop("raw", None)
         return _redact_walk(signed) != signed
@@ -1061,8 +1175,27 @@ def verification_jsonld(rec: dict, *, page_url: str = "",
 
 
 def render_page(rec: dict, version_meta: dict | None = None,
-                latest_alias: bool = False) -> str:
+                latest_alias: bool = False, snapshot: dict | None = None) -> str:
     e = lambda x: html.escape(str(x if x is not None else ""), quote=True)
+    snap = snapshot or {}
+    snapshot_html = ""
+    if snap.get("state") in ("delayed", "warming", "unarchived"):
+        published_at = str(snap.get("published_checked_at") or "")[:10]
+        available_at = str(snap.get("available_at") or "")[:10]
+        note = {"delayed": ("这是免费面发布的延迟快照；更新的记录在付费接口。",
+                            "Free surface: a delayed snapshot. Fresher records are paid."),
+                "warming": ("免费面暂发最老归档版本；归档满 %d 天后自动改为延迟发布。" % int(snap.get("lag_days") or 0),
+                            "Free surface is publishing the oldest archived version until the "
+                            "archive is %d days old." % int(snap.get("lag_days") or 0)),
+                "unarchived": ("该记录还没有不可变版本归档，暂按现有记录发布。",
+                               "No immutable version yet; the current record is published as is."),
+                }[snap["state"]]
+        snapshot_html = (
+            '<p class="lede" style="font-size:11.5px;color:var(--dim)">'
+            '<span class="zh">%s 发布：%s · 完整记录免费开放：%s</span>'
+            '<span class="en">%s Published: %s · free in full: %s</span></p>'
+            % (e(note[0]), e(published_at), e(available_at or "—"),
+               e(note[1]), e(published_at), e(available_at or "—")))
     c = rec["check"]; s = rec["subject"]; sig = rec.get("signature") or {}
     status = vstatus.key(c.get("status") or c["result"])
     smeta = vstatus.meta(status)
@@ -1146,6 +1279,7 @@ def render_page(rec: dict, version_meta: dict | None = None,
 
 <div class="stats"><div class="stat"><b>{e(smeta['zh'])}</b><span data-en="{e(smeta['key'])}">{e(smeta['key'])}</span></div><div class="stat"><b>{e((c.get('checked_at') or '')[:10])}</b><span data-en="Last check">最近检测</span></div><div class="stat"><b>{e(c.get('next_retry') or vstatus.next_retry_at(status, c.get('checked_at')))}</b><span data-en="Next retry">下次重试</span></div><div class="stat"><b>{e(c.get('latency_ms') if c.get('latency_ms') is not None else '—')}</b><span data-en="Latency ms">延迟 ms</span></div></div>
 <p class="lede" style="font-size:12px"><span class="zh">{e(smeta['explain_zh'])}</span><span class="en">{e(smeta['explain_en'])}</span></p>
+{snapshot_html}
 
 <h2><span data-en="Credential">凭证</span></h2><div class="panel"><dl class="cred">
 <dt><span data-en="Subject">主体</span></dt><dd><a href="{e(s.get('url'))}" rel="nofollow noopener">{e(s.get('url'))}</a></dd>
@@ -1166,8 +1300,8 @@ def render_page(rec: dict, version_meta: dict | None = None,
 </dl></div>
 
 <h2><span data-en="How to verify">如何验签</span></h2><div class="panel"><div class="cred" style="grid-template-columns:1fr">
-<p class="zh" style="margin:0">Ed25519。取本页或 <code>/api/verifications/{e(rec['id'])}.json</code> 的完整记录（含 <code>citation</code>）。① 删除 <code>signature</code>、<code>citation</code>、<code>evidence.sha256</code> 与 <code>evidence.raw</code>，按规范化 JSON（键排序、紧凑分隔符、UTF-8）计算 SHA-256，应等于 <code>evidence.sha256</code>；② 另删除 <code>signature</code>、<code>citation</code> 与 <code>evidence.raw</code>（保留 <code>evidence.sha256</code>），规范化后即签名载荷；③ 按 <code>signature.key_id</code> 从 <code>/.well-known/verification-key.json</code> 的 <code>keys</code> 取公钥验证 <code>signature.value</code>。旧 key_id 仍可验。可运行片段见 <a href="/for-ai.md#verify-signature">for-ai.md</a>。历史版本只读。</p>
-<p class="en" style="margin:0">Ed25519. Take the full record from this page or <code>/api/verifications/{e(rec['id'])}.json</code> (including <code>citation</code>). ① Remove <code>signature</code>, <code>citation</code>, <code>evidence.sha256</code> and <code>evidence.raw</code>; canonicalise (sorted keys, compact separators, UTF-8) and SHA-256 it: it must equal <code>evidence.sha256</code>. ② Separately remove <code>signature</code>, <code>citation</code> and <code>evidence.raw</code> (keeping <code>evidence.sha256</code>); that is the signed payload. ③ Pick the key matching <code>signature.key_id</code> from <code>keys</code> at <code>/.well-known/verification-key.json</code> and verify <code>signature.value</code>. Retired key ids remain verifiable. Runnable recipe: <a href="/for-ai.md#verify-signature">for-ai.md</a>. Historical versions are read-only.</p>
+<p class="zh" style="margin:0">Ed25519。取本页或 <code>/api/verifications/{e(rec['id'])}.json</code> 的完整记录（含 <code>citation</code>）。① 删除 <code>signature</code>、<code>citation</code>、<code>snapshot</code>、<code>evidence.sha256</code> 与 <code>evidence.raw</code>，按规范化 JSON（键排序、紧凑分隔符、UTF-8）计算 SHA-256，应等于 <code>evidence.sha256</code>；② 另删除 <code>signature</code>、<code>citation</code>、<code>snapshot</code> 与 <code>evidence.raw</code>（保留 <code>evidence.sha256</code>），规范化后即签名载荷；③ 按 <code>signature.key_id</code> 从 <code>/.well-known/verification-key.json</code> 的 <code>keys</code> 取公钥验证 <code>signature.value</code>。旧 key_id 仍可验。可运行片段见 <a href="/for-ai.md#verify-signature">for-ai.md</a>。历史版本只读。</p>
+<p class="en" style="margin:0">Ed25519. Take the full record from this page or <code>/api/verifications/{e(rec['id'])}.json</code> (including <code>citation</code>). ① Remove <code>signature</code>, <code>citation</code>, <code>snapshot</code>, <code>evidence.sha256</code> and <code>evidence.raw</code>; canonicalise (sorted keys, compact separators, UTF-8) and SHA-256 it: it must equal <code>evidence.sha256</code>. ② Separately remove <code>signature</code>, <code>citation</code>, <code>snapshot</code> and <code>evidence.raw</code> (keeping <code>evidence.sha256</code>); that is the signed payload. ③ Pick the key matching <code>signature.key_id</code> from <code>keys</code> at <code>/.well-known/verification-key.json</code> and verify <code>signature.value</code>. Retired key ids remain verifiable. Runnable recipe: <a href="/for-ai.md#verify-signature">for-ai.md</a>. Historical versions are read-only.</p>
 <pre>{e(body)}</pre></div></div>
 
 <h2><span data-en="How to cite">如何引用</span></h2><div class="panel"><div class="cred" style="grid-template-columns:1fr"><div class="cite">{e(cite)}</div>

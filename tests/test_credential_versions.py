@@ -287,7 +287,11 @@ class VersionRouteTests(unittest.TestCase):
                 with urllib.request.urlopen(base + "/api/verifications/%s.json" % first["id"],
                                              timeout=5) as r:
                     latest = json.load(r)
-                self.assertEqual(latest["evidence"]["sha256"], second["evidence"]["sha256"])
+                # The free surface is delayed: while the archive is warming up it
+                # publishes the oldest archived version, never the freshest one.
+                self.assertEqual(latest["evidence"]["sha256"], first["evidence"]["sha256"])
+                self.assertEqual(latest["snapshot"]["state"], "warming")
+                self.assertEqual(latest["snapshot"]["lag_days"], 7)
                 self.assertEqual(latest["citation"]["version"]["alias"], "latest")
                 self.assertFalse(latest["citation"]["version"]["immutable"])
                 self.assertTrue(latest["citation"]["version"]["version_immutable"])

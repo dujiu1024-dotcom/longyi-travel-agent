@@ -129,8 +129,10 @@ def _redact_private(text):
 def _verification_summaries():
     con = db.connect()
     try:
+        # Free surface: publish only what has aged past the freshness lag, so a
+        # mirror cannot assemble a current snapshot of the whole directory.
         return [verification.summary(r)
-                for r in verification.list_records(con)
+                for r in verification.published_records(con)
                 if not verification.contains_private_evidence(r)]
     finally:
         con.close()
@@ -2801,12 +2803,18 @@ class Handler(BaseHTTPRequestHandler):
     def _verification(self, rid, head):
         con = db.connect()
         try:
-            rec = verification.get(con, rid)
+            rec, snapshot = verification.published(con, rid)
             version_meta = None
             latest_alias = False
             if rec:
                 import credential_versions
-                if not con.execute("SELECT 1 FROM verifications WHERE id=?", (rid,)).fetchone():
+                if snapshot and snapshot.get("version_id"):
+                    # Free surface published an older immutable version; cite that
+                    # one, never the fresher latest alias.  The alias page itself
+                    # stays the indexable citation surface, so keep it self-canonical.
+                    version_meta = credential_versions.version_meta(con, snapshot["version_id"])
+                    latest_alias = True
+                elif not con.execute("SELECT 1 FROM verifications WHERE id=?", (rid,)).fetchone():
                     version_meta = credential_versions.version_meta(con, rid)
                 elif str(rid).startswith("v_"):
                     # The stable v_<subject> alias resolves to the current payload.
@@ -2834,17 +2842,24 @@ class Handler(BaseHTTPRequestHandler):
                 "immutable": not latest_alias,
                 "version_immutable": True,
             })
+        if snapshot:
+            # Free surface: state/lag/published time, so a mirror can see that it
+            # is copying a delayed copy rather than the live record.
+            rec["snapshot"] = snapshot
         self._json(200, rec, self._cors(), head)
 
     def _verification_page(self, rid, head):
         con = db.connect()
         try:
-            rec = verification.get(con, rid)
+            rec, snapshot = verification.published(con, rid)
             version_meta = None
             latest_alias = False
             if rec:
                 import credential_versions
-                if not con.execute("SELECT 1 FROM verifications WHERE id=?", (rid,)).fetchone():
+                if snapshot and snapshot.get("version_id"):
+                    version_meta = credential_versions.version_meta(con, snapshot["version_id"])
+                    latest_alias = True
+                elif not con.execute("SELECT 1 FROM verifications WHERE id=?", (rid,)).fetchone():
                     version_meta = credential_versions.version_meta(con, rid)
                 elif str(rid).startswith("v_"):
                     version_meta = credential_versions.latest_meta(con, rid)
@@ -2868,8 +2883,11 @@ class Handler(BaseHTTPRequestHandler):
                 "immutable": not latest_alias,
                 "version_immutable": True,
             })
+        if snapshot:
+            pub["snapshot"] = snapshot
         body = verification.render_page(
-            pub, version_meta=version_meta, latest_alias=latest_alias).encode("utf-8")
+            pub, version_meta=version_meta, latest_alias=latest_alias,
+            snapshot=snapshot).encode("utf-8")
         cache = "no-store" if version_meta and not latest_alias else "no-cache"
         self._send(200, body, "text/html; charset=utf-8", {"Cache-Control": cache}, head)
 
@@ -3360,6 +3378,26 @@ class Handler(BaseHTTPRequestHandler):
             raise PaidFail(404, "verification record not found")
         out = verification.public_record(rec)
         out["citation"] = citation_track.embed_for_record(out)
+        # Paid surface: the current record plus an explicit freshness statement.
+        # The free surface publishes the same record only after the lag, so this
+        # block is what a buyer is actually paying for.
+        checked = (rec.get("check") or {}).get("checked_at")
+        age = None
+        try:
+            age = int(time.time() - datetime.datetime.strptime(
+                str(checked), "%Y-%m-%dT%H:%M:%SZ").replace(
+                tzinfo=datetime.timezone.utc).timestamp())
+        except (TypeError, ValueError):
+            age = None
+        out["freshness"] = {
+            "lag_days": 0,
+            "checked_at": checked,
+            "age_seconds": age,
+            "next_check_at": rec.get("next_check_at"),
+            "guaranteed": True,
+            "note": "current signed record; the free surface publishes it only "
+                    "after its freshness lag",
+        }
         return out
 
     def _paid_stats(self, con):

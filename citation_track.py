@@ -384,7 +384,9 @@ def badge_request(con, query, headers, ts=None):
     ua = headers.get("User-Agent") or "" if headers else ""
     referer = headers.get("Referer") or "" if headers else ""
     if rid:
-        rec = verification.get(con, rid)
+        # Free surface: the badge must describe the same delayed snapshot the
+        # page and the JSON publish, or the badge leaks the fresh status.
+        rec = verification.published(con, rid)[0]
         if not rec:
             return badge_for_record(None), "no-store"
         try:
@@ -409,7 +411,7 @@ def badge_request(con, query, headers, ts=None):
 def summary_doc(con, card=None, domain=None):
     """Machine-readable verification summary for /api/badge.json."""
     if card:
-        rec = verification.get(con, str(card))
+        rec = verification.published(con, str(card))[0]
         if not rec:
             return {"ok": False, "error": "verification not found", "card": card}
         rec = verification.public_record(rec)

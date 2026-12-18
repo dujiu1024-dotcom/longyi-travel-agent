@@ -29,15 +29,37 @@ EVIDENCE = (
 )
 
 
-def rules():
-    out = []
+def groups():
+    """[(agents, [(action, path), ...]), ...] for every User-agent group."""
     with open(ROBOTS, encoding="utf-8") as f:
-        for line in f:
-            line = line.split("#")[0].strip()
-            if line.startswith(("Allow:", "Disallow:")):
+        text = f.read()
+    out = []
+    for block in re.split(r"\n\s*\n", text):
+        agents, rs = [], []
+        for raw in block.splitlines():
+            line = raw.split("#")[0].strip()
+            if not line:
+                continue
+            if line.lower().startswith("user-agent:"):
+                agents.append(line.partition(":")[2].strip())
+            elif line.lower().startswith(("allow:", "disallow:")):
                 action, _, path = line.partition(":")
-                out.append((action, path.strip()))
+                rs.append((action.strip(), path.strip()))
+        if agents:
+            out.append((agents, rs))
     return out
+
+
+def shared_rules():
+    """Rules that apply to every crawler except the ones with their own group."""
+    for agents, rs in groups():
+        if "*" in agents:
+            return agents, rs
+    raise AssertionError("robots.txt has no User-agent: * group")
+
+
+def rules():
+    return shared_rules()[1]
 
 
 class RobotsEvidenceTests(unittest.TestCase):
@@ -66,16 +88,31 @@ class RobotsEvidenceTests(unittest.TestCase):
                      "/private/", "/data/"):
             self.assertIn(path, disallow)
 
-    def test_rules_live_in_one_user_agent_group(self):
+    def test_rules_live_inside_a_user_agent_group(self):
+        # A dedicated group per blocked crawler is legal; an orphan rule block is not.
+        for agents, rs in groups():
+            self.assertTrue(agents, "a rule block without User-agent is ignored")
         with open(ROBOTS, encoding="utf-8") as f:
-            blocks = [b for b in re.split(r"\n\s*\n", f.read()) if b.strip()]
-        ua_blocks = [b for b in blocks if re.search(r"(?m)^User-agent:", b)]
-        self.assertEqual(len(ua_blocks), 1, "a blank line splits the group; rules after it are orphaned")
-        for block in blocks:
-            if "User-agent:" in block:
-                continue
-            self.assertFalse(re.search(r"(?m)^(Allow|Disallow):", block),
-                             "Allow/Disallow outside the User-agent group is ignored by crawlers")
+            for block in re.split(r"\n\s*\n", f.read()):
+                if "User-agent:" in block:
+                    continue
+                self.assertFalse(re.search(r"(?m)^(Allow|Disallow):", block),
+                                 "Allow/Disallow outside a User-agent group is ignored")
+
+    def test_training_crawler_is_paused(self):
+        """GPTBot mirrored every record for training; the free surface is delayed now."""
+        gpt = [rs for agents, rs in groups() if agents == ["GPTBot"]]
+        self.assertEqual(len(gpt), 1, "GPTBot needs its own group or the block hits everyone")
+        self.assertIn(("Disallow", "/"), gpt[0])
+        self.assertNotIn(("Allow", "/"), gpt[0])
+        self.assertNotIn("GPTBot", shared_rules()[0])
+
+    def test_search_citation_channel_is_kept(self):
+        """Blocking the training crawler must not block the citation crawler."""
+        agents, rs = shared_rules()
+        self.assertIn("OAI-SearchBot", agents)
+        self.assertIn(("Allow", "/v/"), rs)
+        self.assertIn(("Allow", "/api/verifications"), rs)
 
     def test_crawler_list_is_kept(self):
         with open(ROBOTS, encoding="utf-8") as f:
