@@ -109,6 +109,15 @@ class StaticCardIndexTests(unittest.TestCase):
         self.assertFalse(sitegen._keep_existing_block(existing, grown))
         self.assertFalse(sitegen._keep_existing_block("", short))
 
+    def test_deploy_build_keeps_a_larger_previous_block(self):
+        """A half-written grid.json must not shrink the crawlable index."""
+        links = "".join('<li><a href="a/c-%03d.html">C</a></li>' % i for i in range(300))
+        tpl = "<ul><!--STATIC_CARDS_START-->%s<!--STATIC_CARDS_END--></ul>" % links
+        rows = [{"slug": "c-%03d" % i, "name": "C%03d" % i} for i in range(5)]
+        out, n = build_cards_index.build(tpl, rows)
+        self.assertEqual(out, tpl, "the previous 300-link block must survive")
+        self.assertEqual(n, 5)
+
     def test_missing_marker_is_a_no_op(self):
         tpl = "<html>no marker</html>"
         out, n = build_cards_index.build(tpl, [{"slug": "x", "name": "X"}])

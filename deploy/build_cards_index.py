@@ -67,8 +67,17 @@ def build(template, rows):
                  '<span class="en">Show all %s</span></button></li>'
                  % (n, more, more))
     block = "<!--STATIC_CARDS_START-->%s<!--STATIC_CARDS_END-->" % head
-    if not MARK.search(template):
+    match = MARK.search(template)
+    if not match:
         return template, 0
+    # grid.json is rewritten while this runs; a half-written read yields a
+    # handful of rows.  Never let that shrink the crawlable index (the release
+    # gate asserts >=100 links): keep the previous block instead.
+    old_links = match.group(0).count('href="a/')
+    if old_links >= 100 and block.count('href="a/') * 2 < old_links:
+        print("cards index: partial grid (%d rows) would shrink %d links; kept the previous block"
+              % (n, old_links), file=sys.stderr)
+        return template, n
     return MARK.sub(lambda _: block, template, count=1), n
 
 
