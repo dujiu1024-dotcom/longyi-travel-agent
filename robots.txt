@@ -4,19 +4,20 @@
 # Keep every crawler in ONE group and put Allow before Disallow: a blank line
 # starts a new group, and rules under a group with no User-agent line are ignored.
 
-# GPTBot is OpenAI's training crawler. One crawl returned 33,358 hits and mirrored
-# every verification record; a training copy earns no citation and no traffic.
-# It is paused until the free surface has a 7-day archive to publish
-# (PUBLIC_SNAPSHOT_LAG_DAYS=7). Search citation (OAI-SearchBot) stays allowed.
-# OpenAI's opt-out couples GPTBot with ChatGPT-User, so live browsing pauses too:
-# re-allow both once the archive is 7 days old.
+# Training crawlers are paused. GPTBot returned 33,358 hits and ClaudeBot 34,502
+# in one pass each, mirroring every verification record at 4 URLs per card; a
+# training copy earns no citation and no traffic. They resume once the free
+# surface has a 7-day archive to publish (PUBLIC_SNAPSHOT_LAG_DAYS=7).
+# Search citation stays open: OAI-SearchBot and Claude-SearchBot keep their rules
+# below. OpenAI's opt-out couples GPTBot with ChatGPT-User, so live browsing
+# pauses with it; Anthropic documents Claude-User separately and it stays allowed.
 User-agent: GPTBot
+User-agent: ClaudeBot
 Disallow: /
 
 User-agent: *
 User-agent: ChatGPT-User
 User-agent: OAI-SearchBot
-User-agent: ClaudeBot
 User-agent: Claude-User
 User-agent: Claude-SearchBot
 User-agent: Claude-Web
@@ -84,6 +85,12 @@ Disallow: /api/grid.json
 Disallow: /api/visits.json
 Disallow: /cards.json
 Disallow: /cards.md
+# Badge renderers are the 2x amplifier: every /v/ page links badge.svg and
+# api/badge.json, so each card costs 4 hits instead of 2. Browsers load badges
+# normally (robots is for crawlers); crawlers get the record from /v/ and the
+# verification JSON, which already carry everything the badge shows.
+Disallow: /badge.svg
+Disallow: /api/badge.json
 Disallow: /private/
 Disallow: /data/
 Disallow: /.git/

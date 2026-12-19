@@ -99,13 +99,28 @@ class RobotsEvidenceTests(unittest.TestCase):
                 self.assertFalse(re.search(r"(?m)^(Allow|Disallow):", block),
                                  "Allow/Disallow outside a User-agent group is ignored")
 
-    def test_training_crawler_is_paused(self):
-        """GPTBot mirrored every record for training; the free surface is delayed now."""
-        gpt = [rs for agents, rs in groups() if agents == ["GPTBot"]]
-        self.assertEqual(len(gpt), 1, "GPTBot needs its own group or the block hits everyone")
-        self.assertIn(("Disallow", "/"), gpt[0])
-        self.assertNotIn(("Allow", "/"), gpt[0])
-        self.assertNotIn("GPTBot", shared_rules()[0])
+    def test_training_crawlers_are_paused(self):
+        """GPTBot and ClaudeBot each mirrored the whole directory for training."""
+        training = [rs for agents, rs in groups()
+                    if "GPTBot" in agents or "ClaudeBot" in agents]
+        self.assertEqual(len(training), 1, "both training crawlers share one block group")
+        self.assertIn(("Disallow", "/"), training[0])
+        self.assertNotIn(("Allow", "/"), training[0])
+        shared = shared_rules()[0]
+        for name in ("GPTBot", "ClaudeBot"):
+            self.assertNotIn(name, shared, "%s would be allowed again by the shared group" % name)
+        # The citation channels must survive the block.
+        self.assertIn("OAI-SearchBot", shared)
+        self.assertIn("Claude-SearchBot", shared)
+
+    def test_badge_renderers_are_not_crawlable(self):
+        """Every /v/ page links badge.svg and api/badge.json: 4 hits per card
+        instead of 2. Blocking them halves the crawl; browsers still load badges."""
+        disallow = [p for a, p in rules() if a == "Disallow"]
+        self.assertIn("/badge.svg", disallow)
+        self.assertIn("/api/badge.json", disallow)
+        self.assertIn(("Allow", "/v/"), rules())
+        self.assertIn(("Allow", "/api/verifications"), rules())
 
     def test_search_citation_channel_is_kept(self):
         """Blocking the training crawler must not block the citation crawler."""
