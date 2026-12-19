@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,6 +37,11 @@ def _git_runner(replies):
         return 0, "", ""
     run.calls = calls
     return run
+
+
+def _ago(hours=1):
+    """Timestamps relative to now: a fixed date turns the age check into a time bomb."""
+    return (datetime.now(timezone.utc) - timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 class LockCountTest(unittest.TestCase):
@@ -202,9 +208,9 @@ class BackupPushTest(unittest.TestCase):
         head = "a" * 40
         status_path = os.path.join(tempfile.mkdtemp(), "backup-status.json")
         with open(status_path, "w", encoding="utf-8") as f:
-            json.dump({"last_exit_code": 0, "last_attempt_at": "2026-12-16T14:00:00Z",
-                       "last_success_at": "2026-12-16T14:00:00Z",
-                       "last_push_success_at": "2026-12-16T14:01:00Z",
+            json.dump({"last_exit_code": 0, "last_attempt_at": _ago(1),
+                       "last_success_at": _ago(1),
+                       "last_push_success_at": _ago(0),
                        "last_push_head": head}, f)
         run = _git_runner({"rev-parse HEAD": (128, "", "ambiguous argument HEAD")})
         with (mock.patch.object(monitor, "BACKUP_STATUS_FILE", status_path),
@@ -218,8 +224,8 @@ class BackupPushTest(unittest.TestCase):
             self.assertTrue(age["ok"])
             self.assertEqual(age["source"], "backup-status.json")
             with open(status_path, "w", encoding="utf-8") as f:
-                json.dump({"last_exit_code": 1, "last_attempt_at": "2026-12-16T15:00:00Z",
-                           "last_success_at": "2026-12-16T14:00:00Z",
+                json.dump({"last_exit_code": 1, "last_attempt_at": _ago(0),
+                           "last_success_at": _ago(1),
                            "last_push_head": head}, f)
             self.assertFalse(monitor.backup_push(runner=run)["ok"])
 
