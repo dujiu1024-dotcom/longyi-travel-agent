@@ -288,7 +288,7 @@
       </div>
     </div>
     <div class="scard span2 thour">
-      <div class="scard-h"><h2><span class="zh">今天分时</span><span class="en">Today by hour</span></h2><small><span class="zh">UTC+8 · 请求次数</span><span class="en">UTC+8 · requests</span></small></div>
+      <div class="scard-h"><h2><span class="zh">今天分时</span><span class="en">Today by hour</span></h2><small><span class="zh">UTC+8 · 请求次数</span><span class="en">UTC+8 · requests</span></small><small id="trendNote" hidden></small></div>
       <div class="scard-b">
         <div class="trend" id="trend"><div class="mute"><span class="zh">今天还没有分时数据</span><span class="en">No hourly data yet</span></div></div>
       </div>
@@ -483,6 +483,8 @@ function render(d){
   :"No AI crawler has arrived today (no GPTBot / ClaudeBot / PerplexityBot / CCBot)"+(sc?"":"; search and site crawlers (Googlebot / Bingbot / Baiduspider) have not arrived either")+". The table lists only identities that actually arrived.";}
  const hs=d.hourly||[],hm=Math.max(1,...hs);
  $("trend").innerHTML=hs.length?hs.map((n,h)=>`<div title="${h}:00"><span>${n||""}</span><i style="height:${Math.max(2,Math.round(n/hm*78))}px"></i><span>${String(h).padStart(2,"0")}</span></div>`).join(""):`<div class="mute">${zh()?"今天还没有分时数据":"No hourly data yet"}</div>`;
+ const est=d.hourly_estimated||0,tn=$("trendNote");
+ if(tn){tn.hidden=!est;tn.textContent=est?(zh()?`含 ${est} 小时回填估算（徽章请求）`:`${est} hour(s) backfilled from badge renders`):"";}
  const sh=d.self_hits||0,su=d.self_uniques||0;
  $("own").textContent=sh?(zh()?`已剔除自家 ${fmtN(sh)} 次 / 独立 ${fmtN(su)}`:`excluded ${fmtN(sh)} own hits / ${fmtN(su)} unique`):(zh()?"自家访问：本轮无":"Own visits: none this round");
  renderTrafficMap();

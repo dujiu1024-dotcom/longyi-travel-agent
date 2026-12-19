@@ -53,7 +53,10 @@ def main(argv=None):
     ap.add_argument("--apply", action="store_true", help="write; default is a dry run")
     args = ap.parse_args(argv)
 
-    con = sqlite3.connect(args.db)
+    # The running service keeps the DB open; wait for its writer instead of
+    # failing with "database is locked".
+    con = sqlite3.connect(args.db, timeout=60)
+    con.execute("PRAGMA busy_timeout=60000")
     try:
         counts = hour_counts(con, args.day, args.before_hour)
         print(json.dumps({str(k): v for k, v in sorted(counts.items())}, ensure_ascii=False))
