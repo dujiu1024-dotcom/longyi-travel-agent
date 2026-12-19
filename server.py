@@ -1043,22 +1043,30 @@ def _traffic_doc(include_self=False):
     # used to render as zero.  Persist every completed hour of this UTC+8 day and
     # let the stored value fill the hours the files no longer hold.
     archived_hours = 0
+    estimated_hours = 0
     if not include_self:
         now_hour = datetime.datetime.now(datetime.timezone.utc).astimezone(_TZ).hour
         try:
             con = db.connect()
             try:
                 stored = db.load_traffic_hours(con, today.isoformat())
-                for h, v in stored.items():
+                for h, (v, est) in stored.items():
                     if h < now_hour and v > hourly[h]:
                         hourly[h] = v
                         archived_hours += 1
+                        if est:
+                            estimated_hours += 1
                 db.save_traffic_hours(con, today.isoformat(),
                                       {h: hourly[h] for h in range(now_hour) if hourly[h]})
             finally:
                 con.close()
         except Exception:
             pass
+    # The hourly series can now cover hours the files no longer hold, so the
+    # public total follows the series; the reconciliation below stays on the
+    # rows actually parsed from the files.
+    file_hits = hits
+    hits = max(hits, sum(hourly))
 
     return {"updated": _now(), "window_days": 1, "date": today.isoformat(),
             "hits": hits, "uniques": len(uniques), "self_hits": self_hits,
@@ -1083,10 +1091,11 @@ def _traffic_doc(include_self=False):
                             "reasons": unk_out},
                 "own": {"requests": self_hits, "uniques": len(self_uniques),
                         "automation": own_out["automation"], "browser": own_out["browser"]},
-                "reconciliation": {"total_requests": hits,
+                "reconciliation": {"total_requests": file_hits,
+                                   "archived_requests": hits - file_hits,
                                    "sum_group_requests": sum(by_group.values()),
                                    "placed_requests": placed_hits,
-                                   "unplaced_requests": hits - placed_hits},
+                                   "unplaced_requests": file_hits - placed_hits},
                 "human_beacons": len(_human_fps),
                 "browser_families": [{"family": k, "requests": v["hits"],
                                       "uniques": len(v["uniques"])}
@@ -1099,13 +1108,14 @@ def _traffic_doc(include_self=False):
                         "reason": "Caddy terminates TLS and proxies plain HTTP to the app, "
                                   "so the backend never sees the TLS handshake"},
                 "asn_coverage": {"known_requests": asn_known,
-                                 "unknown_requests": hits - asn_known,
+                                 "unknown_requests": file_hits - asn_known,
                                  "known_pct": known_pct,
                                  "categories": asn_cats},
             },
             "top_paths": [{"path": p, "hits": n} for p, n in sorted(by_path.items(), key=lambda kv: -kv[1])[:12]],
             "hourly": hourly,
             "hourly_archived": archived_hours,
+            "hourly_estimated": estimated_hours,
             "places": sorted(places.values(), key=lambda x: -x["hits"])[:200],
             "recent": recent[-30:][::-1]}
 

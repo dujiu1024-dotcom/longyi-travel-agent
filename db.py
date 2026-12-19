@@ -9,22 +9,35 @@ PATH = os.environ.get("AGENT_DB_PATH") or os.path.join(HERE, "data", "agent.db")
 def ensure_traffic_hours(con):
     con.execute("CREATE TABLE IF NOT EXISTS traffic_hours("
                 "day TEXT NOT NULL, hour INTEGER NOT NULL, "
-                "hits INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day, hour))")
+                "hits INTEGER NOT NULL DEFAULT 0, "
+                "estimated INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day, hour))")
+    cols = {r[1] for r in con.execute("PRAGMA table_info(traffic_hours)")}
+    if "estimated" not in cols:
+        # Backfilled hours (reconstructed from another table) are marked so the
+        # chart never presents them as if they came from the access log.
+        con.execute("ALTER TABLE traffic_hours ADD COLUMN estimated INTEGER NOT NULL DEFAULT 0")
 
 
-def save_traffic_hours(con, day, hours):
-    """Persist one day's per-hour counts; max-merge so a smaller read never wins."""
+def save_traffic_hours(con, day, hours, estimated=0):
+    """Persist one day's per-hour counts; max-merge so a smaller read never wins.
+
+    `estimated=1` marks a reconstruction. A later real count that is at least as
+    large clears the flag; a real count that is smaller keeps the estimate.
+    """
     ensure_traffic_hours(con)
-    rows = [(day, int(h), int(v)) for h, v in (hours or {}).items()]
-    con.executemany("INSERT INTO traffic_hours(day, hour, hits) VALUES(?,?,?) "
-                    "ON CONFLICT(day, hour) DO UPDATE SET hits=max(hits, excluded.hits)", rows)
+    rows = [(day, int(h), int(v), int(estimated)) for h, v in (hours or {}).items()]
+    con.executemany("INSERT INTO traffic_hours(day, hour, hits, estimated) VALUES(?,?,?,?) "
+                    "ON CONFLICT(day, hour) DO UPDATE SET "
+                    "estimated=CASE WHEN excluded.hits > hits THEN excluded.estimated "
+                    "ELSE estimated END, hits=max(hits, excluded.hits)", rows)
     con.commit()
 
 
 def load_traffic_hours(con, day):
+    """{hour: (hits, estimated)} for one UTC+8 day."""
     ensure_traffic_hours(con)
-    return {int(h): int(n) for h, n in
-            con.execute("SELECT hour, hits FROM traffic_hours WHERE day=?", (day,))}
+    return {int(h): (int(n), bool(e)) for h, n, e in
+            con.execute("SELECT hour, hits, estimated FROM traffic_hours WHERE day=?", (day,))}
 
 
 def prune_traffic(days=15, root=None):
