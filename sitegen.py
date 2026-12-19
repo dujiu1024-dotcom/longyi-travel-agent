@@ -506,6 +506,11 @@ def write_pages(slim, cat_labels, base):
 STATIC_CARDS_MARK = re.compile(r"<!--STATIC_CARDS_START-->.*?<!--STATIC_CARDS_END-->", re.S)
 
 
+def _too_few(items, on_disk):
+    """A read that saw well under half the detail pages is a partial read."""
+    return on_disk >= 100 and len(items) * 2 < on_disk
+
+
 def _keep_existing_block(existing, links):
     """True when a rebuild would shrink the crawlable index by more than half."""
     old = existing.count('href="a/')
@@ -521,6 +526,14 @@ def refresh_cards_shell(slim):
     """
     items = sorted({(str(s.get("name") or s.get("name_zh") or s["slug"]), s["slug"])
                     for s in slim if s.get("slug")}, key=lambda item: item[0].lower())
+    # The detail pages on disk are the ground truth for the directory size: a
+    # partial read of cards.json must not rewrite the index at all.
+    try:
+        on_disk = sum(1 for f in os.listdir(os.path.join(HERE, "a")) if f.endswith(".html"))
+    except OSError:
+        on_disk = 0
+    if _too_few(items, on_disk):
+        return
     try:
         inline = max(1, int(os.environ.get("CARDS_STATIC_INLINE", "300") or 300))
     except ValueError:

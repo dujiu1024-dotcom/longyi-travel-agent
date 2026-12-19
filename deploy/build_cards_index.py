@@ -94,6 +94,17 @@ def main():
     except OSError as e:
         print("cards index: cannot read", page, e, file=sys.stderr)
         return 1
+    # Same rule as the worker: detail pages on disk say how big the index is, so
+    # a grid read that saw a fraction of them is ignored.
+    detail_dir = os.path.join(STATIC_DIR, "a")
+    try:
+        on_disk = sum(1 for f in os.listdir(detail_dir) if f.endswith(".html"))
+    except OSError:
+        on_disk = 0
+    if on_disk >= 100 and len(rows) * 2 < on_disk:
+        print("cards index: partial grid (%d rows) vs %d detail pages; left unchanged"
+              % (len(rows), on_disk), file=sys.stderr)
+        return 0
     out, n = build(template, rows)
     tmp = page + ".idx.tmp"
     with open(tmp, "w", encoding="utf-8") as f:

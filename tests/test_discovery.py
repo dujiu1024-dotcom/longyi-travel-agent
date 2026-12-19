@@ -97,6 +97,13 @@ class StaticCardIndexTests(unittest.TestCase):
         self.assertNotIn("bad", out)
         self.assertIn("<!--STATIC_CARDS_START-->", out)  # markers survive for the next run
 
+    def test_a_partial_read_is_ignored_when_detail_pages_disagree(self):
+        """Detail pages on disk say the directory is bigger than this read."""
+        import sitegen
+        self.assertTrue(sitegen._too_few([{}] * 5, 8090))
+        self.assertFalse(sitegen._too_few([{}] * 5000, 8090))
+        self.assertFalse(sitegen._too_few([{}] * 5, 40))
+
     def test_partial_build_never_shrinks_the_crawlable_index(self):
         """A worker build that saw part of the directory must keep the old block:
         the release gate asserts >=100 detail links and a crawler would see the
