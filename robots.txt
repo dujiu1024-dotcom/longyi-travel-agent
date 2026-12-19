@@ -4,15 +4,22 @@
 # Keep every crawler in ONE group and put Allow before Disallow: a blank line
 # starts a new group, and rules under a group with no User-agent line are ignored.
 
-# Training crawlers are paused. GPTBot returned 33,358 hits and ClaudeBot 34,502
-# in one pass each, mirroring every verification record at 4 URLs per card; a
-# training copy earns no citation and no traffic. They resume once the free
-# surface has a 7-day archive to publish (PUBLIC_SNAPSHOT_LAG_DAYS=7).
-# Search citation stays open: OAI-SearchBot and Claude-SearchBot keep their rules
-# below. OpenAI's opt-out couples GPTBot with ChatGPT-User, so live browsing
-# pauses with it; Anthropic documents Claude-User separately and it stays allowed.
+# Training-only crawlers are paused. Rule: block the token whose only job is
+# building a training corpus, keep the operator's search/user channel. GPTBot
+# (33,358 hits) and ClaudeBot (34,502) each mirrored the whole directory in one
+# pass at 4 URLs per card; a training copy earns no citation and no traffic.
+# They resume once the free surface has a 7-day archive to publish
+# (PUBLIC_SNAPSHOT_LAG_DAYS=7).
+# Kept open: OAI-SearchBot, Claude-SearchBot, Claude-User, Applebot (search),
+# Googlebot, ByteDanceBot/DoubaoBot (ByteDance search). OpenAI couples GPTBot
+# with ChatGPT-User, so live browsing pauses with it; Anthropic documents
+# Claude-User separately, so it stays allowed.
 User-agent: GPTBot
 User-agent: ClaudeBot
+User-agent: meta-externalagent
+User-agent: Bytespider
+User-agent: Applebot-Extended
+User-agent: Google-Extended
 Disallow: /
 
 User-agent: *
@@ -24,16 +31,12 @@ User-agent: Claude-Web
 User-agent: anthropic-ai
 User-agent: PerplexityBot
 User-agent: Perplexity-User
-User-agent: Google-Extended
 User-agent: Applebot
-User-agent: Applebot-Extended
-User-agent: Bytespider
 User-agent: DoubaoBot
 User-agent: DeepSeekBot
 User-agent: DeepSeek
 User-agent: CCBot
 User-agent: Amazonbot
-User-agent: meta-externalagent
 User-agent: Cohere
 User-agent: cohere-ai
 User-agent: GrokBot

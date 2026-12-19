@@ -99,19 +99,24 @@ class RobotsEvidenceTests(unittest.TestCase):
                 self.assertFalse(re.search(r"(?m)^(Allow|Disallow):", block),
                                  "Allow/Disallow outside a User-agent group is ignored")
 
+    TRAINING = ("GPTBot", "ClaudeBot", "meta-externalagent", "Bytespider",
+                "Applebot-Extended", "Google-Extended")
+
     def test_training_crawlers_are_paused(self):
-        """GPTBot and ClaudeBot each mirrored the whole directory for training."""
-        training = [rs for agents, rs in groups()
-                    if "GPTBot" in agents or "ClaudeBot" in agents]
-        self.assertEqual(len(training), 1, "both training crawlers share one block group")
-        self.assertIn(("Disallow", "/"), training[0])
-        self.assertNotIn(("Allow", "/"), training[0])
+        """Training-only tokens are blocked; each operator's search/user token stays."""
+        training = [(agents, rs) for agents, rs in groups() if set(self.TRAINING) & set(agents)]
+        self.assertEqual(len(training), 1, "training crawlers share one block group")
+        agents, rs = training[0]
+        self.assertEqual(set(self.TRAINING), set(agents))
+        self.assertIn(("Disallow", "/"), rs)
+        self.assertNotIn(("Allow", "/"), rs)
         shared = shared_rules()[0]
-        for name in ("GPTBot", "ClaudeBot"):
+        for name in self.TRAINING:
             self.assertNotIn(name, shared, "%s would be allowed again by the shared group" % name)
         # The citation channels must survive the block.
-        self.assertIn("OAI-SearchBot", shared)
-        self.assertIn("Claude-SearchBot", shared)
+        for name in ("OAI-SearchBot", "Claude-SearchBot", "Claude-User",
+                     "Applebot", "ByteDanceBot", "DoubaoBot"):
+            self.assertIn(name, shared)
 
     def test_badge_renderers_are_not_crawlable(self):
         """Every /v/ page links badge.svg and api/badge.json: 4 hits per card
