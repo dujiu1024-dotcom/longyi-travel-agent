@@ -6,6 +6,27 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PATH = os.environ.get("AGENT_DB_PATH") or os.path.join(HERE, "data", "agent.db")
 
 
+def ensure_traffic_hours(con):
+    con.execute("CREATE TABLE IF NOT EXISTS traffic_hours("
+                "day TEXT NOT NULL, hour INTEGER NOT NULL, "
+                "hits INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day, hour))")
+
+
+def save_traffic_hours(con, day, hours):
+    """Persist one day's per-hour counts; max-merge so a smaller read never wins."""
+    ensure_traffic_hours(con)
+    rows = [(day, int(h), int(v)) for h, v in (hours or {}).items()]
+    con.executemany("INSERT INTO traffic_hours(day, hour, hits) VALUES(?,?,?) "
+                    "ON CONFLICT(day, hour) DO UPDATE SET hits=max(hits, excluded.hits)", rows)
+    con.commit()
+
+
+def load_traffic_hours(con, day):
+    ensure_traffic_hours(con)
+    return {int(h): int(n) for h, n in
+            con.execute("SELECT hour, hits FROM traffic_hours WHERE day=?", (day,))}
+
+
 def prune_traffic(days=15, root=None):
     """Drop traffic and browser-beacon lines older than `days`.
 

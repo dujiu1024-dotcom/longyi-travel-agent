@@ -1039,6 +1039,27 @@ def _traffic_doc(include_self=False):
     unk_out = [{"code": k, "requests": v["hits"], "uniques": len(v["uniques"]),
                 "pct": round(v["hits"] / hits * 100) if hits else 0}
                for k, v in sorted(unknown.items(), key=lambda kv: -kv[1]["hits"])]
+    # The raw log rotates at 8 MB, so hours older than a few are simply gone and
+    # used to render as zero.  Persist every completed hour of this UTC+8 day and
+    # let the stored value fill the hours the files no longer hold.
+    archived_hours = 0
+    if not include_self:
+        now_hour = datetime.datetime.now(datetime.timezone.utc).astimezone(_TZ).hour
+        try:
+            con = db.connect()
+            try:
+                stored = db.load_traffic_hours(con, today.isoformat())
+                for h, v in stored.items():
+                    if h < now_hour and v > hourly[h]:
+                        hourly[h] = v
+                        archived_hours += 1
+                db.save_traffic_hours(con, today.isoformat(),
+                                      {h: hourly[h] for h in range(now_hour) if hourly[h]})
+            finally:
+                con.close()
+        except Exception:
+            pass
+
     return {"updated": _now(), "window_days": 1, "date": today.isoformat(),
             "hits": hits, "uniques": len(uniques), "self_hits": self_hits,
             "self_uniques": len(self_uniques), "include_self": bool(include_self),
@@ -1084,6 +1105,7 @@ def _traffic_doc(include_self=False):
             },
             "top_paths": [{"path": p, "hits": n} for p, n in sorted(by_path.items(), key=lambda kv: -kv[1])[:12]],
             "hourly": hourly,
+            "hourly_archived": archived_hours,
             "places": sorted(places.values(), key=lambda x: -x["hits"])[:200],
             "recent": recent[-30:][::-1]}
 
@@ -1967,6 +1989,25 @@ class Handler(BaseHTTPRequestHandler):
                        {**self._cors(), "Retry-After": str(retry), "Connection": "close"})
         return ok
 
+    def _page_allowed(self, head=False):
+        """Per-IP ceiling on every request.
+
+        One IP once sent 8,526 requests in 58 seconds and owned an hour of the
+        traffic chart.  Loopback and our own boxes are exempt: the worker, the
+        release smoke and the owner's checks all run from them, and the gate
+        must not rate-limit itself.
+        """
+        ip = client_ip(self.headers, self.client_address[0])
+        if ip in ("127.0.0.1", "::1") or ip in config.SELF_IPS:
+            return True
+        ok, retry = ratelimit.allow("page", ip)
+        if ok:
+            return True
+        self.close_connection = True
+        self._json(429, {"error": "rate limited", "route": "page", "retry_after": retry},
+                   {**self._cors(), "Retry-After": str(retry), "Connection": "close"}, head)
+        return False
+
     def _reserve_only(self):
         """True when this connection was admitted on a health reserve slot."""
         check = getattr(self.server, "is_reserve_connection", None)
@@ -1988,6 +2029,8 @@ class Handler(BaseHTTPRequestHandler):
         # /api/encounters is refused before any hit/read bookkeeping so a single
         # abusive remote cannot spend CPU, memory or DB writes per request.
         if self._refused_on_reserve(head):
+            return
+        if not self._page_allowed(head):
             return
         if path == "/api/encounters" and not self._limited("encounters"):
             return
